@@ -1,6 +1,6 @@
-# Fluxo de Telas — Criação de Evento, Mapa do Local e Cupom
+# Fluxo de Telas — Criação de Evento, Mapa do Local, Cupom e Compra
 
-Wireframes de baixa fidelidade para orientar UX e desenvolvimento. Cobrem as HUs **HU-140 a HU-147** (criação de evento), **HU-020 a HU-029** (mapa do local, setores e assentos) e **HU-130 a HU-137** (cupons).
+Wireframes de baixa fidelidade para orientar UX e desenvolvimento. Cobrem as HUs **HU-140 a HU-147** (criação de evento), **HU-020 a HU-029** (mapa do local, setores e assentos) **HU-130 a HU-137** (cupons) e a jornada de compra do comprador (HU-040 a HU-060).
 Protótipo navegável: https://claude.ai/artifact/D22ZqddA3Fducb6osScVBQ (privado; compartilhar pelo menu Share).
 Legenda dos wireframes: `[Botão]`, `( ) opção`, `[x] marcado`, `[____]` campo, `▾` lista suspensa, `⓵` etapa.
 
@@ -440,7 +440,196 @@ flowchart TD
 
 ---
 
-## 4. Visão do comprador com cupom (HU-052 / HU-134)
+## 4. Visão do comprador
+
+Jornada de compra do participante, do link ou da vitrine até o ingresso com QR Code. Cobre HU-040 a HU-042, HU-028, HU-023, HU-050 a HU-056, HU-060 e HU-120 a HU-122. Tudo em web responsivo, pensado primeiro para o celular.
+
+### 4.1 Fluxo
+
+```mermaid
+flowchart TD
+    V["B01 · Vitrine / busca"] -->|"Abrir evento"| P["B02 · Página do evento<br/>+ mapa de setores"]
+    LNK["Link compartilhado<br/>(com ou sem ?cupom=)"] --> P
+    P -->|"Clique em um setor<br/>ou na lista de ingressos"| T{"Tipo do setor"}
+    T -->|"Área livre"| Q["B03 · Escolher quantidade<br/>por tipo de ingresso"]
+    T -->|"Assentos numerados"| S["B04 · Escolher lugares<br/>(modelo cinema)"]
+    Q --> R["Reserva temporária<br/>15 min (HU-050)"]
+    S --> R
+    R --> LOGIN{"Logado?"}
+    LOGIN -->|Não| ACC["Entrar / criar conta<br/>ou continuar como convidado"]
+    ACC --> D
+    LOGIN -->|Sim| D["B05 · Dados dos participantes<br/>+ perguntas do evento"]
+    D --> PAY["B06 · Pagamento<br/>cupom · taxa · Pix ou cartão"]
+    PAY -->|"Pix confirmado / cartão aprovado<br/>/ pedido gratuito"| OK["B07 · Pedido confirmado<br/>ingressos com QR Code"]
+    PAY -->|"Cartão recusado"| PAY
+    R -.->|"Tempo esgotado"| EXP["Aviso: ingressos liberados<br/>[Escolher novamente]"]
+    EXP --> P
+    OK --> MY["Meus ingressos (HU-060)"]
+    OK --> MAIL["E-mail para cada participante"]
+```
+
+### B01 · Vitrine e busca (HU-040, HU-041)
+
+```
+┌──────────────────────────────────────────────┐
+│ Gestão de Shows            [Entrar] [☰]      │
+│ [🔍 Buscar show, artista ou local________]   │
+│ [Cidade: BH ▾] [Data ▾] [Categoria ▾] [Preço]│
+│                                              │
+│ Em destaque                                  │
+│ ┌────────────┐ ┌────────────┐ ┌────────────┐ │
+│ │ [capa]     │ │ [capa]     │ │ [capa]     │ │
+│ │ Show       │ │ Festival Z │ │ Teatro W   │ │
+│ │ Banda Y    │ │ 12/03 · BH │ │ 20/03 · BH │ │
+│ │ 15/03 · BH │ │ A partir de│ │ Esgotado   │ │
+│ │ a partir de│ │ R$ 80      │ │            │ │
+│ │ R$ 100     │ │            │ │            │ │
+│ └────────────┘ └────────────┘ └────────────┘ │
+│ Próximos shows · Por categoria               │
+└──────────────────────────────────────────────┘
+```
+- Só eventos publicados, públicos e com data futura. Busca ignora acentos e maiúsculas.
+- Preço exibido "a partir de", já informando se há taxa de serviço.
+
+### B02 · Página do evento com mapa de setores (HU-042, HU-028)
+
+```
+┌──────────────────────────────────────────────┐
+│ [capa]  Show Banda Y — Turnê 2027            │
+│ Sáb, 15/03/2027 · 21:00 · Arena Centro, BH   │
+│ [📅 Adicionar à agenda] [↗ Compartilhar]     │
+├──────────────────────────────────────────────┤
+│ Escolha seu setor          [Ver em lista ▾]  │
+│            ┌── PALCO ──┐                     │
+│ ┌───────┐ ┌───────────┐ ┌───────┐            │
+│ │Lateral│ │ VIP       │ │Lateral│            │
+│ │R$ 100 │ │ R$ 350    │ │R$ 100 │            │
+│ │Dispon.│ │ Últimos   │ │Dispon.│            │
+│ │       │ ├───────────┤ │       │            │
+│ │       │ │ Central   │ │       │            │
+│ │       │ │ R$ 150    │ │       │            │
+│ └───────┘ └───────────┘ └───────┘            │
+│ [♿ Área PCD · R$ 50]                         │
+│ ■VIP (lugar marcado) ■Central ■Lateral ■PCD  │
+├──────────────────────────────────────────────┤
+│ Ingressos — VIP                    [Todos ×] │
+│ VIP – Inteira  1º lote   R$ 350,00  [− 0 +]  │
+│ VIP – Meia     1º lote   R$ 175,00  [− 0 +]  │
+│   + taxa de serviço R$ 35,00 por ingresso    │
+│ Cupom aplicado: VIP20 (−20%)      [Remover]  │
+├──────────────────────────────────────────────┤
+│ Sobre · Local e mapa · Política · Produtor   │
+│ Acessibilidade: área PCD, rota acessível,    │
+│ acompanhante — como comprar ingresso PCD     │
+├──────────────────────────────────────────────┤
+│ 2 ingressos · R$ 595,00    [Escolher lugares]│
+└──────────────────────────────────────────────┘
+```
+- Clicar num setor filtra a lista de ingressos por ele; `[Ver em lista]` troca o mapa por uma lista de setores acessível por teclado e leitor de tela.
+- Situação do setor por texto (Disponível, Últimos ingressos, Esgotado), não só por cor.
+- Setor numerado: o botão do rodapé vira `[Escolher lugares]` e leva à **B04**; área livre: `[Continuar]` e vai direto à reserva.
+- Com link `?cupom=`, os preços já aparecem com desconto e a etiqueta do cupom.
+- Seção **Acessibilidade** informa os recursos do evento e como comprar ingresso PCD (Decreto 5.296/2004, art. 23-B).
+
+### B03 · Quantidade em setor de área livre
+
+- É a própria lista de ingressos da **B02** com os seletores `[− n +]`.
+- Respeita mín./máx. por pedido e limite por CPF; ao esgotar, o ingresso mostra "Esgotado" e oferece a lista de espera (Release 3).
+- **Ingresso PCD em área livre:** tipos próprios (ex.: "PCD — cadeirante + acompanhante") com aviso de que a condição pode ser comprovada na entrada; o acompanhante vem no mesmo pedido.
+
+### B04 · Escolha de lugares — setor numerado (HU-023)
+
+```
+┌──────────────────────────────────────────────┐
+│ ← Voltar   Setor VIP · escolha 2 lugares     │
+│        ╭──────── PALCO ────────╮             │
+│  A  1 2 3 4   5 6 7 8 9 10   11 12 13 14     │
+│  C  1 2 3 4   · · 7 8 9 10   11 12 13 14     │
+│  E  1 2 ♿ A   5 6 ✓ ✓ 9 10   A ♿ 13 14      │
+│  F  O 2 3 4   5 6 7 8 9 10   11 12 13 O      │
+│ □Livre ·Ocupado ✓Sua escolha ♿ A M O Reservado│
+├──────────────────────────────────────────────┤
+│ E7, E8 · VIP – Inteira  2 × R$ 350,00        │
+│ [Ver lugares em lista]          [Continuar →]│
+└──────────────────────────────────────────────┘
+```
+- O número de lugares a escolher vem da quantidade definida na **B02**; dá para ajustar aqui.
+- Lugares ocupados ou em carrinho de outra pessoa ficam indisponíveis em tempo real.
+- Ao tocar num lugar reservado (♿, M, O): aviso de comprovação na entrada e de que o lugar vizinho **A** é do acompanhante; até 24 h antes (72 h acima de 10 mil pessoas) só pode ser comprado como ingresso PCD.
+- No celular: pinça para zoom e lista alternativa por fileira.
+
+### B05 · Dados dos participantes (HU-051, HU-016)
+
+```
+┌──────────────────────────────────────────────┐
+│ ⏱ Seus ingressos estão reservados por 14:32  │
+│ ① Participantes ── ② Pagamento               │
+├──────────────────────────────────────────────┤
+│ Ingresso 1 · VIP – Inteira · E7              │
+│ [x] Usar meus dados                          │
+│ Nome [Maria Souza____]  CPF [___.___.___-__] │
+│ E-mail [maria@...____]                       │
+│ Tamanho da camiseta * [M ▾]   (pergunta do evento)│
+│                                              │
+│ Ingresso 2 · VIP – Meia · E8                 │
+│ Nome [__________]  CPF [__________]          │
+│ E-mail [__________]                          │
+│ ⚠ Meia-entrada: leve o documento que comprove│
+│   o direito no dia do evento.                │
+├──────────────────────────────────────────────┤
+│                               [Continuar →]  │
+└──────────────────────────────────────────────┘
+```
+- Sem login: e-mail e senha, login social ou "continuar como convidado" (conta criada pelo e-mail, Release 3).
+- CPF e e-mail validados por participante; cada participante recebe o próprio ingresso.
+
+### B06 · Pagamento (HU-052 a HU-055)
+
+```
+┌──────────────────────────────────────────────┐
+│ ⏱ 12:05   ① Participantes ✓ ── ② Pagamento   │
+├──────────────────────────────────────────────┤
+│ Resumo                                       │
+│ VIP – Inteira (E7)            R$ 350,00      │
+│ VIP – Meia (E8)               R$ 175,00      │
+│ Taxa de serviço               R$  52,50      │
+│ Cupom VIP20                  −R$ 105,00      │
+│ Total                         R$ 472,50      │
+│ [Tenho um cupom]                             │
+├──────────────────────────────────────────────┤
+│ (•) Pix — confirmação na hora                │
+│ ( ) Cartão de crédito — até 6x               │
+│                                              │
+│ [Gerar Pix]                                  │
+│  ▢▢▢ QR Code   [Copiar código Pix]           │
+│  Aguardando pagamento… expira com a reserva  │
+└──────────────────────────────────────────────┘
+```
+- Cupom inválido, expirado ou esgotado: mensagem com o motivo e a compra segue sem desconto.
+- Cartão: dados tokenizados pelo gateway, 3DS e antifraude; recusa volta para esta tela com o motivo.
+- Pedido gratuito pula o pagamento e vai para a confirmação (HU-120).
+
+### B07 · Pedido confirmado (HU-056, HU-120 a HU-122)
+
+```
+┌──────────────────────────────────────────────┐
+│ ✓ Compra confirmada! Pedido #48213           │
+│ Enviamos os ingressos para cada participante.│
+│                                              │
+│ ┌ Maria Souza · VIP – Inteira · E7 ────────┐ │
+│ │ ▢▢▢ QR Code     Show Banda Y · 15/03 21h │ │
+│ │ [Baixar PDF] [Adicionar à carteira]      │ │
+│ └──────────────────────────────────────────┘ │
+│ ┌ João Lima · VIP – Meia · E8 ─────────────┐ │
+│ │ ▢▢▢ QR Code   ⚠ Levar comprovante de meia │ │
+│ └──────────────────────────────────────────┘ │
+│ [Ver em Meus ingressos]  [📅 Adicionar à agenda]│
+└──────────────────────────────────────────────┘
+```
+- Um QR Code assinado por ingresso; Pix confirmado pelo retorno do gateway.
+- Se a emissão ou o e-mail falhar, o pedido fica "Confirmado — emissão pendente" e o sistema reprocessa (HU-122); o comprador vê os ingressos assim que emitidos.
+
+### 4.2 Cupom na compra (HU-052 / HU-134)
 
 ```mermaid
 flowchart LR
@@ -460,4 +649,5 @@ flowchart LR
 3. Publicação sem dados bancários para eventos **gratuitos**: confirmar que é permitida.
 4. Validar os wireframes com 3 a 5 produtores antes do protótipo de alta fidelidade.
 5. Mapa do local no celular: editar setores numa tela pequena é difícil. Sugestão: no celular só visualizar o mapa e editar nome, tipo, capacidade e categoria pela lista de setores.
-6. Confirmar com o jurídico se a distribuição dos lugares PCD "em todos os setores" fica só como recomendação.
+6. Checkout: confirmar se o comprador escolhe a quantidade antes (B02) ou durante a escolha de lugares (B04) em setor numerado.
+7. Confirmar com o jurídico se a distribuição dos lugares PCD "em todos os setores" fica só como recomendação.
