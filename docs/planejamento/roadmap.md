@@ -39,8 +39,8 @@ HU-038, HU-039, HU-045, HU-057, HU-059, HU-064, HU-065, HU-076, HU-086, HU-095, 
 
 ## Decisões em aberto
 
-1. Stack tecnológica: duas propostas a decidir — Django + PostgreSQL ([revisao-mvp.md](revisao-mvp.md)) ou híbrida Oracle com APEX, ORDS e front web ([arquitetura.md](arquitetura.md)).
-2. Gateway de pagamento (Mercado Pago, Pagar.me, Asaas, Stripe…).
+1. ~~Stack tecnológica~~ **Decidido (02/12/2026):** Django + PostgreSQL com API REST, sem Oracle ([arquitetura.md](arquitetura.md)).
+2. ~~Gateway de pagamento~~ **Decidido:** Cobranca-API. Falta escolher o banco do Pix, o convênio C6 para cartão e quem recebe o dinheiro (plataforma com repasse ou conta de cada produtora).
 3. Modelo de taxa de serviço e calendário de repasse.
 4. Política de cancelamento (prazo mínimo antes do evento) — validar com jurídico.
 5. Check-in: PWA web ou app nativo.
