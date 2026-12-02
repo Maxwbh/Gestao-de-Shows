@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Kits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F8FAFC}
+a{color:#1E40AF}a:hover{color:#1E3A8A}
+input,select{font:inherit;font-size:15px;color:#0F172A}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F8FAFC; min-height: 980px; position: relative">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; background: #FFFFFF; border-bottom: 1px solid #E2E8F0">
+    <a href="Main.dc.html" aria-label="Gestão de Shows, da M&amp;S do Brasil" style="display: inline-flex; align-items: center; gap: 10px; color: #0F172A; text-decoration: none">
+      <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: #1E40AF; color: #FFFFFF; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 14px; letter-spacing: -0.02em">M&amp;S</span>
+      <span style="display: flex; flex-direction: column; line-height: 1.15"><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 18px">Gestão de Shows</span><span style="font-size: 12px; font-weight: 500; color: #475569">M&amp;S do Brasil</span></span>
+    </a>
+    <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
+      <a href="Main.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #475569; font-weight: 500; font-size: 14px; text-decoration: none">Eventos</a>
+      <a href="Cupons.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #475569; font-weight: 500; font-size: 14px; text-decoration: none">Cupons</a>
+      <a href="Kits.dc.html" style="padding: 10px 14px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font-weight: 600; font-size: 14px; text-decoration: none">Kits</a>
+      <a href="#" style="padding: 10px 14px; border-radius: 8px; color: #475569; font-weight: 500; font-size: 14px; text-decoration: none">Financeiro</a>
+    </nav>
+    <span style="font-size: 14px; color: #475569">Produtora X</span>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 28px 32px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px">
+      <div>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 32px">Kits de ingressos</h1>
+        <span style="font-size: 14px; color: #475569">Show Banda Y · 15/03/2027 · vendidos ao público na página do evento, sem taxa de serviço</span>
+      </div>
+      <button onClick="{{ openNew }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">+ Criar kit</button>
+    </div>
+
+    <sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}">
+      <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin-bottom: 18px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px">
+        <span><strong>! Desconto pendente · Kit 4 Patrocinadores.</strong> 18 cupons com desconto a definir (3 já usados sem desconto). Prazo de uso: 10/03/2027 · lembrete em 7 dias.</span>
+        <button onClick="{{ openDef }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #A86200; border-radius: 6px; background: #FFFFFF; color: #6B3E00; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Definir desconto</button>
+      </div>
+    </sc-if>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px">
+      <sc-for list="{{ stats }}" as="k" hint-placeholder-count="4">
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px 16px">
+          <span style="display: block; font-size: 13px; color: #475569">{{ k.label }}</span>
+          <strong style="display: block; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px; margin-top: 4px">{{ k.value }}</strong>
+          <span style="display: block; font-size: 12px; color: #475569">{{ k.hint }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; overflow-x: auto">
+      <table style="width: 100%; min-width: 900px; border-collapse: collapse; font-size: 14px">
+        <thead><tr style="text-align: left; color: #475569; background: #F8FAFC">
+          <th style="padding: 12px 14px; font-weight: 600">Kit</th><th style="padding: 12px 14px; font-weight: 600">Composição e desconto</th><th style="padding: 12px 14px; font-weight: 600">Preço</th><th style="padding: 12px 14px; font-weight: 600">Vendidos</th><th style="padding: 12px 14px; font-weight: 600">Cupons usados</th><th style="padding: 12px 14px; font-weight: 600">Status</th><th style="padding: 12px 14px"><span style="position: absolute; left: -9999px">Ações</span></th></tr></thead>
+        <tbody>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+            <tr style="border-top: 1px solid #E2E8F0; vertical-align: top">
+              <td style="padding: 12px 14px; font-weight: 600">{{ r.name }}</td>
+              <td style="padding: 12px 14px; color: #0F172A; line-height: 1.45">{{ r.comp }}<span style="display: block; font-size: 12px; color: #475569">{{ r.valid }}</span></td>
+              <td style="padding: 12px 14px; white-space: nowrap">{{ r.price }}</td>
+              <td style="padding: 12px 14px; white-space: nowrap">{{ r.sold }}</td>
+              <td style="padding: 12px 14px; white-space: nowrap">{{ r.used }}</td>
+              <td style="padding: 12px 14px"><span style="{{ r.badge }}">{{ r.status }}</span></td>
+              <td style="padding: 6px 14px; text-align: right"><button onClick="{{ r.toggle }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ r.toggleLabel }}</button></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size: 13px; color: #475569; margin: 12px 0 0">Reservado para kits: VIP 38 de 140 · Setor Norte 36 de 400 · qualquer setor 0 (a reserva sai do setor no resgate). Valores de exemplo.</p>
+  </main>
+
+  <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; justify-content: flex-end">
+      <div role="dialog" aria-label="Novo kit" style="width: 100%; max-width: 620px; background: #FFFFFF; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <h2 style="margin: 0; font-size: 20px">Novo kit</h2>
+          <button onClick="{{ close }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+        <div>
+          <span style="display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 6px">Começar de um modelo</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ presets }}" as="p" hint-placeholder-count="6">
+              <button onClick="{{ p.pick }}" style="{{ p.style }}">{{ p.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; font-size: 13px; font-weight: 600; color: #475569">
+          <label style="display: flex; flex-direction: column; gap: 4px">Nome do kit *<input value="{{ kitName }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px">Preço do kit *<input value="{{ kitPrice }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px">Kits à venda<input value="50" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 14px; font-weight: 600">Itens do kit</span>
+          <sc-for list="{{ items }}" as="it" hint-placeholder-count="2">
+            <div style="{{ it.box }}">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+                <div style="display: flex; align-items: center; gap: 6px">
+                  <button onClick="{{ it.minus }}" aria-label="Menos" style="width: 40px; height: 40px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">−</button>
+                  <strong style="min-width: 28px; text-align: center; font-size: 18px">{{ it.qty }}</strong>
+                  <button onClick="{{ it.plus }}" aria-label="Mais" style="width: 40px; height: 40px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">+</button>
+                  <span style="font-size: 14px; color: #475569">{{ it.qtyLabel }}</span>
+                </div>
+                <button onClick="{{ it.nextSetor }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Setor: {{ it.setor }} ⇄</button>
+                <button onClick="{{ it.remove }}" style="min-height: 40px; padding: 0 10px; border: 0; background: none; color: #C0392B; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Remover</button>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
+                <sc-for list="{{ it.discs }}" as="d" hint-placeholder-count="4">
+                  <button onClick="{{ d.pick }}" style="{{ d.style }}">{{ d.label }}</button>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px">
+                <sc-for list="{{ it.vals }}" as="v" hint-placeholder-count="4">
+                  <button onClick="{{ v.pick }}" style="{{ v.style }}">{{ v.label }}</button>
+                </sc-for>
+              </div>
+              <button onClick="{{ it.toggleExtra }}" style="margin-top: 8px; min-height: 40px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; color: #0F172A; cursor: pointer; display: flex; align-items: center; gap: 8px"><span style="{{ it.checkStyle }}">{{ it.checkMark }}</span>Desconto extra (cupom adicional, sem reservar lugar)</button>
+              <span style="display: block; margin-top: 4px; font-size: 13px; color: #475569">{{ it.text }}</span>
+            </div>
+          </sc-for>
+          <button onClick="{{ addItem }}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px dashed #1E40AF; border-radius: 8px; background: #FFFFFF; color: #1E40AF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Adicionar item</button>
+        </div>
+
+        <button onClick="{{ toggleRes }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ resSwitch }}"><span style="{{ resKnob }}"></span></span>Reservar capacidade no setor ao vender o kit</button>
+
+        <div style="background: #F8FAFC; border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 1.5">
+          <strong style="display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 4px">Resumo</strong>{{ summary }}
+          <span style="display: block; color: #475569; font-size: 13px">Cada comprador do kit recebe {{ couponCount }} cupons individuais, de uso único. Sem taxa de serviço.</span>
+          <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}"><span style="display: block; color: #A86200; font-size: 13px">! Desconto a definir: até ser informado, o cupom pode ser usado, mas a compra sai sem desconto.</span></sc-if>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button onClick="{{ close }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+          <button onClick="{{ save }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Salvar e publicar kit</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ defOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; align-items: center; justify-content: center; padding: 24px">
+      <div role="dialog" aria-label="Definir desconto" style="width: 100%; max-width: 480px; background: #FFFFFF; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 20px">Definir desconto · Kit 4 Patrocinadores</h2>
+        <div style="display: flex; gap: 8px">
+          <sc-for list="{{ defOpts }}" as="o" hint-placeholder-count="4">
+            <button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button>
+          </sc-for>
+        </div>
+        <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: #0F172A">
+          <li>15 cupons não usados passam a "Disponível" com {{ defVal }}.</li>
+          <li>Os titulares do kit recebem e-mail com o novo desconto.</li>
+          <li>3 cupons já usados sem desconto não recebem desconto retroativo.</li>
+          <li>Depois do primeiro uso com desconto, o valor não pode mais mudar.</li>
+        </ul>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button onClick="{{ closeDef }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+          <button onClick="{{ confirmDef }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Confirmar {{ defVal }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 14px 32px; border-top: 1px solid #E2E8F0; background: #FFFFFF; font-size: 12px; color: #475569"><span><strong style="color: #1E40AF; font-family: 'Space Grotesk', Inter, sans-serif">M&amp;S do Brasil</strong> · Gestão de Shows</span><span>Protótipo · tema msbrasil (provisório)</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      drawer: false, defOpen: false, pending: true, defPick: '15%', reserve: true, preset: 4,
+      kitName: 'Kit 5 · VIP + Norte', kitPrice: 'R$ 850,00',
+      items: this.presetItems(4),
+      rows: [
+        { name: 'Kit 1 · Galera', comp: '5 ingressos gratuitos (qualquer setor) + 1 cupom extra de 10%', valid: '10% válido até 01/03/2027', price: 'R$ 540,00', sold: '12 / 40', used: '41 / 72', st: 'on' },
+        { name: 'Kit 2 · Fevereiro', comp: '5 ingressos com 10% de desconto', valid: 'Válido de 01/02 a 28/02/2027', price: 'R$ 30,00', sold: '20 / 50', used: '37 / 100', st: 'on' },
+        { name: 'Kit 3 · Última hora', comp: '3 ingressos com 5% de desconto', valid: 'Válido a partir de 10/03/2027', price: 'R$ 15,00', sold: '8 / 50', used: '0 / 24', st: 'on' },
+        { name: 'Kit 4 · Patrocinadores', comp: '3 ingressos com desconto a definir', valid: 'Válido até 10/03/2027', price: 'R$ 20,00', sold: '6 / 30', used: '3 / 18', st: 'pend' },
+        { name: 'Kit 5 · VIP + Norte', comp: '2 VIP + 3 Setor Norte (já pagos)', valid: 'Até o fim das vendas', price: 'R$ 850,00', sold: '12 / 20', used: '22 / 60', st: 'on' },
+        { name: 'Kit 6 · Casal VIP', comp: '2 VIP (já pagos)', valid: 'Até o fim das vendas', price: 'R$ 460,00', sold: '7 / 20', used: '9 / 14', st: 'off' }
+      ]
+    };
+  }
+  presetItems(n) {
+    const I = (qty, setor, disc, val, valid, extra) => ({ qty, setor, disc, val, valid, extra: !!extra });
+    return ({
+      1: [I(5, 'Qualquer setor', 'free', '100%', 'none'), I(1, 'Qualquer setor', 'pct', '10%', 'until', true)],
+      2: [I(5, 'Qualquer setor', 'pct', '10%', 'range')],
+      3: [I(3, 'Qualquer setor', 'pct', '5%', 'from')],
+      4: [I(3, 'Qualquer setor', 'tbd', '', 'until')],
+      5: [I(2, 'VIP', 'free', '100%', 'none'), I(3, 'Setor Norte', 'free', '100%', 'none')],
+      6: [I(2, 'VIP', 'free', '100%', 'none')]
+    })[n];
+  }
+  renderVals() {
+    const s = this.state;
+    const SETORES = ['Qualquer setor', 'VIP', 'Setor Norte', 'Central', 'Lateral'];
+    const DISCS = [{ id: 'free', label: 'Gratuito (já pago)' }, { id: 'pct', label: 'Percentual' }, { id: 'fix', label: 'R$ por ingresso' }, { id: 'tbd', label: 'A definir' }];
+    const VALIDS = [{ id: 'until', label: 'Até 01/03', text: 'válido até 01/03/2027' }, { id: 'range', label: 'De 01/02 a 28/02', text: 'válido de 01/02 a 28/02/2027' }, { id: 'from', label: 'A partir de 10/03', text: 'válido a partir de 10/03/2027' }, { id: 'none', label: 'Sem prazo', text: 'até o fim das vendas' }];
+    const pill = (on) => 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1E40AF' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0F172A') + ';font-weight:' + (on ? '600' : '500');
+    const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + bg + ';color:' + fg;
+    const upd = (i, patch) => this.setState({ items: s.items.map((x, j) => j === i ? { ...x, ...patch } : x) });
+    const discText = (it) => it.disc === 'free' ? 'gratuito' : it.disc === 'pct' ? it.val + ' de desconto' : it.disc === 'fix' ? 'R$ 20,00 de desconto' : 'desconto a definir';
+    const itemText = (it) => (it.extra ? '+ 1 cupom extra de ' + (it.val || '10%') : it.qty + (it.qty > 1 ? ' ingressos ' : ' ingresso ') + discText(it)) + (it.setor === 'Qualquer setor' ? ' em qualquer setor' : ' no setor ' + it.setor) + ', ' + VALIDS.find(v => v.id === it.valid).text;
+    const items = s.items.map((it, i) => ({
+      qty: it.qty, setor: it.setor,
+      qtyLabel: it.extra ? (it.qty > 1 ? 'cupons extras' : 'cupom extra') : (it.qty > 1 ? 'ingressos' : 'ingresso'),
+      box: 'border:1px solid ' + (it.extra ? '#67E8F9' : '#E2E8F0') + ';border-radius:8px;padding:12px;background:' + (it.extra ? '#F0FDFF' : '#FFFFFF'),
+      minus: () => upd(i, { qty: Math.max(1, it.qty - 1) }),
+      plus: () => upd(i, { qty: it.qty + 1 }),
+      nextSetor: () => upd(i, { setor: SETORES[(SETORES.indexOf(it.setor) + 1) % SETORES.length] }),
+      remove: () => this.setState({ items: s.items.filter((_, j) => j !== i) }),
+      discs: DISCS.map(d => ({ label: d.label, style: pill(it.disc === d.id), pick: () => upd(i, { disc: d.id, val: d.id === 'pct' ? (it.val && it.val !== '100%' ? it.val : '10%') : d.id === 'free' ? '100%' : '' }) })),
+      vals: VALIDS.map(v => ({ label: v.label, style: pill(it.valid === v.id), pick: () => upd(i, { valid: v.id }) })),
+      toggleExtra: () => upd(i, { extra: !it.extra, disc: !it.extra && it.disc === 'free' ? 'pct' : it.disc, val: !it.extra && it.disc === 'free' ? '10%' : it.val }),
+      checkStyle: 'width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2px solid ' + (it.extra ? '#1E40AF' : '#CBD5E1') + ';background:' + (it.extra ? '#1E40AF' : '#FFFFFF') + ';color:#FFFFFF',
+      checkMark: it.extra ? '✓' : '',
+      text: itemText(it)
+    }));
+    const st = { on: ['Ativo', badge('#E5F5EC', '#1E7B4F'), 'Pausar'], off: ['Pausado', badge('#F1F5F9', '#475569'), 'Reativar'], pend: ['Desconto pendente', badge('#FFF4E0', '#6B3E00'), 'Pausar'] };
+    const rows = s.rows.map((r, i) => ({ ...r, status: st[r.st][0], badge: st[r.st][1], toggleLabel: st[r.st][2],
+      toggle: () => this.setState({ rows: s.rows.map((x, j) => j === i ? { ...x, st: x.st === 'off' ? 'on' : 'off' } : x) }) }));
+    const couponCount = s.items.reduce((a, it) => a + it.qty, 0);
+    const pDef = ['5%', '10%', '15%', '20%'];
+    return {
+      rows, items, couponCount,
+      pending: s.pending,
+      stats: [
+        { label: 'Kits vendidos', value: '65', hint: 'de 210 à venda' },
+        { label: 'Receita de kits', value: 'R$ 24.570', hint: 'sem taxa de serviço' },
+        { label: 'Cupons usados', value: '112 / 288', hint: '176 disponíveis' },
+        { label: 'Desconto concedido', value: 'R$ 1.214', hint: 'kits 1 a 4' }
+      ],
+      drawer: s.drawer,
+      openNew: () => this.setState({ drawer: true }),
+      close: () => this.setState({ drawer: false }),
+      presets: [1, 2, 3, 4, 5, 6].map(n => ({ label: 'Kit ' + n, style: pill(s.preset === n), pick: () => this.setState({ preset: n, items: this.presetItems(n), kitName: s.rows[n - 1].name, kitPrice: s.rows[n - 1].price }) })),
+      kitName: s.kitName, kitPrice: s.kitPrice,
+      addItem: () => this.setState({ items: s.items.concat([{ qty: 1, setor: 'Qualquer setor', disc: 'pct', val: '10%', valid: 'none', extra: false }]) }),
+      toggleRes: () => this.setState({ reserve: !s.reserve }),
+      resSwitch: 'flex:none;width:44px;height:26px;border-radius:999px;position:relative;background:' + (s.reserve ? '#1E40AF' : '#CBD5E1'),
+      resKnob: 'position:absolute;top:3px;left:' + (s.reserve ? '21px' : '3px') + ';width:20px;height:20px;border-radius:50%;background:#FFFFFF',
+      summary: s.items.length ? s.items.map(itemText).join(' + ') + '.' + (s.reserve ? ' Lugares reservados ao vender o kit.' : ' Sem reserva de lugares.') : 'Adicione pelo menos um item.',
+      hasPending: s.items.some(it => it.disc === 'tbd'),
+      save: () => {
+        if (!s.items.length) return;
+        this.setState({ drawer: false, rows: [{ name: s.kitName + ' (cópia)', comp: s.items.map(itemText).join(' + '), valid: 'Novo', price: s.kitPrice, sold: '0 / 50', used: '0 / 0', st: s.items.some(it => it.disc === 'tbd') ? 'pend' : 'on' }].concat(s.rows) });
+      },
+      defOpen: s.defOpen, defVal: s.defPick + ' de desconto',
+      openDef: () => this.setState({ defOpen: true }),
+      closeDef: () => this.setState({ defOpen: false }),
+      defOpts: pDef.map(v => ({ label: v, style: pill(s.defPick === v) + ';flex:1', pick: () => this.setState({ defPick: v }) })),
+      confirmDef: () => this.setState({ defOpen: false, pending: false, rows: s.rows.map(r => r.st === 'pend' ? { ...r, st: 'on', comp: '3 ingressos com ' + s.defPick + ' de desconto' } : r) })
+    };
+  }
+}
+</script>
+</body>
+</html>

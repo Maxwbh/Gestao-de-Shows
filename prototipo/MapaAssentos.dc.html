@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mapa de assentos estilo cinema</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F8FAFC}
+a{color:#1E40AF}a:hover{color:#1E3A8A}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F8FAFC; min-height: 980px">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #E2E8F0">
+    <a href="MapaLocal.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #475569; font-size: 14px; font-weight: 500; text-decoration: none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Mapa de setores</a>
+    <div style="display: flex; flex-direction: column; align-items: center">
+      <strong style="font-size: 16px">Setor VIP · assentos numerados</strong>
+      <span style="font-size: 12px; color: #475569">Arena Centro · modelo sala de cinema · 140 lugares</span>
+    </div>
+    <div role="group" aria-label="Visão" style="display: inline-flex; border: 1px solid #CBD5E1; border-radius: 6px; overflow: hidden">
+      <button onClick="{{ viewAdmin }}" style="{{ adminTab }}">Edição (administrador)</button>
+      <button onClick="{{ viewBuyer }}" style="{{ buyerTab }}">Compra (comprador)</button>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; padding: 20px 24px; align-items: flex-start">
+    <section aria-label="Mapa de assentos" style="flex: 999 1 620px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <sc-if value="{{ admin }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; font-weight: 600; color: #475569">Escolha o tipo e clique nos lugares para aplicar</span>
+          <div role="group" aria-label="Tipo de lugar" style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ brushes }}" as="b" hint-placeholder-count="6">
+              <button onClick="{{ b.pick }}" aria-pressed="{{ b.pressed }}" style="{{ b.style }}"><span style="{{ b.chip }}">{{ b.sym }}</span>{{ b.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ buyer }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 14px; color: #475569">Escolha até 4 lugares. Lugares reservados por lei aparecem com símbolo próprio.</span>
+      </sc-if>
+
+      <div style="overflow-x: auto">
+        <div style="min-width: 600px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0">
+          <div style="width: 70%; height: 10px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: #1E40AF"></div>
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.2em; color: #475569; margin-bottom: 14px">TELA / PALCO</span>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+            <div style="display: flex; align-items: center; gap: 4px">
+              <span style="width: 22px; text-align: center; font-size: 13px; font-weight: 700; color: #475569">{{ r.letter }}</span>
+              <sc-for list="{{ r.seats }}" as="s" hint-placeholder-count="14">
+                <button onClick="{{ s.click }}" aria-label="{{ s.aria }}" aria-pressed="{{ s.pressed }}" style="{{ s.style }}">{{ s.text }}</button>
+              </sc-for>
+              <span style="width: 22px; text-align: center; font-size: 13px; font-weight: 700; color: #475569">{{ r.letter }}</span>
+            </div>
+          </sc-for>
+          <span style="margin-top: 10px; font-size: 12px; font-weight: 600; color: #475569">↓ ENTRADA · rota acessível pelo corredor central</span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: #475569; border-top: 1px solid #E2E8F0; padding-top: 12px">
+        <sc-for list="{{ legend }}" as="l" hint-placeholder-count="8">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="{{ l.chip }}">{{ l.sym }}</span>{{ l.label }}</span>
+        </sc-for>
+      </div>
+    </section>
+
+    <aside style="flex: 1 1 300px; max-width: 380px; display: flex; flex-direction: column; gap: 14px">
+      <sc-if value="{{ admin }}" hint-placeholder-val="{{ true }}">
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 15px">Lugares reservados neste setor</h2>
+          <span style="font-size: 12px; color: #475569">Entram na cota do evento todo, calculada no <a href="MapaLocal.dc.html">mapa do local</a>. Referência abaixo: o mínimo se este setor fosse o local inteiro ({{ capacity }} lugares).</span>
+          <sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-top: 1px solid #F1F5F9; font-size: 14px">
+              <span style="{{ c.style }}">{{ c.sym }} {{ c.label }}</span>
+              <span style="font-size: 12px; color: #475569">{{ c.detail }}</span>
+            </div>
+          </sc-for>
+          <div style="background: #F8FAFC; border-radius: 6px; padding: 10px 12px; font-size: 12px; color: #475569; line-height: 1.5">Lugares reservados ficam bloqueados para o público geral até 24 h antes do evento (72 h em locais acima de 10 mil pessoas) e só são liberados se os demais lugares do setor estiverem esgotados.</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ buyer }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 15px">Seus lugares</h2>
+          <span style="font-size: 14px">{{ pickedText }}</span>
+          <sc-if value="{{ accNotice }}" hint-placeholder-val="{{ false }}">
+            <div role="note" style="border: 1px solid #1E40AF; background: #E6EDFA; border-radius: 6px; padding: 10px 12px; font-size: 13px; color: #1E3A8A; line-height: 1.5">ℹ Você escolheu um lugar reservado a pessoas com deficiência ou mobilidade reduzida. A condição poderá ser comprovada na entrada. O lugar ao lado é reservado ao acompanhante.</div>
+          </sc-if>
+          <div style="display: flex; justify-content: space-between; font-size: 15px; border-top: 1px solid #E2E8F0; padding-top: 10px"><span>Total</span><strong>{{ totalText }}</strong></div>
+          <button style="min-height: 48px; border: 0; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Continuar para o pagamento</button>
+          <span style="font-size: 12px; color: #475569">Prefere uma lista? <a href="#">Ver lugares em formato de lista</a></span>
+        </div>
+      </sc-if>
+
+      <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0 0 4px; font-size: 15px">Lugares por tipo</h2>
+        <sc-for list="{{ counts }}" as="c" hint-placeholder-count="6">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="{{ c.chip }}">{{ c.sym }}</span><span style="flex: 1">{{ c.label }}</span><strong>{{ c.n }}</strong></div>
+        </sc-for>
+      </div>
+    </aside>
+  </div>
+  <footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 14px 32px; border-top: 1px solid #E2E8F0; background: #FFFFFF; font-size: 12px; color: #475569"><span><strong style="color: #1E40AF; font-family: 'Space Grotesk', Inter, sans-serif">M&amp;S do Brasil</strong> · Gestão de Shows</span><span>Protótipo · tema msbrasil (provisório)</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const t = {};
+    ['E3', 'E12', 'J7'].forEach(k => t[k] = 'cad');
+    ['E4', 'E11', 'J8'].forEach(k => t[k] = 'aco');
+    ['A1', 'F1', 'F14'].forEach(k => t[k] = k === 'A1' ? 'mob' : 'obe');
+    this.state = { mode: 'admin', brush: 'cad', types: t, picked: [] };
+    this.sold = { C5: 1, C6: 1, D7: 1, D8: 1, G3: 1, G4: 1, H9: 1, H10: 1, B10: 1, I6: 1 };
+  }
+  renderVals() {
+    const s = this.state;
+    const T = {
+      com: { label: 'Comum', sym: '', bg: '#FFFFFF', fg: '#0F172A', bd: '#94A3B8' },
+      cad: { label: 'Espaço p/ cadeira de rodas', sym: '♿', bg: '#1E40AF', fg: '#FFFFFF', bd: '#1E40AF' },
+      aco: { label: 'Acompanhante', sym: 'A', bg: '#E6EDFA', fg: '#1E3A8A', bd: '#1E40AF' },
+      mob: { label: 'PCD / mobilidade reduzida', sym: 'M', bg: '#1E7B4F', fg: '#FFFFFF', bd: '#1E7B4F' },
+      obe: { label: 'Pessoa obesa (assento largo)', sym: 'O', bg: '#A86200', fg: '#FFFFFF', bd: '#A86200' },
+      blq: { label: 'Bloqueado', sym: '×', bg: '#E2E8F0', fg: '#475569', bd: '#E2E8F0' }
+    };
+    const chip = (k) => 'width:22px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none;background:' + T[k].bg + ';color:' + T[k].fg + ';border:1px solid ' + T[k].bd;
+    const admin = s.mode === 'admin';
+    const letters = 'ABCDEFGHIJ'.split('');
+    const typeOf = (id) => s.types[id] || 'com';
+    const rows = letters.map(L => ({
+      letter: L,
+      seats: Array.from({ length: 14 }, (_, i) => {
+        const n = i + 1, id = L + n, k = typeOf(id);
+        const sold = !admin && !!this.sold[id];
+        const picked = !admin && s.picked.indexOf(id) >= 0;
+        let bg = T[k].bg, fg = T[k].fg, bd = T[k].bd, text = T[k].sym || String(n);
+        if (sold) { bg = '#CBD5E1'; fg = '#475569'; bd = '#CBD5E1'; text = '·'; }
+        if (picked) { bg = '#0F172A'; fg = '#FFFFFF'; bd = '#0F172A'; text = '✓'; }
+        const gap = (n === 4 || n === 10) ? 'margin-right:18px;' : '';
+        const wide = k === 'obe' ? 'width:40px;' : 'width:30px;';
+        return {
+          text, pressed: picked ? 'true' : 'false',
+          aria: 'Fileira ' + L + ', lugar ' + n + ', ' + (sold ? 'ocupado' : T[k].label),
+          style: wide + 'height:30px;border-radius:6px 6px 3px 3px;font:inherit;font-size:11px;font-weight:700;padding:0;' + gap + 'background:' + bg + ';color:' + fg + ';border:1.5px solid ' + bd + ';cursor:' + (sold || (!admin && k === 'blq') ? 'not-allowed' : 'pointer'),
+          click: () => {
+            if (admin) {
+              const nt = Object.assign({}, s.types);
+              if (s.brush === 'com') delete nt[id]; else nt[id] = s.brush;
+              this.setState({ types: nt });
+            } else if (!sold && k !== 'blq') {
+              const has = s.picked.indexOf(id) >= 0;
+              if (has) this.setState({ picked: s.picked.filter(x => x !== id) });
+              else if (s.picked.length < 4) this.setState({ picked: s.picked.concat([id]) });
+            }
+          }
+        };
+      })
+    }));
+    const all = Object.values(s.types);
+    const count = (k) => all.filter(x => x === k).length;
+    const blocked = count('blq');
+    const capacity = 140 - blocked;
+    const need = capacity <= 1000 ? Math.max(1, Math.ceil(capacity * 0.02)) : 20 + Math.ceil((capacity - 1000) * 0.01);
+    const seatsRes = count('mob') + count('obe');
+    const needObe = Math.max(1, Math.ceil(need * 0.5));
+    const cads = Object.keys(s.types).filter(id => s.types[id] === 'cad');
+    const companionOk = cads.every(id => {
+      const L = id[0], n = parseInt(id.slice(1), 10);
+      return typeOf(L + (n - 1)) === 'aco' || typeOf(L + (n + 1)) === 'aco';
+    });
+    const ck = (ok, label, detail) => ({ sym: ok ? '✓' : '✗', label, detail, style: 'font-weight:600;color:' + (ok ? '#1E7B4F' : '#C0392B') });
+    const checks = [
+      ck(count('cad') >= need, 'Espaços para cadeira de rodas: ' + count('cad') + ' de ' + need, '2% da lotação, mínimo 1 (§ 1º, I, a)'),
+      ck(seatsRes >= need, 'Assentos PCD/mobilidade reduzida: ' + seatsRes + ' de ' + need, '2% da lotação, mínimo 1 (§ 1º, I, b)'),
+      ck(count('obe') >= needObe, 'Assentos para pessoa obesa: ' + count('obe') + ' de ' + needObe, '50% dos assentos reservados, mínimo 1 (§ 2º)'),
+      ck(companionOk && cads.length > 0, 'Acompanhante ao lado de cada espaço', 'Lugar de acompanhante vizinho (§ 3º)')
+    ];
+    const brushes = ['cad', 'aco', 'mob', 'obe', 'blq', 'com'].map(k => {
+      const on = s.brush === k;
+      return { label: T[k].label, sym: T[k].sym, chip: chip(k), pressed: on ? 'true' : 'false', pick: () => this.setState({ brush: k }),
+        style: 'display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;border:2px solid ' + (on ? '#1E40AF' : '#E2E8F0') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:#0F172A;font-weight:' + (on ? '600' : '500') };
+    });
+    const legendKeys = ['com', 'cad', 'aco', 'mob', 'obe', 'blq'];
+    const legend = legendKeys.map(k => ({ label: T[k].label, sym: T[k].sym, chip: chip(k) })).concat(admin ? [] : [
+      { label: 'Ocupado', sym: '·', chip: 'width:22px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;background:#CBD5E1;color:#475569' },
+      { label: 'Sua escolha', sym: '✓', chip: 'width:22px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#0F172A;color:#FFFFFF' }
+    ]);
+    const tab = (on) => 'min-height:40px;padding:0 14px;border:0;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:' + (on ? '#1E40AF' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0F172A');
+    const pickedAcc = s.picked.some(id => ['cad', 'mob', 'obe', 'aco'].indexOf(typeOf(id)) >= 0);
+    return {
+      admin, buyer: !admin, rows, brushes, legend, checks, capacity,
+      adminTab: tab(admin), buyerTab: tab(!admin),
+      viewAdmin: () => this.setState({ mode: 'admin' }), viewBuyer: () => this.setState({ mode: 'buyer' }),
+      counts: legendKeys.map(k => ({ label: T[k].label, sym: T[k].sym, chip: chip(k), n: k === 'com' ? 140 - all.length : count(k) })),
+      pickedText: s.picked.length ? s.picked.join(', ') : 'Nenhum lugar escolhido',
+      accNotice: pickedAcc,
+      totalText: 'R$ ' + (s.picked.length * 80).toFixed(2).replace('.', ',')
+    };
+  }
+}
+</script>
+</body>
+</html>

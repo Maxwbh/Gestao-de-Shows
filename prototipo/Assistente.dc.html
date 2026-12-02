@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Assistente de criação de evento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F8FAFC}
+a{color:#1E40AF}a:hover{color:#1E3A8A}
+input,select,textarea{font:inherit;font-size:15px;color:#0F172A}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F8FAFC; min-height: 1000px; position: relative">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #E2E8F0">
+    <a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #475569; font-size: 14px; font-weight: 500; text-decoration: none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Sair para Meus eventos</a>
+    <strong style="font-size: 16px">Novo evento</strong>
+    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #1E7B4F">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Salvo às 14:32</span>
+  </header>
+
+  <nav aria-label="Etapas" style="background: #FFFFFF; border-bottom: 1px solid #E2E8F0">
+    <ol style="list-style: none; margin: 0 auto; max-width: 960px; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ steps }}" as="st" hint-placeholder-count="4">
+        <li style="flex: 1 1 180px">
+          <button onClick="{{ st.go }}" style="{{ st.style }}">
+            <span style="{{ st.dot }}">{{ st.mark }}</span>{{ st.label }}</button>
+        </li>
+      </sc-for>
+    </ol>
+  </nav>
+
+  <main style="max-width: 960px; margin: 0 auto; padding: 32px; box-sizing: border-box">
+
+    <sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+      <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 22px">
+        <div><h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px">Sobre o evento</h1>
+        <p style="margin: 0; color: #475569; font-size: 14px">Só o nome é obrigatório para salvar o rascunho.</p></div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Nome do evento *
+          <input value="Show Banda Y — Turnê 2027" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Categoria *
+            <select style="min-height: 48px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Show / Música</option><option>Teatro</option><option>Festa</option></select></label>
+          <label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Classificação etária
+            <select style="min-height: 48px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Livre</option><option>16 anos</option><option>18 anos</option></select></label>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 14px; font-weight: 600">Imagem de capa</span>
+          <div style="border: 2px dashed #CBD5E1; border-radius: 8px; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 8px; background: #F8FAFC">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="m21 16-5-5-9 9"></path></svg>
+            <span style="font-size: 14px; color: #475569">Arraste a imagem aqui ou <button style="border: 0; background: none; color: #1E40AF; font: inherit; font-weight: 600; cursor: pointer; padding: 0">selecione um arquivo</button></span>
+            <span style="font-size: 12px; color: #475569">JPG, PNG ou WebP até 5 MB · você recorta em seguida</span>
+          </div>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Descrição
+          <textarea rows="4" style="padding: 12px 14px; border: 1px solid #CBD5E1; border-radius: 6px; resize: vertical">A Banda Y volta aos palcos com a turnê 2027.</textarea></label>
+        <button style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; background: none; color: #1E40AF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>Mais opções (visibilidade, política, perguntas de inscrição)</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 22px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px">Data e local</h1>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Início *
+            <input value="15/03/2027  21:00" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Término *
+            <input value="16/03/2027  02:00" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Fuso horário
+            <select style="min-height: 48px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>America/Sao_Paulo</option></select></label>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
+          <label style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Local *
+            <input value="Arena Centro" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+          <button style="min-height: 48px; padding: 0 18px; border: 1px solid #1E40AF; border-radius: 6px; background: #FFFFFF; color: #1E40AF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Novo local</button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; border: 1px solid #E2E8F0; border-radius: 8px; padding: 16px">
+          <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px">
+            <strong style="font-size: 15px">Arena Centro</strong>
+            <span style="font-size: 14px; color: #475569">Rua A, 100 — Centro, Belo Horizonte/MG</span>
+            <span style="font-size: 14px; color: #475569">Capacidade: 2.000 · setor único "Geral" criado automaticamente</span>
+          </div>
+          <div style="flex: 0 1 220px; min-height: 96px; border-radius: 8px; background: #E3E9E4; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #3F5245">Mapa</div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 8px; background: #E6EDFA">
+          <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px; font-size: 14px"><strong style="color: #1E3A8A">Separar ingressos por área?</strong><span style="color: #475569">Desenhe palco, pista, camarotes e área PCD e ligue cada setor a uma categoria de ingresso.</span></div>
+          <a href="MapaLocal.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Desenhar mapa do local</a>
+        </div>
+        <button style="align-self: flex-start; min-height: 44px; border: 0; background: none; color: #1E40AF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0">› Mais opções (várias sessões)</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px">Ingressos</h1>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 14px; font-weight: 600">Comece por um modelo</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button style="min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">Gratuito</button>
+            <button onClick="{{ addTicket }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #1E40AF; border-radius: 999px; background: #E6EDFA; color: #1E3A8A; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Inteira + Meia</button>
+            <button style="min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">Pista + Camarote</button>
+            <button onClick="{{ openLotes }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">Lotes progressivos</button>
+          </div>
+        </div>
+        <div style="border: 1px solid #E2E8F0; border-radius: 8px; overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px">
+            <thead><tr style="background: #F8FAFC; text-align: left; color: #475569">
+              <th style="padding: 12px 16px; font-weight: 600">Ingresso</th><th style="padding: 12px 16px; font-weight: 600">Lote</th><th style="padding: 12px 16px; font-weight: 600">Preço</th><th style="padding: 12px 16px; font-weight: 600">Qtd.</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ tickets }}" as="t" hint-placeholder-count="2">
+                <tr style="border-top: 1px solid #E2E8F0"><td style="padding: 12px 16px; font-weight: 500">{{ t.nome }}</td><td style="padding: 12px 16px; color: #475569">{{ t.lote }}</td><td style="padding: 12px 16px">{{ t.preco }}</td><td style="padding: 12px 16px">{{ t.qtd }}</td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+          <sc-if value="{{ noTickets }}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; padding: 20px 16px; color: #475569; font-size: 14px">Nenhum ingresso ainda. Escolha um modelo acima.</p>
+          </sc-if>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px">
+          <button onClick="{{ addTicket }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Adicionar ingresso</button>
+          <button onClick="{{ openLotes }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Gerar lotes</button>
+        </div>
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px">
+          <legend style="font-weight: 600; margin-bottom: 8px">Taxa de serviço</legend>
+          <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="taxa" checked> Paga pelo comprador</label>
+          <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="taxa"> Absorvida por mim</label>
+        </fieldset>
+        <sc-if value="{{ hasMeia }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 6px; background: #E5F5EC; color: #1E7B4F; font-size: 14px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Meia-entrada: 40% dos ingressos (mínimo legal: 40%)</div>
+        </sc-if>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+      <section style="display: flex; flex-wrap: wrap; gap: 20px">
+        <div style="flex: 999 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px">Revisar e publicar</h1>
+          <div style="display: flex; gap: 16px; align-items: flex-start">
+            <div style="width: 120px; height: 80px; flex: none; border-radius: 8px; background: #0F172A"></div>
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #475569">
+              <strong style="font-size: 17px; color: #0F172A">Show Banda Y — Turnê 2027</strong>
+              <span>15/03/2027 às 21:00 · Arena Centro</span>
+              <span>{{ ticketSummary }}</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button onClick="{{ go1 }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Editar básico</button>
+            <button onClick="{{ go2 }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Editar data e local</button>
+            <button onClick="{{ go3 }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Editar ingressos</button>
+          </div>
+          <div style="border-top: 1px solid #E2E8F0; padding-top: 16px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 14px; font-weight: 600">Promoção (opcional)</span>
+            <sc-if value="{{ noCoupon }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ openCupom }}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px dashed #1E40AF; border-radius: 6px; background: #FFFFFF; color: #1E40AF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Criar cupom de lançamento</button>
+            </sc-if>
+            <sc-if value="{{ hasCoupon }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 6px; background: #E6EDFA; font-size: 14px; color: #1E3A8A"><strong>{{ couponCode }}</strong> · 10% em todos os ingressos · sem limite de usos</div>
+            </sc-if>
+          </div>
+          <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px">
+            <legend style="font-weight: 600; margin-bottom: 6px">Publicação</legend>
+            <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="pub" checked> Agora</label>
+            <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="pub"> Agendar</label>
+          </fieldset>
+        </div>
+        <aside style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px; align-self: flex-start">
+          <h2 style="margin: 0; font-size: 16px">Checklist</h2>
+          <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #475569">Obrigatórios</span>
+          <sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+              <span style="{{ c.style }}">{{ c.icon }} {{ c.label }}</span>
+              <sc-if value="{{ c.pending }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ c.fix }}" style="align-self: flex-start; min-height: 36px; padding: 0 10px; margin-left: 20px; border: 0; border-radius: 6px; background: #FDECEC; color: #C0392B; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ c.action }}</button>
+              </sc-if>
+            </div>
+          </sc-for>
+          <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-top: 6px">Recomendados</span>
+          <div style="font-size: 14px; color: #A86200">! Descrição com menos de 200 caracteres
+            <button onClick="{{ go1 }}" style="display: block; min-height: 36px; border: 0; background: none; color: #1E40AF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0 0 0 14px">Ir para Básico</button></div>
+        </aside>
+      </section>
+    </sc-if>
+
+    <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px">
+      <sc-if value="{{ notFirst }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ back }}" style="min-height: 48px; padding: 0 20px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">← Voltar</button>
+      </sc-if>
+      <div style="flex: 1"></div>
+      <button onClick="{{ openPreview }}" style="min-height: 48px; padding: 0 20px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Pré-visualizar</button>
+      <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ next }}" style="min-height: 48px; padding: 0 24px; border: 0; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Próximo →</button>
+      </sc-if>
+      <sc-if value="{{ canPublish }}" hint-placeholder-val="{{ false }}">
+        <a href="Publicado.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 6px; background: #1E7B4F; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">Publicar evento</a>
+      </sc-if>
+      <sc-if value="{{ blocked }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+          <button disabled style="min-height: 48px; padding: 0 24px; border: 0; border-radius: 6px; background: #CBD5E1; color: #475569; font: inherit; font-size: 15px; font-weight: 600">Publicar evento</button>
+          <span style="font-size: 13px; color: #C0392B">Resolva 1 item obrigatório para publicar.</span>
+        </div>
+      </sc-if>
+    </footer>
+  </main>
+
+  <sc-if value="{{ lotes }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 120px 16px">
+      <div role="dialog" aria-label="Gerar lotes" style="width: 100%; max-width: 480px; background: #FFFFFF; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.25)">
+        <h2 style="margin: 0; font-size: 20px">Gerar lotes</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 13px; font-weight: 600">
+          <label style="display: flex; flex-direction: column; gap: 4px">Nº de lotes<input value="3" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px">Qtd. por lote<input value="100" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px">Preço inicial<input value="R$ 80,00" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px">Aumento entre lotes<input value="20%" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+        </div>
+        <div style="background: #F8FAFC; border-radius: 6px; padding: 12px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 6px">
+          <strong style="font-size: 13px; color: #475569">Prévia · virada ao esgotar</strong>
+          <span>1º lote · R$ 80,00 · 100 un</span><span>2º lote · R$ 96,00 · 100 un</span><span>3º lote · R$ 115,20 · 100 un</span>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button onClick="{{ closeLotes }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+          <button onClick="{{ applyLotes }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Criar 3 lotes</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ cupom }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; justify-content: flex-end">
+      <div role="dialog" aria-label="Novo cupom" style="width: 100%; max-width: 420px; background: #FFFFFF; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px">Novo cupom</h2>
+          <button onClick="{{ closeCupom }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+        <span style="font-size: 14px; color: #1E7B4F">✓ Evento: Show Banda Y — 15/03</span>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Código *
+          <span style="display: flex; gap: 8px"><input value="{{ couponCode }}" style="flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; text-transform: uppercase"><button onClick="{{ genCode }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #1E40AF; border-radius: 8px; background: #FFFFFF; color: #1E40AF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Gerar código</button></span></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Desconto (%) *
+          <input value="10" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+        <div style="background: #F8FAFC; border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 1.5">10% de desconto em todos os ingressos do Show Banda Y, válido até o fim das vendas.<br><span style="color: #A86200">! Sem limite de usos.</span></div>
+        <div style="flex: 1"></div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button onClick="{{ closeCupom }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+          <button onClick="{{ saveCupom }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Salvar cupom</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ preview }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: #FFFFFF; display: flex; flex-direction: column">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; background: #FFF4D6; border-bottom: 1px solid #E8D9A8; font-size: 14px; font-weight: 600; color: #6B4E00">PRÉ-VISUALIZAÇÃO — NÃO PUBLICADO
+        <button onClick="{{ closePreview }}" style="min-height: 40px; padding: 0 16px; border: 1px solid #6B4E00; border-radius: 8px; background: transparent; color: #6B4E00; font: inherit; font-weight: 600; cursor: pointer">Fechar prévia</button></div>
+      <div style="height: 260px; background: #0F172A; display: flex; align-items: flex-end; padding: 32px; box-sizing: border-box"><h1 style="margin: 0; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-size: 40px">Show Banda Y — Turnê 2027</h1></div>
+      <div style="max-width: 960px; width: 100%; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px">
+        <div style="flex: 999 1 400px; font-size: 15px; color: #475569; line-height: 1.6"><p style="margin: 0 0 8px"><strong style="color: #0F172A">15/03/2027 às 21:00</strong> · Arena Centro, Belo Horizonte/MG</p><p style="margin: 0">A Banda Y volta aos palcos com a turnê 2027.</p></div>
+        <div style="flex: 1 1 260px; border: 1px solid #E2E8F0; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong>Ingressos</strong><span>{{ ticketSummary }}</span>
+          <button disabled style="min-height: 48px; border: 0; border-radius: 6px; background: #CBD5E1; color: #475569; font: inherit; font-weight: 600">Comprar (desativado na prévia)</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 14px 32px; border-top: 1px solid #E2E8F0; background: #FFFFFF; font-size: 12px; color: #475569"><span><strong style="color: #1E40AF; font-family: 'Space Grotesk', Inter, sans-serif">M&amp;S do Brasil</strong> · Gestão de Shows</span><span>Protótipo · tema msbrasil (provisório)</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { step: 1, tickets: [], lotes: false, cupom: false, preview: false, bank: false, coupon: null, code: 'SHOW10-K7P2' };
+  }
+  renderVals() {
+    const s = this.state;
+    const labels = ['Básico', 'Data e local', 'Ingressos', 'Revisar e publicar'];
+    const steps = labels.map((label, i) => {
+      const n = i + 1, active = n === s.step, done = n < s.step;
+      return {
+        label, mark: done ? '✓' : String(n),
+        go: () => this.setState({ step: n }),
+        style: 'width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:6px;border:0;cursor:pointer;font:inherit;font-size:14px;font-weight:' + (active ? '700' : '500') + ';background:' + (active ? '#E6EDFA' : 'transparent') + ';color:' + (active ? '#1E3A8A' : '#475569'),
+        dot: 'width:26px;height:26px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:' + (active ? '#1E40AF' : done ? '#1E7B4F' : '#E2E8F0') + ';color:' + (active || done ? '#FFFFFF' : '#475569')
+      };
+    });
+    const hasT = s.tickets.length > 0;
+    const total = s.tickets.reduce((a, t) => a + t.n, 0);
+    const checks = [
+      { label: 'Nome e categoria', ok: true },
+      { label: 'Data e local', ok: true },
+      { label: 'Ao menos 1 ingresso', ok: hasT, action: 'Ir para Ingressos', fix: () => this.setState({ step: 3 }) },
+      { label: 'Dados bancários', ok: s.bank, action: 'Cadastrar agora', fix: () => this.setState({ bank: true }) }
+    ].map(c => ({ ...c, pending: !c.ok, icon: c.ok ? '✓' : '✗', style: 'color:' + (c.ok ? '#1E7B4F' : '#C0392B') + ';font-weight:500' }));
+    const ready = hasT && s.bank;
+    return {
+      steps, s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4,
+      notFirst: s.step > 1, notLast: s.step < 4,
+      canPublish: s.step === 4 && ready, blocked: s.step === 4 && !ready,
+      next: () => this.setState({ step: Math.min(4, s.step + 1) }),
+      back: () => this.setState({ step: Math.max(1, s.step - 1) }),
+      go1: () => this.setState({ step: 1 }), go2: () => this.setState({ step: 2 }), go3: () => this.setState({ step: 3 }),
+      tickets: s.tickets, noTickets: !hasT,
+      hasMeia: s.tickets.some(t => t.meia),
+      ticketSummary: hasT ? s.tickets.length + ' ingresso(s) · ' + total + ' unidades' : 'Nenhum ingresso cadastrado',
+      addTicket: () => this.setState({ tickets: s.tickets.concat([
+        { nome: 'Pista — Inteira', lote: '1º lote', preco: 'R$ 100,00', qtd: 300, n: 300 },
+        { nome: 'Pista — Meia', lote: '1º lote', preco: 'R$ 50,00', qtd: 200, n: 200, meia: true }]) }),
+      lotes: s.lotes, openLotes: () => this.setState({ lotes: true }), closeLotes: () => this.setState({ lotes: false }),
+      applyLotes: () => this.setState({ lotes: false, tickets: s.tickets.concat([
+        { nome: 'Camarote', lote: '1º lote', preco: 'R$ 80,00', qtd: 100, n: 100 },
+        { nome: 'Camarote', lote: '2º lote', preco: 'R$ 96,00', qtd: 100, n: 100 },
+        { nome: 'Camarote', lote: '3º lote', preco: 'R$ 115,20', qtd: 100, n: 100 }]) }),
+      checks,
+      cupom: s.cupom, openCupom: () => this.setState({ cupom: true }), closeCupom: () => this.setState({ cupom: false }),
+      saveCupom: () => this.setState({ cupom: false, coupon: s.code }),
+      genCode: () => this.setState({ code: 'SHOW10-' + Math.random().toString(36).slice(2, 6).toUpperCase() }),
+      couponCode: s.coupon || s.code, hasCoupon: !!s.coupon, noCoupon: !s.coupon,
+      preview: s.preview, openPreview: () => this.setState({ preview: true }), closePreview: () => this.setState({ preview: false })
+    };
+  }
+}
+</script>
+</body>
+</html>
