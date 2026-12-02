@@ -1,137 +1,162 @@
-# Arquitetura
+# Arquitetura — duas frentes: Oracle e Django
 
-**Decisão (02/12/2026):** aplicação própria em **Django + PostgreSQL**, com **API REST** (Django REST Framework), **sem Oracle**. Pagamentos pela **[Cobranca-API](https://github.com/Maxwbh/cobranca-api)**, projeto da M&S do Brasil.
+**Situação (02/12/2026):** o projeto segue em **duas frentes** sobre a mesma base de negócio:
 
-Segue a linha da [revisão do MVP](revisao-mvp.md): monólito modular, páginas geradas no servidor e JavaScript só onde a tela precisa.
+- **Frente Oracle:** Oracle Database + PL/SQL + **APEX** + ORDS. Vitrine do conhecimento em APEX da M&S do Brasil.
+- **Frente Django:** Django + PostgreSQL + API REST (Django REST Framework).
 
-## 1. Visão geral
+As duas recebem pela **[Cobranca-API](https://github.com/Maxwbh/cobranca-api)**, atendem **uma única produtora** e não usam licença Oracle paga.
+
+**Porte esperado:** 2 eventos por ano, cerca de 400 pessoas por evento (cerca de 800 ingressos por ano). Nesse volume, qualquer uma das frentes roda folgada em infraestrutura gratuita ou barata.
+
+## 1. Base comum às duas frentes
+
+O que é escrito **uma vez** e vale para as duas:
+
+| Peça | Onde fica | Por que é comum |
+|---|---|---|
+| Histórias de usuário, fluxos, protótipo | `docs/`, `prototipo/` | O produto é o mesmo |
+| Modelo de dados lógico | `docs/planejamento/modelo-de-dados.md` (a criar) | Mesmas entidades e restrições; cada frente gera o seu DDL |
+| Regras de negócio com cenários Gherkin | HUs | Os mesmos cenários viram testes nas duas frentes (utPLSQL e pytest) |
+| **Contrato da API REST** (OpenAPI) | `api/openapi.yaml` (a criar) | ORDS e DRF implementam o **mesmo contrato**; o mapa de assentos e o check-in funcionam com qualquer back-end |
+| Componente do mapa de assentos (JavaScript) | `frontend/mapa/` | Usado dentro do APEX (região) e dentro do Django (template) |
+| PWA de check-in | `frontend/checkin/` | Fala só com a API REST |
+| Pagamentos | Cobranca-API | Mesmas chamadas; Oracle pelo pacote PL/SQL de exemplo, Django por HTTP |
+| Identidade visual | `marca/` | Tokens do kit M&S v0.7 no tema do APEX e no CSS do Django |
 
 ```mermaid
-flowchart LR
-  subgraph PUB["Usuários"]
-    ADM["Administrador / produtor"]
-    COMP["Comprador"]
-    PORT["Portaria<br/>PWA de check-in"]
+flowchart TB
+  subgraph COMUM["Base comum"]
+    HU["HUs + cenários Gherkin"]
+    MOD["Modelo de dados lógico"]
+    OAS["Contrato OpenAPI"]
+    JS["Mapa de assentos (JS)<br/>PWA de check-in"]
   end
-  subgraph GS["Gestão de Shows · Django"]
-    WEB["Páginas do servidor<br/>painel, vitrine, checkout"]
-    API["API REST (DRF)<br/>mapa, check-in, webhooks"]
-    DOM["Módulos de domínio<br/>eventos · capacidade e reservas ·<br/>preços e cupons · kits ·<br/>pedidos e pagamentos · emissão · portaria"]
-    WRK["Tarefas assíncronas<br/>expirar reservas, e-mails,<br/>lembretes, cota PCD"]
+  subgraph ORA["Frente Oracle"]
+    APEX["APEX<br/>painel, vitrine, checkout"]
+    ORDS["ORDS<br/>API REST + webhook"]
+    PLSQL["Pacotes PL/SQL<br/>regras de negócio"]
+    ODB[("Oracle Database<br/>Free / Always Free")]
   end
-  DB[("PostgreSQL")]
-  RED[("Redis<br/>fila e cache")]
-  subgraph COB["Cobranca-API · container próprio"]
-    CAPI["Pix · link de cartão (C6) ·<br/>devolução Pix · conciliação"]
+  subgraph DJ["Frente Django"]
+    TPL["Templates + HTMX<br/>painel, vitrine, checkout"]
+    DRF["DRF<br/>API REST + webhook"]
+    APPS["Apps de domínio<br/>regras de negócio"]
+    PG[("PostgreSQL")]
   end
-  BANCO["Bancos<br/>C6 · Sicoob · Inter"]
-  MAIL["E-mail"]
-  ADM --> WEB
-  COMP --> WEB
-  WEB -->|"mapa de assentos"| API
-  PORT --> API
-  WEB --> DOM
-  API --> DOM
-  DOM --> DB
-  WRK --> DOM
-  WRK --> RED
-  DOM -->|"criar cobrança<br/>Idempotency-Key"| CAPI
-  CAPI --> BANCO
-  BANCO -->|"webhook"| CAPI
-  CAPI -->|"evento assinado"| API
-  WRK --> MAIL
+  COB["Cobranca-API<br/>Pix · cartão C6 · conciliação"]
+  MOD --> PLSQL
+  MOD --> APPS
+  OAS --> ORDS
+  OAS --> DRF
+  JS --> ORDS
+  JS --> DRF
+  APEX --> PLSQL --> ODB
+  ORDS --> PLSQL
+  TPL --> APPS --> PG
+  DRF --> APPS
+  PLSQL --> COB
+  APPS --> COB
+  COB -->|"evento assinado"| ORDS
+  COB -->|"evento assinado"| DRF
 ```
 
-## 2. Componentes
+## 2. Frente Oracle
 
 | Componente | Tecnologia | Papel |
 |---|---|---|
-| Aplicação | Django 5.2 LTS, um único projeto com apps por módulo de domínio | Regras de negócio num só lugar |
-| Páginas | Templates do Django + HTMX para interações simples | Painel do administrador, vitrine, checkout. Bom para SEO e rápido de construir |
-| Telas ricas | JavaScript isolado (ex.: componente do mapa) consumindo a API | Mapa do local, escolha de assento, leitura de QR |
-| API REST | Django REST Framework + OpenAPI (drf-spectacular) | Mapa e disponibilidade, PWA de check-in, eventos da Cobranca-API. Base para um app no futuro |
-| Banco | PostgreSQL | Fonte de verdade de capacidade, pedidos, cupons e resgates |
-| Fila | Celery ou Django-Q + Redis | Expirar reservas, enviar e-mails, lembretes, liberar cota PCD |
-| Pagamentos | Cobranca-API (container próprio, self-hosted) | Pix, link de pagamento com cartão, devolução de Pix, conciliação |
-| Check-in | PWA (instalável no celular) | Baixa a lista do evento, valida QR assinado sem internet e sincroniza depois |
+| Banco | Oracle Database Free (servidor próprio) ou Autonomous Database Always Free (Oracle Cloud) | Sem licença paga |
+| Regras | Pacotes PL/SQL (nomenclatura PT-BR + Trivadis) | Estoque, reservas, cupons, kits, pedidos, emissão |
+| Telas | APEX 26.2 (Universal Theme com os tokens M&S) | Painel do administrador, vitrine, checkout, relatórios |
+| API | ORDS | Contrato OpenAPI comum + recebimento dos eventos da Cobranca-API |
+| Pagamentos | Pacote `cobranca_api_pkg` dos exemplos da Cobranca-API (`examples/oracle`, `examples/apex`) | Pix, link de cartão, consulta |
+| Tarefas | `DBMS_SCHEDULER` | Expirar reservas, lembretes, liberar cota PCD |
+| E-mail | `APEX_MAIL` | Confirmação, ingressos, lembretes |
+| Entrega | SQLcl + Liquibase, export do APEX dividido em arquivos, no Git | Promoção entre ambientes |
 
-## 3. Pagamentos com a Cobranca-API
+**A confirmar antes de produção:** se a licença do Oracle Database Free permite uso em produção; e, no Always Free, a política de desligamento por falta de uso (com 2 eventos por ano o banco fica parado por meses).
 
-O que a Cobranca-API 3.0 oferece e como o Gestão de Shows usa:
+## 3. Frente Django
+
+| Componente | Tecnologia | Papel |
+|---|---|---|
+| Banco | PostgreSQL | Fonte de verdade |
+| Regras | Apps de domínio Django (eventos, locais, vendas, preços, kits, pagamentos, emissão, portaria) | Mesmas regras da frente Oracle |
+| Telas | Templates do Django + HTMX | Painel, vitrine, checkout |
+| API | Django REST Framework + drf-spectacular | Contrato OpenAPI comum + eventos da Cobranca-API |
+| Pagamentos | Cliente HTTP da Cobranca-API | Pix, link de cartão, consulta |
+| Tarefas | Celery ou Django-Q + Redis | Expirar reservas, e-mails, lembretes |
+| Entrega | Docker Compose (Django, PostgreSQL, Redis, Cobranca-API), GitHub Actions | |
+
+## 4. Pagamentos com a Cobranca-API (igual nas duas frentes)
 
 | Necessidade | Recurso da Cobranca-API | Observação |
 |---|---|---|
 | Pix do pedido (HU-053) | `POST /pix` (cobrança imediata com QR) e consulta por `txid` | C6, Sicoob e Inter |
-| Cartão (HU-054) | `POST /checkout`: **link de pagamento hospedado no banco** (crédito/débito, parcelas, Pix no mesmo link) | Hoje só no **C6**. O cartão é digitado no site do banco, então o PCI fica com o banco |
-| Confirmação do pagamento (HU-056) | Webhook do banco → Cobranca-API → **evento assinado (HMAC)** para o Gestão de Shows, com fila de reenvio | A Cobranca-API já tira duplicidade do banco; o Gestão de Shows ainda grava a chave do evento para nunca confirmar duas vezes |
-| Não cobrar duas vezes | Cabeçalho `Idempotency-Key` | Usar o número do pedido como chave |
+| Cartão (HU-054) | `POST /checkout`: **link de pagamento hospedado no banco** (crédito/débito, parcelas, Pix no mesmo link) | Hoje só no **C6**. O cartão é digitado no site do banco |
+| Confirmação (HU-056) | Webhook do banco → Cobranca-API → **evento assinado (HMAC)**, com fila de reenvio | Gravar a chave do evento para nunca confirmar duas vezes |
+| Não cobrar duas vezes | Cabeçalho `Idempotency-Key` | Usar o número do pedido |
 | Reembolso Pix (HU-063) | Devolução Pix (`PUT /pix/recebidos/{e2eid}/devolucao/{id}`) | |
-| Conciliação dos recebimentos (EP09) | `GET /conciliacao/recebiveis` e `/transacoes`, extrato | |
-| Uma única produtora | Um `tenant_id` fixo + cofre de credenciais da Cobranca-API | O dinheiro cai direto na conta da produtora |
+| Conciliação (EP09) | `GET /conciliacao/recebiveis` e `/transacoes` | |
+| Uma única produtora | Um `tenant_id` fixo + cofre de credenciais | Dinheiro direto na conta da produtora |
 
-**Pontos de atenção encontrados**
-1. **Prazo do link de cartão × reserva do lugar.** O link expira em 7 dias, mas a reserva do assento dura minutos. Ao expirar a reserva, o Gestão de Shows cancela o link (`DELETE /checkout/{id}`). Pagamento que chegar depois disso vai para tratamento financeiro (já previsto na revisão do MVP).
-2. **Estorno de cartão.** Não encontrei rota de estorno de cartão na Cobranca-API, só a devolução de Pix e o cancelamento do link. Precisa existir antes de vender com cartão, por causa do arrependimento em 7 dias (CDC art. 49) e do cancelamento de evento.
-3. **Cartão depende do C6.** Sem convênio C6, o MVP vende só com Pix.
-4. **Assinantes por variável de ambiente.** A Cobranca-API registra o callback de cada tenant por variável de ambiente (`SUB__<tenant>__URL`); com uma única produtora, uma variável basta.
+**Pontos de atenção**
+1. **Link de cartão × reserva do lugar:** o link vale 7 dias e a reserva, minutos. Ao expirar a reserva, cancelar o link (`DELETE /checkout/{id}`); pagamento que chegar depois vai para tratamento financeiro.
+2. **Estorno de cartão:** não existe rota na Cobranca-API (só devolução de Pix e cancelamento do link). Necessário para o arrependimento em 7 dias e para evento cancelado.
+3. **Cartão depende do C6:** sem convênio, só Pix.
 
-## 4. Decisões técnicas do núcleo
+## 5. Regras técnicas do núcleo (as duas frentes seguem)
 
-| Tema | Decisão |
-|---|---|
-| Disputa pelo assento | Restrição única (sessão, assento) para reserva ativa ou ingresso; `select_for_update` na reserva |
-| Estoque de área livre e kits | Saldo por sessão e setor com `UPDATE ... SET disponivel = disponivel - n WHERE disponivel >= n` dentro de `transaction.atomic` |
-| Reserva no checkout | Expira em 10 min; tarefa assíncrona devolve o saldo e cancela a cobrança pendente |
-| Resgate de cupom de kit | Converte o direito em ingresso sem descontar a capacidade de novo; restrição única impede dois resgates do mesmo cupom |
-| Eventos de pagamento | Tabela de eventos recebidos com chave única; emissão e e-mail entram na fila na mesma transação que confirma o pedido |
-| Códigos de cupom | Aleatórios e únicos; limite de tentativas por IP na API |
-| Ingresso | QR com identificador + assinatura HMAC; reemissão invalida o anterior |
-| Uma única produtora | Sem coluna de organização nem isolamento entre produtoras; os dados da produtora ficam numa configuração única. Se um dia houver várias, cada uma ganha a própria instalação |
-| Valores | `Decimal` / centavos; nunca ponto flutuante |
-| Datas | Com fuso; o evento guarda o fuso do local |
-| LGPD | CPF e telefone criptografados no banco; auditoria de acesso e alteração (HU-113) |
+| Tema | Regra | Oracle | Django |
+|---|---|---|---|
+| Disputa pelo assento | Restrição única (sessão, assento) para reserva ativa ou ingresso | Índice único + `SELECT ... FOR UPDATE` | Constraint única + `select_for_update` |
+| Estoque de área livre e kits | Baixa condicional atômica | `UPDATE ... WHERE disponivel >= :n` | `F()` + filtro em `transaction.atomic` |
+| Reserva no checkout | Expira em 10 min e devolve o saldo | `DBMS_SCHEDULER` | Tarefa Celery |
+| Resgate de cupom de kit | Um cupom vira um ingresso, uma única vez | Índice único | Constraint única |
+| Eventos de pagamento | Chave única por evento recebido | Tabela + índice único | Tabela + constraint |
+| Ingresso | QR com identificador + assinatura HMAC | `DBMS_CRYPTO` | `hmac` |
+| Valores e datas | Decimal/centavos; datas com fuso | `NUMBER`, `TIMESTAMP WITH TIME ZONE` | `Decimal`, `DateTimeField` com fuso |
+| LGPD | CPF e telefone protegidos; auditoria | Criptografia/mascaramento + tabela de auditoria | Campo cifrado + auditoria |
 
-## 5. Organização do código
+## 6. Como conduzir as duas frentes
+
+Três jeitos possíveis; falta escolher:
+
+| Opção | Como funciona | Quando faz sentido |
+|---|---|---|
+| **A. Prova de conceito nas duas, depois escolher** | Mesmo recorte nas duas (criar evento, setor, venda Pix, check-in); comparar esforço e resultado | Se a dúvida é qual levar para produção |
+| **B. Oracle em produção, Django como referência** | APEX vai para a produtora; Django avança devagar, como alternativa aberta | Se o objetivo principal é mostrar APEX |
+| **C. As duas completas** | Cada HU é entregue nas duas | Projeto de portfólio ou ensino; dobra o esforço |
+
+Em qualquer opção, a ordem de construção não muda: (1) criar evento, (2) cupons, (3) mapa do local, (4) kits; depois comprador e check-in.
+
+## 7. Organização do repositório
 
 ```
-gestao_shows/            projeto Django (settings por ambiente)
-apps/
-  contas/                produtora, usuários, papéis
-  eventos/               eventos, sessões, assistente
-  locais/                mapa do local, setores, assentos, cota PCD
-  vendas/                capacidade, reservas, pedidos
-  precos/                ingressos, lotes, cupons
-  kits/                  kits, itens, cupons de kit, resgate
-  pagamentos/            cliente da Cobranca-API, eventos recebidos
-  emissao/               ingressos, QR, entrega por e-mail
-  portaria/              check-in e sincronização da PWA
-  relatorios/
-frontend/                componente do mapa (JS) e PWA de check-in
-docker-compose.yml       Django, PostgreSQL, Redis, Cobranca-API
+docs/                    planejamento comum
+prototipo/               protótipo navegável
+marca/                   kit de marca M&S
+api/openapi.yaml         contrato comum
+frontend/                mapa de assentos (JS) e PWA de check-in
+oracle/
+  db/                    DDL, pacotes, changelog Liquibase
+  apex/                  export dividido do APEX
+  ords/                  módulos REST
+django/
+  gestao_shows/          projeto e apps de domínio
+  docker-compose.yml
 ```
 
-- Testes com pytest-django; teste de concorrência do último assento e do resgate duplicado já no MVP.
-- CI no GitHub Actions: lint, testes, migrações.
-- Ambientes: desenvolvimento, homologação e produção. A Cobranca-API roda no modo offline em desenvolvimento e com bancos em homologação/produção.
+## 8. Decisões em aberto
 
-## 6. Prova de conceito
-
-1. 500 compras simultâneas do mesmo setor e do último assento, sem venda duplicada.
-2. Pedido Pix de ponta a ponta na Cobranca-API (sandbox do banco), com webhook repetido e com o Gestão de Shows fora do ar por alguns minutos.
-3. Mapa do local na página do evento consumindo a API.
-
-## 7. Decisões em aberto
-
-1. ~~Quem recebe o dinheiro~~ **Decidido:** a produtora, direto na própria conta. O sistema atende uma única produtora.
-2. **Bancos do MVP:** qual banco para Pix e se haverá convênio C6 para cartão.
-3. **Estorno de cartão** na Cobranca-API (ponto de atenção 2).
-4. **Hospedagem** do Django, PostgreSQL e Cobranca-API.
-5. **Envio de e-mail:** qual serviço.
-
-## Por que não Oracle Database Free
-
-A versão gratuita do Oracle Database limita CPU, memória e volume de dados e não tem suporte. Para venda de ingressos, com picos na abertura das vendas, esses limites são um risco, e o projeto não usaria nada que só o Oracle oferece. PostgreSQL é livre, sem limite de recursos, e é o banco que a Cobranca-API também usa.
+1. Como conduzir as duas frentes (seção 6).
+2. Oracle Database Free em servidor próprio ou Always Free na Oracle Cloud (e os termos de cada um).
+3. Banco do Pix e convênio C6 para cartão.
+4. Taxa de conveniência: cobrar ou não.
+5. Hospedagem da frente Django e da Cobranca-API.
 
 ## Histórico
 
-A primeira versão deste documento comparava quatro opções (Oracle completo, híbrida Oracle com APEX e ORDS, Odoo 20 e aplicação própria). A decisão ficou com a aplicação própria em Django, sem Oracle.
+1. Primeira versão: quatro opções comparadas (Oracle completo, híbrida Oracle, Odoo 20, aplicação própria), com recomendação da híbrida Oracle.
+2. A revisão do MVP recomendou Django + PostgreSQL; decidido Django sem Oracle.
+3. Com o porte confirmado (2 eventos por ano, 400 pessoas) e o interesse em mostrar APEX, o projeto passou a ter as duas frentes.
