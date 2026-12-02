@@ -20,7 +20,12 @@ Construir uma plataforma própria que cubra o ciclo completo de um show:
 | Sympla | Vitrine pública e busca; página do evento; lotes com virada automática; cupons de desconto; taxa de serviço repassável ao comprador; app do organizador com check-in por QR Code/manual e níveis de acesso por colaborador; painel de vendas em tempo real; edição de participante até 24h antes; repasse financeiro ao produtor. |
 | Odoo 20 — Eventos | Estágios do evento (kanban: novo → reservado → anunciado → encerrado → cancelado); modelos/tipos de evento; tipos de ingresso com preço, limite e período de venda; perguntas de inscrição por participante ou por pedido; agendamento automático de e-mails/SMS (após inscrição, X dias antes, após o evento); impressão de crachás; status do participante (não confirmado, inscrito, presente, cancelado); **combos de ingresso** (ingresso + produto adicional, ex.: kit lanche, com tributação própria). |
 
-> Observação: as funcionalidades do Odoo 20 foram levantadas a partir da documentação pública e de um resumo de terceiros das notas de versão. Devem ser validadas antes da implementação.
+O módulo de Eventos do Odoo 20 é uma referência funcional. A escolha da stack permanece em aberto no [roadmap](roadmap.md).
+
+**Fontes consultadas**
+
+- Sympla — [vitrine e descoberta de eventos](https://www.sympla.com.br/), [janelas de venda](https://ajuda.sympla.com.br/hc/pt-br/articles/204767455) e [check-in online](https://ajuda.produtor.sympla.com.br/hc/pt-br/articles/15445755766925).
+- Odoo 20 — [configuração de eventos, tipos de ingresso e combos](https://www.odoo.com/documentation/20.0/applications/marketing/events/event_setup/create_events.html), [venda de ingressos](https://www.odoo.com/documentation/20.0/applications/marketing/events/sell_tickets.html) e [mesa de credenciamento](https://www.odoo.com/documentation/20.0/applications/marketing/events/registration_desk.html).
 
 ## 4. Personas
 
