@@ -159,7 +159,9 @@ E ele não aparece na vitrine pública
 - Barra de progresso mostrando a etapa atual; é possível voltar sem perder dados.
 - Apenas os campos essenciais aparecem por padrão; os avançados (classificação, perguntas, política, visibilidade) ficam em "Mais opções", com valores padrão sensatos.
 - Validação acontece no campo, ao sair dele, com mensagem que diz como corrigir.
-- O assistente substitui o formulário único da HU-010 na primeira criação; a edição posterior usa abas com as mesmas seções.
+- O botão “Criar evento” abre o assistente diretamente na lista de eventos. É possível selecionar um local já cadastrado ou incluir nome e endereço no próprio fluxo.
+- A etapa Ingressos oferece a criação do primeiro ingresso sem sair do assistente (HU-144). A etapa de revisão oferece o atalho opcional “Criar cupom” (HU-130) e retorna à revisão após salvar ou fechar o formulário.
+- Se a publicação exigir ajustes, o produtor volta diretamente à etapa correspondente pelo checklist (HU-143). Na edição posterior, as abas usam as mesmas seções do assistente.
 
 ### HU-141 — Salvamento automático de rascunho · M · NV
 **Como** produtor, **quero** que o evento seja salvo automaticamente como rascunho enquanto preencho, **para** não perder o trabalho se fechar a página ou cair a conexão.
@@ -551,7 +553,10 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 - Botão "Criar cupom" na tela do evento e na lista de cupons.
 - Campos obrigatórios: código e desconto. Os padrões são: válido para todos os ingressos do evento, sem limite de usos, válido até o fim das vendas.
 - Botão "Gerar código" sugere um código legível (ex.: `SHOW10-K7P2`).
-- Código sem diferenciação de maiúsculas/minúsculas e único dentro da organização.
+- No formulário aberto pelo assistente ou pelo painel do evento, o evento já vem selecionado. Na lista geral, o produtor escolhe o evento antes de salvar.
+- Validade, limites de uso e restrição por ingresso ficam em “Mais opções”. O resumo anterior ao salvamento mostra o desconto, o evento e a validade e sinaliza quando não há limite de usos.
+- O código é único na organização, sem distinção de maiúsculas e minúsculas. Em caso de duplicidade, o formulário mantém os dados e permite corrigir ou gerar outro código.
+- Depois de salvar, o produtor pode copiar o código. Para um evento já publicado, também pode copiar o link com o cupom aplicado (HU-134).
 
 ### HU-131 — Tipos de desconto · M · SY
 **Como** produtor, **quero** escolher o tipo de desconto do cupom, **para** montar promoções diferentes.
