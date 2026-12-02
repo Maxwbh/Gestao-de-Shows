@@ -1,5 +1,7 @@
 # Arquitetura — proposta
 
+> **Atenção:** a [revisão do MVP](revisao-mvp.md) recomenda outra arquitetura: **monólito modular em Django + PostgreSQL**. Este documento compara essa opção (D) com a híbrida Oracle (B). Falta decidir entre as duas; a escolha depende principalmente da premissa abaixo.
+
 Proposta para decidir com o time. Parte de uma **premissa a confirmar**: a M&S do Brasil já trabalha com o ecossistema Oracle (Database 19c, APEX, ORDS, SQLcl) e tem convenções próprias para ele (nomenclatura PT-BR + Trivadis, GMUD, deploy por SQLcl/Liquibase).
 
 ## 1. O que pesa na escolha

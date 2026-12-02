@@ -1,6 +1,6 @@
 # Protótipo navegável
 
-Fonte do protótipo de telas do Gestão de Shows, com a marca **M&S do Brasil** (tema `msbrasil`, provisório: Tech Innovation até existir paleta oficial).
+Fonte do protótipo de telas do Gestão de Shows, com a assinatura **Gestão de Shows · um projeto M&S do Brasil** (tema `msbrasil`, provisório: Tech Innovation até existir paleta oficial).
 
 - Versão navegável: https://claude.ai/artifact/D22ZqddA3Fducb6osScVBQ (privada; compartilhar pelo menu Share).
 - Fluxos e wireframes: [docs/planejamento/fluxo-de-telas.md](../docs/planejamento/fluxo-de-telas.md).
