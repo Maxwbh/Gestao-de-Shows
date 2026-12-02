@@ -9,6 +9,10 @@ Fonte do protótipo de telas do Gestão de Shows, com a identidade do [kit de ma
 - Versão navegável: https://claude.ai/artifact/D22ZqddA3Fducb6osScVBQ (privada; compartilhar pelo menu Share).
 - Fluxos e wireframes: [docs/planejamento/fluxo-de-telas.md](../docs/planejamento/fluxo-de-telas.md).
 
+## Protótipo autônomo · kit M&S v0.7
+
+Baixe [gestao-de-shows-prototipo.html](gestao-de-shows-prototipo.html) e abra no navegador. Use **Preencher exemplo** para testar o assistente, criar um cupom e ver o desconto na prévia do comprador. A assinatura, o favicon e os tokens vêm do kit v0.7, identificado no manual como proposta em validação.
+
 ## Quadros
 
 | Arquivo | Telas | Seção do fluxo |
