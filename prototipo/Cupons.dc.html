@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cupons</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F8FAFC}
+a{color:#1E40AF}a:hover{color:#1E3A8A}
+input,select{font:inherit;font-size:15px;color:#0F172A}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F8FAFC; min-height: 860px; position: relative">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; background: #FFFFFF; border-bottom: 1px solid #E2E8F0">
+    <a href="Main.dc.html" aria-label="Gestão de Shows, da M&amp;S do Brasil" style="display: inline-flex; align-items: center; gap: 10px; color: #0F172A; text-decoration: none">
+      <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: #1E40AF; color: #FFFFFF; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 14px; letter-spacing: -0.02em">M&amp;S</span>
+      <span style="display: flex; flex-direction: column; line-height: 1.15"><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 18px">Gestão de Shows</span><span style="font-size: 12px; font-weight: 500; color: #475569">M&amp;S do Brasil</span></span>
+    </a>
+    <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
+      <a href="Main.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #475569; font-weight: 500; font-size: 14px; text-decoration: none">Eventos</a>
+      <a href="Cupons.dc.html" style="padding: 10px 14px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font-weight: 600; font-size: 14px; text-decoration: none">Cupons</a>
+      <a href="#" style="padding: 10px 14px; border-radius: 8px; color: #475569; font-weight: 500; font-size: 14px; text-decoration: none">Financeiro</a>
+    </nav>
+    <span style="font-size: 14px; color: #475569">Produtora X</span>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 32px">Cupons</h1>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <button style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Gerar em massa</button>
+        <button onClick="{{ openNew }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">+ Criar cupom</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px">
+      <label style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #475569">Buscar código
+        <input placeholder="Ex.: SHOW10" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"></label>
+      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #475569">Evento
+        <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Todos</option><option>Show Banda Y</option><option>Festival Z</option></select></label>
+      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #475569">Status
+        <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Todos</option><option>Ativo</option><option>Pausado</option><option>Esgotado</option></select></label>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; overflow-x: auto">
+      <table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px">
+        <thead><tr style="text-align: left; color: #475569; background: #F8FAFC">
+          <th style="padding: 14px 16px; font-weight: 600">Código</th><th style="padding: 14px 16px; font-weight: 600">Evento</th><th style="padding: 14px 16px; font-weight: 600">Desconto</th><th style="padding: 14px 16px; font-weight: 600">Usos</th><th style="padding: 14px 16px; font-weight: 600">Status</th><th style="padding: 14px 16px; font-weight: 600"><span style="position: absolute; left: -9999px">Ações</span></th></tr></thead>
+        <tbody>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+            <tr style="border-top: 1px solid #E2E8F0">
+              <td style="padding: 14px 16px; font-weight: 600; font-family: 'JetBrains Mono', ui-monospace, monospace">{{ r.code }}</td>
+              <td style="padding: 14px 16px">{{ r.event }}</td>
+              <td style="padding: 14px 16px">{{ r.disc }}</td>
+              <td style="padding: 14px 16px">{{ r.uses }}</td>
+              <td style="padding: 14px 16px"><span style="{{ r.badge }}">{{ r.status }}</span></td>
+              <td style="padding: 8px 16px; text-align: right"><button onClick="{{ r.toggle }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ r.toggleLabel }}</button></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; justify-content: flex-end">
+      <div role="dialog" aria-label="Novo cupom" style="width: 100%; max-width: 440px; background: #FFFFFF; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; overflow-y: auto">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <h2 style="margin: 0; font-size: 20px">{{ drawerTitle }}</h2>
+          <button onClick="{{ close }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+
+        <sc-if value="{{ form }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Evento *
+              <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Show Banda Y — 15/03</option><option>Festival Z — 12/03</option></select></label>
+            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">
+              <span>Código *</span>
+              <div style="display: flex; gap: 8px">
+                <span style="flex: 1; min-height: 44px; padding: 0 12px; border-radius: 8px; display: flex; align-items: center; font-family: 'JetBrains Mono', ui-monospace, monospace; {{ codeBox }}">{{ code }}</span>
+                <button onClick="{{ gen }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #1E40AF; border-radius: 8px; background: #FFFFFF; color: #1E40AF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Gerar código</button>
+              </div>
+              <sc-if value="{{ dup }}" hint-placeholder-val="{{ false }}">
+                <span role="alert" style="font-size: 13px; font-weight: 500; color: #C0392B">Este código já existe nesta organização. Gere outro ou altere.</span>
+              </sc-if>
+            </div>
+            <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+              <legend style="font-size: 14px; font-weight: 600; margin-bottom: 8px">Desconto *</legend>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <sc-for list="{{ types }}" as="t" hint-placeholder-count="4">
+                  <button onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+                </sc-for>
+              </div>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #475569">Valor
+                <input value="{{ valueText }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+            </fieldset>
+            <button onClick="{{ toggleMore }}" style="align-self: flex-start; min-height: 44px; border: 0; background: none; padding: 0; color: #1E40AF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{ moreLabel }}</button>
+            <sc-if value="{{ more }}" hint-placeholder-val="{{ false }}">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 13px; font-weight: 600; color: #475569">
+                <label style="display: flex; flex-direction: column; gap: 4px">Válido de<input value="02/12/2026" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px">Até<input value="15/03/2027" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px">Limite total<input value="50" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px">Usos por CPF<input value="1" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+                <label style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px">Aplicar a<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Todos os ingressos</option><option>Pista — Inteira</option><option>Camarote</option></select></label>
+              </div>
+            </sc-if>
+            <div style="background: #F8FAFC; border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 1.5">
+              <strong style="display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 4px">Resumo</strong>{{ summary }}
+              <sc-if value="{{ noLimit }}" hint-placeholder-val="{{ true }}"><span style="display: block; color: #A86200">! Sem limite de usos.</span></sc-if>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px">
+              <button onClick="{{ tryDup }}" style="min-height: 44px; padding: 0 14px; border: 0; background: none; color: #475569; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline">Simular código repetido</button>
+              <button onClick="{{ save }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Salvar cupom</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 8px; background: #E5F5EC; color: #1E7B4F; font-size: 14px; font-weight: 600">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{{ code }} · {{ discShort }} · Show Banda Y</div>
+            <button onClick="{{ copyCode }}" style="min-height: 48px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{ copyCodeLabel }}</button>
+            <button onClick="{{ copyLink }}" style="min-height: 48px; border: 0; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{ copyLinkLabel }}</button>
+            <span style="font-size: 13px; color: #475569; overflow-wrap: anywhere">gestaodeshows.com.br/e/show-banda-y?cupom={{ code }}</span>
+            <div style="display: flex; align-items: center; gap: 14px">
+              <div aria-hidden="true" style="width: 96px; height: 96px; border-radius: 8px; background: repeating-conic-gradient(#0F172A 0 25%, #FFFFFF 0 50%) 0 0 / 16px 16px; border: 6px solid #FFFFFF; outline: 1px solid #E2E8F0"></div>
+              <button style="min-height: 44px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Baixar QR Code</button>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 8px">
+              <button onClick="{{ again }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Criar outro cupom</button>
+              <button onClick="{{ close }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #0F172A; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Concluir</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+  <footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 14px 32px; border-top: 1px solid #E2E8F0; background: #FFFFFF; font-size: 12px; color: #475569"><span><strong style="color: #1E40AF; font-family: 'Space Grotesk', Inter, sans-serif">M&amp;S do Brasil</strong> · Gestão de Shows</span><span>Protótipo · tema msbrasil (provisório)</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      drawer: false, done: false, more: false, dup: false, type: 'pct', code: 'SHOW10-K7P2', copied: '',
+      rows: [
+        { code: 'VIP20', event: 'Festival Z', disc: 'R$ 20,00', uses: '3 / ∞', active: true },
+        { code: 'LANCA15', event: 'Festival Z', disc: '15%', uses: '42 / 100', active: false },
+        { code: 'BLACK', event: '3 eventos', disc: '25%', uses: '100 / 100', active: true, soldOut: true }
+      ]
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const TYPES = [
+      { id: 'pct', label: 'Percentual', value: '10%', short: '10%', text: '10% de desconto' },
+      { id: 'fix', label: 'R$ por ingresso', value: 'R$ 15,00', short: 'R$ 15 por ingresso', text: 'R$ 15,00 de desconto por ingresso' },
+      { id: 'ord', label: 'R$ por pedido', value: 'R$ 30,00', short: 'R$ 30 por pedido', text: 'R$ 30,00 de desconto no pedido' },
+      { id: 'free', label: 'Ingresso gratuito', value: '100%', short: 'Gratuito', text: 'Ingresso gratuito' }
+    ];
+    const cur = TYPES.find(t => t.id === s.type);
+    const pill = (on) => 'min-height:44px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;border:1px solid ' + (on ? '#1E40AF' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0F172A') + ';font-weight:' + (on ? '600' : '500');
+    const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:' + bg + ';color:' + fg;
+    const rows = s.rows.map((r, i) => {
+      const status = r.soldOut ? 'Esgotado' : r.active ? 'Ativo' : 'Pausado';
+      return { ...r, status,
+        badge: r.soldOut ? badge('#FDE7DA', '#8A3A0E') : r.active ? badge('#E5F5EC', '#1E7B4F') : badge('#F1F5F9', '#475569'),
+        toggleLabel: r.active ? 'Pausar' : 'Reativar',
+        toggle: () => this.setState({ rows: s.rows.map((x, j) => j === i ? { ...x, active: !x.active } : x) }) };
+    });
+    return {
+      rows,
+      drawer: s.drawer, form: s.drawer && !s.done, done: s.done,
+      drawerTitle: s.done ? 'Cupom criado' : 'Novo cupom',
+      openNew: () => this.setState({ drawer: true, done: false, dup: false, copied: '' }),
+      close: () => this.setState({ drawer: false, done: false }),
+      again: () => this.setState({ done: false, dup: false, copied: '', code: 'SHOW10-' + Math.random().toString(36).slice(2, 6).toUpperCase() }),
+      code: s.code, dup: s.dup,
+      codeBox: s.dup ? 'border:2px solid #C0392B;background:#FFF7F7' : 'border:1px solid #CBD5E1;background:#FFFFFF',
+      gen: () => this.setState({ dup: false, code: 'SHOW10-' + Math.random().toString(36).slice(2, 6).toUpperCase() }),
+      tryDup: () => this.setState({ dup: true, code: 'VIP20' }),
+      types: TYPES.map(t => ({ ...t, style: pill(t.id === s.type), pick: () => this.setState({ type: t.id }) })),
+      valueText: cur.value, discShort: cur.short,
+      more: s.more, moreLabel: s.more ? '⌄ Menos opções' : '› Mais opções (validade, limites, ingressos)',
+      toggleMore: () => this.setState({ more: !s.more }),
+      summary: cur.text + (s.more ? ' em todos os ingressos do Show Banda Y, de 02/12/2026 a 15/03/2027, até 50 usos (1 por CPF).' : ' em todos os ingressos do Show Banda Y, válido até o fim das vendas.'),
+      noLimit: !s.more,
+      save: () => {
+        if (s.dup) return;
+        this.setState({ done: true, rows: [{ code: s.code, event: 'Show Banda Y', disc: cur.short, uses: s.more ? '0 / 50' : '0 / ∞', active: true }].concat(s.rows) });
+      },
+      copyCodeLabel: s.copied === 'code' ? 'Código copiado ✓' : 'Copiar código',
+      copyLinkLabel: s.copied === 'link' ? 'Link copiado ✓' : 'Copiar link com cupom aplicado',
+      copyCode: () => this.setState({ copied: 'code' }),
+      copyLink: () => this.setState({ copied: 'link' })
+    };
+  }
+}
+</script>
+</body>
+</html>
