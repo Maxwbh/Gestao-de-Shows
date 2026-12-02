@@ -1,6 +1,10 @@
 # Protótipo navegável
 
-Fonte do protótipo de telas do Gestão de Shows, com a assinatura **Gestão de Shows · um projeto M&S do Brasil** (tema `msbrasil`, provisório: Tech Innovation até existir paleta oficial).
+Fonte do protótipo de telas do Gestão de Shows, com a identidade do [kit de marca M&S do Brasil v0.7](../marca/LEIAME.md) (proposta em validação):
+
+- Marca endossada: o produto **Gestão de Shows** vem primeiro, no cabeçalho; o endosso "um projeto" + assinatura horizontal oficial (28 px, fundo claro) fica no rodapé.
+- Cores funcionais do `tokens.css` (ação #1D4ED8, texto #0B1533, apoio #5F6C88, sucesso #047857, alerta #B54708, erro #B42318) e fonte Inter; títulos de página em Inter ExtraBold.
+- O símbolo dos losangos é só da empresa e não é usado como símbolo do produto.
 
 - Versão navegável: https://claude.ai/artifact/D22ZqddA3Fducb6osScVBQ (privada; compartilhar pelo menu Share).
 - Fluxos e wireframes: [docs/planejamento/fluxo-de-telas.md](../docs/planejamento/fluxo-de-telas.md).

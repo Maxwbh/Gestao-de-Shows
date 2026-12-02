@@ -1,7 +1,5 @@
 # Gestão de Shows
 
-**Um projeto M&S do Brasil**
-
 Sistema de gestão e venda de ingressos para shows e eventos.
 
 Referências de produto:
@@ -19,4 +17,17 @@ Referências de produto:
 | [docs/planejamento/fluxo-de-telas.md](docs/planejamento/fluxo-de-telas.md) | Fluxo de telas e wireframes da criação de evento, do mapa do local, de cupom, da compra e dos kits (com lacunas a decidir) |
 | [docs/planejamento/revisao-mvp.md](docs/planejamento/revisao-mvp.md) | Revisão das HUs e do processo, prioridades, arquitetura proposta e identidade M&S do Brasil |
 | [docs/planejamento/arquitetura.md](docs/planejamento/arquitetura.md) | Opções de arquitetura e recomendação (Oracle + APEX + ORDS + front web) |
-| [prototipo/](prototipo/) | Fonte do protótipo navegável, com a marca M&S do Brasil |
+| [prototipo/](prototipo/) | Fonte do protótipo navegável, com a identidade M&S do Brasil |
+| [marca/](marca/) | Kit de marca M&S do Brasil v0.7 (proposta em validação): assinaturas, favicon, tokens e manual |
+
+---
+
+<p>
+  <sub>Gestão de Shows · um projeto</sub><br>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="marca/svg/ms-assinatura-horizontal-fundo-escuro.svg">
+    <img src="marca/svg/ms-assinatura-horizontal-fundo-claro.svg" alt="M&amp;S do Brasil" height="28">
+  </picture>
+</p>
+
+<sub>A marca M&S do Brasil não está coberta pela licença do código; veja [marca/TERMOS-DE-USO.md](marca/TERMOS-DE-USO.md).</sub>
