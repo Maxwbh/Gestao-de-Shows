@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mapa do local</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F8FAFC}
+a{color:#1E40AF}a:hover{color:#1E3A8A}
+input,select{font:inherit;font-size:15px;color:#0F172A}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F8FAFC; min-height: 900px">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #E2E8F0">
+    <a href="Assistente.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #475569; font-size: 14px; font-weight: 500; text-decoration: none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Voltar ao assistente</a>
+    <div style="display: flex; flex-direction: column; align-items: center">
+      <strong style="font-size: 16px">Mapa do local · Arena Centro</strong>
+      <span style="font-size: 12px; color: #475569">Show Banda Y — Turnê 2027</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span style="font-size: 13px; color: #1E7B4F">✓ Salvo às 14:41</span>
+      <a href="Assistente.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Salvar e voltar</a>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; padding: 20px 24px; align-items: flex-start">
+
+    <nav aria-label="Ferramentas" style="flex: 1 1 150px; max-width: 180px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; padding: 4px 6px">Ferramentas</span>
+      <sc-for list="{{ tools }}" as="t" hint-placeholder-count="8">
+        <button onClick="{{ t.pick }}" aria-pressed="{{ t.pressed }}" style="{{ t.style }}">{{ t.label }}</button>
+      </sc-for>
+      <div style="border-top: 1px solid #E2E8F0; margin-top: 6px; padding-top: 10px; display: flex; flex-direction: column; gap: 6px">
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #475569">Modelo
+          <select style="min-height: 40px; padding: 0 8px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font-size: 13px"><option>Palco + VIP + Central + Laterais</option><option>Palco + Pista</option><option>Teatro</option><option>Arena 360°</option></select></label>
+        <button style="min-height: 40px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Planta como fundo</button>
+        <a href="MapaAssentos.dc.html" style="display: flex; align-items: center; justify-content: center; text-align: center; min-height: 40px; padding: 4px 6px; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none">Lugares numerados (modelo cinema)</a>
+      </div>
+    </nav>
+
+    <section aria-label="Área de desenho" style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+        <div role="group" aria-label="Visão" style="display: inline-flex; border: 1px solid #CBD5E1; border-radius: 6px; overflow: hidden">
+          <button onClick="{{ viewAdmin }}" style="{{ adminTab }}">Edição</button>
+          <button onClick="{{ viewBuyer }}" style="{{ buyerTab }}">Visão do comprador</button>
+        </div>
+        <span style="font-size: 13px; color: #475569">{{ toolHint }}</span>
+        <div style="display: flex; gap: 6px">
+          <button aria-label="Desfazer" style="width: 40px; height: 40px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg></button>
+          <button aria-label="Refazer" style="width: 40px; height: 40px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9a5 5 0 0 0 0 10h3"></path></svg></button>
+        </div>
+      </div>
+      <div style="overflow-x: auto; border: 1px solid #E2E8F0; border-radius: 8px; background: #FFFFFF">
+        <div onClick="{{ canvasClick }}" style="position: relative; width: 760px; height: 520px; margin: 0 auto; background-color: #FFFFFF; background-image: linear-gradient(#EEF2F7 1px, transparent 1px), linear-gradient(90deg, #EEF2F7 1px, transparent 1px); background-size: 20px 20px; cursor: {{ cursor }}">
+          <sc-for list="{{ fixed }}" as="f" hint-placeholder-count="4">
+            <div style="{{ f.style }}">{{ f.label }}</div>
+          </sc-for>
+          <sc-for list="{{ sectors }}" as="s" hint-placeholder-count="6">
+            <button onClick="{{ s.pick }}" aria-label="{{ s.aria }}" style="{{ s.style }}">
+              <span style="font-weight: 700; font-size: 14px">{{ s.name }}</span>
+              <span style="font-size: 12px">{{ s.line1 }}</span>
+              <span style="font-size: 11px; font-weight: 600">{{ s.line2 }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: #475569">
+        <sc-for list="{{ legend }}" as="l" hint-placeholder-count="4">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="{{ l.swatch }}"></span>{{ l.label }}</span>
+        </sc-for>
+      </div>
+    </section>
+
+    <aside style="flex: 1 1 280px; max-width: 340px; display: flex; flex-direction: column; gap: 14px">
+      <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 15px">Lotação</h2>
+        <div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{ totalText }}</span><strong style="{{ totalColor }}">{{ pctText }}</strong></div>
+        <div style="height: 8px; border-radius: 4px; background: #E2E8F0; overflow: hidden"><div style="{{ barStyle }}"></div></div>
+        <sc-if value="{{ over }}" hint-placeholder-val="{{ false }}">
+          <span role="alert" style="font-size: 13px; color: #C0392B; font-weight: 600">✗ Os setores passam da capacidade do local (2.000). Reduza algum setor.</span>
+        </sc-if>
+        <sc-if value="{{ unassigned }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 13px; color: #A86200; font-weight: 600">⚠ Há setor sem categoria. Ligue-o a uma categoria para publicar.</span>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
+        <div style="background: #FFFFFF; border: 2px solid #1E40AF; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <h2 style="margin: 0; font-size: 15px">Setor selecionado</h2>
+            <button onClick="{{ remove }}" style="min-height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: #FDECEC; color: #C0392B; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Excluir</button>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Nome
+            <input value="{{ selName }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Tipo de setor
+            <div role="group" aria-label="Tipo de setor" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+              <button onClick="{{ setLivre }}" aria-pressed="{{ livrePressed }}" style="{{ livreStyle }}">Área livre</button>
+              <button onClick="{{ setNum }}" aria-pressed="{{ numPressed }}" style="{{ numStyle }}">Assentos numerados</button>
+            </div>
+          </div>
+          <sc-if value="{{ selNum }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 6px; background: #F8FAFC; font-size: 13px">
+              <span><strong>{{ selCap }} lugares</strong> definidos no mapa de assentos</span>
+              <a href="MapaAssentos.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font-weight: 600; text-decoration: none">Editar assentos</a>
+            </div>
+          </sc-if>
+          <sc-if value="{{ selLivre }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Capacidade
+            <div style="display: flex; align-items: center; gap: 8px">
+              <button onClick="{{ minus }}" aria-label="Diminuir 50 lugares" style="width: 44px; height: 44px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">−</button>
+              <span style="flex: 1; text-align: center; font-size: 18px; font-weight: 700">{{ selCap }}</span>
+              <button onClick="{{ plus }}" aria-label="Aumentar 50 lugares" style="width: 44px; height: 44px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">+</button>
+            </div>
+          </div>
+          </sc-if>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Categoria de ingresso
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{ catPills }}" as="c" hint-placeholder-count="4">
+                <button onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="{{ c.style }}">{{ c.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ noSel }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFFFFF; border: 1px dashed #CBD5E1; border-radius: 8px; padding: 16px; font-size: 14px; color: #475569">Clique em um setor para editar nome, capacidade e categoria.</div>
+      </sc-if>
+
+      <sc-if value="{{ showQuota }}" hint-placeholder-val="{{ true }}">
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-size: 15px">♿ Cota de acessibilidade do evento</h2>
+          <span style="font-size: 12px; color: #475569">Calculada sobre a lotação total do evento ({{ totalPlain }}), somando todos os setores · Decreto 5.296/2004, art. 23</span>
+          <sc-for list="{{ pcdRows }}" as="r" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 0; border-top: 1px solid #F1F5F9">
+              <span style="flex: 1">{{ r.label }}</span>
+              <span style="color: #475569">exigido {{ r.need }}</span>
+              <strong style="{{ r.style }}">{{ r.sym }} {{ r.have }}</strong>
+            </div>
+          </sc-for>
+          <span style="font-size: 12px; font-weight: 600; color: #475569; margin-top: 4px">De onde vêm os lugares reservados</span>
+          <sc-for list="{{ resOrigin }}" as="o" hint-placeholder-count="2">
+            <span style="font-size: 12px; color: #0F172A">{{ o.text }}</span>
+          </sc-for>
+        </div>
+      </sc-if>
+      <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0 0 4px; font-size: 15px">Categorias de ingresso</h2>
+        <sc-for list="{{ catSummary }}" as="c" hint-placeholder-count="4">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 6px 0; border-top: 1px solid #F1F5F9">
+            <span style="{{ c.swatch }}"></span>
+            <span style="flex: 1; font-weight: 600">{{ c.label }}</span>
+            <span style="color: #475569">{{ c.text }}</span>
+          </div>
+        </sc-for>
+        <span style="font-size: 12px; color: #475569">Os tipos de ingresso (Inteira, Meia, lotes) de cada categoria consomem a lotação dos seus setores.</span>
+      </div>
+    </aside>
+  </div>
+  <footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 14px 32px; border-top: 1px solid #E2E8F0; background: #FFFFFF; font-size: 12px; color: #475569"><span><strong style="color: #1E40AF; font-family: 'Space Grotesk', Inter, sans-serif">M&amp;S do Brasil</strong> · Gestão de Shows</span><span>Protótipo · tema msbrasil (provisório)</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      tool: 'select', buyer: false, sel: 'pcd', added: 0,
+      sectors: [
+        { id: 'vip', name: 'VIP', cat: 'vip', kind: 'num', cap: 140, res: { cad: 3, mob: 1, obe: 2, aco: 3 }, x: 200, y: 110, w: 360, h: 100 },
+        { id: 'central', name: 'Central', cat: 'central', cap: 900, x: 200, y: 225, w: 360, h: 175 },
+        { id: 'latE', name: 'Lateral esquerda', cat: 'lateral', cap: 300, x: 20, y: 110, w: 160, h: 290 },
+        { id: 'latD', name: 'Lateral direita', cat: 'lateral', cap: 300, x: 580, y: 110, w: 160, h: 290 },
+        { id: 'pcd', name: 'Área PCD Central', cat: 'pcd', cap: 90, res: { cad: 25, mob: 13, obe: 12, aco: 25 }, x: 200, y: 420, w: 170, h: 80 }
+      ]
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const CATS = {
+      vip: { label: 'VIP', bg: '#A86200', fg: '#FFFFFF', price: 'R$ 350,00', status: 'Últimos ingressos' },
+      central: { label: 'Central', bg: '#1E40AF', fg: '#FFFFFF', price: 'R$ 150,00', status: 'Disponível' },
+      lateral: { label: 'Lateral', bg: '#67E8F9', fg: '#0F172A', price: 'R$ 100,00', status: 'Disponível' },
+      pcd: { label: '♿ PCD', bg: '#1E7B4F', fg: '#FFFFFF', price: 'R$ 50,00', status: 'Disponível' }
+    };
+    const box = 'position:absolute;box-sizing:border-box;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:6px;font-family:inherit;';
+    const pos = (o) => 'left:' + o.x + 'px;top:' + o.y + 'px;width:' + o.w + 'px;height:' + o.h + 'px;';
+    const sectors = s.sectors.map(o => {
+      const c = CATS[o.cat];
+      const on = s.sel === o.id && !s.buyer;
+      const fill = c ? 'background:' + c.bg + ';color:' + c.fg + ';' : 'background:repeating-linear-gradient(45deg,#F1F5F9 0 8px,#E2E8F0 8px 16px);color:#0F172A;';
+      const ring = on ? 'outline:3px solid #0F172A;outline-offset:2px;border:2px solid #FFFFFF;' : 'border:2px solid ' + (c ? 'rgba(255,255,255,0.6)' : '#475569') + ';' + (c ? '' : 'border-style:dashed;');
+      return {
+        name: o.name,
+        line1: s.buyer ? (c ? 'A partir de ' + c.price : 'Indisponível') : o.cap + (o.kind === 'num' ? ' lugares numerados' : ' lugares'),
+        line2: s.buyer ? (c ? c.status : '') : (c ? c.label : 'Sem categoria'),
+        aria: o.name + ', ' + o.cap + ' lugares, ' + (c ? c.label : 'sem categoria'),
+        style: box + pos(o) + fill + ring + 'cursor:pointer;',
+        pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ sel: o.id, tool: 'select' }); }
+      };
+    });
+    const fixedStyle = (o, bg, fg) => box + pos(o) + 'background:' + bg + ';color:' + fg + ';font-size:13px;font-weight:700;letter-spacing:0.04em;';
+    const fixed = [
+      { label: 'PALCO', style: fixedStyle({ x: 200, y: 20, w: 360, h: 70 }, '#0F172A', '#FFFFFF') },
+      { label: 'BAR', style: fixedStyle({ x: 20, y: 420, w: 160, h: 80 }, '#E2E8F0', '#0F172A') },
+      { label: 'WC', style: fixedStyle({ x: 390, y: 420, w: 170, h: 80 }, '#E2E8F0', '#0F172A') },
+      { label: 'ENTRADA ↓', style: fixedStyle({ x: 580, y: 450, w: 160, h: 50 }, '#FFFFFF', '#0F172A') + 'border:2px solid #0F172A;' }
+    ];
+    const toolDefs = [
+      ['select', 'Selecionar'], ['rect', 'Setor retangular'], ['poly', 'Setor em polígono'],
+      ['stage', 'Palco'], ['bar', 'Bar'], ['wc', 'Banheiro'], ['door', 'Entrada/saída'], ['text', 'Texto']
+    ];
+    const tools = toolDefs.map(([id, label]) => {
+      const on = s.tool === id;
+      return { label, pressed: on ? 'true' : 'false', pick: () => this.setState({ tool: id }),
+        style: 'min-height:40px;text-align:left;padding:0 10px;border-radius:6px;font:inherit;font-size:14px;cursor:pointer;border:1px solid ' + (on ? '#1E40AF' : 'transparent') + ';background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#0F172A') + ';font-weight:' + (on ? '600' : '500') };
+    });
+    const total = s.sectors.reduce((a, o) => a + o.cap, 0);
+    const over = total > 2000;
+    const pct = Math.round(total / 2000 * 100);
+    const sel = s.sectors.find(o => o.id === s.sel);
+    const setSel = (patch) => this.setState({ sectors: s.sectors.map(o => o.id === s.sel ? { ...o, ...patch } : o) });
+    const sw = (bg, dashed) => 'width:14px;height:14px;border-radius:3px;display:inline-block;flex:none;background:' + bg + ';' + (dashed ? 'border:1px dashed #475569;' : '');
+    const catKeys = Object.keys(CATS);
+    const tab = (on) => 'min-height:40px;padding:0 14px;border:0;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:' + (on ? '#1E40AF' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0F172A');
+    const kindStyle = (on) => 'min-height:40px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;border:2px solid ' + (on ? '#1E40AF' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0F172A') + ';font-weight:' + (on ? '700' : '500');
+    const hints = { select: 'Clique em um setor para editá-lo.', rect: 'Clique em uma área vazia para criar um setor.', poly: 'Clique ponto a ponto; clique no primeiro ponto para fechar.' };
+    return {
+      tools, fixed, sectors,
+      showQuota: !s.buyer,
+      selNum: !!sel && sel.kind === 'num', selLivre: !!sel && sel.kind !== 'num',
+      livrePressed: sel && sel.kind !== 'num' ? 'true' : 'false', numPressed: sel && sel.kind === 'num' ? 'true' : 'false',
+      livreStyle: kindStyle(!!sel && sel.kind !== 'num'), numStyle: kindStyle(!!sel && sel.kind === 'num'),
+      setLivre: () => setSel({ kind: 'livre' }), setNum: () => setSel({ kind: 'num', cap: 140 }),
+      resOrigin: s.sectors.filter(o => o.res).map(o => ({ text: '• ' + o.name + (o.kind === 'num' ? ' (assentos numerados): ' : ' (área livre): ') + o.res.cad + ' ♿, ' + o.res.aco + ' acomp., ' + (o.res.mob + o.res.obe) + ' assentos (' + o.res.obe + ' p/ obeso)' })),
+      totalPlain: total.toLocaleString('pt-BR') + ' lugares',
+      pcdRows: (() => {
+        const need = total <= 1000 ? Math.max(1, Math.ceil(total * 0.02)) : 20 + Math.ceil((total - 1000) * 0.01);
+        const needObe = Math.max(1, Math.ceil(need * 0.5));
+        const have = s.sectors.filter(o => o.res).reduce((a, o) => ({ cad: a.cad + o.res.cad, mob: a.mob + o.res.mob, obe: a.obe + o.res.obe, aco: a.aco + o.res.aco }), { cad: 0, mob: 0, obe: 0, aco: 0 });
+        const row = (label, n, h) => ({ label, need: n, have: h, sym: h >= n ? '✓' : '✗', style: 'color:' + (h >= n ? '#1E7B4F' : '#C0392B') });
+        return [
+          row('Espaços cadeira de rodas', need, have.cad),
+          row('Assentos PCD / mob. reduzida', need, have.mob + have.obe),
+          row('… dos quais pessoa obesa', needObe, have.obe),
+          row('Lugares de acompanhante', have.cad, have.aco)
+        ];
+      })(),
+      cursor: s.tool === 'rect' ? 'crosshair' : 'default',
+      toolHint: s.buyer ? 'Como o comprador verá o mapa na página do evento.' : (hints[s.tool] || 'Clique na área para posicionar o elemento.'),
+      canvasClick: () => {
+        if (s.tool !== 'rect' || s.buyer) return;
+        const n = s.added + 1;
+        const spot = [{ x: 600, y: 20 }, { x: 20, y: 20 }, { x: 600, y: 20 }][(n - 1) % 3];
+        const id = 'novo' + n;
+        this.setState({ added: n, sel: id, tool: 'select', sectors: s.sectors.concat([{ id, name: 'Novo setor ' + n, cat: null, cap: 100, x: spot.x, y: spot.y, w: 160, h: 70 }]) });
+      },
+      adminTab: tab(!s.buyer), buyerTab: tab(s.buyer),
+      viewAdmin: () => this.setState({ buyer: false }), viewBuyer: () => this.setState({ buyer: true }),
+      legend: catKeys.map(k => ({ label: CATS[k].label, swatch: sw(CATS[k].bg) })).concat([{ label: 'Sem categoria', swatch: sw('#F1F5F9', true) }]),
+      totalText: total.toLocaleString('pt-BR') + ' de 2.000 lugares',
+      pctText: pct + '%', over,
+      totalColor: 'color:' + (over ? '#C0392B' : '#1E7B4F'),
+      barStyle: 'height:8px;width:' + Math.min(100, pct) + '%;background:' + (over ? '#C0392B' : '#1E7B4F'),
+      unassigned: s.sectors.some(o => !o.cat),
+      hasSel: !!sel && !s.buyer, noSel: !sel && !s.buyer,
+      selName: sel ? sel.name : '', selCap: sel ? sel.cap : 0,
+      plus: () => setSel({ cap: sel.cap + 50 }),
+      minus: () => setSel({ cap: Math.max(10, sel.cap - 50) }),
+      remove: () => this.setState({ sel: null, sectors: s.sectors.filter(o => o.id !== s.sel) }),
+      catPills: catKeys.map(k => {
+        const on = sel && sel.cat === k;
+        return { label: CATS[k].label, pressed: on ? 'true' : 'false', pick: () => setSel({ cat: k }),
+          style: 'min-height:40px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;border:2px solid ' + (on ? CATS[k].bg : '#CBD5E1') + ';background:' + (on ? CATS[k].bg : '#FFFFFF') + ';color:' + (on ? CATS[k].fg : '#0F172A') + ';font-weight:' + (on ? '700' : '500') };
+      }),
+      catSummary: catKeys.map(k => {
+        const list = s.sectors.filter(o => o.cat === k);
+        const cap = list.reduce((a, o) => a + o.cap, 0);
+        return { label: CATS[k].label, swatch: sw(CATS[k].bg), text: cap + ' lugares · ' + list.length + (list.length === 1 ? ' setor' : ' setores') };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

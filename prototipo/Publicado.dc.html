@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Evento publicado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F8FAFC}
+a{color:#1E40AF}a:hover{color:#1E3A8A}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F8FAFC; min-height: 720px; display: flex; align-items: flex-start; justify-content: center; padding: 64px 16px; box-sizing: border-box">
+  <section style="width: 100%; max-width: 640px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center">
+    <div style="width: 64px; height: 64px; border-radius: 50%; background: #E5F5EC; display: flex; align-items: center; justify-content: center">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1E7B4F" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+    </div>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 32px">Seu evento está no ar!</h1>
+    <p style="margin: 0; color: #475569; font-size: 15px">Show Banda Y — Turnê 2027 · 15/03/2027 às 21:00 · Arena Centro</p>
+
+    <div style="width: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 8px 8px 16px; box-sizing: border-box">
+      <span style="flex: 1 1 260px; min-width: 0; text-align: left; font-size: 14px; color: #475569; overflow-wrap: anywhere">gestaodeshows.com.br/e/show-banda-y-turne-2027</span>
+      <button onClick="{{ copy }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #1E40AF; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{ copyLabel }}</button>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
+      <button style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">WhatsApp</button>
+      <button style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Instagram</button>
+      <button style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">QR Code</button>
+    </div>
+
+    <div style="width: 100%; border-top: 1px solid #E2E8F0; padding-top: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #475569">Próximos passos</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px">
+        <a href="Cupons.dc.html" style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; text-decoration: none; text-align: left"><strong style="font-size: 15px">Criar cupom</strong><span style="font-size: 13px">Promova o lançamento</span></a>
+        <a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 8px; background: #F8FAFC; color: #0F172A; text-decoration: none; text-align: left"><strong style="font-size: 15px">Convidar equipe</strong><span style="font-size: 13px; color: #475569">Portaria, financeiro</span></a>
+        <a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 8px; background: #F8FAFC; color: #0F172A; text-decoration: none; text-align: left"><strong style="font-size: 15px">Meus eventos</strong><span style="font-size: 13px; color: #475569">Voltar à lista</span></a>
+      </div>
+    </div>
+  </section>
+  <footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 14px 32px; border-top: 1px solid #E2E8F0; background: #FFFFFF; font-size: 12px; color: #475569"><span><strong style="color: #1E40AF; font-family: 'Space Grotesk', Inter, sans-serif">M&amp;S do Brasil</strong> · Gestão de Shows</span><span>Protótipo · tema msbrasil (provisório)</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { copied: false }; }
+  renderVals() {
+    return {
+      copyLabel: this.state.copied ? 'Copiado ✓' : 'Copiar link',
+      copy: () => this.setState({ copied: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

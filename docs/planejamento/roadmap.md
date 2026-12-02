@@ -39,7 +39,7 @@ HU-038, HU-039, HU-045, HU-057, HU-059, HU-064, HU-065, HU-076, HU-086, HU-095, 
 
 ## Decisões em aberto
 
-1. Stack tecnológica (ex.: Odoo customizado vs. aplicação própria — Django/Node + React).
+1. Stack tecnológica: proposta em [arquitetura.md](arquitetura.md) — híbrida Oracle (PL/SQL + APEX + ORDS) com front web; confirmar licença e hospedagem.
 2. Gateway de pagamento (Mercado Pago, Pagar.me, Asaas, Stripe…).
 3. Modelo de taxa de serviço e calendário de repasse.
 4. Política de cancelamento (prazo mínimo antes do evento) — validar com jurídico.
