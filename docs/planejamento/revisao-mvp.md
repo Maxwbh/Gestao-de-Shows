@@ -30,6 +30,8 @@ O produtor mantém a prioridade de construção. As entregas 3 e 4 conservam o e
 
 ## Arquitetura recomendada
 
+> **Atualização (02/12/2026):** o projeto passou a ter duas frentes, Oracle APEX e Django, sobre a mesma base. Ver [arquitetura.md](arquitetura.md).
+
 **Aplicação própria em monólito modular com Django e PostgreSQL**, interface web responsiva e um processo de tarefas assíncronas. Usar páginas renderizadas no servidor para painel, vitrine e checkout e JavaScript localizado para assistente, mapa e leitura de QR. A API interna do mapa e a integração com o provedor podem evoluir sem criar uma segunda aplicação no MVP.
 
 | Opção | Encaixe no projeto |
