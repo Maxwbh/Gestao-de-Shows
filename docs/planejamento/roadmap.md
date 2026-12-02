@@ -20,6 +20,9 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP10 Marketing | HU-090, HU-091 |
 | EP11 Relatórios | HU-100, HU-101 |
 | EP12 Admin/LGPD | HU-110, HU-112, HU-113, HU-114 |
+| EP13 Confirmação, emissão e entrega | HU-120, HU-121, HU-122 |
+
+**Primeira entrega de ponta a ponta:** publicar um show com um setor e um lote, reservar ingresso, confirmar pedido gratuito ou pagamento Pix, emitir o QR Code e validar a entrada. Testar disputa pela última unidade, confirmação repetida e reprocessamento de entrega antes do piloto.
 
 ## Release 2 — Operação profissional
 
