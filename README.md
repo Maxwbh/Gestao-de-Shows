@@ -14,3 +14,4 @@ Referências de produto:
 | [docs/planejamento/visao-do-produto.md](docs/planejamento/visao-do-produto.md) | Visão, personas, escopo e glossário |
 | [docs/planejamento/historias-de-usuario.md](docs/planejamento/historias-de-usuario.md) | Épicos e Histórias de Usuário (HU) com critérios de aceite |
 | [docs/planejamento/roadmap.md](docs/planejamento/roadmap.md) | Priorização (MoSCoW) e releases sugeridas |
+| [docs/planejamento/fluxo-de-telas.md](docs/planejamento/fluxo-de-telas.md) | Fluxo de telas e wireframes da criação de evento e de cupom |
