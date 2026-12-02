@@ -39,7 +39,7 @@ HU-038, HU-039, HU-045, HU-057, HU-059, HU-064, HU-065, HU-076, HU-086, HU-095, 
 
 ## Decisões em aberto
 
-1. ~~Stack tecnológica~~ **Decidido (02/12/2026):** Django + PostgreSQL com API REST, sem Oracle ([arquitetura.md](arquitetura.md)).
+1. Stack tecnológica: **duas frentes**, Oracle (PL/SQL + APEX + ORDS, sem licença paga) e Django (PostgreSQL + API REST), sobre a mesma base ([arquitetura.md](arquitetura.md)). Falta escolher como conduzir: prova de conceito nas duas, Oracle em produção com Django de referência, ou as duas completas.
 2. ~~Gateway de pagamento~~ **Decidido:** Cobranca-API, com o dinheiro caindo direto na conta da produtora (o sistema atende **uma única produtora**). Falta escolher o banco do Pix e se haverá convênio C6 para cartão.
 3. Cobrar ou não taxa de conveniência do comprador (não há repasse).
 4. Política de cancelamento (prazo mínimo antes do evento) — validar com jurídico.
