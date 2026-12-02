@@ -52,6 +52,7 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A escolha da stack
 - **Segurança de pagamento** — não armazenar dados de cartão (uso de gateway com tokenização / PCI DSS).
 - **Desempenho** — suportar picos de abertura de vendas (fila virtual / reserva temporária de ingressos).
 - **Acessibilidade** — WCAG 2.1 AA na vitrine e checkout.
+- **Lugares reservados PCD / mobilidade reduzida** — Lei 13.146/2015, art. 44, e Decreto 5.296/2004, arts. 23, 23-A e 23-B (redação do Decreto 9.404/2018): cota de espaços para cadeira de rodas e assentos reservados por lotação, 50% para pessoa obesa, acompanhante ao lado, reserva até 24 h (ou 72 h) antes do evento e identificação no mapa de venda. Detalhes na HU-029.
 
 ## 7. Glossário
 
