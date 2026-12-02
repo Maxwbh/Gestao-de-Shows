@@ -51,7 +51,7 @@ Regras gerais do assistente:
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│ Gestão de Shows                     Organização: Produtora X ▾   │
+│ Gestão de Shows                                  Produtora X     │
 ├──────────────────────────────────────────────────────────────────┤
 │ Meus eventos                                     [+ Criar evento]│
 │ [Buscar evento______]  Estágio: Todos ▾                          │
@@ -187,7 +187,7 @@ Regras gerais do assistente:
 │ │ 5 setores · 1.730 lugares    │          ✓ Setores com categoria│
 │ │                              │          ✓ Cota PCD do evento   │
 │ │ 2 ingressos · 500 un         │          ✓ Ao menos 1 ingresso  │
-│ │ R$ 50,00 a R$ 100,00         │          ✗ Dados bancários      │
+│ │ R$ 50,00 a R$ 100,00         │          ✗ Conta de recebimento │
 │ │ [Editar básico] [Editar data]│            → [Cadastrar agora]  │
 │ │ [Editar ingressos]           │          Recomendados           │
 │ └──────────────────────────────┘          ! Descrição curta      │
@@ -337,7 +337,7 @@ flowchart TD
     C2sel --> C2
     C2["C02 · Cupom rápido<br/>(evento pré-selecionado)"] -->|"Mais opções"| C3["C03 · Regras do cupom"]
     C3 --> C2
-    C2 -->|Salvar| V{"Código já existe<br/>na organização?"}
+    C2 -->|Salvar| V{"Código já existe?"}
     V -->|Sim| ERR["Erro no campo + dados mantidos<br/>[Gerar outro código]"]
     ERR --> C2
     V -->|Não| C4["C04 · Cupom criado"]
@@ -389,7 +389,7 @@ flowchart TD
 └────────────────────────────────────────────────┘
 ```
 - Vindo da lista geral (C01), o campo "Evento" vira `[Selecione o evento ▾]` (permite vários eventos em "Mais opções").
-- Código duplicado: "Este código já existe nesta organização." com `[Gerar outro código]`; os demais campos são mantidos.
+- Código duplicado: "Este código já existe." com `[Gerar outro código]`; os demais campos são mantidos.
 
 ### C03 · Mais opções (expande dentro do C02, HU-132)
 
@@ -741,7 +741,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 13. **Setor do kit precisa existir no mapa.** Ex.: "Setor Norte" deve ser criado no passo 3 antes de ser usado no kit (passo 4).
 
 **Financeiro e fiscal**
-14. **Receita do kit no borderô.** Como o valor do kit entra no relatório de vendas, no repasse ao produtor e na base de impostos (ISS) e de direitos autorais (ECAD)? Sugestão: ratear o preço do kit entre os ingressos.
+14. **Receita do kit no borderô.** Como o valor do kit entra no relatório de vendas, na conciliação e na base de impostos (ISS) e de direitos autorais (ECAD)? Sugestão: ratear o preço do kit entre os ingressos.
 15. **Nota fiscal / recibo** do kit para empresas que compram pacotes.
 16. **Parcelamento no cartão** para kits caros (ex.: Kit 5).
 
@@ -756,7 +756,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 
 1. Painel lateral (C02) ou página inteira no celular? Sugestão: tela cheia abaixo de 768 px.
 2. Formato do código gerado automaticamente (prefixo pelo nome do evento?).
-3. Publicação sem dados bancários para eventos **gratuitos**: confirmar que é permitida.
+3. Publicação sem conta de recebimento para eventos **gratuitos**: confirmar que é permitida.
 4. Validar os wireframes com 3 a 5 produtores antes do protótipo de alta fidelidade.
 5. Mapa do local no celular: editar setores numa tela pequena é difícil. Sugestão: no celular só visualizar o mapa e editar nome, tipo, capacidade e categoria pela lista de setores.
 6. Checkout: confirmar se o comprador escolhe a quantidade antes (B02) ou durante a escolha de lugares (B04) em setor numerado.

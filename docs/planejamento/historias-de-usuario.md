@@ -8,7 +8,7 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 
 | Épico | Nome | HUs |
 |---|---|---|
-| EP01 | Contas, Organizações e Permissões | HU-001 a HU-006 |
+| EP01 | Contas e Permissões | HU-001 a HU-006 |
 | EP02 | Gestão de Eventos | HU-010 a HU-019, HU-140 a HU-147 (facilidade de criação) |
 | EP03 | Local, Setores e Mapa de Assentos | HU-020 a HU-029 |
 | EP04 | Ingressos, Lotes e Combos | HU-030 a HU-039 |
@@ -16,10 +16,10 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | EP06 | Carrinho, Checkout e Pagamento | HU-050 a HU-059 |
 | EP07 | Área do Participante | HU-060 a HU-066 |
 | EP08 | Check-in e Credenciamento | HU-070 a HU-077 |
-| EP09 | Financeiro e Repasses | HU-080 a HU-086 |
+| EP09 | Financeiro e Recebimentos | HU-080 a HU-086 |
 | EP10 | Marketing e Comunicação | HU-090 a HU-096, HU-130 a HU-137 (cupons) |
 | EP11 | Relatórios e Painéis | HU-100 a HU-104 |
-| EP12 | Administração da Plataforma e LGPD | HU-110 a HU-116 |
+| EP12 | Administração do sistema e LGPD | HU-110 a HU-116 |
 | EP13 | Confirmação, emissão e entrega | HU-120 a HU-122 |
 | EP14 | Kits de ingressos e cupons de kit | HU-160 a HU-168 |
 
@@ -40,7 +40,9 @@ Observações da ordem:
 
 ---
 
-## EP01 — Contas, Organizações e Permissões
+## EP01 — Contas e Permissões
+
+> O sistema atende **uma única produtora** (decisão de 02/12/2026).
 
 ### HU-001 — Cadastro de comprador · M · SY
 **Como** comprador, **quero** criar uma conta com e-mail/senha ou login social (Google), **para** comprar ingressos e acessá-los depois.
@@ -58,16 +60,17 @@ Observações da ordem:
 - Bloqueio temporário após 5 tentativas inválidas.
 - Link de redefinição expira em 1 hora e é de uso único.
 
-### HU-003 — Cadastro de organização produtora · M · SY
-**Como** produtor, **quero** cadastrar minha organização (razão social/nome, CPF/CNPJ, dados bancários, logo), **para** publicar eventos e receber repasses.
+### HU-003 — Dados da produtora e conta de recebimento · M · NV
+**Como** administrador do sistema, **quero** cadastrar os dados da produtora (razão social, CNPJ, logo, contato) e a conta de recebimento, **para** publicar eventos e receber as vendas direto na conta da produtora.
 
 **Critérios de aceite**
-- Um usuário pode pertencer a várias organizações.
-- Dados bancários só ficam ativos após validação (titularidade compatível com CPF/CNPJ).
-- Status da organização: pendente, aprovada, bloqueada.
+- A instalação tem **uma única produtora**; não há cadastro de outras organizações.
+- Conta de recebimento: banco do Pix e, se houver, convênio C6 para cartão. As credenciais do banco ficam no cofre da Cobranca-API, nunca no banco de dados do Gestão de Shows.
+- Botão "Testar conexão" confirma que a Cobranca-API alcança o banco antes de liberar vendas pagas.
+- Alteração da conta de recebimento exige perfil Administrador e fica na auditoria (HU-113).
 
 ### HU-004 — Convite de colaboradores · M · SY
-**Como** produtor, **quero** convidar colaboradores por e-mail para minha organização, **para** dividir o trabalho com a equipe.
+**Como** produtor, **quero** convidar colaboradores por e-mail para a produtora, **para** dividir o trabalho com a equipe.
 
 **Critérios de aceite**
 - Convite expira em 7 dias.
@@ -78,7 +81,7 @@ Observações da ordem:
 
 **Critérios de aceite**
 - Portaria: apenas check-in dos eventos atribuídos.
-- Financeiro: vendas, repasses e relatórios; não edita evento.
+- Financeiro: vendas, recebimentos e relatórios; não edita evento.
 - Marketing: cupons, comunicações, afiliados; não vê dados bancários.
 - Permissão pode ser restrita a eventos específicos.
 
@@ -94,7 +97,7 @@ Observações da ordem:
 
 **Critérios de aceite**
 ```gherkin
-Dado que estou logado como produtor de uma organização aprovada
+Dado que estou logado com perfil Administrador ou Produtor
 Quando preencho os campos obrigatórios e salvo
 Então o evento é criado no estágio "Rascunho"
 E ele não aparece na vitrine pública
@@ -114,7 +117,7 @@ E ele não aparece na vitrine pública
 **Como** produtor, **quero** publicar o evento, **para** que ele apareça na vitrine e aceite vendas.
 
 **Critérios de aceite**
-- Só publica se houver ao menos um tipo de ingresso ativo e organização com dados bancários válidos (se houver ingresso pago).
+- Só publica se houver ao menos um tipo de ingresso ativo e, se houver ingresso pago, a conta de recebimento estiver configurada e testada (HU-003).
 - Opção de visibilidade: **público** (vitrine e busca) ou **privado** (acessível só por link).
 - Gera URL amigável (slug) única.
 
@@ -505,8 +508,8 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 - Suporte a 3DS e análise antifraude.
 - Parcelamento máximo e juros configuráveis pelo produtor/admin.
 
-### HU-055 — Taxa de serviço · M · SY
-**Como** produtor, **quero** escolher se a taxa de serviço é paga pelo comprador ou absorvida por mim, **para** definir minha estratégia de preço.
+### HU-055 — Taxa de conveniência (opcional) · M · SY
+**Como** produtor, **quero** escolher se cobro uma taxa de conveniência do comprador, **para** cobrir custos de venda online. Sem repasse, a taxa é receita da própria produtora; o padrão é **sem taxa** (a confirmar).
 
 **Critérios de aceite**
 - Eventos gratuitos não cobram taxa.
@@ -612,17 +615,18 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 ---
 
-## EP09 — Financeiro e Repasses
+## EP09 — Financeiro e Recebimentos
 
 ### HU-080 — Painel financeiro do evento · M · SY
 **Como** produtor/financeiro, **quero** ver receita bruta, taxas, descontos, reembolsos e valor líquido por evento, **para** acompanhar o resultado.
 
-### HU-081 — Repasse ao produtor · M · SY
-**Como** produtor, **quero** receber o valor líquido das vendas na minha conta bancária conforme o calendário de repasse, **para** ter fluxo de caixa.
+### HU-081 — Recebimentos na conta da produtora · M · NV
+**Como** produtor/financeiro, **quero** acompanhar o que já caiu na conta da produtora e o que está previsto, **para** ter fluxo de caixa.
 
 **Critérios de aceite**
-- Calendário configurável pelo admin (ex.: antecipado durante as vendas ou X dias úteis após o evento).
-- Extrato com cada repasse e os pedidos que o compõem.
+- O pagamento cai direto na conta da produtora pelo banco (Cobranca-API); não há repasse nem calendário de repasse.
+- Por pedido: valor, meio de pagamento, data prevista e data em que caiu na conta (pela conciliação da Cobranca-API).
+- Exportação CSV por período e por evento.
 
 ### HU-082 — Gestão de reembolsos · M · NV
 **Como** produtor, **quero** aprovar/recusar solicitações de reembolso e reembolsar pedidos manualmente, **para** tratar exceções.
@@ -632,7 +636,7 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 - Estorno no mesmo meio de pagamento; PIX devolvido via gateway.
 
 ### HU-083 — Conciliação com gateway · S · NV
-**Como** financeiro da plataforma, **quero** conciliar automaticamente pedidos com as transações do gateway, **para** identificar divergências.
+**Como** financeiro da produtora, **quero** conciliar automaticamente pedidos com as transações do banco (conciliação da Cobranca-API), **para** identificar divergências.
 
 ### HU-084 — Chargeback · S · NV
 **Como** financeiro, **quero** ser notificado de chargebacks e ter o ingresso bloqueado automaticamente, **para** reduzir prejuízo.
@@ -641,7 +645,7 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 **Como** produtor, **quero** registrar vendas na bilheteria (dinheiro/cartão em maquininha), **para** consolidar todos os canais no mesmo controle.
 
 ### HU-086 — Emissão de documentos fiscais · C · NV
-**Como** produtor, **quero** integração para emissão de NFS-e da taxa de serviço/ingressos, **para** cumprir obrigações fiscais.
+**Como** produtor, **quero** integração para emissão de NFS-e dos ingressos (e da taxa de conveniência, se houver), **para** cumprir obrigações fiscais.
 
 ---
 
@@ -763,21 +767,21 @@ E pode remover o cupom no checkout
 ### HU-103 — Relatório de check-in · S · SY
 **Como** produtor, **quero** relatório de presença (comparecimento x vendidos, horário de pico), **para** planejar próximos eventos.
 
-### HU-104 — Relatório consolidado da organização · C · NV
+### HU-104 — Relatório consolidado da produtora · C · NV
 **Como** produtor, **quero** ver indicadores de todos os meus eventos (receita, ticket médio, taxa de comparecimento), **para** decisões estratégicas.
 
 ---
 
-## EP12 — Administração da Plataforma e LGPD
+## EP12 — Administração do sistema e LGPD
 
-### HU-110 — Aprovação de organizações · M · NV
-**Como** administrador, **quero** aprovar ou bloquear organizações produtoras, **para** evitar fraudes.
+### ~~HU-110 — Aprovação de organizações~~ · removida
+Removida em 02/12/2026: o sistema atende uma única produtora.
 
-### HU-111 — Moderação de eventos · S · SY
-**Como** administrador, **quero** revisar e despublicar eventos que violem os termos, **para** proteger os compradores.
+### ~~HU-111 — Moderação de eventos~~ · removida
+Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar já está no EP02.
 
-### HU-112 — Configuração de taxas e repasse · M · SY
-**Como** administrador, **quero** configurar a taxa de serviço padrão e por organização e o calendário de repasse, **para** gerir o modelo de negócio.
+### HU-112 — Configuração de pagamento · M · NV
+**Como** administrador do sistema, **quero** configurar meios de pagamento (Pix, cartão via C6), parcelamento, prazo do Pix e taxa de conveniência opcional, **para** definir como a produtora vende.
 
 ### HU-113 — Trilha de auditoria · M · NV
 **Como** administrador, **quero** registrar quem fez o quê (alterações de preço, reembolsos, check-ins desfeitos, mudanças de dados bancários), **para** rastreabilidade.
@@ -787,7 +791,7 @@ E pode remover o cupom no checkout
 
 **Critérios de aceite**
 - Consentimento de marketing separado do aceite dos termos.
-- Produtor só exporta dados de participantes dos seus próprios eventos.
+- Exportação de dados de participantes só para perfis autorizados, registrada na auditoria.
 
 ### HU-115 — Suporte ao comprador · S · SY
 **Como** administrador/suporte, **quero** localizar pedidos por e-mail, CPF ou código e reenviar ingressos, **para** resolver chamados rapidamente.

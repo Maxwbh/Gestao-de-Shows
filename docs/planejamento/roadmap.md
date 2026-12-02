@@ -21,7 +21,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP09 Financeiro | HU-080, HU-081, HU-082 |
 | EP10 Marketing | HU-090, HU-091, HU-130, HU-131, HU-132, HU-134, HU-135 |
 | EP11 Relatórios | HU-100, HU-101 |
-| EP12 Admin/LGPD | HU-110, HU-112, HU-113, HU-114 |
+| EP12 Admin/LGPD | HU-112, HU-113, HU-114 |
 | EP13 Confirmação, emissão e entrega | HU-120, HU-121, HU-122 |
 | EP14 Kits de ingressos | HU-160, HU-161, HU-162, HU-163, HU-164, HU-165, HU-166, HU-167, HU-168 |
 
@@ -31,7 +31,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 
 ## Release 2 — Operação profissional
 
-HU-006, HU-027, HU-145, HU-146, HU-147, HU-133, HU-136, HU-137, HU-013, HU-014, HU-015, HU-019, HU-024, HU-033, HU-034, HU-036, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-073, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-111, HU-115
+HU-006, HU-027, HU-145, HU-146, HU-147, HU-133, HU-136, HU-137, HU-013, HU-014, HU-015, HU-019, HU-024, HU-033, HU-034, HU-036, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-073, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-115
 
 ## Release 3 — Diferenciais
 
@@ -40,7 +40,7 @@ HU-038, HU-039, HU-045, HU-057, HU-059, HU-064, HU-065, HU-076, HU-086, HU-095, 
 ## Decisões em aberto
 
 1. ~~Stack tecnológica~~ **Decidido (02/12/2026):** Django + PostgreSQL com API REST, sem Oracle ([arquitetura.md](arquitetura.md)).
-2. ~~Gateway de pagamento~~ **Decidido:** Cobranca-API. Falta escolher o banco do Pix, o convênio C6 para cartão e quem recebe o dinheiro (plataforma com repasse ou conta de cada produtora).
-3. Modelo de taxa de serviço e calendário de repasse.
+2. ~~Gateway de pagamento~~ **Decidido:** Cobranca-API, com o dinheiro caindo direto na conta da produtora (o sistema atende **uma única produtora**). Falta escolher o banco do Pix e se haverá convênio C6 para cartão.
+3. Cobrar ou não taxa de conveniência do comprador (não há repasse).
 4. Política de cancelamento (prazo mínimo antes do evento) — validar com jurídico.
 5. Check-in: PWA web ou app nativo.

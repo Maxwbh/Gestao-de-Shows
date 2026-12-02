@@ -6,12 +6,14 @@ Produtores de shows de pequeno e médio porte dependem de plataformas de terceir
 
 ## 2. Objetivo
 
-Construir uma plataforma própria que cubra o ciclo completo de um show:
+Construir o sistema próprio de **uma única produtora**, que cubra o ciclo completo de um show:
 
 1. **Planejar** o evento (datas, local, setores, capacidade, equipe).
 2. **Vender** ingressos online (lotes, meia-entrada, cupons, combos) com checkout simples.
 3. **Operar** o dia do evento (check-in por QR Code, credenciamento, controle de lotação).
-4. **Fechar** o evento (financeiro, repasses, relatórios, pós-evento).
+4. **Fechar** o evento (financeiro, conciliação, relatórios, pós-evento).
+
+> **Decisão (02/12/2026):** o sistema atende **uma única produtora**. O dinheiro das vendas cai **direto na conta bancária da produtora**, pela [Cobranca-API](https://github.com/Maxwbh/cobranca-api). Não há cadastro de várias produtoras, aprovação de organizações nem repasse.
 
 ## 3. Inspirações
 
@@ -20,7 +22,7 @@ Construir uma plataforma própria que cubra o ciclo completo de um show:
 | Sympla | Vitrine pública e busca; página do evento; lotes com virada automática; cupons de desconto; taxa de serviço repassável ao comprador; app do organizador com check-in por QR Code/manual e níveis de acesso por colaborador; painel de vendas em tempo real; edição de participante até 24h antes; repasse financeiro ao produtor. |
 | Odoo 20 — Eventos | Estágios do evento (kanban: novo → reservado → anunciado → encerrado → cancelado); modelos/tipos de evento; tipos de ingresso com preço, limite e período de venda; perguntas de inscrição por participante ou por pedido; agendamento automático de e-mails/SMS (após inscrição, X dias antes, após o evento); impressão de crachás; status do participante (não confirmado, inscrito, presente, cancelado); **combos de ingresso** (ingresso + produto adicional, ex.: kit lanche, com tributação própria). |
 
-O módulo de Eventos do Odoo 20 é uma referência funcional. A escolha da stack permanece em aberto no [roadmap](roadmap.md).
+O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está decidida em [arquitetura.md](arquitetura.md): Django + PostgreSQL com API REST.
 
 **Fontes consultadas**
 
@@ -36,13 +38,13 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A escolha da stack
 | **Colaborador do Produtor** | Equipe (financeiro, marketing, portaria) | Executar sua função com permissão restrita |
 | **Operador de Portaria** | Faz check-in no dia | Validar ingressos de forma rápida e segura, inclusive offline |
 | **Promoter / Afiliado** | Divulga e vende com link próprio | Acompanhar vendas e comissões |
-| **Administrador da Plataforma** | Gestor do sistema | Moderar eventos, configurar taxas, garantir conformidade |
+| **Administrador do sistema** | Pessoa da produtora que configura o sistema | Configurar conta de recebimento, usuários e regras; garantir conformidade |
 
 ## 5. Escopo
 
 **Dentro do escopo (MVP + evoluções):** eventos presenciais (shows), ingressos pagos e gratuitos, lotes, meia-entrada, cupons, checkout com PIX e cartão, ingresso digital com QR Code, check-in, painel do produtor, financeiro básico, comunicação por e-mail.
 
-**Fora do escopo inicial:** eventos online com transmissão, revenda/mercado secundário, ingressos tokenizados, app nativo do comprador (web responsivo no MVP).
+**Fora do escopo inicial:** várias produtoras na mesma instalação (marketplace) e repasse financeiro, eventos online com transmissão, revenda/mercado secundário, ingressos tokenizados, app nativo do comprador (web responsivo no MVP).
 
 ## 6. Requisitos legais e não funcionais relevantes
 
@@ -66,4 +68,4 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A escolha da stack
 | Pedido | Compra feita por um comprador, contendo um ou mais ingressos |
 | Participante | Titular de um ingresso |
 | Check-in | Validação do ingresso na entrada |
-| Repasse | Transferência do valor líquido das vendas ao produtor |
+| Recebimento | Valor pago pelo comprador, creditado direto na conta bancária da produtora |

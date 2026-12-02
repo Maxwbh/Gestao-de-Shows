@@ -294,7 +294,7 @@ class Component extends DCLogic {
       { label: 'Nome e categoria', ok: true },
       { label: 'Data e local', ok: true },
       { label: 'Ao menos 1 ingresso', ok: hasT, action: 'Ir para Ingressos', fix: () => this.setState({ step: 3 }) },
-      { label: 'Dados bancários', ok: s.bank, action: 'Cadastrar agora', fix: () => this.setState({ bank: true }) }
+      { label: 'Conta de recebimento', ok: s.bank, action: 'Configurar agora', fix: () => this.setState({ bank: true }) }
     ].map(c => ({ ...c, pending: !c.ok, icon: c.ok ? '✓' : '✗', style: 'color:' + (c.ok ? '#047857' : '#B42318') + ';font-weight:500' }));
     const ready = hasT && s.bank;
     return {

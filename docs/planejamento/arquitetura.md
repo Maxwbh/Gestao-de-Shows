@@ -66,14 +66,14 @@ O que a Cobranca-API 3.0 oferece e como o Gestão de Shows usa:
 | Confirmação do pagamento (HU-056) | Webhook do banco → Cobranca-API → **evento assinado (HMAC)** para o Gestão de Shows, com fila de reenvio | A Cobranca-API já tira duplicidade do banco; o Gestão de Shows ainda grava a chave do evento para nunca confirmar duas vezes |
 | Não cobrar duas vezes | Cabeçalho `Idempotency-Key` | Usar o número do pedido como chave |
 | Reembolso Pix (HU-063) | Devolução Pix (`PUT /pix/recebidos/{e2eid}/devolucao/{id}`) | |
-| Conciliação e repasse (EP09) | `GET /conciliacao/recebiveis` e `/transacoes`, extrato | |
-| Várias produtoras | `tenant_id` + cofre de credenciais por tenant | Ver decisão em aberto 1 |
+| Conciliação dos recebimentos (EP09) | `GET /conciliacao/recebiveis` e `/transacoes`, extrato | |
+| Uma única produtora | Um `tenant_id` fixo + cofre de credenciais da Cobranca-API | O dinheiro cai direto na conta da produtora |
 
 **Pontos de atenção encontrados**
 1. **Prazo do link de cartão × reserva do lugar.** O link expira em 7 dias, mas a reserva do assento dura minutos. Ao expirar a reserva, o Gestão de Shows cancela o link (`DELETE /checkout/{id}`). Pagamento que chegar depois disso vai para tratamento financeiro (já previsto na revisão do MVP).
 2. **Estorno de cartão.** Não encontrei rota de estorno de cartão na Cobranca-API, só a devolução de Pix e o cancelamento do link. Precisa existir antes de vender com cartão, por causa do arrependimento em 7 dias (CDC art. 49) e do cancelamento de evento.
 3. **Cartão depende do C6.** Sem convênio C6, o MVP vende só com Pix.
-4. **Assinantes por variável de ambiente.** A Cobranca-API registra o callback de cada tenant por variável de ambiente (`SUB__<tenant>__URL`); o próprio código indica trocar por banco de dados em produção.
+4. **Assinantes por variável de ambiente.** A Cobranca-API registra o callback de cada tenant por variável de ambiente (`SUB__<tenant>__URL`); com uma única produtora, uma variável basta.
 
 ## 4. Decisões técnicas do núcleo
 
@@ -86,7 +86,7 @@ O que a Cobranca-API 3.0 oferece e como o Gestão de Shows usa:
 | Eventos de pagamento | Tabela de eventos recebidos com chave única; emissão e e-mail entram na fila na mesma transação que confirma o pedido |
 | Códigos de cupom | Aleatórios e únicos; limite de tentativas por IP na API |
 | Ingresso | QR com identificador + assinatura HMAC; reemissão invalida o anterior |
-| Várias produtoras | Organização em todas as tabelas; filtro obrigatório por organização nas consultas e teste de isolamento |
+| Uma única produtora | Sem coluna de organização nem isolamento entre produtoras; os dados da produtora ficam numa configuração única. Se um dia houver várias, cada uma ganha a própria instalação |
 | Valores | `Decimal` / centavos; nunca ponto flutuante |
 | Datas | Com fuso; o evento guarda o fuso do local |
 | LGPD | CPF e telefone criptografados no banco; auditoria de acesso e alteração (HU-113) |
@@ -96,7 +96,7 @@ O que a Cobranca-API 3.0 oferece e como o Gestão de Shows usa:
 ```
 gestao_shows/            projeto Django (settings por ambiente)
 apps/
-  contas/                organizações, usuários, papéis
+  contas/                produtora, usuários, papéis
   eventos/               eventos, sessões, assistente
   locais/                mapa do local, setores, assentos, cota PCD
   vendas/                capacidade, reservas, pedidos
@@ -122,7 +122,7 @@ docker-compose.yml       Django, PostgreSQL, Redis, Cobranca-API
 
 ## 7. Decisões em aberto
 
-1. **Quem recebe o dinheiro.** (a) A plataforma recebe numa conta só e repassa às produtoras (modelo Sympla: precisa de repasse e controle de taxa), ou (b) cada produtora usa a própria conta bancária como tenant da Cobranca-API (sem repasse, mas cada uma precisa de convênio). Isso muda o EP09.
+1. ~~Quem recebe o dinheiro~~ **Decidido:** a produtora, direto na própria conta. O sistema atende uma única produtora.
 2. **Bancos do MVP:** qual banco para Pix e se haverá convênio C6 para cartão.
 3. **Estorno de cartão** na Cobranca-API (ponto de atenção 2).
 4. **Hospedagem** do Django, PostgreSQL e Cobranca-API.
