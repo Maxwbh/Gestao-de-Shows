@@ -1,5 +1,7 @@
 # Gestão de Shows
 
+**Um projeto M&S do Brasil**
+
 Sistema de gestão e venda de ingressos para shows e eventos.
 
 Referências de produto:
@@ -15,5 +17,6 @@ Referências de produto:
 | [docs/planejamento/historias-de-usuario.md](docs/planejamento/historias-de-usuario.md) | Épicos e Histórias de Usuário (HU) com critérios de aceite |
 | [docs/planejamento/roadmap.md](docs/planejamento/roadmap.md) | Priorização (MoSCoW) e releases sugeridas |
 | [docs/planejamento/fluxo-de-telas.md](docs/planejamento/fluxo-de-telas.md) | Fluxo de telas e wireframes da criação de evento, do mapa do local, de cupom, da compra e dos kits (com lacunas a decidir) |
+| [docs/planejamento/revisao-mvp.md](docs/planejamento/revisao-mvp.md) | Revisão das HUs e do processo, prioridades, arquitetura proposta e identidade M&S do Brasil |
 | [docs/planejamento/arquitetura.md](docs/planejamento/arquitetura.md) | Opções de arquitetura e recomendação (Oracle + APEX + ORDS + front web) |
 | [prototipo/](prototipo/) | Fonte do protótipo navegável, com a marca M&S do Brasil |
