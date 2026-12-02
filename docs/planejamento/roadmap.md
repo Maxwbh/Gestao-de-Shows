@@ -9,7 +9,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | Épico | HUs |
 |---|---|
 | EP01 Contas e Permissões | HU-001, HU-002, HU-003, HU-004, HU-005 |
-| EP02 Eventos | HU-010, HU-011, HU-012, HU-016, HU-017, HU-018 |
+| EP02 Eventos | HU-010, HU-011, HU-012, HU-016, HU-017, HU-018, HU-140, HU-141, HU-142, HU-143, HU-144 |
 | EP03 Local e Setores | HU-020, HU-021 |
 | EP04 Ingressos | HU-030, HU-031, HU-032, HU-035 |
 | EP05 Vitrine | HU-040, HU-041, HU-042 |
@@ -17,7 +17,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP07 Participante | HU-060, HU-063, HU-066 |
 | EP08 Check-in | HU-070, HU-071, HU-074 |
 | EP09 Financeiro | HU-080, HU-081, HU-082 |
-| EP10 Marketing | HU-090, HU-091 |
+| EP10 Marketing | HU-090, HU-091, HU-130, HU-131, HU-132, HU-134, HU-135 |
 | EP11 Relatórios | HU-100, HU-101 |
 | EP12 Admin/LGPD | HU-110, HU-112, HU-113, HU-114 |
 | EP13 Confirmação, emissão e entrega | HU-120, HU-121, HU-122 |
@@ -26,7 +26,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 
 ## Release 2 — Operação profissional
 
-HU-006, HU-013, HU-014, HU-015, HU-019, HU-024, HU-033, HU-034, HU-036, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-073, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-111, HU-115
+HU-006, HU-145, HU-146, HU-147, HU-133, HU-136, HU-137, HU-013, HU-014, HU-015, HU-019, HU-024, HU-033, HU-034, HU-036, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-073, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-111, HU-115
 
 ## Release 3 — Diferenciais
 
