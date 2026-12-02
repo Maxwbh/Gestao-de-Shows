@@ -238,17 +238,17 @@ E ao abri-lo continuo da última etapa preenchida
 - A soma das capacidades dos setores não pode exceder a capacidade do local.
 - Vários tipos de ingresso podem consumir a capacidade do mesmo setor (ex.: Inteira e Meia da Pista).
 
-### HU-022 — Mapa de assentos numerados (modelo sala de cinema) · S · NV
+### HU-022 — Mapa de assentos numerados (modelo sala de cinema) · M · NV
 **Como** administrador do evento, **quero** montar um mapa de lugares numerados no padrão das salas de cinema (fileiras com letras, lugares com números, corredores e tela/palco à frente), **para** vender lugares marcados em teatros e auditórios.
 
 **Critérios de aceite**
 - Gerador inicial: nº de fileiras, lugares por fileira, posição dos corredores e sentido da numeração; depois é possível ajustar lugar a lugar.
 - Cada lugar tem um **tipo**: comum, espaço para cadeira de rodas, acompanhante, PCD/mobilidade reduzida, pessoa obesa (assento largo) ou bloqueado (técnica, visão obstruída, produção).
 - Tipos se distinguem por cor **e** símbolo (♿, A, M, O, ×) e o assento para pessoa obesa é desenhado mais largo.
-- Um setor do mapa de setores (HU-025) pode ser do tipo "lugares numerados" e abrir este editor.
+- No MVP, o mapa de assentos é ligado a um setor do evento (HU-021) marcado como "lugares numerados"; a capacidade do setor passa a ser o total de lugares vendáveis do mapa. Com o editor de setores (HU-025, Release 2), o mapa abre a partir do setor desenhado.
 - O painel de **cota de acessibilidade** (HU-029) é recalculado a cada alteração.
 
-### HU-023 — Escolha de assento pelo comprador · C · NV
+### HU-023 — Escolha de assento pelo comprador · M · NV
 **Como** comprador, **quero** escolher meu assento em um mapa interativo, **para** saber exatamente onde vou sentar.
 
 **Critérios de aceite**
