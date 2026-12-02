@@ -1,4 +1,4 @@
-# Fluxo de Telas — Criação de Evento, Mapa do Local, Cupom e Compra
+# Fluxo de Telas — Criação de Evento, Mapa do Local, Cupom, Compra e Kits
 
 Wireframes de baixa fidelidade para orientar UX e desenvolvimento. Cobrem as HUs **HU-140 a HU-147** (criação de evento), **HU-020 a HU-029** (mapa do local, setores e assentos) **HU-130 a HU-137** (cupons) e a jornada de compra do comprador (HU-040 a HU-060).
 Protótipo navegável: https://claude.ai/artifact/D22ZqddA3Fducb6osScVBQ (privado; compartilhar pelo menu Share).
@@ -642,7 +642,117 @@ flowchart LR
 
 ---
 
-## 5. Pontos em aberto para UX
+## 5. Kits de ingressos (EP14)
+
+Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K06 · Kits (comprador)", na faixa "Venda de kits".
+
+### 5.1 Fluxo do processo de ponta a ponta
+
+```mermaid
+flowchart TD
+  subgraph ADM["Administrador"]
+    A1["Evento criado e mapa do local definido"] --> A2["K01 · Criar kit: itens, setor, desconto, validade"]
+    A2 --> A3{"Reservar capacidade?"}
+    A3 -->|"sim"| A4["Lugares do setor bloqueados a cada kit vendido"]
+    A3 -->|"não"| A5["Kit publicado na página do evento"]
+    A4 --> A5
+    A6["K03 · Definir desconto do Kit 4"]
+  end
+  subgraph CMP["Comprador do kit"]
+    A5 --> B1["K04 · Kits e pacotes na página do evento"]
+    B1 --> B2["Checkout do kit · Pix ou cartão · sem taxa"]
+    B2 --> B3{"Pagamento confirmado?"}
+    B3 -->|"não / expirou"| B9["Kit não vendido · capacidade devolvida"]
+    B3 -->|"sim"| B4["Cupons individuais gerados · 1 por ingresso"]
+    B4 --> B5["K05 · Meus kits: copiar link, enviar por e-mail ou WhatsApp"]
+  end
+  subgraph PART["Quem recebe o cupom"]
+    B5 --> C1["K06 · Abre o link ou digita o código"]
+    C1 --> C2{"Cupom válido?"}
+    C2 -->|"usado, expirado, fora do período ou outro evento"| C3["Mensagem clara · compra bloqueada"]
+    C2 -->|"sim"| C4{"Tipo de desconto"}
+    C4 -->|"já pago (Kits 1, 5, 6)"| C5["Ingresso R$ 0,00"]
+    C4 -->|"percentual ou valor"| C6["Ingresso com desconto"]
+    C4 -->|"a definir"| C7{"Desconto já definido?"}
+    C7 -->|"sim"| C6
+    C7 -->|"não"| C8["Aviso: compra sem desconto"]
+    C8 -->|"espera"| C1
+    C8 -->|"compra assim mesmo"| C9["Ingresso sem desconto"]
+    C5 --> C10["Escolhe lugar se o setor for numerado · dados do participante"]
+    C6 --> C10
+    C9 --> C10
+    C10 --> C11["Ingresso emitido · cupom Usado · QR Code"]
+  end
+  A6 -.->|"cupons passam a Disponível com o valor"| C7
+  C11 --> D1["Check-in normal"]
+```
+
+### 5.2 Estados do cupom de kit
+
+```mermaid
+stateDiagram-v2
+  [*] --> Disponivel: kit pago
+  [*] --> DescontoADefinir: kit pago, item a definir
+  DescontoADefinir --> Disponivel: administrador define o valor
+  DescontoADefinir --> Usado: compra sem desconto
+  Disponivel --> EmUso: pedido aberto
+  EmUso --> Disponivel: pedido não pago ou expirado
+  EmUso --> Usado: pedido confirmado
+  Disponivel --> Expirado: fim da validade
+  Disponivel --> Cancelado: kit estornado
+  DescontoADefinir --> Cancelado: kit estornado
+  Usado --> [*]
+  Expirado --> [*]
+  Cancelado --> [*]
+```
+
+### 5.3 Telas
+
+| Tela | O que faz | HUs |
+|---|---|---|
+| K01 · Kits do evento | Lista de kits com vendidos, cupons usados, status, indicadores e reserva por setor | HU-167 |
+| K02 · Novo kit (painel lateral) | Modelos Kit 1 a 6, itens com quantidade, setor, tipo de desconto, validade e "desconto extra", reserva de capacidade, resumo em texto | HU-160, HU-161, HU-166 |
+| K03 · Definir desconto | Alerta de desconto pendente e confirmação do valor, sem desconto retroativo | HU-162 |
+| K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra sem taxa de serviço | HU-163, HU-168 |
+| K05 · Meus kits | Um cupom por ingresso, status, copiar link, usar agora, enviar e baixar lista | HU-164 |
+| K06 · Resgatar cupom | Código ou link, só os ingressos permitidos, R$ 0,00 nos já pagos, aviso de desconto a definir, erros de cupom | HU-165 |
+
+### 5.4 O que mais seria necessário
+
+Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra de negócio ou dinheiro e precisam de decisão antes de construir.
+
+**Regras de negócio — antes do MVP**
+1. **Cupom já pago e não usado.** Se o titular do Kit 1, 5 ou 6 não resgatar até o fim das vendas, o que acontece? Opções: perde o ingresso, reembolso proporcional, ou o sistema emite os ingressos em nome do titular X dias antes do evento. Sugestão: emitir automaticamente em nome do titular 48 h antes.
+2. **Preço de referência do desconto.** O 10% (Kits 1 e 2) e o 5% (Kit 3) incidem sobre o lote vigente **no dia do resgate**? Se o lote subir, o cupom vale mais. Sugestão: lote vigente no resgate, como um cupom comum.
+3. **Meia-entrada.** O cupom de kit pode ser usado num ingresso de meia-entrada? O desconto acumula com a meia? Nos kits já pagos, o ingresso conta para a cota de 40% de meia (Lei 12.933/2013)?
+4. **Arrependimento e reembolso (CDC art. 49).** Kit comprado online pode ser cancelado em 7 dias. Se parte dos cupons já foi usada, o reembolso é proporcional? E os ingressos já emitidos?
+5. **Evento cancelado ou adiado.** Cupons e ingressos de kit seguem a mesma regra dos ingressos avulsos?
+6. **Preço dos Kits 2, 3 e 4.** O protótipo usa R$ 30, R$ 15 e R$ 20 como exemplo. Confirmar se esses kits são cobrados ou distribuídos de graça (aí vira cortesia, não venda).
+7. **Cupom extra de 10% do Kit 1.** Vale para 1 ingresso ou para o pedido inteiro? No protótipo: 1 ingresso.
+
+**Segurança e controle**
+8. **Limite de kits por CPF** e antifraude, para evitar revenda por cambistas.
+9. **Cupom vazado.** O titular pode cancelar um cupom não usado e gerar outro? Hoje o cupom é "ao portador".
+10. **Papéis.** Quem pode definir o desconto do Kit 4 e estornar kits: só o administrador ou também o financeiro? Registrar na auditoria (HU-113).
+
+**Capacidade e mapa**
+11. **Kits em setor numerado e cota PCD.** A reserva para kits não pode usar os lugares da cota PCD. A cota de 24 h/72 h antes do evento continua valendo.
+12. **Liberação da reserva perto do evento.** Se a reserva para kits fica até o fim das vendas, o setor pode parecer esgotado sem estar. Definir junto com o item 1.
+13. **Setor do kit precisa existir no mapa.** Ex.: "Setor Norte" deve ser criado no passo 3 antes de ser usado no kit (passo 4).
+
+**Financeiro e fiscal**
+14. **Receita do kit no borderô.** Como o valor do kit entra no relatório de vendas, no repasse ao produtor e na base de impostos (ISS) e de direitos autorais (ECAD)? Sugestão: ratear o preço do kit entre os ingressos.
+15. **Nota fiscal / recibo** do kit para empresas que compram pacotes.
+16. **Parcelamento no cartão** para kits caros (ex.: Kit 5).
+
+**Comunicação**
+17. E-mails novos: compra do kit com os cupons, desconto definido (Kit 4), lembrete de cupons não usados (7 dias e 1 dia antes do evento ou do fim da validade).
+
+**HUs sugeridas a partir disto:** emissão automática dos cupons já pagos não usados (item 1), reembolso proporcional de kit (item 4), limite de kits por CPF (item 8), cancelar e reemitir cupom (item 9), lembretes de cupons não usados (item 17).
+
+---
+
+## 6. Pontos em aberto para UX
 
 1. Painel lateral (C02) ou página inteira no celular? Sugestão: tela cheia abaixo de 768 px.
 2. Formato do código gerado automaticamente (prefixo pelo nome do evento?).
