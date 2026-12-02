@@ -20,6 +20,7 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | EP10 | Marketing e Comunicação | HU-090 a HU-096 |
 | EP11 | Relatórios e Painéis | HU-100 a HU-104 |
 | EP12 | Administração da Plataforma e LGPD | HU-110 a HU-116 |
+| EP13 | Confirmação, emissão e entrega | HU-120 a HU-122 |
 
 ---
 
@@ -535,3 +536,33 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 ### HU-116 — Fale com o produtor · C · SY
 **Como** comprador, **quero** enviar mensagem ao produtor pela página do evento, **para** tirar dúvidas.
+
+---
+
+## EP13 — Confirmação, emissão e entrega
+
+### HU-120 — Confirmar pedido gratuito · M · OD/NV
+**Como** comprador, **quero** concluir um pedido com total de R$ 0,00, **para** receber meus ingressos sem uma etapa de pagamento.
+
+**Critérios de aceite**
+- O fluxo exige uma reserva vigente e os dados obrigatórios do participante (HU-050 e HU-051).
+- A confirmação consome a reserva uma única vez e dispara a emissão da HU-056. Uma repetição da solicitação devolve o mesmo pedido confirmado.
+- Caso a reserva tenha expirado, o pedido fica sem confirmação e o comprador pode iniciar uma nova reserva conforme a disponibilidade.
+- O relatório registra a quantidade emitida e valor recebido igual a zero.
+
+### HU-121 — Confirmar pagamentos de forma consistente · M · NV
+**Como** responsável financeiro, **quero** que o sistema valide e processe as confirmações do provedor uma única vez, **para** impedir cobranças conciliadas ou ingressos emitidos em duplicidade.
+
+**Critérios de aceite**
+- A confirmação é autenticada e vinculada ao pedido, com conferência de identificador, valor e moeda. Divergências ficam registradas para análise e não habilitam a emissão.
+- Notificações duplicadas ou fora de ordem preservam a confirmação já processada e geram, no máximo, um ingresso por unidade comprada.
+- A confirmação de pagamento e o consumo da reserva preservam a capacidade mesmo quando concorrem com o vencimento da reserva (HU-050).
+- Pagamento aprovado após a liberação da reserva entra em fila de resolução financeira, sem emissão automática. O comprador vê o status e a operação tem histórico para concluir o reembolso pela HU-082.
+
+### HU-122 — Recuperar falhas de emissão e entrega · M · NV
+**Como** comprador, **quero** acessar meu ingresso mesmo quando o envio por e-mail falhar, **para** conseguir apresentá-lo na entrada.
+
+**Critérios de aceite**
+- Um pedido confirmado exibe o estado da emissão. Assim que o ingresso é emitido, o comprador autorizado pode baixá-lo em Meus ingressos (HU-060).
+- Falhas de geração e envio ficam registradas separadamente e podem ser reprocessadas. A nova tentativa preserva o identificador e o QR Code de qualquer ingresso já emitido.
+- Se o e-mail falhar em definitivo, o comprador ainda pode baixar o ingresso emitido e a equipe autorizada consegue identificar o motivo do erro.
