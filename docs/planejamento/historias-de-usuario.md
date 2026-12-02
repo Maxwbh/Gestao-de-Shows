@@ -238,7 +238,7 @@ E ao abri-lo continuo da última etapa preenchida
 - A soma das capacidades dos setores não pode exceder a capacidade do local.
 - Vários tipos de ingresso podem consumir a capacidade do mesmo setor (ex.: Inteira e Meia da Pista).
 
-### HU-022 — Mapa de assentos numerados (modelo sala de cinema) · S · NV
+### HU-022 — Mapa de assentos numerados (modelo sala de cinema) · M · NV
 **Como** administrador do evento, **quero** montar um mapa de lugares numerados no padrão das salas de cinema (fileiras com letras, lugares com números, corredores e tela/palco à frente), **para** vender lugares marcados em teatros e auditórios.
 
 **Critérios de aceite**
@@ -246,9 +246,9 @@ E ao abri-lo continuo da última etapa preenchida
 - Cada lugar tem um **tipo**: comum, espaço para cadeira de rodas, acompanhante, PCD/mobilidade reduzida, pessoa obesa (assento largo) ou bloqueado (técnica, visão obstruída, produção).
 - Tipos se distinguem por cor **e** símbolo (♿, A, M, O, ×) e o assento para pessoa obesa é desenhado mais largo.
 - Um setor do mapa de setores (HU-025) pode ser do tipo "lugares numerados" e abrir este editor; a capacidade do setor passa a ser o total de lugares vendáveis do mapa.
-- O painel de **cota de acessibilidade** (HU-029) é recalculado a cada alteração.
+- O editor mostra quantos lugares reservados (♿, A, M, O) o setor tem; esses lugares entram na **cota do evento** (HU-029), que é recalculada a cada alteração.
 
-### HU-023 — Escolha de assento pelo comprador · S · NV
+### HU-023 — Escolha de assento pelo comprador · M · NV
 **Como** comprador, **quero** escolher meu assento em um mapa interativo, **para** saber exatamente onde vou sentar.
 
 **Critérios de aceite**
@@ -263,7 +263,11 @@ E ao abri-lo continuo da última etapa preenchida
 
 ### Mapa do local por setores (visão do administrador do evento)
 
-> Diferente do mapa de assentos numerados (HU-022), aqui o administrador desenha **áreas diferenciadas** (ex.: VIP, Central, Lateral, PCD) e liga cada área a uma **categoria de ingresso**, sem lugar marcado: quem compra para a área fica em qualquer ponto dela. **Este é o modelo do MVP.**
+> O administrador desenha o local dividido em **setores** (ex.: VIP, Central, Lateral, PCD) e liga cada setor a uma **categoria de ingresso**. Cada setor é de um de **dois tipos**:
+> - **Área livre:** sem lugar marcado; quem compra fica em qualquer ponto do setor e a venda controla só a quantidade.
+> - **Assentos numerados:** o setor abre o mapa de assentos no modelo sala de cinema (HU-022) e o comprador escolhe o lugar (HU-023).
+>
+> Um mesmo local pode misturar os dois tipos (ex.: VIP numerado e Central/Laterais em área livre). Os dois tipos fazem parte do MVP.
 
 ### HU-025 — Editor visual do mapa do local · M · NV
 **Como** administrador do evento, **quero** desenhar a planta do local com setores e elementos fixos, **para** separar visualmente as áreas que vendo.
@@ -271,7 +275,9 @@ E ao abri-lo continuo da última etapa preenchida
 **Critérios de aceite**
 - Acesso pela etapa "Data e local" do assistente (HU-140), em "Desenhar mapa do local", e pela aba "Local" do evento.
 - Ferramentas: **setor retangular**, **setor em polígono** (clique ponto a ponto), **palco**, **bar**, **banheiro**, **entrada/saída** e **texto livre**.
-- Cada setor tem nome, capacidade e cor; pode ser movido, redimensionado, duplicado e excluído.
+- Cada setor tem nome, cor e **tipo** (área livre ou assentos numerados); pode ser movido, redimensionado, duplicado e excluído.
+- Área livre: o administrador informa a capacidade. Assentos numerados: o botão "Editar assentos" abre o editor da HU-022 e a capacidade passa a ser o total de lugares vendáveis do mapa.
+- Trocar o tipo de um setor com vendas não é permitido.
 - Grade com "encaixar na grade", zoom, desfazer/refazer e salvamento automático (HU-141).
 - Opção de usar a **planta do local (imagem/PDF)** como fundo para desenhar por cima.
 - No MVP bastam setor retangular, elementos fixos e planta de fundo; setor em polígono, texto livre e zoom podem ficar para a Release 2.
@@ -325,11 +331,14 @@ E o painel mostra "Lateral · 300 lugares · 1 setor"
 - Cada espaço/assento reservado tem lugar para **acompanhante ao lado** (Lei 13.146, art. 44, § 3º).
 
 **Critérios de aceite**
-- Painel "Cota de acessibilidade" no editor (HU-022 e HU-025) mostra exigido × configurado, com ✓/✗ por regra; o item vira **obrigatório** no checklist de publicação (HU-143).
-- Validação de que cada espaço para cadeira de rodas tem um lugar de acompanhante (vizinho, no mapa numerado; em quantidade igual, na Área PCD).
-- Alerta quando os lugares reservados estão todos no mesmo setor: a lei pede distribuição "em locais diversos, de boa visibilidade, em todos os setores", próximos a corredores e sem segregar o público (art. 44, § 1º).
-- **Sem lugar marcado (modelo do MVP):** o setor pode ser marcado como "Área PCD". Nele o administrador informa as quantidades de espaços para cadeira de rodas, assentos PCD/mobilidade reduzida, assentos para pessoa obesa e lugares de acompanhante; o sistema compara com a cota calculada sobre a lotação total e vende cada quantidade como um tipo de ingresso próprio (ex.: "PCD — cadeirante + acompanhante").
-- Se a única área PCD fica em um ponto só do local, o editor sugere criar áreas PCD também nas outras categorias (ex.: PCD Central e PCD VIP), para atender a distribuição "em todos os setores".
+- Painel "Cota de acessibilidade do evento" no mapa do local (HU-025) mostra exigido × configurado, com ✓/✗ por regra; cumprir a cota é item **obrigatório** no checklist de publicação (HU-143).
+- Validação de que cada espaço para cadeira de rodas tem um lugar de acompanhante (vizinho, no setor numerado; em quantidade igual, na Área PCD).
+- **A cota é única para o evento todo**, calculada sobre a lotação total (soma de todos os setores, livres e numerados), e não por setor.
+- Os lugares reservados de todos os setores somam para a cota:
+  - em **setor de assentos numerados**, os lugares marcados como ♿, A, M e O no mapa (HU-022);
+  - em **setor de área livre**, as quantidades informadas no setor marcado como "Área PCD" (espaços para cadeira de rodas, assentos PCD/mobilidade reduzida, assentos para pessoa obesa e acompanhantes), vendidas como tipos de ingresso próprios (ex.: "PCD — cadeirante + acompanhante").
+- O painel do mapa do local mostra a cota do evento (exigido × configurado, somando todos os setores) e de onde vem cada lugar reservado.
+- Recomendação, sem bloquear a publicação: o art. 44, § 1º, da Lei 13.146/2015 fala em distribuir esses lugares "em locais diversos, de boa visibilidade, em todos os setores"; o painel informa em quais setores há lugares reservados para o administrador decidir.
 - **Prazo de reserva** (art. 23-A): os lugares reservados ficam bloqueados ao público geral desde o início das vendas até **24 h antes** do evento (**72 h** em locais com capacidade acima de 10 mil pessoas). Depois disso, só são liberados se os demais lugares do setor estiverem esgotados. A liberação é automática e registrada na auditoria (HU-113).
 - Os lugares reservados aparecem identificados no mapa da página de venda (art. 23-B), e a página do evento informa os recursos de acessibilidade disponíveis.
 - O ingresso da pessoa com deficiência não pode custar mais do que o das demais pessoas (art. 44, § 7º); a meia-entrada PCD vale em qualquer lugar, não só nos reservados (art. 23, § 11).
