@@ -1,0 +1,537 @@
+# Histórias de Usuário — Gestão de Shows
+
+Formato: **Como** [persona], **quero** [ação], **para** [benefício].
+Prioridade (MoSCoW): **M** = Must, **S** = Should, **C** = Could, **W** = Won't (agora).
+Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV** = necessidade própria/legal.
+
+## Índice de Épicos
+
+| Épico | Nome | HUs |
+|---|---|---|
+| EP01 | Contas, Organizações e Permissões | HU-001 a HU-006 |
+| EP02 | Gestão de Eventos | HU-010 a HU-019 |
+| EP03 | Local, Setores e Mapa de Assentos | HU-020 a HU-024 |
+| EP04 | Ingressos, Lotes e Combos | HU-030 a HU-039 |
+| EP05 | Vitrine e Descoberta | HU-040 a HU-045 |
+| EP06 | Carrinho, Checkout e Pagamento | HU-050 a HU-059 |
+| EP07 | Área do Participante | HU-060 a HU-066 |
+| EP08 | Check-in e Credenciamento | HU-070 a HU-077 |
+| EP09 | Financeiro e Repasses | HU-080 a HU-086 |
+| EP10 | Marketing e Comunicação | HU-090 a HU-096 |
+| EP11 | Relatórios e Painéis | HU-100 a HU-104 |
+| EP12 | Administração da Plataforma e LGPD | HU-110 a HU-116 |
+
+---
+
+## EP01 — Contas, Organizações e Permissões
+
+### HU-001 — Cadastro de comprador · M · SY
+**Como** comprador, **quero** criar uma conta com e-mail/senha ou login social (Google), **para** comprar ingressos e acessá-los depois.
+
+**Critérios de aceite**
+- Campos obrigatórios: nome, e-mail, CPF, celular, senha (mín. 8 caracteres).
+- CPF validado (dígito verificador) e único na plataforma.
+- E-mail de confirmação enviado; conta só compra após confirmar e-mail ou concluir login social.
+- Aceite de Termos de Uso e Política de Privacidade registrado com data/hora.
+
+### HU-002 — Login e recuperação de senha · M · SY
+**Como** usuário, **quero** entrar com e-mail/senha e recuperar a senha por e-mail, **para** acessar minha conta com segurança.
+
+**Critérios de aceite**
+- Bloqueio temporário após 5 tentativas inválidas.
+- Link de redefinição expira em 1 hora e é de uso único.
+
+### HU-003 — Cadastro de organização produtora · M · SY
+**Como** produtor, **quero** cadastrar minha organização (razão social/nome, CPF/CNPJ, dados bancários, logo), **para** publicar eventos e receber repasses.
+
+**Critérios de aceite**
+- Um usuário pode pertencer a várias organizações.
+- Dados bancários só ficam ativos após validação (titularidade compatível com CPF/CNPJ).
+- Status da organização: pendente, aprovada, bloqueada.
+
+### HU-004 — Convite de colaboradores · M · SY
+**Como** produtor, **quero** convidar colaboradores por e-mail para minha organização, **para** dividir o trabalho com a equipe.
+
+**Critérios de aceite**
+- Convite expira em 7 dias.
+- Colaborador pode ser removido a qualquer momento, perdendo acesso imediatamente.
+
+### HU-005 — Perfis de acesso · M · SY/OD
+**Como** produtor, **quero** atribuir perfis (Administrador, Financeiro, Marketing, Portaria) aos colaboradores, **para** limitar o que cada um vê e faz.
+
+**Critérios de aceite**
+- Portaria: apenas check-in dos eventos atribuídos.
+- Financeiro: vendas, repasses e relatórios; não edita evento.
+- Marketing: cupons, comunicações, afiliados; não vê dados bancários.
+- Permissão pode ser restrita a eventos específicos.
+
+### HU-006 — Autenticação em dois fatores · S · NV
+**Como** produtor, **quero** ativar 2FA (TOTP), **para** proteger o acesso ao financeiro.
+
+---
+
+## EP02 — Gestão de Eventos
+
+### HU-010 — Criar evento · M · SY/OD
+**Como** produtor, **quero** criar um evento com nome, descrição rica, categoria, imagem de capa, classificação etária, local e data/hora de início e fim, **para** divulgá-lo e vender ingressos.
+
+**Critérios de aceite**
+```gherkin
+Dado que estou logado como produtor de uma organização aprovada
+Quando preencho os campos obrigatórios e salvo
+Então o evento é criado no estágio "Rascunho"
+E ele não aparece na vitrine pública
+```
+- Data de fim deve ser posterior à de início.
+- Imagem de capa: JPG/PNG/WebP, até 5 MB, proporção recomendada exibida.
+- Fuso horário do evento definido explicitamente.
+
+### HU-011 — Estágios do evento (kanban) · M · OD
+**Como** produtor, **quero** acompanhar meus eventos em um quadro por estágios (Rascunho → Publicado → Vendas encerradas → Realizado → Cancelado), **para** ter visão da operação.
+
+**Critérios de aceite**
+- Transições permitidas são validadas (ex.: não volta de "Realizado" para "Rascunho").
+- Mudança de estágio é registrada no histórico com usuário e data/hora.
+
+### HU-012 — Publicar evento · M · SY
+**Como** produtor, **quero** publicar o evento, **para** que ele apareça na vitrine e aceite vendas.
+
+**Critérios de aceite**
+- Só publica se houver ao menos um tipo de ingresso ativo e organização com dados bancários válidos (se houver ingresso pago).
+- Opção de visibilidade: **público** (vitrine e busca) ou **privado** (acessível só por link).
+- Gera URL amigável (slug) única.
+
+### HU-013 — Modelos de evento · S · OD
+**Como** produtor, **quero** criar eventos a partir de um modelo (tipos de ingresso, perguntas, comunicações e políticas pré-configurados), **para** agilizar eventos recorrentes.
+
+### HU-014 — Duplicar evento · S · SY
+**Como** produtor, **quero** duplicar um evento existente, **para** criar uma nova edição sem redigitar tudo.
+
+**Critérios de aceite**
+- Copia configurações, ingressos (sem vendas), perguntas e comunicações; datas ficam em branco.
+
+### HU-015 — Múltiplas sessões · S · SY/OD
+**Como** produtor, **quero** cadastrar várias sessões (datas/horários) para o mesmo evento, **para** vender uma turnê ou temporada em uma única página.
+
+**Critérios de aceite**
+- Cada sessão tem capacidade e ingressos próprios.
+- O comprador escolhe a sessão antes de escolher os ingressos.
+
+### HU-016 — Perguntas de inscrição · M · OD
+**Como** produtor, **quero** configurar perguntas personalizadas (texto, múltipla escolha, sim/não) por participante ou por pedido, **para** coletar informações necessárias (tamanho de camiseta, restrição alimentar etc.).
+
+**Critérios de aceite**
+- Pergunta pode ser obrigatória ou opcional.
+- Pergunta pode ser vinculada a tipos de ingresso específicos.
+- Respostas aparecem na lista de participantes e na exportação.
+
+### HU-017 — Adiar evento · M · SY/NV
+**Como** produtor, **quero** alterar a data de um evento com vendas, **para** remarcá-lo comunicando os compradores.
+
+**Critérios de aceite**
+- Todos os participantes recebem e-mail com a nova data e opção de solicitar reembolso dentro do prazo definido.
+- Ingressos emitidos continuam válidos para a nova data.
+
+### HU-018 — Cancelar evento · M · SY/NV
+**Como** produtor, **quero** cancelar um evento, **para** encerrar vendas e reembolsar os compradores.
+
+**Critérios de aceite**
+- Vendas bloqueadas imediatamente.
+- Reembolso integral disparado para todos os pedidos pagos (inclusive taxa de serviço).
+- Participantes notificados por e-mail.
+- Exige confirmação com digitação do nome do evento.
+
+### HU-019 — Política do evento · S · SY
+**Como** produtor, **quero** definir política de cancelamento, transferência e meia-entrada exibida na página do evento, **para** dar transparência ao comprador.
+
+---
+
+## EP03 — Local, Setores e Mapa de Assentos
+
+### HU-020 — Cadastro de locais · M · SY
+**Como** produtor, **quero** cadastrar locais (nome, endereço com CEP, capacidade, mapa) reutilizáveis, **para** não redigitar a cada evento.
+
+**Critérios de aceite**
+- Preenchimento automático de endereço pelo CEP.
+- Exibição do mapa (geolocalização) na página do evento.
+
+### HU-021 — Setores do evento · M · NV
+**Como** produtor, **quero** dividir o local em setores (Pista, Pista Premium, Camarote) com capacidade própria, **para** controlar a lotação de cada área.
+
+**Critérios de aceite**
+- A soma das capacidades dos setores não pode exceder a capacidade do local.
+- Vários tipos de ingresso podem consumir a capacidade do mesmo setor (ex.: Inteira e Meia da Pista).
+
+### HU-022 — Mapa de assentos numerados · C · NV
+**Como** produtor, **quero** desenhar ou importar um mapa de assentos (fileira/número), **para** vender lugares marcados em teatros.
+
+### HU-023 — Escolha de assento pelo comprador · C · NV
+**Como** comprador, **quero** escolher meu assento em um mapa interativo, **para** saber exatamente onde vou sentar.
+
+**Critérios de aceite**
+- Assentos ocupados/reservados aparecem indisponíveis em tempo real.
+- Assento fica reservado durante o tempo do carrinho (HU-050).
+
+### HU-024 — Bloqueio de assentos/cotas · S · NV
+**Como** produtor, **quero** bloquear assentos ou quantidades (imprensa, patrocinadores, PCD), **para** que não sejam vendidos ao público.
+
+---
+
+## EP04 — Ingressos, Lotes e Combos
+
+### HU-030 — Tipos de ingresso · M · SY/OD
+**Como** produtor, **quero** criar tipos de ingresso (nome, descrição, setor, preço, quantidade, mín./máx. por pedido, período de venda), **para** oferecer diferentes categorias.
+
+**Critérios de aceite**
+- Ingresso pode ser pago ou gratuito.
+- Fora do período de venda, o ingresso aparece como "Em breve" ou "Vendas encerradas".
+- Ao esgotar, exibe "Esgotado".
+
+### HU-031 — Lotes com virada automática · M · SY
+**Como** produtor, **quero** configurar lotes (1º, 2º, 3º…) com preço, quantidade e data limite, **para** aumentar o preço conforme a demanda.
+
+**Critérios de aceite**
+```gherkin
+Dado um ingresso com 1º lote de 100 unidades até 10/01 e 2º lote a partir daí
+Quando a 100ª unidade do 1º lote é vendida OU chega 10/01 (o que ocorrer primeiro)
+Então o 2º lote é ativado automaticamente
+E o produtor recebe notificação da virada
+```
+- Produtor pode virar lote manualmente.
+- Unidades de pedidos expirados retornam ao lote em que foram reservadas, se ele ainda estiver ativo.
+
+### HU-032 — Meia-entrada · M · NV
+**Como** produtor, **quero** criar ingressos de meia-entrada vinculados ao ingresso inteiro, **para** cumprir a Lei 12.933/2013.
+
+**Critérios de aceite**
+- Preço = 50% do valor da inteira do mesmo lote (calculado automaticamente).
+- Sistema alerta se a cota de meia-entrada for inferior a 40% dos ingressos disponíveis.
+- Página do evento informa os documentos aceitos para comprovação.
+- No check-in o operador é alertado a conferir o documento (HU-074).
+
+### HU-033 — Ingresso combo (ingresso + produto) · S · OD
+**Como** produtor, **quero** criar ingressos combo que incluam produtos adicionais (ex.: ingresso + kit lanche, ingresso + camiseta), **para** aumentar o ticket médio.
+
+**Critérios de aceite**
+- O combo exibe a composição e o preço total.
+- Cada componente tem natureza fiscal própria (serviço/produto) para fins de tributação e relatório.
+- O check-in indica quais itens o participante tem direito a retirar.
+
+### HU-034 — Ingresso oculto / com código · S · SY
+**Como** produtor, **quero** criar ingressos visíveis apenas com código ou link específico, **para** vendas exclusivas (fã-clube, pré-venda de clientes).
+
+### HU-035 — Cortesias · M · SY/OD
+**Como** produtor, **quero** emitir ingressos de cortesia nominais, **para** convidados e parceiros.
+
+**Critérios de aceite**
+- Cortesia consome a capacidade do setor, mas não gera receita.
+- Limite de cortesias por evento configurável.
+- Envio por e-mail ao convidado; relatório separado.
+
+### HU-036 — Limite de compra por CPF · S · NV
+**Como** produtor, **quero** limitar a quantidade de ingressos por CPF, **para** reduzir ação de cambistas.
+
+### HU-037 — Ingresso nominal obrigatório · S · SY
+**Como** produtor, **quero** exigir nome e CPF de cada participante, **para** controle de acesso e segurança.
+
+### HU-038 — Lista de espera · C · OD
+**Como** comprador, **quero** entrar em uma lista de espera quando o ingresso esgotar, **para** ser avisado se houver liberação.
+
+### HU-039 — Pacotes multi-sessão (passaporte) · C · NV
+**Como** produtor, **quero** vender passaportes que dão acesso a várias sessões, **para** festivais de vários dias.
+
+---
+
+## EP05 — Vitrine e Descoberta
+
+### HU-040 — Página inicial / vitrine · M · SY
+**Como** visitante, **quero** ver eventos em destaque, próximos e por categoria, **para** descobrir shows.
+
+### HU-041 — Busca e filtros · M · SY
+**Como** visitante, **quero** buscar por nome/artista e filtrar por cidade, data, categoria e preço, **para** encontrar o evento desejado.
+
+**Critérios de aceite**
+- Busca tolerante a acentos e maiúsculas/minúsculas.
+- Resultados mostram só eventos publicados, públicos e com data futura.
+
+### HU-042 — Página do evento · M · SY
+**Como** visitante, **quero** ver na página do evento descrição, data, local com mapa, ingressos disponíveis com preços, classificação, políticas e produtor, **para** decidir a compra.
+
+**Critérios de aceite**
+- Exibir preço com e sem taxa de serviço, de forma transparente.
+- Metadados Open Graph para compartilhamento em redes sociais.
+- Página responsiva e com tempo de carregamento < 2,5 s (LCP) em 4G.
+
+### HU-043 — Compartilhar evento · S · SY
+**Como** visitante, **quero** compartilhar o evento em WhatsApp, Instagram e copiar link, **para** convidar amigos.
+
+### HU-044 — Página do produtor · S · SY
+**Como** visitante, **quero** ver a página do produtor com seus próximos eventos, **para** acompanhar quem eu gosto.
+
+### HU-045 — Adicionar ao calendário · C · OD
+**Como** comprador, **quero** adicionar o evento ao Google Calendar/Outlook (.ics), **para** não esquecer.
+
+---
+
+## EP06 — Carrinho, Checkout e Pagamento
+
+### HU-050 — Reserva temporária no carrinho · M · SY/NV
+**Como** comprador, **quero** que os ingressos escolhidos fiquem reservados por um tempo durante o checkout, **para** não perdê-los enquanto pago.
+
+**Critérios de aceite**
+```gherkin
+Dado que selecionei 2 ingressos disponíveis
+Quando inicio o checkout
+Então os 2 ingressos ficam reservados por 15 minutos (configurável)
+E vejo um contador regressivo
+E se o tempo expirar os ingressos voltam ao estoque e sou informado
+```
+- Controle de concorrência: nunca vender acima da capacidade (sem overbooking).
+
+### HU-051 — Dados dos participantes · M · SY/OD
+**Como** comprador, **quero** informar os dados de cada participante e responder às perguntas do evento, **para** emitir ingressos nominais.
+
+**Critérios de aceite**
+- Opção "usar meus dados" para o primeiro ingresso.
+- Validação de CPF e e-mail por participante.
+
+### HU-052 — Aplicar cupom · M · SY
+**Como** comprador, **quero** aplicar um cupom de desconto no checkout, **para** pagar menos.
+
+**Critérios de aceite**
+- Mensagem clara para cupom inválido, expirado ou esgotado.
+- Desconto aplicado apenas aos ingressos elegíveis; não incide sobre a taxa de serviço (configurável).
+
+### HU-053 — Pagamento via PIX · M · NV
+**Como** comprador, **quero** pagar com PIX (QR Code e copia-e-cola), **para** ter confirmação imediata.
+
+**Critérios de aceite**
+- QR Code expira junto com a reserva.
+- Confirmação via webhook do gateway; ingresso emitido automaticamente.
+
+### HU-054 — Pagamento com cartão de crédito · M · SY
+**Como** comprador, **quero** pagar com cartão, com opção de parcelamento, **para** caber no meu orçamento.
+
+**Critérios de aceite**
+- Dados de cartão tokenizados pelo gateway (nunca armazenados na plataforma).
+- Suporte a 3DS e análise antifraude.
+- Parcelamento máximo e juros configuráveis pelo produtor/admin.
+
+### HU-055 — Taxa de serviço · M · SY
+**Como** produtor, **quero** escolher se a taxa de serviço é paga pelo comprador ou absorvida por mim, **para** definir minha estratégia de preço.
+
+**Critérios de aceite**
+- Eventos gratuitos não cobram taxa.
+- A taxa é exibida discriminada no resumo do pedido.
+
+### HU-056 — Confirmação do pedido e envio do ingresso · M · SY/OD
+**Como** comprador, **quero** receber e-mail de confirmação com os ingressos (PDF e link) contendo QR Code único, **para** apresentar na entrada.
+
+**Critérios de aceite**
+- QR Code assinado (não adivinhável), um por ingresso.
+- Cada participante recebe seu próprio ingresso no e-mail informado.
+
+### HU-057 — Pagamento via boleto · C · SY
+**Como** comprador, **quero** pagar com boleto, **para** quem não tem cartão.
+
+**Critérios de aceite**
+- Disponível só até X dias antes do evento (configurável); reserva estendida até o vencimento.
+
+### HU-058 — Fila virtual em alta demanda · S · NV
+**Como** comprador, **quero** entrar em uma fila virtual na abertura de vendas concorridas, **para** ter acesso justo ao checkout.
+
+### HU-059 — Checkout como convidado · C · SY
+**Como** comprador, **quero** concluir a compra sem criar senha (conta criada pelo e-mail), **para** comprar mais rápido.
+
+---
+
+## EP07 — Área do Participante
+
+### HU-060 — Meus ingressos · M · SY
+**Como** comprador, **quero** ver meus pedidos e ingressos (futuros e passados), **para** acessá-los a qualquer momento.
+
+### HU-061 — Editar dados do participante · S · SY
+**Como** comprador, **quero** alterar o nome/CPF do participante uma vez até 24h antes do evento, **para** corrigir erros ou presentear.
+
+**Critérios de aceite**
+- Limite de edições e prazo configuráveis pelo produtor.
+- Ao editar, o QR Code antigo é invalidado e um novo é emitido.
+
+### HU-062 — Transferir ingresso · S · SY
+**Como** participante, **quero** transferir meu ingresso para outra pessoa pelo e-mail dela, **para** quando eu não puder ir.
+
+### HU-063 — Solicitar cancelamento/reembolso · M · NV
+**Como** comprador, **quero** solicitar o cancelamento de um pedido dentro do prazo legal/política, **para** receber meu dinheiro de volta.
+
+**Critérios de aceite**
+- Dentro de 7 dias da compra (CDC art. 49) e respeitando o prazo mínimo antes do evento definido na política: reembolso automático.
+- Fora do prazo: solicitação vai para análise do produtor.
+- Ingressos cancelados retornam ao estoque.
+
+### HU-064 — Ingresso na carteira digital · C · NV
+**Como** participante, **quero** adicionar o ingresso ao Apple Wallet/Google Wallet, **para** acessá-lo offline.
+
+### HU-065 — Avaliar evento · C · NV
+**Como** participante, **quero** avaliar o evento após sua realização, **para** dar feedback ao produtor.
+
+### HU-066 — Exportar/excluir meus dados · M · NV (LGPD)
+**Como** usuário, **quero** baixar meus dados e solicitar exclusão da conta, **para** exercer meus direitos pela LGPD.
+
+---
+
+## EP08 — Check-in e Credenciamento
+
+### HU-070 — Check-in por QR Code · M · SY
+**Como** operador de portaria, **quero** ler o QR Code do ingresso pela câmera do celular, **para** validar a entrada em segundos.
+
+**Critérios de aceite**
+```gherkin
+Dado um ingresso válido e ainda não utilizado
+Quando leio o QR Code
+Então vejo tela verde com nome do participante, tipo de ingresso e setor
+E o ingresso é marcado como "Presente" com data/hora e operador
+
+Dado um ingresso já utilizado
+Quando leio o QR Code
+Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do primeiro uso
+```
+- Ingresso de outro evento/sessão ou cancelado é recusado com motivo.
+
+### HU-071 — Check-in manual · M · SY
+**Como** operador, **quero** buscar o participante por nome, CPF ou nº do pedido e confirmar a entrada, **para** quando o QR Code não puder ser lido.
+
+### HU-072 — Check-in offline · S · SY/NV
+**Como** operador, **quero** fazer check-in sem internet e sincronizar depois, **para** não parar a entrada em locais sem sinal.
+
+**Critérios de aceite**
+- Download prévio da lista de ingressos do evento.
+- Na sincronização, conflitos (mesmo ingresso em dois dispositivos) são sinalizados.
+
+### HU-073 — Restrição por portão/setor · S · NV
+**Como** produtor, **quero** configurar quais setores cada portão/operador pode validar, **para** evitar acesso indevido a áreas VIP.
+
+### HU-074 — Alerta de meia-entrada e itens de combo · M · NV/OD
+**Como** operador, **quero** ser alertado quando o ingresso for meia-entrada ou combo, **para** conferir documento ou entregar itens.
+
+### HU-075 — Painel de entrada em tempo real · S · SY
+**Como** produtor, **quero** ver quantos participantes já entraram e quantos faltam, por setor e portão, **para** gerenciar a lotação.
+
+### HU-076 — Impressão de crachá/pulseira · C · OD
+**Como** operador, **quero** imprimir crachá ou etiqueta de pulseira no check-in, **para** eventos com credenciamento.
+
+### HU-077 — Desfazer check-in · S · NV
+**Como** operador com permissão, **quero** desfazer um check-in feito por engano, **para** corrigir o registro (com auditoria).
+
+---
+
+## EP09 — Financeiro e Repasses
+
+### HU-080 — Painel financeiro do evento · M · SY
+**Como** produtor/financeiro, **quero** ver receita bruta, taxas, descontos, reembolsos e valor líquido por evento, **para** acompanhar o resultado.
+
+### HU-081 — Repasse ao produtor · M · SY
+**Como** produtor, **quero** receber o valor líquido das vendas na minha conta bancária conforme o calendário de repasse, **para** ter fluxo de caixa.
+
+**Critérios de aceite**
+- Calendário configurável pelo admin (ex.: antecipado durante as vendas ou X dias úteis após o evento).
+- Extrato com cada repasse e os pedidos que o compõem.
+
+### HU-082 — Gestão de reembolsos · M · NV
+**Como** produtor, **quero** aprovar/recusar solicitações de reembolso e reembolsar pedidos manualmente, **para** tratar exceções.
+
+**Critérios de aceite**
+- Reembolso parcial (por ingresso) e total.
+- Estorno no mesmo meio de pagamento; PIX devolvido via gateway.
+
+### HU-083 — Conciliação com gateway · S · NV
+**Como** financeiro da plataforma, **quero** conciliar automaticamente pedidos com as transações do gateway, **para** identificar divergências.
+
+### HU-084 — Chargeback · S · NV
+**Como** financeiro, **quero** ser notificado de chargebacks e ter o ingresso bloqueado automaticamente, **para** reduzir prejuízo.
+
+### HU-085 — Vendas presenciais (bilheteria) · S · NV
+**Como** produtor, **quero** registrar vendas na bilheteria (dinheiro/cartão em maquininha), **para** consolidar todos os canais no mesmo controle.
+
+### HU-086 — Emissão de documentos fiscais · C · NV
+**Como** produtor, **quero** integração para emissão de NFS-e da taxa de serviço/ingressos, **para** cumprir obrigações fiscais.
+
+---
+
+## EP10 — Marketing e Comunicação
+
+### HU-090 — Cupons de desconto · M · SY
+**Como** produtor/marketing, **quero** criar cupons (código, % ou valor fixo, validade, quantidade, ingressos elegíveis), **para** promover vendas.
+
+**Critérios de aceite**
+- Relatório de uso por cupom (quantidade, receita gerada).
+- Cupom pode ser desativado a qualquer momento.
+
+### HU-091 — Comunicações automáticas agendadas · M · OD
+**Como** produtor, **quero** configurar e-mails automáticos (após compra, X dias antes, X horas antes, após o evento), **para** engajar os participantes sem esforço manual.
+
+**Critérios de aceite**
+- Modelos editáveis com variáveis (nome, evento, data, local, link do ingresso).
+- Log de envio por participante.
+
+### HU-092 — Mensagem em massa aos participantes · S · SY
+**Como** produtor, **quero** enviar um comunicado a todos os participantes (ou filtrados por ingresso), **para** avisos de última hora.
+
+### HU-093 — Links de afiliados/promoters · S · SY
+**Como** produtor, **quero** gerar links rastreáveis para promoters com comissão, **para** medir e remunerar quem vende.
+
+### HU-094 — Pixel e UTM · S · SY
+**Como** marketing, **quero** configurar Meta Pixel, Google Analytics/Tag Manager e capturar UTMs, **para** medir campanhas.
+
+### HU-095 — Notificações por WhatsApp/SMS · C · OD
+**Como** participante, **quero** receber lembrete por WhatsApp/SMS, **para** não perder o evento.
+
+### HU-096 — Pesquisa pós-evento · C · OD
+**Como** produtor, **quero** enviar pesquisa de satisfação após o evento, **para** melhorar as próximas edições.
+
+---
+
+## EP11 — Relatórios e Painéis
+
+### HU-100 — Dashboard de vendas em tempo real · M · SY
+**Como** produtor, **quero** ver vendas por dia, por tipo de ingresso e por lote em gráficos, **para** acompanhar o desempenho.
+
+### HU-101 — Lista de participantes · M · SY/OD
+**Como** produtor, **quero** listar, filtrar e exportar (CSV/XLSX) os participantes com respostas às perguntas e status, **para** operar o evento.
+
+### HU-102 — Relatório de origem das vendas · S · SY
+**Como** marketing, **quero** ver vendas por canal (orgânico, cupom, afiliado, UTM), **para** investir onde funciona.
+
+### HU-103 — Relatório de check-in · S · SY
+**Como** produtor, **quero** relatório de presença (comparecimento x vendidos, horário de pico), **para** planejar próximos eventos.
+
+### HU-104 — Relatório consolidado da organização · C · NV
+**Como** produtor, **quero** ver indicadores de todos os meus eventos (receita, ticket médio, taxa de comparecimento), **para** decisões estratégicas.
+
+---
+
+## EP12 — Administração da Plataforma e LGPD
+
+### HU-110 — Aprovação de organizações · M · NV
+**Como** administrador, **quero** aprovar ou bloquear organizações produtoras, **para** evitar fraudes.
+
+### HU-111 — Moderação de eventos · S · SY
+**Como** administrador, **quero** revisar e despublicar eventos que violem os termos, **para** proteger os compradores.
+
+### HU-112 — Configuração de taxas e repasse · M · SY
+**Como** administrador, **quero** configurar a taxa de serviço padrão e por organização e o calendário de repasse, **para** gerir o modelo de negócio.
+
+### HU-113 — Trilha de auditoria · M · NV
+**Como** administrador, **quero** registrar quem fez o quê (alterações de preço, reembolsos, check-ins desfeitos, mudanças de dados bancários), **para** rastreabilidade.
+
+### HU-114 — Gestão de consentimentos (LGPD) · M · NV
+**Como** administrador, **quero** registrar consentimentos de marketing e atender solicitações de titulares, **para** cumprir a LGPD.
+
+**Critérios de aceite**
+- Consentimento de marketing separado do aceite dos termos.
+- Produtor só exporta dados de participantes dos seus próprios eventos.
+
+### HU-115 — Suporte ao comprador · S · SY
+**Como** administrador/suporte, **quero** localizar pedidos por e-mail, CPF ou código e reenviar ingressos, **para** resolver chamados rapidamente.
+
+### HU-116 — Fale com o produtor · C · SY
+**Como** comprador, **quero** enviar mensagem ao produtor pela página do evento, **para** tirar dúvidas.
