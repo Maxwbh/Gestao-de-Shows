@@ -9,39 +9,41 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#F8FAFC}
-a{color:#1E40AF}a:hover{color:#1E3A8A}
-input,select{font:inherit;font-size:15px;color:#0F172A}
+h1{font-weight:800;letter-spacing:-0.01em}
+:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+body{margin:0;background:#F4F7FC}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+input,select{font:inherit;font-size:15px;color:#0B1533}
 </style>
 </helmet>
-<div style="font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F8FAFC; min-height: 900px">
-  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #E2E8F0">
-    <a href="Assistente.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #475569; font-size: 14px; font-weight: 500; text-decoration: none">
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B1533; background: #F4F7FC; min-height: 900px">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #DDE5F2">
+    <a href="Assistente.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #5F6C88; font-size: 14px; font-weight: 500; text-decoration: none">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Voltar ao assistente</a>
     <div style="display: flex; flex-direction: column; align-items: center">
       <strong style="font-size: 16px">Mapa do local · Arena Centro</strong>
-      <span style="font-size: 12px; color: #475569">Show Banda Y — Turnê 2027</span>
+      <span style="font-size: 12px; color: #5F6C88">Show Banda Y — Turnê 2027</span>
     </div>
     <div style="display: flex; align-items: center; gap: 10px">
-      <span style="font-size: 13px; color: #1E7B4F">✓ Salvo às 14:41</span>
-      <a href="Assistente.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Salvar e voltar</a>
+      <span style="font-size: 13px; color: #047857">✓ Salvo às 14:41</span>
+      <a href="Assistente.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Salvar e voltar</a>
     </div>
   </header>
 
   <div style="display: flex; flex-wrap: wrap; gap: 16px; padding: 20px 24px; align-items: flex-start">
 
-    <nav aria-label="Ferramentas" style="flex: 1 1 150px; max-width: 180px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
-      <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; padding: 4px 6px">Ferramentas</span>
+    <nav aria-label="Ferramentas" style="flex: 1 1 150px; max-width: 180px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88; padding: 4px 6px">Ferramentas</span>
       <sc-for list="{{ tools }}" as="t" hint-placeholder-count="8">
         <button onClick="{{ t.pick }}" aria-pressed="{{ t.pressed }}" style="{{ t.style }}">{{ t.label }}</button>
       </sc-for>
-      <div style="border-top: 1px solid #E2E8F0; margin-top: 6px; padding-top: 10px; display: flex; flex-direction: column; gap: 6px">
-        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #475569">Modelo
+      <div style="border-top: 1px solid #DDE5F2; margin-top: 6px; padding-top: 10px; display: flex; flex-direction: column; gap: 6px">
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5F6C88">Modelo
           <select style="min-height: 40px; padding: 0 8px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font-size: 13px"><option>Palco + VIP + Central + Laterais</option><option>Palco + Pista</option><option>Teatro</option><option>Arena 360°</option></select></label>
         <button style="min-height: 40px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Planta como fundo</button>
-        <a href="MapaAssentos.dc.html" style="display: flex; align-items: center; justify-content: center; text-align: center; min-height: 40px; padding: 4px 6px; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none">Lugares numerados (modelo cinema)</a>
+        <a href="MapaAssentos.dc.html" style="display: flex; align-items: center; justify-content: center; text-align: center; min-height: 40px; padding: 4px 6px; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none">Lugares numerados (modelo cinema)</a>
       </div>
     </nav>
 
@@ -51,13 +53,13 @@ input,select{font:inherit;font-size:15px;color:#0F172A}
           <button onClick="{{ viewAdmin }}" style="{{ adminTab }}">Edição</button>
           <button onClick="{{ viewBuyer }}" style="{{ buyerTab }}">Visão do comprador</button>
         </div>
-        <span style="font-size: 13px; color: #475569">{{ toolHint }}</span>
+        <span style="font-size: 13px; color: #5F6C88">{{ toolHint }}</span>
         <div style="display: flex; gap: 6px">
-          <button aria-label="Desfazer" style="width: 40px; height: 40px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg></button>
-          <button aria-label="Refazer" style="width: 40px; height: 40px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9a5 5 0 0 0 0 10h3"></path></svg></button>
+          <button aria-label="Desfazer" style="width: 40px; height: 40px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg></button>
+          <button aria-label="Refazer" style="width: 40px; height: 40px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9a5 5 0 0 0 0 10h3"></path></svg></button>
         </div>
       </div>
-      <div style="overflow-x: auto; border: 1px solid #E2E8F0; border-radius: 8px; background: #FFFFFF">
+      <div style="overflow-x: auto; border: 1px solid #DDE5F2; border-radius: 8px; background: #FFFFFF">
         <div onClick="{{ canvasClick }}" style="position: relative; width: 760px; height: 520px; margin: 0 auto; background-color: #FFFFFF; background-image: linear-gradient(#EEF2F7 1px, transparent 1px), linear-gradient(90deg, #EEF2F7 1px, transparent 1px); background-size: 20px 20px; cursor: {{ cursor }}">
           <sc-for list="{{ fixed }}" as="f" hint-placeholder-count="4">
             <div style="{{ f.style }}">{{ f.label }}</div>
@@ -71,7 +73,7 @@ input,select{font:inherit;font-size:15px;color:#0F172A}
           </sc-for>
         </div>
       </div>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: #475569">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: #5F6C88">
         <sc-for list="{{ legend }}" as="l" hint-placeholder-count="4">
           <span style="display: inline-flex; align-items: center; gap: 6px"><span style="{{ l.swatch }}"></span>{{ l.label }}</span>
         </sc-for>
@@ -79,23 +81,23 @@ input,select{font:inherit;font-size:15px;color:#0F172A}
     </section>
 
     <aside style="flex: 1 1 280px; max-width: 340px; display: flex; flex-direction: column; gap: 14px">
-      <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
         <h2 style="margin: 0; font-size: 15px">Lotação</h2>
         <div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{ totalText }}</span><strong style="{{ totalColor }}">{{ pctText }}</strong></div>
-        <div style="height: 8px; border-radius: 4px; background: #E2E8F0; overflow: hidden"><div style="{{ barStyle }}"></div></div>
+        <div style="height: 8px; border-radius: 4px; background: #DDE5F2; overflow: hidden"><div style="{{ barStyle }}"></div></div>
         <sc-if value="{{ over }}" hint-placeholder-val="{{ false }}">
-          <span role="alert" style="font-size: 13px; color: #C0392B; font-weight: 600">✗ Os setores passam da capacidade do local (2.000). Reduza algum setor.</span>
+          <span role="alert" style="font-size: 13px; color: #B42318; font-weight: 600">✗ Os setores passam da capacidade do local (2.000). Reduza algum setor.</span>
         </sc-if>
         <sc-if value="{{ unassigned }}" hint-placeholder-val="{{ false }}">
-          <span style="font-size: 13px; color: #A86200; font-weight: 600">⚠ Há setor sem categoria. Ligue-o a uma categoria para publicar.</span>
+          <span style="font-size: 13px; color: #B54708; font-weight: 600">⚠ Há setor sem categoria. Ligue-o a uma categoria para publicar.</span>
         </sc-if>
       </div>
 
       <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
-        <div style="background: #FFFFFF; border: 2px solid #1E40AF; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="background: #FFFFFF; border: 2px solid #1D4ED8; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
           <div style="display: flex; justify-content: space-between; align-items: center">
             <h2 style="margin: 0; font-size: 15px">Setor selecionado</h2>
-            <button onClick="{{ remove }}" style="min-height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: #FDECEC; color: #C0392B; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Excluir</button>
+            <button onClick="{{ remove }}" style="min-height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: #FDECEC; color: #B42318; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Excluir</button>
           </div>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Nome
             <input value="{{ selName }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
@@ -106,9 +108,9 @@ input,select{font:inherit;font-size:15px;color:#0F172A}
             </div>
           </div>
           <sc-if value="{{ selNum }}" hint-placeholder-val="{{ false }}">
-            <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 6px; background: #F8FAFC; font-size: 13px">
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 6px; background: #F4F7FC; font-size: 13px">
               <span><strong>{{ selCap }} lugares</strong> definidos no mapa de assentos</span>
-              <a href="MapaAssentos.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 6px; background: #1E40AF; color: #FFFFFF; font-weight: 600; text-decoration: none">Editar assentos</a>
+              <a href="MapaAssentos.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font-weight: 600; text-decoration: none">Editar assentos</a>
             </div>
           </sc-if>
           <sc-if value="{{ selLivre }}" hint-placeholder-val="{{ true }}">
@@ -130,40 +132,41 @@ input,select{font:inherit;font-size:15px;color:#0F172A}
         </div>
       </sc-if>
       <sc-if value="{{ noSel }}" hint-placeholder-val="{{ false }}">
-        <div style="background: #FFFFFF; border: 1px dashed #CBD5E1; border-radius: 8px; padding: 16px; font-size: 14px; color: #475569">Clique em um setor para editar nome, capacidade e categoria.</div>
+        <div style="background: #FFFFFF; border: 1px dashed #CBD5E1; border-radius: 8px; padding: 16px; font-size: 14px; color: #5F6C88">Clique em um setor para editar nome, capacidade e categoria.</div>
       </sc-if>
 
       <sc-if value="{{ showQuota }}" hint-placeholder-val="{{ true }}">
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
           <h2 style="margin: 0; font-size: 15px">♿ Cota de acessibilidade do evento</h2>
-          <span style="font-size: 12px; color: #475569">Calculada sobre a lotação total do evento ({{ totalPlain }}), somando todos os setores · Decreto 5.296/2004, art. 23</span>
+          <span style="font-size: 12px; color: #5F6C88">Calculada sobre a lotação total do evento ({{ totalPlain }}), somando todos os setores · Decreto 5.296/2004, art. 23</span>
           <sc-for list="{{ pcdRows }}" as="r" hint-placeholder-count="4">
-            <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 0; border-top: 1px solid #F1F5F9">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 0; border-top: 1px solid #F4F7FC">
               <span style="flex: 1">{{ r.label }}</span>
-              <span style="color: #475569">exigido {{ r.need }}</span>
+              <span style="color: #5F6C88">exigido {{ r.need }}</span>
               <strong style="{{ r.style }}">{{ r.sym }} {{ r.have }}</strong>
             </div>
           </sc-for>
-          <span style="font-size: 12px; font-weight: 600; color: #475569; margin-top: 4px">De onde vêm os lugares reservados</span>
+          <span style="font-size: 12px; font-weight: 600; color: #5F6C88; margin-top: 4px">De onde vêm os lugares reservados</span>
           <sc-for list="{{ resOrigin }}" as="o" hint-placeholder-count="2">
-            <span style="font-size: 12px; color: #0F172A">{{ o.text }}</span>
+            <span style="font-size: 12px; color: #0B1533">{{ o.text }}</span>
           </sc-for>
         </div>
       </sc-if>
-      <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
         <h2 style="margin: 0 0 4px; font-size: 15px">Categorias de ingresso</h2>
         <sc-for list="{{ catSummary }}" as="c" hint-placeholder-count="4">
-          <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 6px 0; border-top: 1px solid #F1F5F9">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 6px 0; border-top: 1px solid #F4F7FC">
             <span style="{{ c.swatch }}"></span>
             <span style="flex: 1; font-weight: 600">{{ c.label }}</span>
-            <span style="color: #475569">{{ c.text }}</span>
+            <span style="color: #5F6C88">{{ c.text }}</span>
           </div>
         </sc-for>
-        <span style="font-size: 12px; color: #475569">Os tipos de ingresso (Inteira, Meia, lotes) de cada categoria consomem a lotação dos seus setores.</span>
+        <span style="font-size: 12px; color: #5F6C88">Os tipos de ingresso (Inteira, Meia, lotes) de cada categoria consomem a lotação dos seus setores.</span>
       </div>
     </aside>
   </div>
-  <footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 14px 32px; border-top: 1px solid #E2E8F0; background: #FFFFFF; font-size: 12px; color: #475569"><span>Gestão de Shows · um projeto <strong style="color: #1E40AF; font-family: 'Space Grotesk', Inter, sans-serif">M&amp;S do Brasil</strong></span><span>Protótipo · tema msbrasil (provisório)</span></footer>
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; border-top: 1px solid #DDE5F2; background: #FFFFFF; font-size: 13px; color: #5F6C88"><span style="display: flex; align-items: center; gap: 10px"><strong style="color: #0D1B4B">Gestão de Shows</strong><span>um projeto</span><span style="padding: 10px; margin: -10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144.10 40.54" height="28" style="height:28px;width:auto;display:block" focusable="false" role="img" aria-label="M&amp;S do Brasil"><g transform="scale(0.8445) translate(-4,-8)"><path fill-rule="evenodd" d="M26.59 55.41 L26.89 55.66 L27.23 55.85 L27.61 55.96 L28 56 L28.39 55.96 L28.77 55.85 L29.11 55.66 L29.41 55.41 L38.59 46.24 L35.76 43.41 L28 51.17 L8.83 32 L28 12.83 L47.17 32 L41.41 37.76 L44.24 40.59 L51.41 33.41 L51.66 33.11 L51.85 32.77 L51.96 32.39 L52 32 L51.96 31.61 L51.85 31.23 L51.66 30.89 L51.41 30.59 L29.41 8.59 L29.11 8.34 L28.77 8.15 L28.39 8.04 L28 8 L27.61 8.04 L27.23 8.15 L26.89 8.34 L26.59 8.59 L4.59 30.59 L4.34 30.89 L4.15 31.23 L4.04 31.61 L4 32 L4.04 32.39 L4.15 32.77 L4.34 33.11 L4.59 33.41 Z" fill="#0D1B4B"/><path fill-rule="evenodd" d="M50.59 55.41 L50.89 55.66 L51.23 55.85 L51.61 55.96 L52 56 L52.39 55.96 L52.77 55.85 L53.11 55.66 L53.41 55.41 L75.41 33.41 L75.66 33.11 L75.85 32.77 L75.96 32.39 L76 32 L75.96 31.61 L75.85 31.23 L75.66 30.89 L75.41 30.59 L53.41 8.59 L53.11 8.34 L52.77 8.15 L52.39 8.04 L52 8 L51.61 8.04 L51.23 8.15 L50.89 8.34 L50.59 8.59 L41.41 17.76 L44.24 20.59 L52 12.83 L71.17 32 L52 51.17 L32.83 32 L38.59 26.24 L35.76 23.41 L28.59 30.59 L28.34 30.89 L28.15 31.23 L28.04 31.61 L28 32 L28.04 32.39 L28.15 32.77 L28.34 33.11 L28.59 33.41 Z" fill="#0891B2"/></g><g transform="translate(70.80,0)"><g transform="translate(0,24.74)"><path d="M2.06 0H6.38V-12.62C6.38 -14.28 6.29 -16.85 6.24 -19.29C7.11 -16.62 7.94 -14.06 8.45 -12.62L13.2 0H16.78L21.5 -12.62C22.03 -14.13 22.88 -16.85 23.76 -19.64C23.69 -17.1 23.61 -14.36 23.61 -12.62V0H27.92V-24.74H21.58L16.85 -11.74C16.4 -10.36 15.61 -7.89 15.02 -5.96C14.44 -7.89 13.65 -10.36 13.18 -11.74L8.37 -24.74H2.06Z" fill="#0D1B4B"/><path transform="translate(29.98)" d="M9.16 0.35C11.49 0.35 13.86 -0.43 15.52 -1.83L17.12 0H21.73L18.11 -4.25C19.57 -6.21 20.25 -8.77 20.25 -11.57H16.58C16.58 -10.03 16.19 -8.57 15.51 -7.3L10.94 -12.67L12.55 -13.83C14.73 -15.42 15.84 -17.32 15.84 -19.44C15.84 -22.63 13.33 -25.02 9.58 -25.02C5.71 -25.02 3.1 -22.5 3.1 -18.99C3.1 -17 3.97 -15.42 5.73 -13.2C2.32 -10.74 1.05 -9.13 1.05 -6.57C1.05 -2.56 4.25 0.35 9.16 0.35ZM13.18 -4.52C12.04 -3.64 10.69 -3.12 9.35 -3.12C7.02 -3.12 5.21 -4.73 5.21 -6.72C5.21 -8.04 5.98 -9.01 7.54 -10.18L7.99 -10.51ZM8.75 -15.27C7.45 -16.88 6.91 -17.83 6.91 -18.91C6.91 -20.5 8.05 -21.55 9.58 -21.55C11.14 -21.55 12.19 -20.49 12.19 -19.22C12.19 -18.29 11.65 -17.3 10.41 -16.42Z" fill="#0891B2"/><path transform="translate(51.55)" d="M11.01 0.4C16.87 0.4 20.54 -2.52 20.54 -7.14C20.54 -10.77 18.23 -12.92 13.1 -14.06L10.59 -14.64C7.37 -15.39 6.09 -16.32 6.09 -17.98C6.09 -20 8.04 -21.42 10.77 -21.42C13.66 -21.42 15.56 -19.84 15.74 -17.23H19.91C19.76 -22.15 16.32 -25.13 10.79 -25.13C5.33 -25.13 1.69 -22.18 1.69 -17.76C1.69 -14.29 3.97 -12.12 8.92 -10.99L11.57 -10.39C14.88 -9.63 16.17 -8.62 16.17 -6.87C16.17 -4.7 14.13 -3.3 11.04 -3.3C7.6 -3.3 5.54 -5.08 5.51 -8.07H1.21C1.21 -2.77 4.88 0.4 11.01 0.4Z" fill="#0D1B4B"/></g><path transform="translate(0.80,40.54)" d="M3.35 0C5.68 0 7.05 -1.44 7.05 -3.83C7.05 -6.2 5.68 -7.64 3.4 -7.64H0.77V0ZM2.14 -1.18V-6.45H3.32C4.89 -6.45 5.7 -5.58 5.7 -3.83C5.7 -2.07 4.89 -1.18 3.29 -1.18ZM13.67 0.1C15.67 0.1 17.18 -1.35 17.18 -3.81C17.18 -6.29 15.67 -7.74 13.67 -7.74C11.67 -7.74 10.16 -6.29 10.16 -3.81C10.16 -1.35 11.67 0.1 13.67 0.1ZM13.67 -1.12C12.42 -1.12 11.54 -2.08 11.54 -3.81C11.54 -5.56 12.42 -6.52 13.67 -6.52C14.92 -6.52 15.8 -5.57 15.8 -3.81C15.8 -2.07 14.92 -1.12 13.67 -1.12ZM25.22 0H28.3C30.05 0 30.91 -0.89 30.91 -2.08C30.91 -3.24 30.09 -3.91 29.28 -3.95V-4.03C30.02 -4.2 30.61 -4.73 30.61 -5.66C30.61 -6.79 29.8 -7.64 28.14 -7.64H25.22ZM26.59 -1.14V-3.39H28.13C28.99 -3.39 29.52 -2.87 29.52 -2.18C29.52 -1.58 29.1 -1.14 28.09 -1.14ZM26.59 -4.38V-6.5H28C28.82 -6.5 29.24 -6.07 29.24 -5.48C29.24 -4.8 28.69 -4.38 27.97 -4.38ZM34.2 0H35.56V-2.8H36.99L38.49 0H40.03L38.37 -3.04C39.27 -3.39 39.74 -4.16 39.74 -5.19C39.74 -6.65 38.81 -7.64 37.05 -7.64H34.2ZM35.56 -3.94V-6.49H36.84C37.88 -6.49 38.34 -6.01 38.34 -5.19C38.34 -4.38 37.88 -3.94 36.85 -3.94ZM42.58 0H44.08L44.71 -1.89H47.56L48.21 0H49.72L46.99 -7.64H45.25ZM45.07 -2.99 45.39 -3.97C45.6 -4.65 45.84 -5.51 46.11 -6.57C46.39 -5.52 46.63 -4.67 46.86 -3.97L47.19 -2.99ZM55.47 0.12C57.29 0.12 58.36 -0.8 58.36 -2.14C58.36 -3.48 57.25 -4.07 56.12 -4.34L55.4 -4.52C54.78 -4.68 54.1 -4.93 54.1 -5.57C54.1 -6.15 54.62 -6.58 55.48 -6.58C56.31 -6.58 56.86 -6.2 56.93 -5.55H58.26C58.22 -6.82 57.14 -7.74 55.51 -7.74C53.91 -7.74 52.72 -6.84 52.72 -5.49C52.72 -4.41 53.47 -3.77 54.75 -3.44L55.61 -3.21C56.44 -3 56.99 -2.75 56.99 -2.15C56.99 -1.5 56.36 -1.05 55.46 -1.05C54.6 -1.05 53.92 -1.44 53.85 -2.25H52.51C52.57 -0.74 53.69 0.12 55.47 0.12ZM63.04 -7.64H61.67V0H63.04ZM66.63 0H71.37V-1.15H68V-7.64H66.63Z" fill="#0D1B4B"/></g></svg>
+</span></span><span>Protótipo · identidade M&amp;S v0.7 (proposta em validação)</span></footer>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
@@ -184,18 +187,18 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const CATS = {
-      vip: { label: 'VIP', bg: '#A86200', fg: '#FFFFFF', price: 'R$ 350,00', status: 'Últimos ingressos' },
-      central: { label: 'Central', bg: '#1E40AF', fg: '#FFFFFF', price: 'R$ 150,00', status: 'Disponível' },
-      lateral: { label: 'Lateral', bg: '#67E8F9', fg: '#0F172A', price: 'R$ 100,00', status: 'Disponível' },
-      pcd: { label: '♿ PCD', bg: '#1E7B4F', fg: '#FFFFFF', price: 'R$ 50,00', status: 'Disponível' }
+      vip: { label: 'VIP', bg: '#B54708', fg: '#FFFFFF', price: 'R$ 350,00', status: 'Últimos ingressos' },
+      central: { label: 'Central', bg: '#1D4ED8', fg: '#FFFFFF', price: 'R$ 150,00', status: 'Disponível' },
+      lateral: { label: 'Lateral', bg: '#67E8F9', fg: '#0B1533', price: 'R$ 100,00', status: 'Disponível' },
+      pcd: { label: '♿ PCD', bg: '#047857', fg: '#FFFFFF', price: 'R$ 50,00', status: 'Disponível' }
     };
     const box = 'position:absolute;box-sizing:border-box;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:6px;font-family:inherit;';
     const pos = (o) => 'left:' + o.x + 'px;top:' + o.y + 'px;width:' + o.w + 'px;height:' + o.h + 'px;';
     const sectors = s.sectors.map(o => {
       const c = CATS[o.cat];
       const on = s.sel === o.id && !s.buyer;
-      const fill = c ? 'background:' + c.bg + ';color:' + c.fg + ';' : 'background:repeating-linear-gradient(45deg,#F1F5F9 0 8px,#E2E8F0 8px 16px);color:#0F172A;';
-      const ring = on ? 'outline:3px solid #0F172A;outline-offset:2px;border:2px solid #FFFFFF;' : 'border:2px solid ' + (c ? 'rgba(255,255,255,0.6)' : '#475569') + ';' + (c ? '' : 'border-style:dashed;');
+      const fill = c ? 'background:' + c.bg + ';color:' + c.fg + ';' : 'background:repeating-linear-gradient(45deg,#F4F7FC 0 8px,#DDE5F2 8px 16px);color:#0B1533;';
+      const ring = on ? 'outline:3px solid #0B1533;outline-offset:2px;border:2px solid #FFFFFF;' : 'border:2px solid ' + (c ? 'rgba(255,255,255,0.6)' : '#5F6C88') + ';' + (c ? '' : 'border-style:dashed;');
       return {
         name: o.name,
         line1: s.buyer ? (c ? 'A partir de ' + c.price : 'Indisponível') : o.cap + (o.kind === 'num' ? ' lugares numerados' : ' lugares'),
@@ -207,10 +210,10 @@ class Component extends DCLogic {
     });
     const fixedStyle = (o, bg, fg) => box + pos(o) + 'background:' + bg + ';color:' + fg + ';font-size:13px;font-weight:700;letter-spacing:0.04em;';
     const fixed = [
-      { label: 'PALCO', style: fixedStyle({ x: 200, y: 20, w: 360, h: 70 }, '#0F172A', '#FFFFFF') },
-      { label: 'BAR', style: fixedStyle({ x: 20, y: 420, w: 160, h: 80 }, '#E2E8F0', '#0F172A') },
-      { label: 'WC', style: fixedStyle({ x: 390, y: 420, w: 170, h: 80 }, '#E2E8F0', '#0F172A') },
-      { label: 'ENTRADA ↓', style: fixedStyle({ x: 580, y: 450, w: 160, h: 50 }, '#FFFFFF', '#0F172A') + 'border:2px solid #0F172A;' }
+      { label: 'PALCO', style: fixedStyle({ x: 200, y: 20, w: 360, h: 70 }, '#0B1533', '#FFFFFF') },
+      { label: 'BAR', style: fixedStyle({ x: 20, y: 420, w: 160, h: 80 }, '#DDE5F2', '#0B1533') },
+      { label: 'WC', style: fixedStyle({ x: 390, y: 420, w: 170, h: 80 }, '#DDE5F2', '#0B1533') },
+      { label: 'ENTRADA ↓', style: fixedStyle({ x: 580, y: 450, w: 160, h: 50 }, '#FFFFFF', '#0B1533') + 'border:2px solid #0B1533;' }
     ];
     const toolDefs = [
       ['select', 'Selecionar'], ['rect', 'Setor retangular'], ['poly', 'Setor em polígono'],
@@ -219,17 +222,17 @@ class Component extends DCLogic {
     const tools = toolDefs.map(([id, label]) => {
       const on = s.tool === id;
       return { label, pressed: on ? 'true' : 'false', pick: () => this.setState({ tool: id }),
-        style: 'min-height:40px;text-align:left;padding:0 10px;border-radius:6px;font:inherit;font-size:14px;cursor:pointer;border:1px solid ' + (on ? '#1E40AF' : 'transparent') + ';background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#0F172A') + ';font-weight:' + (on ? '600' : '500') };
+        style: 'min-height:40px;text-align:left;padding:0 10px;border-radius:6px;font:inherit;font-size:14px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : 'transparent') + ';background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500') };
     });
     const total = s.sectors.reduce((a, o) => a + o.cap, 0);
     const over = total > 2000;
     const pct = Math.round(total / 2000 * 100);
     const sel = s.sectors.find(o => o.id === s.sel);
     const setSel = (patch) => this.setState({ sectors: s.sectors.map(o => o.id === s.sel ? { ...o, ...patch } : o) });
-    const sw = (bg, dashed) => 'width:14px;height:14px;border-radius:3px;display:inline-block;flex:none;background:' + bg + ';' + (dashed ? 'border:1px dashed #475569;' : '');
+    const sw = (bg, dashed) => 'width:14px;height:14px;border-radius:3px;display:inline-block;flex:none;background:' + bg + ';' + (dashed ? 'border:1px dashed #5F6C88;' : '');
     const catKeys = Object.keys(CATS);
-    const tab = (on) => 'min-height:40px;padding:0 14px;border:0;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:' + (on ? '#1E40AF' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0F172A');
-    const kindStyle = (on) => 'min-height:40px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;border:2px solid ' + (on ? '#1E40AF' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0F172A') + ';font-weight:' + (on ? '700' : '500');
+    const tab = (on) => 'min-height:40px;padding:0 14px;border:0;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:' + (on ? '#1D4ED8' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0B1533');
+    const kindStyle = (on) => 'min-height:40px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;border:2px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '700' : '500');
     const hints = { select: 'Clique em um setor para editá-lo.', rect: 'Clique em uma área vazia para criar um setor.', poly: 'Clique ponto a ponto; clique no primeiro ponto para fechar.' };
     return {
       tools, fixed, sectors,
@@ -244,7 +247,7 @@ class Component extends DCLogic {
         const need = total <= 1000 ? Math.max(1, Math.ceil(total * 0.02)) : 20 + Math.ceil((total - 1000) * 0.01);
         const needObe = Math.max(1, Math.ceil(need * 0.5));
         const have = s.sectors.filter(o => o.res).reduce((a, o) => ({ cad: a.cad + o.res.cad, mob: a.mob + o.res.mob, obe: a.obe + o.res.obe, aco: a.aco + o.res.aco }), { cad: 0, mob: 0, obe: 0, aco: 0 });
-        const row = (label, n, h) => ({ label, need: n, have: h, sym: h >= n ? '✓' : '✗', style: 'color:' + (h >= n ? '#1E7B4F' : '#C0392B') });
+        const row = (label, n, h) => ({ label, need: n, have: h, sym: h >= n ? '✓' : '✗', style: 'color:' + (h >= n ? '#047857' : '#B42318') });
         return [
           row('Espaços cadeira de rodas', need, have.cad),
           row('Assentos PCD / mob. reduzida', need, have.mob + have.obe),
@@ -263,11 +266,11 @@ class Component extends DCLogic {
       },
       adminTab: tab(!s.buyer), buyerTab: tab(s.buyer),
       viewAdmin: () => this.setState({ buyer: false }), viewBuyer: () => this.setState({ buyer: true }),
-      legend: catKeys.map(k => ({ label: CATS[k].label, swatch: sw(CATS[k].bg) })).concat([{ label: 'Sem categoria', swatch: sw('#F1F5F9', true) }]),
+      legend: catKeys.map(k => ({ label: CATS[k].label, swatch: sw(CATS[k].bg) })).concat([{ label: 'Sem categoria', swatch: sw('#F4F7FC', true) }]),
       totalText: total.toLocaleString('pt-BR') + ' de 2.000 lugares',
       pctText: pct + '%', over,
-      totalColor: 'color:' + (over ? '#C0392B' : '#1E7B4F'),
-      barStyle: 'height:8px;width:' + Math.min(100, pct) + '%;background:' + (over ? '#C0392B' : '#1E7B4F'),
+      totalColor: 'color:' + (over ? '#B42318' : '#047857'),
+      barStyle: 'height:8px;width:' + Math.min(100, pct) + '%;background:' + (over ? '#B42318' : '#047857'),
       unassigned: s.sectors.some(o => !o.cat),
       hasSel: !!sel && !s.buyer, noSel: !sel && !s.buyer,
       selName: sel ? sel.name : '', selCap: sel ? sel.cap : 0,
@@ -277,7 +280,7 @@ class Component extends DCLogic {
       catPills: catKeys.map(k => {
         const on = sel && sel.cat === k;
         return { label: CATS[k].label, pressed: on ? 'true' : 'false', pick: () => setSel({ cat: k }),
-          style: 'min-height:40px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;border:2px solid ' + (on ? CATS[k].bg : '#CBD5E1') + ';background:' + (on ? CATS[k].bg : '#FFFFFF') + ';color:' + (on ? CATS[k].fg : '#0F172A') + ';font-weight:' + (on ? '700' : '500') };
+          style: 'min-height:40px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;border:2px solid ' + (on ? CATS[k].bg : '#CBD5E1') + ';background:' + (on ? CATS[k].bg : '#FFFFFF') + ';color:' + (on ? CATS[k].fg : '#0B1533') + ';font-weight:' + (on ? '700' : '500') };
       }),
       catSummary: catKeys.map(k => {
         const list = s.sectors.filter(o => o.cat === k);
