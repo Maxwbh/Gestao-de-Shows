@@ -1,6 +1,7 @@
-# Fluxo de Telas — Criação de Evento e de Cupom
+# Fluxo de Telas — Criação de Evento, Mapa do Local e Cupom
 
-Wireframes de baixa fidelidade para orientar UX e desenvolvimento. Cobrem as HUs **HU-140 a HU-147** (criação de evento) e **HU-130 a HU-137** (cupons).
+Wireframes de baixa fidelidade para orientar UX e desenvolvimento. Cobrem as HUs **HU-140 a HU-147** (criação de evento), **HU-020 a HU-029** (mapa do local, setores e assentos) e **HU-130 a HU-137** (cupons).
+Protótipo navegável: https://claude.ai/artifact/D22ZqddA3Fducb6osScVBQ (privado; compartilhar pelo menu Share).
 Legenda dos wireframes: `[Botão]`, `( ) opção`, `[x] marcado`, `[____]` campo, `▾` lista suspensa, `⓵` etapa.
 
 ---
@@ -15,6 +16,8 @@ flowchart TD
     E1 -->|Próximo| E2["T03 · ⓶ Data e local"]
     E2 -->|"Novo local"| E2a["T03a · Novo local (modal)"]
     E2a -->|Salvar| E2
+    E2 -->|"Desenhar mapa do local"| M1["T03b · Mapa do local"]
+    M1 -->|"Salvar e voltar"| E2
     E2 -->|Próximo| E3["T04 · ⓷ Ingressos"]
     E3 -->|"Gerar lotes"| E3a["T04a · Gerador de lotes (modal)"]
     E3a -->|Confirmar| E3
@@ -24,7 +27,7 @@ flowchart TD
     E4 -->|"Criar cupom (opcional)"| C2["C02 · Cupom rápido (painel lateral)"]
     C2 -->|"Salvar ou fechar"| E4
     E4 -->|"Item pendente no checklist"| FIX{"Ir para a etapa<br/>com pendência"}
-    FIX --> E1 & E2 & E3
+    FIX --> E1 & E2 & E3 & M1
     E4 -->|"Publicar agora"| E6["T07 · Evento publicado"]
     E4 -->|"Agendar publicação"| E6b["T07 · Publicação agendada"]
     E6 -->|"Criar cupom"| C2
@@ -108,13 +111,19 @@ Regras gerais do assistente:
 │ │ Capacidade: 2.000                        │                     │
 │ └──────────────────────────────────────────┘                     │
 │                                                                  │
-│ ▸ Mais opções (setores, várias sessões)                          │
+│ ┌ Separar ingressos por área? ─────────────────────────────────┐ │
+│ │ Desenhe VIP, Central, Lateral, PCD… e ligue cada setor a uma │ │
+│ │ categoria de ingresso.            [Desenhar mapa do local]   │ │
+│ └──────────────────────────────────────────────────────────────┘ │
+│ ▸ Mais opções (várias sessões)                                   │
 ├──────────────────────────────────────────────────────────────────┤
 │ [← Voltar]                 [Pré-visualizar]        [Próximo →]   │
 └──────────────────────────────────────────────────────────────────┘
 ```
 - **T03a · Novo local (modal):** nome, CEP (preenche o endereço), número, capacidade → `[Salvar]` retorna com o local selecionado.
-- Sem setores configurados, o sistema cria um setor único "Geral" com a capacidade do local.
+- Sem mapa desenhado, o sistema cria um setor único "Geral" (área livre) com a capacidade do local.
+- Se o local já tem mapa salvo (HU-027, Release 2), ele é copiado para o evento e o botão vira `[Editar mapa do local]`.
+- `[Desenhar mapa do local]` abre a tela **T03b** (seção 2).
 - Erro no campo: "O término deve ser depois do início".
 
 ### T04 · ⓷ Ingressos
@@ -141,11 +150,14 @@ Regras gerais do assistente:
 
 **Adicionar ingresso (formulário em linha):**
 ```
-│ Nome [Pista – Inteira___]  Setor [Geral ▾]  Preço [R$ 100,00]    │
+│ Nome [Central – Inteira_]  Setor [Central ▾]  Preço [R$ 150,00]  │
 │ Quantidade [300]   [x] Criar também a Meia-entrada (R$ 50,00)    │
 │ ▸ Mais opções (mín./máx. por pedido, período de venda, oculto)   │
 │                                         [Cancelar] [Salvar]      │
 ```
+- O campo **Setor** lista as categorias do mapa do local (VIP, Central, Lateral, PCD…). Sem mapa, mostra só "Geral".
+- Cada ingresso consome a capacidade da categoria escolhida; o ingresso de setor numerado leva o comprador à escolha de lugar (HU-023).
+- Se o mapa tem Área PCD, o sistema sugere os tipos de ingresso PCD (ex.: "PCD — cadeirante + acompanhante") com as quantidades da cota.
 
 **T04a · Gerador de lotes (modal, HU-144):**
 ```
@@ -172,6 +184,8 @@ Regras gerais do assistente:
 │ ┌──────────────────────────────┐          Obrigatórios           │
 │ │ [capa] Show Banda Y          │          ✓ Nome e categoria     │
 │ │ 15/03/2027 21:00 · Arena     │          ✓ Data e local         │
+│ │ 5 setores · 1.730 lugares    │          ✓ Setores com categoria│
+│ │                              │          ✓ Cota PCD do evento   │
 │ │ 2 ingressos · 500 un         │          ✓ Ao menos 1 ingresso  │
 │ │ R$ 50,00 a R$ 100,00         │          ✗ Dados bancários      │
 │ │ [Editar básico] [Editar data]│            → [Cadastrar agora]  │
@@ -218,9 +232,101 @@ Regras gerais do assistente:
 
 ---
 
-## 2. Criação de cupom
+## 2. Mapa do local (setores e assentos)
+
+O local é dividido em **setores**, cada um ligado a uma **categoria de ingresso**. Cada setor é de um de dois tipos, e o mesmo local pode misturar os dois:
+- **Área livre:** sem lugar marcado; a venda controla só a quantidade.
+- **Assentos numerados:** o setor tem mapa no modelo sala de cinema e o comprador escolhe o lugar.
+
+A **cota PCD é única para o evento todo**, calculada sobre a lotação total e somando os lugares reservados de todos os setores (HU-029).
 
 ### 2.1 Fluxo
+
+```mermaid
+flowchart TD
+    E2["T03 · ⓶ Data e local"] -->|"Desenhar mapa do local"| M1["T03b · Mapa do local"]
+    M1 -->|"Ferramenta Setor + clique na área"| NS["Novo setor<br/>(sem categoria)"]
+    NS --> SEL
+    M1 -->|"Clique em um setor"| SEL["Painel: setor selecionado"]
+    SEL -->|"Tipo: Área livre"| CAP["Informar capacidade"]
+    SEL -->|"Tipo: Assentos numerados"| M2["T03c · Assentos numerados<br/>(modelo cinema)"]
+    M2 -->|"Voltar"| M1
+    SEL -->|"Escolher categoria"| CAT["Setor assume cor<br/>da categoria"]
+    CAP --> Q{"Cota PCD do evento<br/>e lotação OK?"}
+    M2 --> Q
+    CAT --> Q
+    Q -->|Sim| OK["✓ no painel"]
+    Q -->|Não| ERR["✗ no painel +<br/>item obrigatório no checklist (T05)"]
+    M1 -->|"Visão do comprador"| BV["Prévia do mapa com<br/>preço e situação por setor"]
+    M1 -->|"Salvar e voltar"| E2
+```
+
+### T03b · Mapa do local (HU-025, HU-026, HU-029)
+
+```
+┌────────────────────────────────────────────────────────────────────────────┐
+│ ← Voltar   Mapa do local · Arena Centro        ✓ Salvo  [Salvar e voltar] │
+├────────────┬───────────────────────────────────────────┬───────────────────┤
+│ FERRAMENTAS│ [Edição|Visão do comprador]   [↶][↷]      │ LOTAÇÃO           │
+│ ▸Selecionar│ ┌───────────────────────────────────────┐ │ 1.730 de 2.000 87%│
+│  Setor ▭   │ │            ┌── PALCO ──┐              │ │ ▓▓▓▓▓▓▓▓▓░░       │
+│  Polígono  │ │ ┌───────┐ ┌───────────┐ ┌───────┐     │ ├───────────────────┤
+│  Palco     │ │ │Lateral│ │ VIP  140  │ │Lateral│     │ │ SETOR SELECIONADO │
+│  Bar       │ │ │esq.   │ │ numerados │ │dir.   │     │ │ Nome [VIP______]  │
+│  Banheiro  │ │ │300    │ ├───────────┤ │300    │     │ │ Tipo [Área livre] │
+│  Entrada   │ │ │Lateral│ │ Central   │ │Lateral│     │ │      [▣Numerados] │
+│  Texto     │ │ │       │ │ 900       │ │       │     │ │ 140 lugares no mapa│
+│ ────────── │ │ └───────┘ └───────────┘ └───────┘     │ │ [Editar assentos] │
+│ Modelo ▾   │ │ [BAR] [♿ Área PCD 90] [WC] [ENTRADA↓]│ │ Categoria         │
+│ [Planta    │ └───────────────────────────────────────┘ │ [▣VIP][Central]   │
+│  de fundo] │ ■VIP ■Central ■Lateral ■PCD ▨Sem categoria│ │ [Lateral][PCD]    │
+│ [Lugares   │                                           ├───────────────────┤
+│ numerados] │                                           │ ♿ COTA DO EVENTO  │
+│            │                                           │ Cadeira rodas 28/28✓│
+│            │                                           │ Assentos PCD  28/28✓│
+│            │                                           │ … obeso       14/14✓│
+│            │                                           │ Acompanhante  28/28✓│
+│            │                                           │ Origem: VIP 3♿ 3A │
+│            │                                           │ 3 assentos; Área  │
+│            │                                           │ PCD 25♿ 25A 25    │
+└────────────┴───────────────────────────────────────────┴───────────────────┘
+```
+- **Ferramentas:** setor retangular (clique numa área vazia cria um setor "sem categoria", hachurado), polígono, palco, bar, banheiro, entrada e texto. Elementos fixos não têm capacidade.
+- **Setor selecionado:** nome, **tipo** (Área livre / Assentos numerados) e categoria. Área livre mostra `[−] 300 [+]` para a capacidade; numerado mostra o total do mapa e `[Editar assentos]`, que abre a **T03c**.
+- **Lotação:** soma dos setores contra a capacidade do local; acima dela aparece "✗ Os setores passam da capacidade do local".
+- **Cota do evento:** exigido × configurado para todo o evento, com a origem de cada lugar reservado. Para 1.730 lugares: 20 + 1% de 730 → 28 espaços para cadeira de rodas e 28 assentos (14 para pessoa obesa).
+- **Recomendação (não bloqueia):** o painel mostra em quais setores há lugares reservados, lembrando que a lei fala em distribuição "em todos os setores".
+- **Visão do comprador:** cada setor mostra "A partir de R$ X" e a situação (Disponível, Últimos ingressos, Esgotado) por texto, não só por cor.
+- Pendências (setor sem categoria, lotação acima do local, cota não atendida) entram no checklist da **T05**.
+
+### T03c · Assentos numerados — modelo sala de cinema (HU-022, HU-023)
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│ ← Mapa de setores    Setor VIP · assentos numerados  [Edição|Compra]   │
+├──────────────────────────────────────────────────────┬─────────────────┤
+│ Tipo: [♿ Cadeira][A Acomp.][M PCD][O Obeso][× Bloq.][Comum]│ LUGARES RESERV.│
+│                   ╭──────── TELA / PALCO ────────╮    │ NESTE SETOR     │
+│  A  1 2 3 4   5 6 7 8 9 10   11 12 13 14  A           │ ♿ 3  A 3  M 1  O 2│
+│  B  …                                                 │ Entram na cota  │
+│  E  1 2 ♿ A   5 6 7 8 9 10   A ♿ 13 14  E            │ do evento (T03b)│
+│  F  O 2 3 4   5 6 7 8 9 10   11 12 13 O  F            │                 │
+│  J  1 2 3 4   5 6 ♿ A 9 10   11 12 13 14  J           │ Lugares por tipo│
+│          ↓ ENTRADA · rota acessível                   │ Comum      129  │
+│ □Comum ■♿ □A ■M ■O ■× ■Ocupado ■Sua escolha           │ ♿ 3 · A 3 · …   │
+└──────────────────────────────────────────────────────┴─────────────────┘
+```
+- **Gerador inicial:** nº de fileiras, lugares por fileira, corredores e sentido da numeração; depois ajuste lugar a lugar com o "pincel" de tipo.
+- Tipos com cor **e** símbolo (♿, A, M, O, ×); assento para pessoa obesa desenhado mais largo.
+- Validação: cada ♿ precisa de um **A** vizinho.
+- **Modo Compra:** o comprador escolhe até N lugares; ocupados aparecem com "·" e não são clicáveis; ao escolher lugar reservado aparece o aviso de comprovação e de acompanhante; link "Ver lugares em formato de lista" para leitor de tela.
+- Lugares reservados ficam bloqueados ao público geral até 24 h antes do evento (72 h acima de 10 mil pessoas) e só são liberados se o setor estiver esgotado.
+
+---
+
+## 3. Criação de cupom
+
+### 3.1 Fluxo
 
 ```mermaid
 flowchart TD
@@ -334,7 +440,7 @@ flowchart TD
 
 ---
 
-## 3. Visão do comprador com cupom (HU-052 / HU-134)
+## 4. Visão do comprador com cupom (HU-052 / HU-134)
 
 ```mermaid
 flowchart LR
@@ -347,9 +453,11 @@ flowchart LR
 
 ---
 
-## 4. Pontos em aberto para UX
+## 5. Pontos em aberto para UX
 
 1. Painel lateral (C02) ou página inteira no celular? Sugestão: tela cheia abaixo de 768 px.
 2. Formato do código gerado automaticamente (prefixo pelo nome do evento?).
 3. Publicação sem dados bancários para eventos **gratuitos**: confirmar que é permitida.
 4. Validar os wireframes com 3 a 5 produtores antes do protótipo de alta fidelidade.
+5. Mapa do local no celular: editar setores numa tela pequena é difícil. Sugestão: no celular só visualizar o mapa e editar nome, tipo, capacidade e categoria pela lista de setores.
+6. Confirmar com o jurídico se a distribuição dos lugares PCD "em todos os setores" fica só como recomendação.
