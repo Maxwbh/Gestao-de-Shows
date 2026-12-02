@@ -21,6 +21,22 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | EP11 | Relatórios e Painéis | HU-100 a HU-104 |
 | EP12 | Administração da Plataforma e LGPD | HU-110 a HU-116 |
 | EP13 | Confirmação, emissão e entrega | HU-120 a HU-122 |
+| EP14 | Kits de ingressos e cupons de kit | HU-160 a HU-168 |
+
+## Prioridade 1 — Jornada do administrador
+
+O desenvolvimento começa pelo **administrador do evento**, nesta ordem. A visão do comprador vem depois e consome o que o administrador configurou.
+
+| Passo | O que o administrador faz | HUs |
+|---|---|---|
+| 1. Criar o evento | Assistente em 4 etapas, rascunho automático, pré-visualização, checklist e publicação | HU-010, HU-011, HU-012, HU-016, HU-140 a HU-144 |
+| 2. Criar os cupons | Cupom rápido, tipos de desconto, regras de uso, link com cupom e gestão | HU-090, HU-130 a HU-132, HU-134, HU-135 |
+| 3. Definir os espaços | Mapa do local com setores (área livre ou assentos numerados), categorias de ingresso e cota PCD do evento | HU-020, HU-021, HU-022, HU-025, HU-026, HU-029 |
+| 4. Venda de kits | Kits com vários ingressos e descontos, gerando cupons individuais usados depois na compra do ingresso | HU-160 a HU-168 |
+
+Observações da ordem:
+- No passo 2 os cupons podem ser criados antes dos espaços; a restrição de cupom por setor/categoria (HU-132) fica disponível assim que o passo 3 existir.
+- Os kits (passo 4) dependem dos passos 2 e 3: geram cupons e podem limitar cada cupom a um setor (ex.: VIP, Setor Norte).
 
 ---
 
@@ -808,3 +824,134 @@ E pode remover o cupom no checkout
 - Um pedido confirmado exibe o estado da emissão. Assim que o ingresso é emitido, o comprador autorizado pode baixá-lo em Meus ingressos (HU-060).
 - Falhas de geração e envio ficam registradas separadamente e podem ser reprocessadas. A nova tentativa preserva o identificador e o QR Code de qualquer ingresso já emitido.
 - Se o e-mail falhar em definitivo, o comprador ainda pode baixar o ingresso emitido e a equipe autorizada consegue identificar o motivo do erro.
+
+---
+
+## EP14 — Kits de ingressos e cupons de kit
+
+> **Conceito.** Um **kit** é um pacote vendido (ou emitido) pelo administrador que dá direito a **vários ingressos** com regras próprias. Ao confirmar a venda do kit, o sistema gera **um cupom individual por ingresso**. Os cupons são usados **depois**, um por compra de ingresso, para resgatar o ingresso com o desconto do kit.
+> Diferente do combo (HU-033), que junta ingresso + produto numa única compra.
+
+**Kits de referência** (pedidos pelo negócio; servem como cenários de teste)
+
+| Kit | Composição | Desconto do cupom | Validade do cupom |
+|---|---|---|---|
+| Kit 1 | 5 ingressos gratuitos + cupom de 10% | 5 cupons de 100% + cupom de 10% | 10% válido até a data X |
+| Kit 2 | 5 ingressos | 10% em cada | de x a y |
+| Kit 3 | 3 ingressos | 5% em cada | a partir do dia z |
+| Kit 4 | 3 ingressos | **a definir** (acordo com patrocinadores) | até o dia X |
+| Kit 5 | 2 ingressos VIP + 3 ingressos Setor Norte | conforme preço do kit | — |
+| Kit 6 | 2 ingressos VIP | conforme preço do kit | — |
+
+> Na lista original havia dois "Kit 3"; aqui o segundo virou Kit 4 e os seguintes foram renumerados.
+
+### HU-160 — Cadastrar kit · M · NV
+**Como** administrador do evento, **quero** cadastrar kits compostos de vários ingressos, **para** vender pacotes a grupos, empresas e patrocinadores.
+
+**Critérios de aceite**
+- Campos do kit: nome, descrição, evento, **preço do kit** (pode ser R$ 0 para cortesia/patrocínio), quantidade de kits disponíveis, período de venda do kit e visibilidade (público na página do evento, ou restrito: só pelo administrador ou por link).
+- O kit tem um ou mais **itens**. Cada item define: quantidade de ingressos, categoria/setor permitido (ex.: VIP, Setor Norte, ou "qualquer setor"), regra de desconto (HU-161) e validade (HU-161).
+- Exemplo: Kit 5 = item "2 × VIP" + item "3 × Setor Norte".
+- Resumo em linguagem natural antes de salvar (ex.: "5 ingressos gratuitos em qualquer setor + 1 cupom de 10% válido até 10/03").
+- Kit pode ser duplicado e pausado; kit com vendas não pode ter itens removidos.
+
+### HU-161 — Regras de desconto e validade por item do kit · M · NV
+**Como** administrador, **quero** definir para cada item do kit o desconto e o período em que o cupom pode ser usado, **para** montar as condições combinadas com cada cliente.
+
+**Critérios de aceite**
+- Tipos de desconto: **gratuito (100%)**, **percentual**, **valor fixo por ingresso** e **a definir** (HU-162).
+- Tipos de validade: **até a data X**, **de x a y**, **a partir da data z** e **sem prazo** (até o fim das vendas do evento).
+- Validações: data final depois da inicial; nenhuma validade depois do fim do evento.
+- Cobrir os kits de referência:
+```gherkin
+Cenário: Kit 2 — 10% de x a y
+Dado o Kit 2 com 5 ingressos, desconto de 10% e validade de 01/02 a 28/02
+Quando um comprador usa um cupom do Kit 2 em 15/02
+Então o ingresso sai com 10% de desconto
+Quando outro cupom do Kit 2 é usado em 01/03
+Então o sistema recusa com "Cupom fora do período de uso (01/02 a 28/02)"
+
+Cenário: Kit 3 — 5% a partir do dia z
+Dado o Kit 3 com validade a partir de 10/03
+Quando o cupom é usado em 05/03
+Então o sistema recusa com "Cupom válido a partir de 10/03"
+```
+
+### HU-162 — Desconto a definir (acordo com patrocinadores) · M · NV
+**Como** administrador, **quero** vender ou emitir um kit com o desconto ainda **a definir**, **para** fechar o acordo com patrocinadores depois e só então liberar o valor.
+
+**Critérios de aceite**
+- O item com desconto "a definir" gera os cupons normalmente, com status **"Aguardando definição do desconto"**; eles **não podem ser usados** enquanto o valor não for informado.
+- O painel do kit mostra o alerta "Desconto pendente" com a data-limite de uso (dia X) e quantos cupons estão aguardando.
+- Ao informar o desconto, todos os cupons do item passam a "Disponível" com o valor definido, o titular do kit é avisado por e-mail e a alteração fica na auditoria (HU-113).
+- Lembrete automático ao administrador 7 dias e 1 dia antes da data-limite se o valor ainda não estiver definido.
+- Se a data-limite passar sem definição, os cupons expiram (regra padrão, a confirmar com o negócio).
+- O desconto definido não pode ser alterado depois que algum cupom do item foi usado.
+
+### HU-163 — Vender ou emitir o kit · M · NV
+**Como** administrador, **quero** vender o kit pelo checkout ou emiti-lo manualmente para um cliente/patrocinador, **para** atender venda online e acordos comerciais.
+
+**Critérios de aceite**
+- **Venda online:** kit público aparece na página do evento em "Kits e pacotes"; o comprador paga o preço do kit pelo checkout normal (Pix/cartão, HU-053/054). Os cupons são gerados quando o pagamento é confirmado.
+- **Emissão manual:** o administrador informa o titular (nome, CPF/CNPJ, e-mail), a forma de pagamento acordada (faturado, já pago, cortesia) e emite; os cupons são gerados na hora.
+- O titular do kit recebe um e-mail com os cupons e o acesso à área "Meus kits".
+- Kit cancelado/estornado invalida os cupons ainda não usados; ingressos já resgatados seguem a política de cancelamento (HU-063).
+
+### HU-164 — Cupons individuais do kit · M · NV
+**Como** titular de um kit, **quero** receber um cupom individual para cada ingresso do kit, **para** distribuir às pessoas que vão ao evento.
+
+**Critérios de aceite**
+- **Um cupom por ingresso**: código único, de **uso único** e válido para **uma** compra de **um** ingresso (o cupom é individual para a compra).
+- Cada cupom carrega a regra do item: setor/categoria, desconto e validade.
+- Cupons de kit **não acumulam** com outro cupom na mesma compra.
+- Em "Meus kits" o titular vê cada cupom com status (Disponível, Aguardando desconto, Usado — por quem e quando, Expirado), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
+- Formato do código identifica o kit (ex.: `KIT2-7KD9Q`), sem permitir adivinhar outros códigos.
+
+### HU-165 — Resgatar ingresso com cupom de kit · M · NV
+**Como** comprador que recebeu um cupom de kit, **quero** usá-lo depois para comprar meu ingresso, **para** ter o desconto ou a gratuidade do kit.
+
+**Critérios de aceite**
+```gherkin
+Dado um cupom do Kit 5 para "1 ingresso VIP gratuito" ainda não usado
+Quando o comprador abre o link do cupom ou digita o código no checkout
+Então a página mostra apenas os ingressos da categoria VIP
+E o ingresso sai por R$ 0,00 (taxa de serviço conforme a regra do kit)
+E o cupom passa a "Usado", vinculado ao pedido e ao participante
+```
+- O cupom limita a compra a **1 ingresso** do setor/categoria permitido; para mais ingressos, um cupom por ingresso.
+- Mensagens claras para cupom usado, expirado, fora do período, aguardando desconto ou de outro evento.
+- Pedido não pago ou expirado devolve o cupom ao status "Disponível".
+- O participante do ingresso resgatado pode ser diferente do titular do kit.
+
+### HU-166 — Reserva de capacidade para kits · M · NV
+**Como** administrador, **quero** que os ingressos dos kits vendidos fiquem garantidos no setor, **para** que o VIP não esgote antes de os titulares usarem os cupons.
+
+**Critérios de aceite**
+- Opção por kit: **reservar capacidade ao vender o kit** (padrão: ligada). Cada cupom gerado bloqueia 1 lugar da capacidade do setor/categoria do item.
+- O mapa do local e o painel de vendas mostram "reservado para kits" separado de "vendido" e "disponível".
+- Cupom expirado ou kit cancelado devolve a capacidade ao setor.
+- Em setor de assentos numerados, a reserva é de quantidade; o lugar é escolhido no resgate (HU-023).
+- Não é possível vender mais kits do que a capacidade restante permite.
+
+### HU-167 — Painel de kits · M · NV
+**Como** administrador, **quero** acompanhar os kits vendidos e o uso dos cupons, **para** controlar receita, descontos e pendências com patrocinadores.
+
+**Critérios de aceite**
+- Por kit: vendidos/emitidos, receita, cupons gerados, usados, disponíveis, aguardando desconto e expirados, e desconto total concedido.
+- Filtro por titular e exportação CSV.
+- Destaque para kits com **desconto a definir** e prazo próximo (HU-162).
+
+### HU-168 — Kits na página do evento · S · NV
+**Como** comprador, **quero** ver os kits públicos na página do evento, **para** comprar um pacote para meu grupo.
+
+**Critérios de aceite**
+- Seção "Kits e pacotes" com composição, preço, economia em relação aos ingressos avulsos e validade dos cupons.
+- Kit esgotado ou fora do período de venda aparece como tal, por texto.
+
+**Pontos a confirmar com o negócio (EP14)**
+1. Quem compra os kits: público na página do evento, empresas/patrocinadores por venda direta, ou os dois?
+2. Kit 1: o "10% de desconto até X" é um cupom extra para comprar mais ingressos, ou desconto no preço do próprio kit?
+3. Kits 5 e 6 (VIP / Setor Norte): os ingressos são gratuitos no resgate (já pagos no preço do kit) ou têm desconto?
+4. Desconto "a definir" não informado até a data-limite: os cupons expiram ou podem ser usados sem desconto?
+5. A taxa de serviço incide sobre o kit, sobre cada ingresso resgatado, ou não incide em ingresso gratuito de kit?
+
