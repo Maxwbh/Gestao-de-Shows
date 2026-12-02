@@ -23,7 +23,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP11 Relatórios | HU-100, HU-101 |
 | EP12 Admin/LGPD | HU-110, HU-112, HU-113, HU-114 |
 | EP13 Confirmação, emissão e entrega | HU-120, HU-121, HU-122 |
-| EP14 Kits de ingressos | HU-160, HU-161, HU-162, HU-163, HU-164, HU-165, HU-166, HU-167 |
+| EP14 Kits de ingressos | HU-160, HU-161, HU-162, HU-163, HU-164, HU-165, HU-166, HU-167, HU-168 |
 
 **Primeira entrega de ponta a ponta:** criar um show pelo assistente (HU-140), configurar um setor e um lote (HU-144), criar um cupom na revisão (HU-130) e publicar. Pelo link do evento, aplicar o cupom no checkout (HU-052), confirmar pedido gratuito ou pagamento Pix, emitir o QR Code e validar a entrada. Testar disputa pela última unidade, confirmação repetida e reprocessamento de entrega antes do piloto.
 
@@ -31,7 +31,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 
 ## Release 2 — Operação profissional
 
-HU-006, HU-027, HU-168, HU-145, HU-146, HU-147, HU-133, HU-136, HU-137, HU-013, HU-014, HU-015, HU-019, HU-024, HU-033, HU-034, HU-036, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-073, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-111, HU-115
+HU-006, HU-027, HU-145, HU-146, HU-147, HU-133, HU-136, HU-137, HU-013, HU-014, HU-015, HU-019, HU-024, HU-033, HU-034, HU-036, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-073, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-111, HU-115
 
 ## Release 3 — Diferenciais
 
