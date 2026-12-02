@@ -9,7 +9,7 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | Épico | Nome | HUs |
 |---|---|---|
 | EP01 | Contas, Organizações e Permissões | HU-001 a HU-006 |
-| EP02 | Gestão de Eventos | HU-010 a HU-019 |
+| EP02 | Gestão de Eventos | HU-010 a HU-019, HU-140 a HU-147 (facilidade de criação) |
 | EP03 | Local, Setores e Mapa de Assentos | HU-020 a HU-024 |
 | EP04 | Ingressos, Lotes e Combos | HU-030 a HU-039 |
 | EP05 | Vitrine e Descoberta | HU-040 a HU-045 |
@@ -17,7 +17,7 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | EP07 | Área do Participante | HU-060 a HU-066 |
 | EP08 | Check-in e Credenciamento | HU-070 a HU-077 |
 | EP09 | Financeiro e Repasses | HU-080 a HU-086 |
-| EP10 | Marketing e Comunicação | HU-090 a HU-096 |
+| EP10 | Marketing e Comunicação | HU-090 a HU-096, HU-130 a HU-137 (cupons) |
 | EP11 | Relatórios e Painéis | HU-100 a HU-104 |
 | EP12 | Administração da Plataforma e LGPD | HU-110 a HU-116 |
 | EP13 | Confirmação, emissão e entrega | HU-120 a HU-122 |
@@ -144,6 +144,79 @@ E ele não aparece na vitrine pública
 
 ### HU-019 — Política do evento · S · SY
 **Como** produtor, **quero** definir política de cancelamento, transferência e meia-entrada exibida na página do evento, **para** dar transparência ao comprador.
+
+---
+
+### Facilidade de criação de eventos
+
+> Meta de usabilidade: um produtor de primeira viagem publica um evento simples (1 local, 1 data, Inteira + Meia) em **até 5 minutos**, sem ajuda do suporte.
+
+### HU-140 — Assistente de criação em etapas · M · SY
+**Como** produtor, **quero** criar o evento por um assistente com poucas etapas, **para** não me perder em um formulário longo.
+
+**Critérios de aceite**
+- Etapas: **1. Básico** (nome, categoria, capa) → **2. Data e local** → **3. Ingressos** → **4. Revisar e publicar**.
+- Barra de progresso mostrando a etapa atual; é possível voltar sem perder dados.
+- Apenas os campos essenciais aparecem por padrão; os avançados (classificação, perguntas, política, visibilidade) ficam em "Mais opções", com valores padrão sensatos.
+- Validação acontece no campo, ao sair dele, com mensagem que diz como corrigir.
+- O assistente substitui o formulário único da HU-010 na primeira criação; a edição posterior usa abas com as mesmas seções.
+
+### HU-141 — Salvamento automático de rascunho · M · NV
+**Como** produtor, **quero** que o evento seja salvo automaticamente como rascunho enquanto preencho, **para** não perder o trabalho se fechar a página ou cair a conexão.
+
+**Critérios de aceite**
+```gherkin
+Dado que preenchi a etapa "Básico" do assistente
+Quando fecho o navegador e volto depois
+Então encontro o evento em "Rascunho" na minha lista
+E ao abri-lo continuo da última etapa preenchida
+```
+- Salva a cada alteração (com debounce de alguns segundos) e exibe "Salvo às HH:MM".
+
+### HU-142 — Pré-visualização da página do evento · M · SY
+**Como** produtor, **quero** ver a página do evento exatamente como o comprador verá (desktop e celular), **para** conferir antes de publicar.
+
+**Critérios de aceite**
+- Botão "Pré-visualizar" disponível em qualquer etapa.
+- A prévia tem um aviso fixo "Pré-visualização — não publicado" e não permite compra.
+- Link de prévia compartilhável com a equipe (só para usuários da organização).
+
+### HU-143 — Checklist de publicação · M · NV
+**Como** produtor, **quero** ver uma lista do que falta para publicar, **para** resolver tudo de uma vez.
+
+**Critérios de aceite**
+- Itens obrigatórios (ex.: "Adicione ao menos um ingresso", "Cadastre os dados bancários") com link direto para corrigir.
+- Itens recomendados (ex.: "Adicione uma descrição com mais de 200 caracteres", "Configure a política de cancelamento") não bloqueiam a publicação.
+- O botão "Publicar" fica desabilitado enquanto houver item obrigatório pendente, com o motivo exibido.
+
+### HU-144 — Criação rápida de ingressos e lotes · M · SY/NV
+**Como** produtor, **quero** gerar ingressos e lotes com poucos cliques, **para** não configurar cada um manualmente.
+
+**Critérios de aceite**
+- Ao criar um ingresso pago, opção marcada por padrão: "Criar também a Meia-entrada" (50% do valor, vinculada — ver HU-032).
+- Gerador de lotes: informo nº de lotes, quantidade por lote, preço inicial e aumento (% ou R$) entre lotes; o sistema cria todos e mostra a prévia antes de confirmar.
+- Modelos prontos: "Gratuito", "Inteira + Meia", "Pista + Camarote" e "Lotes progressivos".
+- Ingressos podem ser reordenados por arrastar e soltar e duplicados.
+
+### HU-145 — Upload de capa simplificado · S · NV
+**Como** produtor, **quero** enviar a imagem de capa e recortá-la direto no sistema, **para** que fique bem em todos os formatos sem usar outro programa.
+
+**Critérios de aceite**
+- Arrastar e soltar ou selecionar arquivo; recorte com proporção fixa e prévia nos tamanhos da vitrine, da página do evento e do compartilhamento em redes sociais.
+- Compressão automática para web.
+
+### HU-146 — Criação de evento pelo celular · S · NV
+**Como** produtor, **quero** criar e publicar um evento pelo celular, **para** não depender do computador.
+
+**Critérios de aceite**
+- Todo o assistente (HU-140) funciona em telas a partir de 360 px de largura.
+
+### HU-147 — Agendar publicação e abertura de vendas · S · SY
+**Como** produtor, **quero** agendar data/hora para publicar o evento e para abrir as vendas, **para** coordenar com a divulgação.
+
+**Critérios de aceite**
+- Evento pode ser publicado com vendas fechadas e contador "Vendas abrem em DD/MM às HH:MM".
+- Publicação e abertura acontecem automaticamente na hora agendada, com notificação ao produtor.
 
 ---
 
@@ -466,6 +539,74 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 **Critérios de aceite**
 - Relatório de uso por cupom (quantidade, receita gerada).
 - Cupom pode ser desativado a qualquer momento.
+
+### Facilidade de criação de cupons
+
+> Detalha a HU-090. Meta de usabilidade: criar um cupom simples em **até 30 segundos**.
+
+### HU-130 — Criação rápida de cupom · M · SY
+**Como** produtor/marketing, **quero** criar um cupom informando só código e desconto, **para** lançar uma promoção na hora.
+
+**Critérios de aceite**
+- Botão "Criar cupom" na tela do evento e na lista de cupons.
+- Campos obrigatórios: código e desconto. Os padrões são: válido para todos os ingressos do evento, sem limite de usos, válido até o fim das vendas.
+- Botão "Gerar código" sugere um código legível (ex.: `SHOW10-K7P2`).
+- Código sem diferenciação de maiúsculas/minúsculas e único dentro da organização.
+
+### HU-131 — Tipos de desconto · M · SY
+**Como** produtor, **quero** escolher o tipo de desconto do cupom, **para** montar promoções diferentes.
+
+**Critérios de aceite**
+- Tipos: **percentual**, **valor fixo por ingresso**, **valor fixo por pedido** e **ingresso gratuito**.
+- O preço final de um ingresso nunca fica negativo.
+- Um resumo em linguagem natural é exibido ao salvar (ex.: "10% de desconto na Pista, até 50 usos, válido até 20/12").
+
+### HU-132 — Regras de uso do cupom · M · SY/NV
+**Como** produtor, **quero** limitar o uso do cupom, **para** controlar o custo da promoção.
+
+**Critérios de aceite**
+- Limites opcionais: total de usos, usos por CPF, quantidade mínima e máxima de ingressos no pedido, período de validade (início e fim).
+- Restrição opcional a tipos de ingresso e lotes específicos.
+- Opção de cupom válido para **vários eventos** da organização.
+- Um pedido aceita apenas um cupom (regra padrão, configurável pelo admin).
+- Usos de pedidos expirados ou cancelados são devolvidos ao saldo do cupom.
+
+### HU-133 — Geração de cupons em massa · S · SY
+**Como** marketing, **quero** gerar centenas de códigos únicos de uso único de uma vez, **para** distribuir a parceiros, sorteios ou listas de clientes.
+
+**Critérios de aceite**
+- Informo prefixo, quantidade (até 10.000) e regras; o sistema gera os códigos com as mesmas regras.
+- Exportação em CSV dos códigos com status (disponível/usado, pedido, data de uso).
+
+### HU-134 — Link com cupom aplicado · M · SY
+**Como** marketing, **quero** um link do evento que já aplica o cupom, **para** que o comprador não precise digitar o código.
+
+**Critérios de aceite**
+```gherkin
+Dado o cupom "VIP20" ativo para o evento
+Quando o comprador abre o link do evento com o cupom
+Então ele vê os preços já com desconto e a etiqueta "Cupom VIP20 aplicado"
+E pode remover o cupom no checkout
+```
+- Botões "Copiar link" e QR Code do link na tela do cupom.
+- Se o cupom estiver inválido, a página abre normalmente com aviso discreto.
+
+### HU-135 — Gerenciar cupons (pausar, duplicar, editar) · M · SY
+**Como** produtor, **quero** pausar, reativar, duplicar e editar cupons, **para** ajustar promoções sem recriá-las.
+
+**Critérios de aceite**
+- Pausar impede novos usos imediatamente; pedidos já pagos não são afetados.
+- Edição de desconto em um cupom já usado exige confirmação e não altera pedidos existentes.
+- Lista de cupons com busca por código e filtro por status (ativo, pausado, expirado, esgotado).
+
+### HU-136 — Cupom vinculado a promoter · S · SY
+**Como** produtor, **quero** vincular um cupom a um promoter/afiliado, **para** atribuir a venda e calcular a comissão (ver HU-093).
+
+### HU-137 — Desempenho do cupom · S · SY
+**Como** marketing, **quero** ver por cupom os usos, os ingressos vendidos, a receita gerada e o total de desconto concedido, **para** saber quais promoções compensam.
+
+**Critérios de aceite**
+- Dados atualizados em tempo real e exportáveis em CSV.
 
 ### HU-091 — Comunicações automáticas agendadas · M · OD
 **Como** produtor, **quero** configurar e-mails automáticos (após compra, X dias antes, X horas antes, após o evento), **para** engajar os participantes sem esforço manual.
