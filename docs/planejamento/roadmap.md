@@ -24,7 +24,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP10 Marketing | HU-090, HU-091, HU-130, HU-131, HU-132, HU-134, HU-135 |
 | EP11 Relatórios | HU-100, HU-101 |
 | EP12 Admin/LGPD | HU-112, HU-113, HU-114 |
-| EP15 Cadastros da administração | HU-170, HU-171, HU-172, HU-173, HU-175, HU-176, HU-177 |
+| EP15 Cadastros da administração | HU-170, HU-171, HU-172, HU-173, HU-175, HU-176, HU-177, HU-178, HU-179, HU-180 |
 | EP13 Confirmação, emissão e entrega | HU-120, HU-121, HU-122 |
 | EP14 Kits de ingressos | HU-160, HU-161, HU-162, HU-163, HU-164, HU-165, HU-166, HU-167, HU-168 |
 
