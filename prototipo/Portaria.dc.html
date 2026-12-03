@@ -29,8 +29,8 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
   <main style="max-width: 1100px; margin: 0 auto; padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; align-items: flex-start">
     <div style="width: 390px; min-height: 780px; border: 10px solid #0B1533; border-radius: 36px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column">
       <div style="padding: 14px 16px 10px; background: #0D1B4B; color: #FFFFFF">
-        <div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-size: 15px">Show Banda Y</strong><span style="font-size: 12px; opacity: 0.8">Eva · Entrada principal</span></div>
-        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px"><span style="font-size: 28px; font-weight: 800">{{ present }}</span><span style="font-size: 13px; opacity: 0.85">presentes de 412 · {{ pctTxt }}</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-size: 15px">Festival Expressar 2026</strong><span style="font-size: 12px; opacity: 0.8">Eva · Sáb 19/12 · Entrada principal</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px"><span style="font-size: 28px; font-weight: 800">{{ present }}</span><span style="font-size: 13px; opacity: 0.85">presentes de 412 vendidos · {{ pctTxt }}</span></div>
         <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); margin-top: 6px"><div style="{{ barStyle }}"></div></div>
       </div>
       <div style="display: flex; border-bottom: 1px solid #DDE5F2"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" style="{{ t.style }}; flex: 1">{{ t.label }}</button></sc-for></div>
@@ -78,10 +78,10 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
     <div style="flex: 1 1 360px; max-width: 460px; display: flex; flex-direction: column; gap: 12px">
       <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px; font-size: 26px">Portaria (P01–P03)</h1>
       <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px; font-size: 14px; line-height: 1.6">
-        <strong>P01 · Leitura de QR</strong> (HU-070): tela inteira verde ou vermelha, legível a 1 m; nome, setor, lugar e tipo. Ingresso já usado mostra hora e portão do primeiro uso.<br>
+        <strong>P01 · Leitura de QR</strong> (HU-070): tela inteira verde ou vermelha, legível a 1 m; nome, setor, sessão e tipo (lugar só em setor numerado; o Festival Expressar é área livre). Ingresso já usado mostra hora e portão do primeiro uso.<br>
         <strong>P02 · Alertas</strong> (HU-074): meia-entrada e PCD em amarelo, pedindo o documento cadastrado no tipo de entrada; sem documento, "Recusar" ou "Cobrar diferença" (na bilheteria).<br>
         <strong>P03 · Busca manual</strong> (HU-071): por nome, CPF ou pedido, quando o QR não lê.<br>
-        <strong>Acesso</strong> (HU-176): só eventos atribuídos; termina 24 h depois do evento.
+        <strong>Acesso</strong> (HU-176): só eventos atribuídos; termina 24 h depois da última sessão.
       </div>
       <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">MVP com internet. Check-in offline é da Release 2 (HU-072); até lá, imprimir a lista de participantes como plano B.</div>
       <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px"><strong style="display: block; margin-bottom: 8px; font-size: 14px">Últimas leituras</strong>
@@ -105,21 +105,21 @@ const show = (on) => on ? 'display:block' : 'display:none';
 const showf = (on) => on ? 'display:flex' : 'display:none';
 
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { tab: 'scan', res: null, present: 287, log: [['21:02', 'Carlos Silva', 'ok'], ['21:01', 'Luís Prado', 'err'], ['21:01', 'Ana Souza', 'ok']], done: [] }; }
+  constructor(p) { super(p); this.state = { tab: 'scan', res: null, present: 287, log: [['16:12', 'Carlos Silva', 'ok'], ['16:11', 'Luís Prado', 'err'], ['16:11', 'Ana Souza', 'ok']], done: [] }; }
   renderVals() {
     const s = this.state;
     const R = {
-      ok: { icon: '✓', title: 'Entrada liberada', sub: 'Maria Silva', bg: '#047857', lines: [['Setor', 'VIP'], ['Lugar', 'Fila B · 7'], ['Tipo', 'Inteira'], ['Pedido', '#48213']], alert: '', log: 'ok' },
-      meia: { icon: '!', title: 'Conferir documento', sub: 'Ana Souza · Meia-entrada estudante', bg: '#B54708', lines: [['Setor', 'Central'], ['Origem', 'Kit Galera'], ['Documento', 'CIE válida']], alert: 'Peça a Carteira de Identificação Estudantil. Sem documento: não liberar; orientar a pagar a diferença na bilheteria.', log: 'warn' },
-      used: { icon: '✕', title: 'Ingresso já utilizado', sub: 'Carlos Silva', bg: '#B42318', lines: [['Primeiro uso', 'hoje 21:02'], ['Portão', 'Entrada principal'], ['Operador', 'Eva']], alert: '', log: 'err' },
-      other: { icon: '✕', title: 'Ingresso não vale aqui', sub: 'Luís Prado', bg: '#B42318', lines: [['Motivo', 'Pedido cancelado (reembolsado)'], ['Pedido', '#48001']], alert: '', log: 'err' }
+      ok: { icon: '✓', title: 'Entrada liberada', sub: 'Maria Silva', bg: '#047857', lines: [['Setor', 'Plateia'], ['Sessão', 'Sáb 19/12 · 16:30'], ['Tipo', 'Inteira'], ['Pedido', '#48213']], alert: '', log: 'ok' },
+      meia: { icon: '!', title: 'Conferir documento', sub: 'Ana Souza · Meia-entrada estudante', bg: '#B54708', lines: [['Setor', 'Plateia'], ['Sessão', 'Sáb 19/12 · 16:30'], ['Pedido', '#48236'], ['Documento', 'CIE válida']], alert: 'Peça a Carteira de Identificação Estudantil. Sem documento: não liberar; orientar a pagar a diferença na bilheteria.', log: 'warn' },
+      used: { icon: '✕', title: 'Ingresso já utilizado', sub: 'Carlos Silva', bg: '#B42318', lines: [['Primeiro uso', 'hoje 16:12'], ['Portão', 'Entrada principal'], ['Operador', 'Eva']], alert: '', log: 'err' },
+      other: { icon: '✕', title: 'Ingresso não vale aqui', sub: 'Luís Prado', bg: '#B42318', lines: [['Motivo', 'Pedido cancelado (reembolsado)'], ['Sessão', 'Sáb 19/12 · 16:30'], ['Pedido', '#48001']], alert: '', log: 'err' }
     };
     const NAMES = { ok: 'Maria Silva', meia: 'Ana Souza', used: 'Carlos Silva', other: 'Luís Prado' };
     const r = s.res ? R[s.res] : null;
     const pct = Math.round(s.present / 412 * 100);
-    const scan = (k) => this.setState({ res: k, present: k === 'ok' ? s.present + 1 : s.present, log: (k === 'meia' ? s.log : [[ '21:0' + (3 + s.log.length % 6), NAMES[k], R[k].log ]].concat(s.log)).slice(0, 5) });
+    const scan = (k) => this.setState({ res: k, present: k === 'ok' ? s.present + 1 : s.present, log: (k === 'meia' ? s.log : [[ '16:1' + (3 + s.log.length % 6), NAMES[k], R[k].log ]].concat(s.log)).slice(0, 5) });
     const big = 'min-height:52px;padding:0 14px;border-radius:6px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;flex:1;';
-    const F = [['Maria Silva', 'VIP · B7 · Inteira · #48213', 'pres'], ['Carlos Silva', 'VIP · B8 · Inteira · #48213', 'pres'], ['Maria Silva Prado', 'Lateral · Inteira · #48244', 'no']];
+    const F = [['Maria Silva', 'Plateia · Inteira · Sáb 19/12 · #48213', 'pres'], ['Carlos Silva', 'Plateia · Inteira · Sáb 19/12 · #48213', 'pres'], ['Maria Silva Prado', 'Mezanino · Inteira · Sáb 19/12 · #48244', 'no']];
     return {
       present: s.present, pctTxt: pct + '%', barStyle: 'height:6px;border-radius:3px;background:#06B6D4;width:' + pct + '%',
       tabs: [['scan', 'Ler QR'], ['man', 'Buscar']].map(([k, l]) => ({ label: l, style: tabBtn(s.tab === k), go: () => this.setState({ tab: k }) })),
@@ -129,11 +129,11 @@ class Component extends DCLogic {
       res: r ? { icon: r.icon, title: r.title, sub: r.sub, box: 'padding:28px 18px;text-align:center;color:#FFFFFF;background:' + r.bg, lines: r.lines.map(([k, v]) => ({ k, v })),
         alert: r.alert, alertStyle: r.alert ? 'margin-top:6px;padding:12px;border-radius:8px;background:#FFF4E0;border:1px solid #F3D19C;color:#6B3E00;font-size:14px;line-height:1.5' : 'display:none',
         a2l: s.res === 'meia' ? 'Documento ok' : '', a2s: s.res === 'meia' ? big + 'border:0;background:#047857;color:#FFFFFF' : 'display:none',
-        a2: () => this.setState({ res: 'ok', present: s.present + 1, log: [['21:04', 'Ana Souza', 'ok']].concat(s.log).slice(0, 5) }) } : { icon: '', title: '', sub: '', box: '', lines: [], alert: '', alertStyle: 'display:none', a2l: '', a2s: 'display:none', a2: () => {} },
+        a2: () => this.setState({ res: 'ok', present: s.present + 1, log: [['16:14', 'Ana Souza', 'ok']].concat(s.log).slice(0, 5) }) } : { icon: '', title: '', sub: '', box: '', lines: [], alert: '', alertStyle: 'display:none', a2l: '', a2s: 'display:none', a2: () => {} },
       next: () => this.setState({ res: null }),
       found: F.map((f, i) => { const isDone = f[2] === 'pres' || s.done.includes(i); return { n: f[0], d: f[1] + (isDone ? ' · presente' : ''), l: isDone ? 'Presente' : 'Confirmar entrada',
         s: isDone ? 'min-height:44px;padding:0 12px;border:0;border-radius:6px;background:#E5F5EC;color:#047857;font:inherit;font-size:13px;font-weight:600' : 'min-height:44px;padding:0 12px;border:0;border-radius:6px;background:#1D4ED8;color:#FFFFFF;font:inherit;font-size:13px;font-weight:600;cursor:pointer',
-        go: () => { if (!isDone) this.setState({ done: s.done.concat([i]), present: s.present + 1, log: [['21:05', f[0] + ' (manual)', 'ok']].concat(s.log).slice(0, 5) }); } }; }),
+        go: () => { if (!isDone) this.setState({ done: s.done.concat([i]), present: s.present + 1, log: [['16:15', f[0] + ' (manual)', 'ok']].concat(s.log).slice(0, 5) }); } }; }),
       log: s.log.map(l => ({ h: l[0], n: l[1], r: l[2] === 'ok' ? 'Liberado' : l[2] === 'warn' ? 'Conferir' : 'Recusado', b: badge(l[2] === 'ok' ? 'ok' : l[2] === 'warn' ? 'warn' : 'err') }))
     };
   }
