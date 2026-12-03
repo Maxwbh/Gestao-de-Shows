@@ -1,6 +1,6 @@
 # Estimativa de esforço — Django, APEX e Odoo
 
-Estimativa **inicial, por analogia**, do MVP (Release 1 do [roadmap](roadmap.md): 71 HUs em 14 épicos), para comparar as três tecnologias. Ainda não foi validada com quem vai desenvolver; serve para decidir, não para fechar prazo.
+Estimativa **inicial, por analogia**, do MVP, preparada para comparar as três tecnologias. Os valores preservam a base da comparação original. As novas histórias de Administração e Cadastros (EP15) precisam entrar no próximo refinamento do esforço antes de fechar o prazo.
 
 ## Premissas
 
@@ -47,20 +47,9 @@ Considerando cerca de 18 dias produtivos por mês:
 
 Com 2 pessoas o prazo não cai pela metade: mapa, checkout e kits dependem um do outro.
 
-## Plano decidido: Django e depois APEX
+## Estimativa de referência para o plano aprovado
 
-A migração reaproveita boa parte do trabalho, mas não é de graça:
-
-| Item | Dias |
-|---|---:|
-| Fase 1 — Django completo | 118 |
-| Fase 2 — APEX completo | 108 |
-| (−) Reaproveitado: componente do mapa, PWA de check-in, cenários de teste, contrato da API | −20 |
-| (+) Migração de dados, ensaio e virada | +8 |
-| **Fase 2 — migração para APEX** | **~96** |
-| **Total das duas fases** | **~214** |
-
-Ir direto para APEX custaria ~108 dias. **Django primeiro e depois APEX custa cerca de duas vezes isso**: o ganho é ter o produto em Django (aberto, sem Oracle) e depois o mesmo produto em APEX como vitrine.
+O planejamento usa a coluna **Django**. A estimativa-base desta planilha de esforço permanece em **118 dias**, com faixa de **95 a 155 dias** conforme as premissas acima. APEX e Odoo ficam na tabela como comparação histórica de alternativas. A aprovação da stack não altera a estimativa nem inclui uma etapa de migração.
 
 ## Custos fora do desenvolvimento
 
