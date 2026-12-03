@@ -15,11 +15,11 @@ Referências de produto:
 | [docs/planejamento/historias-de-usuario.md](docs/planejamento/historias-de-usuario.md) | Épicos e Histórias de Usuário (HU) com critérios de aceite |
 | [docs/planejamento/roadmap.md](docs/planejamento/roadmap.md) | Priorização (MoSCoW) e releases sugeridas |
 | [docs/planejamento/fluxo-de-telas.md](docs/planejamento/fluxo-de-telas.md) | Fluxo de telas e wireframes da criação de evento, do mapa do local, de cupom, da compra e dos kits (com lacunas a decidir) |
-| [docs/planejamento/revisao-mvp.md](docs/planejamento/revisao-mvp.md) | Revisão das HUs e do processo, prioridades, arquitetura proposta e identidade M&S do Brasil |
-| [docs/planejamento/arquitetura.md](docs/planejamento/arquitetura.md) | Arquitetura: produto em Django primeiro, migração para Oracle APEX depois; pagamentos pela Cobranca-API |
+| [docs/planejamento/revisao-mvp.md](docs/planejamento/revisao-mvp.md) | Revisão das HUs e do processo, prioridades, arquitetura aprovada e identidade M&S do Brasil |
+| [docs/planejamento/arquitetura.md](docs/planejamento/arquitetura.md) | Arquitetura: Django + PostgreSQL + API REST, com pagamentos pela Cobranca-API |
 | [docs/planejamento/revisao-hus-prototipo.md](docs/planejamento/revisao-hus-prototipo.md) | Revisão das HUs contra o protótipo; fluxos do administrador e do comprador revisados |
 | [docs/planejamento/administracao.md](docs/planejamento/administracao.md) | Fluxos administrativos, cadastros e matriz de cobertura do protótipo |
-| [docs/planejamento/estimativa.md](docs/planejamento/estimativa.md) | Estimativa de esforço do MVP em Django, APEX e Odoo, e do plano Django → APEX |
+| [docs/planejamento/estimativa.md](docs/planejamento/estimativa.md) | Estimativa do MVP em Django e comparação com APEX e Odoo |
 | [prototipo/](prototipo/) | Fonte do protótipo navegável, com a identidade M&S do Brasil |
 | [marca/](marca/) | Kit de marca M&S do Brasil v0.7 (aprovado em 03/12/2026): assinaturas, favicon, tokens e manual |
 
