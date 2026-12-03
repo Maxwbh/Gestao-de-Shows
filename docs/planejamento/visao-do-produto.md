@@ -29,16 +29,16 @@ timeline
     D-120 a D-90 : Abre a venda dos kits (alunos e famílias)
                  : O dinheiro dos kits paga local, iluminação e demais contratações
     D-60         : Abre a venda de ingressos
-                 : Titulares de kit resgatam os ingressos junto com o público
+                 : Titulares de kit compram os ingressos com os cupons, junto com o público
     D            : Espetáculo em uma ou mais sessões
 ```
 
 | Ponto | Decisão do cliente | Onde está |
 |---|---|---|
-| O que vem no kit | Só ingressos do espetáculo (cupons de ingresso) | HU-160, HU-161 |
+| O que vem no kit | Cupons de desconto para ingressos do espetáculo, de qualquer valor (R$) ou percentual, inclusive 100%. Não há troca de cupom por ingresso: o ingresso é comprado na tela de compra com o cupom | HU-160, HU-161, HU-165 |
 | Quem compra o kit | Qualquer pessoa com o link; sem validação de matrícula | HU-163, HU-168 |
 | Pagamento do kit | À vista: Pix ou cartão em até 12x, como o ingresso | HU-053, HU-054, HU-163 |
-| Escolha do lugar | O titular do kit escolhe o lugar no resgate, **junto com o público**, quando a venda de ingressos abre | HU-165, HU-181 |
+| Escolha do lugar | O titular do kit compra com o cupom **junto com o público**, quando a venda de ingressos abre. Reserva de lugares para kits só em setor de lugares numerados; no festival (área livre) não há reserva | HU-165, HU-166, HU-181 |
 | Calendário | **Não é fixo.** O administrador abre e fecha a venda de kits e a venda de ingressos separadamente, manualmente ou por data. O normal é kits 90 a 120 dias antes e ingressos cerca de 60 dias antes | HU-181, HU-147 |
 | Caixa | O dinheiro dos kits financia a produção antes da venda de ingressos | HU-182 |
 | Sessões | O festival pode ter mais de uma sessão | HU-015 |
@@ -48,7 +48,7 @@ timeline
 | Ponto | Resposta | Onde está |
 |---|---|---|
 | Local | Auditório principal do UNIFEMM, segundo o PDI 2023–2027 do UNIFEMM: **600 lugares**, plateia em rampa e mezanino, palco, camarins, som e projeção, tratamento acústico e acessibilidade completa, com **12 lugares PCD**. O prédio tem cerca de 1.700 m² | HU-020, HU-025, HU-029 |
-| Sessão do cupom do kit | O kit é **do evento**: o cupom vale para qualquer sessão, escolhida no resgate | HU-015, HU-165 |
+| Sessão do cupom do kit | O kit é **do evento**: o cupom vale para qualquer sessão, escolhida na tela de compra | HU-015, HU-165 |
 | Preços, meia-entrada e cancelamento | Os valores usados no planejamento e no protótipo são **fictícios**. No sistema, tudo é configurado pelo administrador | HU-030, HU-032, HU-172 |
 | Antecipação dos recebíveis do cartão | Assunto interno da escola com o banco; **não faz parte do produto** | — |
 
@@ -73,7 +73,7 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [
 | Persona | Descrição | Objetivo principal |
 |---|---|---|
 | **Comprador / Participante** | Pessoa que compra e usa o ingresso | Encontrar o show, comprar rápido e entrar sem fila |
-| **Família do aluno (titular do kit)** | Aluno da escola ou responsável que compra o kit meses antes e depois resgata os ingressos da família | Garantir os ingressos cedo e escolher bons lugares quando a venda abrir |
+| **Família do aluno (titular do kit)** | Aluno da escola ou responsável que compra o kit meses antes e depois compra os ingressos da família com os cupons | Garantir os ingressos cedo e escolher bons lugares quando a venda abrir |
 | **Produtor (Organizador)** | Dono do evento | Vender mais, controlar receita e operação |
 | **Colaborador do Produtor** | Equipe (financeiro, marketing, portaria) | Executar sua função com permissão restrita |
 | **Operador de Portaria** | Faz check-in no dia | Validar ingressos de forma rápida e segura, inclusive offline |

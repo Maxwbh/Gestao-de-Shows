@@ -7,7 +7,7 @@
 | Componente | Tecnologia | Responsabilidade |
 |---|---|---|
 | Aplicação | Django em monólito modular | Eventos, catálogos, reservas, cupons, kits, pedidos, pagamentos, emissão, portaria e administração |
-| Banco | PostgreSQL | Fonte de verdade para estoque, pedidos, direitos de resgate e check-in |
+| Banco | PostgreSQL | Fonte de verdade para estoque, pedidos, cupons de kit e check-in |
 | Interface | Templates Django + HTMX e JavaScript no mapa | Painel, vitrine e checkout responsivos com a identidade M&S do Brasil |
 | API | Django REST Framework com contrato OpenAPI | Mapa, check-in móvel e recebimento de eventos de pagamento |
 | Tarefas | Worker assíncrono e Redis | Emissão, e-mail, lembretes e limpeza de reservas. A escolha entre Celery e Django-Q permanece aberta |
@@ -51,9 +51,9 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 | Tema | Regra | Django |
 |---|---|---|
 | Disputa pelo assento | Restrição única (sessão, assento) para reserva ativa ou ingresso | Constraint única + `select_for_update` |
-| Estoque de área livre e kits | Baixa condicional atômica | `F()` + filtro em `transaction.atomic` |
+| Estoque de área livre e reserva de kits (setor numerado) | Baixa condicional atômica | `F()` + filtro em `transaction.atomic` |
 | Reserva no checkout | Expira em 5 min (configurável) e devolve o saldo | Worker assíncrono |
-| Resgate de cupom de kit | Um cupom vira um ingresso, uma única vez | Constraint única |
+| Compra com cupom de kit | Um cupom dá desconto em uma compra de um ingresso, uma única vez | Constraint única |
 | Eventos de pagamento | Chave única por evento recebido | Tabela + constraint |
 | Ingresso | QR com identificador + assinatura HMAC | `hmac` |
 | Valores e datas | Decimal/centavos; datas com fuso | `Decimal`, `DateTimeField` com fuso |

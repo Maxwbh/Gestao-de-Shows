@@ -36,6 +36,8 @@
 >   - atalho para o mapa no painel do evento;
 >   - reserva para kits igual no painel e na tela de kits (54 lugares: VIP 38, Setor Norte 16).
 >
+> **Atualizado em 03/12/2026 — cupons de kit:** não existe resgate nem troca de cupom por ingresso. O ingresso é sempre comprado na tela de compra, com o cupom do kit incluído (qualquer valor em R$ ou %, inclusive 100%, ou a definir). Reserva de lugares para kits só existe em setor de lugares numerados; em área livre (todo o Festival Expressar) não há reserva. As menções a "resgate" e "reservado para kits" abaixo são registro da revisão anterior (HU-160 a HU-166).
+>
 > O mapa menu × telas × HUs está nas [histórias de usuário](historias-de-usuario.md#mapa-da-administração-menu--telas--hus).
 
 Revisão de 03/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../prototipo/README.md) e o [fluxo de telas](fluxo-de-telas.md), com os fluxos do administrador e do comprador revisados.
@@ -72,7 +74,7 @@ Revisão de 03/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../pr
 | EP05 | HU-040, 041 Vitrine e busca | W | B01 |
 | | HU-042 Página do evento | W | B02 + prévia; o protótipo não junta ingressos, mapa e kits numa página |
 | EP06 | HU-050, 051, 053, 056 | W | B05–B07 |
-| | HU-052 Cupom | W/✓ | Wireframe; resgate de cupom de kit no protótipo |
+| | HU-052 Cupom | W/✓ | Wireframe; compra com cupom de kit no protótipo (antes chamada "resgate") |
 | | HU-054 Cartão | W | Wireframe contradiz a arquitetura (C1) |
 | | HU-055 Taxa | ◐ | Assistente e wireframes contradizem a decisão (C2) |
 | EP07 | HU-060 Meus ingressos · HU-063 Cancelamento · HU-066 Dados | ✗ | Só existe "Meus kits" |
@@ -85,7 +87,7 @@ Revisão de 03/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../pr
 | EP13 | HU-120, 121, 122 | W | B07 |
 | EP14 | HU-160, 161, 162, 164, 165, 167, 168 | ✓ | Kits (administrador e comprador) |
 | | HU-163 Vender o kit | ◐ | Compra sem os dados do titular (C9) |
-| | HU-166 Reserva para kits | ◐ | Mapa do local não mostra "reservado para kits" (C12) |
+| | HU-166 Reserva para kits | ◐ | Mapa do local não mostra "reservado para kits" (C12). Atualizado em 03/12/2026: reserva só em setor de lugares numerados |
 
 ## 3. Fluxo do administrador (revisado)
 
@@ -146,7 +148,7 @@ Caixas com borda tracejada vermelha: **sem tela** no protótipo.
 
 ## 4. Fluxo do comprador (revisado)
 
-Três caminhos que se encontram no mesmo checkout: ingresso avulso, compra de kit e resgate de cupom de kit.
+Três caminhos que se encontram no mesmo checkout: ingresso avulso, compra de kit e compra de ingresso com cupom de kit (atualizado em 03/12/2026: antes "resgate"; o caminho C é a tela de compra normal com o cupom incluído).
 
 ```mermaid
 flowchart TD
@@ -156,7 +158,7 @@ flowchart TD
   SET -->|"numerado"| LUG["Escolher lugares (HU-023)"]
   PG -->|"B · comprar kit"| KT["Kit escolhido"]
   CUP["C · recebi um cupom de kit"] --> PG
-  PG -->|"C · com cupom de kit"| RES["Só os ingressos do setor do cupom,<br/>1 ingresso (HU-165)"]
+  PG -->|"C · com cupom de kit"| RES["Tela de compra com o cupom incluído:<br/>desconto em R$ ou %, 1 ingresso por cupom (HU-165)"]
   QTD --> RSV["Reserva temporária (HU-050)"]
   LUG --> RSV
   RES --> RSV
@@ -164,7 +166,7 @@ flowchart TD
   KT --> ID
   ID --> DAD["Dados dos participantes ou do titular do kit<br/>(HU-051, 163)"]
   DAD --> TOT{"Total do pedido"}
-  TOT -->|"R$ 0,00 (cupom já pago, gratuito)"| OK
+  TOT -->|"R$ 0,00 (cupom de 100%)"| OK
   TOT -->|"desconto a definir"| AV["Aviso: compra sem desconto<br/>(HU-162)"]
   AV -->|"compra assim mesmo"| PAY
   AV -->|"esperar"| PG
@@ -202,7 +204,7 @@ flowchart TD
 | C9 | Compra do kit (comprador) | Sem dados do titular | Nome, CPF e e-mail do titular antes do pagamento |
 | C10 | B07 | "Adicionar à carteira" é HU-064 (Release 3) | Tirar do wireframe do MVP |
 | C11 | HU-072 (offline, Release 2) × arquitetura (PWA offline como base) | Escopo diferente | MVP com check-in online (HU-070/071) e lista impressa de reserva; offline na Release 2 |
-| C12 | HU-166 × mapa do local | Mapa não mostra o que está reservado para kits | Mostrar "reservado para kits" por setor no mapa e no painel |
+| C12 | HU-166 × mapa do local | Mapa não mostra o que está reservado para kits | Mostrar "reservado para kits" por setor no mapa e no painel. Atualizado em 03/12/2026: só em setor de lugares numerados; em área livre, "cupons de kit não usados" como informação |
 | C13 | Protótipo (local com 2.000 lugares) | Porte real é ~400 pessoas | Ajustar os números de exemplo para ~400 (opcional) |
 | C14 | B06 | Cupom comum + cupom de kit | Mensagem: "O cupom de kit não acumula com outros cupons" e manter só o de kit |
 | C15 | Fluxo 4.1 | Sem os caminhos de kit | Substituir pelo fluxo da seção 4 |

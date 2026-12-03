@@ -17,6 +17,8 @@ A branch reúne 121 histórias de usuário. A sequência de construção começa
 | P1 | HU-001, 051, 059, 066, 114 | Alinhar telas e roadmap sobre login: checkout como convidado está na Release 3. Documentar finalidade de CPF por fluxo e permissões de acesso. Nos wireframes do MVP, exibir ações de releases futuras somente quando anotadas como evolução. |
 | P1 | HU-005, 070 a 074, 113 | Separar administrador do sistema, produtor, financeiro e portaria. No check-in, recusar QR de outra sessão, cancelado ou já utilizado e registrar operador e horário. Duas leituras concorrentes devem gerar uma única entrada. |
 
+> **Atualizado em 03/12/2026:** não existe resgate de cupom de kit. O cupom de kit é um cupom de desconto (R$ ou %, inclusive 100%, ou a definir) incluído na tela de compra; o ingresso é sempre comprado. Reserva de lugares para kits só em setor de lugares numerados; em área livre não há reserva. As menções a "direito de resgate", "ingresso já pago" e "resgate" nesta revisão são históricas (HU-160 a HU-166, HU-181).
+
 ## Processo operacional proposto
 
 | Ordem de construção | Fluxo | Resultado verificável |
