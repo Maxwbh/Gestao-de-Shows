@@ -58,7 +58,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
     <div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #DDE5F2; margin: 14px 0 18px">
       <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button role="tab" onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
     </div>
-    <div style="{{ cancelBanner }}; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; color: #8A1C14; font-size: 14px; line-height: 1.5; margin-bottom: 16px"><strong>Evento cancelado em 03/12/2026 15:10.</strong> Vendas, kits e cupons bloqueados. Reembolsos: Pix 424 concluídos · 3 em processamento · cartão 49 "fazer no banco" · 1 falhou <a href="Financeiro.dc.html">ver na fila de reembolsos</a>.</div>
+    <div style="{{ cancelBanner }}; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; color: #8A1C14; font-size: 14px; line-height: 1.5; margin-bottom: 16px"><strong>Evento cancelado em 03/12/2026 15:10.</strong> Vendas, kits e cupons bloqueados. Reembolsos: Pix 215 concluídos · 3 em processamento · cartão 42 "fazer no banco" · 1 falhou <a href="Financeiro.dc.html">ver na fila de reembolsos</a>.</div>
     <div style="{{ adiarBanner }}; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5; margin-bottom: 16px"><strong>Evento adiado: sessões em Sáb 09/01 e Dom 10/01/2027 às 16:30.</strong> 789 participantes e 151 titulares de kits avisados pelo modelo "Evento adiado". Prazo para pedir reembolso: até 02/01/2027.</div>
 
     <!-- E01 Visão geral -->
@@ -180,7 +180,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #B42318">Cancelar evento</h2>
         <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7">
           <li>Vendas, kits e cupons bloqueados na hora; reservas em andamento liberadas.</li>
-          <li><strong>477 pedidos pagos</strong> (ingressos, compras com cupom de kit e kits, das duas sessões) reembolsados por inteiro: 428 por Pix (automático) e 49 por cartão (pela fila de reembolsos).</li>
+          <li><strong>261 pedidos pagos</strong> (ingressos, compras com cupom de kit e kits, das duas sessões) reembolsados por inteiro: 219 por Pix (automático) e 42 por cartão (pela fila de reembolsos).</li>
           <li>789 participantes e 151 titulares de kits avisados pelo modelo "Evento cancelado".</li>
           <li>Não dá para desfazer.</li>
         </ul>
@@ -232,7 +232,7 @@ class Component extends DCLogic {
       ['Carlos Silva', '***.111.333-**', 'Plateia · Sáb 19/12', 'Inteira', 'Venda', '#48213', 'Laura Silva · Baby Class', 'Pago'],
       ['Ana Souza', '***.222.444-**', 'Plateia · Sáb 19/12', 'Meia estudante', 'Venda', '#48236', 'Bia Souza · Jazz Juvenil', 'Pago'],
       ['Pedro Lima', '***.987.654-**', 'Plateia · Dom 20/12', 'Inteira', 'Venda', '#48250', 'Theo Lima · Hip Hop Kids', 'Aguardando'],
-      ['Carlos Lima', '***.333.555-**', 'Mezanino · Dom 20/12', 'Inteira · cupom de kit R$ 50,00', 'Kit Plateia + Mezanino', '#47177', 'Davi Lima · Ballet Infantil', 'Pago'],
+      ['Carlos Lima', '***.333.555-**', 'Mezanino · Dom 20/12', 'Inteira · cupom de kit 20% (paga R$ 48,00)', 'Kit Expressar 2026', '#47177', 'Davi Lima · Ballet Infantil', 'Pago'],
       ['João Pires', '***.444.666-**', 'Plateia · Sáb 19/12', 'Cortesia', 'Cortesia', '—', '—', 'Pago'],
       ['Rita Gomes', '***.555.777-**', 'PCD · Dom 20/12', 'Meia PCD', 'Venda', '#48199', 'Clara Gomes · Ballet Adulto', 'Pago'],
       ['Luís Prado', '***.666.888-**', 'Plateia · Sáb 19/12', 'Inteira', 'Venda', '#48001', '—', 'Cancelado']
@@ -257,24 +257,24 @@ class Component extends DCLogic {
       tabs: TABS.map(([k, l]) => ({ label: l, style: tabBtn(s.tab === k), go: () => this.setState({ tab: k, toast: '' }) })), v,
       kpis: [
         { label: 'Ingressos vendidos', value: sold + ' / ' + (both ? '1.200' : '600'), hint: (sold / cap * 100).toFixed(1).replace('.', ',') + '% · +' + B[13] + ' hoje' },
-        { label: 'Receita líquida', value: 'R$ 56.392', hint: 'evento todo: ingressos + kits, após reembolsos' },
+        { label: 'Receita líquida', value: 'R$ 71.706', hint: 'evento todo: ingressos + kits, após reembolsos' },
         { label: 'Aguardando pagamento', value: String(pickS(4, 3)), hint: 'Pix com reserva ativa' },
-        { label: 'Cupons de kit não usados', value: '201', hint: 'área livre, sem lugar reservado · Plateia 79 · Mezanino 22 · qualquer setor 100 · 416 de 617 usados, valem para as 2 sessões' },
+        { label: 'Cupons de kit não usados', value: '1.547', hint: 'área livre, sem lugar reservado · 205 de 100% · 1.032 de 20% · 310 com X% a definir · 718 de 2.265 usados, valem para qualquer setor e as 2 sessões' },
         { label: 'Cortesias', value: s.cCount + ' / 30', hint: 'não geram receita' }
       ],
       bars: B.map((n, i) => ({ n, d: dl(i), style: 'width:100%;border-radius:4px 4px 0 0;background:' + (i === bPeak ? '#1E3A8A' : '#1D4ED8') + ';height:' + Math.round(n / bMax * 120) + 'px' })),
       barsLabel: 'Vendas diárias (' + sesName + ') entre ' + Math.min(...B) + ' e ' + bMax + ' ingressos, pico em ' + dl(bPeak),
       occ: OCC.map(([n, c, a, b]) => { const t = both ? c * 2 : c, sd = pickS(a, b); return { name: n, txt: sd + ' vendidos · ' + (t - sd) + ' disponíveis de ' + t,
         s1: 'background:#1D4ED8;width:' + pct(sd, t), s2: 'display:none', s3: 'display:none' }; }),
-      occNote: both ? 'Disponível no total: 423 de 1.200 (1.200 − 777 vendidos). Os 201 cupons de kit não usados não bloqueiam lugares: o evento é área livre, e quem tem cupom compra o ingresso disputando o lugar com o público.' : 'Nesta sessão: ' + (600 - sold) + ' de 600 disponíveis. Cupons de kit dão desconto na compra e não reservam lugar (área livre); valem para qualquer sessão.',
+      occNote: both ? 'Disponível no total: 423 de 1.200 (1.200 − 777 vendidos). Os 1.547 cupons de kit não usados não bloqueiam lugares: o evento é área livre, e quem tem cupom compra o ingresso disputando o lugar com o público.' : 'Nesta sessão: ' + (600 - sold) + ' de 600 disponíveis. Cupons de kit dão desconto na compra e não reservam lugar (área livre); valem para qualquer sessão.',
       lots: [
-        ['Plateia — Inteira', 'R$ 80,00', 107, 96, 0, 'lote único · compras com cupom de kit contadas à parte'],
-        ['Plateia — Meia-entrada', 'R$ 40,00', 53, 47, 0, 'acompanha a inteira'],
-        ['Mezanino — Inteira', 'R$ 60,00', 44, 39, 0, 'lote único · compras com cupom de kit contadas à parte'],
-        ['Mezanino — Meia-entrada', 'R$ 30,00', 21, 19, 0, 'acompanha a inteira'],
+        ['Plateia — Inteira', 'R$ 80,00', 8, 7, 0, 'lote único · sem cupom de kit; compras com cupom de kit à parte', 288, 258],
+        ['Plateia — Meia-entrada', 'R$ 40,00', 4, 3, 0, 'acompanha a inteira'],
+        ['Mezanino — Inteira', 'R$ 60,00', 3, 3, 0, 'lote único · sem cupom de kit; compras com cupom de kit à parte', 91, 81],
+        ['Mezanino — Meia-entrada', 'R$ 30,00', 2, 1, 0, 'acompanha a inteira'],
         ['PCD', 'R$ 40,00 (meia por lei)', 6, 4, 12, 'lote único · 6 assentos para pessoa obesa'],
         ['Cadeirantes', 'R$ 40,00', 10, 8, 20, 'lote único · acompanhante R$ 40,00, lugar ao lado (sai da Plateia)']
-      ].map(([n, p, a, b, d, next]) => ({ n, lot: '1º lote (único)', p, sold: d ? pickS(a, b) + ' / ' + (both ? d * 2 : d) : String(pickS(a, b)), next })),
+      ].map(([n, p, a, b, d, next, ka, kb]) => ({ n, lot: '1º lote (único)', p, sold: d ? pickS(a, b) + ' / ' + (both ? d * 2 : d) : String(pickS(a, b)), next: ka ? next + ': ' + pickS(ka, kb) + ' (cupom de 100% ou 20%)' : next })),
       pF: PF.map(f => ({ label: f, style: pill(s.pF === f), pick: () => this.setState({ pF: f }) })), parts,
       exportP: () => say('CSV gerado com 789 participantes das duas sessões. Exportação registrada na auditoria (LGPD).'),
       cMode: [['one', 'Individual'], ['lot', 'Em lote (parceiro)']].map(([k, l]) => ({ label: l, style: pill(s.cMode === k), pick: () => this.setState({ cMode: k }) })),
