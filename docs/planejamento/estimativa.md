@@ -1,6 +1,6 @@
 # Estimativa de esforço — Django, APEX e Odoo
 
-Estimativa **inicial, por analogia**, do MVP (Release 1 do [roadmap](roadmap.md): 71 HUs em 14 épicos), para comparar as três tecnologias. Ainda não foi validada com quem vai desenvolver; serve para decidir, não para fechar prazo.
+Estimativa **inicial, por analogia**, do MVP, preparada para comparar as três tecnologias. Os valores preservam a base da comparação original. As novas histórias de Administração e Cadastros (EP15) precisam entrar no próximo refinamento do esforço antes de fechar o prazo.
 
 ## Premissas
 
