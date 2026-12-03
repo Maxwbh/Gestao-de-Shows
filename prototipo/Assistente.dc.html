@@ -87,13 +87,12 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px">
             <strong style="font-size: 15px">UNIFEMM — Auditório principal</strong>
             <span style="font-size: 14px; color: #5F6C88">Av. Marechal Castelo Branco, 2765 — Santo Antônio, Sete Lagoas/MG</span>
-            <span style="font-size: 14px; color: #5F6C88">Capacidade: 600 por sessão · mapa do espaço com 4 setores, todos área livre (Plateia, Mezanino, PCD, Cadeirantes)</span>
+            <span style="font-size: 14px; color: #5F6C88">Capacidade: 600 por sessão · sem lugar marcado</span>
           </div>
-          <div style="flex: 0 1 220px; min-height: 96px; border-radius: 8px; background: #E3E9E4; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #3F5245">Mapa</div>
+          <div style="flex: 0 1 220px; min-height: 96px; border-radius: 8px; background: #E3E9E4; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #3F5245">Localização</div>
         </div>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 8px; background: #E6EDFA">
-          <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px; font-size: 14px"><strong style="color: #1E3A8A">Mapa do espaço copiado para este evento</strong><span style="color: #5F6C88">Setores e categorias vêm do mapa desenhado no cadastro do local. Ajuste aqui só o que mudar neste evento; local sem mapa vira setor único "Geral".</span></div>
-          <a href="MapaLocal.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Ajustar mapa do evento</a>
+          <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px; font-size: 14px"><strong style="color: #1E3A8A">1 ingresso do espetáculo, em qualquer lugar</strong><span style="color: #5F6C88">A capacidade de cada sessão vem do cadastro do local (600). Não há lugar marcado: o público senta em qualquer lugar.</span></div>
         </div>
         <button style="align-self: flex-start; min-height: 44px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0">+ Adicionar sessão (2 sessões cadastradas)</button>
       </section>
@@ -101,26 +100,27 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
 
     <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
       <section style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
-        <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 26px">Ingressos</h1>
+        <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 26px">Ingresso</h1>
         <div style="display: flex; flex-direction: column; gap: 8px">
           <span style="font-size: 14px; font-weight: 600">Comece por um modelo</span>
           <div style="display: flex; flex-wrap: wrap; gap: 8px">
             <button style="min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">Gratuito</button>
-            <button onClick="{{ addTicket }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #1D4ED8; border-radius: 999px; background: #E6EDFA; color: #1E3A8A; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Inteira + Meia por setor</button>
-            <button style="min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">Setor único (área livre)</button>
+            <button onClick="{{ addTicket }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #1D4ED8; border-radius: 999px; background: #E6EDFA; color: #1E3A8A; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Inteira + Meia</button>
+            <button style="min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">Só inteira</button>
             <button onClick="{{ openLotes }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">Lotes progressivos</button>
           </div>
         </div>
         <div style="border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
           <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px">
             <thead><tr style="background: #F4F7FC; text-align: left; color: #5F6C88">
-              <th style="padding: 12px 16px; font-weight: 600">Ingresso</th><th style="padding: 12px 16px; font-weight: 600">Lote</th><th style="padding: 12px 16px; font-weight: 600">Preço</th><th style="padding: 12px 16px; font-weight: 600">Qtd.</th></tr></thead>
+              <th style="padding: 12px 16px; font-weight: 600">Ingresso</th><th style="padding: 12px 16px; font-weight: 600">Lote</th><th style="padding: 12px 16px; font-weight: 600">Preço</th><th style="padding: 12px 16px; font-weight: 600">Qtd. por sessão</th></tr></thead>
             <tbody>
               <sc-for list="{{ tickets }}" as="t" hint-placeholder-count="2">
                 <tr style="border-top: 1px solid #DDE5F2"><td style="padding: 12px 16px; font-weight: 500">{{ t.nome }}</td><td style="padding: 12px 16px; color: #5F6C88">{{ t.lote }}</td><td style="padding: 12px 16px">{{ t.preco }}</td><td style="padding: 12px 16px">{{ t.qtd }}</td></tr>
               </sc-for>
             </tbody>
           </table>
+          <p style="margin: 0; padding: 12px 16px; border-top: 1px solid #DDE5F2; color: #5F6C88; font-size: 13px">Capacidade por sessão: <strong style="color: #0B1533">600</strong> · Inteira e Meia dividem os mesmos lugares, sem lugar marcado.</p>
           <sc-if value="{{ noTickets }}" hint-placeholder-val="{{ false }}">
             <p style="margin: 0; padding: 20px 16px; color: #5F6C88; font-size: 14px">Nenhum ingresso ainda. Escolha um modelo acima.</p>
           </sc-if>
@@ -136,7 +136,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         </fieldset>
         <sc-if value="{{ hasMeia }}" hint-placeholder-val="{{ true }}">
           <div style="display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 6px; background: #E5F5EC; color: #047857; font-size: 14px">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Meia-entrada: 40% dos ingressos (mínimo legal: 40%)</div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Meia-entrada: até 240 de 600 por sessão (40%, mínimo legal: 40%)</div>
         </sc-if>
       </section>
     </sc-if>
@@ -218,13 +218,13 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <h2 style="margin: 0; font-size: 20px">Gerar lotes</h2>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 13px; font-weight: 600">
           <label style="display: flex; flex-direction: column; gap: 4px">Nº de lotes<input value="3" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px">Qtd. por lote<input value="80" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px">Qtd. por lote<input value="200" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
           <label style="display: flex; flex-direction: column; gap: 4px">Preço inicial<input value="R$ 80,00" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
           <label style="display: flex; flex-direction: column; gap: 4px">Aumento entre lotes<input value="20%" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
         </div>
         <div style="background: #F4F7FC; border-radius: 6px; padding: 12px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 6px">
           <strong style="font-size: 13px; color: #5F6C88">Prévia · virada ao esgotar</strong>
-          <span>1º lote · R$ 80,00 · 80 un</span><span>2º lote · R$ 96,00 · 80 un</span><span>3º lote · R$ 115,20 · 80 un</span>
+          <span>1º lote · R$ 80,00 · 200 un</span><span>2º lote · R$ 96,00 · 200 un</span><span>3º lote · R$ 115,20 · 200 un</span>
         </div>
         <div style="display: flex; justify-content: flex-end; gap: 10px">
           <button onClick="{{ closeLotes }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
@@ -278,7 +278,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     const s = this.state;
-    const labels = ['Básico', 'Data e local', 'Ingressos', 'Revisar e publicar'];
+    const labels = ['Básico', 'Data e local', 'Ingresso', 'Revisar e publicar'];
     const steps = labels.map((label, i) => {
       const n = i + 1, active = n === s.step, done = n < s.step;
       return {
@@ -289,11 +289,11 @@ class Component extends DCLogic {
       };
     });
     const hasT = s.tickets.length > 0;
-    const total = s.tickets.reduce((a, t) => a + t.n, 0);
+    const capacidade = 600;
     const checks = [
       { label: 'Nome e categoria', ok: true },
       { label: 'Sessões e local', ok: true },
-      { label: 'Ao menos 1 ingresso', ok: hasT, action: 'Ir para Ingressos', fix: () => this.setState({ step: 3 }) },
+      { label: 'Ao menos 1 ingresso', ok: hasT, action: 'Ir para Ingresso', fix: () => this.setState({ step: 3 }) },
       { label: 'Conta de recebimento', ok: s.bank, action: 'Configurar agora', fix: () => this.setState({ bank: true }) }
     ].map(c => ({ ...c, pending: !c.ok, icon: c.ok ? '✓' : '✗', style: 'color:' + (c.ok ? '#047857' : '#B42318') + ';font-weight:500' }));
     const ready = hasT && s.bank;
@@ -306,19 +306,15 @@ class Component extends DCLogic {
       go1: () => this.setState({ step: 1 }), go2: () => this.setState({ step: 2 }), go3: () => this.setState({ step: 3 }),
       tickets: s.tickets, noTickets: !hasT,
       hasMeia: s.tickets.some(t => t.meia),
-      ticketSummary: hasT ? s.tickets.length + ' ingresso(s) · ' + total + ' unidades por sessão · 2 sessões' : 'Nenhum ingresso cadastrado',
+      ticketSummary: hasT ? 'Ingresso do espetáculo · ' + s.tickets.map(t => t.tipo + ' ' + t.preco).join(' · ') + ' · ' + capacidade + ' lugares por sessão · 2 sessões' : 'Nenhum ingresso cadastrado',
       addTicket: () => this.setState({ tickets: s.tickets.concat([
-        { nome: 'Plateia — Inteira', lote: 'Lote único', preco: 'R$ 80,00', qtd: 240, n: 240 },
-        { nome: 'Plateia — Meia', lote: 'Lote único', preco: 'R$ 40,00', qtd: 160, n: 160, meia: true },
-        { nome: 'Mezanino — Inteira', lote: 'Lote único', preco: 'R$ 60,00', qtd: 100, n: 100 },
-        { nome: 'Mezanino — Meia', lote: 'Lote único', preco: 'R$ 30,00', qtd: 68, n: 68, meia: true },
-        { nome: 'PCD (meia por lei)', lote: 'Lote único', preco: 'R$ 40,00', qtd: 12, n: 12, meia: true },
-        { nome: 'Cadeirantes (acompanhante R$ 40,00)', lote: 'Lote único', preco: 'R$ 40,00', qtd: 20, n: 20 }]) }),
+        { nome: 'Ingresso do espetáculo — Inteira', tipo: 'Inteira', lote: 'Lote único', preco: 'R$ 80,00', qtd: 'Até 600', n: 600 },
+        { nome: 'Ingresso do espetáculo — Meia', tipo: 'Meia', lote: 'Lote único', preco: 'R$ 40,00', qtd: 'Até 240', n: 240, meia: true }]) }),
       lotes: s.lotes, openLotes: () => this.setState({ lotes: true }), closeLotes: () => this.setState({ lotes: false }),
       applyLotes: () => this.setState({ lotes: false, tickets: s.tickets.concat([
-        { nome: 'Plateia — Inteira', lote: '1º lote', preco: 'R$ 80,00', qtd: 80, n: 80 },
-        { nome: 'Plateia — Inteira', lote: '2º lote', preco: 'R$ 96,00', qtd: 80, n: 80 },
-        { nome: 'Plateia — Inteira', lote: '3º lote', preco: 'R$ 115,20', qtd: 80, n: 80 }]) }),
+        { nome: 'Ingresso do espetáculo — Inteira', tipo: 'Inteira (1º lote)', lote: '1º lote', preco: 'R$ 80,00', qtd: 200, n: 200 },
+        { nome: 'Ingresso do espetáculo — Inteira', tipo: 'Inteira (2º lote)', lote: '2º lote', preco: 'R$ 96,00', qtd: 200, n: 200 },
+        { nome: 'Ingresso do espetáculo — Inteira', tipo: 'Inteira (3º lote)', lote: '3º lote', preco: 'R$ 115,20', qtd: 200, n: 200 }]) }),
       checks,
       cupom: s.cupom, openCupom: () => this.setState({ cupom: true }), closeCupom: () => this.setState({ cupom: false }),
       saveCupom: () => this.setState({ cupom: false, coupon: s.code }),

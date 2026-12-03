@@ -28,13 +28,11 @@ Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o có
 | `Main.dc.html` | T01 · Meus eventos | 1 |
 | `Assistente.dc.html` | T02–T05 · Assistente de criação | 1 |
 | `Publicado.dc.html` | T07 · Evento publicado | 1 |
-| `MapaLocal.dc.html` | T03b · Mapa do local (setores, cota PCD, visão do comprador) | 2 |
-| `MapaAssentos.dc.html` | T03c · Assentos numerados (modelo cinema) | 2 |
 | `Cupons.dc.html` | C01–C04 · Cupons | 3 |
 | `Kits.dc.html` | K01–K03 · Kits (administrador) | 5 |
 | `KitsComprador.dc.html` | K04–K06 · Kits (comprador) | 5 |
 | `Configuracoes.dc.html` | S01–S08 · Produtora e taxa de conveniência, conta de recebimento (Pix, cartão até 12x, boleto), regras de venda, políticas, modelos de e-mail, equipe, perfis, auditoria e LGPD | Administração |
-| `Cadastros.dc.html` | A01–A05 · Locais e mapa do espaço (setores e categorias), tipos de entrada, parceiros, clientes e pedidos | Administração |
+| `Cadastros.dc.html` | A01–A04 · Locais (nome, endereço e capacidade), tipos de entrada, parceiros, clientes e pedidos | Administração |
 | `Financeiro.dc.html` | F01–F03 · Recebimentos e resultado, reembolsos, conciliação | Administração |
 | `PainelEvento.dc.html` | E01–E06 · Visão geral, participantes, cortesias, perguntas, adiar/cancelar, equipe da portaria | Operação |
 | `Relatorios.dc.html` | R01 · Catálogo de relatórios e prévia de check-in | Operação |
@@ -46,5 +44,6 @@ Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o có
 - Todas as telas do administrador usam o mesmo menu: Eventos · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações. O mapa menu × telas × HUs está nas [histórias de usuário](../docs/planejamento/historias-de-usuario.md#mapa-da-administração-menu--telas--hus).
 
 - Os arquivos `*.dc.html` são componentes do canvas de design (marcação `{{ }}`, `sc-for`, `sc-if` e uma classe `DCLogic`). Eles dependem do `support.js` do visualizador, que não faz parte deste repositório; por isso não abrem sozinhos no navegador. Use o link acima para navegar.
-- Dados, preços e nomes são de exemplo.
+- Dados, preços e nomes são de exemplo. Cada sessão tem 1 ingresso do espetáculo (Inteira R$ 80,00 · Meia R$ 40,00, valores fictícios), sem lugar marcado, com 600 lugares.
+- Mapa do espaço, setores e lugares numerados ficam para a Release 3; o material está na branch `release-3-mapa-setores`.
 - Ao alterar o protótipo, atualize também esta pasta para manter o histórico no Git.
