@@ -17,6 +17,7 @@ Referências de produto:
 | [docs/planejamento/fluxo-de-telas.md](docs/planejamento/fluxo-de-telas.md) | Fluxo de telas e wireframes da criação de evento, do mapa do local, de cupom, da compra e dos kits (com lacunas a decidir) |
 | [docs/planejamento/revisao-mvp.md](docs/planejamento/revisao-mvp.md) | Revisão das HUs e do processo, prioridades, arquitetura proposta e identidade M&S do Brasil |
 | [docs/planejamento/arquitetura.md](docs/planejamento/arquitetura.md) | Arquitetura: produto em Django primeiro, migração para Oracle APEX depois; pagamentos pela Cobranca-API |
+| [docs/planejamento/estimativa.md](docs/planejamento/estimativa.md) | Estimativa de esforço do MVP em Django, APEX e Odoo, e do plano Django → APEX |
 | [prototipo/](prototipo/) | Fonte do protótipo navegável, com a identidade M&S do Brasil |
 | [marca/](marca/) | Kit de marca M&S do Brasil v0.7 (proposta em validação): assinaturas, favicon, tokens e manual |
 

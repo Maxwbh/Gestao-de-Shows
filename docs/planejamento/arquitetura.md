@@ -155,6 +155,8 @@ flowchart LR
 
 **Ponto de atenção — senhas.** O Django guarda senhas com PBKDF2. O APEX não valida esse formato por padrão. Opções: esquema de autenticação próprio no APEX que valide PBKDF2 em PL/SQL, ou pedir redefinição de senha no primeiro acesso. Com compras como convidado e login por e-mail, o impacto é pequeno.
 
+Esforço estimado de cada fase em [estimativa.md](estimativa.md).
+
 ## 7. Organização do repositório
 
 ```
