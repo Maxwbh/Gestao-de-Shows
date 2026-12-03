@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/banner-escuro.svg">
-  <img src="docs/assets/readme/banner-claro.svg" alt="Gestão de Shows: venda de ingressos, mapa de setores, kits e check-in para uma produtora" width="100%">
+  <img src="docs/assets/readme/banner-claro.svg" alt="Gestão de Shows: venda de ingressos, kits e check-in para uma produtora" width="100%">
 </picture>
 
 <p>
@@ -11,7 +11,7 @@
   <img alt="Identidade M&S v0.7" src="https://img.shields.io/badge/identidade-M%26S%20v0.7-0B1533?style=flat-square">
 </p>
 
-**Gestão de Shows** é o sistema de venda de ingressos e gestão de eventos de **uma produtora**. O produtor publica o show, desenha os setores no mapa do espaço, vende ingressos, kits e cupons, e faz o check-in na portaria. O pagamento cai **direto na conta da produtora**, sem intermediário e sem repasse.
+**Gestão de Shows** é o sistema de venda de ingressos e gestão de eventos de **uma produtora**. O produtor publica o show, vende ingressos (Inteira e Meia, em qualquer lugar), kits e cupons, e faz o check-in na portaria. O pagamento cai **direto na conta da produtora**, sem intermediário e sem repasse.
 
 **Cliente foco:** Escola de Dança Expressar (Sete Lagoas/MG). O festival de fim de ano vende **kits de ingressos** 90 a 120 dias antes, e o dinheiro dos kits paga a produção do espetáculo. A **venda de ingressos** abre cerca de 60 dias antes, quando as famílias compram os ingressos com os cupons do kit, junto com o público. O administrador abre e fecha cada venda quando quiser, manualmente ou por data. [Detalhes](docs/planejamento/visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
 
@@ -22,20 +22,20 @@
 
 ## Por que existe
 
-Plataformas de ingresso genéricas cobram taxa por ingresso, seguram o dinheiro e repassam depois. Para uma produtora com **cerca de 2 eventos por ano e 400 pessoas por evento**, um sistema próprio sai mais barato, deixa o dinheiro direto na conta da produtora e dá controle total do mapa, dos kits e da portaria.
+Plataformas de ingresso genéricas cobram taxa por ingresso, seguram o dinheiro e repassam depois. Para uma produtora com **cerca de 2 eventos por ano e 400 pessoas por evento**, um sistema próprio sai mais barato, deixa o dinheiro direto na conta da produtora e dá controle total dos ingressos, dos kits e da portaria.
 
 ## O que o sistema faz
 
 | | Recurso | Resumo |
 |---|---|---|
 | 🎫 | **Eventos e lotes** | Assistente de criação, tipos de entrada, meia-entrada, lotes por data ou quantidade, publicação com link próprio |
-| 🗺️ | **Mapa do espaço** | Setores e categorias desenhados no mapa; área livre ou assentos numerados no mesmo local; cota PCD do evento todo |
+| 🎟️ | **Ingresso único** | 1 ingresso do espetáculo por sessão, Inteira ou Meia, lugar livre; capacidade por sessão. Mapa, setores e lugares numerados ficam para a Release 3 (branch `release-3-mapa-setores`) |
 | 💳 | **Pagamento direto** | Pix, cartão em até 12x (1x–6x sem juros, 7x–12x com juros) e boleto; o administrador escolhe os meios aceitos |
-| ⏱️ | **Reserva segura** | Lugar reservado por 5 min (configurável); boleto segura o lugar até a compensação |
-| 🎁 | **Kits e cupons** | Kits que geram cupons de desconto (R$ ou %, até 100%) usados na compra do ingresso, com reserva de lugares só em setor numerado; cupons de desconto com limites de uso, por tipo de ingresso, lote ou vários eventos |
+| ⏱️ | **Reserva segura** | Ingresso reservado por 5 min (configurável); boleto segura o ingresso até a compensação |
+| 🎁 | **Kits e cupons** | Kits que geram cupons de desconto (R$ ou %, até 100%) usados na compra do ingresso; cupons de desconto com limites de uso, por tipo de ingresso, lote ou vários eventos |
 | 💲 | **Taxa de conveniência** | Definida na produtora: não cobrar, valor fixo (R$) ou percentual (%) |
 | 📱 | **Check-in** | QR Code por ingresso, equipe da portaria por evento, validação contra uso repetido |
-| 📊 | **Financeiro e relatórios** | Painel do evento, conciliação com o banco, vendas por setor, lote e meio de pagamento |
+| 📊 | **Financeiro e relatórios** | Painel do evento, conciliação com o banco, vendas por tipo (Inteira, Meia, cupom de kit, cortesia), lote e meio de pagamento |
 | 🔒 | **LGPD** | Consentimento de marketing separado dos termos, exportação de dados só para perfis autorizados e trilha de auditoria |
 
 ## Arquitetura
@@ -46,7 +46,7 @@ flowchart LR
     C([Comprador]) --> V[Vitrine e checkout]
     A([Administrador]) --> ADM[Administração]
     P([Portaria]) --> CK[Check-in QR]
-    V & ADM & CK --> N[Núcleo<br/>eventos · mapa · pedidos · ingressos]
+    V & ADM & CK --> N[Núcleo<br/>eventos · pedidos · ingressos]
     N <--> API[Cobranca-API]
     API <--> B[(Banco da produtora<br/>Pix · Cartão · Boleto)]
     N --> E[E-mail e entrega<br/>do ingresso]
@@ -58,7 +58,7 @@ flowchart LR
 |---|---|
 | Aplicação | Django em monólito modular |
 | Banco | PostgreSQL |
-| Interface | Templates Django + HTMX, JavaScript no mapa |
+| Interface | Templates Django + HTMX |
 | API | Django REST Framework com contrato OpenAPI |
 | Tarefas | Worker assíncrono + Redis (emissão, e-mail, limpeza de reservas) |
 | Entrega | Docker Compose e GitHub Actions |
@@ -69,17 +69,17 @@ Detalhes em [arquitetura.md](docs/planejamento/arquitetura.md).
 
 - [x] Visão do produto, HUs e critérios de aceite
 - [x] Arquitetura Django aprovada e integração com a Cobranca-API
-- [x] Protótipo navegável da administração (14 telas)
+- [x] Protótipo navegável da administração (12 telas)
 - [x] Identidade visual M&S v0.7 aprovada
 - [ ] **Release 1 — MVP:** vender e validar ingressos (administração primeiro, depois comprador e check-in)
 - [ ] **Release 2 — Operação profissional:** transferência de ingresso, fila virtual, conciliação com o banco, parceiros
-- [ ] **Release 3 — Diferenciais:** lista de espera e outros extras
+- [ ] **Release 3 — Mapa e diferenciais:** mapa do espaço, setores e lugares numerados (material na branch `release-3-mapa-setores`), lista de espera e outros extras
 
 Lista completa das HUs por release em [roadmap.md](docs/planejamento/roadmap.md).
 
 ## Protótipo
 
-O protótipo da administração cobre eventos, mapa do espaço, cupons, kits, cadastros, configurações, financeiro, relatórios e portaria.
+O protótipo da administração cobre eventos, cupons, kits, cadastros, configurações, financeiro, relatórios e portaria.
 
 - Fluxo principal: [`prototipo/gestao-de-shows-prototipo.html`](prototipo/gestao-de-shows-prototipo.html) (baixe e abra no navegador)
 - Administração e cadastros: [`prototipo/administracao.html`](prototipo/administracao.html)
@@ -94,7 +94,7 @@ O protótipo da administração cobre eventos, mapa do espaço, cupons, kits, ca
 | [Visão do produto](docs/planejamento/visao-do-produto.md) | Visão, personas, escopo e glossário |
 | [Histórias de usuário](docs/planejamento/historias-de-usuario.md) | Épicos e HUs com critérios de aceite; mapa da administração (menu × telas × HUs) |
 | [Roadmap](docs/planejamento/roadmap.md) | Priorização (MoSCoW) e releases |
-| [Fluxo de telas](docs/planejamento/fluxo-de-telas.md) | Wireframes da criação de evento, mapa, cupom, compra e kits |
+| [Fluxo de telas](docs/planejamento/fluxo-de-telas.md) | Wireframes da criação de evento, cupom, compra e kits |
 | [Administração](docs/planejamento/administracao.md) | Fluxos administrativos, cadastros e matriz de cobertura do protótipo |
 
 **Técnica**
