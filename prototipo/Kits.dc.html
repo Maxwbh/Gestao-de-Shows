@@ -30,21 +30,21 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
       <a href="Relatorios.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Relatórios</a>
       <a href="Configuracoes.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Configurações</a>
     </nav>
-    <span style="font-size: 14px; color: #5F6C88">Produtora X</span>
+    <span style="font-size: 14px; color: #5F6C88">Expressar</span>
   </header>
 
   <main style="max-width: 1200px; margin: 0 auto; padding: 28px 32px">
     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px">
       <div>
         <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 32px">Kits de ingressos</h1>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px"><label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #5F6C88">Evento<select style="min-height: 40px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Show Banda Y — 15/03/2027</option><option>Festival de Verão 2027</option></select></label><span style="font-size: 14px; color: #5F6C88">vendidos ao público na página do evento, sem taxa de conveniência · <a href="PainelEvento.dc.html">painel do evento</a></span></div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px"><label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #5F6C88">Evento<select style="min-height: 40px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Festival Expressar 2026 — Sáb 19/12 e Dom 20/12 · 16:30</option><option>Festival Expressar 2027 (rascunho)</option></select></label><span style="font-size: 14px; color: #5F6C88">vendidos ao público na página do evento (venda de kits de 20/08 a 20/10/2026, encerrada), cupons valem para qualquer sessão, sem taxa de conveniência · <a href="PainelEvento.dc.html">painel do evento</a></span></div>
       </div>
       <button onClick="{{ openNew }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">+ Criar kit</button>
     </div>
 
     <sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}">
       <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin-bottom: 18px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px">
-        <span><strong>! Desconto pendente · kit Patrocinadores.</strong> 18 cupons com desconto a definir (3 já usados sem desconto). Prazo de uso: 10/03/2027 · lembrete em 7 dias.</span>
+        <span><strong>! Desconto pendente · kit Patrocinadores.</strong> 18 cupons com desconto a definir (3 já usados sem desconto). Válidos em qualquer sessão (Sáb 19/12 ou Dom 20/12) até o fim das vendas · lembrete em 7 dias.</span>
         <button onClick="{{ openDef }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #B54708; border-radius: 6px; background: #FFFFFF; color: #6B3E00; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Definir desconto</button>
       </div>
     </sc-if>
@@ -78,7 +78,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
         </tbody>
       </table>
     </div>
-    <p style="font-size: 13px; color: #5F6C88; margin: 12px 0 0">Reservado para kits: VIP 38 de 140 · Setor Norte 16 de 40 · qualquer setor 0 (a reserva sai do setor no resgate). Valores de exemplo.</p>
+    <p style="font-size: 13px; color: #5F6C88; margin: 12px 0 0">Reservado para kits (cupons ainda não usados, valem para qualquer sessão): Plateia 79 · Mezanino 22 · qualquer setor 100 (a reserva sai do setor no resgate). Total 201. Valores de exemplo.</p>
   </main>
 
   <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
@@ -97,8 +97,8 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
           </div>
         </div>
         <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; font-size: 13px; font-weight: 600; color: #5F6C88">
-          <label style="display: flex; flex-direction: column; gap: 4px">Nome do kit *<input value="{{ kitName }}" placeholder="Ex.: Galera" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px">Preço do kit *<input value="{{ kitPrice }}" placeholder="Ex.: R$ 540,00" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px">Nome do kit *<input value="{{ kitName }}" placeholder="Ex.: Família 4" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px">Preço do kit *<input value="{{ kitPrice }}" placeholder="Ex.: R$ 280,00" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
           <label style="display: flex; flex-direction: column; gap: 4px">Kits à venda<input value="50" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
         </div>
 
@@ -183,36 +183,36 @@ class Component extends DCLogic {
       kitName: '', kitPrice: '',
       items: [{ qty: 1, setor: 'Qualquer setor', disc: 'pct', val: '10%', valid: 'none', extra: false }],
       rows: [
-        { name: 'Galera', comp: '5 ingressos gratuitos (qualquer setor) + 1 cupom extra de 10%', valid: '10% válido até 01/03/2027', price: 'R$ 540,00', sold: '12 / 40', used: '41 / 72', st: 'on' },
-        { name: 'Promo Fevereiro', comp: '5 ingressos com 10% de desconto', valid: 'Válido de 01/02 a 28/02/2027', price: 'R$ 30,00', sold: '20 / 50', used: '37 / 100', st: 'on' },
-        { name: 'Última hora', comp: '3 ingressos com 5% de desconto', valid: 'Válido a partir de 10/03/2027', price: 'R$ 15,00', sold: '8 / 50', used: '0 / 24', st: 'on' },
-        { name: 'Patrocinadores', comp: '3 ingressos com desconto a definir', valid: 'Válido até 10/03/2027', price: 'R$ 20,00', sold: '6 / 30', used: '3 / 18', st: 'pend' },
-        { name: 'VIP + Norte', comp: '2 VIP + 3 Setor Norte (já pagos)', valid: 'Até o fim das vendas', price: 'R$ 850,00', sold: '12 / 20', used: '22 / 60', st: 'on' },
-        { name: 'Casal VIP', comp: '2 VIP (já pagos)', valid: 'Até o fim das vendas', price: 'R$ 460,00', sold: '7 / 20', used: '9 / 14', st: 'off' }
+        { name: 'Família 4', comp: '4 ingressos Plateia (já pagos)', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 280,00', sold: '48 / 80', used: '150 / 192', st: 'on' },
+        { name: 'Família 6', comp: '6 ingressos Plateia (já pagos)', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 400,00', sold: '22 / 40', used: '101 / 132', st: 'on' },
+        { name: 'Dupla Mezanino', comp: '2 ingressos Mezanino (já pagos)', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 110,00', sold: '30 / 60', used: '44 / 60', st: 'on' },
+        { name: 'Aluno 10%', comp: '5 ingressos com 10% de desconto (qualquer setor)', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 20,00', sold: '35 / 100', used: '90 / 175', st: 'on' },
+        { name: 'Patrocinadores', comp: '3 ingressos com desconto a definir', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 20,00', sold: '6 / 30', used: '3 / 18', st: 'pend' },
+        { name: 'Plateia + Mezanino', comp: '2 Plateia + 2 Mezanino (já pagos)', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 250,00', sold: '10 / 20', used: '28 / 40', st: 'off' }
       ]
     };
   }
   presetItems(n) {
     const I = (qty, setor, disc, val, valid, extra) => ({ qty, setor, disc, val, valid, extra: !!extra });
     return ({
-      1: [I(5, 'Qualquer setor', 'free', '100%', 'none'), I(1, 'Qualquer setor', 'pct', '10%', 'until', true)],
-      2: [I(5, 'Qualquer setor', 'pct', '10%', 'range')],
-      3: [I(3, 'Qualquer setor', 'pct', '5%', 'from')],
-      4: [I(3, 'Qualquer setor', 'tbd', '', 'until')],
-      5: [I(2, 'VIP', 'free', '100%', 'none'), I(3, 'Setor Norte', 'free', '100%', 'none')],
-      6: [I(2, 'VIP', 'free', '100%', 'none')]
+      1: [I(4, 'Plateia', 'free', '100%', 'none')],
+      2: [I(6, 'Plateia', 'free', '100%', 'none')],
+      3: [I(2, 'Mezanino', 'free', '100%', 'none')],
+      4: [I(5, 'Qualquer setor', 'pct', '10%', 'none')],
+      5: [I(3, 'Qualquer setor', 'tbd', '', 'none')],
+      6: [I(2, 'Plateia', 'free', '100%', 'none'), I(2, 'Mezanino', 'free', '100%', 'none')]
     })[n];
   }
   renderVals() {
     const s = this.state;
-    const SETORES = ['Qualquer setor', 'VIP', 'Setor Norte', 'Central', 'Lateral'];
+    const SETORES = ['Plateia', 'Mezanino', 'PCD', 'Cadeirantes', 'Qualquer setor'];
     const DISCS = [{ id: 'free', label: 'Gratuito (já pago)' }, { id: 'pct', label: 'Percentual' }, { id: 'fix', label: 'R$ por ingresso' }, { id: 'tbd', label: 'A definir' }];
-    const VALIDS = [{ id: 'until', label: 'Até 01/03', text: 'válido até 01/03/2027' }, { id: 'range', label: 'De 01/02 a 28/02', text: 'válido de 01/02 a 28/02/2027' }, { id: 'from', label: 'A partir de 10/03', text: 'válido a partir de 10/03/2027' }, { id: 'none', label: 'Sem prazo', text: 'até o fim das vendas' }];
+    const VALIDS = [{ id: 'until', label: 'Até 30/11', text: 'válido até 30/11/2026' }, { id: 'range', label: 'De 20/10 a 15/11', text: 'válido de 20/10 a 15/11/2026' }, { id: 'from', label: 'A partir de 01/12', text: 'válido a partir de 01/12/2026' }, { id: 'none', label: 'Sem prazo', text: 'até o fim das vendas' }];
     const pill = (on) => 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
     const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + bg + ';color:' + fg;
     const upd = (i, patch) => this.setState({ items: s.items.map((x, j) => j === i ? { ...x, ...patch } : x) });
     const discText = (it) => it.disc === 'free' ? 'gratuito' : it.disc === 'pct' ? it.val + ' de desconto' : it.disc === 'fix' ? 'R$ 20,00 de desconto' : 'desconto a definir';
-    const itemText = (it) => (it.extra ? '+ 1 cupom extra de ' + (it.val || '10%') : it.qty + (it.qty > 1 ? ' ingressos ' : ' ingresso ') + discText(it)) + (it.setor === 'Qualquer setor' ? ' em qualquer setor' : ' no setor ' + it.setor) + ', ' + VALIDS.find(v => v.id === it.valid).text;
+    const itemText = (it) => (it.extra ? '+ 1 cupom extra de ' + (it.val || '10%') : it.qty + (it.qty > 1 ? ' ingressos ' : ' ingresso ') + discText(it)) + (it.setor === 'Qualquer setor' ? ' em qualquer setor' : ' no setor ' + it.setor) + ', qualquer sessão, ' + VALIDS.find(v => v.id === it.valid).text;
     const items = s.items.map((it, i) => ({
       qty: it.qty, setor: it.setor,
       qtyLabel: it.extra ? (it.qty > 1 ? 'cupons extras' : 'cupom extra') : (it.qty > 1 ? 'ingressos' : 'ingresso'),
@@ -237,10 +237,10 @@ class Component extends DCLogic {
       rows, items, couponCount,
       pending: s.pending,
       stats: [
-        { label: 'Kits vendidos', value: '65', hint: 'de 210 à venda' },
-        { label: 'Receita de kits', value: 'R$ 24.570', hint: 'sem taxa de conveniência' },
-        { label: 'Cupons usados', value: '112 / 288', hint: '176 disponíveis' },
-        { label: 'Desconto concedido', value: 'R$ 1.214', hint: 'kits 1 a 4' }
+        { label: 'Kits vendidos', value: '151', hint: 'de 330 à venda' },
+        { label: 'Receita de kits', value: 'R$ 28.860', hint: 'sem taxa de conveniência' },
+        { label: 'Cupons usados', value: '416 / 617', hint: '201 disponíveis' },
+        { label: 'Desconto concedido', value: 'R$ 720', hint: 'Aluno 10% · 90 cupons sobre a inteira da Plateia' }
       ],
       drawer: s.drawer,
       openNew: () => this.setState({ drawer: true }),
