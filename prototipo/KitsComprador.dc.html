@@ -58,7 +58,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
     <sc-if value="{{ isMine }}" hint-placeholder-val="{{ false }}">
       <div>
         <h1 style="margin: 0 0 6px; font-family: Inter, Arial, sans-serif; font-size: 30px">Meus kits</h1>
-        <p style="margin: 0 0 18px; font-size: 15px; color: #5F6C88">Kit 5 · VIP + Norte · pedido #48213 · cada cupom vale 1 ingresso, uma única vez.</p>
+        <p style="margin: 0 0 18px; font-size: 15px; color: #5F6C88">VIP + Norte · pedido #48213 · cada cupom vale 1 ingresso, uma única vez.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px">
           <button style="min-height: 44px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Enviar todos por e-mail</button>
           <button style="min-height: 44px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Baixar lista (PDF)</button>
@@ -181,12 +181,12 @@ class Component extends DCLogic {
     const tabStyle = (on) => 'min-height:44px;padding:0 14px;border-radius:8px;border:0;font:inherit;font-size:14px;cursor:pointer;background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (on ? '600' : '500');
     const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + bg + ';color:' + fg;
     const KITS = [
-      { name: 'Kit 1 · Galera', comp: '5 ingressos gratuitos + 1 cupom extra de 10% para mais ingressos', valid: 'Cupom de 10% válido até 01/03/2027', price: 'R$ 540,00', save: 'economia de R$ 60', n: 6 },
-      { name: 'Kit 2 · Fevereiro', comp: '5 cupons de 10% de desconto', valid: 'Use de 01/02 a 28/02/2027', price: 'R$ 30,00', save: '', n: 5 },
-      { name: 'Kit 3 · Última hora', comp: '3 cupons de 5% de desconto', valid: 'Use a partir de 10/03/2027', price: 'R$ 15,00', save: '', n: 3 },
-      { name: 'Kit 4 · Patrocinadores', comp: '3 cupons com desconto a ser anunciado', valid: 'Use até 10/03/2027', price: 'R$ 20,00', save: '', n: 3, tbd: true },
-      { name: 'Kit 5 · VIP + Norte', comp: '2 ingressos VIP + 3 ingressos Setor Norte', valid: 'Use até o fim das vendas', price: 'R$ 850,00', save: 'economia de R$ 100', n: 5 },
-      { name: 'Kit 6 · Casal VIP', comp: '2 ingressos VIP', valid: 'Esgotado', price: 'R$ 460,00', save: '', n: 2, out: true }
+      { name: 'Galera', comp: '5 ingressos gratuitos + 1 cupom extra de 10% para mais ingressos', valid: 'Cupom de 10% válido até 01/03/2027', price: 'R$ 540,00', save: 'economia de R$ 60', n: 6 },
+      { name: 'Promo Fevereiro', comp: '5 cupons de 10% de desconto', valid: 'Use de 01/02 a 28/02/2027', price: 'R$ 30,00', save: '', n: 5 },
+      { name: 'Última hora', comp: '3 cupons de 5% de desconto', valid: 'Use a partir de 10/03/2027', price: 'R$ 15,00', save: '', n: 3 },
+      { name: 'Patrocinadores', comp: '3 cupons com desconto a ser anunciado', valid: 'Use até 10/03/2027', price: 'R$ 20,00', save: '', n: 3, tbd: true },
+      { name: 'VIP + Norte', comp: '2 ingressos VIP + 3 ingressos Setor Norte', valid: 'Use até o fim das vendas', price: 'R$ 850,00', save: 'economia de R$ 100', n: 5 },
+      { name: 'Casal VIP', comp: '2 ingressos VIP', valid: 'Esgotado', price: 'R$ 460,00', save: '', n: 2, out: true }
     ];
     const kits = KITS.map((k, i) => ({ ...k,
       tag: k.out ? 'Esgotado' : k.tbd ? 'Desconto a anunciar' : 'Disponível',
@@ -196,11 +196,11 @@ class Component extends DCLogic {
       buy: () => { if (!k.out) this.setState({ buy: i, paid: false }); } }));
     const b = s.buy !== null ? KITS[s.buy] : KITS[4];
     const CPN = [
-      { code: 'KIT5-7KD9Q', what: '1 ingresso VIP', st: 'used', by: 'Ana Souza · 03/12' },
-      { code: 'KIT5-M2X4R', what: '1 ingresso VIP', st: 'free' },
-      { code: 'KIT5-Q8B1T', what: '1 ingresso Setor Norte', st: 'used', by: 'Carlos Lima · 04/12' },
-      { code: 'KIT5-H5N7W', what: '1 ingresso Setor Norte', st: 'free' },
-      { code: 'KIT5-Z3C6P', what: '1 ingresso Setor Norte', st: 'free' }
+      { code: 'VIPNORTE-7KD9Q', what: '1 ingresso VIP', st: 'used', by: 'Ana Souza · 03/12' },
+      { code: 'VIPNORTE-M2X4R', what: '1 ingresso VIP', st: 'free' },
+      { code: 'VIPNORTE-Q8B1T', what: '1 ingresso Setor Norte', st: 'used', by: 'Carlos Lima · 04/12' },
+      { code: 'VIPNORTE-H5N7W', what: '1 ingresso Setor Norte', st: 'free' },
+      { code: 'VIPNORTE-Z3C6P', what: '1 ingresso Setor Norte', st: 'free' }
     ];
     const coupons = CPN.map((c, i) => {
       const used = c.st === 'used' || s.used.includes(i);
@@ -212,12 +212,12 @@ class Component extends DCLogic {
         use: () => this.setState({ tab: 'redeem', rcase: i === 1 ? 'vip' : 'norte' }) };
     });
     const CASES = {
-      vip: { label: 'Kit 5 · VIP', code: 'KIT5-M2X4R', info: 'Cupom do Kit 5 · vale 1 ingresso VIP · já pago no kit', tickets: [['VIP · fila B, assento 7 (escolher no mapa)', 'R$ 250,00', true]], base: 'R$ 250,00', disc: '− R$ 250,00', total: 'R$ 0,00' },
-      norte: { label: 'Kit 5 · Norte', code: 'KIT5-H5N7W', info: 'Cupom do Kit 5 · vale 1 ingresso Setor Norte · já pago no kit', tickets: [['Setor Norte · área livre', 'R$ 150,00', true]], base: 'R$ 150,00', disc: '− R$ 150,00', total: 'R$ 0,00' },
-      pct: { label: 'Kit 2 · 10%', code: 'KIT2-4TR8D', info: 'Cupom do Kit 2 · 10% em 1 ingresso de qualquer setor · válido de 01/02 a 28/02', tickets: [['Central · inteira', 'R$ 120,00', true], ['VIP · inteira', 'R$ 250,00', false]], base: 'R$ 120,00', disc: '− R$ 12,00', total: 'R$ 108,00' },
-      tbd: { label: 'Kit 4 · a definir', code: 'KIT4-9PL2C', info: 'Cupom do Kit 4 · desconto ainda não definido pelo organizador', tickets: [['Central · inteira', 'R$ 120,00', true]], base: 'R$ 120,00', disc: 'R$ 0,00', total: 'R$ 120,00', tbd: true },
-      late: { label: 'Kit 2 · fora do período', code: 'KIT2-B7W3K', err: 'Cupom fora do período de uso (01/02 a 28/02/2027).' },
-      usedc: { label: 'Cupom já usado', code: 'KIT5-7KD9Q', err: 'Este cupom já foi usado em 03/12/2026. Cada cupom vale uma única compra.' }
+      vip: { label: 'VIP + Norte · VIP', code: 'VIPNORTE-M2X4R', info: 'Cupom do kit VIP + Norte · vale 1 ingresso VIP · já pago no kit', tickets: [['VIP · fila B, assento 7 (escolher no mapa)', 'R$ 250,00', true]], base: 'R$ 250,00', disc: '− R$ 250,00', total: 'R$ 0,00' },
+      norte: { label: 'VIP + Norte · Norte', code: 'VIPNORTE-H5N7W', info: 'Cupom do kit VIP + Norte · vale 1 ingresso Setor Norte · já pago no kit', tickets: [['Setor Norte · área livre', 'R$ 150,00', true]], base: 'R$ 150,00', disc: '− R$ 150,00', total: 'R$ 0,00' },
+      pct: { label: 'Promo Fevereiro · 10%', code: 'FEV-4TR8D', info: 'Cupom do Promo Fevereiro · 10% em 1 ingresso de qualquer setor · válido de 01/02 a 28/02', tickets: [['Central · inteira', 'R$ 120,00', true], ['VIP · inteira', 'R$ 250,00', false]], base: 'R$ 120,00', disc: '− R$ 12,00', total: 'R$ 108,00' },
+      tbd: { label: 'Patrocinadores · a definir', code: 'PATRO-9PL2C', info: 'Cupom do kit Patrocinadores · desconto ainda não definido pelo organizador', tickets: [['Central · inteira', 'R$ 120,00', true]], base: 'R$ 120,00', disc: 'R$ 0,00', total: 'R$ 120,00', tbd: true },
+      late: { label: 'Promo Fevereiro · fora do período', code: 'FEV-B7W3K', err: 'Cupom fora do período de uso (01/02 a 28/02/2027).' },
+      usedc: { label: 'Cupom já usado', code: 'VIPNORTE-7KD9Q', err: 'Este cupom já foi usado em 03/12/2026. Cada cupom vale uma única compra.' }
     };
     const c = CASES[s.rcase] || CASES.vip;
     const tk = (t) => ({ label: t[0], price: t[1], style: 'display:flex;justify-content:space-between;gap:10px;padding:12px;border-radius:8px;margin-bottom:6px;font-size:14px;border:1px solid ' + (t[2] ? '#1D4ED8' : '#DDE5F2') + ';background:' + (t[2] ? '#E6EDFA' : '#FFFFFF') });
