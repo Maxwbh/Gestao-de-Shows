@@ -81,7 +81,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
         <sc-if value="{{ form }}" hint-placeholder-val="{{ true }}">
           <div style="display: flex; flex-direction: column; gap: 16px">
             <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Evento *
-              <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Show Banda Y — 15/03</option><option>Festival Z — 12/03</option></select></label>
+              <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Show Banda Y — 15/03</option><option>Festival de Verão 2027 — 14/02</option></select></label>
             <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">
               <span>Código *</span>
               <div style="display: flex; gap: 8px">
@@ -154,8 +154,8 @@ class Component extends DCLogic {
     this.state = {
       drawer: false, done: false, more: false, dup: false, type: 'pct', code: 'SHOW10-K7P2', copied: '',
       rows: [
-        { code: 'VIP20', event: 'Festival Z', disc: 'R$ 20,00', uses: '3 / ∞', active: true },
-        { code: 'LANCA15', event: 'Festival Z', disc: '15%', uses: '42 / 100', active: false },
+        { code: 'VIP20', event: 'Show Banda Y', disc: 'R$ 20,00', uses: '3 / ∞', active: true },
+        { code: 'LANCA15', event: 'Festival de Verão 2026', disc: '15%', uses: '42 / 100', active: false },
         { code: 'BLACK', event: '3 eventos', disc: '25%', uses: '100 / 100', active: true, soldOut: true }
       ]
     };

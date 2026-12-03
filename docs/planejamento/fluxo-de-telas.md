@@ -133,15 +133,15 @@ Regras gerais do assistente:
 │ ⓵ ✓ ── ⓶ ✓ ── ⓷ Ingressos ── ⓸ Revisar                           │
 ├──────────────────────────────────────────────────────────────────┤
 │ Comece por um modelo:                                            │
-│ [Gratuito] [Inteira + Meia] [Pista + Camarote] [Lotes progressivos]│
+│ [Gratuito] [Inteira + Meia] [VIP + Central + Lateral] [Lotes prog.]│
 │                                                                  │
 │ ┌ Ingressos ──────────────────────────────────────────────────┐  │
-│ │ ⋮⋮ Pista — Inteira   1º lote  R$ 100,00   300 un   [✎][⧉][🗑]│  │
-│ │ ⋮⋮ Pista — Meia      1º lote  R$  50,00   200 un   [✎][⧉][🗑]│  │
+│ │ ⋮⋮ Central — Inteira 1º lote  R$ 120,00   102 un   [✎][⧉][🗑]│  │
+│ │ ⋮⋮ Central — Meia    1º lote  R$  60,00    68 un   [✎][⧉][🗑]│  │
 │ └─────────────────────────────────────────────────────────────┘  │
 │ [+ Adicionar ingresso]   [Gerar lotes]                           │
 │                                                                  │
-│ Taxa de serviço: (•) Paga pelo comprador  ( ) Absorvida por mim  │
+│ Taxa de conveniência: (•) Não cobrar (padrão)  ( ) Cobrar        │
 │ ⚠ Meia-entrada: 40% dos ingressos (mínimo legal: 40%) ✓          │
 ├──────────────────────────────────────────────────────────────────┤
 │ [← Voltar]                 [Pré-visualizar]        [Próximo →]   │
@@ -162,7 +162,7 @@ Regras gerais do assistente:
 **T04a · Gerador de lotes (modal, HU-144):**
 ```
 ┌ Gerar lotes ─────────────────────────────────────────────┐
-│ Ingresso base [Pista – Inteira ▾]                        │
+│ Ingresso base [Central – Inteira ▾]                      │
 │ Nº de lotes [3]  Qtd. por lote [100]                     │
 │ Preço inicial [R$ 80,00]  Aumento [20] (•) %  ( ) R$     │
 │ Virada: [x] ao esgotar  [ ] em data: [__/__]             │
@@ -400,9 +400,9 @@ flowchart TD
 │ Usos por CPF              [ 1 ]                │
 │ Ingressos no pedido  mín. [ 1 ]  máx. [ 4 ]    │
 │ Aplicar a:  (•) Todos os ingressos             │
-│             ( ) Selecionar: [x] Pista – Inteira│
-│                             [ ] Pista – Meia   │
-│                             [ ] Camarote       │
+│             ( ) Selecionar: [x] Central        │
+│                             [ ] VIP            │
+│                             [ ] Lateral        │
 │ Eventos:    [Show Banda Y ×] [+ adicionar]     │
 │ Promoter:   [Nenhum ▾]               (R2)      │
 ```
@@ -489,7 +489,7 @@ flowchart TD
 └──────────────────────────────────────────────┘
 ```
 - Só eventos publicados, públicos e com data futura. Busca ignora acentos e maiúsculas.
-- Preço exibido "a partir de", já informando se há taxa de serviço.
+- Preço exibido "a partir de", já informando se há taxa de conveniência.
 
 ### B02 · Página do evento com mapa de setores (HU-042, HU-028)
 
@@ -515,7 +515,7 @@ flowchart TD
 │ Ingressos — VIP                    [Todos ×] │
 │ VIP – Inteira  1º lote   R$ 350,00  [− 0 +]  │
 │ VIP – Meia     1º lote   R$ 175,00  [− 0 +]  │
-│   + taxa de serviço R$ 35,00 por ingresso    │
+│   + taxa de conveniência R$ 35,00/ingresso   │
 │ Cupom aplicado: VIP20 (−20%)      [Remover]  │
 ├──────────────────────────────────────────────┤
 │ Sobre · Local e mapa · Política · Produtor   │
@@ -592,7 +592,7 @@ flowchart TD
 │ Resumo                                       │
 │ VIP – Inteira (E7)            R$ 350,00      │
 │ VIP – Meia (E8)               R$ 175,00      │
-│ Taxa de serviço               R$  52,50      │
+│ Taxa de conveniência          R$  52,50      │
 │ Cupom VIP20                  −R$ 105,00      │
 │ Total                         R$ 472,50      │
 │ [Tenho um cupom]                             │
@@ -713,7 +713,7 @@ stateDiagram-v2
 | K01 · Kits do evento | Lista de kits com vendidos, cupons usados, status, indicadores e reserva por setor | HU-167 |
 | K02 · Novo kit (painel lateral) | Cadastro livre de itens, com atalho opcional "Preencher com um exemplo", itens com quantidade, setor, tipo de desconto, validade e "desconto extra", reserva de capacidade, resumo em texto | HU-160, HU-161, HU-166 |
 | K03 · Definir desconto pendente | Alerta de desconto pendente e confirmação do valor, sem desconto retroativo | HU-162 |
-| K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra sem taxa de serviço | HU-163, HU-168 |
+| K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra sem taxa de conveniência | HU-163, HU-168 |
 | K05 · Meus kits | Um cupom por ingresso, status, copiar link, usar agora, enviar e baixar lista | HU-164 |
 | K06 · Resgatar cupom | Código ou link, só os ingressos permitidos, R$ 0,00 nos já pagos, aviso de desconto a definir, erros de cupom | HU-165 |
 
