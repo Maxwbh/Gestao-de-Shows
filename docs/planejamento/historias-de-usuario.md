@@ -621,7 +621,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 **Critérios de aceite**
 - Só aparece se o boleto estiver ativo na conta de recebimento (HU-007) e até X dias antes do evento (padrão 7).
 - Boleto registrado pela Cobranca-API no banco emissor; o comprador recebe a linha digitável e o PDF por e-mail.
-- **Reserva do boleto (a confirmar):** o pedido não cabe na reserva de 5 min; os lugares ficam reservados até o vencimento + compensação (até 3 dias úteis). Sem pagamento, o boleto é baixado e os lugares voltam à venda.
+- **Reserva do boleto** (decidido em 03/12/2026): o pedido não usa a reserva de 5 min; os lugares ficam reservados até o vencimento (padrão 1 dia útil) + compensação (até 3 dias úteis). Sem pagamento, o boleto é baixado e os lugares voltam à venda.
 - Confirmação pelo aviso de liquidação da Cobranca-API (HU-121).
 
 ### HU-058 — Fila virtual em alta demanda · S · NV
