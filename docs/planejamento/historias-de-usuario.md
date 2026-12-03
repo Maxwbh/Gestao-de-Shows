@@ -49,7 +49,7 @@ Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits �
 |---|---|---|---|
 | Eventos | Meus eventos (estágios) | HU-011 | T01 |
 | | Assistente de criação, prévia, checklist, publicação | HU-010, 012, 140 a 144 | T02–T05, T07 |
-| | Mapa do local e assentos | HU-021, 022, 025, 026, 029 | T03b, T03c |
+| | Mapa do evento (cópia do mapa do espaço) e assentos | HU-021, 022, 025, 026, 029 | T03b, T03c |
 | | Painel do evento: visão geral | HU-100, 167, 166 | E01 |
 | | Participantes | HU-101 | E02 |
 | | Cortesias | HU-035 | E03 |
@@ -300,7 +300,7 @@ E ao abri-lo continuo da última etapa preenchida
 **Critérios de aceite**
 - Ao criar um ingresso pago, opção marcada por padrão: "Criar também a Meia-entrada" (50% do valor, vinculada — ver HU-032).
 - Gerador de lotes: informo nº de lotes, quantidade por lote, preço inicial e aumento (% ou R$) entre lotes; o sistema cria todos e mostra a prévia antes de confirmar.
-- Modelos prontos: "Gratuito", "Inteira + Meia", "Pista + Camarote" e "Lotes progressivos".
+- Modelos prontos: "Gratuito", "Inteira + Meia", "Uma linha por categoria do mapa" (ex.: VIP + Central + Lateral) e "Lotes progressivos".
 - Ingressos podem ser reordenados por arrastar e soltar e duplicados.
 
 ### HU-145 — Upload de capa simplificado · S · NV
@@ -342,7 +342,7 @@ E ao abri-lo continuo da última etapa preenchida
 
 **Critérios de aceite**
 - A soma das capacidades dos setores não pode exceder a capacidade do local.
-- Vários tipos de ingresso podem consumir a capacidade do mesmo setor (ex.: Inteira e Meia da Pista).
+- Vários tipos de ingresso podem consumir a capacidade do mesmo setor (ex.: Inteira e Meia da Central).
 
 ### HU-022 — Mapa de assentos numerados (modelo sala de cinema) · M · NV
 **Como** administrador do evento, **quero** montar um mapa de lugares numerados no padrão das salas de cinema (fileiras com letras, lugares com números, corredores e tela/palco à frente), **para** vender lugares marcados em teatros e auditórios.
@@ -411,7 +411,7 @@ E o painel mostra "Lateral · 300 lugares · 1 setor"
 **Como** administrador do evento, **quero** começar por um modelo de mapa e salvar o mapa no cadastro do local, **para** não redesenhar a cada show.
 
 **Critérios de aceite**
-- Modelos prontos: "Palco + Pista", "Palco + Pista + Pista Premium + Camarotes", "Teatro (plateia/balcão)" e "Arena 360°".
+- Modelos prontos: "Palco + Pista", "Palco + VIP + Central + Laterais", "Teatro (plateia/balcão)" e "Arena 360°".
 - O mapa salvo fica no local (HU-020) e é copiado para cada evento novo nesse local; mudanças no evento não alteram o mapa original, salvo se o administrador escolher "Atualizar mapa do local".
 
 ### HU-028 — Mapa de setores na página do evento · M · SY
@@ -538,7 +538,7 @@ E o produtor recebe notificação da virada
 **Como** visitante, **quero** ver na página do evento descrição, data, local com mapa, ingressos disponíveis com preços, classificação, políticas e produtor, **para** decidir a compra.
 
 **Critérios de aceite**
-- Exibir preço com e sem taxa de serviço, de forma transparente.
+- Exibir preço com e sem taxa de conveniência, se houver, de forma transparente.
 - Metadados Open Graph para compartilhamento em redes sociais.
 - Página responsiva e com tempo de carregamento < 2,5 s (LCP) em 4G.
 
@@ -580,7 +580,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 
 **Critérios de aceite**
 - Mensagem clara para cupom inválido, expirado ou esgotado.
-- Desconto aplicado apenas aos ingressos elegíveis; não incide sobre a taxa de serviço (configurável).
+- Desconto aplicado apenas aos ingressos elegíveis; não incide sobre a taxa de conveniência, se houver.
 
 ### HU-053 — Pagamento via PIX · M · NV
 **Como** comprador, **quero** pagar com PIX (QR Code e copia-e-cola), **para** ter confirmação imediata.
@@ -784,7 +784,7 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 **Critérios de aceite**
 - Tipos: **percentual**, **valor fixo por ingresso**, **valor fixo por pedido** e **ingresso gratuito**.
 - O preço final de um ingresso nunca fica negativo.
-- Um resumo em linguagem natural é exibido ao salvar (ex.: "10% de desconto na Pista, até 50 usos, válido até 20/12").
+- Um resumo em linguagem natural é exibido ao salvar (ex.: "10% de desconto na Central, até 50 usos, válido até 20/12").
 
 ### HU-132 — Regras de uso do cupom · M · SY/NV
 **Como** produtor, **quero** limitar o uso do cupom, **para** controlar o custo da promoção.
@@ -1001,14 +1001,14 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 2. Um item pode ser um **desconto extra** (ex.: o 10% do Exemplo 1) (cupom adicional para comprar mais ingressos), não desconto no preço do kit.
 3. Item com desconto **já pago no kit** (ex.: Exemplos 1, 5 e 6): o resgate sai por R$ 0,00.
 4. Desconto "a definir" não informado: o cupom pode ser usado e a **compra sai sem desconto**.
-5. **Sem taxa de serviço** na venda do kit e no resgate dos ingressos do kit.
+5. **Sem taxa de conveniência** na venda do kit e no resgate dos ingressos do kit.
 
 ### HU-160 — Cadastrar kit · M · NV
 **Como** administrador do evento, **quero** cadastrar kits livremente, combinando itens, descontos e validades, **para** vender pacotes ao público na página do evento.
 
 **Critérios de aceite**
 - Campos do kit: nome, descrição, evento, **preço do kit**, quantidade de kits disponíveis e período de venda do kit. O kit é sempre **público** (aparece na página do evento, HU-168).
-- **Sem taxa de serviço** no kit (decisão do negócio).
+- **Sem taxa de conveniência** no kit (decisão do negócio).
 - O kit tem um ou mais **itens**. Cada item define: quantidade de ingressos, categoria/setor permitido (ex.: VIP, Setor Norte, ou "qualquer setor"), regra de desconto (HU-161) e validade (HU-161).
 - Não há quantidade fixa de kits nem modelos obrigatórios: qualquer combinação dos elementos configuráveis é aceita, desde que passe nas validações.
 - O cadastro precisa conseguir montar os 6 exemplos de configuração (ex.: Exemplo 5 = item "2 × VIP" + item "3 × Setor Norte").
@@ -1060,7 +1060,7 @@ Exemplos:
 **Como** administrador, **quero** vender o kit ao público pelo checkout, **para** que o comprador receba os cupons logo após o pagamento.
 
 **Critérios de aceite**
-- O kit aparece na página do evento em "Kits e pacotes"; o comprador paga o preço do kit pelo checkout normal (Pix/cartão, HU-053/054), **sem taxa de serviço**. Os cupons são gerados quando o pagamento é confirmado.
+- O kit aparece na página do evento em "Kits e pacotes"; o comprador paga o preço do kit pelo checkout normal (Pix/cartão, HU-053/054), **sem taxa de conveniência**. Os cupons são gerados quando o pagamento é confirmado.
 - Emissão manual para patrocinadores fica fora do escopo por enquanto (decisão do negócio: venda ao público).
 - O titular do kit recebe um e-mail com os cupons e o acesso à área "Meus kits".
 - Kit cancelado/estornado invalida os cupons ainda não usados; ingressos já resgatados seguem a política de cancelamento (HU-063).
@@ -1083,14 +1083,14 @@ Exemplos:
 Dado um cupom de um kit com item "1 ingresso VIP já pago" ainda não usado
 Quando o comprador abre o link do cupom ou digita o código no checkout
 Então a página mostra apenas os ingressos da categoria VIP
-E o ingresso sai por R$ 0,00, sem taxa de serviço (já pago no preço do kit)
+E o ingresso sai por R$ 0,00, sem taxa de conveniência (já pago no preço do kit)
 E o cupom passa a "Usado", vinculado ao pedido e ao participante
 ```
 - O cupom limita a compra a **1 ingresso** do setor/categoria permitido; para mais ingressos, um cupom por ingresso.
 - Mensagens claras para cupom usado, expirado, fora do período, aguardando desconto ou de outro evento.
 - Pedido não pago ou expirado devolve o cupom ao status "Disponível".
 - O participante do ingresso resgatado pode ser diferente do titular do kit.
-- Ingresso resgatado com cupom de kit **não tem taxa de serviço**, qualquer que seja o desconto.
+- Ingresso resgatado com cupom de kit **não tem taxa de conveniência**, qualquer que seja o desconto.
 - Cupom com desconto a definir: compra sem desconto, com o aviso da HU-162.
 
 ### HU-166 — Reserva de capacidade para kits · M · NV
@@ -1157,8 +1157,8 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 **Como** produtor, **quero** editar os modelos de e-mail enviados pelo sistema, **para** usar a linguagem da produtora.
 
 **Critérios de aceite**
-- Modelos de exemplo: confirmação do pedido com ingresso, aguardando pagamento, Pix expirado, lembrete antes do evento, evento adiado, evento cancelado, reembolso concluído, cupons do kit, desconto de kit definido, cortesia, convite da equipe.
-- Variáveis entre chaves, com lista de apoio na tela: `{nome}`, `{evento}`, `{data}`, `{local}`, `{link_ingresso}`, `{codigo_pedido}`, `{cupons}`.
+- Modelos de exemplo: confirmação do pedido com ingresso, aguardando pagamento, Pix expirado, boleto emitido, lembrete antes do evento, evento adiado, evento cancelado, reembolso concluído, cupons do kit, desconto de kit definido, cortesia, convite da equipe.
+- Variáveis entre chaves, com lista de apoio na tela: `{nome}`, `{evento}`, `{data}`, `{local}`, `{link_ingresso}`, `{codigo_pedido}`, `{cupons}`, `{linha_digitavel}`.
 - Pré-visualização com dados de exemplo e "Enviar teste para mim".
 - Modelos de sistema podem ser editados, mas não excluídos; "Restaurar texto padrão".
 - Log de envio por destinatário (HU-091).

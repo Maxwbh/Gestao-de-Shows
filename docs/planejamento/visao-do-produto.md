@@ -62,7 +62,7 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [
 |---|---|
 | Evento | Show com uma ou mais sessões (datas/horários) |
 | Sessão | Ocorrência específica do evento em data/hora/local |
-| Setor | Área do local (pista, camarote, plateia) com capacidade própria |
+| Setor | Área desenhada no mapa do espaço (ex.: VIP, Central, Lateral, plateia), com capacidade própria e uma categoria de ingresso |
 | Tipo de ingresso | Categoria vendável (Inteira, Meia, VIP, Combo) vinculada a um setor |
 | Lote | Faixa de preço/quantidade/período de um tipo de ingresso |
 | Pedido | Compra feita por um comprador, contendo um ou mais ingressos |

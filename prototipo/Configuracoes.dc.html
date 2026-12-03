@@ -118,7 +118,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         </div>
       </div>
 
-      <!-- S03 Venda e pagamento -->
+      <!-- S03 Regras de venda -->
       <div style="{{ v.s3 }}">
         <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Regras de venda</h1>
         <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 18px">Padrões herdados por todos os eventos. Os marcados com "pode mudar no evento" podem ser ajustados em cada evento.</p>
@@ -153,7 +153,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 18px">Modelos do sistema podem ser editados, não excluídos. Use as variáveis entre chaves.</p>
         <div style="display: grid; grid-template-columns: 260px 1fr; gap: 16px">
           <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 2px">
-            <sc-for list="{{ tpls }}" as="t" hint-placeholder-count="10"><button onClick="{{ t.go }}" style="{{ t.style }}"><span>{{ t.name }}</span><span style="font-size: 12px; color: #5F6C88; font-weight: 500">{{ t.when }}</span></button></sc-for>
+            <sc-for list="{{ tpls }}" as="t" hint-placeholder-count="12"><button onClick="{{ t.go }}" style="{{ t.style }}"><span>{{ t.name }}</span><span style="font-size: 12px; color: #5F6C88; font-weight: 500">{{ t.when }}</span></button></sc-for>
           </div>
           <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700; margin: 0">{{ tpl.name }}</h2><span style="{{ tpl.badge }}">{{ tpl.st }}</span></div>
@@ -304,8 +304,10 @@ class Component extends DCLogic {
       ['Lembrete do evento', '2 dias antes', 'É depois de amanhã: {evento}', 'Olá, {nome}! {evento} é em {data}, no {local}. Leve seu ingresso: {link_ingresso}.', 'Olá, Maria! Show Banda Y é em 15/03/2027 às 21h, no Arena Centro. Leve seu ingresso.'],
       ['Evento adiado', 'ao adiar', '{evento} tem nova data', 'Olá, {nome}. {evento} foi adiado para {nova_data}. Seu ingresso continua válido. Se não puder ir, peça reembolso até {prazo_reembolso}: {link_reembolso}.', 'Olá, Maria. Show Banda Y foi adiado para 22/03/2027. Seu ingresso continua válido.'],
       ['Evento cancelado', 'ao cancelar', '{evento} foi cancelado', 'Olá, {nome}. Infelizmente {evento} foi cancelado. O reembolso integral do pedido {codigo_pedido} já foi iniciado.', 'Olá, Maria. Infelizmente Show Banda Y foi cancelado. O reembolso integral do pedido #48213 já foi iniciado.'],
+      ['Boleto emitido', 'pedido com boleto', 'Seu boleto para {evento}', 'Olá, {nome}! Seus lugares estão reservados até {vencimento}. Pague o boleto: {linha_digitavel}.', 'Olá, Maria! Seus lugares estão reservados até 04/12/2026. Pague o boleto pela linha digitável ou pelo PDF anexo.'],
       ['Reembolso concluído', 'ao reembolsar', 'Reembolso concluído', 'Olá, {nome}. O reembolso de {valor} do pedido {codigo_pedido} foi concluído.', 'Olá, Maria. O reembolso de R$ 200,00 do pedido #48213 foi concluído.'],
       ['Cupons do kit', 'após comprar kit', 'Seus cupons do kit {kit}', 'Olá, {nome}! Aqui estão os cupons do kit {kit}. Cada cupom vale 1 ingresso: {cupons}.', 'Olá, Maria! Aqui estão os cupons do kit Galera. Cada cupom vale 1 ingresso.'],
+      ['Desconto do kit definido', 'ao definir desconto', 'Seu cupom do kit {kit} tem desconto', 'Olá, {nome}! O desconto dos cupons do kit {kit} foi definido: {desconto}.', 'Olá, Maria! O desconto dos cupons do kit Patrocinadores foi definido: 15%.'],
       ['Cortesia', 'ao emitir cortesia', 'Você foi convidado para {evento}', 'Olá, {nome}! Você ganhou uma cortesia para {evento}, em {data}. Seu ingresso: {link_ingresso}.', 'Olá, João! Você ganhou uma cortesia para Show Banda Y, em 15/03/2027.'],
       ['Convite da equipe', 'ao convidar', 'Convite para a equipe da {produtora}', 'Olá, {nome}! Você foi convidado para a equipe da {produtora} com o perfil {perfil}. Aceite em até 7 dias: {link_convite}.', 'Olá, Eva! Você foi convidado para a equipe da Produtora X com o perfil Portaria.']
     ];

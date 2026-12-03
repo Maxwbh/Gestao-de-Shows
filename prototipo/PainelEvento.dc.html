@@ -38,10 +38,11 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 8px 0 6px">
       <div>
         <div style="display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Show Banda Y — Turnê 2027</h1><span style="{{ evBadge }}">{{ evStatus }}</span></div>
-        <span style="font-size: 14px; color: #5F6C88">{{ evDate }} · Arena Centro · capacidade 450</span>
+        <span style="font-size: 14px; color: #5F6C88">{{ evDate }} · Arena Centro · capacidade 450 · atualiza a cada minuto</span>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 8px; position: relative">
         <a href="Assistente.dc.html" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none">Editar evento</a>
+        <a href="MapaLocal.dc.html" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none">Mapa</a>
         <a href="Kits.dc.html" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none">Kits</a>
         <a href="Cupons.dc.html" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none">Cupons</a>
         <button onClick="{{ toggleMenu }}" aria-expanded="{{ menu }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Mais ações ▾</button>
@@ -216,7 +217,7 @@ class Component extends DCLogic {
     const v = {}; TABS.forEach(([k]) => v[k] = show(s.tab === k));
     const say = (t) => this.setState({ toast: t });
     const B = [6, 9, 4, 12, 15, 11, 8, 22, 38, 27, 19, 14, 17, 21];
-    const OCC = [['VIP', 140, 92, 38, 0], ['Central', 180, 121, 20, 0], ['Lateral', 80, 41, 0, 0], ['Setor Norte', 40, 18, 16, 0], ['PCD', 10, 3, 0, 10]];
+    const OCC = [['VIP', 140, 92, 38, 0], ['Central', 170, 121, 0, 0], ['Lateral', 80, 41, 0, 0], ['Setor Norte', 40, 18, 16, 0], ['PCD', 20, 3, 0, 20]];
     const pct = (n, t) => (n / t * 100).toFixed(1) + '%';
     const PARTS = [
       ['Maria Silva', '***.456.789-**', 'VIP · B7', 'Inteira', 'Venda', '#48213', 'M', 'Pago'],
@@ -249,7 +250,7 @@ class Component extends DCLogic {
         { label: 'Ingressos vendidos', value: '275 / 450', hint: '61% · +21 hoje' },
         { label: 'Receita líquida', value: 'R$ 48.320', hint: 'ingressos + kits, após reembolsos' },
         { label: 'Aguardando pagamento', value: '7', hint: 'Pix com reserva ativa' },
-        { label: 'Reservado para kits', value: '74', hint: 'VIP 38 · Central 20 · Norte 16' },
+        { label: 'Reservado para kits', value: '54', hint: 'VIP 38 · Setor Norte 16' },
         { label: 'Cortesias', value: s.cCount + ' / 30', hint: 'não geram receita' }
       ],
       bars: B.map((n, i) => ({ n, d: (20 + i > 30 ? (20 + i - 30) + '/12' : (20 + i) + '/11'), style: 'width:100%;border-radius:4px 4px 0 0;background:' + (i === 8 ? '#1E3A8A' : '#1D4ED8') + ';height:' + Math.round(n / 38 * 120) + 'px' })),
