@@ -63,10 +63,11 @@ label{display:grid;gap:5px;margin:12px 0;font-weight:bold}input,select,textarea{
 <label>Fuso horário<select id="zone"><option>Brasília (UTC−03)</option><option>Manaus (UTC−04)</option><option>Rio Branco (UTC−05)</option></select></label>
 <label>Local<input id="venue" required></label><label>Endereço<input id="address" required></label>
 <div class="actions"><button type="button" data-back>Voltar</button><button class="primary">Continuar</button></div></form>
-<form class="screen" id="inventory" hidden><h2>Setor, ingresso e lote</h2>
-<div class="pair"><label>Setor<input id="sector" required value="Plateia"></label><label>Tipo de ingresso<input id="ticket" required value="Inteira"></label></div>
-<label>Lote<input id="batch" required value="1º lote"></label>
-<div class="pair"><label>Preço em R$<input id="price" type="number" required min="0" step=".01" value="80"></label><label>Quantidade<input id="capacity" type="number" required min="1" step="1" value="400"></label></div>
+<form class="screen" id="inventory" hidden><h2>Ingresso e lote</h2>
+<p class="muted">Um ingresso para o espetáculo, sem lugar marcado: o público senta em qualquer lugar.</p>
+<div class="pair"><label>Ingresso<input id="ticket" required value="Ingresso do espetáculo"></label><label>Lote<input id="batch" required value="1º lote"></label></div>
+<div class="pair"><label>Inteira em R$<input id="price" type="number" required min="0" step=".01" value="80"></label><label>Meia-entrada em R$<input id="halfPrice" type="number" required min="0" step=".01" value="40"></label></div>
+<label>Capacidade por sessão<input id="capacity" type="number" required min="1" step="1" value="600"></label>
 <div class="actions"><button type="button" data-back>Voltar</button><button class="primary">Revisar evento</button></div></form>
 <section class="screen" hidden><h2>Revisar evento</h2><div id="checklist"></div><div class="actions"><button type="button" data-back>Voltar</button><button type="button" data-coupon>Criar cupom</button><button type="button" id="preview">Pré-visualizar</button><button type="button" class="primary" id="publish">Simular publicação</button></div></section>
 <section class="screen" hidden><h2>Painel do evento</h2><p>Evento publicado na simulação.</p><div id="coupons"></div><div class="actions"><button type="button" data-coupon>Criar cupom</button><button id="buyer" class="primary">Testar página do comprador</button><button id="edit">Voltar à revisão</button></div></section>
@@ -84,9 +85,9 @@ label{display:grid;gap:5px;margin:12px 0;font-weight:bold}input,select,textarea{
 const byId = id => document.getElementById(id);
 const screens = [...document.querySelectorAll('.screen')];
 const forms = screens.slice(0, 3);
-const labels = ['Dados básicos', 'Data e local', 'Ingressos e lote', 'Revisão'];
+const labels = ['Dados básicos', 'Data e local', 'Ingresso e lote', 'Revisão'];
 const draftFields = forms.flatMap(form => [...form.querySelectorAll('input:not([type=file]), select, textarea')]);
-const key = 'msbr-gestao-de-shows-demo-v07';
+const key = 'msbr-gestao-de-shows-demo-v07-ingresso-unico';
 let draft = {};
 try { draft = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch {}
 const coupons = Array.isArray(draft.coupons) ? draft.coupons : [];
@@ -109,7 +110,7 @@ function validateDates() {
 function render() {
   validateDates();
   byId('eventSummary').textContent = [title(), value('venue')].filter(Boolean).join(' · ');
-  byId('ticketSummary').textContent = [value('sector'), value('batch'), currency.format(Number(value('price')))].join(' · ');
+  byId('ticketSummary').textContent = [value('ticket'), value('batch'), 'Inteira ' + currency.format(Number(value('price'))), 'Meia ' + currency.format(Number(value('halfPrice'))), value('capacity') + ' lugares por sessão'].join(' · ');
   byId('couponSummary').textContent = coupons.length ? 'Cupons · ' + coupons.map(coupon => coupon.code).join(', ') : 'Nenhum cupom cadastrado.';
   byId('coupons').textContent = byId('couponSummary').textContent;
   const valid = forms.map(form => form.checkValidity());
@@ -205,10 +206,10 @@ function preview(buyer) {
   const total = document.createElement('p');
   total.className = 'callout';
   total.setAttribute('aria-live', 'polite');
-  const price = Number(value('price'));
+  const price = Number(value('price')), halfPrice = Number(value('halfPrice'));
   const setTotal = coupon => {
-    const reduction = coupon ? (coupon.type === 'percent' ? price * coupon.amount / 100 : coupon.amount) : 0;
-    total.textContent = value('ticket') + ' · ' + currency.format(Math.max(0, price - reduction)) + (coupon ? ' · Cupom ' + coupon.code : '');
+    const net = base => Math.max(0, base - (coupon ? (coupon.type === 'percent' ? base * coupon.amount / 100 : coupon.amount) : 0));
+    total.textContent = value('ticket') + ' · Inteira ' + currency.format(net(price)) + ' · Meia ' + currency.format(net(halfPrice)) + (coupon ? ' · Cupom ' + coupon.code : '');
   };
   setTotal();
   content.append(details);

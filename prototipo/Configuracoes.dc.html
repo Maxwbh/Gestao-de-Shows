@@ -321,14 +321,14 @@ class Component extends DCLogic {
       } }));
     const ROLES = ['Administrador', 'Produtor', 'Financeiro', 'Marketing', 'Portaria'];
     const HINT = { Administrador: 'Tudo, inclusive conta de recebimento e equipe.', Produtor: 'Eventos, cadastros, cupons, kits, participantes e check-in.', Financeiro: 'Financeiro, reembolsos, conciliação e relatórios. Não edita evento.', Marketing: 'Cupons e kits; relatórios de vendas sem dados pessoais. Não vê dados bancários.', Portaria: 'Só o check-in dos eventos escolhidos, pelo celular. Acesso termina 24 h depois do evento.' };
-    const M = [['Configurações, conta de recebimento, equipe', '✓----'], ['Cadastros (locais e mapa do espaço, tipos de entrada…)', '✓✓---'], ['Criar, publicar, adiar e cancelar evento', '✓✓---'], ['Cupons e kits', '✓✓-✓-'], ['Participantes e cortesias', '✓✓vv-'], ['Financeiro, reembolsos, conciliação', '✓v✓--'], ['Relatórios com dados pessoais', '✓✓✓--'], ['Check-in', '✓✓--✓'], ['Auditoria', '✓-v--']];
+    const M = [['Configurações, conta de recebimento, equipe', '✓----'], ['Cadastros (locais, tipos de entrada…)', '✓✓---'], ['Criar, publicar, adiar e cancelar evento', '✓✓---'], ['Cupons e kits', '✓✓-✓-'], ['Participantes e cortesias', '✓✓vv-'], ['Financeiro, reembolsos, conciliação', '✓v✓--'], ['Relatórios com dados pessoais', '✓✓✓--'], ['Check-in', '✓✓--✓'], ['Auditoria', '✓-v--']];
     const cell = (c) => c === '✓' ? { v: '✓', style: 'color:#047857;font-weight:700' } : c === 'v' ? { v: 'ver', style: badge('neu') } : { v: '—', style: 'color:#CBD5E1' };
     const AUD = [
       ['03/12 14:52', 'Ana', 'Conta de recebimento', 'Teste de conexão', 'não testada → conectada', 'Conta'],
-      ['03/12 11:20', 'Bruno', 'Preço', 'Plateia — Inteira · 1º lote', 'R$ 75,00 → R$ 80,00', 'Preço'],
+      ['03/12 11:20', 'Bruno', 'Preço', 'Ingresso do espetáculo — Inteira · 1º lote', 'R$ 75,00 → R$ 80,00', 'Preço'],
       ['02/12 18:03', 'Carla', 'Reembolso', 'Pedido #48190', 'aprovado · Pix R$ 80,00', 'Financeiro'],
       ['02/12 16:40', 'Ana', 'Equipe', 'Eva Martins', 'convidada · Portaria', 'Equipe'],
-      ['02/12 10:15', 'Bruno', 'Cortesia', 'João Pires (Passo Certo Artigos de Dança)', 'emitida · Plateia · Sáb 19/12', 'Evento'],
+      ['02/12 10:15', 'Bruno', 'Cortesia', 'João Pires (Passo Certo Artigos de Dança)', 'emitida · Sáb 19/12', 'Evento'],
       ['01/12 21:05', 'Carla', 'Exportação', 'Participantes · Festival Expressar 2026', 'CSV com dados pessoais', 'Dados'],
       ['01/12 09:30', 'Ana', 'Parâmetro', 'Tempo de reserva', '15 min → 5 min', 'Conta']
     ];
