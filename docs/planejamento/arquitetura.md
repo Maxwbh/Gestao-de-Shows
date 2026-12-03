@@ -113,7 +113,7 @@ flowchart TB
 |---|---|---|---|
 | Disputa pelo assento | Restrição única (sessão, assento) para reserva ativa ou ingresso | Índice único + `SELECT ... FOR UPDATE` | Constraint única + `select_for_update` |
 | Estoque de área livre e kits | Baixa condicional atômica | `UPDATE ... WHERE disponivel >= :n` | `F()` + filtro em `transaction.atomic` |
-| Reserva no checkout | Expira em 10 min e devolve o saldo | `DBMS_SCHEDULER` | Tarefa Celery |
+| Reserva no checkout | Expira em 5 min (configurável) e devolve o saldo | `DBMS_SCHEDULER` | Tarefa Celery |
 | Resgate de cupom de kit | Um cupom vira um ingresso, uma única vez | Índice único | Constraint única |
 | Eventos de pagamento | Chave única por evento recebido | Tabela + índice único | Tabela + constraint |
 | Ingresso | QR com identificador + assinatura HMAC | `DBMS_CRYPTO` | `hmac` |
