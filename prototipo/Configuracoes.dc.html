@@ -85,7 +85,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <div style="{{ acc.boxStyle }}; margin-top: 16px">{{ acc.msg }}</div>
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
           <h2 style="margin: 0; font-size: 16px; font-weight: 700">Banco</h2>
-          <span style="font-size: 13px; color: #5F6C88">Só bancos com API na Cobranca-API. O mesmo banco e a mesma credencial servem para Pix, cartão e boleto.</span>
+          <span style="font-size: 13px; color: #5F6C88">Só bancos com API na Cobranca-API (conexão online com o banco). O mesmo banco e a mesma credencial servem para Pix, cartão e boleto.</span>
           <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ banks }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
           <div style="{{ bankWarn }}; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">Cartão só disponível no C6 Bank (link de pagamento). Com {{ bank }}, a venda fica com Pix e boleto.</div>
           <h3 style="margin: 6px 0 0; font-size: 14px; font-weight: 700">Dados da conta</h3>
@@ -93,6 +93,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Agência *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="0001"></label>
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Conta * <span style="font-weight: 500">com dígito</span><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="1234567-8"></label>
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Convênio * <span style="font-weight: 500">código de cobrança do banco</span><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="229385"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Carteira * <span style="font-weight: 500">{{ carteiraHint }}</span><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ carteira }}"></label>
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Chave Pix *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="CNPJ · 98.765.432/0001-10"></label>
           </div>
         </div>
@@ -123,8 +124,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 16px">
           <div style="{{ pixShow }}"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
             <h2 style="margin: 0; font-size: 16px; font-weight: 700">Pix</h2>
-            <span style="font-size: 13px; color: #5F6C88">Cobrança Pix no {{ bank }}, com a chave Pix da conta acima.</span>
-            <span style="font-size: 13px; color: #5F6C88">O QR expira junto com a reserva ({{ reserva }}).</span>
+            <span style="font-size: 13px; color: #5F6C88; line-height: 1.5">{{ pixMsg }}</span>
           </div></div>
           <div style="{{ cardShow }}"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
             <h2 style="margin: 0; font-size: 16px; font-weight: 700">Cartão de crédito · link do C6</h2>
@@ -137,7 +137,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           </div></div>
           <div style="{{ boletoShow }}"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
             <h2 style="margin: 0; font-size: 16px; font-weight: 700">Boleto</h2>
-            <span style="font-size: 13px; color: #5F6C88">Emitido pelo {{ bank }}, com o convênio da conta acima.</span>
+            <span style="font-size: 13px; color: #5F6C88; line-height: 1.5">{{ boletoMsg }}</span>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Vencimento<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>1 dia útil</option><option>2 dias úteis</option><option>3 dias úteis</option></select></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Aceitar até<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>7 dias antes do evento</option><option>5 dias antes do evento</option><option>10 dias antes do evento</option></select></label></div>
             <div style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">Boleto não cabe na reserva de {{ reserva }}: o pedido fica reservado até o vencimento e a compensação (até 3 dias úteis). Se não for pago, o boleto é baixado e os lugares voltam à venda.</div>
           </div></div>
@@ -317,6 +317,9 @@ class Component extends DCLogic {
     const SECS = [['s1', 'Produtora', 'S01'], ['s2', 'Conta de recebimento', 'S02'], ['s3', 'Regras de venda', 'S03'], ['s4', 'Políticas e textos legais', 'S04'], ['s5', 'Modelos de e-mail', 'S05'], ['s6', 'Equipe', 'S06'], ['s7', 'Perfis de acesso', 'S07'], ['s8', 'Auditoria e LGPD', 'S08']];
     const v = {}; SECS.forEach(([k]) => v[k] = show(s.sec === k));
     const say = (t) => this.setState({ toast: t });
+    const API = ['C6 Bank', 'Sicoob', 'Inter', 'Itaú'];
+    const cardOk = s.bank === 'C6 Bank';
+    const CART = { 'C6 Bank': '10', Sicoob: '1', Inter: '112', 'Itaú': '109' };
     const ACC = {
       untested: ['Configurada, não testada', 'warn', 'warn', 'Dados preenchidos, mas a conexão ainda não foi testada. Eventos com ingressos pagos não podem ser publicados até o teste passar.'],
       testing: ['Testando…', 'inf', 'info', 'Criando uma cobrança Pix de teste de R$ 0,01 pela Cobranca-API e cancelando em seguida…'],
@@ -374,8 +377,9 @@ class Component extends DCLogic {
       acc: { label: ACC[0], badge: badge(ACC[1]), boxStyle: { warn: 'padding:12px 14px;border-radius:8px;background:#FFF4E0;border:1px solid #F3D19C;color:#6B3E00;font-size:14px', info: 'padding:12px 14px;border-radius:8px;background:#E6F3FA;border:1px solid #B9DDF0;color:#0B3B5C;font-size:14px', okbox: 'padding:12px 14px;border-radius:8px;background:#E5F5EC;border:1px solid #A6D9BC;color:#035C42;font-size:14px' }[ACC[2]], msg: ACC[3] },
       test: () => { this.setState({ acc: 'testing' }); setTimeout(() => this.setState({ acc: 'ok', credSaved: true }), 1200); },
       saveAcc: () => this.setState({ credSaved: true, toast: 'Credenciais enviadas à Cobranca-API. Token guardado; alteração registrada na auditoria.' }),
-      banks: ['C6 Bank', 'Sicoob', 'Inter', 'Itaú'].map(b => ({ label: b === 'C6 Bank' ? 'C6 Bank · com cartão' : b, style: pill(s.bank === b), pick: () => this.setState({ bank: b, acc: 'untested', credSaved: false, meios: b === 'C6 Bank' ? s.meios : (s.meios.pix || s.meios.boleto ? { ...s.meios, card: false } : { ...s.meios, card: false, pix: true }) }) })),
-      bank: s.bank, bankWarn: show(s.bank !== 'C6 Bank'),
+      banks: API.map(b => ({ label: b === 'C6 Bank' ? 'C6 Bank · com cartão' : b, style: pill(s.bank === b), pick: () => this.setState({ bank: b, acc: 'untested', credSaved: false, meios: b === 'C6 Bank' ? s.meios : (s.meios.pix || s.meios.boleto ? { ...s.meios, card: false } : { ...s.meios, card: false, pix: true }) }) })),
+      carteira: CART[s.bank], carteiraHint: 'carteira de cobrança do boleto',
+      bank: s.bank, bankWarn: show(!cardOk),
       certModes: [['crt', 'Arquivo .crt + .key'], ['pfx', 'Arquivo .pfx + senha']].map(([k, l]) => ({ label: l, style: pill(s.certMode === k), pick: () => this.setState({ certMode: k }) })),
       certCrt: showf(s.certMode === 'crt'), certPfx: showf(s.certMode === 'pfx'),
       crtName: s.crt || 'nenhum', keyName: s.key || 'nenhum', pfxName: s.pfx || 'nenhum',
@@ -383,7 +387,9 @@ class Component extends DCLogic {
       ambs: ['Sandbox', 'Produção'].map(a => ({ label: a, style: pill(s.amb === a), pick: () => this.setState({ amb: a, credSaved: false }) })),
       cred: s.credSaved ? { label: 'Conectado', badge: badge('ok'), msg: 'Token guardado · ' + s.amb + ' · certificado válido até 15/11/2027 (CNPJ 98.765.432/0001-10). Avisamos 30 dias antes de vencer.' } : { label: 'Não enviadas', badge: badge('neu'), msg: 'Ao salvar, as credenciais vão para a Cobranca-API, que devolve o token.' },
       testLabel: s.acc === 'ok' ? 'Testar de novo' : 'Testar conexão',
-      meios: [['pix', 'Pix', 'confirmação na hora'], ['card', 'Cartão de crédito', s.bank === 'C6 Bank' ? 'link do C6, até 12x' : 'só no C6 Bank'], ['boleto', 'Boleto', 'compensa em até 3 dias úteis']].map(([k, l, h]) => ({ label: l, hint: h, ...sw(s.meios[k]), toggle: () => { if (k === 'card' && s.bank !== 'C6 Bank') return this.setState({ toast: 'Cartão só disponível no C6 Bank.' }); const m = { ...s.meios, [k]: !s.meios[k] }; if (!m.pix && !m.card && !m.boleto) return this.setState({ meioErr: true }); this.setState({ meios: m, meioErr: false }); } })),
+      meios: [['pix', 'Pix', 'confirmação na hora'], ['card', 'Cartão de crédito', cardOk ? 'link do C6, até 12x' : 'só no C6 Bank'], ['boleto', 'Boleto', 'compensa em até 3 dias úteis']].map(([k, l, h]) => ({ label: l, hint: h, ...sw(s.meios[k]), toggle: () => { if (k === 'card' && !cardOk) return this.setState({ toast: 'Cartão só disponível no C6 Bank.' }); const m = { ...s.meios, [k]: !s.meios[k] }; if (!m.pix && !m.card && !m.boleto) return this.setState({ meioErr: true }); this.setState({ meios: m, meioErr: false }); } })),
+      pixMsg: 'Pix no ' + s.bank + ', com a chave Pix da conta acima. O banco avisa o pagamento na hora e o QR expira junto com a reserva (' + s.reserva + ').',
+      boletoMsg: 'Boleto registrado pela API do ' + s.bank + ', com o convênio e a carteira da conta acima. A baixa chega sozinha.',
       meioErr: show(s.meioErr), pixShow: show(s.meios.pix), cardShow: show(s.meios.card), boletoShow: show(s.meios.boleto), reserva: s.reserva,
       maxParc: Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ label: n + 'x', style: pill(s.maxP === n), pick: () => this.setState({ maxP: n, freeP: Math.min(s.freeP, n) }) })),
       semJuros: Array.from({ length: 13 }, (_, i) => i).filter(n => n <= s.maxP).map(n => ({ label: n === 0 ? '0 · todas com juros' : n + 'x', style: pill(s.freeP === n), pick: () => this.setState({ freeP: n }) })),

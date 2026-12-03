@@ -31,10 +31,12 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 
 ## 3. Pagamentos com a Cobranca-API
 
+**Somente caminho On (API do banco) — decisão do usuário, 03/12/2026.** O Gestão de Shows usa a Cobranca-API online (`provider=on`, OAuth2 + mTLS) com um dos quatro bancos que têm API: **C6 Bank, Sicoob, Inter ou Itaú** (o Itaú vem desligado na instalação da Cobranca-API). Nesse caminho há boleto registrado, Pix dinâmico com confirmação automática por webhook, extrato/conciliação e, só no C6, cartão por link de pagamento. O caminho Off da Cobranca-API (engine sem rede para 19 bancos: boleto em PDF com remessa/retorno CNAB, Pix com QR estático confirmado só por conciliação, sem cartão) fica **fora do produto**.
+
 | Necessidade | Recurso da Cobranca-API | Observação |
 |---|---|---|
-| Conta e credenciais (HU-007) | `POST /credenciais`: client ID, client secret e certificado (.crt + .key ou .pfx + senha) enviados **uma vez**; volta um token opaco `bapi_…` e os metadados do certificado (CN/CNPJ, validade, ambiente) | **Banco único** para Pix, cartão e boleto. Cada chamada leva o banco e os dados da conta (C6: agência, conta, convênio; chave Pix). O Gestão de Shows guarda só o token |
-| Pix do pedido (HU-053) | `POST /pix` (cobrança imediata com QR) e consulta por `txid` | No banco único (C6, Sicoob, Inter ou Itaú) |
+| Conta e credenciais (HU-007) | `POST /credenciais`: client ID, client secret e certificado (.crt + .key ou .pfx + senha) enviados **uma vez**; volta um token opaco `bapi_…` e os metadados do certificado (CN/CNPJ, validade, ambiente) | **Banco único** para Pix, cartão e boleto. Cada chamada leva o banco e os dados da conta (C6: agência, conta, convênio, carteira; chave Pix). O Gestão de Shows guarda só o token |
+| Pix do pedido (HU-053) | `POST /pix` (cobrança imediata com QR dinâmico) e consulta por `txid` | No banco único (C6, Sicoob, Inter ou Itaú), caminho On |
 | Cartão (HU-054) | `POST /checkout`: **link de pagamento hospedado no banco** (crédito/débito, `parcelas` máximas, `juros_por` loja ou emissor, Pix no mesmo link) | Hoje só no **C6**. O cartão é digitado no site do banco. Parcelas 1 a 12 e "sem juros até" 0 a 12 são calculados por pedido pelo Gestão de Shows; um `juros_por` por link (ponto a confirmar, HU-007) |
 | Confirmação (HU-056) | Webhook do banco → Cobranca-API → **evento assinado (HMAC)**, com fila de reenvio | Gravar a chave do evento para nunca confirmar duas vezes |
 | Não cobrar duas vezes | Cabeçalho `Idempotency-Key` | Usar o número do pedido |
