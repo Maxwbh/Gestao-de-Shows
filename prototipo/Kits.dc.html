@@ -24,8 +24,11 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
     <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
       <a href="Main.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Eventos</a>
       <a href="Cupons.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Cupons</a>
-      <a href="Kits.dc.html" style="padding: 10px 14px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font-weight: 600; font-size: 14px; text-decoration: none">Kits</a>
-      <a href="#" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Financeiro</a>
+      <a href="Kits.dc.html" aria-current="page" style="padding: 10px 14px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font-weight: 600; font-size: 14px; text-decoration: none">Kits</a>
+      <a href="Cadastros.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Cadastros</a>
+      <a href="Financeiro.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Financeiro</a>
+      <a href="Relatorios.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Relatórios</a>
+      <a href="Configuracoes.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Configurações</a>
     </nav>
     <span style="font-size: 14px; color: #5F6C88">Produtora X</span>
   </header>
@@ -34,7 +37,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px">
       <div>
         <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 32px">Kits de ingressos</h1>
-        <span style="font-size: 14px; color: #5F6C88">Show Banda Y · 15/03/2027 · vendidos ao público na página do evento, sem taxa de serviço</span>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px"><label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #5F6C88">Evento<select style="min-height: 40px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Show Banda Y — 15/03/2027</option><option>Festival de Verão 2027</option></select></label><span style="font-size: 14px; color: #5F6C88">vendidos ao público na página do evento, sem taxa de conveniência · <a href="PainelEvento.dc.html">painel do evento</a></span></div>
       </div>
       <button onClick="{{ openNew }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">+ Criar kit</button>
     </div>
@@ -134,7 +137,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
 
         <div style="background: #F4F7FC; border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 1.5">
           <strong style="display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88; margin-bottom: 4px">Resumo</strong>{{ summary }}
-          <span style="display: block; color: #5F6C88; font-size: 13px">Cada comprador do kit recebe {{ couponCount }} cupons individuais, de uso único. Sem taxa de serviço.</span>
+          <span style="display: block; color: #5F6C88; font-size: 13px">Cada comprador do kit recebe {{ couponCount }} cupons individuais, de uso único. Sem taxa de conveniência.</span>
           <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}"><span style="display: block; color: #B54708; font-size: 13px">! Desconto a definir: até ser informado, o cupom pode ser usado, mas a compra sai sem desconto.</span></sc-if>
         </div>
         <div style="display: flex; justify-content: flex-end; gap: 10px">
@@ -235,7 +238,7 @@ class Component extends DCLogic {
       pending: s.pending,
       stats: [
         { label: 'Kits vendidos', value: '65', hint: 'de 210 à venda' },
-        { label: 'Receita de kits', value: 'R$ 24.570', hint: 'sem taxa de serviço' },
+        { label: 'Receita de kits', value: 'R$ 24.570', hint: 'sem taxa de conveniência' },
         { label: 'Cupons usados', value: '112 / 288', hint: '176 disponíveis' },
         { label: 'Desconto concedido', value: 'R$ 1.214', hint: 'kits 1 a 4' }
       ],

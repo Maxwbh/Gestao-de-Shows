@@ -1,5 +1,23 @@
 # Revisão: HUs × protótipo × fluxos
 
+> **Atualização 03/12/2026 — administração.** As HUs da administração foram revisadas, e o novo épico EP15 (Cadastros da administração, HU-170 a HU-177) foi criado junto com a HU-007 (Conta de recebimento). Também foram criadas as telas que faltavam:
+> - Configurações S01–S08
+> - Cadastros A01–A05
+> - Financeiro F01–F03
+> - Painel do evento E01–E06
+> - Relatórios R01
+> - Portaria P01–P03
+>
+> Status das inconsistências:
+> - **Resolvidas:** C7 (menu único e "Criar kit") e C8 (seletor de evento nos kits).
+> - **C2:** resolvida no assistente e nos kits; ainda falta nos wireframes B02/B06.
+> - **C5:** resolvida no assistente e nos cupons. As categorias agora vêm do cadastro HU-170.
+> - **C6:** parcial. "Setor Norte" foi criado como categoria, mas ainda não está desenhado no mapa de exemplo.
+> - **C11:** resolvida no texto da portaria.
+> - **Continuam abertas (lado do comprador):** C1, C3, C4, C9, C10, C12, C14 e C15.
+>
+> O mapa menu × telas × HUs está nas [histórias de usuário](historias-de-usuario.md#mapa-da-administração-menu--telas--hus).
+
 Revisão de 03/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../prototipo/README.md) e o [fluxo de telas](fluxo-de-telas.md), com os fluxos do administrador e do comprador revisados.
 
 ## 1. Resumo

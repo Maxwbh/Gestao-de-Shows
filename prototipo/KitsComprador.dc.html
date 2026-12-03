@@ -120,7 +120,6 @@ input{font:inherit;font-size:15px;color:#0B1533}
           <strong style="font-size: 16px">Resumo do pedido</strong>
           <div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{ sumItem }}</span><span>{{ sumBase }}</span></div>
           <div style="display: flex; justify-content: space-between; font-size: 14px; color: #047857"><span>Cupom de kit</span><span>{{ sumDisc }}</span></div>
-          <div style="display: flex; justify-content: space-between; font-size: 14px; color: #5F6C88"><span>Taxa de serviço</span><span>R$ 0,00</span></div>
           <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; border-top: 1px solid #DDE5F2; padding-top: 10px"><span>Total</span><span>{{ sumTotal }}</span></div>
           <sc-if value="{{ rTbd }}" hint-placeholder-val="{{ false }}">
             <div role="status" style="padding: 12px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 13px; line-height: 1.5"><strong>! Desconto ainda não definido.</strong> Se comprar agora, o ingresso sai sem desconto e o desconto não é aplicado depois. Prazo do cupom: 10/03/2027.</div>
@@ -142,8 +141,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <h2 style="margin: 0; font-size: 20px">Comprar {{ bName }}</h2>
             <span style="font-size: 14px; line-height: 1.5">{{ bComp }}</span>
             <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Preço do kit</span><span>{{ bPrice }}</span></div>
-            <div style="display: flex; justify-content: space-between; font-size: 14px; color: #5F6C88"><span>Taxa de serviço</span><span>R$ 0,00</span></div>
-            <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; border-top: 1px solid #DDE5F2; padding-top: 10px"><span>Total</span><span>{{ bPrice }}</span></div>
+              <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; border-top: 1px solid #DDE5F2; padding-top: 10px"><span>Total</span><span>{{ bPrice }}</span></div>
             <div style="display: flex; gap: 8px">
               <button style="flex: 1; min-height: 44px; border: 1px solid #1D4ED8; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font: inherit; font-weight: 600">Pix</button>
               <button style="flex: 1; min-height: 44px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-weight: 500">Cartão</button>
