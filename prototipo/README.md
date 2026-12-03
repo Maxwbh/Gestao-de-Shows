@@ -26,7 +26,7 @@ Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o có
 | Arquivo | Telas | Seção do fluxo |
 |---|---|---|
 | `Main.dc.html` | T01 · Meus eventos | 1 |
-| `Assistente.dc.html` | T02–T05 · Assistente de criação | 1 |
+| `Assistente.dc.html` | T02–T06 · Assistente de criação (carrossel de imagens, local e sessões, formulário do ingresso, cupom com "Vale para", prévia) | 1 |
 | `Publicado.dc.html` | T07 · Evento publicado | 1 |
 | `Cupons.dc.html` | C01–C04 · Cupons | 3 |
 | `Kits.dc.html` | K01–K03 · Kits (administrador) | 5 |

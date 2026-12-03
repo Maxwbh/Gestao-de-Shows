@@ -15,11 +15,13 @@ Legenda dos wireframes: `[Botão]`, `( ) opção`, `[x] marcado`, `[____]` campo
 flowchart TD
     E0["T01 · Lista de eventos"] -->|"Criar evento"| E1["T02 · ⓵ Básico"]
     E1 -->|Próximo| E2["T03 · ⓶ Data e local"]
-    E2 -->|"Novo local"| E2a["T03a · Novo local (modal)"]
+    E2 -->|"Cadastrar novo local"| E2a["T03 · Novo local (em linha)"]
     E2a -->|Salvar| E2
     E2 -->|Próximo| E3["T04 · ⓷ Ingresso"]
-    E3 -->|"Gerar lotes"| E3a["T04a · Gerador de lotes (modal)"]
-    E3a -->|Confirmar| E3
+    E3 -->|"Modelo ou + Novo ingresso"| E3b["T04 · Formulário do ingresso (em linha)"]
+    E3b -->|"Salvar ingresso"| E3
+    E3b -->|"Vários lotes"| E3a["T04a · Gerador de lotes (modal)"]
+    E3a -->|Confirmar| E3b
     E3 -->|Próximo| E4["T05 · ⓸ Revisar e publicar"]
     E4 -->|"Pré-visualizar"| E5["T06 · Pré-visualização"]
     E5 -->|Fechar| E4
@@ -72,15 +74,28 @@ Regras gerais do assistente:
 │ ⓵ Básico ── ⓶ Data e local ── ⓷ Ingresso ─── ⓸ Revisar           │
 ├──────────────────────────────────────────────────────────────────┤
 │ Nome do evento *                                                 │
-│ [Show Banda Y — Turnê 2027_____________________________]         │
+│ [Festival Expressar 2026 — Além da Terra do Nunca______]         │
 │                                                                  │
 │ Categoria *              Classificação etária                    │
-│ [Show / Música ▾]        [Livre ▾]                               │
+│ [Dança ▾]                [Livre ▾]                               │
 │                                                                  │
-│ Imagem de capa                                                   │
+│ Imagens do evento (carrossel) *          4 de 10 · 1ª = capa     │
+│ ┌──────────────────────────────────────────────────────────────┐ │
+│ │ 1 [Cartaz ] Texto alternativo [Cartaz do festival…] ★Capa ↑↓🗑│ │
+│ │ 2 [Ensaio1] Texto alternativo [Bailarinas…] [Definir capa] ↑↓🗑│ │
+│ │ 3 [Ensaio2] Texto alternativo [Número dos piratas] [Capa] ↑↓🗑 │ │
+│ │ 4 [Elenco ] Texto alternativo [Elenco no palco___] [Capa] ↑↓🗑 │ │
+│ └──────────────────────────────────────────────────────────────┘ │
 │ ┌──────────────────────────────────────────┐                     │
-│ │  Arraste a imagem aqui ou [Selecionar]   │  JPG/PNG/WebP 5 MB  │
-│ └──────────────────────────────────────────┘                     │
+│ │ Arraste imagens aqui ou [Selecionar]     │ até 10 · JPG/PNG/   │
+│ └──────────────────────────────────────────┘ WebP 5 MB · 1200×600│
+│                                                                  │
+│ Prévia: como o comprador vê     [Troca automática: ligada (5 s)] │
+│ ┌──────────────────────────────────────────────────────────────┐ │
+│ │ 1/4 · capa                                                   │ │
+│ │ (‹)                     Cartaz                          (›)  │ │
+│ │                        ▬ ● ● ●                               │ │
+│ └──────────────────────────────────────────────────────────────┘ │
 │                                                                  │
 │ Descrição                                                        │
 │ [B I • Link] ___________________________________________         │
@@ -90,8 +105,9 @@ Regras gerais do assistente:
 │                            [Pré-visualizar]        [Próximo →]   │
 └──────────────────────────────────────────────────────────────────┘
 ```
-- Ao enviar a capa, abre o recorte com prévia em vitrine, página e redes sociais (HU-145).
-- Só o **nome** é obrigatório para criar o rascunho; categoria é cobrada no checklist.
+- Imagens do carrossel (HU-145): até 10, JPG/PNG/WebP até 5 MB cada, mínimo 1200×600. Reordenar por arrastar ou ↑ ↓; a 1ª é a **capa** (vitrine e compartilhamento); `[Definir como capa]` leva a imagem para a 1ª posição; cada imagem tem texto alternativo.
+- Imagem sem texto alternativo mostra aviso no campo e vira item recomendado no checklist.
+- Só o **nome** é obrigatório para criar o rascunho; categoria e ao menos 1 imagem são cobradas no checklist.
 
 ### T03 · ⓶ Data e local
 
@@ -99,28 +115,34 @@ Regras gerais do assistente:
 ┌──────────────────────────────────────────────────────────────────┐
 │ ⓵ Básico ✓ ── ⓶ Data e local ── ⓷ Ingresso ─── ⓸ Revisar         │
 ├──────────────────────────────────────────────────────────────────┤
-│ Início *                       Término *                         │
-│ [15/03/2027] [21:00]           [16/03/2027] [02:00]              │
-│ Fuso: [America/Sao_Paulo ▾]                                      │
+│ Local *                                  [+ Cadastrar novo local]│
+│ (•) UNIFEMM — Auditório principal                    600 lugares │
+│     Av. Marechal Castelo Branco, 2765 · Sete Lagoas/MG           │
+│ ( ) Sede da Expressar — Sala de espetáculos          120 lugares │
+│ ┌ Novo local (em linha) ───────────────────────────────────────┐ │
+│ │ Nome * [__________]  Endereço * [__________]                 │ │
+│ │ Cidade/UF * [Sete Lagoas/MG]  Capacidade (lugares) * [350]   │ │
+│ │                                    [Cancelar] [Salvar local] │ │
+│ └──────────────────────────────────────────────────────────────┘ │
 │                                                                  │
-│ Local *                                                          │
-│ [Buscar local cadastrado______________ ▾]   ou  [+ Novo local]   │
-│ ┌──────────────────────────────────────────┐                     │
-│ │ Arena Centro · Rua A, 100 — BH/MG        │  [foto]             │
-│ │ Capacidade: 2.000                        │                     │
-│ └──────────────────────────────────────────┘                     │
-│                                                                  │
-│ Capacidade por sessão *                                          │
-│ [2.000]  (até a capacidade do local)                             │
-│ Sem setor nem lugar marcado: o público senta em qualquer lugar.  │
-│ ▸ Mais opções (várias sessões)                                   │
+│ Sessões * (2)            Fuso: America/Sao_Paulo (Brasília)      │
+│ ┌ Sessão 1 ─────────────────────────────── [Duplicar] [Remover]┐ │
+│ │ Data * [Sáb 19/12/2026] Início * [16:30] Término [18:30]     │ │
+│ │ Portões [15:45]  Capacidade * [600] (padrão: do local)       │ │
+│ └──────────────────────────────────────────────────────────────┘ │
+│ ┌ Sessão 2 ─────────────────────────────── [Duplicar] [Remover]┐ │
+│ │ Data * [Dom 20/12/2026] Início * [16:30] Término [18:30]     │ │
+│ │ Portões [15:45]  Capacidade * [600] (padrão: do local)       │ │
+│ └──────────────────────────────────────────────────────────────┘ │
+│ [+ Adicionar sessão]                                             │
+│ ℹ 1 ingresso do espetáculo, em qualquer lugar (sem lugar marcado)│
 ├──────────────────────────────────────────────────────────────────┤
 │ [← Voltar]                 [Pré-visualizar]        [Próximo →]   │
 └──────────────────────────────────────────────────────────────────┘
 ```
-- **T03a · Novo local (modal):** nome, CEP (preenche o endereço), número, capacidade → `[Salvar]` retorna com o local selecionado.
-- O local tem só nome, endereço e capacidade. A capacidade de cada sessão não passa da capacidade do local.
-- Erro no campo: "O término deve ser depois do início".
+- **Novo local (em linha, HU-020):** nome*, endereço*, cidade/UF*, capacidade* → `[Salvar local]` grava em Cadastros › Locais e deixa o local escolhido.
+- Sessões (HU-015): data* e início* obrigatórios; término e abertura dos portões opcionais; capacidade da sessão vem do local e não pode passar dela. `[Duplicar]` copia a sessão logo abaixo; `[Remover]` some quando só há uma sessão.
+- Erros no campo: "A data precisa estar no futuro"; "Mesma data e horário da Sessão 1"; "Capacidade maior que a do local (600)".
 
 ### T04 · ⓷ Ingresso
 
@@ -128,43 +150,56 @@ Regras gerais do assistente:
 ┌──────────────────────────────────────────────────────────────────┐
 │ ⓵ ✓ ── ⓶ ✓ ── ⓷ Ingresso ─── ⓸ Revisar                           │
 ├──────────────────────────────────────────────────────────────────┤
-│ Comece por um modelo:                                            │
-│ [Gratuito] [Inteira + Meia] [Lotes progressivos]                 │
+│ Comece por um modelo (preenche o formulário):                    │
+│ [Gratuito] [Inteira + Meia] [Só inteira] [Lotes progressivos]    │
 │                                                                  │
-│ ┌ Ingressos ──────────────────────────────────────────────────┐  │
-│ │ ⋮⋮ Inteira       1º lote     R$  80,00  1.200 un   [✎][⧉][🗑]│  │
-│ │ ⋮⋮ Meia-entrada  1º lote     R$  40,00    800 un   [✎][⧉][🗑]│  │
-│ └─────────────────────────────────────────────────────────────┘  │
-│ [+ Adicionar ingresso]   [Gerar lotes]                           │
+│ ┌ Ingressos do evento (1) ─────────────────── [+ Novo ingresso] ┐│
+│ │ Ingresso do espetáculo  Visível        [Editar][Duplicar][🗑] ││
+│ │ Inteira R$ 80,00 · Meia R$ 40,00                              ││
+│ │ 600 por sessão · até 240 meias · Lote único · até 6 por pedido││
+│ └───────────────────────────────────────────────────────────────┘│
+│ ┌ Novo ingresso ──────────── Preenchido pelo modelo Inteira+Meia┐│
+│ │ Nome * [Ingresso do espetáculo]   Preço da inteira * [80,00]  ││
+│ │ Descrição curta [Acesso a uma sessão, em qualquer lugar____]  ││
+│ │ ┌ Meia-entrada ─────────────────────────────── [Ligada] ────┐ ││
+│ │ │ Tipos: [✓ Estudante][✓ Idoso 60+][✓ PCD e acomp.][✓ ID    │ ││
+│ │ │        Jovem][+ Professor da rede pública]                │ ││
+│ │ │ Regra: [50% da inteira (padrão)] [Valor fixo]             │ ││
+│ │ │ Preço da meia [40,00]   Meias por sessão [−][240][+]      │ ││
+│ │ │ ✓ 240 de 600 por sessão (40%)  /  ! abaixo de 40%: alerta │ ││
+│ │ └───────────────────────────────────────────────────────────┘ ││
+│ │ Quantidade por sessão * [600] (máx. 600)  Limite por pedido [6]││
+│ │ Período de vendas: [Segue a abertura da venda] [Datas próprias]││
+│ │ Lotes: [Lote único] [Vários lotes]                            ││
+│ │ Visibilidade: [Visível na página] [Oculto (só com link)]      ││
+│ │                                  [Cancelar] [Salvar ingresso] ││
+│ └───────────────────────────────────────────────────────────────┘│
+│ Resumo por sessão                                                │
+│ Sessão          Capacidade   Ingressos à venda   Meias (máx.)    │
+│ Sáb 19/12 16:30    600             600               240         │
+│ Dom 20/12 16:30    600             600               240         │
 │                                                                  │
 │ Taxa de conveniência: (•) Não cobrar (padrão)  ( ) Cobrar        │
-│ ⚠ Meia-entrada: 40% dos ingressos (mínimo legal: 40%) ✓          │
 ├──────────────────────────────────────────────────────────────────┤
 │ [← Voltar]                 [Pré-visualizar]        [Próximo →]   │
 └──────────────────────────────────────────────────────────────────┘
 ```
-
-**Adicionar ingresso (formulário em linha):**
-```
-│ Nome [Inteira__________]  Preço [R$ 80,00]                       │
-│ Quantidade [1.200] [x] Criar também a Meia-entrada (R$ 40,00)    │
-│ ▸ Mais opções (mín./máx. por pedido, período de venda, oculto)   │
-│                                         [Cancelar] [Salvar]      │
-```
+- Os modelos **preenchem o formulário** do ingresso (HU-144); nada é salvo até `[Salvar ingresso]`. `[Editar]` abre o mesmo formulário com o ingresso salvo; `[Excluir]` só enquanto não houver vendas.
+- Meia-entrada configurável no ingresso (HU-032, HU-171): liga/desliga, tipos aceitos, regra de preço e meias por sessão; abaixo de 40% mostra alerta, sem bloquear.
+- Quantidade por sessão não passa da capacidade da sessão (erro no campo). Período de vendas segue a abertura da venda de ingressos (HU-181) ou datas próprias.
 - Não há campo de setor: Inteira e Meia consomem a mesma capacidade da sessão, e o público senta em qualquer lugar.
 - PCD e cadeirantes ficam fora do sistema no MVP: a equipe acomoda quem precisa na entrada.
 
-**T04a · Gerador de lotes (modal, HU-144):**
+**T04a · Gerador de lotes (modal, HU-144)**, aberto por `[Lotes progressivos]` ou `[Vários lotes]`; ao confirmar, preenche os lotes no formulário:
 ```
 ┌ Gerar lotes ─────────────────────────────────────────────┐
-│ Ingresso base [Inteira ▾]                                │
-│ Nº de lotes [3]  Qtd. por lote [100]                     │
+│ Nº de lotes [3]  Qtd. por lote [200]                     │
 │ Preço inicial [R$ 80,00]  Aumento [20] (•) %  ( ) R$     │
 │ Virada: [x] ao esgotar  [ ] em data: [__/__]             │
-│ Prévia:                                                  │
-│   1º lote  R$  80,00  100 un                             │
-│   2º lote  R$  96,00  100 un                             │
-│   3º lote  R$ 115,20  100 un                             │
+│ Prévia (preço da inteira; a meia segue a regra):         │
+│   1º lote  R$  80,00  200 un                             │
+│   2º lote  R$  96,00  200 un                             │
+│   3º lote  R$ 115,20  200 un                             │
 │                              [Cancelar] [Criar 3 lotes]  │
 └──────────────────────────────────────────────────────────┘
 ```
@@ -176,28 +211,27 @@ Regras gerais do assistente:
 │ ⓵ ✓ ── ⓶ ✓ ── ⓷ ✓ ── ⓸ Revisar e publicar                         │
 ├──────────────────────────────────────────────────────────────────┤
 │ Resumo                                    Checklist (HU-143)     │
-│ ┌──────────────────────────────┐          Obrigatórios           │
-│ │ [capa] Show Banda Y          │          ✓ Nome e categoria     │
-│ │ 15/03/2027 21:00 · Arena     │          ✓ Data e local         │
-│ │ 1 sessão · 2.000 lugares     │          ✓ Capacidade da sessão │
-│ │ 2 ingressos · 500 un         │          ✓ Ao menos 1 ingresso  │
-│ │ R$ 50,00 a R$ 100,00         │          ✗ Conta de recebimento │
-│ │ [Editar básico] [Editar data]│            → [Cadastrar agora]  │
-│ │ [Editar ingressos]           │          Recomendados           │
-│ └──────────────────────────────┘          ! Descrição curta      │
-│                                             → [Ir para Básico]   │
-│ Promoção (opcional)                                              │
-│ [+ Criar cupom de lançamento]                                    │
+│ ┌──────────────────────────────────────┐  Obrigatórios           │
+│ │ [capa · 4 imagens] Festival Expressar│  ✓ Nome e categoria     │
+│ │ 2 sessões: Sáb 19/12 e Dom 20/12     │  ✓ Ao menos 1 imagem    │
+│ │ 16:30 · UNIFEMM (600 lugares)        │  ✓ Sessões e local      │
+│ │ Inteira R$ 80,00 → R$ 72,00 (cupom)  │  ✓ Ao menos 1 ingresso  │
+│ │ Meia    R$ 40,00 (cupom não vale)    │  ✗ Conta de recebimento │
+│ │ [Editar básico] [Editar data]        │    → [Configurar agora] │
+│ │ [Editar ingressos]                   │  Recomendados           │
+│ └──────────────────────────────────────┘  ! Descrição curta      │
+│ Promoção (opcional)                       ! Imagem sem texto alt.│
+│ EXPR10-K7P2 · 10% · vale para Só Inteira   [Editar cupom]        │
 │                                                                  │
 │ Publicação: (•) Agora  ( ) Agendar [__/__/____ __:__]            │
-│ Vendas:     (•) Abrir ao publicar ( ) Agendar [__/__ __:__]      │
 ├──────────────────────────────────────────────────────────────────┤
 │ [← Voltar]           [Pré-visualizar]   [Publicar] (desabilitado)│
 │ "Resolva 1 item obrigatório para publicar."                      │
 └──────────────────────────────────────────────────────────────────┘
 ```
 - Itens pendentes levam diretamente à etapa ou ao cadastro correspondente; ao concluir, o usuário volta à revisão.
-- `[+ Criar cupom de lançamento]` abre o painel **C02** com o evento já selecionado; ao salvar ou fechar, retorna à revisão e mostra o cupom no resumo.
+- `[+ Criar cupom de lançamento]` abre o painel **Novo cupom** com o evento já selecionado: código, desconto e **Vale para: (•) Inteira e Meia ( ) Só Inteira ( ) Só Meia** (HU-130). O resumo mostra o exemplo ("Inteira R$ 80,00 → R$ 72,00 · Meia R$ 40,00 sem desconto"); ao salvar ou fechar, retorna à revisão.
+- O resumo e a prévia aplicam o desconto só no tipo escolhido.
 
 ### T06 · Pré-visualização (HU-142)
 
@@ -206,9 +240,20 @@ Regras gerais do assistente:
 │ ▓▓ PRÉ-VISUALIZAÇÃO — NÃO PUBLICADO ▓▓  [🖥 Desktop|📱 Celular]  │
 │                              [Copiar link para equipe] [Fechar]  │
 ├──────────────────────────────────────────────────────────────────┤
-│  (página pública do evento, com o botão "Comprar" desativado)    │
+│ ┌ Carrossel ───────────────────────────────────────── 1/4 capa ┐ │
+│ │ (‹)                    Cartaz                           (›)  │ │
+│ │ Festival Expressar 2026 — Além da Terra do Nunca             │ │
+│ │                        ▬ ● ● ●                               │ │
+│ └──────────────────────────────────────────────────────────────┘ │
+│ Sáb 19/12/2026 às 16:30 ·         ┌ Ingressos ──────────────────┐│
+│ Dom 20/12/2026 às 16:30           │ Inteira R$ 80,00 → R$ 72,00 ││
+│ UNIFEMM — Auditório principal,    │ Meia    R$ 40,00            ││
+│ Sete Lagoas/MG                    │ Com o cupom EXPR10-K7P2     ││
+│ Espetáculo de fim de ano…         │ [Comprar] (desativado)      ││
+│                                   └─────────────────────────────┘│
 └──────────────────────────────────────────────────────────────────┘
 ```
+- O carrossel usa as imagens na ordem do ⓵ Básico, com setas, pontos e troca automática opcional; o texto alternativo de cada imagem vai para o leitor de tela.
 
 ### T07 · Evento publicado
 
