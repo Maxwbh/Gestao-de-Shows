@@ -135,6 +135,20 @@ input{font:inherit;font-size:15px;color:#0B1533}
           <div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{ sumItem }}</span><span>{{ sumBase }}</span></div>
           <div style="display: flex; justify-content: space-between; font-size: 14px; color: #047857"><span>{{ sumDiscLabel }}</span><span>{{ sumDisc }}</span></div>
           <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; border-top: 1px solid #DDE5F2; padding-top: 10px"><span>Total</span><span>{{ sumTotal }}</span></div>
+          <sc-if value="{{ payShow }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #DDE5F2; padding-top: 10px">
+              <strong style="font-size: 14px">Forma de pagamento</strong>
+              <div style="display: flex; gap: 8px"><sc-for list="{{ payOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+              <sc-if value="{{ payCard }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 13px; font-weight: 600; color: #5F6C88">Parcelas · {{ parcHint }}</span>
+                  <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px"><sc-for list="{{ parcOpts }}" as="o" hint-placeholder-count="12"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+                  <span role="status" style="font-size: 13px; line-height: 1.5">{{ parcLine }}</span>
+                  <span style="font-size: 12px; color: #5F6C88; line-height: 1.5">Você paga num link do C6 com as parcelas escolhidas aqui.</span>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
           <sc-if value="{{ rTbd }}" hint-placeholder-val="{{ false }}">
             <div role="status" style="padding: 12px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 13px; line-height: 1.5"><strong>! Desconto ainda não definido.</strong> Se comprar agora, o ingresso sai sem desconto e o desconto não é aplicado depois. O cupom continua valendo para qualquer sessão até o fim das vendas.</div>
           </sc-if>
@@ -185,7 +199,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { tab: 'page', buy: null, paid: false, copied: -1, rcase: 'full', used: [], sess: null, rtype: 'int', qty: 1 };
+    this.state = { tab: 'page', buy: null, paid: false, copied: -1, rcase: 'full', used: [], sess: null, rtype: 'int', qty: 1, pay: 'pix', parc: 1 };
   }
   renderVals() {
     const s = this.state;
@@ -237,6 +251,13 @@ class Component extends DCLogic {
     const sessOk = !!s.sess;
     const tk = (t) => { const on = t[0] === typ[0]; return { label: t[1], price: money(t[2]), pick: () => this.setState({ rtype: t[0] }), style: 'width:100%;display:flex;justify-content:space-between;gap:10px;padding:12px;border-radius:8px;margin-bottom:6px;font:inherit;font-size:14px;color:#0B1533;cursor:pointer;text-align:left;border:1px solid ' + (on ? '#1D4ED8' : '#DDE5F2') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') }; };
     const ok = !c.err;
+    // Parcelas no cartão (padrões do contrato C6 em Configurações · S02): sem juros até 6x; acima, total = (valor + tarifa) ÷ (1 − (2,79% + 1,29% × N)).
+    const CARD = { max: 12, free: 6, base: 2.79, extra: 1.29, fee: 0.35 };
+    const parcCalc = (n) => { if (n <= CARD.free) { const p = Math.round(totalV / n * 100) / 100; return { n, total: totalV, parc: p, acr: 0 }; } const t = CARD.base + CARD.extra * n; const total = Math.round((totalV + CARD.fee) / (1 - t / 100) * 100) / 100; return { n, total, parc: Math.round(total / n * 100) / 100, acr: (total / totalV - 1) * 100 }; };
+    const parcText = (x) => x.acr ? x.n + '× de ' + money(x.parc) + ' · total ' + money(x.total) + ' (acréscimo de ' + x.acr.toFixed(2).replace('.', ',') + '%)' : x.n + '× de ' + money(x.parc) + ' sem juros';
+    const card = s.pay === 'card' && totalV > 0;
+    const pc = parcCalc(Math.min(s.parc || 1, CARD.max));
+    const payTotal = card ? pc.total : totalV;
     return {
       tabs: [['page', 'Página do evento'], ['mine', 'Meus kits'], ['redeem', 'Comprar com cupom']].map(([id, label]) => ({ label, style: tabStyle(s.tab === id), pick: () => this.setState({ tab: id }) })),
       isPage: s.tab === 'page', isMine: s.tab === 'mine', isRedeem: s.tab === 'redeem',
@@ -251,9 +272,14 @@ class Component extends DCLogic {
       rTickets: TYPES.map(tk), qty, qtyDown: () => this.setState({ qty: Math.max(1, qty - 1) }), qtyUp: () => this.setState({ qty: Math.min(6, qty + 1) }),
       rSessions: SESS.map(([id, label, free]) => ({ label: label + ' · ' + free, style: pill(s.sess === id), pick: () => this.setState({ sess: id }) })),
       rTbd: !!c.tbd,
+      payShow: ok && totalV > 0, payCard: card,
+      payOpts: [['pix', 'Pix'], ['card', 'Cartão']].map(([k, l]) => ({ label: l, style: pill(s.pay === k) + ';flex:1', pick: () => this.setState({ pay: k }) })),
+      parcHint: '1x a ' + CARD.free + 'x sem juros; ' + (CARD.free + 1) + 'x a ' + CARD.max + 'x com acréscimo',
+      parcOpts: Array.from({ length: CARD.max }, (_, i) => i + 1).map(n => ({ label: n + 'x', style: pill(s.parc === n) + ';padding:0', pick: () => this.setState({ parc: n }) })),
+      parcLine: parcText(pc),
       sumItem: qty + ' × ' + typ[1] + ' · ' + (sessOk ? SESS.find(x => x[0] === s.sess)[1] : 'escolha a sessão'), sumBase: money(base),
       sumDiscLabel: ok ? 'Cupom ' + c.code + (c.tbd ? ' (a definir)' : c.kind === 'fix' ? ' (' + money(c.val) + ')' : ' (' + c.val + '%)') : 'Cupom', sumDisc: discV ? '− ' + money(discV) : 'R$ 0,00', sumTotal: money(totalV),
-      confirmLabel: !ok ? 'Corrija o cupom' : !sessOk ? 'Escolha a sessão' : c.tbd ? 'Comprar sem desconto · ' + money(totalV) : totalV === 0 ? 'Confirmar compra (R$ 0,00)' : 'Pagar ' + money(totalV),
+      confirmLabel: !ok ? 'Corrija o cupom' : !sessOk ? 'Escolha a sessão' : c.tbd ? 'Comprar sem desconto · ' + money(payTotal) + (card ? ' em ' + pc.n + 'x' : '') : totalV === 0 ? 'Confirmar compra (R$ 0,00)' : 'Pagar ' + money(payTotal) + (card ? ' em ' + pc.n + 'x' : ''),
       confirmStyle: 'min-height:48px;border:0;border-radius:6px;font:inherit;font-size:15px;font-weight:600;' + (ok && sessOk ? 'background:#1D4ED8;color:#FFFFFF;cursor:pointer' : 'background:#F4F7FC;color:#5F6C88;cursor:not-allowed'),
       confirm: () => { if (ok && sessOk && (s.rcase === 'full' || s.rcase === 'pct')) this.setState({ tab: 'mine', used: s.used.concat([s.rcase === 'full' ? 1 : 3]) }); }
     };

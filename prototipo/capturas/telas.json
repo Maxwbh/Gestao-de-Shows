@@ -16,6 +16,7 @@
   ["KitsComprador.dc.html", "K04", [], {"state": {"tab": "page"}}],
   ["KitsComprador.dc.html", "K05", [], {"state": {"tab": "mine"}}],
   ["KitsComprador.dc.html", "K06", [], {"state": {"tab": "redeem"}}],
+  ["KitsComprador.dc.html", "K07", [], {"state": {"tab": "redeem", "rcase": "pct", "sess": "sab", "qty": 2, "pay": "card", "parc": 10}}],
   ["Configuracoes.dc.html", "S01", [], {"state": {"sec": "s1"}}],
   ["Configuracoes.dc.html", "S02", [], {"state": {"sec": "s2"}}],
   ["Configuracoes.dc.html", "S03", [], {"state": {"sec": "s3"}}],
