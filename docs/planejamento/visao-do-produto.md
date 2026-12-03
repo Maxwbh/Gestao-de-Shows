@@ -35,7 +35,7 @@ timeline
 
 | Ponto | Decisão do cliente | Onde está |
 |---|---|---|
-| O que vem no kit | Cupons de desconto para ingressos do espetáculo, de qualquer valor (R$) ou percentual, inclusive 100%. Não há troca de cupom por ingresso: o ingresso é comprado na tela de compra com o cupom | HU-160, HU-161, HU-165 |
+| O que vem no kit | **Kit Expressar** (definição de 03/12/2026): **5 ingressos gratuitos** (cupons de 100%) **+ 10 cupons de X%**, em qualquer setor e qualquer sessão. X é definido no cadastro ou informado depois pelo administrador. O cadastro aceita outros kits, com cupons de qualquer valor (R$) ou percentual. Não há troca de cupom por ingresso: o ingresso é comprado na tela de compra com o cupom | HU-160, HU-161, HU-162, HU-165 |
 | Quem compra o kit | Qualquer pessoa com o link; sem validação de matrícula | HU-163, HU-168 |
 | Pagamento do kit | À vista: Pix ou cartão em até 12x, como o ingresso | HU-053, HU-054, HU-163 |
 | Escolha do lugar | O titular do kit compra com o cupom **junto com o público**, quando a venda de ingressos abre. Reserva de lugares para kits só em setor de lugares numerados; no festival (área livre) não há reserva | HU-165, HU-166, HU-181 |
