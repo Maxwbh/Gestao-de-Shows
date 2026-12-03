@@ -227,7 +227,7 @@ class Component extends DCLogic {
       cliRes: show(s.found), search: () => this.setState({ found: true }),
       orders: [
         { id: '#48213', date: '02/12/2026 · Pix', what: 'Festival Expressar 2026 · Sáb 19/12 16:30 · 2 Plateia Inteira (área livre)', val: 'R$ 160,00', st: 'Pago', badge: badge('ok') },
-        { id: '#48102', date: '15/09/2026 · Pix', what: 'Festival Expressar 2026 · kit Família 4 (4 cupons Plateia, 2 usados, qualquer sessão)', val: 'R$ 280,00', st: 'Pago', badge: badge('ok') },
+        { id: '#48102', date: '15/09/2026 · Pix', what: 'Festival Expressar 2026 · Kit Expressar 2026 (5 cupons de 100% + 10 de 20%, qualquer setor e sessão, 3 usados)', val: 'R$ 400,00', st: 'Pago', badge: badge('ok') },
         { id: '#47011', date: '10/11/2025 · Cartão 3x', what: 'Festival Expressar 2025 · Sáb 13/12 · 1 Plateia Meia', val: 'R$ 35,00', st: 'Reembolsado', badge: badge('neu') }
       ].map(o => ({ ...o, resend: () => say('Ingresso do pedido ' + o.id + ' reenviado para maria.silva@email.com.'), rename: () => say('Nome do participante pode ser corrigido até o check-in. Alteração vai para a auditoria.'), refund: () => say('Reembolso aberto para ' + o.id + ' na fila do Financeiro.') })),
       lgpdExport: () => say('Arquivo com os dados de Maria Silva gerado. Exportação registrada na auditoria.'),

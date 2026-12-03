@@ -73,7 +73,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
     <!-- F03 -->
     <div style="{{ v.f3 }}">
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px">
-        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px"><span style="font-size: 13px; color: #5F6C88">Conciliados</span><strong style="display: block; font-family: Inter, Arial, sans-serif; font-size: 24px; font-weight: 700; margin-top: 4px">409</strong><span style="font-size: 13px; color: #5F6C88; font-size: 12px">pedido = transação do banco</span></div>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px"><span style="font-size: 13px; color: #5F6C88">Conciliados</span><strong style="display: block; font-family: Inter, Arial, sans-serif; font-size: 24px; font-weight: 700; margin-top: 4px">252</strong><span style="font-size: 13px; color: #5F6C88; font-size: 12px">pedido = transação do banco</span></div>
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px"><span style="font-size: 13px; color: #5F6C88">Divergências</span><strong style="display: block; font-family: Inter, Arial, sans-serif; font-size: 24px; font-weight: 700; margin-top: 4px; color: #B54708">{{ divCount }}</strong><span style="font-size: 13px; color: #5F6C88; font-size: 12px">precisam de ação</span></div>
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px"><span style="font-size: 13px; color: #5F6C88">Última conciliação</span><strong style="display: block; font-family: Inter, Arial, sans-serif; font-size: 24px; font-weight: 700; margin-top: 4px; font-size: 20px">03/12 06:00</strong><span style="font-size: 13px; color: #5F6C88; font-size: 12px">automática, diária</span></div>
       </div>
@@ -142,22 +142,22 @@ class Component extends DCLogic {
     return {
       tabs: TABS.map(([k, l]) => ({ label: l, style: tabBtn(s.tab === k), go: () => this.setState({ tab: k, toast: '' }) })), v,
       res: [
-        { label: 'Receita bruta', value: 'R$ 59.406', hint: 'ingressos R$ 27.540 · compras com cupom de kit R$ 3.194 · kits R$ 28.672' },
-        { label: 'Descontos', value: '− R$ 1.462', hint: 'cupons R$ 832 · kit Aluno 10% R$ 630' },
+        { label: 'Receita bruta', value: 'R$ 73.530', hint: 'ingressos sem cupom de kit R$ 3.050 · compras com cupom de kit R$ 10.080 · kits R$ 60.400' },
+        { label: 'Descontos', value: '− R$ 118', hint: 'cupons comuns (EXPRESSAR10 R$ 58 · FAMILIA20 R$ 60) · cupons de kit já abatidos no valor pago' },
         { label: 'Taxa de conveniência', value: 'R$ 0', hint: 'não cobrada' },
         { label: 'Reembolsos', value: '− R$ 1.120', hint: '9 pedidos concluídos' },
-        { label: 'Tarifas do banco', value: '− R$ 432', hint: 'cartão 4% · Pix sem tarifa' },
-        { label: 'Líquido', value: 'R$ 56.392', hint: 'R$ 54.952 já na conta' }
+        { label: 'Tarifas do banco', value: '− R$ 586', hint: 'cartão 4% de R$ 14.640 · Pix sem tarifa' },
+        { label: 'Líquido', value: 'R$ 71.706', hint: 'R$ 70.266 já na conta' }
       ].map((k, i) => ({ ...k, box: i === 5 ? kb + ';border-color:#1D4ED8;background:#F5F8FF' : kb })),
-      byMethod: [{ n: 'Pix', v: 'R$ 47.144', q: '428 pedidos' }, { n: 'Cartão (link C6)', v: 'R$ 10.800', q: '49 pedidos' }, { n: 'R$ 0,00 (cupom de 100% / cortesia)', v: 'R$ 0', q: '44 ingressos com cupom de 100% + 12 cortesias' }],
-      byCat: [{ n: 'Plateia', v: 'R$ 20.240', q: '303 ingressos' }, { n: 'Mezanino', v: 'R$ 6.180', q: '123 ingressos' }, { n: 'PCD', v: 'R$ 400', q: '10 ingressos' }, { n: 'Cadeirantes', v: 'R$ 720', q: '18 ingressos' }, { n: 'Compras com cupom de kit (valor pago)', v: 'R$ 3.194', q: '279 ingressos · Plateia 265 · Mezanino 14' }, { n: 'Kits (cupons vendidos)', v: 'R$ 28.672', q: '151 kits' }],
+      byMethod: [{ n: 'Pix', v: 'R$ 58.772', q: '219 pedidos · 117 kits' }, { n: 'Cartão (link C6)', v: 'R$ 14.640', q: '42 pedidos · 34 kits' }, { n: 'R$ 0,00 (cupom de 100% / cortesia)', v: 'R$ 0', q: '550 ingressos com cupom de 100% + 12 cortesias' }],
+      byCat: [{ n: 'Plateia (sem cupom de kit)', v: 'R$ 1.480', q: '22 ingressos' }, { n: 'Mezanino (sem cupom de kit)', v: 'R$ 450', q: '9 ingressos' }, { n: 'PCD', v: 'R$ 400', q: '10 ingressos' }, { n: 'Cadeirantes', v: 'R$ 720', q: '18 ingressos' }, { n: 'Compras com cupom de kit (valor pago)', v: 'R$ 10.080', q: '718 ingressos · 550 com 100% (R$ 0) · 168 com 20% (Plateia 126 · Mezanino 42)' }, { n: 'Kits (cupons vendidos)', v: 'R$ 60.400', q: '151 kits × R$ 400,00' }],
       recs: [
         { id: '#48250', c: 'Pedro Lima', m: 'Pix', v: 'R$ 80,00', t: '—', p: 'na hora', r: 'Aguardando pagamento', b: badge('warn') },
         { id: '#48213', c: 'Maria Silva', m: 'Pix', v: 'R$ 160,00', t: 'R$ 0,00', p: '02/12', r: 'Caiu 02/12', b: badge('ok') },
         { id: '#48210', c: 'Otávio Reis', m: 'Cartão 6x', v: 'R$ 400,00', t: 'R$ 16,00', p: '01/01/2027', r: 'Previsto', b: badge('inf') },
-        { id: '#47177', c: 'Carlos Lima', m: 'Pix', v: 'R$ 240,00', t: 'R$ 0,00', p: '15/10', r: 'Caiu 15/10', b: badge('ok') },
+        { id: '#47177', c: 'Carlos Lima', m: 'Pix', v: 'R$ 400,00', t: 'R$ 0,00', p: '15/10', r: 'Caiu 15/10', b: badge('ok') },
         { id: '#48155', c: 'Sônia Prado', m: 'Cartão 3x', v: 'R$ 120,00', t: 'R$ 4,80', p: '29/12', r: 'Reembolso pendente', b: badge('err') },
-        { id: '#47105', c: 'Maria Silva', m: 'Pix', v: 'R$ 280,00', t: 'R$ 0,00', p: '28/09', r: 'Caiu 28/09', b: badge('ok') }
+        { id: '#47105', c: 'Maria Silva', m: 'Pix', v: 'R$ 400,00', t: 'R$ 0,00', p: '28/09', r: 'Caiu 28/09', b: badge('ok') }
       ],
       csv: () => say('CSV exportado com os recebimentos do período.'),
       rF: RF.map(f => ({ label: f, style: pill(s.rF === f), pick: () => this.setState({ rF: f }) })), refs,
