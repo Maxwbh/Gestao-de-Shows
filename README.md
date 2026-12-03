@@ -13,7 +13,7 @@
 
 **Gestão de Shows** é o sistema de venda de ingressos e gestão de eventos de **uma produtora**. O produtor publica o show, desenha os setores no mapa do espaço, vende ingressos, kits e cupons, e faz o check-in na portaria. O pagamento cai **direto na conta da produtora**, sem intermediário e sem repasse.
 
-**Cliente foco:** Escola de Dança Expressar (Sete Lagoas/MG). O festival de fim de ano vende **kits de ingressos** 90 a 120 dias antes, e o dinheiro dos kits paga a produção do espetáculo. A **venda de ingressos** abre cerca de 60 dias antes, quando as famílias resgatam os ingressos do kit junto com o público. O administrador abre e fecha cada venda quando quiser, manualmente ou por data. [Detalhes](docs/planejamento/visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
+**Cliente foco:** Escola de Dança Expressar (Sete Lagoas/MG). O festival de fim de ano vende **kits de ingressos** 90 a 120 dias antes, e o dinheiro dos kits paga a produção do espetáculo. A **venda de ingressos** abre cerca de 60 dias antes, quando as famílias compram os ingressos com os cupons do kit, junto com o público. O administrador abre e fecha cada venda quando quiser, manualmente ou por data. [Detalhes](docs/planejamento/visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
 
 > [!NOTE]
 > O projeto está na fase de **planejamento**: HUs, arquitetura, estimativa e protótipo navegável da administração estão prontos. A arquitetura em Django foi aprovada; o código é o próximo passo.
@@ -32,7 +32,7 @@ Plataformas de ingresso genéricas cobram taxa por ingresso, seguram o dinheiro 
 | 🗺️ | **Mapa do espaço** | Setores e categorias desenhados no mapa; área livre ou assentos numerados no mesmo local; cota PCD do evento todo |
 | 💳 | **Pagamento direto** | Pix, cartão em até 12x (1x–6x sem juros, 7x–12x com juros) e boleto; o administrador escolhe os meios aceitos |
 | ⏱️ | **Reserva segura** | Lugar reservado por 5 min (configurável); boleto segura o lugar até a compensação |
-| 🎁 | **Kits e cupons** | Kits com lugares reservados e cupons de resgate; cupons de desconto com limites de uso, por tipo de ingresso, lote ou vários eventos |
+| 🎁 | **Kits e cupons** | Kits que geram cupons de desconto (R$ ou %, até 100%) usados na compra do ingresso, com reserva de lugares só em setor numerado; cupons de desconto com limites de uso, por tipo de ingresso, lote ou vários eventos |
 | 💲 | **Taxa de conveniência** | Definida na produtora: não cobrar, valor fixo (R$) ou percentual (%) |
 | 📱 | **Check-in** | QR Code por ingresso, equipe da portaria por evento, validação contra uso repetido |
 | 📊 | **Financeiro e relatórios** | Painel do evento, conciliação com o banco, vendas por setor, lote e meio de pagamento |
