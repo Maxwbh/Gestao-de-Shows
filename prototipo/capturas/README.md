@@ -17,4 +17,14 @@ node prototipo/capturas/capturar.js prototipo/capturas/telas.json /tmp/telas
 python3 prototipo/capturas/otimizar.py /tmp/telas docs/assets/telas
 ```
 
+Para a demonstração da administração (`administracao.html`, 30 telas e o formulário de novo cadastro), as imagens ficam em `docs/assets/telas/adm/`:
+
+```bash
+node prototipo/capturas/capturar-administracao.js /tmp/telas-adm
+```
+
+```bash
+python3 prototipo/capturas/otimizar.py /tmp/telas-adm docs/assets/telas/adm
+```
+
 As fontes Inter e JetBrains Mono precisam estar instaladas na máquina; sem elas, o navegador usa a fonte padrão.
