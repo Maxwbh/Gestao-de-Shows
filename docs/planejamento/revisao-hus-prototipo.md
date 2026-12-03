@@ -1,0 +1,194 @@
+# Revisão: HUs × protótipo × fluxos
+
+Revisão de 03/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../prototipo/README.md) e o [fluxo de telas](fluxo-de-telas.md), com os fluxos do administrador e do comprador revisados.
+
+## 1. Resumo
+
+- **Bem coberto:** criação de evento (assistente, rascunho, prévia, checklist, lotes), mapa do local e assentos com cota PCD, cupons e kits (administrador e comprador).
+- **Sem nenhuma tela (nem protótipo, nem wireframe):** configuração da produtora e conta de recebimento, equipe e perfis, painel do evento, participantes e cortesias, financeiro, adiar/cancelar evento e **todo o check-in**.
+- **Só em wireframe:** vitrine, página do evento, checkout (dados, pagamento, confirmação). O protótipo do comprador cobre apenas kits e escolha de assento.
+- **15 inconsistências** entre HUs, protótipo, fluxos e decisões recentes (seção 5). As mais importantes: cartão por formulário próprio × link do banco, taxa de serviço × decisão "sem taxa", categorias "Pista/Camarote" × mapa "VIP/Central/Lateral", e conta obrigatória para comprar.
+
+## 2. Matriz HU × tela (MVP)
+
+✓ coberto · ◐ parcial · W só wireframe · ✗ sem tela
+
+| Épico | HU | Situação | Onde / o que falta |
+|---|---|---|---|
+| EP01 | HU-001 Cadastro de comprador | ✗ | Sem tela; ver C4 (conta obrigatória) |
+| | HU-002 Login | ✗ | |
+| | HU-003 Produtora e conta de recebimento | ✗ | Checklist do assistente aponta "Configurar agora", mas a tela não existe |
+| | HU-004 Convite de colaboradores | ◐ | Só o atalho "Convidar equipe" em T07 |
+| | HU-005 Perfis de acesso | ✗ | |
+| EP02 | HU-010, 140, 141, 142, 143, 144 | ✓ | Assistente (T02–T05), prévia, checklist, gerar lotes |
+| | HU-011 Estágios | ✓ | Colunas em "Meus eventos" |
+| | HU-012 Publicar | ✓ | Revisão + T07 |
+| | HU-016 Perguntas de inscrição | ◐ | Só o link "Mais opções" |
+| | HU-017 Adiar · HU-018 Cancelar | ✗ | |
+| EP03 | HU-021, 022, 023, 025, 028, 029 | ✓ | Mapa do local e mapa de assentos |
+| | HU-020 Cadastro de locais | ◐ | Botão "+ Novo local" sem formulário |
+| | HU-026 Setor × categoria | ◐ | Categorias existem no mapa, mas a etapa Ingressos não as usa (C5) |
+| EP04 | HU-030 Tipos de ingresso · HU-031 Lotes | ◐ | Ingressos sem a coluna Categoria/Setor |
+| | HU-032 Meia-entrada | ◐ | Só o texto dos 40% |
+| | HU-035 Cortesias | ✗ | |
+| EP05 | HU-040, 041 Vitrine e busca | W | B01 |
+| | HU-042 Página do evento | W | B02 + prévia; o protótipo não junta ingressos, mapa e kits numa página |
+| EP06 | HU-050, 051, 053, 056 | W | B05–B07 |
+| | HU-052 Cupom | W/✓ | Wireframe; resgate de cupom de kit no protótipo |
+| | HU-054 Cartão | W | Wireframe contradiz a arquitetura (C1) |
+| | HU-055 Taxa | ◐ | Assistente e wireframes contradizem a decisão (C2) |
+| EP07 | HU-060 Meus ingressos · HU-063 Cancelamento · HU-066 Dados | ✗ | Só existe "Meus kits" |
+| EP08 | HU-070 QR · HU-071 Manual · HU-074 Alertas | ✗ | Nenhuma tela de portaria |
+| EP09 | HU-080, 081, 082 | ✗ | Só o item "Financeiro" no menu |
+| EP10 | HU-090, 130, 131, 132, 134, 135 | ✓ | Tela de cupons e cupom no assistente |
+| | HU-091 Comunicações automáticas | ✗ | |
+| EP11 | HU-100 Dashboard · HU-101 Participantes | ✗ | "Painel do evento" em "Meus eventos" não leva a nada |
+| EP12 | HU-112, 113, 114 | ✗ | |
+| EP13 | HU-120, 121, 122 | W | B07 |
+| EP14 | HU-160, 161, 162, 164, 165, 167, 168 | ✓ | Kits (administrador e comprador) |
+| | HU-163 Vender o kit | ◐ | Compra sem os dados do titular (C9) |
+| | HU-166 Reserva para kits | ◐ | Mapa do local não mostra "reservado para kits" (C12) |
+
+## 3. Fluxo do administrador (revisado)
+
+A ordem de **construção** continua 1-evento, 2-cupons, 3-espaços, 4-kits. Na **tela**, porém, o mapa vem antes dos ingressos, porque as categorias do mapa alimentam ingressos, cupons e kits.
+
+```mermaid
+flowchart TD
+  subgraph CFG["0 · Configuração inicial (uma vez)"]
+    C1["Dados da produtora e conta de recebimento<br/>+ Testar conexão (HU-003, HU-112)"]:::falta
+    C2["Equipe e perfis (HU-004, HU-005)"]:::falta
+  end
+  subgraph EVT["1 · Criar o evento (assistente)"]
+    E1["Básico (HU-010)"]
+    E2["Data e local (HU-020)"]
+    E3["3 · Mapa do local: setores, tipo,<br/>categoria, cota PCD (HU-025, 026, 029)"]
+    E4["Ingressos por categoria + lotes + meia<br/>(HU-030, 031, 032, 144)"]
+    E5["Revisão: 2 · cupom de lançamento (HU-130)<br/>checklist, prévia (HU-142, 143)"]
+  end
+  subgraph KIT["4 · Kits"]
+    K1["Cadastro de kits por evento<br/>(HU-160, 161, 166)"]
+  end
+  subgraph OPE["Durante as vendas"]
+    O1["Painel do evento: vendas por setor,<br/>cupons, kits (HU-100, 167)"]:::falta
+    O2["Definir desconto pendente (HU-162)"]
+    O3["Participantes e cortesias (HU-101, 035)"]:::falta
+    O4["Adiar ou cancelar (HU-017, 018)"]:::falta
+  end
+  subgraph DIA["Dia do evento"]
+    D1["Check-in por QR e manual<br/>(HU-070, 071, 074)"]:::falta
+  end
+  subgraph POS["Depois do evento"]
+    P1["Financeiro, recebimentos e reembolsos<br/>(HU-080, 081, 082)"]:::falta
+    P2["Relatórios (HU-101, 103)"]:::falta
+  end
+  C1 --> E1
+  C2 -.-> D1
+  E1 --> E2 -->|"separar por área?"| E3 --> E4 --> E5
+  E2 -->|"setor único"| E4
+  E5 -->|"Publicar"| PUB["T07 · Evento no ar"]
+  PUB --> K1
+  PUB --> O1
+  K1 --> O1
+  O1 --> O2
+  O1 --> O3
+  O1 --> O4
+  O1 --> D1 --> P1 --> P2
+  classDef falta stroke:#B42318,stroke-width:2px,stroke-dasharray:4 3
+```
+
+Caixas com borda tracejada vermelha: **sem tela** no protótipo.
+
+**Achados do fluxo do administrador**
+1. Não existe o passo 0. Sem a conta de recebimento configurada, o checklist bloqueia a publicação, mas não há onde resolver.
+2. Kits ficam fora do caminho do evento: a tela de kits não tem seletor de evento e "Próximos passos" (T07) não oferece "Criar kit".
+3. Depois de publicar, o administrador não tem para onde ir: não há painel do evento, lista de participantes, cortesias, adiar/cancelar nem financeiro.
+4. O dia do evento não tem nenhuma tela.
+5. A navegação muda entre as telas: "Meus eventos" tem Relatórios e não tem Kits; "Cupons" não tem Kits nem Relatórios; "Kits" não tem Relatórios. Proposta de menu único: **Eventos · Cupons · Kits · Financeiro · Relatórios · Configurações**.
+
+## 4. Fluxo do comprador (revisado)
+
+Três caminhos que se encontram no mesmo checkout: ingresso avulso, compra de kit e resgate de cupom de kit.
+
+```mermaid
+flowchart TD
+  IN["Link compartilhado (com ou sem ?cupom=)<br/>ou vitrine (HU-040)"] --> PG["Página do evento: ingressos por setor,<br/>mapa e Kits e pacotes (HU-042, 028, 168)"]
+  PG -->|"A · ingresso avulso"| SET{"Tipo do setor"}
+  SET -->|"área livre"| QTD["Quantidade por tipo<br/>(inteira, meia)"]
+  SET -->|"numerado"| LUG["Escolher lugares (HU-023)"]
+  PG -->|"B · comprar kit"| KT["Kit escolhido"]
+  CUP["C · recebi um cupom de kit"] --> PG
+  PG -->|"C · com cupom de kit"| RES["Só os ingressos do setor do cupom,<br/>1 ingresso (HU-165)"]
+  QTD --> RSV["Reserva temporária (HU-050)"]
+  LUG --> RSV
+  RES --> RSV
+  RSV --> ID["Identificação: e-mail e CPF<br/>(convidado ou login) — ver C4"]
+  KT --> ID
+  ID --> DAD["Dados dos participantes ou do titular do kit<br/>(HU-051, 163)"]
+  DAD --> TOT{"Total do pedido"}
+  TOT -->|"R$ 0,00 (cupom já pago, gratuito)"| OK
+  TOT -->|"desconto a definir"| AV["Aviso: compra sem desconto<br/>(HU-162)"]
+  AV -->|"compra assim mesmo"| PAY
+  AV -->|"esperar"| PG
+  TOT -->|"valor a pagar"| PAY["Pagamento: Pix com QR ou<br/>link de cartão do banco (C6)"]
+  PAY -->|"aviso de pagamento da Cobranca-API"| OK["Pedido confirmado<br/>(HU-056, 120, 121)"]
+  RSV -.->|"tempo esgotado"| EXP["Lugares liberados;<br/>cobrança cancelada"]
+  EXP --> PG
+  OK -->|"ingressos"| MI["Meus ingressos (HU-060)<br/>cancelar (HU-063)"]:::falta
+  OK -->|"kit"| MK["Meus kits: cupons para distribuir (HU-164)"]
+  MK --> CUP
+  MI --> CHK["Check-in na portaria"]
+  classDef falta stroke:#B42318,stroke-width:2px,stroke-dasharray:4 3
+```
+
+**Achados do fluxo do comprador**
+1. O fluxo 4.1 do documento de telas não tem os caminhos de kit; eles estão só na seção 5. Proposta: usar o fluxo acima como único.
+2. Compra de kit vai direto ao pagamento, sem dados do titular, que é quem recebe os cupons por e-mail (C9).
+3. Conta obrigatória para comprar (HU-001) com convidado só na Release 3 (HU-059). Para 400 pessoas, 2 vezes por ano, criar conta é atrito sem retorno (C4).
+4. Cartão aparece como formulário próprio com 3DS; na arquitetura o cartão é um link do banco (C1). O comprador sai do site, paga no banco e volta para uma página de retorno.
+5. "Meus ingressos" e o cancelamento não têm tela; só "Meus kits" existe.
+6. Cupom comum e cupom de kit não acumulam (HU-164), mas o checkout não diz o que acontece se a pessoa tentar usar os dois (C14).
+
+## 5. Inconsistências e correções propostas
+
+| # | Onde | Problema | Correção proposta |
+|---|---|---|---|
+| C1 | HU-054, B06 | Cartão "tokenizado, 3DS, antifraude" na tela | Reescrever HU-054: link de pagamento do banco (C6) pela Cobranca-API, página de retorno, link cancelado quando a reserva expira, parcelas definidas no link |
+| C2 | HU-055, assistente (etapa Ingressos), B02, B06 | "Taxa de serviço paga pelo comprador/absorvida" e taxa somada no total | Trocar por "Taxa de conveniência: não cobrar (padrão) / cobrar"; sem taxa, nada de taxa nas telas do comprador |
+| C3 | HU-050 e fluxo (15 min) × arquitetura (10 min) | Tempo de reserva diferente | Alinhar em 15 min configurável; Pix expira junto com a reserva |
+| C4 | HU-001, HU-059, B05 | Conta obrigatória no MVP; convidado só na R3, mas o fluxo já oferece | Levar HU-059 (convidado) para o MVP; "Meus ingressos" por link enviado ao e-mail |
+| C5 | Assistente (modelos "Pista + Camarote"), Cupons ("Pista — Inteira", "Camarote") × mapa (VIP, Central, Lateral, PCD) | Categorias diferentes em cada tela | Ingressos, cupons e kits usam as categorias do mapa do evento |
+| C6 | Kits e Kits do comprador ("Setor Norte") × mapa | Setor Norte não existe no mapa de exemplo | Incluir "Setor Norte" no mapa de exemplo (é o setor pedido no Exemplo 5) |
+| C7 | Menus de todas as telas do administrador | Itens diferentes em cada tela | Menu único: Eventos · Cupons · Kits · Financeiro · Relatórios · Configurações; "Criar kit" nos próximos passos do T07 |
+| C8 | Tela de kits | Sem evento selecionado | Seletor de evento no topo (o kit pertence a um evento, HU-160) |
+| C9 | Compra do kit (comprador) | Sem dados do titular | Nome, CPF e e-mail do titular antes do pagamento |
+| C10 | B07 | "Adicionar à carteira" é HU-064 (Release 3) | Tirar do wireframe do MVP |
+| C11 | HU-072 (offline, Release 2) × arquitetura (PWA offline como base) | Escopo diferente | MVP com check-in online (HU-070/071) e lista impressa de reserva; offline na Release 2 |
+| C12 | HU-166 × mapa do local | Mapa não mostra o que está reservado para kits | Mostrar "reservado para kits" por setor no mapa e no painel |
+| C13 | Protótipo (local com 2.000 lugares) | Porte real é ~400 pessoas | Ajustar os números de exemplo para ~400 (opcional) |
+| C14 | B06 | Cupom comum + cupom de kit | Mensagem: "O cupom de kit não acumula com outros cupons" e manter só o de kit |
+| C15 | Fluxo 4.1 | Sem os caminhos de kit | Substituir pelo fluxo da seção 4 |
+
+## 6. Telas que faltam no protótipo (ordem sugerida)
+
+**Administrador**
+1. Configurações: dados da produtora, conta de recebimento com "Testar conexão", equipe e perfis (HU-003, 004, 005, 112).
+2. Painel do evento: vendas por setor e categoria, cupons, kits, reservado para kits, atalhos (HU-100, 167).
+3. Participantes e cortesias (HU-101, 035).
+4. Adiar ou cancelar evento (HU-017, 018).
+5. Financeiro: recebimentos, reembolsos (HU-080, 081, 082).
+
+**Portaria**
+6. Leitura de QR (verde/vermelho), busca manual e alertas de meia (HU-070, 071, 074).
+
+**Comprador**
+7. Página do evento completa: ingressos por setor + mapa + kits (HU-042, 028, 168).
+8. Checkout: identificação, participantes, pagamento Pix e link de cartão, confirmação (HU-050 a 056, 120).
+9. Meus ingressos e cancelamento (HU-060, 063).
+
+## 7. Decisões necessárias
+
+1. Checkout como convidado no MVP (C4)?
+2. Tempo de reserva: 15 min configurável (C3)?
+3. Check-in offline fica para a Release 2 (C11)?
+4. Incluir "Setor Norte" no mapa de exemplo e ajustar o porte para ~400 pessoas (C6, C13)?
