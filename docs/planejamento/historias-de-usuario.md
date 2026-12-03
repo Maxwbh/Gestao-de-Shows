@@ -22,7 +22,7 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | EP12 | Administração do sistema e LGPD | HU-110 a HU-116 |
 | EP13 | Confirmação, emissão e entrega | HU-120 a HU-122 |
 | EP14 | Kits de ingressos e cupons de kit | HU-160 a HU-168 |
-| EP15 | Cadastros da administração | HU-170 a HU-177 |
+| EP15 | Cadastros da administração | HU-170 a HU-180 |
 
 ## Prioridade 1 — Jornada do administrador
 
@@ -336,6 +336,7 @@ E ao abri-lo continuo da última etapa preenchida
 - A soma das capacidades dos setores de um evento não passa da capacidade máxima do local.
 - Mapa de localização (geolocalização) na página do evento.
 - Local em uso por evento não é excluído, só inativado (HU-177).
+- A lista permite buscar por nome e cidade. Ao salvar, validar endereço, fuso e capacidade inteira positiva. O botão **Salvar e abrir mapa** leva ao editor do mesmo local. Ao inativá-lo, manter os eventos vinculados consultáveis.
 
 ### HU-021 — Setores do evento · M · NV
 **Como** produtor, **quero** dividir o local em setores (ex.: VIP, Central, Lateral) com capacidade própria e uma **categoria de ingresso** desenhados no mapa do espaço (HU-170), **para** controlar a lotação de cada área.
@@ -1134,6 +1135,7 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 - Ingressos (HU-030, HU-144), cupons (HU-132) e kits (HU-161) escolhem categorias do mapa do evento, nunca texto livre.
 - Renomear uma categoria num evento com vendas mantém o nome da época da venda nos pedidos.
 - Exemplos de configuração: VIP (numerado), Central, Lateral, Setor Norte, PCD (área de acessibilidade).
+- O editor indica o local e a versão em edição. Antes de publicar, comparar capacidade dos setores ativos com o limite do local e listar os conflitos. Setores numerados contam lugares cadastrados e respeitam os bloqueios da sessão.
 
 ### HU-171 — Tipos de entrada e regras de meia-entrada · M · NV
 **Como** produtor, **quero** cadastrar os tipos de entrada (inteira, meia-entrada e outros), com regra de preço e documentos exigidos, **para** criar ingressos sem repetir regras e cumprir a lei.
@@ -1143,6 +1145,7 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 - Exemplos de configuração: Inteira; Meia-entrada estudante (carteira CIE); Meia-entrada idoso (documento com foto, 60+); Meia-entrada PCD e acompanhante; Meia ID Jovem; Promocional (valor fixo, sem documento).
 - Ao criar ingresso no evento (HU-030, HU-144) o produtor escolhe categoria × tipos de entrada; o preço da meia é calculado pela regra.
 - Alerta se a soma dos ingressos da cota de meia ficar abaixo de 40% dos disponíveis.
+- Ao escolher percentual ou valor fixo, mostrar unidade, validar a faixa e pré-visualizar a regra com um valor de inteira. Tipos já utilizados mantêm a regra aplicada no pedido. Mudanças nas regras de meia-entrada dependem de validação antes da publicação.
 
 ### HU-172 — Políticas e textos legais · M · NV
 **Como** administrador, **quero** manter os Termos de Uso, a Política de Privacidade e as políticas padrão de cancelamento, transferência e meia-entrada, **para** exibi-las no site e registrar o aceite do comprador.
@@ -1152,6 +1155,7 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 - O pedido guarda a versão aceita pelo comprador (data, hora, IP).
 - A política de cancelamento padrão já vem com o arrependimento de 7 dias (CDC art. 49) e não pode retirá-lo.
 - O evento usa as políticas padrão ou um texto próprio (HU-019).
+- Uma versão publicada fica somente leitura. Para alterar, criar rascunho com base na versão atual, pré-visualizar e publicar com registro do responsável. Confirmar a substituição da versão vigente.
 
 ### HU-173 — Modelos de e-mail · M · OD
 **Como** produtor, **quero** editar os modelos de e-mail enviados pelo sistema, **para** usar a linguagem da produtora.
@@ -1162,6 +1166,7 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 - Pré-visualização com dados de exemplo e "Enviar teste para mim".
 - Modelos de sistema podem ser editados, mas não excluídos; "Restaurar texto padrão".
 - Log de envio por destinatário (HU-091).
+- O preview valida variáveis do tipo de mensagem e identifica as desconhecidas. O envio de teste vai ao endereço do usuário autenticado e não altera os envios programados.
 
 ### HU-174 — Parceiros e patrocinadores · S · NV
 **Como** produtor, **quero** cadastrar parceiros e patrocinadores (nome, CNPJ/CPF, contato, e-mail), **para** emitir cortesias em lote e vender kits de patrocínio sabendo para quem foram.
@@ -1169,6 +1174,7 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 **Critérios de aceite**
 - Usado na emissão de cortesias (HU-035) e opcionalmente no kit (HU-163) e no cupom (HU-136).
 - Relatório por parceiro: cortesias, kits e cupons usados.
+- Buscar por nome e documento autorizado. Inativação retira o parceiro de novas associações. Os vínculos de cortesia, cupom e kit continuam na ficha histórica.
 
 ### HU-175 — Clientes e pedidos · M · SY
 **Como** administrador ou produtor, **quero** localizar um cliente e seus pedidos, **para** resolver chamados (reenviar ingresso, corrigir nome, cancelar).
@@ -1178,6 +1184,7 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 - Ficha do cliente: dados de contato, consentimentos (HU-114), pedidos com situação, ingressos, kits e cupons.
 - Ações: reenviar ingresso ou cupons, corrigir nome do participante (até o check-in), abrir reembolso, exportar ou anonimizar os dados a pedido do titular (LGPD, HU-066).
 - Toda ação fica na auditoria.
+- Mostrar contato mascarado na lista e revelar somente com permissão. Reenvio informa destinatário mascarado e registra resultado. Cancelamento e reembolso seguem HU-082. Correções e pedidos de privacidade registram motivo e responsável.
 
 ### HU-176 — Equipe da portaria por evento · M · NV
 **Como** produtor, **quero** escolher quem trabalha na portaria de cada evento e entregar o acesso pelo celular, **para** que o check-in funcione no dia sem configurar nada na hora.
@@ -1187,6 +1194,7 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 - Acesso pelo link do evento + login do usuário; um QR na tela facilita abrir no celular.
 - Teste do leitor antes do evento com um ingresso de teste que não conta presença.
 - O acesso da Portaria ao evento termina 24 h depois do fim do evento.
+- Um operador revogado perde acesso ao evento nas novas requisições. O teste de leitura deve indicar ingresso válido, já utilizado ou inválido e não alterar o relatório de presença.
 
 ### HU-177 — Regras gerais dos cadastros · M · NV
 **Como** administrador, **quero** que todos os cadastros sigam as mesmas regras, **para** não perder histórico nem quebrar eventos já vendidos.
@@ -1197,4 +1205,26 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 - Lista com busca, filtro por situação e ordenação; formulário em painel lateral; "Salvar" só habilitado com os obrigatórios preenchidos; mensagem de erro junto ao campo.
 - Criação, alteração e inativação registradas na auditoria (HU-113).
 - Permissão de cada cadastro conforme a matriz de perfis (HU-005).
+- Aplicar a unicidade normalizada aos catálogos com chave de nome, no escopo da produtora ou do cadastro pai. Clientes, pedidos e versões usam identificadores próprios. Disputas por duplicidade mantêm os campos preenchidos e mostram o erro no formulário. Inativar exige confirmação com indicação dos vínculos. Reativar revalida as regras atuais.
 
+### HU-178 — Versionar e aplicar mapa do local · M · NV
+**Como** produtor, **quero** publicar versões do mapa e escolher qual usar no evento, **para** reaproveitar o local sem alterar vendas existentes.
+
+**Critérios de aceite**
+- Criar rascunho de uma versão existente, editar setores e assentos e validar capacidade e vínculos antes de publicar.
+- Registrar o identificador da versão usada no evento. Aplicar outra versão exige revisar ingressos, cupons e kits vinculados.
+- Com reserva ativa ou venda confirmada, impedir a troca que invalide assento ou categoria em uso. A tentativa identifica os vínculos e mantém o mapa vigente.
+
+### HU-179 — Manter categorias de evento · M · NV
+**Como** produtor, **quero** manter a lista de categorias usada no assistente e na vitrine, **para** classificar meus eventos de modo consistente.
+
+**Critérios de aceite**
+- Criar, editar, inativar e reativar categorias de evento seguindo HU-177. O formulário pede nome e aceita descrição opcional.
+- O assistente lista categorias ativas. Alterar ou inativar uma categoria preserva os vínculos e o histórico dos eventos existentes.
+
+### HU-180 — Acompanhar solicitações de privacidade · M · NV
+**Como** responsável pelos dados da produtora, **quero** registrar e acompanhar solicitações de titulares, **para** executar o atendimento com rastreabilidade.
+
+**Critérios de aceite**
+- A ficha registra protocolo, tipo, solicitante, responsável, situação e histórico das ações. O acesso exige permissão específica e confirmação de identidade antes de entregar ou alterar dados.
+- O encerramento registra o resultado e eventual retenção necessária conforme política aprovada. O log registra ação e responsável com dados pessoais minimizados.

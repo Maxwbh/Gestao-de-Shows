@@ -22,7 +22,7 @@ Construir o sistema próprio de **uma única produtora**, que cubra o ciclo comp
 | Sympla | Vitrine pública e busca; página do evento; lotes com virada automática; cupons de desconto; taxa de serviço repassável ao comprador; app do organizador com check-in por QR Code/manual e níveis de acesso por colaborador; painel de vendas em tempo real; edição de participante até 24h antes; repasse financeiro ao produtor. |
 | Odoo 20 — Eventos | Estágios do evento (kanban: novo → reservado → anunciado → encerrado → cancelado); modelos/tipos de evento; tipos de ingresso com preço, limite e período de venda; perguntas de inscrição por participante ou por pedido; agendamento automático de e-mails/SMS (após inscrição, X dias antes, após o evento); impressão de crachás; status do participante (não confirmado, inscrito, presente, cancelado); **combos de ingresso** (ingresso + produto adicional, ex.: kit lanche, com tributação própria). |
 
-O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [arquitetura.md](arquitetura.md): produto em Django primeiro, migração para Oracle APEX depois.
+O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [arquitetura.md](arquitetura.md): Django + PostgreSQL, aprovado em 03/12/2026.
 
 **Fontes consultadas**
 

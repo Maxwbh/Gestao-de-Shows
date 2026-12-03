@@ -5,8 +5,8 @@
 
 <p>
   <img alt="Status: planejamento" src="https://img.shields.io/badge/status-planejamento-0D1B4B?style=flat-square">
-  <img alt="Fase 1: Django" src="https://img.shields.io/badge/fase%201-Django%20%2B%20PostgreSQL-1D4ED8?style=flat-square">
-  <img alt="Fase 2: Oracle APEX" src="https://img.shields.io/badge/fase%202-Oracle%20APEX-0891B2?style=flat-square">
+  <img alt="Stack: Django + PostgreSQL" src="https://img.shields.io/badge/stack-Django%20%2B%20PostgreSQL-1D4ED8?style=flat-square">
+  <img alt="Interface: HTMX" src="https://img.shields.io/badge/interface-HTMX-0891B2?style=flat-square">
   <img alt="Pagamentos: Cobranca-API" src="https://img.shields.io/badge/pagamentos-Cobranca--API-06B6D4?style=flat-square">
   <img alt="Identidade M&S v0.7" src="https://img.shields.io/badge/identidade-M%26S%20v0.7-0B1533?style=flat-square">
 </p>
@@ -14,7 +14,7 @@
 **Gestão de Shows** é o sistema de venda de ingressos e gestão de eventos de **uma produtora**. O produtor publica o show, desenha os setores no mapa do espaço, vende ingressos, kits e cupons, e faz o check-in na portaria. O pagamento cai **direto na conta da produtora**, sem intermediário e sem repasse.
 
 > [!NOTE]
-> O projeto está na fase de **planejamento**: HUs, arquitetura, estimativa e protótipo navegável da administração estão prontos. O código da Fase 1 (Django) é o próximo passo.
+> O projeto está na fase de **planejamento**: HUs, arquitetura, estimativa e protótipo navegável da administração estão prontos. A arquitetura em Django foi aprovada; o código é o próximo passo.
 
 ---
 
@@ -50,23 +50,28 @@ flowchart LR
     N --> E[E-mail e entrega<br/>do ingresso]
 ```
 
-| Fase | Tecnologia | Quando |
-|---|---|---|
-| **1 — Produto** | Django + PostgreSQL + Django REST Framework | Primeiro: é o que vai para a produtora |
-| **2 — Migração** | Oracle Database + PL/SQL + APEX + ORDS (sem licença paga) | Na virada entre dois eventos, com o mesmo contrato de API e os mesmos testes |
+**Arquitetura aprovada em 03/12/2026: Django.**
+
+| Componente | Tecnologia |
+|---|---|
+| Aplicação | Django em monólito modular |
+| Banco | PostgreSQL |
+| Interface | Templates Django + HTMX, JavaScript no mapa |
+| API | Django REST Framework com contrato OpenAPI |
+| Tarefas | Worker assíncrono + Redis (emissão, e-mail, limpeza de reservas) |
+| Entrega | Docker Compose e GitHub Actions |
 
 Detalhes em [arquitetura.md](docs/planejamento/arquitetura.md).
 
 ## Roadmap
 
 - [x] Visão do produto, HUs e critérios de aceite
-- [x] Arquitetura Django → APEX e integração com a Cobranca-API
+- [x] Arquitetura Django aprovada e integração com a Cobranca-API
 - [x] Protótipo navegável da administração (14 telas)
 - [x] Identidade visual M&S v0.7 aprovada
 - [ ] **Release 1 — MVP:** vender e validar ingressos (administração primeiro, depois comprador e check-in)
 - [ ] **Release 2 — Operação profissional:** transferência de ingresso, fila virtual, conciliação com o banco, parceiros
 - [ ] **Release 3 — Diferenciais:** lista de espera e outros extras
-- [ ] **Migração para APEX** depois do primeiro evento
 
 Lista completa das HUs por release em [roadmap.md](docs/planejamento/roadmap.md).
 
@@ -74,7 +79,8 @@ Lista completa das HUs por release em [roadmap.md](docs/planejamento/roadmap.md)
 
 O protótipo da administração cobre eventos, mapa do espaço, cupons, kits, cadastros, configurações, financeiro, relatórios e portaria.
 
-- Arquivo navegável: [`prototipo/gestao-de-shows-prototipo.html`](prototipo/gestao-de-shows-prototipo.html) (baixe e abra no navegador)
+- Fluxo principal: [`prototipo/gestao-de-shows-prototipo.html`](prototipo/gestao-de-shows-prototipo.html) (baixe e abra no navegador)
+- Administração e cadastros: [`prototipo/administracao.html`](prototipo/administracao.html)
 - Fonte das telas e mapa das HUs: [`prototipo/`](prototipo/)
 
 ## Documentação
@@ -87,19 +93,20 @@ O protótipo da administração cobre eventos, mapa do espaço, cupons, kits, ca
 | [Histórias de usuário](docs/planejamento/historias-de-usuario.md) | Épicos e HUs com critérios de aceite; mapa da administração (menu × telas × HUs) |
 | [Roadmap](docs/planejamento/roadmap.md) | Priorização (MoSCoW) e releases |
 | [Fluxo de telas](docs/planejamento/fluxo-de-telas.md) | Wireframes da criação de evento, mapa, cupom, compra e kits |
+| [Administração](docs/planejamento/administracao.md) | Fluxos administrativos, cadastros e matriz de cobertura do protótipo |
 
 **Técnica**
 
 | Documento | Conteúdo |
 |---|---|
-| [Arquitetura](docs/planejamento/arquitetura.md) | Django primeiro, APEX depois; pagamentos pela Cobranca-API |
-| [Estimativa](docs/planejamento/estimativa.md) | Esforço do MVP e do plano Django → APEX |
+| [Arquitetura](docs/planejamento/arquitetura.md) | Django + PostgreSQL + API REST; pagamentos pela Cobranca-API |
+| [Estimativa](docs/planejamento/estimativa.md) | Esforço do MVP em Django e comparação com APEX e Odoo |
 
 **Revisões**
 
 | Documento | Conteúdo |
 |---|---|
-| [Revisão do MVP](docs/planejamento/revisao-mvp.md) | HUs, processo, prioridades e identidade visual |
+| [Revisão do MVP](docs/planejamento/revisao-mvp.md) | HUs, processo, prioridades, arquitetura aprovada e identidade visual |
 | [Revisão HUs × protótipo](docs/planejamento/revisao-hus-prototipo.md) | Fluxos do administrador e do comprador revisados; decisões registradas |
 
 ## Identidade visual
@@ -122,7 +129,7 @@ Gestao-de-Shows/
 ├── docs/
 │   ├── planejamento/   visão, HUs, roadmap, arquitetura, estimativa e revisões
 │   └── assets/readme/  banner e paleta deste README
-├── prototipo/          telas do protótipo navegável e versão standalone
+├── prototipo/          telas do protótipo e versões navegáveis (fluxo e administração)
 └── marca/              kit de marca M&S do Brasil v0.7
 ```
 
