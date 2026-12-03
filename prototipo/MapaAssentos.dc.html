@@ -22,14 +22,15 @@ a{color:#1D4ED8}a:hover{color:#1E40AF}
     <a href="MapaLocal.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #5F6C88; font-size: 14px; font-weight: 500; text-decoration: none">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Mapa de setores</a>
     <div style="display: flex; flex-direction: column; align-items: center">
-      <strong style="font-size: 16px">Setor VIP · assentos numerados</strong>
-      <span style="font-size: 12px; color: #5F6C88">Arena Centro · modelo sala de cinema · 140 lugares</span>
+      <strong style="font-size: 16px">Plateia numerada · assentos numerados</strong>
+      <span style="font-size: 12px; color: #5F6C88">Auditório de exemplo · modelo sala de cinema · 140 lugares</span>
     </div>
     <div role="group" aria-label="Visão" style="display: inline-flex; border: 1px solid #CBD5E1; border-radius: 6px; overflow: hidden">
       <button onClick="{{ viewAdmin }}" style="{{ adminTab }}">Edição (administrador)</button>
       <button onClick="{{ viewBuyer }}" style="{{ buyerTab }}">Compra (comprador)</button>
     </div>
   </header>
+  <div role="note" style="margin: 16px 24px 0; padding: 10px 14px; border: 1px solid #1D4ED8; border-radius: 6px; background: #E6EDFA; color: #1E3A8A; font-size: 14px; font-weight: 600">ℹ Exemplo do recurso de lugares numerados. O Festival Expressar usa só área livre.</div>
 
   <div style="display: flex; flex-wrap: wrap; gap: 16px; padding: 20px 24px; align-items: flex-start">
     <section aria-label="Mapa de assentos" style="flex: 999 1 620px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
@@ -60,7 +61,7 @@ a{color:#1D4ED8}a:hover{color:#1E40AF}
               <span style="width: 22px; text-align: center; font-size: 13px; font-weight: 700; color: #5F6C88">{{ r.letter }}</span>
             </div>
           </sc-for>
-          <span style="margin-top: 10px; font-size: 12px; font-weight: 600; color: #5F6C88">↓ ENTRADA · rota acessível pelo corredor central</span>
+          <span style="margin-top: 10px; font-size: 12px; font-weight: 600; color: #5F6C88">↓ ENTRADA · rota acessível pelo corredor do meio</span>
         </div>
       </div>
 
