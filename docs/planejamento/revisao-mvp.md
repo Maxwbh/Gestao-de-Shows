@@ -28,9 +28,9 @@ A branch reúne 121 histórias de usuário. A sequência de construção começa
 
 O produtor mantém a prioridade de construção. As entregas 3 e 4 conservam o escopo da Release 1 e dependem da validação das regras de acessibilidade e dos kits. Cartão, estorno e relatórios são homologados conforme a programação da release, após a primeira jornada operável.
 
-## Arquitetura recomendada
+## Arquitetura aprovada
 
-> **Atualização (03/12/2026):** decidido entregar em Django e depois migrar para Oracle APEX. Ver [arquitetura.md](arquitetura.md).
+> **Atualização (03/12/2026):** aprovado Django + PostgreSQL. A tabela abaixo registra as alternativas avaliadas. Ver [arquitetura.md](arquitetura.md).
 
 **Aplicação própria em monólito modular com Django e PostgreSQL**, interface web responsiva e um processo de tarefas assíncronas. Usar páginas renderizadas no servidor para painel, vitrine e checkout e JavaScript localizado para assistente, mapa e leitura de QR. A API interna do mapa e a integração com o provedor podem evoluir sem criar uma segunda aplicação no MVP.
 
