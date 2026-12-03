@@ -67,7 +67,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         </div>
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
           <h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700; margin: 0">Taxa de conveniência</h2>
-          <span style="font-size: 13px; color: #5F6C88">Cobrada do comprador por ingresso pago, é receita da produtora. Não se aplica a eventos gratuitos, cortesias e ingressos resgatados com cupom de kit.</span>
+          <span style="font-size: 13px; color: #5F6C88">Cobrada do comprador por ingresso pago, é receita da produtora. Não se aplica a eventos gratuitos, cortesias e ingressos comprados com cupom de kit.</span>
           <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ taxaOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
           <div style="{{ taxaValShow }}"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; max-width: 260px">{{ taxaValLabel }}<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ taxaVal }}"></label></div>
           <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">{{ taxaMsg }}</div>
