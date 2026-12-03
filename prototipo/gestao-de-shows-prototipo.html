@@ -53,8 +53,8 @@ label{display:grid;gap:5px;margin:12px 0;font-weight:bold}input,select,textarea{
 <nav id="steps" aria-label="Etapas"></nav>
 <div class="layout"><article class="card">
 <form class="screen" id="basics"><h2>Dados básicos</h2>
-<label>Nome do evento<input id="eventName" required placeholder="Festival da Serra"></label>
-<label>Categoria<select id="category"><option>Show</option><option>Festival</option><option>Espetáculo</option></select></label>
+<label>Nome do evento<input id="eventName" required placeholder="Festival Expressar 2026"></label>
+<label>Categoria<select id="category"><option>Show</option><option>Festival</option><option>Espetáculo</option><option>Dança</option></select></label>
 <label>Descrição<textarea id="description" rows="3"></textarea></label>
 <label>Imagem de capa<input id="cover" type="file" accept="image/*"></label>
 <div class="actions"><button type="button" id="sample">Preencher exemplo</button><button class="primary">Continuar</button></div></form>
@@ -64,9 +64,9 @@ label{display:grid;gap:5px;margin:12px 0;font-weight:bold}input,select,textarea{
 <label>Local<input id="venue" required></label><label>Endereço<input id="address" required></label>
 <div class="actions"><button type="button" data-back>Voltar</button><button class="primary">Continuar</button></div></form>
 <form class="screen" id="inventory" hidden><h2>Setor, ingresso e lote</h2>
-<div class="pair"><label>Setor<input id="sector" required value="Pista"></label><label>Tipo de ingresso<input id="ticket" required value="Inteira"></label></div>
+<div class="pair"><label>Setor<input id="sector" required value="Plateia"></label><label>Tipo de ingresso<input id="ticket" required value="Inteira"></label></div>
 <label>Lote<input id="batch" required value="1º lote"></label>
-<div class="pair"><label>Preço em R$<input id="price" type="number" required min="0" step=".01" value="80"></label><label>Quantidade<input id="capacity" type="number" required min="1" step="1" value="100"></label></div>
+<div class="pair"><label>Preço em R$<input id="price" type="number" required min="0" step=".01" value="80"></label><label>Quantidade<input id="capacity" type="number" required min="1" step="1" value="400"></label></div>
 <div class="actions"><button type="button" data-back>Voltar</button><button class="primary">Revisar evento</button></div></form>
 <section class="screen" hidden><h2>Revisar evento</h2><div id="checklist"></div><div class="actions"><button type="button" data-back>Voltar</button><button type="button" data-coupon>Criar cupom</button><button type="button" id="preview">Pré-visualizar</button><button type="button" class="primary" id="publish">Simular publicação</button></div></section>
 <section class="screen" hidden><h2>Painel do evento</h2><p>Evento publicado na simulação.</p><div id="coupons"></div><div class="actions"><button type="button" data-coupon>Criar cupom</button><button id="buyer" class="primary">Testar página do comprador</button><button id="edit">Voltar à revisão</button></div></section>
@@ -75,7 +75,7 @@ label{display:grid;gap:5px;margin:12px 0;font-weight:bold}input,select,textarea{
 </main>
 <dialog id="couponDialog" aria-labelledby="couponTitle"><h2 id="couponTitle">Criar cupom</h2><p id="couponEvent" class="muted"></p>
 <form id="couponForm">
-<label>Código<input id="code" pattern="[A-Za-z0-9_\-]+" required placeholder="SHOW10"></label><button type="button" id="generate">Gerar código</button>
+<label>Código<input id="code" pattern="[A-Za-z0-9_\-]+" required placeholder="EXPRESSAR10"></label><button type="button" id="generate">Gerar código</button>
 <div class="pair"><label>Tipo<select id="discountType"><option value="percent">Percentual</option><option value="fixed">Valor por ingresso</option></select></label><label>Desconto<input id="discount" required type="number" min=".01" max="100" step=".01" value="10"></label></div>
 <details><summary>Mais opções</summary><label>Válido até<input id="expiry" type="date"></label><label>Limite de usos<input id="limit" type="number" min="1" step="1" placeholder="Sem limite"></label></details><p class="error" id="couponError" role="alert"></p>
 <div class="actions"><button type="button" id="cancel">Fechar</button><button class="primary">Salvar cupom</button></div></form></dialog>
@@ -151,7 +151,7 @@ forms.forEach((form, index) => {
 });
 document.querySelectorAll('[data-back]').forEach(button => button.onclick = () => show(stage - 1));
 byId('sample').onclick = () => {
-  const example = { eventName:'Festival da Serra', category:'Festival', description:'Uma noite de música ao vivo.', start:'2027-03-20T20:00', end:'2027-03-20T23:00', venue:'Arena da Serra', address:'Av. Central, 100 · Sete Lagoas, MG' };
+  const example = { eventName:'Festival Expressar 2026 — Além da Terra do Nunca', category:'Dança', description:'Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.', start:'2026-12-19T16:30', end:'2026-12-19T18:30', venue:'UNIFEMM — Auditório principal', address:'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG' };
   Object.entries(example).forEach(([id, content]) => byId(id).value = content);
   render();
   save();
@@ -166,7 +166,7 @@ document.querySelectorAll('[data-coupon]').forEach(button => button.onclick = ()
   byId('couponDialog').querySelector('details').open = false;
   byId('couponDialog').showModal();
 });
-byId('generate').onclick = () => byId('code').value = 'SHOW-' + crypto.getRandomValues(new Uint16Array(1))[0].toString(36).toUpperCase();
+byId('generate').onclick = () => byId('code').value = 'EXPR10-' + crypto.getRandomValues(new Uint16Array(1))[0].toString(36).toUpperCase();
 byId('discountType').onchange = () => {
   if (value('discountType') === 'percent') byId('discount').max = '100';
   else byId('discount').removeAttribute('max');
