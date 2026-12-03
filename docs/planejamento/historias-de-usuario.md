@@ -149,7 +149,8 @@ Regras que valem para todos os cadastros estão na HU-177.
 - **Pix:** cobrança Pix dinâmica no banco único, com a chave Pix da conta; o banco avisa o pagamento na hora (HU-056). O QR expira junto com a reserva (HU-112).
 - **Cartão de crédito:** só por **link de pagamento do C6** (checkout hospedado); o cartão não passa pelo Gestão de Shows. **Parcelas no máximo** de **1 a 12** (padrão 12) e **sem juros até** de **0 a 12**, nunca acima do máximo (padrão 6). 0 = todas as parcelas com juros do cartão, pagos pelo comprador; igual ao máximo = todas sem juros, juro pago pela produtora. A tela mostra a grade 1x a 12x com "sem juros", "com juros" ou "—".
 - **Boleto:** registrado pela API do banco único, com o convênio e a carteira da conta (sem escolha de banco própria); vencimento (padrão 1 dia útil) e aceitar até X dias antes do evento (padrão 7). Ver HU-057.
-- **Ponto a confirmar** com o C6 / Cobranca-API: a API aceita um só `juros_por` por link (loja ou emissor). Oferecer no mesmo link a faixa sem juros (1x a Nx) e a faixa com juros ((N+1)x a 12x) depende dessa confirmação; até lá, o Gestão de Shows calcula para cada pedido o máximo de parcelas e quem paga o juro.
+- **Juros do cartão (validado na Cobranca-API, 03/12/2026; decisão do usuário: parcela escolhida antes):** o link do C6 aceita um só "quem paga o juro" (`juros_por`: `loja` = BY_SELLER, sem juros para o comprador; `emissor` = BY_ISSUER, juros do cartão pagos pelo comprador). Por isso o comprador escolhe as parcelas **na tela de compra do Gestão de Shows**, e o sistema cria o link com `parcelas` = N, `parcelas_fixas` = sim e `juros_por` = `loja` se N ≤ "sem juros até", senão `emissor` (à vista, 1x, vai sem `juros_por`). A taxa de juros do emissor não vem pela API: a tela mostra "juros do cartão" sem valor.
+- **A testar no sandbox do C6:** link com `parcelas_fixas` e `juros_por=emissor`. Na conciliação, o valor do link é o que o comprador paga; o líquido (MDR e juros absorvidos) é contratual com o banco e ainda não vem pela API.
 - Situação da conta: Não configurada · Configurada, não testada · Conectada · Com erro.
 ```gherkin
 Dado a conta de recebimento preenchida
@@ -785,7 +786,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 - Só aparece se o cartão estiver ativo na conta de recebimento (HU-007), o que exige o C6 Bank (caminho On, link de pagamento).
 - Só existe com o banco único da conta de recebimento no **C6 Bank** (cartão só por link do C6).
 - O comprador escolhe as parcelas no checkout, de 1x até o máximo configurado (1 a 12), vendo quais são sem juros (até o "sem juros até", de 0 a 12; padrão 1x a 6x) e quais têm juros do cartão (padrão 7x a 12x). Com "sem juros até" 0, todas têm juros.
-- O pagamento é feito no **link do banco (C6)** gerado pela Cobranca-API, com o número de parcelas escolhido já fixo e o tipo de juros da faixa (sem juros: pago pela loja; com juros: pago pelo comprador). Ponto a confirmar com o C6 / Cobranca-API: hoje cada link leva um só `juros_por` (ver HU-007). O comprador volta ao site por uma página de retorno.
+- O pagamento é feito no **link do banco (C6)** gerado pela Cobranca-API, com o número de parcelas escolhido já fixo e o tipo de juros da faixa (sem juros: pago pela loja; com juros: pago pelo comprador). Como cada link leva um só `juros_por`, a parcela é escolhida antes, na tela de compra (ver HU-007). O comprador volta ao site por uma página de retorno.
 - Dados do cartão nunca passam pelo Gestão de Shows.
 - O link é cancelado quando a reserva expira (HU-050); a confirmação vem pelo aviso de pagamento da Cobranca-API (HU-121).
 
