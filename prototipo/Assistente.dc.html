@@ -107,7 +107,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <div style="display: flex; flex-wrap: wrap; gap: 8px">
             <button style="min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">Gratuito</button>
             <button onClick="{{ addTicket }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #1D4ED8; border-radius: 999px; background: #E6EDFA; color: #1E3A8A; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Inteira + Meia</button>
-            <button style="min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">Pista + Camarote</button>
+            <button style="min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">VIP + Central + Lateral</button>
             <button onClick="{{ openLotes }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">Lotes progressivos</button>
           </div>
         </div>
@@ -130,9 +130,9 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <button onClick="{{ openLotes }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Gerar lotes</button>
         </div>
         <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px">
-          <legend style="font-weight: 600; margin-bottom: 8px">Taxa de serviço</legend>
-          <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="taxa" checked> Paga pelo comprador</label>
-          <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="taxa"> Absorvida por mim</label>
+          <legend style="font-weight: 600; margin-bottom: 8px">Taxa de conveniência</legend>
+          <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="taxa" checked> Não cobrar (padrão da produtora)</label>
+          <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="taxa"> Cobrar do comprador</label>
         </fieldset>
         <sc-if value="{{ hasMeia }}" hint-placeholder-val="{{ true }}">
           <div style="display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 6px; background: #E5F5EC; color: #047857; font-size: 14px">
@@ -308,13 +308,13 @@ class Component extends DCLogic {
       hasMeia: s.tickets.some(t => t.meia),
       ticketSummary: hasT ? s.tickets.length + ' ingresso(s) · ' + total + ' unidades' : 'Nenhum ingresso cadastrado',
       addTicket: () => this.setState({ tickets: s.tickets.concat([
-        { nome: 'Pista — Inteira', lote: '1º lote', preco: 'R$ 100,00', qtd: 300, n: 300 },
-        { nome: 'Pista — Meia', lote: '1º lote', preco: 'R$ 50,00', qtd: 200, n: 200, meia: true }]) }),
+        { nome: 'Central — Inteira', lote: '1º lote', preco: 'R$ 120,00', qtd: 108, n: 108 },
+        { nome: 'Central — Meia estudante', lote: '1º lote', preco: 'R$ 60,00', qtd: 72, n: 72, meia: true }]) }),
       lotes: s.lotes, openLotes: () => this.setState({ lotes: true }), closeLotes: () => this.setState({ lotes: false }),
       applyLotes: () => this.setState({ lotes: false, tickets: s.tickets.concat([
-        { nome: 'Camarote', lote: '1º lote', preco: 'R$ 80,00', qtd: 100, n: 100 },
-        { nome: 'Camarote', lote: '2º lote', preco: 'R$ 96,00', qtd: 100, n: 100 },
-        { nome: 'Camarote', lote: '3º lote', preco: 'R$ 115,20', qtd: 100, n: 100 }]) }),
+        { nome: 'VIP — Inteira', lote: '1º lote', preco: 'R$ 200,00', qtd: 40, n: 40 },
+        { nome: 'VIP — Inteira', lote: '2º lote', preco: 'R$ 230,00', qtd: 60, n: 60 },
+        { nome: 'VIP — Inteira', lote: '3º lote', preco: 'R$ 260,00', qtd: 40, n: 40 }]) }),
       checks,
       cupom: s.cupom, openCupom: () => this.setState({ cupom: true }), closeCupom: () => this.setState({ cupom: false }),
       saveCupom: () => this.setState({ cupom: false, coupon: s.code }),

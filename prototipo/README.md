@@ -25,9 +25,17 @@ Baixe [gestao-de-shows-prototipo.html](gestao-de-shows-prototipo.html) e abra no
 | `Cupons.dc.html` | C01–C04 · Cupons | 3 |
 | `Kits.dc.html` | K01–K03 · Kits (administrador) | 5 |
 | `KitsComprador.dc.html` | K04–K06 · Kits (comprador) | 5 |
+| `Configuracoes.dc.html` | S01–S08 · Produtora, conta de recebimento, venda e pagamento, políticas, modelos de e-mail, equipe, perfis, auditoria e LGPD | Administração |
+| `Cadastros.dc.html` | A01–A05 · Locais, categorias de ingresso, tipos de entrada, parceiros, clientes e pedidos | Administração |
+| `Financeiro.dc.html` | F01–F03 · Recebimentos e resultado, reembolsos, conciliação | Administração |
+| `PainelEvento.dc.html` | E01–E06 · Visão geral, participantes, cortesias, perguntas, adiar/cancelar, equipe da portaria | Operação |
+| `Relatorios.dc.html` | R01 · Catálogo de relatórios e prévia de check-in | Operação |
+| `Portaria.dc.html` | P01–P03 · Leitura de QR, alertas de meia-entrada, busca manual (celular) | Operação |
 | `canvas.json` | Posição e título de cada quadro no canvas | — |
 
 ## Observações
+
+- Todas as telas do administrador usam o mesmo menu: Eventos · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações. O mapa menu × telas × HUs está nas [histórias de usuário](../docs/planejamento/historias-de-usuario.md#mapa-da-administração-menu--telas--hus).
 
 - Os arquivos `*.dc.html` são componentes do canvas de design (marcação `{{ }}`, `sc-for`, `sc-if` e uma classe `DCLogic`). Eles dependem do `support.js` do visualizador, que não faz parte deste repositório; por isso não abrem sozinhos no navegador. Use o link acima para navegar.
 - Dados, preços e nomes são de exemplo.
