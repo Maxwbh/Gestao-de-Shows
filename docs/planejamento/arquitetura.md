@@ -1,15 +1,17 @@
-# Arquitetura — duas frentes: Oracle e Django
+# Arquitetura — Django primeiro, depois APEX
 
-**Situação (02/12/2026):** o projeto segue em **duas frentes** sobre a mesma base de negócio:
+**Decisão (03/12/2026):** entregar **um produto em Django** e, depois, **migrar para Oracle APEX**.
 
-- **Frente Oracle:** Oracle Database + PL/SQL + **APEX** + ORDS. Vitrine do conhecimento em APEX da M&S do Brasil.
-- **Frente Django:** Django + PostgreSQL + API REST (Django REST Framework).
+- **Fase 1 — Django:** Django + PostgreSQL + API REST (Django REST Framework). É o produto que vai para a produtora.
+- **Fase 2 — APEX:** Oracle Database + PL/SQL + **APEX** + ORDS, sem licença paga. Substitui o Django e serve de vitrine do conhecimento em APEX da M&S do Brasil.
 
-As duas recebem pela **[Cobranca-API](https://github.com/Maxwbh/cobranca-api)**, atendem **uma única produtora** e não usam licença Oracle paga.
+As duas fases usam a mesma base (seção 1) para que a migração troque a tecnologia sem mudar o produto.
+
+As duas fases recebem pela **[Cobranca-API](https://github.com/Maxwbh/cobranca-api)**, atendem **uma única produtora** e não usam licença Oracle paga.
 
 **Porte esperado:** 2 eventos por ano, cerca de 400 pessoas por evento (cerca de 800 ingressos por ano). Nesse volume, qualquer uma das frentes roda folgada em infraestrutura gratuita ou barata.
 
-## 1. Base comum às duas frentes
+## 1. Base comum às duas fases
 
 O que é escrito **uma vez** e vale para as duas:
 
@@ -17,9 +19,9 @@ O que é escrito **uma vez** e vale para as duas:
 |---|---|---|
 | Histórias de usuário, fluxos, protótipo | `docs/`, `prototipo/` | O produto é o mesmo |
 | Modelo de dados lógico | `docs/planejamento/modelo-de-dados.md` (a criar) | Mesmas entidades e restrições; cada frente gera o seu DDL |
-| Regras de negócio com cenários Gherkin | HUs | Os mesmos cenários viram testes nas duas frentes (utPLSQL e pytest) |
+| Regras de negócio com cenários Gherkin | HUs | Os mesmos cenários viram testes nas duas fases (pytest e utPLSQL) |
 | **Contrato da API REST** (OpenAPI) | `api/openapi.yaml` (a criar) | ORDS e DRF implementam o **mesmo contrato**; o mapa de assentos e o check-in funcionam com qualquer back-end |
-| Componente do mapa de assentos (JavaScript) | `frontend/mapa/` | Usado dentro do APEX (região) e dentro do Django (template) |
+| Componente do mapa de assentos (JavaScript) | `frontend/mapa/` | Usado no Django (template) e depois no APEX (região) |
 | PWA de check-in | `frontend/checkin/` | Fala só com a API REST |
 | Pagamentos | Cobranca-API | Mesmas chamadas; Oracle pelo pacote PL/SQL de exemplo, Django por HTTP |
 | Identidade visual | `marca/` | Tokens do kit M&S v0.7 no tema do APEX e no CSS do Django |
@@ -32,13 +34,13 @@ flowchart TB
     OAS["Contrato OpenAPI"]
     JS["Mapa de assentos (JS)<br/>PWA de check-in"]
   end
-  subgraph ORA["Frente Oracle"]
+  subgraph ORA["Fase 2 · Oracle APEX"]
     APEX["APEX<br/>painel, vitrine, checkout"]
     ORDS["ORDS<br/>API REST + webhook"]
     PLSQL["Pacotes PL/SQL<br/>regras de negócio"]
     ODB[("Oracle Database<br/>Free / Always Free")]
   end
-  subgraph DJ["Frente Django"]
+  subgraph DJ["Fase 1 · Django"]
     TPL["Templates + HTMX<br/>painel, vitrine, checkout"]
     DRF["DRF<br/>API REST + webhook"]
     APPS["Apps de domínio<br/>regras de negócio"]
@@ -61,7 +63,7 @@ flowchart TB
   COB -->|"evento assinado"| DRF
 ```
 
-## 2. Frente Oracle
+## 2. Fase 2 — Oracle APEX (destino da migração)
 
 | Componente | Tecnologia | Papel |
 |---|---|---|
@@ -76,7 +78,7 @@ flowchart TB
 
 **A confirmar antes de produção:** se a licença do Oracle Database Free permite uso em produção; e, no Always Free, a política de desligamento por falta de uso (com 2 eventos por ano o banco fica parado por meses).
 
-## 3. Frente Django
+## 3. Fase 1 — Django (produto entregue primeiro)
 
 | Componente | Tecnologia | Papel |
 |---|---|---|
@@ -88,7 +90,7 @@ flowchart TB
 | Tarefas | Celery ou Django-Q + Redis | Expirar reservas, e-mails, lembretes |
 | Entrega | Docker Compose (Django, PostgreSQL, Redis, Cobranca-API), GitHub Actions | |
 
-## 4. Pagamentos com a Cobranca-API (igual nas duas frentes)
+## 4. Pagamentos com a Cobranca-API (igual nas duas fases)
 
 | Necessidade | Recurso da Cobranca-API | Observação |
 |---|---|---|
@@ -105,7 +107,7 @@ flowchart TB
 2. **Estorno de cartão:** não existe rota na Cobranca-API (só devolução de Pix e cancelamento do link). Necessário para o arrependimento em 7 dias e para evento cancelado.
 3. **Cartão depende do C6:** sem convênio, só Pix.
 
-## 5. Regras técnicas do núcleo (as duas frentes seguem)
+## 5. Regras técnicas do núcleo (as duas fases seguem)
 
 | Tema | Regra | Oracle | Django |
 |---|---|---|---|
@@ -118,17 +120,40 @@ flowchart TB
 | Valores e datas | Decimal/centavos; datas com fuso | `NUMBER`, `TIMESTAMP WITH TIME ZONE` | `Decimal`, `DateTimeField` com fuso |
 | LGPD | CPF e telefone protegidos; auditoria | Criptografia/mascaramento + tabela de auditoria | Campo cifrado + auditoria |
 
-## 6. Como conduzir as duas frentes
+## 6. Plano: Django agora, APEX depois
 
-Três jeitos possíveis; falta escolher:
+```mermaid
+flowchart LR
+  F1["Fase 1 · Django<br/>MVP em produção"] --> E1["1º evento<br/>vendido no Django"]
+  E1 --> F2["Fase 2 · APEX<br/>construído no intervalo<br/>entre eventos"]
+  F2 --> T["Ensaio da migração<br/>dados + testes Gherkin<br/>nas duas"]
+  T --> C["Virada<br/>depois de um evento fechado,<br/>antes de abrir as vendas do próximo"]
+  C --> E2["Próximo evento<br/>vendido no APEX"]
+  E2 --> D["Django desligado<br/>após o evento"]
+```
 
-| Opção | Como funciona | Quando faz sentido |
-|---|---|---|
-| **A. Prova de conceito nas duas, depois escolher** | Mesmo recorte nas duas (criar evento, setor, venda Pix, check-in); comparar esforço e resultado | Se a dúvida é qual levar para produção |
-| **B. Oracle em produção, Django como referência** | APEX vai para a produtora; Django avança devagar, como alternativa aberta | Se o objetivo principal é mostrar APEX |
-| **C. As duas completas** | Cada HU é entregue nas duas | Projeto de portfólio ou ensino; dobra o esforço |
+**Por que dá certo com 2 eventos por ano:** há meses sem vendas entre um evento e outro. A virada acontece nesse intervalo, sem rodar os dois sistemas em paralelo com vendas abertas. O Django fica pronto para voltar até o primeiro evento no APEX terminar.
 
-Em qualquer opção, a ordem de construção não muda: (1) criar evento, (2) cupons, (3) mapa do local, (4) kits; depois comprador e check-in.
+**O que não muda na virada**
+- O endereço da vitrine e os links de cupom (mesmo domínio).
+- O contrato da API: o mapa de assentos e o check-in no celular continuam iguais; só muda o servidor por trás.
+- Os ingressos já emitidos: o QR usa HMAC-SHA256 com a mesma chave, que o `DBMS_CRYPTO` também valida.
+- A Cobranca-API: só troca o endereço para onde ela manda os avisos de pagamento.
+
+### 6.1 Regras para o Django já nascer migrável
+
+| Regra | Motivo |
+|---|---|
+| Modelo de dados lógico documentado antes do código; nomes de tabela e coluna em PT-BR, `snake_case`, definidos explicitamente (`db_table`) | O mesmo modelo vira o DDL Oracle sem tradução |
+| Evitar recursos só do PostgreSQL (`ArrayField`, consultas pesadas em `JSONField`, restrições únicas com condição) ou registrar o equivalente Oracle de cada um | Restrição com condição vira índice único baseado em função no Oracle |
+| Não diferenciar texto vazio de nulo | O Oracle trata `''` como `NULL` |
+| Booleanos como 0/1 | O Oracle 19c não tem `BOOLEAN` em tabela |
+| Regras de negócio numa camada de serviços, nunca em views ou templates | Cada serviço vira um procedimento de pacote PL/SQL |
+| Cenários Gherkin das HUs como testes automatizados | Os mesmos cenários validam o APEX (utPLSQL) antes da virada |
+| Toda chamada à Cobranca-API guarda `txid`, `Idempotency-Key` e o evento recebido | A conciliação continua depois da migração |
+| Exportação de dados versionada (script de carga para Oracle) testada a cada release | A virada vira rotina, não projeto |
+
+**Ponto de atenção — senhas.** O Django guarda senhas com PBKDF2. O APEX não valida esse formato por padrão. Opções: esquema de autenticação próprio no APEX que valide PBKDF2 em PL/SQL, ou pedir redefinição de senha no primeiro acesso. Com compras como convidado e login por e-mail, o impacto é pequeno.
 
 ## 7. Organização do repositório
 
@@ -138,25 +163,26 @@ prototipo/               protótipo navegável
 marca/                   kit de marca M&S
 api/openapi.yaml         contrato comum
 frontend/                mapa de assentos (JS) e PWA de check-in
-oracle/
+oracle/                  fase 2
   db/                    DDL, pacotes, changelog Liquibase
   apex/                  export dividido do APEX
   ords/                  módulos REST
-django/
+django/                  fase 1
   gestao_shows/          projeto e apps de domínio
   docker-compose.yml
 ```
 
 ## 8. Decisões em aberto
 
-1. Como conduzir as duas frentes (seção 6).
-2. Oracle Database Free em servidor próprio ou Always Free na Oracle Cloud (e os termos de cada um).
+1. Hospedagem do Django e da Cobranca-API na fase 1.
+2. Fase 2: Oracle Database Free em servidor próprio ou Always Free na Oracle Cloud (confirmar os termos de cada um).
 3. Banco do Pix e convênio C6 para cartão.
 4. Taxa de conveniência: cobrar ou não.
-5. Hospedagem da frente Django e da Cobranca-API.
+5. Quando começar a fase 2: depois do 1º evento no Django (sugerido) ou já em paralelo.
 
 ## Histórico
 
 1. Primeira versão: quatro opções comparadas (Oracle completo, híbrida Oracle, Odoo 20, aplicação própria), com recomendação da híbrida Oracle.
 2. A revisão do MVP recomendou Django + PostgreSQL; decidido Django sem Oracle.
-3. Com o porte confirmado (2 eventos por ano, 400 pessoas) e o interesse em mostrar APEX, o projeto passou a ter as duas frentes.
+3. Com o porte confirmado (2 eventos por ano, 400 pessoas) e o interesse em mostrar APEX, o projeto passou a ter duas frentes.
+4. Decidido (03/12/2026): entregar primeiro em Django e depois migrar para APEX.

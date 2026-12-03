@@ -4,6 +4,8 @@ Proposta inicial de releases, para validação com o time e os stakeholders.
 
 ## Release 1 — MVP: vender e validar ingressos
 
+**Tecnologia:** Django + PostgreSQL + API REST. O código segue as regras de migração da [arquitetura](arquitetura.md#61-regras-para-o-django-já-nascer-migrável).
+
 **Ordem de construção — 1º o administrador:** (1) criar o evento, (2) criar os cupons, (3) definir os espaços no mapa do local, (4) venda de kits. Só depois a jornada do comprador (vitrine, checkout, resgate de cupom de kit) e o check-in. Detalhes em "Prioridade 1 — Jornada do administrador" nas HUs.
 
 Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer o check-in.
@@ -37,9 +39,13 @@ HU-006, HU-027, HU-145, HU-146, HU-147, HU-133, HU-136, HU-137, HU-013, HU-014, 
 
 HU-038, HU-039, HU-045, HU-057, HU-059, HU-064, HU-065, HU-076, HU-086, HU-095, HU-096, HU-104, HU-116
 
+## Migração para APEX (depois do 1º evento)
+
+Mesmo escopo das releases entregues, reconstruído em Oracle APEX + PL/SQL + ORDS, com o mesmo contrato de API e os mesmos cenários de teste. Virada no intervalo entre um evento fechado e a abertura das vendas do próximo; o Django fica de reserva até esse próximo evento terminar.
+
 ## Decisões em aberto
 
-1. Stack tecnológica: **duas frentes**, Oracle (PL/SQL + APEX + ORDS, sem licença paga) e Django (PostgreSQL + API REST), sobre a mesma base ([arquitetura.md](arquitetura.md)). Falta escolher como conduzir: prova de conceito nas duas, Oracle em produção com Django de referência, ou as duas completas.
+1. ~~Stack tecnológica~~ **Decidido (03/12/2026):** entregar o produto em **Django + PostgreSQL** e depois **migrar para Oracle APEX**, na virada entre dois eventos ([arquitetura.md](arquitetura.md), seção 6).
 2. ~~Gateway de pagamento~~ **Decidido:** Cobranca-API, com o dinheiro caindo direto na conta da produtora (o sistema atende **uma única produtora**). Falta escolher o banco do Pix e se haverá convênio C6 para cartão.
 3. Cobrar ou não taxa de conveniência do comprador (não há repasse).
 4. Política de cancelamento (prazo mínimo antes do evento) — validar com jurídico.
