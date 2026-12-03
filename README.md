@@ -20,7 +20,7 @@
 
 ## Por que existe
 
-Plataformas de ingresso genéricas cobram taxa por ingresso, seguram o dinheiro e repassam depois. Para uma produtora com **cerca de 2 eventos por ano e 400 pessoas por evento**, um sistema próprio sai mais barato, deixa o dinheiro na conta no mesmo dia e dá controle total do mapa, dos kits e da portaria.
+Plataformas de ingresso genéricas cobram taxa por ingresso, seguram o dinheiro e repassam depois. Para uma produtora com **cerca de 2 eventos por ano e 400 pessoas por evento**, um sistema próprio sai mais barato, deixa o dinheiro direto na conta da produtora e dá controle total do mapa, dos kits e da portaria.
 
 ## O que o sistema faz
 
