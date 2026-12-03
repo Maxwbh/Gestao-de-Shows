@@ -1,26 +1,136 @@
-# Gestão de Shows
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/banner-escuro.svg">
+  <img src="docs/assets/readme/banner-claro.svg" alt="Gestão de Shows: venda de ingressos, mapa de setores, kits e check-in para uma produtora" width="100%">
+</picture>
 
-Sistema de gestão e venda de ingressos para shows e eventos.
+<p>
+  <img alt="Status: planejamento" src="https://img.shields.io/badge/status-planejamento-0D1B4B?style=flat-square">
+  <img alt="Fase 1: Django" src="https://img.shields.io/badge/fase%201-Django%20%2B%20PostgreSQL-1D4ED8?style=flat-square">
+  <img alt="Fase 2: Oracle APEX" src="https://img.shields.io/badge/fase%202-Oracle%20APEX-0891B2?style=flat-square">
+  <img alt="Pagamentos: Cobranca-API" src="https://img.shields.io/badge/pagamentos-Cobranca--API-06B6D4?style=flat-square">
+  <img alt="Identidade M&S v0.7" src="https://img.shields.io/badge/identidade-M%26S%20v0.7-0B1533?style=flat-square">
+</p>
 
-Referências de produto:
+**Gestão de Shows** é o sistema de venda de ingressos e gestão de eventos de **uma produtora**. O produtor publica o show, desenha os setores no mapa do espaço, vende ingressos, kits e cupons, e faz o check-in na portaria. O pagamento cai **direto na conta da produtora**, sem intermediário e sem repasse.
 
-- **Sympla** (https://www.sympla.com.br/) — experiência do comprador, vitrine, lotes, cupons, check-in por app e repasse financeiro ao produtor.
-- **Odoo 20 — módulo Eventos** — gestão interna do evento: estágios, tipos de ingresso, perguntas de inscrição, comunicações agendadas, crachás, combos de ingresso.
+> [!NOTE]
+> O projeto está na fase de **planejamento**: HUs, arquitetura, estimativa e protótipo navegável da administração estão prontos. O código da Fase 1 (Django) é o próximo passo.
 
-## Documentação de planejamento
+---
+
+## Por que existe
+
+Plataformas de ingresso genéricas cobram taxa por ingresso, seguram o dinheiro e repassam depois. Para uma produtora com **cerca de 2 eventos por ano e 400 pessoas por evento**, um sistema próprio sai mais barato, deixa o dinheiro na conta no mesmo dia e dá controle total do mapa, dos kits e da portaria.
+
+## O que o sistema faz
+
+| | Recurso | Resumo |
+|---|---|---|
+| 🎫 | **Eventos e lotes** | Assistente de criação, tipos de entrada, meia-entrada, lotes por data ou quantidade, publicação com link próprio |
+| 🗺️ | **Mapa do espaço** | Setores e categorias desenhados no mapa; área livre ou assentos numerados no mesmo local; cota PCD do evento todo |
+| 💳 | **Pagamento direto** | Pix, cartão em até 12x (1x–6x sem juros, 7x–12x com juros) e boleto; o administrador escolhe os meios aceitos |
+| ⏱️ | **Reserva segura** | Lugar reservado por 5 min (configurável); boleto segura o lugar até a compensação |
+| 🎁 | **Kits e cupons** | Kits com lugares reservados e cupons de resgate; cupons de desconto com limites de uso, por tipo de ingresso, lote ou vários eventos |
+| 💲 | **Taxa de conveniência** | Definida na produtora: não cobrar, valor fixo (R$) ou percentual (%) |
+| 📱 | **Check-in** | QR Code por ingresso, equipe da portaria por evento, validação contra uso repetido |
+| 📊 | **Financeiro e relatórios** | Painel do evento, conciliação com o banco, vendas por setor, lote e meio de pagamento |
+| 🔒 | **LGPD** | Consentimento de marketing separado dos termos, exportação de dados só para perfis autorizados e trilha de auditoria |
+
+## Arquitetura
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#F4F7FC','primaryTextColor':'#0B1533','primaryBorderColor':'#1D4ED8','lineColor':'#5F6C88','secondaryColor':'#E6FAFD','tertiaryColor':'#FFFFFF','fontFamily':'Inter, sans-serif'}}}%%
+flowchart LR
+    C([Comprador]) --> V[Vitrine e checkout]
+    A([Administrador]) --> ADM[Administração]
+    P([Portaria]) --> CK[Check-in QR]
+    V & ADM & CK --> N[Núcleo<br/>eventos · mapa · pedidos · ingressos]
+    N <--> API[Cobranca-API]
+    API <--> B[(Banco da produtora<br/>Pix · Cartão · Boleto)]
+    N --> E[E-mail e entrega<br/>do ingresso]
+```
+
+| Fase | Tecnologia | Quando |
+|---|---|---|
+| **1 — Produto** | Django + PostgreSQL + Django REST Framework | Primeiro: é o que vai para a produtora |
+| **2 — Migração** | Oracle Database + PL/SQL + APEX + ORDS (sem licença paga) | Na virada entre dois eventos, com o mesmo contrato de API e os mesmos testes |
+
+Detalhes em [arquitetura.md](docs/planejamento/arquitetura.md).
+
+## Roadmap
+
+- [x] Visão do produto, HUs e critérios de aceite
+- [x] Arquitetura Django → APEX e integração com a Cobranca-API
+- [x] Protótipo navegável da administração (14 telas)
+- [x] Identidade visual M&S v0.7 aprovada
+- [ ] **Release 1 — MVP:** vender e validar ingressos (administração primeiro, depois comprador e check-in)
+- [ ] **Release 2 — Operação profissional:** transferência de ingresso, fila virtual, conciliação com o banco, parceiros
+- [ ] **Release 3 — Diferenciais:** lista de espera e outros extras
+- [ ] **Migração para APEX** depois do primeiro evento
+
+Lista completa das HUs por release em [roadmap.md](docs/planejamento/roadmap.md).
+
+## Protótipo
+
+O protótipo da administração cobre eventos, mapa do espaço, cupons, kits, cadastros, configurações, financeiro, relatórios e portaria.
+
+- Arquivo navegável: [`prototipo/gestao-de-shows-prototipo.html`](prototipo/gestao-de-shows-prototipo.html) (baixe e abra no navegador)
+- Fonte das telas e mapa das HUs: [`prototipo/`](prototipo/)
+
+## Documentação
+
+**Produto**
 
 | Documento | Conteúdo |
 |---|---|
-| [docs/planejamento/visao-do-produto.md](docs/planejamento/visao-do-produto.md) | Visão, personas, escopo e glossário |
-| [docs/planejamento/historias-de-usuario.md](docs/planejamento/historias-de-usuario.md) | Épicos e Histórias de Usuário (HU) com critérios de aceite |
-| [docs/planejamento/roadmap.md](docs/planejamento/roadmap.md) | Priorização (MoSCoW) e releases sugeridas |
-| [docs/planejamento/fluxo-de-telas.md](docs/planejamento/fluxo-de-telas.md) | Fluxo de telas e wireframes da criação de evento, do mapa do local, de cupom, da compra e dos kits (com lacunas a decidir) |
-| [docs/planejamento/revisao-mvp.md](docs/planejamento/revisao-mvp.md) | Revisão das HUs e do processo, prioridades, arquitetura proposta e identidade M&S do Brasil |
-| [docs/planejamento/arquitetura.md](docs/planejamento/arquitetura.md) | Arquitetura: produto em Django primeiro, migração para Oracle APEX depois; pagamentos pela Cobranca-API |
-| [docs/planejamento/revisao-hus-prototipo.md](docs/planejamento/revisao-hus-prototipo.md) | Revisão das HUs contra o protótipo; fluxos do administrador e do comprador revisados |
-| [docs/planejamento/estimativa.md](docs/planejamento/estimativa.md) | Estimativa de esforço do MVP em Django, APEX e Odoo, e do plano Django → APEX |
-| [prototipo/](prototipo/) | Fonte do protótipo navegável, com a identidade M&S do Brasil |
-| [marca/](marca/) | Kit de marca M&S do Brasil v0.7 (aprovado em 03/12/2026): assinaturas, favicon, tokens e manual |
+| [Visão do produto](docs/planejamento/visao-do-produto.md) | Visão, personas, escopo e glossário |
+| [Histórias de usuário](docs/planejamento/historias-de-usuario.md) | Épicos e HUs com critérios de aceite; mapa da administração (menu × telas × HUs) |
+| [Roadmap](docs/planejamento/roadmap.md) | Priorização (MoSCoW) e releases |
+| [Fluxo de telas](docs/planejamento/fluxo-de-telas.md) | Wireframes da criação de evento, mapa, cupom, compra e kits |
+
+**Técnica**
+
+| Documento | Conteúdo |
+|---|---|
+| [Arquitetura](docs/planejamento/arquitetura.md) | Django primeiro, APEX depois; pagamentos pela Cobranca-API |
+| [Estimativa](docs/planejamento/estimativa.md) | Esforço do MVP e do plano Django → APEX |
+
+**Revisões**
+
+| Documento | Conteúdo |
+|---|---|
+| [Revisão do MVP](docs/planejamento/revisao-mvp.md) | HUs, processo, prioridades e identidade visual |
+| [Revisão HUs × protótipo](docs/planejamento/revisao-hus-prototipo.md) | Fluxos do administrador e do comprador revisados; decisões registradas |
+
+## Identidade visual
+
+O produto usa a identidade **M&S do Brasil v0.7**, aprovada em 03/12/2026, em arquitetura endossada: o nome do produto vem primeiro e a assinatura M&S aparece no rodapé ("um projeto").
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/paleta-escuro.svg">
+  <img src="docs/assets/readme/paleta-claro.svg" alt="Paleta M&S: marinho #0D1B4B, azul #1D4ED8, ciano #06B6D4, ciano escuro #0891B2, tinta #0B1533, apoio #5F6C88, névoa #F4F7FC; funcionais sucesso, alerta, erro e informação" width="100%">
+</picture>
+
+- **Tipografia:** Inter Display (títulos), Inter (texto) e JetBrains Mono (códigos e valores)
+- **Ação principal:** azul `#1D4ED8`; as cores funcionais (sucesso, alerta, erro, informação) ficam só na interface
+- **Kit completo:** [`marca/`](marca/) — assinaturas, favicon, tokens CSS e manual
+
+## Estrutura do repositório
+
+```text
+Gestao-de-Shows/
+├── docs/
+│   ├── planejamento/   visão, HUs, roadmap, arquitetura, estimativa e revisões
+│   └── assets/readme/  banner e paleta deste README
+├── prototipo/          telas do protótipo navegável e versão standalone
+└── marca/              kit de marca M&S do Brasil v0.7
+```
+
+## Referências
+
+- **[Sympla](https://www.sympla.com.br/)** — experiência do comprador, vitrine, lotes, cupons e check-in por app
+- **Odoo — módulo Eventos** — estágios, tipos de ingresso, perguntas de inscrição, comunicações agendadas e crachás
+- **[Cobranca-API](https://github.com/Maxwbh/cobranca-api)** — Pix, cartão (link C6) e boleto direto na conta da produtora
 
 ---
 
