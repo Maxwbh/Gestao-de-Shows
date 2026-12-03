@@ -836,34 +836,52 @@ Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar
 > **Conceito.** Um **kit** é um pacote vendido **ao público, na página do evento**, que dá direito a **vários ingressos** com regras próprias. Ao confirmar a venda do kit, o sistema gera **um cupom individual por ingresso**. Os cupons são usados **depois**, um por compra de ingresso, para resgatar o ingresso com o desconto do kit.
 > Diferente do combo (HU-033), que junta ingresso + produto numa única compra.
 
-**Kits de referência** (pedidos pelo negócio; servem como cenários de teste)
+> **Cadastro, não lista fixa.** O administrador cadastra **quantos kits quiser**, combinando livremente os elementos abaixo. Os 6 exemplos que seguem são **configurações que o cadastro precisa suportar** (e viram cenários de teste); não são os kits do sistema.
 
-| Kit | Composição | Desconto do cupom | Validade do cupom |
-|---|---|---|---|
-| Kit 1 | 5 ingressos gratuitos + desconto extra de 10% | 5 cupons de 100% + 1 cupom extra de 10% para comprar mais ingressos | 10% válido até a data X |
-| Kit 2 | 5 ingressos | 10% em cada | de x a y |
-| Kit 3 | 3 ingressos | 5% em cada | a partir do dia z |
-| Kit 4 | 3 ingressos | **a definir** (acordo com patrocinadores); sem definição, a compra sai sem desconto | até o dia X |
-| Kit 5 | 2 ingressos VIP + 3 ingressos Setor Norte | 100% (já pagos no preço do kit) | — |
-| Kit 6 | 2 ingressos VIP | 100% (já pagos no preço do kit) | — |
+**Elementos configuráveis**
 
-> Na lista original havia dois "Kit 3"; aqui o segundo virou Kit 4 e os seguintes foram renumerados.
+| Nível | Elemento | Opções |
+|---|---|---|
+| Kit | Nome, descrição, código (prefixo dos cupons) | Livre |
+| Kit | Preço do kit | R$ 0,00 ou mais |
+| Kit | Quantidade de kits à venda e período de venda | Livre |
+| Kit | Reservar capacidade ao vender (HU-166) | Sim / não |
+| Item (1 ou mais por kit) | Quantidade de cupons | 1 ou mais |
+| Item | Setor/categoria permitido | Qualquer setor, ou um setor/categoria do mapa (ex.: VIP, Setor Norte) |
+| Item | Tipo de desconto | Já pago no kit (100%) · percentual · valor fixo por ingresso · a definir |
+| Item | Validade do cupom | Até a data · de uma data a outra · a partir de uma data · sem prazo (até o fim das vendas) |
+| Item | Papel do item | Ingresso do kit, ou **desconto extra** (cupom adicional, sem reserva de lugar) |
+
+**Exemplos de configuração que o cadastro deve suportar** (pedidos pelo negócio)
+
+| Exemplo | Itens | Desconto | Validade | O que exercita |
+|---|---|---|---|---|
+| 1 | 5 ingressos em qualquer setor + 1 desconto extra de 10% | 100% (já pago) nos 5; 10% no extra | Extra válido até a data X | Dois itens; desconto extra |
+| 2 | 5 ingressos | 10% em cada | De x a y | Percentual com período |
+| 3 | 3 ingressos | 5% em cada | A partir do dia z | Validade que começa no futuro |
+| 4 | 3 ingressos | **A definir** (acordo com patrocinadores); sem definição, a compra sai sem desconto | Até o dia X | Desconto pendente (HU-162) |
+| 5 | 2 VIP + 3 Setor Norte | 100% (já pagos no preço do kit) | Sem prazo | Itens presos a setores diferentes |
+| 6 | 2 VIP | 100% (já pagos no preço do kit) | Sem prazo | Um item preso a um setor |
+
+> Na lista original havia dois "Kit 3"; aqui o segundo virou o Exemplo 4 e os seguintes foram renumerados.
 
 **Decisões do negócio (02/12/2026)**
 1. Kits são vendidos **ao público**, na página do evento.
-2. O 10% do Kit 1 é um **desconto extra** (cupom adicional para comprar mais ingressos), não desconto no preço do kit.
-3. Ingressos de kit com setor definido (Kits 5 e 6) **já estão pagos** no preço do kit: o resgate sai por R$ 0,00.
+2. Um item pode ser um **desconto extra** (ex.: o 10% do Exemplo 1) (cupom adicional para comprar mais ingressos), não desconto no preço do kit.
+3. Item com desconto **já pago no kit** (ex.: Exemplos 1, 5 e 6): o resgate sai por R$ 0,00.
 4. Desconto "a definir" não informado: o cupom pode ser usado e a **compra sai sem desconto**.
 5. **Sem taxa de serviço** na venda do kit e no resgate dos ingressos do kit.
 
 ### HU-160 — Cadastrar kit · M · NV
-**Como** administrador do evento, **quero** cadastrar kits compostos de vários ingressos, **para** vender pacotes ao público na página do evento.
+**Como** administrador do evento, **quero** cadastrar kits livremente, combinando itens, descontos e validades, **para** vender pacotes ao público na página do evento.
 
 **Critérios de aceite**
 - Campos do kit: nome, descrição, evento, **preço do kit**, quantidade de kits disponíveis e período de venda do kit. O kit é sempre **público** (aparece na página do evento, HU-168).
 - **Sem taxa de serviço** no kit (decisão do negócio).
 - O kit tem um ou mais **itens**. Cada item define: quantidade de ingressos, categoria/setor permitido (ex.: VIP, Setor Norte, ou "qualquer setor"), regra de desconto (HU-161) e validade (HU-161).
-- Exemplo: Kit 5 = item "2 × VIP" + item "3 × Setor Norte".
+- Não há quantidade fixa de kits nem modelos obrigatórios: qualquer combinação dos elementos configuráveis é aceita, desde que passe nas validações.
+- O cadastro precisa conseguir montar os 6 exemplos de configuração (ex.: Exemplo 5 = item "2 × VIP" + item "3 × Setor Norte").
+- Botão opcional "Preencher com um exemplo" carrega uma das configurações de exemplo para o administrador ajustar.
 - Resumo em linguagem natural antes de salvar (ex.: "5 ingressos gratuitos em qualquer setor + 1 cupom de 10% válido até 10/03").
 - Kit pode ser duplicado e pausado; kit com vendas não pode ter itens removidos.
 
@@ -872,23 +890,27 @@ Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar
 
 **Critérios de aceite**
 - Tipos de desconto: **gratuito (100% — já pago no preço do kit)**, **percentual**, **valor fixo por ingresso** e **a definir** (HU-162).
-- Um item pode ser marcado como **desconto extra** (ex.: o 10% do Kit 1): gera cupom adicional para comprar mais ingressos, fora da quantidade de ingressos do kit e sem reserva de capacidade (HU-166).
+- Um item pode ser marcado como **desconto extra** (ex.: o 10% do Exemplo 1): gera cupom adicional para comprar mais ingressos, fora da quantidade de ingressos do kit e sem reserva de capacidade (HU-166).
 - Tipos de validade: **até a data X**, **de x a y**, **a partir da data z** e **sem prazo** (até o fim das vendas do evento).
 - Validações: data final depois da inicial; nenhuma validade depois do fim do evento.
-- Cobrir os kits de referência:
+- Os 6 exemplos de configuração passam pelo mesmo esquema de teste:
 ```gherkin
-Cenário: Kit 2 — 10% de x a y
-Dado o Kit 2 com 5 ingressos, desconto de 10% e validade de 01/02 a 28/02
-Quando um comprador usa um cupom do Kit 2 em 15/02
-Então o ingresso sai com 10% de desconto
-Quando outro cupom do Kit 2 é usado em 01/03
-Então o sistema recusa com "Cupom fora do período de uso (01/02 a 28/02)"
+Esquema do Cenário: Configurações de kit suportadas pelo cadastro
+Dado um kit cadastrado com os itens "<itens>", desconto "<desconto>" e validade "<validade>"
+Quando o kit é vendido
+Então são gerados <cupons> cupons individuais
+E um cupom usado em "<data_uso>" no setor "<setor>" resulta em "<resultado>"
 
-Cenário: Kit 3 — 5% a partir do dia z
-Dado o Kit 3 com validade a partir de 10/03
-Quando o cupom é usado em 05/03
-Então o sistema recusa com "Cupom válido a partir de 10/03"
+Exemplos:
+| exemplo | itens                         | desconto       | validade          | cupons | data_uso | setor       | resultado                          |
+| 1       | 5 qualquer + 1 extra          | 100% / 10%     | extra até 01/03   | 6      | 15/02    | Central     | R$ 0,00 (cupom de 100%)            |
+| 2       | 5 qualquer                    | 10%            | 01/02 a 28/02     | 5      | 01/03    | Central     | recusado: fora do período          |
+| 3       | 3 qualquer                    | 5%             | a partir de 10/03 | 3      | 05/03    | Central     | recusado: válido a partir de 10/03 |
+| 4       | 3 qualquer                    | a definir      | até 10/03         | 3      | 01/03    | Central     | aviso e compra sem desconto        |
+| 5       | 2 VIP + 3 Setor Norte         | 100%           | sem prazo         | 5      | 01/03    | Central     | recusado: cupom vale VIP           |
+| 6       | 2 VIP                         | 100%           | sem prazo         | 2      | 01/03    | VIP         | R$ 0,00                            |
 ```
+- Um kit novo, diferente dos exemplos (ex.: 4 ingressos Lateral com R$ 20,00 de desconto até 30/01), também é aceito.
 
 ### HU-162 — Desconto a definir (acordo com patrocinadores) · M · NV
 **Como** administrador, **quero** vender ou emitir um kit com o desconto ainda **a definir**, **para** fechar o acordo com patrocinadores depois e só então liberar o valor.
@@ -920,14 +942,14 @@ Então o sistema recusa com "Cupom válido a partir de 10/03"
 - Cada cupom carrega a regra do item: setor/categoria, desconto e validade.
 - Cupons de kit **não acumulam** com outro cupom na mesma compra.
 - Em "Meus kits" o titular vê cada cupom com status (Disponível, Aguardando desconto, Usado — por quem e quando, Expirado), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
-- Formato do código identifica o kit (ex.: `KIT2-7KD9Q`), sem permitir adivinhar outros códigos.
+- O código usa o prefixo definido no cadastro do kit (ex.: `GALERA-7KD9Q`), sem permitir adivinhar outros códigos.
 
 ### HU-165 — Resgatar ingresso com cupom de kit · M · NV
 **Como** comprador que recebeu um cupom de kit, **quero** usá-lo depois para comprar meu ingresso, **para** ter o desconto ou a gratuidade do kit.
 
 **Critérios de aceite**
 ```gherkin
-Dado um cupom do Kit 5 para "1 ingresso VIP gratuito" ainda não usado
+Dado um cupom de um kit com item "1 ingresso VIP já pago" ainda não usado
 Quando o comprador abre o link do cupom ou digita o código no checkout
 Então a página mostra apenas os ingressos da categoria VIP
 E o ingresso sai por R$ 0,00, sem taxa de serviço (já pago no preço do kit)

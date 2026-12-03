@@ -7,7 +7,7 @@ Estimativa **inicial, por analogia**, do MVP (Release 1 do [roadmap](roadmap.md)
 - Unidade: **dias de trabalho de 1 desenvolvedor sênior** que já domina a tecnologia (dia ideal, sem reuniões longas).
 - **Odoo:** a coluna supõe alguém que já domina Odoo; se a equipe não tem essa experiência, somar a curva de aprendizado (linha própria).
 - Ficam de fora: design visual (o protótipo já existe), validação jurídica, convênio com bancos e a rota de **estorno de cartão** que falta na Cobranca-API (estimada à parte).
-- Mesmo escopo nas três: mapa com área livre e assentos numerados, cota PCD do evento, 6 kits de referência, Pix e cartão pela Cobranca-API, check-in no celular.
+- Mesmo escopo nas três: mapa com área livre e assentos numerados, cota PCD do evento, cadastro livre de kits que suporte as 6 configurações de exemplo, Pix e cartão pela Cobranca-API, check-in no celular.
 
 ## Estimativa por épico (dias)
 
@@ -81,4 +81,4 @@ Ir direto para APEX custaria ~108 dias. **Django primeiro e depois APEX custa ce
 
 1. Experiência real da equipe em cada tecnologia (muda muito o Odoo e um pouco o Django).
 2. No Odoo 20 Community: leitura de QR no credenciamento e geração de cupons de uso único.
-3. Se o MVP precisa mesmo de assentos numerados e dos 6 kits no primeiro evento.
+3. Se o MVP precisa mesmo de assentos numerados e do cadastro de kits completo (todas as opções de desconto e validade) no primeiro evento.
