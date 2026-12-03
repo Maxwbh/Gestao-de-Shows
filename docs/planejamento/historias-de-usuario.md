@@ -1662,7 +1662,9 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 > **Conceito.** Um **kit** é um pacote vendido **ao público, na página do evento**, que dá direito a **vários cupons de desconto** com regras próprias. Ao confirmar a venda do kit, o sistema gera **um cupom individual por ingresso**. Não existe troca de cupom por ingresso: o ingresso é sempre **comprado** na tela de compra normal (sessão, setor/categoria, quantidade) e o comprador **inclui o cupom** no campo de cupom, um cupom por ingresso. O desconto pode ser de qualquer valor (R$) ou percentual, inclusive 100% (o pedido sai por R$ 0,00, mas continua sendo uma compra).
 > Diferente do combo (HU-033), que junta ingresso + produto numa única compra.
 
-> **Cadastro, não lista fixa.** O administrador cadastra **quantos kits quiser**, combinando livremente os elementos abaixo. Os 6 exemplos que seguem são **configurações que o cadastro precisa suportar** (e viram cenários de teste); não são os kits do sistema.
+> **Exemplo principal: Kit Expressar** (definição do usuário, 03/12/2026). **5 ingressos gratuitos** (5 cupons de 100%) **+ 10 cupons de X%**, todos em **qualquer setor** e qualquer sessão do evento. **X é definido no cadastro** ou fica **a definir** e o administrador informa depois (HU-162). Cada cupom é individual e de uso único; o ingresso é comprado na tela de compra com o cupom (o de 100% sai por R$ 0,00). Sem reserva de lugares (o festival é área livre) e sem taxa de conveniência.
+
+> **Cadastro, não lista fixa.** O administrador cadastra **quantos kits quiser**, combinando livremente os elementos abaixo. O Kit Expressar e os 6 exemplos adicionais são **configurações que o cadastro precisa suportar** (e viram cenários de teste); não são os kits do sistema.
 
 **Elementos configuráveis**
 
@@ -1673,32 +1675,33 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 | Kit | Quantidade de kits à venda e período de venda | Livre |
 | Kit | Reservar lugares ao vender (HU-166) | Sim / não (só em setor de lugares numerados) |
 | Item (1 ou mais por kit) | Quantidade de cupons | 1 ou mais |
-| Item | Setor/categoria permitido | Qualquer setor, ou um setor/categoria do mapa (ex.: VIP, Setor Norte) |
+| Item | Setor/categoria permitido | Qualquer setor, ou um setor/categoria do mapa (ex.: Plateia, Mezanino) |
 | Item | Tipo de desconto | Percentual (até 100%) · valor fixo (R$) por ingresso · a definir |
 | Item | Validade do cupom | Até a data · de uma data a outra · a partir de uma data · sem prazo (até o fim das vendas) |
 | Item | Papel do item | Ingresso do kit, ou **desconto extra** (cupom adicional, sem reserva de lugar) |
 
-**Exemplos de configuração que o cadastro deve suportar** (pedidos pelo negócio)
+**Exemplo principal e exemplos adicionais de configuração que o cadastro deve suportar**
 
 | Exemplo | Itens | Desconto | Validade | O que exercita |
 |---|---|---|---|---|
+| **Kit Expressar** (principal) | 5 ingressos + 10 ingressos, qualquer setor | 100% nos 5; **X%** nos 10 (X definido no cadastro, ex.: 20%, ou **a definir**) | Sem prazo (até o fim das vendas) | Dois itens; cupom de 100%; percentual definido ou pendente (HU-162) |
 | 1 | 5 ingressos em qualquer setor + 1 desconto extra de 10% | Cupom de 100% nos 5; 10% no extra | Extra válido até a data X | Dois itens; desconto extra |
 | 2 | 5 ingressos | 10% em cada | De x a y | Percentual com período |
 | 3 | 3 ingressos | 5% em cada | A partir do dia z | Validade que começa no futuro |
 | 4 | 3 ingressos | **A definir** (acordo com patrocinadores); sem definição, a compra sai sem desconto | Até o dia X | Desconto pendente (HU-162) |
-| 5 | 2 VIP + 3 Setor Norte | Cupom de 100% | Sem prazo | Itens presos a setores diferentes |
-| 6 | 2 VIP | Cupom de 100% | Sem prazo | Um item preso a um setor |
+| 5 | 2 Mezanino + 3 Plateia | Cupom de 100% | Sem prazo | Itens presos a setores diferentes |
+| 6 | 2 Mezanino | Cupom de 100% | Sem prazo | Um item preso a um setor |
 
-> Na lista original havia dois "Kit 3"; aqui o segundo virou o Exemplo 4 e os seguintes foram renumerados.
+> Os Exemplos 1 a 6 vêm da lista inicial do negócio (nela havia dois "Kit 3"; o segundo virou o Exemplo 4). Os setores seguem o mapa do Festival Expressar (Plateia, Mezanino, PCD, Cadeirantes).
 
 **Decisões do negócio (02/12/2026)**
 1. Kits são vendidos **ao público**, na página do evento.
 2. Um item pode ser um **desconto extra** (ex.: o 10% do Exemplo 1) (cupom adicional para comprar mais ingressos), não desconto no preço do kit.
-3. Item com **cupom de 100%** (ex.: Exemplos 1, 5 e 6): a compra do ingresso com o cupom sai por R$ 0,00.
+3. Item com **cupom de 100%** (ex.: os 5 gratuitos do Kit Expressar; Exemplos 1, 5 e 6): a compra do ingresso com o cupom sai por R$ 0,00.
 4. Desconto "a definir" não informado: o cupom pode ser usado e a **compra sai sem desconto**.
 5. **Sem taxa de conveniência** na venda do kit e na compra de ingressos com cupom de kit.
 
-> **Atualizado em 03/12/2026 (Expressar):** não existe resgate nem troca de cupom por ingresso; existe a **compra de ingresso com cupom de desconto**, na tela de compra, com cupom de qualquer valor (R$) ou percentual. **Reserva de lugares só em setor de lugares numerados**; em área livre (todo o Festival Expressar) o cupom só dá desconto.
+> **Atualizado em 03/12/2026 (Expressar):** o Kit Expressar (5 gratuitos + 10 com X%, qualquer setor) passa a ser o exemplo principal. Não existe resgate nem troca de cupom por ingresso; existe a **compra de ingresso com cupom de desconto**, na tela de compra, com cupom de qualquer valor (R$) ou percentual. **Reserva de lugares só em setor de lugares numerados**; em área livre (todo o Festival Expressar) o cupom só dá desconto.
 
 ### HU-160 — Cadastrar kit · M · NV
 **Como** administrador do evento, **quero** cadastrar kits livremente, combinando itens, descontos e validades, **para** vender pacotes ao público na página do evento.
@@ -1720,11 +1723,11 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 **Critérios de aceite**
 - Campos do kit: nome, descrição, evento, **preço do kit**, quantidade de kits disponíveis e período de venda do kit (a venda de kits do evento abre e fecha manualmente ou por data, HU-181). O kit é sempre **público** (aparece na página do evento, HU-168).
 - **Sem taxa de conveniência** no kit (decisão do negócio).
-- O kit tem um ou mais **itens**. Cada item define: quantidade de ingressos, categoria/setor permitido (ex.: VIP, Setor Norte, ou "qualquer setor"), regra de desconto (HU-161) e validade (HU-161).
+- O kit tem um ou mais **itens**. Cada item define: quantidade de ingressos, categoria/setor permitido (ex.: Plateia, Mezanino, ou "qualquer setor"), regra de desconto (HU-161) e validade (HU-161).
 - Não há quantidade fixa de kits nem modelos obrigatórios: qualquer combinação dos elementos configuráveis é aceita, desde que passe nas validações.
-- O cadastro precisa conseguir montar os 6 exemplos de configuração (ex.: Exemplo 5 = item "2 × VIP" + item "3 × Setor Norte").
-- Botão opcional "Preencher com um exemplo" carrega uma das configurações de exemplo para o administrador ajustar.
-- Resumo em linguagem natural antes de salvar (ex.: "5 cupons de 100% em qualquer setor + 1 cupom de 10% válido até 10/03").
+- O cadastro precisa montar o **Kit Expressar** (item "5 × qualquer setor, 100%" + item "10 × qualquer setor, X%", com X informado ou a definir) e os 6 exemplos adicionais (ex.: Exemplo 5 = item "2 × Mezanino" + item "3 × Plateia").
+- Botão opcional "Preencher com um exemplo" carrega uma configuração para o administrador ajustar; a primeira opção é "Kit Expressar (5 gratuitos + 10 com X%)".
+- Resumo em linguagem natural antes de salvar (ex.: "5 cupons de 100% + 10 cupons de 20%, em qualquer setor e qualquer sessão" ou "… + 10 cupons com desconto a definir").
 - Kit pode ser duplicado e pausado; kit com vendas não pode ter itens removidos.
 
 ### HU-161 — Regras de desconto e validade por item do kit · M · NV
@@ -1749,7 +1752,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 - Um item pode ser marcado como **desconto extra** (ex.: o 10% do Exemplo 1): gera cupom adicional para comprar mais ingressos, fora da quantidade de ingressos do kit e sem reserva de lugares (HU-166).
 - Tipos de validade: **até a data X**, **de x a y**, **a partir da data z** e **sem prazo** (até o fim das vendas do evento).
 - Validações: data final depois da inicial; nenhuma validade depois do fim do evento.
-- Os 6 exemplos de configuração passam pelo mesmo esquema de teste:
+- O Kit Expressar (nos dois estados de X) e os 6 exemplos adicionais passam pelo mesmo esquema de teste:
 ```gherkin
 Esquema do Cenário: Configurações de kit suportadas pelo cadastro
 Dado um kit cadastrado com os itens "<itens>", desconto "<desconto>" e validade "<validade>"
@@ -1758,18 +1761,23 @@ Então são gerados <cupons> cupons individuais
 E uma compra de ingresso em "<data_uso>" no setor "<setor>", com o cupom incluído na tela de compra, resulta em "<resultado>"
 
 Exemplos:
-| exemplo | itens                         | desconto       | validade          | cupons | data_uso | setor       | resultado                          |
-| 1       | 5 qualquer + 1 extra          | 100% / 10%     | extra até 01/03   | 6      | 15/02    | Central     | R$ 0,00 (cupom de 100%)            |
-| 2       | 5 qualquer                    | 10%            | 01/02 a 28/02     | 5      | 01/03    | Central     | recusado: fora do período          |
-| 3       | 3 qualquer                    | 5%             | a partir de 10/03 | 3      | 05/03    | Central     | recusado: válido a partir de 10/03 |
-| 4       | 3 qualquer                    | a definir      | até 10/03         | 3      | 01/03    | Central     | aviso e compra sem desconto        |
-| 5       | 2 VIP + 3 Setor Norte         | 100%           | sem prazo         | 5      | 01/03    | Central     | recusado: cupom vale VIP           |
-| 6       | 2 VIP                         | 100%           | sem prazo         | 2      | 01/03    | VIP         | R$ 0,00                            |
+| exemplo               | itens                     | desconto        | validade          | cupons | data_uso | setor     | resultado                                   |
+| Expressar (gratuito)  | 5 qualquer + 10 qualquer  | 100% / 20%      | sem prazo         | 15     | 01/11    | Mezanino  | R$ 0,00 (cupom de 100%)                     |
+| Expressar (X=20%)     | 5 qualquer + 10 qualquer  | 100% / 20%      | sem prazo         | 15     | 01/11    | Plateia   | 20% de desconto (Inteira R$ 80,00 → R$ 64,00) |
+| Expressar (X a definir) | 5 qualquer + 10 qualquer | 100% / a definir | sem prazo        | 15     | 01/11    | Plateia   | aviso e compra sem desconto                 |
+| 1                     | 5 qualquer + 1 extra      | 100% / 10%      | extra até 01/03   | 6      | 15/02    | Plateia   | R$ 0,00 (cupom de 100%)                     |
+| 2                     | 5 qualquer                | 10%             | 01/02 a 28/02     | 5      | 01/03    | Plateia   | recusado: fora do período                   |
+| 3                     | 3 qualquer                | 5%              | a partir de 10/03 | 3      | 05/03    | Plateia   | recusado: válido a partir de 10/03          |
+| 4                     | 3 qualquer                | a definir       | até 10/03         | 3      | 01/03    | Plateia   | aviso e compra sem desconto                 |
+| 5                     | 2 Mezanino + 3 Plateia    | 100%            | sem prazo         | 5      | 01/03    | PCD       | recusado: cupom vale Mezanino ou Plateia    |
+| 6                     | 2 Mezanino                | 100%            | sem prazo         | 2      | 01/03    | Mezanino  | R$ 0,00                                     |
 ```
-- Um kit novo, diferente dos exemplos (ex.: 4 ingressos Lateral com R$ 20,00 de desconto até 30/01), também é aceito.
+- Um kit novo, diferente dos exemplos (ex.: 4 ingressos Mezanino com R$ 20,00 de desconto até 30/01), também é aceito.
 
 ### HU-162 — Desconto a definir (acordo com patrocinadores) · M · NV
 **Como** administrador, **quero** vender ou emitir um kit com o desconto ainda **a definir**, **para** fechar o acordo com patrocinadores depois e só então liberar o valor.
+
+Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informado no cadastro.
 
 <!-- telas -->
 **Tela no protótipo:** K03 Definir desconto pendente
@@ -1786,10 +1794,10 @@ Exemplos:
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- O item com desconto "a definir" gera os cupons normalmente, com status **"Desconto a definir"**.
+- O item com desconto "a definir" gera os cupons normalmente, com status **"Desconto a definir"** (ex.: os 10 cupons de X% do Kit Expressar; os 5 de 100% ficam "Disponível").
 - Enquanto o valor não for informado, o cupom **pode ser usado, mas a compra sai sem desconto**. Antes de confirmar, o comprador vê o aviso "O desconto deste cupom ainda não foi definido. Se comprar agora, o ingresso sai sem desconto" e pode escolher esperar.
 - O painel do kit mostra o alerta "Desconto pendente" com a data-limite de uso (dia X) e quantos cupons estão aguardando.
-- Ao informar o desconto, todos os cupons do item passam a "Disponível" com o valor definido, o titular do kit é avisado por e-mail e a alteração fica na auditoria (HU-113).
+- Ao informar o desconto (ex.: X = 20%), todos os cupons do item passam a "Disponível" com o valor definido, o titular do kit é avisado por e-mail e a alteração fica na auditoria (HU-113).
 - Lembrete automático ao administrador 7 dias e 1 dia antes da data-limite se o valor ainda não estiver definido.
 - Se a data-limite passar sem definição, os cupons não usados podem ser usados sem desconto até o fim das vendas do evento (decisão do negócio).
 - Cupom usado sem desconto não recebe desconto retroativo se o valor for definido depois.
@@ -1822,11 +1830,11 @@ Exemplos:
 <!-- /telas -->
 
 **Critérios de aceite**
-- **Um cupom por ingresso**: código único, de **uso único** e válido para **uma** compra de **um** ingresso (o cupom é individual para a compra).
+- **Um cupom por ingresso**: código único (o Kit Expressar gera 15: 5 de 100% e 10 de X%), de **uso único** e válido para **uma** compra de **um** ingresso (o cupom é individual para a compra).
 - Cada cupom carrega a regra do item: setor/categoria, desconto e validade.
 - Cupons de kit **não acumulam** com outro cupom na mesma compra.
 - Em "Meus kits" o titular vê cada cupom com status (Disponível, Aguardando desconto, Usado — por quem e quando, Expirado), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
-- O código usa o prefixo definido no cadastro do kit (ex.: `GALERA-7KD9Q`), sem permitir adivinhar outros códigos.
+- O código usa o prefixo definido no cadastro do kit (ex.: `EXPR26-G4T7K`), sem permitir adivinhar outros códigos.
 
 ### HU-165 — Comprar ingresso com cupom de kit · M · NV
 **Como** comprador que recebeu um cupom de kit, **quero** incluí-lo na tela de compra ao comprar meu ingresso, **para** ter o desconto do kit.
@@ -1848,10 +1856,15 @@ E inclui o código do cupom no campo "Cupom"
 Então o resumo mostra R$ 80,00 − R$ 70,00 = R$ 10,00, sem taxa de conveniência
 E ao confirmar o pagamento o cupom passa a "Usado", vinculado ao pedido e ao participante
 
-Cenário: Comprar ingresso com cupom de 100%
-Dado um cupom de kit de 100% em ingresso Mezanino, ainda não usado
+Cenário: Comprar ingresso com cupom gratuito do Kit Expressar
+Dado um cupom de 100% do Kit Expressar, válido em qualquer setor, ainda não usado
 Quando o comprador escolhe 1 Mezanino na tela de compra e inclui o cupom
 Então o pedido sai por R$ 0,00 e é confirmado como compra, sem etapa de pagamento
+
+Cenário: Comprar ingresso com cupom de X% do Kit Expressar
+Dado um cupom de 20% do Kit Expressar, válido em qualquer setor, ainda não usado
+Quando a compradora escolhe 1 Plateia Inteira (R$ 80,00) na tela de compra e inclui o cupom
+Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 ```
 - Não existe tela de resgate: o link do cupom abre a tela de compra normal com o cupom já preenchido.
 - O cupom vale para **1 ingresso** do setor/categoria permitido (se o item for preso a um); para mais ingressos, um cupom por ingresso.
@@ -1860,7 +1873,8 @@ Então o pedido sai por R$ 0,00 e é confirmado como compra, sem etapa de pagame
 - O participante do ingresso comprado com cupom pode ser diferente do titular do kit.
 - O cupom vale para qualquer sessão do evento (HU-015): com mais de uma sessão, o titular escolhe a sessão e depois o lugar.
 - Ingresso comprado com cupom de kit **não tem taxa de conveniência**, qualquer que seja o desconto.
-- Cupom com desconto a definir: compra sem desconto, com o aviso da HU-162.
+- Cupom com desconto a definir (ex.: X% do Kit Expressar ainda não informado): compra sem desconto, com o aviso da HU-162.
+- Sem reserva de lugar em área livre: o titular compra junto com o público (HU-166).
 
 ### HU-166 — Reserva de lugares para kits (lugares numerados) · M · NV
 **Como** administrador, **quero** que, em setor de lugares numerados, os lugares dos kits vendidos fiquem garantidos, **para** que o setor não esgote antes de os titulares comprarem com os cupons.
@@ -1911,9 +1925,9 @@ Então o pedido sai por R$ 0,00 e é confirmado como compra, sem etapa de pagame
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Por kit: vendidos/emitidos, receita, cupons gerados, usados, disponíveis, aguardando desconto e expirados, e desconto total concedido.
+- Por kit: vendidos/emitidos, receita, cupons gerados, usados, disponíveis, aguardando desconto e expirados, e desconto total concedido. Kit com mais de um item mostra o uso por item (ex.: Kit Expressar: cupons de 100% usados e cupons de X% usados).
 - Filtro por titular e exportação CSV.
-- Destaque para kits com **desconto a definir** e prazo próximo (HU-162).
+- Destaque para kits com **desconto a definir** e prazo próximo (HU-162), com quantos cupons aguardam (ex.: Kit Expressar com X a definir).
 
 ### HU-168 — Kits na página do evento · M · NV
 **Como** comprador, **quero** ver os kits públicos na página do evento, **para** comprar um pacote para meu grupo.
