@@ -100,14 +100,14 @@ O protótipo da administração cobre eventos, mapa do espaço, cupons, kits, ca
 | Documento | Conteúdo |
 |---|---|
 | [Arquitetura](docs/planejamento/arquitetura.md) | Django + PostgreSQL + API REST; pagamentos pela Cobranca-API |
-| [Estimativa](docs/planejamento/estimativa.md) | Esforço do MVP em Django e comparação com APEX e Odoo |
 
-**Revisões**
+**Revisões e histórico**
 
 | Documento | Conteúdo |
 |---|---|
 | [Revisão do MVP](docs/planejamento/revisao-mvp.md) | HUs, processo, prioridades, arquitetura aprovada e identidade visual |
 | [Revisão HUs × protótipo](docs/planejamento/revisao-hus-prototipo.md) | Fluxos do administrador e do comprador revisados; decisões registradas |
+| [Estimativa](docs/planejamento/estimativa.md) | Histórico: esforço do MVP em Django e comparação com APEX e Odoo, usada na escolha da stack |
 
 ## Identidade visual
 
