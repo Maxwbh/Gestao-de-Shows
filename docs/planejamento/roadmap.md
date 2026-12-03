@@ -30,9 +30,9 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP13 Confirmação, emissão e entrega | HU-120, HU-121, HU-122 |
 | EP14 Kits de ingressos | HU-160, HU-161, HU-162, HU-163, HU-164, HU-165, HU-167, HU-168, HU-181, HU-182 |
 
-**Primeira entrega de ponta a ponta:** criar um show pelo assistente (HU-140), configurar o ingresso (Inteira e Meia) e um lote (HU-144), criar um cupom na revisão (HU-130) e publicar. Pelo link do evento, aplicar o cupom no checkout (HU-052), confirmar pedido gratuito ou pagamento Pix, emitir o QR Code e validar a entrada. Testar disputa pela última unidade, confirmação repetida e reprocessamento de entrega antes do piloto.
+**Primeira entrega de ponta a ponta:** criar um show pelo assistente (HU-140), configurar o ingresso (Inteira e, se o evento tiver, Meia) e um lote (HU-144), criar um cupom na revisão (HU-130) e publicar. Pelo link do evento, aplicar o cupom no checkout (HU-052), confirmar pedido gratuito ou pagamento Pix, emitir o QR Code e validar a entrada. Testar disputa pela última unidade, confirmação repetida e reprocessamento de entrega antes do piloto.
 
-**Ingresso no MVP (decisão de 03/12/2026):** cada sessão tem **1 ingresso do espetáculo**, sem setor e sem lugar marcado; o público senta **em qualquer lugar**. Preços Inteira e Meia-entrada (HU-032, HU-171) e capacidade por sessão (ex.: 600 no UNIFEMM). PCD e cadeirantes ficam fora do sistema: a equipe acomoda quem precisa na entrada. Testar a disputa pela última unidade da sessão.
+**Ingresso no MVP (decisão de 03/12/2026):** cada sessão tem **1 ingresso do espetáculo**, sem setor e sem lugar marcado; o público senta **em qualquer lugar**. Preços Inteira e Meia-entrada; a meia é configurável por evento: tipos, regra de preço e quantidade (HU-032, HU-171) e capacidade por sessão (ex.: 600 no UNIFEMM). PCD e cadeirantes ficam fora do sistema: a equipe acomoda quem precisa na entrada. Testar a disputa pela última unidade da sessão.
 
 ## Release 2 — Operação profissional
 
