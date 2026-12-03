@@ -30,7 +30,7 @@ O desenvolvimento começa pelo **administrador do evento**, nesta ordem. A visã
 
 | Passo | O que o administrador faz | HUs |
 |---|---|---|
-| 0. Configurar a produtora (uma vez) | Dados da produtora, conta de recebimento testada, parâmetros de venda, equipe e perfis, cadastros base (categorias, tipos de entrada, locais, políticas, modelos de e-mail) | HU-003, HU-004, HU-005, HU-007, HU-020, HU-112, HU-170 a HU-173, HU-177 |
+| 0. Configurar a produtora (uma vez) | Dados da produtora e taxa de conveniência, conta de recebimento testada com meios de pagamento e parcelas, regras de venda, equipe e perfis, cadastros base (locais com o mapa do espaço, tipos de entrada, políticas, modelos de e-mail) | HU-003, HU-004, HU-005, HU-007, HU-020, HU-112, HU-170 a HU-173, HU-177 |
 | 1. Criar o evento | Assistente em 4 etapas, rascunho automático, pré-visualização, checklist e publicação | HU-010, HU-011, HU-012, HU-016, HU-140 a HU-144 |
 | 2. Criar os cupons | Cupom rápido, tipos de desconto, regras de uso, link com cupom e gestão | HU-090, HU-130 a HU-132, HU-134, HU-135 |
 | 3. Definir os espaços | Mapa do local com setores (área livre ou assentos numerados), categorias de ingresso e cota PCD do evento | HU-020, HU-021, HU-022, HU-025, HU-026, HU-029 |
@@ -58,25 +58,24 @@ Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits �
 | | Equipe da portaria do evento | HU-176 | E06 |
 | Cupons | Lista, criação e gestão | HU-090, 130 a 132, 134, 135 | C01–C04 |
 | Kits | Kits do evento selecionado | HU-160 a 162, 166, 167 | K01–K03 |
-| Cadastros | Locais | HU-020 | A01 |
-| | Categorias de ingresso | HU-170 | A02 |
-| | Tipos de entrada e meia-entrada | HU-171, 032 | A03 |
-| | Parceiros e patrocinadores | HU-174 | A04 |
-| | Clientes e pedidos | HU-175 | A05 |
+| Cadastros | Locais e mapa do espaço (setores e categorias desenhados no mapa) | HU-020, 170, 025, 026 | A01, T03b |
+| | Tipos de entrada e meia-entrada | HU-171, 032 | A02 |
+| | Parceiros e patrocinadores | HU-174 | A03 |
+| | Clientes e pedidos | HU-175 | A04 |
 | Financeiro | Recebimentos e resultado por evento | HU-080, 081 | F01 |
 | | Reembolsos | HU-082 | F02 |
 | | Conciliação | HU-083 | F03 |
 | Relatórios | Catálogo de relatórios e exportações | HU-101, 102, 103 | R01 |
-| Configurações | Produtora | HU-003 | S01 |
-| | Conta de recebimento | HU-007, 112 | S02 |
-| | Venda e pagamento | HU-112, 055 | S03 |
+| Configurações | Produtora e taxa de conveniência | HU-003, 055 | S01 |
+| | Conta de recebimento: meios de pagamento, parcelas | HU-007, 053, 054, 057 | S02 |
+| | Regras de venda (reserva, limites) | HU-112, 050 | S03 |
 | | Políticas e textos legais | HU-172 | S04 |
 | | Modelos de e-mail | HU-173 | S05 |
 | | Equipe e perfis | HU-004, 005 | S06, S07 |
 | | Auditoria e LGPD | HU-113, 114 | S08 |
 | Portaria (celular) | Leitura de QR, alertas, busca manual | HU-070, 074, 071 | P01–P03 |
 
-Regras que valem para todos os cadastros estão na HU-177.
+Regras que valem para todos os cadastros estão na HU-177. Setores e categorias não têm cadastro próprio: são desenhados no mapa do espaço (HU-170).
 
 ---
 
@@ -108,13 +107,17 @@ Regras que valem para todos os cadastros estão na HU-177.
 - Campos: razão social*, nome fantasia*, CNPJ* (validado), inscrição municipal, e-mail de contato*, telefone/WhatsApp, endereço com CEP, site e redes sociais, logo (PNG/SVG até 1 MB) e cor de destaque.
 - O nome fantasia e o logo aparecem no cabeçalho do site, no ingresso em PDF e no rodapé dos e-mails.
 - E-mail de contato recebe cópia de avisos críticos (falha de pagamento, falha de entrega, conta de recebimento com erro).
+- **Taxa de conveniência** (HU-055): Não cobrar (padrão) · R$ por ingresso · % sobre o preço do ingresso. Cada evento pode mudar o padrão.
 - Alterações ficam na auditoria (HU-113).
 
-### HU-007 — Conta de recebimento · M · NV
-**Como** administrador do sistema, **quero** configurar a conta de recebimento e testar a conexão, **para** que as vendas caiam direto na conta da produtora.
+### HU-007 — Conta de recebimento e meios de pagamento · M · NV
+**Como** administrador do sistema, **quero** configurar a conta de recebimento, os meios de pagamento aceitos e o parcelamento, e testar a conexão, **para** que as vendas caiam direto na conta da produtora.
 
 **Critérios de aceite**
-- Pix: banco, chave Pix e titular (CNPJ da produtora). Cartão: convênio C6, se houver; sem convênio, a venda é só por Pix.
+- **Meios de pagamento aceitos:** Pix, Cartão de crédito e Boleto, cada um ligado ou desligado; pelo menos um ativo. O checkout só mostra os ativos.
+- **Pix:** banco, chave Pix e titular (CNPJ da produtora). O QR expira junto com a reserva (HU-112).
+- **Cartão de crédito** (convênio C6): parcelas até **12x**; faixa **sem juros** configurável (padrão **1x a 6x**, juros pagos pela produtora) e **com juros** acima dela (padrão **7x a 12x**, juros do cartão pagos pelo comprador).
+- **Boleto:** banco emissor, vencimento (padrão 1 dia útil) e aceitar até X dias antes do evento (padrão 7). Ver HU-057.
 - As credenciais do banco são enviadas uma vez ao cofre da Cobranca-API e **nunca** ficam no banco de dados do Gestão de Shows; a tela mostra só os 4 últimos caracteres.
 - Situação da conta: Não configurada · Configurada, não testada · Conectada · Com erro.
 ```gherkin
@@ -149,7 +152,7 @@ Então a publicação é bloqueada com o link "Configurar conta de recebimento"
 | Pode… | Administrador | Produtor | Financeiro | Marketing | Portaria |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Configurações, conta de recebimento, equipe | ✓ | | | | |
-| Cadastros (locais, categorias, tipos de entrada, políticas, modelos) | ✓ | ✓ | | | |
+| Cadastros (locais e mapa do espaço, tipos de entrada, políticas, modelos) | ✓ | ✓ | | | |
 | Criar, editar, publicar, adiar e cancelar evento | ✓ | ✓ | | | |
 | Cupons e kits | ✓ | ✓ | | ✓ | |
 | Participantes e cortesias | ✓ | ✓ | ver | ver | |
@@ -329,13 +332,13 @@ E ao abri-lo continuo da última etapa preenchida
 
 **Critérios de aceite**
 - Campos: nome*, CEP* (preenche endereço), número, complemento, cidade/UF, capacidade máxima* (alvará), acessibilidade (rampa, banheiro adaptado, área PCD), estacionamento, observações para o comprador, foto.
-- O local pode ter um **mapa base** (setores desenhados no editor, HU-025). Ao usar o local num evento, o mapa é copiado para o evento; mudar o local depois não muda eventos já criados.
+- O local tem o **mapa do espaço**, onde se desenham setores e categorias (HU-025, HU-170). Ao usar o local num evento, o mapa é copiado para o evento; mudar o local depois não muda eventos já criados.
 - A soma das capacidades dos setores de um evento não passa da capacidade máxima do local.
 - Mapa de localização (geolocalização) na página do evento.
 - Local em uso por evento não é excluído, só inativado (HU-177).
 
 ### HU-021 — Setores do evento · M · NV
-**Como** produtor, **quero** dividir o local em setores (ex.: VIP, Central, Lateral) com capacidade própria e uma **categoria de ingresso** do cadastro (HU-170), **para** controlar a lotação de cada área.
+**Como** produtor, **quero** dividir o local em setores (ex.: VIP, Central, Lateral) com capacidade própria e uma **categoria de ingresso** desenhados no mapa do espaço (HU-170), **para** controlar a lotação de cada área.
 
 **Critérios de aceite**
 - A soma das capacidades dos setores não pode exceder a capacidade do local.
@@ -376,7 +379,7 @@ E ao abri-lo continuo da última etapa preenchida
 **Como** administrador do evento, **quero** desenhar a planta do local com setores e elementos fixos, **para** separar visualmente as áreas que vendo.
 
 **Critérios de aceite**
-- Acesso pela etapa "Data e local" do assistente (HU-140), em "Desenhar mapa do local", e pela aba "Local" do evento.
+- Acesso pelo cadastro do local ("Desenhar no mapa", mapa do espaço) e, para a cópia do evento, pela etapa "Data e local" do assistente (HU-140) e pela aba "Local" do evento.
 - Ferramentas: **setor retangular**, **setor em polígono** (clique ponto a ponto), **palco**, **bar**, **banheiro**, **entrada/saída** e **texto livre**.
 - Cada setor tem nome, cor e **tipo** (área livre ou assentos numerados); pode ser movido, redimensionado, duplicado e excluído.
 - Área livre: o administrador informa a capacidade. Assentos numerados: o botão "Editar assentos" abre o editor da HU-022 e a capacidade passa a ser o total de lugares vendáveis do mapa.
@@ -398,7 +401,7 @@ E todos os tipos de ingresso da categoria (Inteira, Meia, lotes) consomem a capa
 E o painel mostra "Lateral · 300 lugares · 1 setor"
 ```
 - Uma categoria pode reunir vários setores (ex.: Lateral esquerda e Lateral direita); um setor pertence a uma só categoria.
-- As categorias são livres: o administrador cria as que quiser (VIP, Central, Lateral, Camarote, Frontstage…), cada uma com nome, cor e descrição curta exibida ao comprador.
+- As categorias são livres e criadas no próprio mapa (HU-170): o administrador cria as que quiser (VIP, Central, Lateral, Camarote, Frontstage…), cada uma com nome, cor e descrição curta exibida ao comprador.
 - A soma das capacidades dos setores não pode exceder a capacidade do local (HU-021); o editor mostra o total em tempo real e avisa ao ultrapassar.
 - Setor sem categoria aparece hachurado e é item **obrigatório** no checklist de publicação (HU-143).
 - Na etapa Ingressos (HU-144), o campo "Setor" passa a listar as categorias do mapa.
@@ -455,7 +458,7 @@ E o painel mostra "Lateral · 300 lugares · 1 setor"
 ## EP04 — Ingressos, Lotes e Combos
 
 ### HU-030 — Tipos de ingresso · M · SY/OD
-**Como** produtor, **quero** criar os ingressos do evento combinando **categoria** (HU-170, vinda do setor) e **tipo de entrada** (HU-171: inteira, meia…), com preço, quantidade, mín./máx. por pedido e período de venda, **para** oferecer as opções certas em cada setor.
+**Como** produtor, **quero** criar os ingressos do evento combinando **categoria** (vinda do setor desenhado no mapa, HU-170) e **tipo de entrada** (HU-171: inteira, meia…), com preço, quantidade, mín./máx. por pedido e período de venda, **para** oferecer as opções certas em cada setor.
 
 **Critérios de aceite**
 - Ingresso pode ser pago ou gratuito.
@@ -559,7 +562,7 @@ E o produtor recebe notificação da virada
 ```gherkin
 Dado que selecionei 2 ingressos disponíveis
 Quando inicio o checkout
-Então os 2 ingressos ficam reservados por 15 minutos (configurável)
+Então os 2 ingressos ficam reservados por 5 minutos (configurável nas regras de venda, HU-112)
 E vejo um contador regressivo
 E se o tempo expirar os ingressos voltam ao estoque e sou informado
 ```
@@ -587,18 +590,20 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 - Confirmação via webhook do gateway; ingresso emitido automaticamente.
 
 ### HU-054 — Pagamento com cartão de crédito · M · SY
-**Como** comprador, **quero** pagar com cartão, com opção de parcelamento, **para** caber no meu orçamento.
+**Como** comprador, **quero** pagar com cartão em até 12x, **para** caber no meu orçamento.
 
 **Critérios de aceite**
-- Dados de cartão tokenizados pelo gateway (nunca armazenados na plataforma).
-- Suporte a 3DS e análise antifraude.
-- Parcelamento máximo e juros configuráveis pelo produtor/admin.
+- Só aparece se o cartão estiver ativo na conta de recebimento (HU-007).
+- O comprador escolhe as parcelas no checkout, vendo quais são sem juros (padrão 1x a 6x) e quais têm juros do cartão (padrão 7x a 12x).
+- O pagamento é feito no **link do banco (C6)** gerado pela Cobranca-API, com o número de parcelas escolhido já fixo e o tipo de juros da faixa (sem juros: pago pela loja; com juros: pago pelo comprador). O comprador volta ao site por uma página de retorno.
+- Dados do cartão nunca passam pelo Gestão de Shows.
+- O link é cancelado quando a reserva expira (HU-050); a confirmação vem pelo aviso de pagamento da Cobranca-API (HU-121).
 
 ### HU-055 — Taxa de conveniência (opcional) · M · SY
-**Como** produtor, **quero** escolher se cobro uma taxa de conveniência do comprador, **para** cobrir custos de venda online. Sem repasse, a taxa é receita da própria produtora; o padrão é **sem taxa** (a confirmar).
+**Como** produtor, **quero** escolher se cobro uma taxa de conveniência do comprador, **para** cobrir custos de venda online. Sem repasse, a taxa é receita da própria produtora.
 
 **Critérios de aceite**
-- Definida nos parâmetros de venda (HU-112): não cobrar (padrão), % ou valor fixo por ingresso. Pode ser mudada no evento.
+- Configurada no cadastro da produtora (HU-003): **Não cobrar (padrão)**, **R$ por ingresso** ou **% sobre o preço do ingresso**. Cada evento pode mudar o padrão.
 - Sem taxa, nenhuma tela do comprador mostra a linha de taxa.
 - Eventos gratuitos, cortesias e ingressos resgatados com cupom de kit não cobram taxa.
 - Com taxa, ela é exibida discriminada no resumo do pedido e devolvida no cancelamento do evento.
@@ -610,11 +615,14 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 - QR Code assinado (não adivinhável), um por ingresso.
 - Cada participante recebe seu próprio ingresso no e-mail informado.
 
-### HU-057 — Pagamento via boleto · C · SY
-**Como** comprador, **quero** pagar com boleto, **para** quem não tem cartão.
+### HU-057 — Pagamento via boleto · M · SY
+**Como** comprador, **quero** pagar com boleto, **para** quando não tenho cartão nem Pix.
 
 **Critérios de aceite**
-- Disponível só até X dias antes do evento (configurável); reserva estendida até o vencimento.
+- Só aparece se o boleto estiver ativo na conta de recebimento (HU-007) e até X dias antes do evento (padrão 7).
+- Boleto registrado pela Cobranca-API no banco emissor; o comprador recebe a linha digitável e o PDF por e-mail.
+- **Reserva do boleto (a confirmar):** o pedido não cabe na reserva de 5 min; os lugares ficam reservados até o vencimento + compensação (até 3 dias úteis). Sem pagamento, o boleto é baixado e os lugares voltam à venda.
+- Confirmação pelo aviso de liquidação da Cobranca-API (HU-121).
 
 ### HU-058 — Fila virtual em alta demanda · S · NV
 **Como** comprador, **quero** entrar em uma fila virtual na abertura de vendas concorridas, **para** ter acesso justo ao checkout.
@@ -889,16 +897,14 @@ Removida em 02/12/2026: o sistema atende uma única produtora.
 ### ~~HU-111 — Moderação de eventos~~ · removida
 Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar já está no EP02.
 
-### HU-112 — Parâmetros de venda e pagamento · M · NV
-**Como** administrador do sistema, **quero** definir os parâmetros padrão de venda, **para** que todos os eventos sigam as mesmas regras sem configurar de novo.
+### HU-112 — Regras de venda · M · NV
+**Como** administrador do sistema, **quero** definir as regras padrão de venda, **para** que todos os eventos sigam as mesmas regras sem configurar de novo.
 
 **Critérios de aceite**
-- Meios de pagamento: Pix (sempre) e cartão (só com convênio C6 configurado na conta de recebimento).
-- Tempo de reserva do carrinho: padrão **15 min**, de 5 a 30. A cobrança Pix expira junto com a reserva e o link de cartão é cancelado quando ela expira.
-- Cartão: parcelas máximas (padrão 6x) e se há juros para o comprador.
-- Taxa de conveniência: **não cobrar (padrão)** ou cobrar % ou valor fixo por ingresso (HU-055).
+- **Tempo de reserva do carrinho: padrão 5 min**, configurável (5, 10, 15 ou 30 min). A cobrança Pix expira junto com a reserva e o link de cartão é cancelado quando ela expira. Boleto segue a HU-057.
 - Limite padrão de ingressos por pedido (padrão 6) e por CPF por evento (opcional).
 - Prazo padrão de reembolso por arrependimento: 7 dias da compra (CDC art. 49), não pode ser menor.
+- Taxa de conveniência fica no cadastro da produtora (HU-003); meios de pagamento e parcelas, na conta de recebimento (HU-007).
 - O evento herda os padrões; o produtor pode mudar no evento o que estiver marcado como "pode mudar no evento".
 - Mudanças valem para pedidos novos; pedidos em andamento seguem a regra de quando começaram. Fica na auditoria.
 
@@ -1118,16 +1124,16 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 > Cadastros base que a produtora configura uma vez e todos os eventos reaproveitam. Os exemplos citados (categorias, tipos de entrada, modelos) são **configurações de exemplo**: o administrador pode criar, renomear e inativar os seus.
 
-### HU-170 — Categorias de ingresso · M · NV
-**Como** produtor, **quero** um cadastro de categorias de ingresso (ex.: VIP, Central, Lateral, PCD), **para** usar os mesmos nomes no mapa, nos ingressos, nos cupons, nos kits e nos relatórios.
+### HU-170 — Setores e categorias no mapa do espaço · M · NV
+**Como** produtor, **quero** criar os setores e as categorias de ingresso desenhando no mapa do espaço (local), **para** que mapa, ingressos, cupons, kits e relatórios usem os mesmos nomes, sem um cadastro separado.
 
 **Critérios de aceite**
-- Campos: nome*, cor (usada no mapa), ordem de exibição, descrição para o comprador, se é **área de acessibilidade** (conta para a cota PCD, HU-029).
-- Cada setor do mapa recebe uma categoria (HU-026); ingressos, cupons (HU-132) e kits (HU-161) escolhem categorias deste cadastro, nunca texto livre.
-- O evento mostra só as categorias usadas no seu mapa.
-- Renomear vale para eventos futuros; eventos publicados guardam o nome da época da venda.
-- Categoria em uso não é excluída, só inativada (HU-177).
-- Exemplos de configuração: VIP (dourado), Central (azul), Lateral (ciano), PCD (área de acessibilidade).
+- Não há cadastro avulso de categorias: elas **nascem no editor do mapa do espaço** (HU-025), aberto pelo cadastro do local (HU-020).
+- Cada área desenhada recebe nome, cor, tipo (área livre ou assentos numerados), capacidade, categoria e se é **área de acessibilidade** (conta para a cota PCD, HU-029). Uma categoria pode reunir vários setores (HU-026).
+- O evento recebe uma **cópia** do mapa do espaço e pode ajustá-la; mudar o espaço depois não altera eventos já criados.
+- Ingressos (HU-030, HU-144), cupons (HU-132) e kits (HU-161) escolhem categorias do mapa do evento, nunca texto livre.
+- Renomear uma categoria num evento com vendas mantém o nome da época da venda nos pedidos.
+- Exemplos de configuração: VIP (numerado), Central, Lateral, Setor Norte, PCD (área de acessibilidade).
 
 ### HU-171 — Tipos de entrada e regras de meia-entrada · M · NV
 **Como** produtor, **quero** cadastrar os tipos de entrada (inteira, meia-entrada e outros), com regra de preço e documentos exigidos, **para** criar ingressos sem repetir regras e cumprir a lei.

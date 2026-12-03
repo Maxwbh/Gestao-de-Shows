@@ -1,6 +1,6 @@
 # Protótipo navegável
 
-Fonte do protótipo de telas do Gestão de Shows, com a identidade do [kit de marca M&S do Brasil v0.7](../marca/LEIAME.md) (proposta em validação):
+Fonte do protótipo de telas do Gestão de Shows, com a identidade do [kit de marca M&S do Brasil v0.7](../marca/LEIAME.md), aprovada em 03/12/2026:
 
 - Marca endossada: o produto **Gestão de Shows** vem primeiro, no cabeçalho; o endosso "um projeto" + assinatura horizontal oficial (28 px, fundo claro) fica no rodapé.
 - Cores funcionais do `tokens.css` (ação #1D4ED8, texto #0B1533, apoio #5F6C88, sucesso #047857, alerta #B54708, erro #B42318) e fonte Inter; títulos de página em Inter ExtraBold.
@@ -11,7 +11,7 @@ Fonte do protótipo de telas do Gestão de Shows, com a identidade do [kit de ma
 
 ## Protótipo autônomo · kit M&S v0.7
 
-Baixe [gestao-de-shows-prototipo.html](gestao-de-shows-prototipo.html) e abra no navegador. Use **Preencher exemplo** para testar o assistente, criar um cupom e ver o desconto na prévia do comprador. A assinatura, o favicon e os tokens vêm do kit v0.7, identificado no manual como proposta em validação.
+Baixe [gestao-de-shows-prototipo.html](gestao-de-shows-prototipo.html) e abra no navegador. Use **Preencher exemplo** para testar o assistente, criar um cupom e ver o desconto na prévia do comprador. A assinatura, o favicon e os tokens vêm do kit v0.7, aprovado em 03/12/2026 (o manual do kit ainda traz o selo "proposta em validação").
 
 ## Quadros
 
@@ -25,8 +25,8 @@ Baixe [gestao-de-shows-prototipo.html](gestao-de-shows-prototipo.html) e abra no
 | `Cupons.dc.html` | C01–C04 · Cupons | 3 |
 | `Kits.dc.html` | K01–K03 · Kits (administrador) | 5 |
 | `KitsComprador.dc.html` | K04–K06 · Kits (comprador) | 5 |
-| `Configuracoes.dc.html` | S01–S08 · Produtora, conta de recebimento, venda e pagamento, políticas, modelos de e-mail, equipe, perfis, auditoria e LGPD | Administração |
-| `Cadastros.dc.html` | A01–A05 · Locais, categorias de ingresso, tipos de entrada, parceiros, clientes e pedidos | Administração |
+| `Configuracoes.dc.html` | S01–S08 · Produtora e taxa de conveniência, conta de recebimento (Pix, cartão até 12x, boleto), regras de venda, políticas, modelos de e-mail, equipe, perfis, auditoria e LGPD | Administração |
+| `Cadastros.dc.html` | A01–A04 · Locais e mapa do espaço (setores e categorias), tipos de entrada, parceiros, clientes e pedidos | Administração |
 | `Financeiro.dc.html` | F01–F03 · Recebimentos e resultado, reembolsos, conciliação | Administração |
 | `PainelEvento.dc.html` | E01–E06 · Visão geral, participantes, cortesias, perguntas, adiar/cancelar, equipe da portaria | Operação |
 | `Relatorios.dc.html` | R01 · Catálogo de relatórios e prévia de check-in | Operação |

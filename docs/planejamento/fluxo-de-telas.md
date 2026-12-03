@@ -453,7 +453,7 @@ flowchart TD
     P -->|"Clique em um setor<br/>ou na lista de ingressos"| T{"Tipo do setor"}
     T -->|"Área livre"| Q["B03 · Escolher quantidade<br/>por tipo de ingresso"]
     T -->|"Assentos numerados"| S["B04 · Escolher lugares<br/>(modelo cinema)"]
-    Q --> R["Reserva temporária<br/>15 min (HU-050)"]
+    Q --> R["Reserva temporária<br/>5 min, configurável (HU-050)"]
     S --> R
     R --> LOGIN{"Logado?"}
     LOGIN -->|Não| ACC["Entrar / criar conta<br/>ou continuar como convidado"]

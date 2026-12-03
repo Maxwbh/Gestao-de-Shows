@@ -17,7 +17,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP03 Local, Setores e Assentos | HU-020, HU-021, HU-022, HU-023, HU-025, HU-026, HU-028, HU-029 |
 | EP04 Ingressos | HU-030, HU-031, HU-032, HU-035 |
 | EP05 Vitrine | HU-040, HU-041, HU-042 |
-| EP06 Checkout | HU-050, HU-051, HU-052, HU-053, HU-054, HU-055, HU-056 |
+| EP06 Checkout | HU-050, HU-051, HU-052, HU-053, HU-054, HU-055, HU-056, HU-057 |
 | EP07 Participante | HU-060, HU-063, HU-066 |
 | EP08 Check-in | HU-070, HU-071, HU-074 |
 | EP09 Financeiro | HU-080, HU-081, HU-082 |
@@ -38,7 +38,7 @@ HU-006, HU-027, HU-145, HU-146, HU-147, HU-133, HU-136, HU-137, HU-013, HU-014, 
 
 ## Release 3 — Diferenciais
 
-HU-038, HU-039, HU-045, HU-057, HU-059, HU-064, HU-065, HU-076, HU-086, HU-095, HU-096, HU-104, HU-116
+HU-038, HU-039, HU-045, HU-059, HU-064, HU-065, HU-076, HU-086, HU-095, HU-096, HU-104, HU-116
 
 ## Migração para APEX (depois do 1º evento)
 

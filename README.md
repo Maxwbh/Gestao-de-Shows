@@ -20,7 +20,7 @@ Referências de produto:
 | [docs/planejamento/revisao-hus-prototipo.md](docs/planejamento/revisao-hus-prototipo.md) | Revisão das HUs contra o protótipo; fluxos do administrador e do comprador revisados |
 | [docs/planejamento/estimativa.md](docs/planejamento/estimativa.md) | Estimativa de esforço do MVP em Django, APEX e Odoo, e do plano Django → APEX |
 | [prototipo/](prototipo/) | Fonte do protótipo navegável, com a identidade M&S do Brasil |
-| [marca/](marca/) | Kit de marca M&S do Brasil v0.7 (proposta em validação): assinaturas, favicon, tokens e manual |
+| [marca/](marca/) | Kit de marca M&S do Brasil v0.7 (aprovado em 03/12/2026): assinaturas, favicon, tokens e manual |
 
 ---
 
