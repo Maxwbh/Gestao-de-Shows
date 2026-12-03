@@ -458,6 +458,9 @@ flowchart TD
 ├──────────────────────────────────────────────┤
 │ (•) Pix — confirmação na hora                │
 │ ( ) Cartão de crédito — até 12x              │
+│     Parcelas: [ 3x de R$ 40,00 sem juros ▾]  │
+│     1x–6x sem juros · 7x–12x juros do cartão │
+│     [Pagar no site do banco (C6)]            │
 │                                              │
 │ [Gerar Pix]                                  │
 │  ▢▢▢ QR Code   [Copiar código Pix]           │
