@@ -79,10 +79,42 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
       <div style="{{ v.s2 }}">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
           <div><h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Conta de recebimento</h1>
-          <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 0">Meios de pagamento aceitos e onde o dinheiro cai. Direto na conta da produtora pela Cobranca-API, sem repasse.</p></div>
+          <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 0">Um único banco recebe Pix, cartão e boleto. O dinheiro cai direto na conta da produtora pela Cobranca-API, sem repasse.</p></div>
           <span style="{{ acc.badge }}">{{ acc.label }}</span>
         </div>
         <div style="{{ acc.boxStyle }}; margin-top: 16px">{{ acc.msg }}</div>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">Banco</h2>
+          <span style="font-size: 13px; color: #5F6C88">Só bancos com API na Cobranca-API. O mesmo banco e a mesma credencial servem para Pix, cartão e boleto.</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ banks }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+          <div style="{{ bankWarn }}; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">Cartão só disponível no C6 Bank (link de pagamento). Com {{ bank }}, a venda fica com Pix e boleto.</div>
+          <h3 style="margin: 6px 0 0; font-size: 14px; font-weight: 700">Dados da conta</h3>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Agência *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="0001"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Conta * <span style="font-weight: 500">com dígito</span><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="1234567-8"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Convênio * <span style="font-weight: 500">código de cobrança do banco</span><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="229385"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Chave Pix *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="CNPJ · 98.765.432/0001-10"></label>
+          </div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">Credenciais (conexão com o banco)</h2>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Client ID *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="exp-7f3a2c91"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Client secret *<input type="password" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="segredo-ficticio"></label>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Certificado da aplicação *<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ certModes }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
+          <div style="{{ certCrt }}; gap: 14px; flex-wrap: wrap">
+            <button onClick="{{ pickCrt }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Escolher .crt · {{ crtName }}</button>
+            <button onClick="{{ pickKey }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Escolher .key · {{ keyName }}</button>
+          </div>
+          <div style="{{ certPfx }}; gap: 14px; flex-wrap: wrap; align-items: flex-end">
+            <button onClick="{{ pickPfx }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Escolher .pfx · {{ pfxName }}</button>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; min-width: 220px">Senha do .pfx *<input type="password" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="senha-ficticia"></label>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Ambiente<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ ambs }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="{{ cred.badge }}">{{ cred.label }}</span><span style="font-size: 13px; color: #5F6C88">{{ cred.msg }}</span></div>
+          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">As credenciais vão uma única vez para a Cobranca-API, que devolve um token. O Gestão de Shows guarda só o token: client secret, chave e certificado não ficam no banco de dados.</div>
+        </div>
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px 20px; margin-top: 16px">
           <h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700">Meios de pagamento aceitos</h2>
           <div style="display: flex; flex-wrap: wrap; gap: 24px"><sc-for list="{{ meios }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.toggle }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ m.track }}"><span style="{{ m.knob }}"></span></span><span><strong style="display: block">{{ m.label }}</strong><span style="font-size: 12px; color: #5F6C88">{{ m.hint }}</span></span></button></sc-for></div>
@@ -90,31 +122,30 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 16px">
           <div style="{{ pixShow }}"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-            <h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700; margin: 0">Pix</h2>
-            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Banco *<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>Banco do Brasil</option><option>Sicoob</option><option>Inter</option><option>C6 Bank</option></select></label>
-            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Chave Pix *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="CNPJ · 98.765.432/0001-10"></label>
-            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Credencial do banco<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="••••••••••••3F9A" readonly></label>
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700">Pix</h2>
+            <span style="font-size: 13px; color: #5F6C88">Cobrança Pix no {{ bank }}, com a chave Pix da conta acima.</span>
             <span style="font-size: 13px; color: #5F6C88">O QR expira junto com a reserva ({{ reserva }}).</span>
           </div></div>
           <div style="{{ cardShow }}"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-            <h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700; margin: 0">Cartão de crédito · convênio C6</h2>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Código do convênio<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="C6-000123"></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Credencial<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="••••••••A21C" readonly></label></div>
-            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Parcelas no máximo<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ maxParc }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
-            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Sem juros até<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ semJuros }}" as="o" hint-placeholder-count="6"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700">Cartão de crédito · link do C6</h2>
+            <span style="font-size: 13px; color: #5F6C88">O comprador paga num link de pagamento do C6 (checkout hospedado). O cartão não passa pelo Gestão de Shows.</span>
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Parcelas no máximo<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ maxParc }}" as="o" hint-placeholder-count="12"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Sem juros até<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ semJuros }}" as="o" hint-placeholder-count="7"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
             <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px"><sc-for list="{{ parcGrid }}" as="g" hint-placeholder-count="12"><span style="{{ g.style }}">{{ g.n }}<span style="display: block; font-size: 10px; font-weight: 500">{{ g.t }}</span></span></sc-for></div>
             <span style="font-size: 13px; color: #5F6C88">{{ parcMsg }}</span>
+            <div style="{{ parcMix }}; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 13px; line-height: 1.5">Ponto a confirmar com o C6 / Cobranca-API: hoje cada link aceita um só "quem paga o juro". Faixa sem juros e faixa com juros no mesmo link ainda depende dessa confirmação.</div>
           </div></div>
           <div style="{{ boletoShow }}"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-            <h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700; margin: 0">Boleto</h2>
-            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Banco emissor *<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>Sicoob</option><option>Banco do Brasil</option><option>Inter</option><option>Itaú</option><option>C6 Bank</option></select></label>
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700">Boleto</h2>
+            <span style="font-size: 13px; color: #5F6C88">Emitido pelo {{ bank }}, com o convênio da conta acima.</span>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Vencimento<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>1 dia útil</option><option>2 dias úteis</option><option>3 dias úteis</option></select></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Aceitar até<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>7 dias antes do evento</option><option>5 dias antes do evento</option><option>10 dias antes do evento</option></select></label></div>
             <div style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">Boleto não cabe na reserva de {{ reserva }}: o pedido fica reservado até o vencimento e a compensação (até 3 dias úteis). Se não for pago, o boleto é baixado e os lugares voltam à venda.</div>
           </div></div>
         </div>
-        <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5; margin-top: 16px">As credenciais vão uma única vez para o cofre da Cobranca-API e não ficam no banco de dados do Gestão de Shows. Só o perfil Administrador vê esta tela; cada alteração pede a senha de novo e entra na auditoria.</div>
+        <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5; margin-top: 16px">Só o perfil Administrador vê esta tela; cada alteração pede a senha de novo e entra na auditoria.</div>
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px">
           <button onClick="{{ test }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{ testLabel }}</button>
-          <button style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar</button>
+          <button onClick="{{ saveAcc }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar</button>
         </div>
       </div>
 
@@ -269,6 +300,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { sec: 's2', color: 0, acc: 'untested', toast: '', meios: { pix: true, card: true, boleto: false }, meioErr: false, maxP: 12, freeP: 6,
+      bank: 'C6 Bank', certMode: 'crt', amb: 'Produção', credSaved: false, crt: '', key: '', pfx: '',
       reserva: '5 min', taxa: 'Não cobrar', porPedido: '6', porCpf: 'Sem limite',
       tpl: 0, invite: false, role: 'Portaria', evs: ['Festival Expressar 2026'], lastAdmin: false,
       team: [
@@ -340,14 +372,26 @@ class Component extends DCLogic {
       colors: COLORS.map(([n, c], i) => ({ name: n, pick: () => this.setState({ color: i }), style: 'width:36px;height:36px;border-radius:50%;cursor:pointer;background:' + c + ';border:3px solid ' + (s.color === i ? '#0B1533' : '#FFFFFF') + ';box-shadow:0 0 0 1px #CBD5E1' })),
       saved: () => say('Alterações salvas e registradas na auditoria.'),
       acc: { label: ACC[0], badge: badge(ACC[1]), boxStyle: { warn: 'padding:12px 14px;border-radius:8px;background:#FFF4E0;border:1px solid #F3D19C;color:#6B3E00;font-size:14px', info: 'padding:12px 14px;border-radius:8px;background:#E6F3FA;border:1px solid #B9DDF0;color:#0B3B5C;font-size:14px', okbox: 'padding:12px 14px;border-radius:8px;background:#E5F5EC;border:1px solid #A6D9BC;color:#035C42;font-size:14px' }[ACC[2]], msg: ACC[3] },
-      test: () => { this.setState({ acc: 'testing' }); setTimeout(() => this.setState({ acc: 'ok' }), 1200); },
+      test: () => { this.setState({ acc: 'testing' }); setTimeout(() => this.setState({ acc: 'ok', credSaved: true }), 1200); },
+      saveAcc: () => this.setState({ credSaved: true, toast: 'Credenciais enviadas à Cobranca-API. Token guardado; alteração registrada na auditoria.' }),
+      banks: ['C6 Bank', 'Sicoob', 'Inter', 'Itaú'].map(b => ({ label: b === 'C6 Bank' ? 'C6 Bank · com cartão' : b, style: pill(s.bank === b), pick: () => this.setState({ bank: b, acc: 'untested', credSaved: false, meios: b === 'C6 Bank' ? s.meios : (s.meios.pix || s.meios.boleto ? { ...s.meios, card: false } : { ...s.meios, card: false, pix: true }) }) })),
+      bank: s.bank, bankWarn: show(s.bank !== 'C6 Bank'),
+      certModes: [['crt', 'Arquivo .crt + .key'], ['pfx', 'Arquivo .pfx + senha']].map(([k, l]) => ({ label: l, style: pill(s.certMode === k), pick: () => this.setState({ certMode: k }) })),
+      certCrt: showf(s.certMode === 'crt'), certPfx: showf(s.certMode === 'pfx'),
+      crtName: s.crt || 'nenhum', keyName: s.key || 'nenhum', pfxName: s.pfx || 'nenhum',
+      pickCrt: () => this.setState({ crt: 'expressar-app.crt' }), pickKey: () => this.setState({ key: 'expressar-app.key' }), pickPfx: () => this.setState({ pfx: 'expressar-app.pfx' }),
+      ambs: ['Sandbox', 'Produção'].map(a => ({ label: a, style: pill(s.amb === a), pick: () => this.setState({ amb: a, credSaved: false }) })),
+      cred: s.credSaved ? { label: 'Conectado', badge: badge('ok'), msg: 'Token guardado · ' + s.amb + ' · certificado válido até 15/11/2027 (CNPJ 98.765.432/0001-10). Avisamos 30 dias antes de vencer.' } : { label: 'Não enviadas', badge: badge('neu'), msg: 'Ao salvar, as credenciais vão para a Cobranca-API, que devolve o token.' },
       testLabel: s.acc === 'ok' ? 'Testar de novo' : 'Testar conexão',
-      meios: [['pix', 'Pix', 'confirmação na hora'], ['card', 'Cartão de crédito', 'link do C6, até 12x'], ['boleto', 'Boleto', 'compensa em até 3 dias úteis']].map(([k, l, h]) => ({ label: l, hint: h, ...sw(s.meios[k]), toggle: () => { const m = { ...s.meios, [k]: !s.meios[k] }; if (!m.pix && !m.card && !m.boleto) return this.setState({ meioErr: true }); this.setState({ meios: m, meioErr: false }); } })),
+      meios: [['pix', 'Pix', 'confirmação na hora'], ['card', 'Cartão de crédito', s.bank === 'C6 Bank' ? 'link do C6, até 12x' : 'só no C6 Bank'], ['boleto', 'Boleto', 'compensa em até 3 dias úteis']].map(([k, l, h]) => ({ label: l, hint: h, ...sw(s.meios[k]), toggle: () => { if (k === 'card' && s.bank !== 'C6 Bank') return this.setState({ toast: 'Cartão só disponível no C6 Bank.' }); const m = { ...s.meios, [k]: !s.meios[k] }; if (!m.pix && !m.card && !m.boleto) return this.setState({ meioErr: true }); this.setState({ meios: m, meioErr: false }); } })),
       meioErr: show(s.meioErr), pixShow: show(s.meios.pix), cardShow: show(s.meios.card), boletoShow: show(s.meios.boleto), reserva: s.reserva,
-      maxParc: [1, 3, 6, 10, 12].map(n => ({ label: n + 'x', style: pill(s.maxP === n), pick: () => this.setState({ maxP: n, freeP: Math.min(s.freeP, n) }) })),
-      semJuros: [1, 2, 3, 4, 5, 6].filter(n => n <= s.maxP).map(n => ({ label: n + 'x', style: pill(s.freeP === n), pick: () => this.setState({ freeP: n }) })),
+      maxParc: Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ label: n + 'x', style: pill(s.maxP === n), pick: () => this.setState({ maxP: n, freeP: Math.min(s.freeP, n) }) })),
+      semJuros: Array.from({ length: 13 }, (_, i) => i).filter(n => n <= s.maxP).map(n => ({ label: n === 0 ? '0 · todas com juros' : n + 'x', style: pill(s.freeP === n), pick: () => this.setState({ freeP: n }) })),
       parcGrid: Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ n: n + 'x', t: n > s.maxP ? '—' : n <= s.freeP ? 'sem juros' : 'com juros', style: 'text-align:center;padding:6px 0;border-radius:6px;font-size:13px;font-weight:700;' + (n > s.maxP ? 'background:#F4F7FC;color:#CBD5E1' : n <= s.freeP ? 'background:#E5F5EC;color:#047857' : 'background:#FFF4E0;color:#6B3E00') })),
-      parcMsg: s.maxP === 1 ? 'Só à vista.' : 'De 1x a ' + s.freeP + 'x sem juros (a produtora paga)' + (s.maxP > s.freeP ? '; de ' + (s.freeP + 1) + 'x a ' + s.maxP + 'x com juros do cartão, pagos pelo comprador.' : '.') + ' O comprador escolhe as parcelas no checkout e o link do C6 já vai com esse número.',
+      parcMsg: (s.freeP === 0 ? (s.maxP === 1 ? 'Só 1x, com juros do cartão pagos pelo comprador.' : 'De 1x a ' + s.maxP + 'x, todas com juros do cartão, pagos pelo comprador.')
+        : s.freeP === s.maxP ? (s.maxP === 1 ? 'Só à vista (1x), sem juros.' : 'De 1x a ' + s.maxP + 'x, todas sem juros: a produtora paga o juro.')
+        : 'De 1x a ' + s.freeP + 'x sem juros (a produtora paga); de ' + (s.freeP + 1) + 'x a ' + s.maxP + 'x com juros do cartão, pagos pelo comprador.') + ' O comprador escolhe as parcelas no checkout e o link do C6 já vai com esse limite.',
+      parcMix: show(s.freeP > 0 && s.freeP < s.maxP),
       taxaOpts: ['Não cobrar', 'R$ por ingresso', '% por ingresso'].map(o => ({ label: o, style: pill(s.taxa === o), pick: () => this.setState({ taxa: o }) })),
       taxaValShow: show(s.taxa !== 'Não cobrar'), taxaValLabel: s.taxa === '% por ingresso' ? 'Percentual sobre o preço do ingresso' : 'Valor por ingresso', taxaVal: s.taxa === '% por ingresso' ? '10%' : 'R$ 5,00',
       taxaMsg: s.taxa === 'Não cobrar' ? 'Sem taxa: nenhuma tela do comprador mostra a linha de taxa (padrão).' : 'A taxa aparece discriminada no resumo do pedido e é devolvida se o evento for cancelado. Cada evento pode mudar este padrão.',

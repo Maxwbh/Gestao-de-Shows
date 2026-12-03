@@ -140,11 +140,15 @@ Regras que valem para todos os cadastros estão na HU-177.
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- **Meios de pagamento aceitos:** Pix, Cartão de crédito e Boleto, cada um ligado ou desligado; pelo menos um ativo. O checkout só mostra os ativos.
-- **Pix:** banco, chave Pix e titular (CNPJ da produtora). O QR expira junto com a reserva (HU-112).
-- **Cartão de crédito** (convênio C6): parcelas até **12x**; faixa **sem juros** configurável (padrão **1x a 6x**, juros pagos pela produtora) e **com juros** acima dela (padrão **7x a 12x**, juros do cartão pagos pelo comprador).
-- **Boleto:** banco emissor, vencimento (padrão 1 dia útil) e aceitar até X dias antes do evento (padrão 7). Ver HU-057.
-- As credenciais do banco são enviadas uma vez ao cofre da Cobranca-API e **nunca** ficam no banco de dados do Gestão de Shows; a tela mostra só os 4 últimos caracteres.
+- **Banco único:** um só banco recebe Pix, cartão e boleto (não há um banco por meio de pagamento). A lista traz só os bancos com API na Cobranca-API: C6 Bank (padrão e único com cartão), Sicoob, Inter e Itaú. Com outro banco que não o C6, a tela avisa "Cartão só disponível no C6" e o cartão fica desligado.
+- **Dados da conta:** agência*, conta* (com dígito), convênio* (código de cobrança do banco) e chave Pix* do recebedor (titular: CNPJ da produtora). Vão para a Cobranca-API como dados da conta do banco escolhido.
+- **Credenciais da conexão:** client ID*, client secret* e certificado da aplicação: arquivo .crt + .key, ou .pfx + senha; ambiente Sandbox ou Produção. As credenciais vão **uma única vez** para a Cobranca-API (`POST /credenciais`), que devolve um token opaco `bapi_…`; o Gestão de Shows guarda **só o token**. Client secret, chave e certificado **nunca** ficam no banco de dados do Gestão de Shows.
+- **Certificado:** a tela mostra os metadados que a Cobranca-API devolve (CN/CNPJ, validade, dias restantes, ambiente), por exemplo "Conectado · token guardado · certificado válido até 15/11/2027". Faltando 30 dias para vencer, o administrador e o e-mail de contato são avisados; certificado vencido deixa a situação "Com erro".
+- **Meios de pagamento aceitos:** Pix, Cartão de crédito e Boleto, cada um ligado ou desligado; pelo menos um ativo. O checkout só mostra os ativos. Todos usam o mesmo banco e a mesma credencial.
+- **Pix:** cobrança no banco único, com a chave Pix da conta. O QR expira junto com a reserva (HU-112).
+- **Cartão de crédito:** só por **link de pagamento do C6** (checkout hospedado); o cartão não passa pelo Gestão de Shows. **Parcelas no máximo** de **1 a 12** (padrão 12) e **sem juros até** de **0 a 12**, nunca acima do máximo (padrão 6). 0 = todas as parcelas com juros do cartão, pagos pelo comprador; igual ao máximo = todas sem juros, juro pago pela produtora. A tela mostra a grade 1x a 12x com "sem juros", "com juros" ou "—".
+- **Boleto:** emitido pelo banco único, com o convênio da conta (sem escolha de banco própria); vencimento (padrão 1 dia útil) e aceitar até X dias antes do evento (padrão 7). Ver HU-057.
+- **Ponto a confirmar** com o C6 / Cobranca-API: a API aceita um só `juros_por` por link (loja ou emissor). Oferecer no mesmo link a faixa sem juros (1x a Nx) e a faixa com juros ((N+1)x a 12x) depende dessa confirmação; até lá, o Gestão de Shows calcula para cada pedido o máximo de parcelas e quem paga o juro.
 - Situação da conta: Não configurada · Configurada, não testada · Conectada · Com erro.
 ```gherkin
 Dado a conta de recebimento preenchida
@@ -755,6 +759,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 <!-- /telas-adm -->
 
 **Critérios de aceite**
+- Cobrança Pix no banco único da conta de recebimento, com a chave Pix da conta (HU-007).
 - QR Code expira junto com a reserva.
 - Confirmação via webhook do gateway; ingresso emitido automaticamente.
 
@@ -777,8 +782,9 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 
 **Critérios de aceite**
 - Só aparece se o cartão estiver ativo na conta de recebimento (HU-007).
-- O comprador escolhe as parcelas no checkout, vendo quais são sem juros (padrão 1x a 6x) e quais têm juros do cartão (padrão 7x a 12x).
-- O pagamento é feito no **link do banco (C6)** gerado pela Cobranca-API, com o número de parcelas escolhido já fixo e o tipo de juros da faixa (sem juros: pago pela loja; com juros: pago pelo comprador). O comprador volta ao site por uma página de retorno.
+- Só existe com o banco único da conta de recebimento no **C6 Bank** (cartão só por link do C6).
+- O comprador escolhe as parcelas no checkout, de 1x até o máximo configurado (1 a 12), vendo quais são sem juros (até o "sem juros até", de 0 a 12; padrão 1x a 6x) e quais têm juros do cartão (padrão 7x a 12x). Com "sem juros até" 0, todas têm juros.
+- O pagamento é feito no **link do banco (C6)** gerado pela Cobranca-API, com o número de parcelas escolhido já fixo e o tipo de juros da faixa (sem juros: pago pela loja; com juros: pago pelo comprador). Ponto a confirmar com o C6 / Cobranca-API: hoje cada link leva um só `juros_por` (ver HU-007). O comprador volta ao site por uma página de retorno.
 - Dados do cartão nunca passam pelo Gestão de Shows.
 - O link é cancelado quando a reserva expira (HU-050); a confirmação vem pelo aviso de pagamento da Cobranca-API (HU-121).
 
@@ -831,7 +837,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 
 **Critérios de aceite**
 - Só aparece se o boleto estiver ativo na conta de recebimento (HU-007) e até X dias antes do evento (padrão 7).
-- Boleto registrado pela Cobranca-API no banco emissor; o comprador recebe a linha digitável e o PDF por e-mail.
+- Boleto registrado pela Cobranca-API no banco único da conta de recebimento, com o convênio da conta (HU-007); o comprador recebe a linha digitável e o PDF por e-mail.
 - **Reserva do boleto** (decidido em 03/12/2026): o pedido não usa a reserva de 5 min; os ingressos ficam reservados até o vencimento (padrão 1 dia útil) + compensação (até 3 dias úteis). Sem pagamento, o boleto é baixado e os ingressos voltam à venda.
 - Confirmação pelo aviso de liquidação da Cobranca-API (HU-121).
 

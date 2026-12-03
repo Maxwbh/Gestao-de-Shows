@@ -33,18 +33,20 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 
 | Necessidade | Recurso da Cobranca-API | Observação |
 |---|---|---|
-| Pix do pedido (HU-053) | `POST /pix` (cobrança imediata com QR) e consulta por `txid` | C6, Sicoob e Inter |
-| Cartão (HU-054) | `POST /checkout`: **link de pagamento hospedado no banco** (crédito/débito, parcelas, Pix no mesmo link) | Hoje só no **C6**. O cartão é digitado no site do banco |
+| Conta e credenciais (HU-007) | `POST /credenciais`: client ID, client secret e certificado (.crt + .key ou .pfx + senha) enviados **uma vez**; volta um token opaco `bapi_…` e os metadados do certificado (CN/CNPJ, validade, ambiente) | **Banco único** para Pix, cartão e boleto. Cada chamada leva o banco e os dados da conta (C6: agência, conta, convênio; chave Pix). O Gestão de Shows guarda só o token |
+| Pix do pedido (HU-053) | `POST /pix` (cobrança imediata com QR) e consulta por `txid` | No banco único (C6, Sicoob, Inter ou Itaú) |
+| Cartão (HU-054) | `POST /checkout`: **link de pagamento hospedado no banco** (crédito/débito, `parcelas` máximas, `juros_por` loja ou emissor, Pix no mesmo link) | Hoje só no **C6**. O cartão é digitado no site do banco. Parcelas 1 a 12 e "sem juros até" 0 a 12 são calculados por pedido pelo Gestão de Shows; um `juros_por` por link (ponto a confirmar, HU-007) |
 | Confirmação (HU-056) | Webhook do banco → Cobranca-API → **evento assinado (HMAC)**, com fila de reenvio | Gravar a chave do evento para nunca confirmar duas vezes |
 | Não cobrar duas vezes | Cabeçalho `Idempotency-Key` | Usar o número do pedido |
 | Reembolso Pix (HU-063) | Devolução Pix (`PUT /pix/recebidos/{e2eid}/devolucao/{id}`) | |
 | Conciliação (EP09) | `GET /conciliacao/recebiveis` e `/transacoes` | |
-| Uma única produtora | Um `tenant_id` fixo + cofre de credenciais | Dinheiro direto na conta da produtora |
+| Uma única produtora | Um `tenant_id` fixo + o token `bapi_…` da credencial | Dinheiro direto na conta da produtora |
 
 **Pontos de atenção**
 1. **Link de cartão × reserva do ingresso:** o link vale 7 dias e a reserva, minutos. Ao expirar a reserva, cancelar o link (`DELETE /checkout/{id}`); pagamento que chegar depois vai para tratamento financeiro.
 2. **Estorno de cartão:** não existe rota na Cobranca-API (só devolução de Pix e cancelamento do link). Necessário para o arrependimento em 7 dias e para evento cancelado.
-3. **Cartão depende do C6:** sem convênio, só Pix.
+3. **Cartão depende do C6:** com o banco único em outro banco, só Pix e boleto.
+4. **Faixa sem juros e com juros no mesmo link:** a Cobranca-API aceita um `juros_por` por link; confirmar com o C6 / Cobranca-API como oferecer 1x a Nx sem juros e (N+1)x a 12x com juros no mesmo checkout.
 
 ## 4. Regras técnicas do núcleo
 
@@ -64,4 +66,4 @@ A API verifica no servidor a validade da reserva antes de confirmar a venda. O w
 
 A primeira jornada e as releases estão no [roadmap](roadmap.md). O check-in do MVP funciona online. O comportamento offline está na Release 2 (HU-072). A reserva padrão de 5 minutos é configurável (HU-050 e HU-112). O boleto segue a janela própria da HU-057.
 
-Permanecem em aberto a hospedagem da aplicação e da Cobranca-API, o banco para Pix, o convênio C6 e o fluxo de estorno do cartão. O esforço de Django está na [estimativa](estimativa.md).
+Permanecem em aberto a hospedagem da aplicação e da Cobranca-API, o convênio C6 (banco único recomendado, por ser o único com cartão), a faixa sem/com juros no mesmo link e o fluxo de estorno do cartão. O esforço de Django está na [estimativa](estimativa.md).
