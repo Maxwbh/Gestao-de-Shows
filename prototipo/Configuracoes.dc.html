@@ -133,7 +133,25 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
             <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Sem juros até<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ semJuros }}" as="o" hint-placeholder-count="7"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
             <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px"><sc-for list="{{ parcGrid }}" as="g" hint-placeholder-count="12"><span style="{{ g.style }}">{{ g.n }}<span style="display: block; font-size: 10px; font-weight: 500">{{ g.t }}</span></span></sc-for></div>
             <span style="font-size: 13px; color: #5F6C88">{{ parcMsg }}</span>
-            <div style="{{ parcMix }}; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5">Como funciona com a Cobranca-API: cada link do C6 aceita um só "quem paga o juro". Por isso o comprador escolhe as parcelas na tela de compra, e o link sai com as parcelas fixas: sem juros (a produtora paga) até o limite acima, com juros do cartão (o comprador paga) acima dele.</div>
+            <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid #DDE5F2">
+              <strong style="font-size: 14px">Taxas do seu contrato com o C6</strong>
+              <span style="font-size: 12px; color: #5F6C88; line-height: 1.5">Copie os valores do seu contrato com o C6. Os padrões são os "a partir de" publicados pelo banco (crédito parcelado, recebimento em D+14).</span>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Taxa base do crédito parcelado (%)<input inputmode="decimal" onInput="{{ setTxBase }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ txBaseTxt }}"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Adicional por parcela (%)<input inputmode="decimal" onInput="{{ setTxParc }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ txParcTxt }}"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Tarifa por venda (R$)<input inputmode="decimal" onInput="{{ setTarifa }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ tarifaTxt }}"></label>
+              </div>
+              <button onClick="{{ repasse.toggle }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ repasse.track }}"><span style="{{ repasse.knob }}"></span></span><span><strong style="display: block">Repassar a tarifa ao comprador</strong><span style="font-size: 12px; color: #5F6C88">{{ repasse.hint }}</span></span></button>
+              <span style="{{ txErr }}; font-size: 13px; color: #B42318">Use números entre 0 e 100 nas taxas (vírgula para decimais), e a taxa da maior parcela precisa ficar abaixo de 100%.</span>
+              <div style="{{ jurosShow }}">
+                <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin-bottom: 6px">Exemplo: ingresso Inteira de R$ 80,00</span>
+                <div style="font-size: 13px">
+                  <div style="display: grid; grid-template-columns: 0.7fr 0.8fr 1.6fr 1.6fr; gap: 8px; padding: 6px 8px; border-bottom: 1px solid #DDE5F2; color: #5F6C88; font-weight: 600"><span>Parcelas</span><span>Taxa</span><span>Total</span><span>Parcela</span></div>
+                  <sc-for list="{{ jurosTab }}" as="r" hint-placeholder-count="6"><div style="display: grid; grid-template-columns: 0.7fr 0.8fr 1.6fr 1.6fr; gap: 8px; padding: 6px 8px; border-bottom: 1px solid #F4F7FC"><strong>{{ r.n }}</strong><span>{{ r.taxa }}</span><span>{{ r.total }} <span style="color: #6B3E00">{{ r.acr }}</span></span><span>{{ r.parc }}</span></div></sc-for>
+                </div>
+              </div>
+            </div>
+            <div style="{{ parcMix }}; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5">Como funciona com a Cobranca-API: o link do C6 sai sempre com juros por conta da loja e as parcelas fixas que o comprador escolheu na tela de compra. Até o "sem juros até", o link vai com o valor do pedido (a produtora absorve a taxa do C6). Acima dele, o Gestão de Shows soma o acréscimo calculado com as taxas acima: total = (pedido + tarifa) ÷ (1 − taxa base − adicional × parcelas). Assim a produtora recebe o valor do pedido líquido da taxa. O comprador vê parcela, acréscimo e total antes de pagar.</div>
           </div></div>
           <div style="{{ boletoShow }}"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
             <h2 style="margin: 0; font-size: 16px; font-weight: 700">Boleto</h2>
@@ -294,12 +312,17 @@ const sideBtn = (on) => 'display:flex;flex-direction:column;align-items:flex-sta
 const tabBtn = (on) => 'min-height:44px;padding:0 14px;border:0;border-bottom:3px solid ' + (on ? '#1D4ED8' : 'transparent') + ';background:none;font:inherit;font-size:14px;cursor:pointer;color:' + (on ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (on ? '700' : '500');
 const sw = (on) => ({ track: 'flex:none;width:44px;height:26px;border-radius:999px;position:relative;background:' + (on ? '#1D4ED8' : '#CBD5E1'), knob: 'position:absolute;top:3px;left:' + (on ? '21px' : '3px') + ';width:20px;height:20px;border-radius:50%;background:#FFFFFF' });
 const show = (on) => on ? 'display:block' : 'display:none';
+const parseNum = (t) => { const x = String(t).trim().replace(/\./g, '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(x) ? Number(x) : null; };
+const brl = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
+const pct = (v) => v.toFixed(2).replace('.', ',') + '%';
+// Regra de juros (contrato C6): taxa(N) = base + adicional × N; total = (pedido + tarifa) ÷ (1 − taxa); parcela arredondada, ajuste na última.
+const calcJuros = (valor, n, s) => { const taxa = s.txBase + s.txParc * n; if (taxa >= 100) return null; const total = Math.round((valor + (s.repassa ? s.tarifa : 0)) / (1 - taxa / 100) * 100) / 100; const parc = Math.round(total / n * 100) / 100; const last = Math.round((total - parc * (n - 1)) * 100) / 100; return { taxa, total, parc, last, acr: (total / valor - 1) * 100 }; };
 const showf = (on) => on ? 'display:flex' : 'display:none';
 
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { sec: 's2', color: 0, acc: 'untested', toast: '', meios: { pix: true, card: true, boleto: false }, meioErr: false, maxP: 12, freeP: 6,
+    this.state = { sec: 's2', color: 0, acc: 'untested', toast: '', meios: { pix: true, card: true, boleto: false }, meioErr: false, maxP: 12, freeP: 6, txBase: 2.79, txParc: 1.29, tarifa: 0.35, txBaseTxt: '2,79', txParcTxt: '1,29', tarifaTxt: '0,35', repassa: true, txErr: false,
       bank: 'C6 Bank', certMode: 'crt', amb: 'Produção', credSaved: false, crt: '', key: '', pfx: '',
       reserva: '5 min', taxa: 'Não cobrar', porPedido: '6', porCpf: 'Sem limite',
       tpl: 0, invite: false, role: 'Portaria', evs: ['Festival Expressar 2026'], lastAdmin: false,
@@ -317,6 +340,7 @@ class Component extends DCLogic {
     const SECS = [['s1', 'Produtora', 'S01'], ['s2', 'Conta de recebimento', 'S02'], ['s3', 'Regras de venda', 'S03'], ['s4', 'Políticas e textos legais', 'S04'], ['s5', 'Modelos de e-mail', 'S05'], ['s6', 'Equipe', 'S06'], ['s7', 'Perfis de acesso', 'S07'], ['s8', 'Auditoria e LGPD', 'S08']];
     const v = {}; SECS.forEach(([k]) => v[k] = show(s.sec === k));
     const say = (t) => this.setState({ toast: t });
+    const setNum = (e, k, max) => { const txt = typeof e === 'string' || typeof e === 'number' ? String(e) : e && e.target ? String(e.target.value) : ''; const v = parseNum(txt); const ok = v !== null && v >= 0 && v <= max; this.setState(ok ? { [k + 'Txt']: txt, [k]: v, txErr: false } : { [k + 'Txt']: txt, txErr: true }); };
     const API = ['C6 Bank', 'Sicoob', 'Inter', 'Itaú'];
     const cardOk = s.bank === 'C6 Bank';
     const CART = { 'C6 Bank': '10', Sicoob: '1', Inter: '112', 'Itaú': '109' };
@@ -393,11 +417,16 @@ class Component extends DCLogic {
       meioErr: show(s.meioErr), pixShow: show(s.meios.pix), cardShow: show(s.meios.card), boletoShow: show(s.meios.boleto), reserva: s.reserva,
       maxParc: Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ label: n + 'x', style: pill(s.maxP === n), pick: () => this.setState({ maxP: n, freeP: Math.min(s.freeP, n) }) })),
       semJuros: Array.from({ length: 13 }, (_, i) => i).filter(n => n <= s.maxP).map(n => ({ label: n === 0 ? '0 · todas com juros' : n + 'x', style: pill(s.freeP === n), pick: () => this.setState({ freeP: n }) })),
-      parcGrid: Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ n: n + 'x', t: n > s.maxP ? '—' : n <= s.freeP ? 'sem juros' : 'com juros', style: 'text-align:center;padding:6px 0;border-radius:6px;font-size:13px;font-weight:700;' + (n > s.maxP ? 'background:#F4F7FC;color:#CBD5E1' : n <= s.freeP ? 'background:#E5F5EC;color:#047857' : 'background:#FFF4E0;color:#6B3E00') })),
-      parcMsg: (s.freeP === 0 ? (s.maxP === 1 ? 'Só 1x, com juros do cartão pagos pelo comprador.' : 'De 1x a ' + s.maxP + 'x, todas com juros do cartão, pagos pelo comprador.')
-        : s.freeP === s.maxP ? (s.maxP === 1 ? 'Só à vista (1x), sem juros.' : 'De 1x a ' + s.maxP + 'x, todas sem juros: a produtora paga o juro.')
-        : 'De 1x a ' + s.freeP + 'x sem juros (a produtora paga); de ' + (s.freeP + 1) + 'x a ' + s.maxP + 'x com juros do cartão, pagos pelo comprador.') + ' O comprador escolhe as parcelas no checkout e o link do C6 já vai com esse limite.',
-      parcMix: show(s.freeP > 0 && s.freeP < s.maxP),
+      parcGrid: Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ n: n + 'x', t: n > s.maxP ? '—' : n <= s.freeP ? 'sem juros' : 'com acréscimo', style: 'text-align:center;padding:6px 0;border-radius:6px;font-size:13px;font-weight:700;' + (n > s.maxP ? 'background:#F4F7FC;color:#CBD5E1' : n <= s.freeP ? 'background:#E5F5EC;color:#047857' : 'background:#FFF4E0;color:#6B3E00') })),
+      parcMsg: (s.freeP === 0 ? (s.maxP === 1 ? 'Só 1x, com o acréscimo da taxa do cartão pago pelo comprador.' : 'De 1x a ' + s.maxP + 'x, todas com o acréscimo da taxa do cartão, pago pelo comprador.')
+        : s.freeP === s.maxP ? (s.maxP === 1 ? 'Só à vista (1x), sem juros.' : 'De 1x a ' + s.maxP + 'x, todas sem juros: a produtora absorve a taxa do C6.')
+        : 'De 1x a ' + s.freeP + 'x sem juros (a produtora absorve a taxa); de ' + (s.freeP + 1) + 'x a ' + s.maxP + 'x com acréscimo calculado pelas taxas do contrato, pago pelo comprador.') + ' O comprador escolhe as parcelas no checkout e o link do C6 já vai com esse limite.',
+      parcMix: show(s.freeP < s.maxP),
+      txBaseTxt: s.txBaseTxt, txParcTxt: s.txParcTxt, tarifaTxt: s.tarifaTxt, txErr: show(s.txErr),
+      setTxBase: (e) => setNum(e, 'txBase', 100), setTxParc: (e) => setNum(e, 'txParc', 100), setTarifa: (e) => setNum(e, 'tarifa', 1000),
+      repasse: { ...sw(s.repassa), hint: s.repassa ? 'a tarifa de ' + brl(s.tarifa) + ' entra no total das parcelas com acréscimo' : 'a produtora absorve a tarifa de ' + brl(s.tarifa), toggle: () => this.setState({ repassa: !s.repassa }) },
+      jurosShow: show(s.freeP < s.maxP),
+      jurosTab: Array.from({ length: s.maxP - s.freeP }, (_, i) => s.freeP + 1 + i).map(n => { const c = calcJuros(80, n, s); return c ? { n: n + 'x', taxa: pct(c.taxa), total: brl(c.total), acr: '(+' + pct(c.acr) + ')', parc: c.last !== c.parc ? brl(c.parc) + ' (última ' + brl(c.last) + ')' : brl(c.parc) } : { n: n + 'x', taxa: '—', total: 'taxa ≥ 100%', acr: '', parc: '—' }; }),
       taxaOpts: ['Não cobrar', 'R$ por ingresso', '% por ingresso'].map(o => ({ label: o, style: pill(s.taxa === o), pick: () => this.setState({ taxa: o }) })),
       taxaValShow: show(s.taxa !== 'Não cobrar'), taxaValLabel: s.taxa === '% por ingresso' ? 'Percentual sobre o preço do ingresso' : 'Valor por ingresso', taxaVal: s.taxa === '% por ingresso' ? '10%' : 'R$ 5,00',
       taxaMsg: s.taxa === 'Não cobrar' ? 'Sem taxa: nenhuma tela do comprador mostra a linha de taxa (padrão).' : 'A taxa aparece discriminada no resumo do pedido e é devolvida se o evento for cancelado. Cada evento pode mudar este padrão.',

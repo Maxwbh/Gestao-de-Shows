@@ -147,10 +147,16 @@ Regras que valem para todos os cadastros estão na HU-177.
 - **Certificado:** a tela mostra os metadados que a Cobranca-API devolve (CN/CNPJ, validade, dias restantes, ambiente), por exemplo "Conectado · token guardado · certificado válido até 15/11/2027". Faltando 30 dias para vencer, o administrador e o e-mail de contato são avisados; certificado vencido deixa a situação "Com erro".
 - **Meios de pagamento aceitos:** Pix, Cartão de crédito e Boleto, cada um ligado ou desligado; pelo menos um ativo. O checkout só mostra os ativos. Todos usam o mesmo banco e a mesma credencial.
 - **Pix:** cobrança Pix dinâmica no banco único, com a chave Pix da conta; o banco avisa o pagamento na hora (HU-056). O QR expira junto com a reserva (HU-112).
-- **Cartão de crédito:** só por **link de pagamento do C6** (checkout hospedado); o cartão não passa pelo Gestão de Shows. **Parcelas no máximo** de **1 a 12** (padrão 12) e **sem juros até** de **0 a 12**, nunca acima do máximo (padrão 6). 0 = todas as parcelas com juros do cartão, pagos pelo comprador; igual ao máximo = todas sem juros, juro pago pela produtora. A tela mostra a grade 1x a 12x com "sem juros", "com juros" ou "—".
+- **Cartão de crédito:** só por **link de pagamento do C6** (checkout hospedado); o cartão não passa pelo Gestão de Shows. **Parcelas no máximo** de **1 a 12** (padrão 12) e **sem juros até** de **0 a 12**, nunca acima do máximo (padrão 6). 0 = todas as parcelas com acréscimo pago pelo comprador; igual ao máximo = todas sem juros, taxa do C6 absorvida pela produtora. A tela mostra a grade 1x a 12x com "sem juros", "com acréscimo" ou "—".
 - **Boleto:** registrado pela API do banco único, com o convênio e a carteira da conta (sem escolha de banco própria); vencimento (padrão 1 dia útil) e aceitar até X dias antes do evento (padrão 7). Ver HU-057.
-- **Juros do cartão (validado na Cobranca-API, 03/12/2026; decisão do usuário: parcela escolhida antes):** o link do C6 aceita um só "quem paga o juro" (`juros_por`: `loja` = BY_SELLER, sem juros para o comprador; `emissor` = BY_ISSUER, juros do cartão pagos pelo comprador). Por isso o comprador escolhe as parcelas **na tela de compra do Gestão de Shows**, e o sistema cria o link com `parcelas` = N, `parcelas_fixas` = sim e `juros_por` = `loja` se N ≤ "sem juros até", senão `emissor` (à vista, 1x, vai sem `juros_por`). A taxa de juros do emissor não vem pela API: a tela mostra "juros do cartão" sem valor.
-- **A testar no sandbox do C6:** link com `parcelas_fixas` e `juros_por=emissor`. Na conciliação, o valor do link é o que o comprador paga; o líquido (MDR e juros absorvidos) é contratual com o banco e ainda não vem pela API.
+- **Quem paga (usuário, 03/12/2026):** sem juros, a produtora paga a taxa; com juros, o cliente paga. Exemplo do usuário, ingresso de R$ 100,00 (taxas ilustrativas): **6x sem juros** → o cliente paga 6 × R$ 16,67 (R$ 100,00) e a produtora recebe cerca de R$ 90,00 (desconta a taxa do C6); **10x com juros** → o cliente paga 10 × R$ 12,00 (R$ 120,00) e a produtora recebe R$ 100,00. O acréscimo é calculado para a produtora receber o valor cheio do pedido.
+- **Juros do cartão (decisão do usuário, 03/12/2026: "com juros, na configuração o ADM informa o % cobrado e na venda faz o cálculo"; modelo igual ao contrato do C6):** o link do C6 sai **sempre** com `juros_por` = `loja` (BY_SELLER), `parcelas` = N escolhido na tela de compra e `parcelas_fixas` = sim. Não usamos `emissor` (BY_ISSUER): a taxa do emissor não é publicada nem volta pela API, e o comprador não veria o acréscimo antes de pagar.
+  - Até o "sem juros até": o link vai com o valor do pedido, sem acréscimo (a produtora absorve a taxa do C6).
+  - Acima dele: o Gestão de Shows soma o acréscimo calculado com as taxas do contrato, para a produtora receber o valor do pedido líquido da taxa: taxa(N) = taxa base + adicional por parcela × N; total(N) = (valor do pedido + tarifa por venda) ÷ (1 − taxa(N)); parcela = total ÷ N, arredondada em centavos, com ajuste na última.
+  - **Campos do contrato (S02 · Cartão):** Taxa base do crédito parcelado (%) — padrão 2,79; Adicional por parcela (%) — padrão 1,29; Tarifa por venda (R$) — padrão 0,35, com "Repassar a tarifa ao comprador" (padrão ligado; desligado, a tarifa sai do líquido da produtora). Texto da tela: "copie os valores do seu contrato com o C6; os padrões são os 'a partir de' publicados pelo banco". Validação: números de 0 a 100 (vírgula para decimais) e taxa da maior parcela abaixo de 100%.
+  - A tela mostra a tabela calculada para um exemplo de R$ 80,00 (Inteira), de ("sem juros até" + 1)x ao máximo. Com os padrões: 7x → taxa 11,82% → total R$ 91,12 (+13,90%) → 7 × R$ 13,02 (última R$ 13,00); 8x → 13,11% → R$ 92,47; 9x → 14,40% → R$ 93,87; 10x → 15,69% → R$ 95,30; 11x → 16,98% → R$ 96,78; 12x → taxa 18,27% → total R$ 98,31 (+22,89%) → 12 × R$ 8,19 (última R$ 8,22).
+  - **Referências (fontes públicas do C6; valores "a partir de", variam por contrato):** [Link de pagamento C6](https://www.c6bank.com.br/link-de-pagamento/) — Pix, débito, crédito à vista e parcelado em até 12x; crédito parcelado a partir de 2,79% + 1,29% por parcela (recebimento em D+14) e tarifa de R$ 0,35 por operação. [Blog C6 · link de pagamento](https://www.c6bank.com.br/blog/link-de-pagamento) — quem gera o link escolhe parcelas e juros; sem juros ao comprador, a taxa fica com o vendedor.
+- **Conciliação do cartão:** o valor do link é o que o comprador paga; o líquido do C6 deve bater com total × (1 − taxa) − tarifa. Diferença indica contrato diferente do configurado e gera alerta no Financeiro. Pendência conhecida da Cobranca-API: o líquido do lojista ainda não volta pela API. **A testar no sandbox do C6:** link com `parcelas_fixas` e `juros_por=loja` em 1x e em N > 1.
 - Situação da conta: Não configurada · Configurada, não testada · Conectada · Com erro.
 ```gherkin
 Dado a conta de recebimento preenchida
@@ -769,9 +775,11 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 **Como** comprador, **quero** pagar com cartão em até 12x, **para** caber no meu orçamento.
 
 <!-- telas -->
-**Tela no protótipo:** S02 Conta de recebimento
+**Tela no protótipo:** S02 Conta de recebimento · K07 Compra com cartão parcelado
 
 <a href="../assets/telas/S02.png"><img src="../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
+
+<a href="../assets/telas/K07.png"><img src="../assets/telas/K07.png" alt="K07 · Compra com cartão parcelado" width="720"></a>
 
 <!-- /telas -->
 
@@ -785,8 +793,9 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 **Critérios de aceite**
 - Só aparece se o cartão estiver ativo na conta de recebimento (HU-007), o que exige o C6 Bank (caminho On, link de pagamento).
 - Só existe com o banco único da conta de recebimento no **C6 Bank** (cartão só por link do C6).
-- O comprador escolhe as parcelas no checkout, de 1x até o máximo configurado (1 a 12), vendo quais são sem juros (até o "sem juros até", de 0 a 12; padrão 1x a 6x) e quais têm juros do cartão (padrão 7x a 12x). Com "sem juros até" 0, todas têm juros.
-- O pagamento é feito no **link do banco (C6)** gerado pela Cobranca-API, com o número de parcelas escolhido já fixo e o tipo de juros da faixa (sem juros: pago pela loja; com juros: pago pelo comprador). Como cada link leva um só `juros_por`, a parcela é escolhida antes, na tela de compra (ver HU-007). O comprador volta ao site por uma página de retorno.
+- O comprador escolhe as parcelas no checkout, de 1x até o máximo configurado (1 a 12), vendo quais são sem juros (até o "sem juros até", de 0 a 12; padrão 1x a 6x) e quais têm acréscimo (padrão 7x a 12x). Com "sem juros até" 0, todas têm acréscimo.
+- Antes de pagar, para cada N o comprador vê o valor da parcela, o acréscimo e o total (CDC): "6× de R$ 13,33 sem juros" ou "7× de R$ 13,02 · total R$ 91,12 (acréscimo de 13,90%)" para um pedido de R$ 80,00, calculado com as taxas do contrato (HU-007). O botão de pagar mostra o total com acréscimo.
+- O pagamento é feito no **link do banco (C6)** gerado pela Cobranca-API, sempre com `juros_por` = `loja` e `parcelas_fixas` = N escolhido; acima do "sem juros até", o valor do link já inclui o acréscimo calculado. Por isso a parcela é escolhida antes, na tela de compra (ver HU-007). O comprador volta ao site por uma página de retorno.
 - Dados do cartão nunca passam pelo Gestão de Shows.
 - O link é cancelado quando a reserva expira (HU-050); a confirmação vem pelo aviso de pagamento da Cobranca-API (HU-121).
 

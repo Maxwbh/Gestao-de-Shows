@@ -458,8 +458,11 @@ flowchart TD
 ├──────────────────────────────────────────────┤
 │ (•) Pix — confirmação na hora                │
 │ ( ) Cartão de crédito — até 12x              │
-│     Parcelas: [ 3x de R$ 40,00 sem juros ▾]  │
-│     1x–6x sem juros · 7x–12x juros do cartão │
+│     Parcelas: [ 7x de R$ 17,55 ▾]            │
+│     7x de R$ 17,55 · total R$ 122,87         │
+│     (acréscimo de 13,77%)                    │
+│     1x–6x sem juros (ex.: 3x de R$ 36,00)    │
+│     7x–12x com acréscimo (12x: R$ 132,57)    │
 │     [Pagar no site do banco (C6)]            │
 │                                              │
 │ [Gerar Pix]                                  │
@@ -469,6 +472,7 @@ flowchart TD
 ```
 - Cupom inválido, expirado ou esgotado: mensagem com o motivo e a compra segue sem desconto.
 - Cartão: dados tokenizados pelo gateway, 3DS e antifraude; recusa volta para esta tela com o motivo.
+- Parcelas do cartão: cada opção mostra parcela, acréscimo e total antes de pagar (CDC). Até o "sem juros até", o valor do pedido; acima, total = (pedido + tarifa) ÷ (1 − (taxa base + adicional × N)), com as taxas do contrato C6 em S02 (HU-007). Para um ingresso Inteira de R$ 80,00 com os padrões: "7x de R$ 13,02 · total R$ 91,12 (acréscimo de 13,90%)". O link do C6 sai sempre com `juros_por=loja` e parcelas fixas.
 - Pedido gratuito pula o pagamento e vai para a confirmação (HU-120).
 
 ### B07 · Pedido confirmado (HU-056, HU-120 a HU-122)
