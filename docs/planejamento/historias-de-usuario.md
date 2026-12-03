@@ -324,8 +324,8 @@ E ele não aparece na vitrine pública
 - Cada sessão tem capacidade e ingressos próprios.
 - O comprador escolhe a sessão antes de escolher os ingressos.
 - Cada sessão usa o mapa do evento com capacidade e lugares próprios; vender um lugar numa sessão não afeta a outra.
-- Item de kit define a sessão do cupom: uma sessão específica ou "qualquer sessão" (escolhida no resgate). **A confirmar com a Expressar** qual é o padrão.
-- Com "qualquer sessão", a reserva de capacidade do kit (HU-166) fica no total do evento e baixa da sessão escolhida no resgate. O painel avisa quando os cupons ainda não usados passam da capacidade livre de uma das sessões.
+- O kit é **do evento** (decisão da Expressar, 03/12/2026): o cupom vale para qualquer sessão, e o titular escolhe a sessão no resgate.
+- A reserva de capacidade do kit (HU-166) fica no total do evento e baixa da sessão escolhida no resgate. O painel avisa quando os cupons ainda não usados passam da capacidade livre de uma das sessões.
 
 ### HU-016 — Perguntas de inscrição · M · OD
 **Como** produtor, **quero** configurar perguntas personalizadas (texto, múltipla escolha, sim/não) por participante ou por pedido, **para** coletar informações necessárias (tamanho de camiseta, restrição alimentar etc.).
@@ -1848,6 +1848,7 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 - Mensagens claras para cupom usado, expirado, fora do período, aguardando desconto ou de outro evento.
 - Pedido não pago ou expirado devolve o cupom ao status "Disponível".
 - O participante do ingresso resgatado pode ser diferente do titular do kit.
+- O cupom vale para qualquer sessão do evento (HU-015): com mais de uma sessão, o titular escolhe a sessão e depois o lugar.
 - Ingresso resgatado com cupom de kit **não tem taxa de conveniência**, qualquer que seja o desconto.
 - Cupom com desconto a definir: compra sem desconto, com o aviso da HU-162.
 
@@ -1964,7 +1965,6 @@ Cenário: Abrir a venda de ingressos manualmente
 - O painel financeiro (HU-080) separa a receita de kits da receita de ingressos avulsos.
 - Para os kits, mostra: kits vendidos, valor bruto, **já na conta** (Pix e parcelas de cartão recebidas) e **a receber por mês** (parcelas futuras do cartão), conforme a conciliação da Cobranca-API (HU-081, HU-083).
 - Mostra os cupons ainda não resgatados por setor e sessão, para a escola saber quantos lugares já estão comprometidos.
-- Aviso na tela: com cartão parcelado, o banco paga mês a mês, a não ser que a escola antecipe os recebíveis no banco. O sistema não faz a antecipação.
 - Exportação em CSV dos recebimentos dos kits por data.
 
 ---

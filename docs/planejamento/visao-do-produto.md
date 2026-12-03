@@ -43,12 +43,16 @@ timeline
 | Caixa | O dinheiro dos kits financia a produção antes da venda de ingressos | HU-182 |
 | Sessões | O festival pode ter mais de uma sessão | HU-015 |
 
-**Pontos a confirmar com a Expressar**
+**Respostas da Expressar (03/12/2026)**
 
-1. Capacidade e mapa do auditório do UNIFEMM (lugares numerados ou não, setores e lugares PCD).
-2. Se o cupom do kit vale para qualquer sessão ou para uma sessão definida no kit.
-3. Preços, meia-entrada e política de cancelamento. Na Sympla, aceita-se cancelamento até 7 dias após a compra, desde que pedido até 48 h antes do evento.
-4. Cartão em 12x: o banco paga a escola mês a mês, salvo antecipação. Como o dinheiro dos kits paga as contratações, confirmar com a escola se ela antecipa os recebíveis no banco (HU-182).
+| Ponto | Resposta | Onde está |
+|---|---|---|
+| Local | Auditório principal do UNIFEMM, segundo o PDI 2023–2027 do UNIFEMM: **600 lugares**, plateia em rampa e mezanino, palco, camarins, som e projeção, tratamento acústico e acessibilidade completa, com **12 lugares PCD**. O prédio tem cerca de 1.700 m² | HU-020, HU-025, HU-029 |
+| Sessão do cupom do kit | O kit é **do evento**: o cupom vale para qualquer sessão, escolhida no resgate | HU-015, HU-165 |
+| Preços, meia-entrada e cancelamento | Os valores usados no planejamento e no protótipo são **fictícios**. No sistema, tudo é configurado pelo administrador | HU-030, HU-032, HU-172 |
+| Antecipação dos recebíveis do cartão | Assunto interno da escola com o banco; **não faz parte do produto** | — |
+
+**Ainda em aberto:** se a plateia e o mezanino terão lugares numerados e como se dividem em setores. Com 600 lugares, o cálculo da HU-029 também pede 12 assentos para pessoa com mobilidade reduzida, além dos 12 espaços para cadeira de rodas. É preciso confirmar se os "12 PCD" do auditório cobrem as duas cotas.
 
 ## 3. Inspirações
 
