@@ -17,7 +17,7 @@ const plan = JSON.parse(fs.readFileSync(process.argv[2],'utf8')); const out=proc
   }
   await page.evaluate(()=>document.fonts.ready); await page.waitForTimeout(200);
   let H = await page.evaluate(()=>document.getElementById('dc-root').scrollHeight);
-  for (let k=0;k<3;k++){ const extra = await page.evaluate(()=>{ let m=0; for (const e of document.querySelectorAll('#dc-root *')){ const cs=getComputedStyle(e); if(/(auto|scroll)/.test(cs.overflowY) && e.scrollHeight>e.clientHeight+2) m=Math.max(m,e.scrollHeight-e.clientHeight);} return m; }); if(!extra) break; const cur=page.viewportSize().height; H=Math.max(H,cur+extra); await page.setViewportSize({width:(opts&&opts.w)||1280,height:H}); await page.waitForTimeout(100); } await page.setViewportSize({width:(opts&&opts.w)||1280,height:Math.max(H,(pv&&pv.height)||0)}); await page.waitForTimeout(200);
+  for (let k=0;k<3;k++){ const extra = await page.evaluate(()=>{ let m=0; for (const e of document.querySelectorAll('#dc-root *')){ const cs=getComputedStyle(e); if(/(auto|scroll)/.test(cs.overflowY) && e.scrollHeight>e.clientHeight+2) m=Math.max(m,e.scrollHeight-e.clientHeight);} return m; }); if(!extra) break; const cur=page.viewportSize().height; H=Math.max(H,cur+extra); await page.setViewportSize({width:(opts&&opts.w)||1280,height:H}); await page.waitForTimeout(100); } await page.setViewportSize({width:(opts&&opts.w)||1280,height:Math.max(H,(opts&&opts.fit)?0:((pv&&pv.height)||0))}); await page.waitForTimeout(200);
   await page.screenshot({path:path.join(out,name+'.png')});
   console.log(name, errs.length? 'ERR '+errs.slice(0,3).join(' | '):'ok');
   await page.close(); }

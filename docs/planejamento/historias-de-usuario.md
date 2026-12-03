@@ -238,7 +238,7 @@ Então a publicação é bloqueada com o link "Configurar conta de recebimento"
 ## EP02 — Gestão de Eventos
 
 ### HU-010 — Criar evento · M · SY/OD
-**Como** produtor, **quero** criar um evento com nome, descrição rica, categoria, imagem de capa, classificação etária, local e data/hora de início e fim, **para** divulgá-lo e vender ingressos.
+**Como** produtor, **quero** criar um evento com nome, descrição rica, categoria, imagens (carrossel), classificação etária, local e sessões (data e horários), **para** divulgá-lo e vender ingressos.
 
 <!-- telas -->
 **Tela no protótipo:** T02 Assistente ⓵ Básico · T03 Assistente ⓶ Data e local · T04 Assistente ⓷ Ingressos · T05 Assistente ⓸ Revisar e publicar
@@ -267,9 +267,9 @@ Quando preencho os campos obrigatórios e salvo
 Então o evento é criado no estágio "Rascunho"
 E ele não aparece na vitrine pública
 ```
-- Data de fim deve ser posterior à de início.
-- Imagem de capa: JPG/PNG/WebP, até 5 MB, proporção recomendada exibida.
-- Fuso horário do evento definido explicitamente.
+- Imagens do evento: várias imagens formam o carrossel da página do comprador; a 1ª é a capa (HU-145). Para publicar, ao menos 1 imagem.
+- Datas e horários ficam nas sessões (HU-015): o término, quando informado, é posterior ao início.
+- Fuso horário do evento definido explicitamente (padrão America/Sao_Paulo).
 
 ### HU-011 — Estágios do evento (kanban) · M · OD
 **Como** produtor, **quero** acompanhar meus eventos em um quadro por estágios (Rascunho → Publicado → Vendas encerradas → Realizado → Cancelado), **para** ter visão da operação.
@@ -332,6 +332,21 @@ E ele não aparece na vitrine pública
 
 **Critérios de aceite**
 - Cada sessão tem capacidade e ingressos próprios.
+- No assistente (T03), cada sessão tem **data\***, **horário de início\***, horário de término (opcional), abertura dos portões (opcional) e **capacidade da sessão\*** (padrão: capacidade do local; não pode passar dela). Botões: `+ Adicionar sessão`, `Duplicar` e `Remover` (some quando há uma só sessão).
+- Validação no campo: a data precisa estar no futuro e não pode haver duas sessões com a mesma data e horário de início.
+```gherkin
+Esquema do Cenário: Sessões do evento no assistente
+  Dado o local "UNIFEMM — Auditório principal" com 600 lugares
+  Quando cadastro a sessão de "<data>" às "<inicio>" com capacidade "<capacidade>"
+  Então vejo "<resultado>"
+
+  Exemplos:
+    | data       | inicio | capacidade | resultado                                   |
+    | 19/12/2026 | 16:30  | 600        | sessão válida                               |
+    | 20/12/2026 | 16:30  |            | sessão válida com 600 (capacidade do local) |
+    | 19/12/2026 | 16:30  | 600        | erro: mesma data e horário da Sessão 1      |
+    | 20/12/2026 | 16:30  | 700        | erro: capacidade maior que a do local (600) |
+```
 - O comprador escolhe a sessão antes de escolher os ingressos.
 - Cada sessão tem o mesmo ingresso do espetáculo (Inteira e Meia, em qualquer lugar) e capacidade própria (ex.: 600 no UNIFEMM); vender numa sessão não afeta a outra.
 - O kit é **do evento** (decisão da Expressar, 03/12/2026): o cupom vale para qualquer sessão, e o comprador escolhe a sessão na tela de compra, onde inclui o cupom.
@@ -441,7 +456,7 @@ E ele não aparece na vitrine pública
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Etapas: **1. Básico** (nome, categoria, capa) → **2. Data e local** → **3. Ingresso** (1 ingresso do espetáculo, Inteira e Meia, em qualquer lugar; capacidade por sessão) → **4. Revisar e publicar**.
+- Etapas: **1. Básico** (nome, categoria, imagens do carrossel) → **2. Data e local** (local escolhido ou cadastrado ali mesmo, com capacidade; várias sessões) → **3. Ingresso** (lista e formulário do ingresso do espetáculo, Inteira e Meia, em qualquer lugar; resumo por sessão) → **4. Revisar e publicar** (resumo, checklist, cupom opcional com "Vale para").
 - Barra de progresso mostrando a etapa atual; é possível voltar sem perder dados.
 - Apenas os campos essenciais aparecem por padrão; os avançados (classificação, perguntas, política, visibilidade) ficam em "Mais opções", com valores padrão sensatos.
 - Validação acontece no campo, ao sair dele, com mensagem que diz como corrigir.
@@ -481,6 +496,7 @@ E ao abri-lo continuo da última etapa preenchida
 **Critérios de aceite**
 - Botão "Pré-visualizar" disponível em qualquer etapa.
 - A prévia tem um aviso fixo "Pré-visualização — não publicado" e não permite compra.
+- O topo da página mostra o **carrossel** com as imagens na ordem definida no Básico (capa primeiro), com setas, pontos e troca automática opcional; os preços mostram o cupom de lançamento só no tipo em que ele vale (HU-130).
 - Link de prévia compartilhável com a equipe (só para usuários da organização).
 
 ### HU-143 — Checklist de publicação · M · NV
@@ -506,16 +522,18 @@ E ao abri-lo continuo da última etapa preenchida
 
 <a href="../assets/telas/T04.png"><img src="../assets/telas/T04.png" alt="T04 · Assistente ⓷ Ingressos" width="720"></a>
 
+<a href="../assets/telas/T04-lista.png"><img src="../assets/telas/T04-lista.png" alt="T04-lista · Ingressos do evento (lista)" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
-- Ao criar um ingresso pago, opção marcada por padrão: "Criar também a Meia-entrada" (50% do valor, vinculada — ver HU-032).
-- Gerador de lotes: informo nº de lotes, quantidade por lote, preço inicial e aumento (% ou R$) entre lotes; o sistema cria todos e mostra a prévia antes de confirmar.
-- Modelos prontos: "Gratuito", "Inteira + Meia" e "Lotes progressivos".
+- Modelos prontos: "Gratuito", "Inteira + Meia", "Só inteira" e "Lotes progressivos". O modelo **preenche o formulário do ingresso** (HU-030); o produtor revisa e clica em `Salvar ingresso`.
+- Num ingresso pago, a meia-entrada vem ligada por padrão (50% da inteira, 40% da quantidade — ver HU-032).
+- Gerador de lotes: informo nº de lotes, quantidade por lote, preço inicial e aumento (% ou R$) entre lotes; o sistema mostra a prévia e, ao confirmar, preenche os lotes no formulário.
 - Ingressos podem ser reordenados por arrastar e soltar e duplicados.
 
-### HU-145 — Upload de capa simplificado · S · NV
-**Como** produtor, **quero** enviar a imagem de capa e recortá-la direto no sistema, **para** que fique bem em todos os formatos sem usar outro programa.
+### HU-145 — Imagens do evento (carrossel) e capa · S · NV
+**Como** produtor, **quero** enviar várias imagens do evento, ordená-las e escolher a capa, **para** que o comprador veja um carrossel na página do evento.
 
 <!-- telas -->
 **Tela no protótipo:** T02 Assistente ⓵ Básico
@@ -525,8 +543,11 @@ E ao abri-lo continuo da última etapa preenchida
 <!-- /telas -->
 
 **Critérios de aceite**
-- Arrastar e soltar ou selecionar arquivo; recorte com proporção fixa e prévia nos tamanhos da vitrine, da página do evento e do compartilhamento em redes sociais.
-- Compressão automática para web.
+- Até 10 imagens, JPG/PNG/WebP, até 5 MB cada, mínimo 1200×600; arrastar e soltar ou selecionar vários arquivos.
+- Reordenar (arrastar ou setas ↑ ↓), excluir e **definir como capa**: a capa é a 1ª do carrossel e a imagem da vitrine e do compartilhamento em redes sociais.
+- Texto alternativo por imagem (acessibilidade); imagem sem texto alternativo gera aviso e item recomendado no checklist (HU-143).
+- Prévia do carrossel como o comprador vê (setas, pontos, troca automática opcional).
+- Recorte com proporção fixa e compressão automática para web.
 
 ### HU-146 — Criação de evento pelo celular · S · NV
 **Como** produtor, **quero** criar e publicar um evento pelo celular, **para** não depender do computador.
@@ -570,6 +591,7 @@ E ao abri-lo continuo da última etapa preenchida
 **Critérios de aceite**
 - Campos: nome*, CEP* (preenche endereço), número, complemento, cidade/UF, capacidade máxima* (alvará), acessibilidade (rampa, banheiro adaptado), estacionamento, observações para o comprador, foto.
 - O local não tem mapa nem setores: só nome, endereço e capacidade. A capacidade de cada sessão do evento não passa da capacidade máxima do local.
+- O local também pode ser cadastrado **pelo assistente** (T03, `+ Cadastrar novo local`, em linha): nome\*, endereço\*, cidade/UF\* e **capacidade\*** (número inteiro positivo). Ao salvar, o local entra em Cadastros › Locais e fica escolhido para o evento; os demais campos podem ser completados depois em A01.
 - Mudar o local depois não muda eventos já criados.
 - Mapa de localização (geolocalização) na página do evento.
 - Local em uso por evento não é excluído, só inativado (HU-177).
@@ -584,8 +606,17 @@ E ao abri-lo continuo da última etapa preenchida
 
 > MVP (03/12/2026): cada sessão tem **1 ingresso do espetáculo**, sem setor e sem lugar marcado (o público senta em qualquer lugar), vendido como **Inteira** ou **Meia-entrada** (ex.: R$ 80,00 e R$ 40,00). Todos os tipos consomem a capacidade da sessão.
 
+<!-- telas -->
+**Tela no protótipo:** T04-lista Ingressos do evento (lista)
+
+<a href="../assets/telas/T04-lista.png"><img src="../assets/telas/T04-lista.png" alt="T04-lista · Ingressos do evento (lista)" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Ingresso pode ser pago ou gratuito.
+- No assistente (T04) há uma **lista de ingressos** e o botão `+ Novo ingresso`, que abre o formulário em linha: nome\*, descrição curta, **preço da inteira\***, meia-entrada (HU-032), **quantidade por sessão\*** (não passa da capacidade da sessão), limite por pedido (padrão 6), período de vendas (segue a abertura da venda de ingressos, HU-181, ou datas próprias), lotes (lote único ou vários, HU-031) e visível/oculto.
+- Cada ingresso da lista pode ser editado, duplicado ou excluído (só enquanto não houver vendas). Um resumo por sessão mostra capacidade, ingressos à venda e meias.
 - Fora do período de venda, o ingresso aparece como "Em breve" ou "Vendas encerradas".
 - Ao esgotar, exibe "Esgotado".
 
@@ -621,6 +652,7 @@ E o produtor recebe notificação da virada
 
 **Critérios de aceite**
 - A meia-entrada é **configurável por evento** (usuário, 03/12/2026): o administrador escolhe se o ingresso tem meia, quais tipos de meia valem (HU-171), a regra de preço e a quantidade.
+- No assistente, a meia é configurada **no formulário do ingresso** (T04): liga/desliga, tipos de meia aceitos (ex.: estudante, idoso, PCD e acompanhante, ID Jovem), regra de preço e meias por sessão.
 - Regra de preço configurável: percentual da inteira (padrão 50%, calculado automaticamente) ou valor fixo.
 - Quantidade de meia configurável por sessão. O sistema alerta, sem bloquear, se ficar abaixo de 40% dos ingressos disponíveis (Lei 12.933/2013).
 - Os grupos com direito e os documentos aceitos vêm do cadastro de tipos de entrada (HU-171) e aparecem na página do evento.
@@ -1125,6 +1157,8 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 <a href="../assets/telas/C04.png"><img src="../assets/telas/C04.png" alt="C04 · Cupom criado" width="720"></a>
 
+<a href="../assets/telas/T05-cupom.png"><img src="../assets/telas/T05-cupom.png" alt="T05-cupom · Novo cupom com "Vale para"" width="720"></a>
+
 <!-- /telas -->
 
 <!-- telas-adm -->
@@ -1139,6 +1173,7 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 - Campos obrigatórios: código e desconto. Os padrões são: válido para todos os ingressos do evento, sem limite de usos, válido até o fim das vendas.
 - Botão "Gerar código" sugere um código legível (ex.: `SHOW10-K7P2`).
 - No formulário aberto pelo assistente ou pelo painel do evento, o evento já vem selecionado. Na lista geral, o produtor escolhe o evento antes de salvar.
+- **Vale para**: Inteira e Meia (padrão), Só Inteira ou Só Meia. O resumo antes de salvar mostra o efeito (ex.: "Inteira R$ 80,00 → R$ 72,00 · Meia R$ 40,00 sem desconto"), e o resumo da revisão (T05) e a prévia do comprador (T06) aplicam o desconto só no tipo escolhido.
 - Validade, limites de uso e restrição por ingresso ficam em “Mais opções”. O resumo anterior ao salvamento mostra o desconto, o evento e a validade e sinaliza quando não há limite de usos.
 - O código é único na organização, sem distinção de maiúsculas e minúsculas. Em caso de duplicidade, o formulário mantém os dados e permite corrigir ou gerar outro código.
 - Depois de salvar, o produtor pode copiar o código. Para um evento já publicado, também pode copiar o link com o cupom aplicado (HU-134).
@@ -1813,7 +1848,7 @@ Cenário: Abrir a venda de ingressos manualmente
 **Critérios de aceite**
 - Campos: nome*, regra de preço (100% da inteira, 50% da inteira, valor fixo, gratuito), **grupo com direito** e **documentos aceitos** (texto exibido na página do evento e no check-in), se entra na **cota de meia-entrada** (40% — Lei 12.933/2013) e se exige conferência na portaria (HU-074).
 - Exemplos de configuração: Inteira; Meia-entrada estudante (carteira CIE); Meia-entrada idoso (documento com foto, 60+); Meia-entrada PCD e acompanhante; Meia ID Jovem; Promocional (valor fixo, sem documento).
-- Ao criar ingresso no evento (HU-030, HU-144) o produtor escolhe os tipos de entrada; o preço da meia é calculado pela regra. Um evento pode não ter meia (ex.: só inteira, ou evento gratuito).
+- Ao criar ingresso no evento (HU-030, HU-144) o produtor escolhe os tipos de entrada (no assistente, como botões de "Tipos de meia aceitos" no formulário do ingresso); o preço da meia é calculado pela regra. Um evento pode não ter meia (ex.: só inteira, ou evento gratuito).
 - Alerta se a soma dos ingressos da cota de meia ficar abaixo de 40% dos disponíveis.
 - Ao escolher percentual ou valor fixo, mostrar unidade, validar a faixa e pré-visualizar a regra com um valor de inteira. Tipos já utilizados mantêm a regra aplicada no pedido. Mudanças nas regras de meia-entrada dependem de validação antes da publicação.
 
