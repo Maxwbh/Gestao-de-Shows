@@ -3,6 +3,8 @@
 
 ## Parecer sobre as histórias de usuário
 
+> **Atualizado em 03/12/2026:** mapa, setores e lugares numerados saíram do MVP; ver branch `release-3-mapa-setores`. O MVP vende 1 ingresso do espetáculo por sessão (Inteira e Meia, em qualquer lugar). As menções a mapa, setores, assentos e cota PCD abaixo são históricas.
+
 A branch reúne 121 histórias de usuário. A sequência de construção começa pelo produtor. Mapa, assentos e kits seguem no escopo do MVP, com entregas verificáveis para cada conjunto.
 
 | Prioridade | HUs | Melhoria e critério de aceite proposto |
@@ -25,7 +27,6 @@ A branch reúne 121 histórias de usuário. A sequência de construção começa
 |---|---|---|
 | 1 · Produtor | Rascunho → data e local → setor de área livre → ingresso e lote → cupom opcional → prévia e checklist → publicar | Produtor cria um show e uma promoção sem sair do assistente. |
 | 2 · Comprador e portaria | Página pública → quantidade e reserva → participantes → total e cupom → gratuito ou Pix → emissão → check-in | Primeira venda ponta a ponta com teste de disputa pela última unidade, confirmação duplicada e falha no e-mail. |
-| 3 · Mapa e assentos | Editor → vínculo setor/ingresso → versão publicada → seleção do lugar → reserva | Mapa e lista acessível exibem a mesma disponibilidade. Após início das vendas, alterações preservam o identificador e os vínculos dos assentos vendidos. |
 | 4 · Kits | Criar itens e regras → publicar → reservar e pagar kit → gerar direitos → resgatar → emitir → check-in | Fluxos de ingresso já pago e de benefício com complemento usam o mesmo estoque. O segundo valida o pagamento antes da emissão. |
 
 O produtor mantém a prioridade de construção. As entregas 3 e 4 conservam o escopo da Release 1 e dependem da validação das regras de acessibilidade e dos kits. Cartão, estorno e relatórios são homologados conforme a programação da release, após a primeira jornada operável.

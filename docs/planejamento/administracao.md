@@ -10,12 +10,10 @@ O administrador da produtora prepara os cadastros, publica o evento e acompanha 
 
 ```mermaid
 flowchart TD
-  P["Produtora e conta de recebimento"] --> L["Cadastrar local"]
-  L --> M["Editar e validar mapa"]
-  M --> V["Publicar versão do mapa"]
-  V --> E["Criar evento e aplicar versão"]
+  P["Produtora e conta de recebimento"] --> L["Cadastrar local (nome, endereço, capacidade)"]
+  L --> E["Criar evento e sessões"]
   T["Tipos de entrada e categorias de evento"] --> E
-  E --> I["Configurar ingressos e lotes"]
+  E --> I["Configurar o ingresso (Inteira e Meia) e lotes"]
   I --> C["Configurar cupons e kits"]
   C --> R{"Checklist completo?"}
   R -->|Pendência| X["Abrir cadastro de origem"]
@@ -57,23 +55,20 @@ flowchart TD
 
 | Tela | Área | Histórias | Campos mostrados |
 |---|---|---|---|
-| A01 | Cadastros · Locais | HU-020, HU-170, HU-177 | Nome, Endereço, Capacidade, Fuso horário |
+| A01 | Cadastros · Locais | HU-020, HU-177 | Nome, Endereço, Capacidade, Fuso horário |
 | A02 | Cadastros · Tipos de entrada | HU-171, HU-032, HU-177 | Nome, Regra de preço, Valor, Documentos, Conferir na portaria |
 | A03 | Cadastros · Parceiros | HU-174, HU-177 | Nome, Tipo, Contato, E-mail |
 | A04 | Cadastros · Clientes e pedidos | HU-175, HU-066, HU-115 | Cliente, Pedido, E-mail mascarado, Situação |
-| A05 | Cadastros · Setores e categorias do mapa | HU-025, HU-026, HU-170, HU-178 | Setor, Categoria, Tipo, Capacidade, Acessível |
-| A06 | Cadastros · Versões do mapa | HU-178 | Versão, Local, Situação |
 | A07 | Cadastros · Categorias de evento | HU-179 | Nome, Descrição |
 | T01 | Eventos · Meus eventos | HU-010, HU-011, HU-012, HU-140 | Evento, Data, Local, Estágio |
-| T03c | Eventos · Assentos numerados | HU-022, HU-025, HU-029 | Fileira, Setor, Quantidade |
-| E01 | Eventos · Painel do evento | HU-100, HU-167 | Evento, Vendidos, Disponíveis |
+| E01 | Eventos · Painel do evento | HU-100, HU-167 | Evento, Sessão, Vendidos, Disponíveis |
 | E02 | Eventos · Participantes | HU-101 | Participante, Ingresso, Status |
-| E03 | Eventos · Cortesias | HU-035, HU-174 | Destinatário, E-mail, Setor, Quantidade |
+| E03 | Eventos · Cortesias | HU-035, HU-174 | Destinatário, E-mail, Sessão, Quantidade |
 | E04 | Eventos · Perguntas de inscrição | HU-016 | Pergunta, Escopo, Obrigatória |
 | E05 | Eventos · Adiar ou cancelar | HU-017, HU-018 | Evento, Nova data, Motivo |
 | E06 | Eventos · Equipe da portaria | HU-176 | Operador, Evento, Acesso |
 | C01 | Cupons · Cupons promocionais | HU-090, HU-130, HU-132, HU-135 | Código, Evento, Tipo, Desconto, Limite |
-| K01 | Kits · Kits do evento | HU-160, HU-161, HU-162, HU-166, HU-167 | Kit, Categoria, Quantidade, Preço, Tipo de desconto (%, R$ ou a definir), Reservar lugares (só setor numerado) |
+| K01 | Kits · Kits do evento | HU-160, HU-161, HU-162, HU-167 | Kit, Quantidade, Preço, Tipo de desconto (%, R$ ou a definir) |
 | F01 | Financeiro · Recebimentos | HU-080, HU-081 | Pedido, Meio, Valor, Situação |
 | F02 | Financeiro · Reembolsos | HU-082 | Pedido, Valor, Motivo, Status |
 | F03 | Financeiro · Conciliação | HU-083 | Referência, Valor do pedido, Valor recebido, Resultado |
@@ -90,4 +85,6 @@ flowchart TD
 
 ## Limites da demonstração
 
-O HTML complementa os quadros de referência do canvas. O editor de mapa mostra setores e permite editar os dados. O desenho geométrico, a reserva concorrente, a publicação de versões e a integração com o evento estão especificados nos fluxos. Envio de e-mail, reembolso, conciliação, exportação e permissões reais pertencem à implementação. As telas de checkout e comprador permanecem no protótipo e nos fluxos existentes.
+Mapa do espaço, setores e lugares numerados ficam para a Release 3; o material está na branch `release-3-mapa-setores`.
+
+O HTML complementa os quadros de referência do canvas. A reserva concorrente está especificada nos fluxos. Envio de e-mail, reembolso, conciliação, exportação e permissões reais pertencem à implementação. As telas de checkout e comprador permanecem no protótipo e nos fluxos existentes.
