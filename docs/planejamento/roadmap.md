@@ -10,10 +10,12 @@ Proposta inicial de releases, para validação com o time e os stakeholders.
 
 Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer o check-in.
 
+**Cliente foco: Escola de Dança Expressar (decisão de 03/12/2026).** O MVP precisa rodar o festival de fim de ano da escola em duas fases: venda de kits 90 a 120 dias antes, com o dinheiro pagando a produção, e venda geral cerca de 60 dias antes, quando os titulares de kit resgatam os ingressos junto com o público (HU-181, HU-182). O festival tem mais de uma sessão (HU-015), e a abertura de cada fase é agendada (HU-147). Na jornada do comprador, a **compra do kit** vem primeiro, porque é a primeira coisa que a escola vende; a compra avulsa e o resgate de cupom vêm depois. Detalhes em [visão do produto](visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
+
 | Épico | HUs |
 |---|---|
 | EP01 Contas e Permissões | HU-001, HU-002, HU-003, HU-004, HU-005, HU-007 |
-| EP02 Eventos | HU-010, HU-011, HU-012, HU-016, HU-017, HU-018, HU-140, HU-141, HU-142, HU-143, HU-144 |
+| EP02 Eventos | HU-010, HU-011, HU-012, HU-015, HU-016, HU-017, HU-018, HU-140, HU-141, HU-142, HU-143, HU-144, HU-147 |
 | EP03 Local, Setores e Assentos | HU-020, HU-021, HU-022, HU-023, HU-025, HU-026, HU-028, HU-029 |
 | EP04 Ingressos | HU-030, HU-031, HU-032, HU-035 |
 | EP05 Vitrine | HU-040, HU-041, HU-042 |
@@ -26,7 +28,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP12 Admin/LGPD | HU-112, HU-113, HU-114 |
 | EP15 Cadastros da administração | HU-170, HU-171, HU-172, HU-173, HU-175, HU-176, HU-177, HU-178, HU-179, HU-180 |
 | EP13 Confirmação, emissão e entrega | HU-120, HU-121, HU-122 |
-| EP14 Kits de ingressos | HU-160, HU-161, HU-162, HU-163, HU-164, HU-165, HU-166, HU-167, HU-168 |
+| EP14 Kits de ingressos | HU-160, HU-161, HU-162, HU-163, HU-164, HU-165, HU-166, HU-167, HU-168, HU-181, HU-182 |
 
 **Primeira entrega de ponta a ponta:** criar um show pelo assistente (HU-140), configurar um setor e um lote (HU-144), criar um cupom na revisão (HU-130) e publicar. Pelo link do evento, aplicar o cupom no checkout (HU-052), confirmar pedido gratuito ou pagamento Pix, emitir o QR Code e validar a entrada. Testar disputa pela última unidade, confirmação repetida e reprocessamento de entrega antes do piloto.
 
@@ -34,7 +36,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 
 ## Release 2 — Operação profissional
 
-HU-006, HU-027, HU-145, HU-146, HU-147, HU-133, HU-136, HU-137, HU-013, HU-014, HU-015, HU-019, HU-024, HU-033, HU-034, HU-036, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-073, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-174
+HU-006, HU-027, HU-145, HU-146, HU-133, HU-136, HU-137, HU-013, HU-014, HU-019, HU-024, HU-033, HU-034, HU-036, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-073, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-174
 
 ## Release 3 — Diferenciais
 
