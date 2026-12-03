@@ -6,11 +6,11 @@ Proposta inicial de releases, para validação com o time e os stakeholders.
 
 **Tecnologia:** Django + PostgreSQL + API REST. Stack aprovada em 03/12/2026. Ver [arquitetura](arquitetura.md).
 
-**Ordem de construção — 1º o administrador:** (1) criar o evento, (2) criar os cupons, (3) definir os espaços no mapa do local, (4) venda de kits. Só depois a jornada do comprador (vitrine, checkout, resgate de cupom de kit) e o check-in. Detalhes em "Prioridade 1 — Jornada do administrador" nas HUs.
+**Ordem de construção — 1º o administrador:** (1) criar o evento, (2) criar os cupons, (3) definir os espaços no mapa do local, (4) venda de kits. Só depois a jornada do comprador (vitrine, checkout, compra com cupom de kit) e o check-in. Detalhes em "Prioridade 1 — Jornada do administrador" nas HUs.
 
 Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer o check-in.
 
-**Cliente foco: Escola de Dança Expressar (decisão de 03/12/2026).** O MVP precisa rodar o festival de fim de ano da escola: a venda de kits e a venda de ingressos abrem e fecham separadamente, manualmente ou por data (HU-181, HU-147). O normal é kits 90 a 120 dias antes, com o dinheiro pagando a produção (HU-182), e ingressos cerca de 60 dias antes, quando os titulares de kit resgatam os ingressos junto com o público. O festival tem mais de uma sessão (HU-015). Na jornada do comprador, a **compra do kit** vem primeiro, porque é a primeira coisa que a escola vende; a compra avulsa e o resgate de cupom vêm depois. Detalhes em [visão do produto](visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
+**Cliente foco: Escola de Dança Expressar (decisão de 03/12/2026).** O MVP precisa rodar o festival de fim de ano da escola: a venda de kits e a venda de ingressos abrem e fecham separadamente, manualmente ou por data (HU-181, HU-147). O normal é kits 90 a 120 dias antes, com o dinheiro pagando a produção (HU-182), e ingressos cerca de 60 dias antes, quando os titulares de kit compram os ingressos com os cupons, junto com o público. O festival tem mais de uma sessão (HU-015). Na jornada do comprador, a **compra do kit** vem primeiro, porque é a primeira coisa que a escola vende; a compra de ingressos, com ou sem cupom de kit, vem depois. Detalhes em [visão do produto](visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
 
 | Épico | HUs |
 |---|---|

@@ -324,8 +324,8 @@ E ele não aparece na vitrine pública
 - Cada sessão tem capacidade e ingressos próprios.
 - O comprador escolhe a sessão antes de escolher os ingressos.
 - Cada sessão usa o mapa do evento com capacidade e lugares próprios; vender um lugar numa sessão não afeta a outra.
-- O kit é **do evento** (decisão da Expressar, 03/12/2026): o cupom vale para qualquer sessão, e o titular escolhe a sessão no resgate.
-- A reserva de capacidade do kit (HU-166) fica no total do evento e baixa da sessão escolhida no resgate. O painel avisa quando os cupons ainda não usados passam da capacidade livre de uma das sessões.
+- O kit é **do evento** (decisão da Expressar, 03/12/2026): o cupom vale para qualquer sessão, e o comprador escolhe a sessão na tela de compra, onde inclui o cupom.
+- A reserva de lugares para kits (HU-166) só existe em setor de lugares numerados: fica no total do evento e baixa da sessão escolhida na compra com cupom. O painel avisa quando os cupons ainda não usados passam da capacidade livre de uma das sessões (em área livre, só como informação).
 
 ### HU-016 — Perguntas de inscrição · M · OD
 **Como** produtor, **quero** configurar perguntas personalizadas (texto, múltipla escolha, sim/não) por participante ou por pedido, **para** coletar informações necessárias (tamanho de camiseta, restrição alimentar etc.).
@@ -994,7 +994,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 **Critérios de aceite**
 - Configurada no cadastro da produtora (HU-003): **Não cobrar (padrão)**, **R$ por ingresso** ou **% sobre o preço do ingresso**. Cada evento pode mudar o padrão.
 - Sem taxa, nenhuma tela do comprador mostra a linha de taxa.
-- Eventos gratuitos, cortesias e ingressos resgatados com cupom de kit não cobram taxa.
+- Eventos gratuitos, cortesias e ingressos comprados com cupom de kit não cobram taxa.
 - Com taxa, ela é exibida discriminada no resumo do pedido e devolvida no cancelamento do evento.
 
 ### HU-056 — Confirmação do pedido e envio do ingresso · M · SY/OD
@@ -1464,7 +1464,7 @@ E pode remover o cupom no checkout
 
 **Critérios de aceite**
 - Indicadores: ingressos vendidos / capacidade, receita líquida, pedidos aguardando pagamento, cortesias, check-ins (no dia do evento).
-- Vendas por dia (gráfico) e ocupação por setor, separando vendidos, reservados para kits (HU-166), cota PCD (HU-029) e disponíveis.
+- Vendas por dia (gráfico) e ocupação por setor, separando vendidos, reservados para kits (HU-166, só em setor de lugares numerados), cota PCD (HU-029) e disponíveis. Em área livre, os cupons de kit não usados aparecem só como informação.
 - Lote atual de cada ingresso e quanto falta para a virada.
 - Atalhos: editar evento, mapa, cupons, kits, participantes, cortesias, adiar/cancelar, portaria.
 - Atualiza sozinho a cada minuto.
@@ -1659,7 +1659,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 
 ## EP14 — Kits de ingressos e cupons de kit
 
-> **Conceito.** Um **kit** é um pacote vendido **ao público, na página do evento**, que dá direito a **vários ingressos** com regras próprias. Ao confirmar a venda do kit, o sistema gera **um cupom individual por ingresso**. Os cupons são usados **depois**, um por compra de ingresso, para resgatar o ingresso com o desconto do kit.
+> **Conceito.** Um **kit** é um pacote vendido **ao público, na página do evento**, que dá direito a **vários cupons de desconto** com regras próprias. Ao confirmar a venda do kit, o sistema gera **um cupom individual por ingresso**. Não existe troca de cupom por ingresso: o ingresso é sempre **comprado** na tela de compra normal (sessão, setor/categoria, quantidade) e o comprador **inclui o cupom** no campo de cupom, um cupom por ingresso. O desconto pode ser de qualquer valor (R$) ou percentual, inclusive 100% (o pedido sai por R$ 0,00, mas continua sendo uma compra).
 > Diferente do combo (HU-033), que junta ingresso + produto numa única compra.
 
 > **Cadastro, não lista fixa.** O administrador cadastra **quantos kits quiser**, combinando livremente os elementos abaixo. Os 6 exemplos que seguem são **configurações que o cadastro precisa suportar** (e viram cenários de teste); não são os kits do sistema.
@@ -1671,10 +1671,10 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 | Kit | Nome, descrição, código (prefixo dos cupons) | Livre |
 | Kit | Preço do kit | R$ 0,00 ou mais |
 | Kit | Quantidade de kits à venda e período de venda | Livre |
-| Kit | Reservar capacidade ao vender (HU-166) | Sim / não |
+| Kit | Reservar lugares ao vender (HU-166) | Sim / não (só em setor de lugares numerados) |
 | Item (1 ou mais por kit) | Quantidade de cupons | 1 ou mais |
 | Item | Setor/categoria permitido | Qualquer setor, ou um setor/categoria do mapa (ex.: VIP, Setor Norte) |
-| Item | Tipo de desconto | Já pago no kit (100%) · percentual · valor fixo por ingresso · a definir |
+| Item | Tipo de desconto | Percentual (até 100%) · valor fixo (R$) por ingresso · a definir |
 | Item | Validade do cupom | Até a data · de uma data a outra · a partir de uma data · sem prazo (até o fim das vendas) |
 | Item | Papel do item | Ingresso do kit, ou **desconto extra** (cupom adicional, sem reserva de lugar) |
 
@@ -1682,21 +1682,23 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 
 | Exemplo | Itens | Desconto | Validade | O que exercita |
 |---|---|---|---|---|
-| 1 | 5 ingressos em qualquer setor + 1 desconto extra de 10% | 100% (já pago) nos 5; 10% no extra | Extra válido até a data X | Dois itens; desconto extra |
+| 1 | 5 ingressos em qualquer setor + 1 desconto extra de 10% | Cupom de 100% nos 5; 10% no extra | Extra válido até a data X | Dois itens; desconto extra |
 | 2 | 5 ingressos | 10% em cada | De x a y | Percentual com período |
 | 3 | 3 ingressos | 5% em cada | A partir do dia z | Validade que começa no futuro |
 | 4 | 3 ingressos | **A definir** (acordo com patrocinadores); sem definição, a compra sai sem desconto | Até o dia X | Desconto pendente (HU-162) |
-| 5 | 2 VIP + 3 Setor Norte | 100% (já pagos no preço do kit) | Sem prazo | Itens presos a setores diferentes |
-| 6 | 2 VIP | 100% (já pagos no preço do kit) | Sem prazo | Um item preso a um setor |
+| 5 | 2 VIP + 3 Setor Norte | Cupom de 100% | Sem prazo | Itens presos a setores diferentes |
+| 6 | 2 VIP | Cupom de 100% | Sem prazo | Um item preso a um setor |
 
 > Na lista original havia dois "Kit 3"; aqui o segundo virou o Exemplo 4 e os seguintes foram renumerados.
 
 **Decisões do negócio (02/12/2026)**
 1. Kits são vendidos **ao público**, na página do evento.
 2. Um item pode ser um **desconto extra** (ex.: o 10% do Exemplo 1) (cupom adicional para comprar mais ingressos), não desconto no preço do kit.
-3. Item com desconto **já pago no kit** (ex.: Exemplos 1, 5 e 6): o resgate sai por R$ 0,00.
+3. Item com **cupom de 100%** (ex.: Exemplos 1, 5 e 6): a compra do ingresso com o cupom sai por R$ 0,00.
 4. Desconto "a definir" não informado: o cupom pode ser usado e a **compra sai sem desconto**.
-5. **Sem taxa de conveniência** na venda do kit e no resgate dos ingressos do kit.
+5. **Sem taxa de conveniência** na venda do kit e na compra de ingressos com cupom de kit.
+
+> **Atualizado em 03/12/2026 (Expressar):** não existe resgate nem troca de cupom por ingresso; existe a **compra de ingresso com cupom de desconto**, na tela de compra, com cupom de qualquer valor (R$) ou percentual. **Reserva de lugares só em setor de lugares numerados**; em área livre (todo o Festival Expressar) o cupom só dá desconto.
 
 ### HU-160 — Cadastrar kit · M · NV
 **Como** administrador do evento, **quero** cadastrar kits livremente, combinando itens, descontos e validades, **para** vender pacotes ao público na página do evento.
@@ -1722,7 +1724,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 - Não há quantidade fixa de kits nem modelos obrigatórios: qualquer combinação dos elementos configuráveis é aceita, desde que passe nas validações.
 - O cadastro precisa conseguir montar os 6 exemplos de configuração (ex.: Exemplo 5 = item "2 × VIP" + item "3 × Setor Norte").
 - Botão opcional "Preencher com um exemplo" carrega uma das configurações de exemplo para o administrador ajustar.
-- Resumo em linguagem natural antes de salvar (ex.: "5 ingressos gratuitos em qualquer setor + 1 cupom de 10% válido até 10/03").
+- Resumo em linguagem natural antes de salvar (ex.: "5 cupons de 100% em qualquer setor + 1 cupom de 10% válido até 10/03").
 - Kit pode ser duplicado e pausado; kit com vendas não pode ter itens removidos.
 
 ### HU-161 — Regras de desconto e validade por item do kit · M · NV
@@ -1743,8 +1745,8 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Tipos de desconto: **gratuito (100% — já pago no preço do kit)**, **percentual**, **valor fixo por ingresso** e **a definir** (HU-162).
-- Um item pode ser marcado como **desconto extra** (ex.: o 10% do Exemplo 1): gera cupom adicional para comprar mais ingressos, fora da quantidade de ingressos do kit e sem reserva de capacidade (HU-166).
+- Tipos de desconto: **Percentual (até 100%)**, **Valor fixo (R$) por ingresso** e **A definir** (HU-162). Cupom de 100% faz o pedido sair por R$ 0,00, mas continua sendo uma compra.
+- Um item pode ser marcado como **desconto extra** (ex.: o 10% do Exemplo 1): gera cupom adicional para comprar mais ingressos, fora da quantidade de ingressos do kit e sem reserva de lugares (HU-166).
 - Tipos de validade: **até a data X**, **de x a y**, **a partir da data z** e **sem prazo** (até o fim das vendas do evento).
 - Validações: data final depois da inicial; nenhuma validade depois do fim do evento.
 - Os 6 exemplos de configuração passam pelo mesmo esquema de teste:
@@ -1753,7 +1755,7 @@ Esquema do Cenário: Configurações de kit suportadas pelo cadastro
 Dado um kit cadastrado com os itens "<itens>", desconto "<desconto>" e validade "<validade>"
 Quando o kit é vendido
 Então são gerados <cupons> cupons individuais
-E um cupom usado em "<data_uso>" no setor "<setor>" resulta em "<resultado>"
+E uma compra de ingresso em "<data_uso>" no setor "<setor>", com o cupom incluído na tela de compra, resulta em "<resultado>"
 
 Exemplos:
 | exemplo | itens                         | desconto       | validade          | cupons | data_uso | setor       | resultado                          |
@@ -1807,7 +1809,7 @@ Exemplos:
 - O kit aparece na página do evento em "Kits e pacotes"; o comprador paga o preço do kit pelo checkout normal (Pix/cartão, HU-053/054), **sem taxa de conveniência**. Os cupons são gerados quando o pagamento é confirmado.
 - Emissão manual para patrocinadores fica fora do escopo por enquanto (decisão do negócio: venda ao público).
 - O titular do kit recebe um e-mail com os cupons e o acesso à área "Meus kits".
-- Kit cancelado/estornado invalida os cupons ainda não usados; ingressos já resgatados seguem a política de cancelamento (HU-063).
+- Kit cancelado/estornado invalida os cupons ainda não usados; ingressos já comprados com cupom seguem a política de cancelamento (HU-063).
 
 ### HU-164 — Cupons individuais do kit · M · NV
 **Como** titular de um kit, **quero** receber um cupom individual para cada ingresso do kit, **para** distribuir às pessoas que vão ao evento.
@@ -1826,34 +1828,42 @@ Exemplos:
 - Em "Meus kits" o titular vê cada cupom com status (Disponível, Aguardando desconto, Usado — por quem e quando, Expirado), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
 - O código usa o prefixo definido no cadastro do kit (ex.: `GALERA-7KD9Q`), sem permitir adivinhar outros códigos.
 
-### HU-165 — Resgatar ingresso com cupom de kit · M · NV
-**Como** comprador que recebeu um cupom de kit, **quero** usá-lo depois para comprar meu ingresso, **para** ter o desconto ou a gratuidade do kit.
+### HU-165 — Comprar ingresso com cupom de kit · M · NV
+**Como** comprador que recebeu um cupom de kit, **quero** incluí-lo na tela de compra ao comprar meu ingresso, **para** ter o desconto do kit.
 
 <!-- telas -->
-**Tela no protótipo:** K06 Resgatar cupom do kit
+**Tela no protótipo:** K06 Comprar com cupom do kit
 
-<a href="../assets/telas/K06.png"><img src="../assets/telas/K06.png" alt="K06 · Resgatar cupom do kit" width="720"></a>
+<a href="../assets/telas/K06.png"><img src="../assets/telas/K06.png" alt="K06 · Comprar com cupom do kit" width="720"></a>
 
 <!-- /telas -->
 
 **Critérios de aceite**
 ```gherkin
-Dado um cupom de um kit com item "1 ingresso VIP já pago" ainda não usado
-Quando o comprador abre o link do cupom ou digita o código no checkout
-Então a página mostra apenas os ingressos da categoria VIP
-E o ingresso sai por R$ 0,00, sem taxa de conveniência (já pago no preço do kit)
-E o cupom passa a "Usado", vinculado ao pedido e ao participante
+Cenário: Comprar ingresso com cupom de valor
+Dado a venda de ingressos aberta e a Plateia Inteira a R$ 80,00
+E um cupom de kit de R$ 70,00 em ingresso Plateia, ainda não usado
+Quando a compradora escolhe na tela de compra a sessão e 1 Plateia Inteira
+E inclui o código do cupom no campo "Cupom"
+Então o resumo mostra R$ 80,00 − R$ 70,00 = R$ 10,00, sem taxa de conveniência
+E ao confirmar o pagamento o cupom passa a "Usado", vinculado ao pedido e ao participante
+
+Cenário: Comprar ingresso com cupom de 100%
+Dado um cupom de kit de 100% em ingresso Mezanino, ainda não usado
+Quando o comprador escolhe 1 Mezanino na tela de compra e inclui o cupom
+Então o pedido sai por R$ 0,00 e é confirmado como compra, sem etapa de pagamento
 ```
-- O cupom limita a compra a **1 ingresso** do setor/categoria permitido; para mais ingressos, um cupom por ingresso.
+- Não existe tela de resgate: o link do cupom abre a tela de compra normal com o cupom já preenchido.
+- O cupom vale para **1 ingresso** do setor/categoria permitido (se o item for preso a um); para mais ingressos, um cupom por ingresso.
 - Mensagens claras para cupom usado, expirado, fora do período, aguardando desconto ou de outro evento.
 - Pedido não pago ou expirado devolve o cupom ao status "Disponível".
-- O participante do ingresso resgatado pode ser diferente do titular do kit.
+- O participante do ingresso comprado com cupom pode ser diferente do titular do kit.
 - O cupom vale para qualquer sessão do evento (HU-015): com mais de uma sessão, o titular escolhe a sessão e depois o lugar.
-- Ingresso resgatado com cupom de kit **não tem taxa de conveniência**, qualquer que seja o desconto.
+- Ingresso comprado com cupom de kit **não tem taxa de conveniência**, qualquer que seja o desconto.
 - Cupom com desconto a definir: compra sem desconto, com o aviso da HU-162.
 
-### HU-166 — Reserva de capacidade para kits · M · NV
-**Como** administrador, **quero** que os ingressos dos kits vendidos fiquem garantidos no setor, **para** que o VIP não esgote antes de os titulares usarem os cupons.
+### HU-166 — Reserva de lugares para kits (lugares numerados) · M · NV
+**Como** administrador, **quero** que, em setor de lugares numerados, os lugares dos kits vendidos fiquem garantidos, **para** que o setor não esgote antes de os titulares comprarem com os cupons.
 
 <!-- telas -->
 **Tela no protótipo:** K02 Novo kit · E01 Painel do evento: visão geral
@@ -1872,11 +1882,12 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Opção por kit: **reservar capacidade ao vender o kit** (padrão: ligada). Cada cupom gerado bloqueia 1 lugar da capacidade do setor/categoria do item.
-- O mapa do local e o painel de vendas mostram "reservado para kits" separado de "vendido" e "disponível".
-- Cupom expirado ou kit cancelado devolve a capacidade ao setor.
-- Em setor de assentos numerados, a reserva é de quantidade; o lugar é escolhido no resgate (HU-023).
-- Não é possível vender mais kits do que a capacidade restante permite.
+- **Reserva só existe em setor de lugares numerados** (decisão de 03/12/2026). Em **área livre** não há reserva: o cupom só dá desconto e a compra disputa o lugar com o público. O Festival Expressar é todo área livre.
+- Opção por kit, disponível só para item preso a setor de lugares numerados: **reservar lugares ao vender o kit**. Cada cupom gerado bloqueia 1 lugar da capacidade desse setor.
+- A reserva é de quantidade; o lugar é escolhido na compra com cupom, na tela de compra (HU-023).
+- O mapa do local e o painel de vendas mostram "reservado para kits" separado de "vendido" e "disponível" nos setores numerados. Em área livre, o painel mostra "Cupons de kit não usados" apenas como informação, e "Disponível" é lugares − vendidos.
+- Cupom expirado ou kit cancelado devolve a reserva ao setor.
+- Com reserva ligada, não é possível vender mais kits do que a capacidade restante do setor permite.
 
 ### HU-167 — Painel de kits · M · NV
 **Como** administrador, **quero** acompanhar os kits vendidos e o uso dos cupons, **para** controlar receita, descontos e pendências com patrocinadores.
@@ -1929,9 +1940,9 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
   - **Por data:** início e fim (data e hora). A venda abre e fecha sozinha nesses horários (HU-147).
 - O administrador pode trocar de modo a qualquer momento. Um "Fechar venda" manual vale mesmo dentro do período agendado, até alguém abrir de novo ou mudar o modo.
 - As duas vendas podem estar abertas ao mesmo tempo, só uma ou nenhuma. O sistema não obriga os kits a abrirem antes dos ingressos.
-- O **resgate dos cupons de kit** segue a venda de ingressos. Com ela fechada, o cupom mostra quando o resgate abre (se houver data) ou "O resgate ainda não foi liberado". O titular do kit escolhe o lugar junto com o público.
+- A **compra de ingressos com cupom de kit** segue a janela da venda de ingressos: é a mesma tela de compra. Com ela fechada, o link do cupom mostra quando a venda de ingressos abre (se houver data) ou "A venda de ingressos ainda não foi aberta". O titular do kit compra junto com o público.
 - A página do evento mostra o estado de cada venda: "Kits à venda", "Ingressos a partir de DD/MM às HH:MM", "Vendas encerradas". Com as duas vendas fechadas e sem data, o evento publicado mostra só as informações e "Vendas em breve".
-- Kits vendidos continuam válidos quando a venda de kits fecha. Fechar a venda de kits não fecha o resgate.
+- Kits vendidos continuam válidos quando a venda de kits fecha. Fechar a venda de kits não fecha a compra com cupom.
 - Quando a venda de ingressos abre pela primeira vez, cada titular de kit com cupom não usado recebe um e-mail com o link de "Meus kits" (HU-164).
 - Cada abertura e cada fechamento, manual ou automático, fica registrado na auditoria (HU-113) com quem fez e a hora.
 - Qualquer pessoa com o link compra o kit; não há validação de matrícula de aluno.
@@ -1944,17 +1955,17 @@ Cenário: Fechar a venda de kits manualmente dentro do período agendado
   E os cupons já vendidos continuam válidos
   E a auditoria registra o fechamento manual
 
-Cenário: Resgate antes de a venda de ingressos abrir
+Cenário: Cupom de kit antes de a venda de ingressos abrir
   Dado a venda de ingressos agendada para 20/10 às 10:00
-  E um cupom de kit "1 ingresso já pago" comprado em 25/08
+  E um cupom de kit de R$ 70,00 comprado em 25/08
   Quando o titular abre o link do cupom em 01/10
-  Então a página informa "O resgate abre em 20/10 às 10:00, junto com a venda de ingressos"
-  E nenhum lugar é reservado
+  Então a página informa "A venda de ingressos abre em 20/10 às 10:00; use o cupom na tela de compra"
+  E nenhuma compra é feita
 
 Cenário: Abrir a venda de ingressos manualmente
   Dado a venda de ingressos no modo manual e fechada
   Quando o administrador clica em "Abrir venda"
-  Então a compra avulsa e o resgate de cupons ficam disponíveis na hora
+  Então a compra de ingressos, com ou sem cupom de kit, fica disponível na hora
   E cada titular de kit com cupom não usado recebe o e-mail "Os ingressos já podem ser escolhidos"
 ```
 
@@ -1964,7 +1975,7 @@ Cenário: Abrir a venda de ingressos manualmente
 **Critérios de aceite**
 - O painel financeiro (HU-080) separa a receita de kits da receita de ingressos avulsos.
 - Para os kits, mostra: kits vendidos, valor bruto, **já na conta** (Pix e parcelas de cartão recebidas) e **a receber por mês** (parcelas futuras do cartão), conforme a conciliação da Cobranca-API (HU-081, HU-083).
-- Mostra os cupons ainda não resgatados por setor e sessão, para a escola saber quantos lugares já estão comprometidos.
+- Mostra os cupons ainda não usados por setor e sessão, para a escola estimar a procura. Em área livre é só informação: nenhum lugar fica reservado (HU-166).
 - Exportação em CSV dos recebimentos dos kits por data.
 
 ---
