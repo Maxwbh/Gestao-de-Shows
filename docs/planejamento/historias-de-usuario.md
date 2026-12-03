@@ -109,6 +109,13 @@ Regras que valem para todos os cadastros estão na HU-177. Setores e categorias 
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S01 Produtora
+
+<a href="../assets/telas/adm/S01.png"><img src="../assets/telas/adm/S01.png" alt="S01 · Produtora (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - A instalação tem **uma única produtora**; não há cadastro de outras organizações.
 - Campos: razão social*, nome fantasia*, CNPJ* (validado), inscrição municipal, e-mail de contato*, telefone/WhatsApp, endereço com CEP, site e redes sociais, logo (PNG/SVG até 1 MB) e cor de destaque.
@@ -126,6 +133,13 @@ Regras que valem para todos os cadastros estão na HU-177. Setores e categorias 
 <a href="../assets/telas/S02.png"><img src="../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S02 Conta de recebimento
+
+<a href="../assets/telas/adm/S02.png"><img src="../assets/telas/adm/S02.png" alt="S02 · Conta de recebimento (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - **Meios de pagamento aceitos:** Pix, Cartão de crédito e Boleto, cada um ligado ou desligado; pelo menos um ativo. O checkout só mostra os ativos.
@@ -157,6 +171,13 @@ Então a publicação é bloqueada com o link "Configurar conta de recebimento"
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S06 Equipe e convites
+
+<a href="../assets/telas/adm/S06.png"><img src="../assets/telas/adm/S06.png" alt="S06 · Equipe e convites (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Convite: nome, e-mail, perfil (HU-005) e, se quiser, eventos permitidos. Expira em 7 dias e pode ser reenviado ou cancelado.
 - Situações: Convidado · Ativo · Suspenso. Suspender corta o acesso na hora, sem apagar o histórico.
@@ -173,6 +194,13 @@ Então a publicação é bloqueada com o link "Configurar conta de recebimento"
 <a href="../assets/telas/S07.png"><img src="../assets/telas/S07.png" alt="S07 · Perfis de acesso" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S07 Perfis de acesso
+
+<a href="../assets/telas/adm/S07.png"><img src="../assets/telas/adm/S07.png" alt="S07 · Perfis de acesso (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Perfis fixos no MVP (perfis personalizados ficam para depois):
@@ -215,6 +243,13 @@ Então a publicação é bloqueada com o link "Configurar conta de recebimento"
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): T01 Meus eventos
+
+<a href="../assets/telas/adm/T01.png"><img src="../assets/telas/adm/T01.png" alt="T01 · Meus eventos (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 ```gherkin
 Dado que estou logado com perfil Administrador ou Produtor
@@ -236,6 +271,13 @@ E ele não aparece na vitrine pública
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): T01 Meus eventos
+
+<a href="../assets/telas/adm/T01.png"><img src="../assets/telas/adm/T01.png" alt="T01 · Meus eventos (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Transições permitidas são validadas (ex.: não volta de "Realizado" para "Rascunho").
 - Mudança de estágio é registrada no histórico com usuário e data/hora.
@@ -251,6 +293,13 @@ E ele não aparece na vitrine pública
 <a href="../assets/telas/T07.png"><img src="../assets/telas/T07.png" alt="T07 · Evento publicado" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): T01 Meus eventos
+
+<a href="../assets/telas/adm/T01.png"><img src="../assets/telas/adm/T01.png" alt="T01 · Meus eventos (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Só publica se houver ao menos um tipo de ingresso ativo e, se houver ingresso pago, a conta de recebimento estiver configurada e testada (HU-007).
@@ -283,6 +332,13 @@ E ele não aparece na vitrine pública
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): E04 Perguntas de inscrição
+
+<a href="../assets/telas/adm/E04.png"><img src="../assets/telas/adm/E04.png" alt="E04 · Perguntas de inscrição (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Pergunta pode ser obrigatória ou opcional.
 - Pergunta pode ser vinculada a categorias ou tipos de entrada específicos.
@@ -298,6 +354,13 @@ E ele não aparece na vitrine pública
 <a href="../assets/telas/E05.png"><img src="../assets/telas/E05.png" alt="E05 · Adiar evento" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): E05 Adiar ou cancelar
+
+<a href="../assets/telas/adm/E05.png"><img src="../assets/telas/adm/E05.png" alt="E05 · Adiar ou cancelar (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Informar nova data e horário, motivo (vai no e-mail) e prazo para pedir reembolso (padrão 30 dias, conforme a política do evento, HU-172).
@@ -315,6 +378,13 @@ E ele não aparece na vitrine pública
 <a href="../assets/telas/E05-cancelar.png"><img src="../assets/telas/E05-cancelar.png" alt="E05-cancelar · Cancelar evento" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): E05 Adiar ou cancelar
+
+<a href="../assets/telas/adm/E05.png"><img src="../assets/telas/adm/E05.png" alt="E05 · Adiar ou cancelar (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Vendas, kits e cupons bloqueados imediatamente; reservas em andamento são liberadas e as cobranças em aberto canceladas na Cobranca-API.
@@ -347,6 +417,13 @@ E ele não aparece na vitrine pública
 <a href="../assets/telas/T05.png"><img src="../assets/telas/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): T01 Meus eventos
+
+<a href="../assets/telas/adm/T01.png"><img src="../assets/telas/adm/T01.png" alt="T01 · Meus eventos (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Etapas: **1. Básico** (nome, categoria, capa) → **2. Data e local** → **3. Ingressos** → **4. Revisar e publicar**.
@@ -465,6 +542,13 @@ E ao abri-lo continuo da última etapa preenchida
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A01 Locais
+
+<a href="../assets/telas/adm/A01.png"><img src="../assets/telas/adm/A01.png" alt="A01 · Locais (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Campos: nome*, CEP* (preenche endereço), número, complemento, cidade/UF, capacidade máxima* (alvará), acessibilidade (rampa, banheiro adaptado, área PCD), estacionamento, observações para o comprador, foto.
 - O local tem o **mapa do espaço**, onde se desenham setores e categorias (HU-025, HU-170). Ao usar o local num evento, o mapa é copiado para o evento; mudar o local depois não muda eventos já criados.
@@ -496,6 +580,13 @@ E ao abri-lo continuo da última etapa preenchida
 <a href="../assets/telas/T03c.png"><img src="../assets/telas/T03c.png" alt="T03c · Assentos numerados (edição)" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): T03c Assentos numerados
+
+<a href="../assets/telas/adm/T03c.png"><img src="../assets/telas/adm/T03c.png" alt="T03c · Assentos numerados (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Gerador inicial: nº de fileiras, lugares por fileira, posição dos corredores e sentido da numeração; depois é possível ajustar lugar a lugar.
@@ -542,6 +633,15 @@ E ao abri-lo continuo da última etapa preenchida
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A05 Setores e categorias do mapa · T03c Assentos numerados
+
+<a href="../assets/telas/adm/A05.png"><img src="../assets/telas/adm/A05.png" alt="A05 · Setores e categorias do mapa (administracao.html)" width="720"></a>
+
+<a href="../assets/telas/adm/T03c.png"><img src="../assets/telas/adm/T03c.png" alt="T03c · Assentos numerados (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Acesso pelo cadastro do local ("Desenhar no mapa", mapa do espaço) e, para a cópia do evento, pela etapa "Data e local" do assistente (HU-140) e pela aba "Local" do evento.
 - Ferramentas: **setor retangular**, **setor em polígono** (clique ponto a ponto), **palco**, **bar**, **banheiro**, **entrada/saída** e **texto livre**.
@@ -562,6 +662,13 @@ E ao abri-lo continuo da última etapa preenchida
 <a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A05 Setores e categorias do mapa
+
+<a href="../assets/telas/adm/A05.png"><img src="../assets/telas/adm/A05.png" alt="A05 · Setores e categorias do mapa (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 ```gherkin
@@ -621,6 +728,13 @@ E o painel mostra "Lateral · 300 lugares · 1 setor"
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): T03c Assentos numerados
+
+<a href="../assets/telas/adm/T03c.png"><img src="../assets/telas/adm/T03c.png" alt="T03c · Assentos numerados (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Painel "Cota de acessibilidade do evento" no mapa do local (HU-025) mostra exigido × configurado, com ✓/✗ por regra; cumprir a cota é item **obrigatório** no checklist de publicação (HU-143).
 - Validação de que cada espaço para cadeira de rodas tem um lugar de acompanhante (vizinho, no setor numerado; em quantidade igual, na Área PCD).
@@ -673,6 +787,13 @@ E o produtor recebe notificação da virada
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A02 Tipos de entrada
+
+<a href="../assets/telas/adm/A02.png"><img src="../assets/telas/adm/A02.png" alt="A02 · Tipos de entrada (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Preço = 50% do valor da inteira do mesmo lote (calculado automaticamente).
 - Sistema alerta se a cota de meia-entrada for inferior a 40% dos ingressos disponíveis.
@@ -699,6 +820,13 @@ E o produtor recebe notificação da virada
 <a href="../assets/telas/E03.png"><img src="../assets/telas/E03.png" alt="E03 · Cortesias" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): E03 Cortesias
+
+<a href="../assets/telas/adm/E03.png"><img src="../assets/telas/adm/E03.png" alt="E03 · Cortesias (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Emissão individual (nome, e-mail, CPF opcional) ou em lote para um parceiro (HU-174), escolhendo setor/categoria.
@@ -764,6 +892,13 @@ E o produtor recebe notificação da virada
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S03 Regras de venda
+
+<a href="../assets/telas/adm/S03.png"><img src="../assets/telas/adm/S03.png" alt="S03 · Regras de venda (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 ```gherkin
 Dado que selecionei 2 ingressos disponíveis
@@ -798,6 +933,13 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S02 Conta de recebimento
+
+<a href="../assets/telas/adm/S02.png"><img src="../assets/telas/adm/S02.png" alt="S02 · Conta de recebimento (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - QR Code expira junto com a reserva.
 - Confirmação via webhook do gateway; ingresso emitido automaticamente.
@@ -811,6 +953,13 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 <a href="../assets/telas/S02.png"><img src="../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S02 Conta de recebimento
+
+<a href="../assets/telas/adm/S02.png"><img src="../assets/telas/adm/S02.png" alt="S02 · Conta de recebimento (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Só aparece se o cartão estiver ativo na conta de recebimento (HU-007).
@@ -828,6 +977,13 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 <a href="../assets/telas/S01.png"><img src="../assets/telas/S01.png" alt="S01 · Produtora e taxa de conveniência" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S01 Produtora
+
+<a href="../assets/telas/adm/S01.png"><img src="../assets/telas/adm/S01.png" alt="S01 · Produtora (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Configurada no cadastro da produtora (HU-003): **Não cobrar (padrão)**, **R$ por ingresso** ou **% sobre o preço do ingresso**. Cada evento pode mudar o padrão.
@@ -851,6 +1007,13 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 <a href="../assets/telas/S02.png"><img src="../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S02 Conta de recebimento
+
+<a href="../assets/telas/adm/S02.png"><img src="../assets/telas/adm/S02.png" alt="S02 · Conta de recebimento (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Só aparece se o boleto estiver ativo na conta de recebimento (HU-007) e até X dias antes do evento (padrão 7).
@@ -898,6 +1061,15 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 ### HU-066 — Exportar/excluir meus dados · M · NV (LGPD)
 **Como** usuário, **quero** baixar meus dados e solicitar exclusão da conta, **para** exercer meus direitos pela LGPD.
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A04 Clientes e pedidos · S08 Auditoria e privacidade
+
+<a href="../assets/telas/adm/A04.png"><img src="../assets/telas/adm/A04.png" alt="A04 · Clientes e pedidos (administracao.html)" width="720"></a>
+
+<a href="../assets/telas/adm/S08.png"><img src="../assets/telas/adm/S08.png" alt="S08 · Auditoria e privacidade (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 ---
 
 ## EP08 — Check-in e Credenciamento
@@ -911,6 +1083,13 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 <a href="../assets/telas/P01.png"><img src="../assets/telas/P01.png" alt="P01 · Portaria: leitura do QR" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): P01 Check-in
+
+<a href="../assets/telas/adm/P01.png"><img src="../assets/telas/adm/P01.png" alt="P01 · Check-in (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 ```gherkin
@@ -935,6 +1114,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): P01 Check-in
+
+<a href="../assets/telas/adm/P01.png"><img src="../assets/telas/adm/P01.png" alt="P01 · Check-in (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 ### HU-072 — Check-in offline · S · SY/NV
 **Como** operador, **quero** fazer check-in sem internet e sincronizar depois, **para** não parar a entrada em locais sem sinal.
 
@@ -954,6 +1140,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 <a href="../assets/telas/P02.png"><img src="../assets/telas/P02.png" alt="P02 · Portaria: alerta de meia-entrada" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): P01 Check-in
+
+<a href="../assets/telas/adm/P01.png"><img src="../assets/telas/adm/P01.png" alt="P01 · Check-in (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 ### HU-075 — Painel de entrada em tempo real · S · SY
 **Como** produtor, **quero** ver quantos participantes já entraram e quantos faltam, por setor e portão, **para** gerenciar a lotação.
@@ -978,6 +1171,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): F01 Recebimentos
+
+<a href="../assets/telas/adm/F01.png"><img src="../assets/telas/adm/F01.png" alt="F01 · Recebimentos (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Receita bruta (ingressos e kits separados), descontos (cupons e kits), taxa de conveniência (se houver), reembolsos, tarifas do banco e valor líquido.
 - Por meio de pagamento (Pix, cartão) e por categoria de ingresso.
@@ -993,6 +1193,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): F01 Recebimentos
+
+<a href="../assets/telas/adm/F01.png"><img src="../assets/telas/adm/F01.png" alt="F01 · Recebimentos (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - O pagamento cai direto na conta da produtora pelo banco (Cobranca-API); não há repasse nem calendário de repasse.
 - Por pedido: valor, meio de pagamento, data prevista e data em que caiu na conta (pela conciliação da Cobranca-API).
@@ -1007,6 +1214,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 <a href="../assets/telas/F02.png"><img src="../assets/telas/F02.png" alt="F02 · Reembolsos" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): F02 Reembolsos
+
+<a href="../assets/telas/adm/F02.png"><img src="../assets/telas/adm/F02.png" alt="F02 · Reembolsos (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Fila com origem (pedido do comprador, adiamento, cancelamento do evento, manual), prazo do CDC art. 49 (7 dias da compra) e situação: Solicitado · Aprovado · Em processamento · Concluído · Recusado · Falhou.
@@ -1024,6 +1238,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 <a href="../assets/telas/F03.png"><img src="../assets/telas/F03.png" alt="F03 · Conciliação" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): F03 Conciliação
+
+<a href="../assets/telas/adm/F03.png"><img src="../assets/telas/adm/F03.png" alt="F03 · Conciliação (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 ### HU-084 — Chargeback · S · NV
 **Como** financeiro, **quero** ser notificado de chargebacks e ter o ingresso bloqueado automaticamente, **para** reduzir prejuízo.
@@ -1050,6 +1271,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): C01 Cupons promocionais
+
+<a href="../assets/telas/adm/C01.png"><img src="../assets/telas/adm/C01.png" alt="C01 · Cupons promocionais (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Relatório de uso por cupom (quantidade, receita gerada).
 - Cupom pode ser desativado a qualquer momento.
@@ -1069,6 +1297,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 <a href="../assets/telas/C04.png"><img src="../assets/telas/C04.png" alt="C04 · Cupom criado" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): C01 Cupons promocionais
+
+<a href="../assets/telas/adm/C01.png"><img src="../assets/telas/adm/C01.png" alt="C01 · Cupons promocionais (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Botão "Criar cupom" na tela do evento e na lista de cupons.
@@ -1103,6 +1338,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 <a href="../assets/telas/C03.png"><img src="../assets/telas/C03.png" alt="C03 · Mais opções do cupom" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): C01 Cupons promocionais
+
+<a href="../assets/telas/adm/C01.png"><img src="../assets/telas/adm/C01.png" alt="C01 · Cupons promocionais (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Limites opcionais: total de usos, usos por CPF, quantidade mínima e máxima de ingressos no pedido, período de validade (início e fim).
@@ -1147,6 +1389,13 @@ E pode remover o cupom no checkout
 <a href="../assets/telas/C01.png"><img src="../assets/telas/C01.png" alt="C01 · Lista de cupons" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): C01 Cupons promocionais
+
+<a href="../assets/telas/adm/C01.png"><img src="../assets/telas/adm/C01.png" alt="C01 · Cupons promocionais (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Pausar impede novos usos imediatamente; pedidos já pagos não são afetados.
@@ -1198,6 +1447,15 @@ E pode remover o cupom no checkout
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): E01 Painel do evento · R01 Relatórios e exportações
+
+<a href="../assets/telas/adm/E01.png"><img src="../assets/telas/adm/E01.png" alt="E01 · Painel do evento (administracao.html)" width="720"></a>
+
+<a href="../assets/telas/adm/R01.png"><img src="../assets/telas/adm/R01.png" alt="R01 · Relatórios e exportações (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Indicadores: ingressos vendidos / capacidade, receita líquida, pedidos aguardando pagamento, cortesias, check-ins (no dia do evento).
 - Vendas por dia (gráfico) e ocupação por setor, separando vendidos, reservados para kits (HU-166), cota PCD (HU-029) e disponíveis.
@@ -1217,6 +1475,15 @@ E pode remover o cupom no checkout
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): E02 Participantes · R01 Relatórios e exportações
+
+<a href="../assets/telas/adm/E02.png"><img src="../assets/telas/adm/E02.png" alt="E02 · Participantes (administracao.html)" width="720"></a>
+
+<a href="../assets/telas/adm/R01.png"><img src="../assets/telas/adm/R01.png" alt="R01 · Relatórios e exportações (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Colunas: nome, CPF (mascarado), e-mail, categoria/setor e lugar, tipo de entrada, origem (venda, kit, cortesia), pedido, situação (Pago · Aguardando · Cancelado · Presente) e respostas às perguntas (HU-016).
 - Busca por nome, CPF, e-mail ou nº do pedido; filtros por setor, tipo de entrada, origem e situação.
@@ -1233,6 +1500,13 @@ E pode remover o cupom no checkout
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): R01 Relatórios e exportações
+
+<a href="../assets/telas/adm/R01.png"><img src="../assets/telas/adm/R01.png" alt="R01 · Relatórios e exportações (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 ### HU-103 — Relatório de check-in · S · SY
 **Como** produtor, **quero** relatório de presença (comparecimento x vendidos, horário de pico), **para** planejar próximos eventos.
 
@@ -1242,6 +1516,13 @@ E pode remover o cupom no checkout
 <a href="../assets/telas/R01.png"><img src="../assets/telas/R01.png" alt="R01 · Relatórios" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): R01 Relatórios e exportações
+
+<a href="../assets/telas/adm/R01.png"><img src="../assets/telas/adm/R01.png" alt="R01 · Relatórios e exportações (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 ### HU-104 — Relatório consolidado da produtora · C · NV
 **Como** produtor, **quero** ver indicadores de todos os meus eventos (receita, ticket médio, taxa de comparecimento), **para** decisões estratégicas.
@@ -1266,6 +1547,13 @@ Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S03 Regras de venda
+
+<a href="../assets/telas/adm/S03.png"><img src="../assets/telas/adm/S03.png" alt="S03 · Regras de venda (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - **Tempo de reserva do carrinho: padrão 5 min**, configurável (5, 10, 15 ou 30 min). A cobrança Pix expira junto com a reserva e o link de cartão é cancelado quando ela expira. Boleto segue a HU-057.
 - Limite padrão de ingressos por pedido (padrão 6) e por CPF por evento (opcional).
@@ -1284,6 +1572,13 @@ Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S08 Auditoria e privacidade
+
+<a href="../assets/telas/adm/S08.png"><img src="../assets/telas/adm/S08.png" alt="S08 · Auditoria e privacidade (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Registra: data/hora, usuário, ação, objeto (evento, lote, cupom, kit, conta de recebimento, usuário…), valor antes e depois, IP.
 - Ações obrigatórias: mudança de preço ou lote, publicação, adiamento e cancelamento, cortesias, reembolsos, check-in desfeito, conta de recebimento, parâmetros de venda, perfis e equipe, exportação de dados pessoais.
@@ -1300,12 +1595,26 @@ Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S08 Auditoria e privacidade
+
+<a href="../assets/telas/adm/S08.png"><img src="../assets/telas/adm/S08.png" alt="S08 · Auditoria e privacidade (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Consentimento de marketing separado do aceite dos termos.
 - Exportação de dados de participantes só para perfis autorizados, registrada na auditoria.
 
 ### HU-115 — Suporte ao comprador · S · SY
 Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A04 Clientes e pedidos
+
+<a href="../assets/telas/adm/A04.png"><img src="../assets/telas/adm/A04.png" alt="A04 · Clientes e pedidos (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 ### HU-116 — Fale com o produtor · C · SY
 **Como** comprador, **quero** enviar mensagem ao produtor pela página do evento, **para** tirar dúvidas.
@@ -1393,6 +1702,13 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): K01 Kits do evento
+
+<a href="../assets/telas/adm/K01.png"><img src="../assets/telas/adm/K01.png" alt="K01 · Kits do evento (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Campos do kit: nome, descrição, evento, **preço do kit**, quantidade de kits disponíveis e período de venda do kit. O kit é sempre **público** (aparece na página do evento, HU-168).
 - **Sem taxa de conveniência** no kit (decisão do negócio).
@@ -1412,6 +1728,13 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 <a href="../assets/telas/K02.png"><img src="../assets/telas/K02.png" alt="K02 · Novo kit" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): K01 Kits do evento
+
+<a href="../assets/telas/adm/K01.png"><img src="../assets/telas/adm/K01.png" alt="K01 · Kits do evento (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Tipos de desconto: **gratuito (100% — já pago no preço do kit)**, **percentual**, **valor fixo por ingresso** e **a definir** (HU-162).
@@ -1446,6 +1769,13 @@ Exemplos:
 <a href="../assets/telas/K03.png"><img src="../assets/telas/K03.png" alt="K03 · Definir desconto pendente" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): K01 Kits do evento
+
+<a href="../assets/telas/adm/K01.png"><img src="../assets/telas/adm/K01.png" alt="K01 · Kits do evento (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - O item com desconto "a definir" gera os cupons normalmente, com status **"Desconto a definir"**.
@@ -1527,6 +1857,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): K01 Kits do evento
+
+<a href="../assets/telas/adm/K01.png"><img src="../assets/telas/adm/K01.png" alt="K01 · Kits do evento (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Opção por kit: **reservar capacidade ao vender o kit** (padrão: ligada). Cada cupom gerado bloqueia 1 lugar da capacidade do setor/categoria do item.
 - O mapa do local e o painel de vendas mostram "reservado para kits" separado de "vendido" e "disponível".
@@ -1545,6 +1882,15 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 <a href="../assets/telas/E01.png"><img src="../assets/telas/E01.png" alt="E01 · Painel do evento: visão geral" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): E01 Painel do evento · K01 Kits do evento
+
+<a href="../assets/telas/adm/E01.png"><img src="../assets/telas/adm/E01.png" alt="E01 · Painel do evento (administracao.html)" width="720"></a>
+
+<a href="../assets/telas/adm/K01.png"><img src="../assets/telas/adm/K01.png" alt="K01 · Kits do evento (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Por kit: vendidos/emitidos, receita, cupons gerados, usados, disponíveis, aguardando desconto e expirados, e desconto total concedido.
@@ -1583,6 +1929,15 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A01 Locais · A05 Setores e categorias do mapa
+
+<a href="../assets/telas/adm/A01.png"><img src="../assets/telas/adm/A01.png" alt="A01 · Locais (administracao.html)" width="720"></a>
+
+<a href="../assets/telas/adm/A05.png"><img src="../assets/telas/adm/A05.png" alt="A05 · Setores e categorias do mapa (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Não há cadastro avulso de categorias: elas **nascem no editor do mapa do espaço** (HU-025), aberto pelo cadastro do local (HU-020).
 - Cada área desenhada recebe nome, cor, tipo (área livre ou assentos numerados), capacidade, categoria e se é **área de acessibilidade** (conta para a cota PCD, HU-029). Uma categoria pode reunir vários setores (HU-026).
@@ -1602,6 +1957,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A02 Tipos de entrada
+
+<a href="../assets/telas/adm/A02.png"><img src="../assets/telas/adm/A02.png" alt="A02 · Tipos de entrada (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Campos: nome*, regra de preço (100% da inteira, 50% da inteira, valor fixo, gratuito), **grupo com direito** e **documentos aceitos** (texto exibido na página do evento e no check-in), se entra na **cota de meia-entrada** (40% — Lei 12.933/2013) e se exige conferência na portaria (HU-074).
 - Exemplos de configuração: Inteira; Meia-entrada estudante (carteira CIE); Meia-entrada idoso (documento com foto, 60+); Meia-entrada PCD e acompanhante; Meia ID Jovem; Promocional (valor fixo, sem documento).
@@ -1619,6 +1981,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S04 Políticas e textos
+
+<a href="../assets/telas/adm/S04.png"><img src="../assets/telas/adm/S04.png" alt="S04 · Políticas e textos (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Cada texto tem versões; publicar uma nova versão não apaga as anteriores.
 - O pedido guarda a versão aceita pelo comprador (data, hora, IP).
@@ -1635,6 +2004,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 <a href="../assets/telas/S05.png"><img src="../assets/telas/S05.png" alt="S05 · Modelos de e-mail" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S05 Modelos de e-mail
+
+<a href="../assets/telas/adm/S05.png"><img src="../assets/telas/adm/S05.png" alt="S05 · Modelos de e-mail (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Modelos de exemplo: confirmação do pedido com ingresso, aguardando pagamento, Pix expirado, boleto emitido, lembrete antes do evento, evento adiado, evento cancelado, reembolso concluído, cupons do kit, desconto de kit definido, cortesia, convite da equipe.
@@ -1654,6 +2030,15 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A03 Parceiros · E03 Cortesias
+
+<a href="../assets/telas/adm/A03.png"><img src="../assets/telas/adm/A03.png" alt="A03 · Parceiros (administracao.html)" width="720"></a>
+
+<a href="../assets/telas/adm/E03.png"><img src="../assets/telas/adm/E03.png" alt="E03 · Cortesias (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Usado na emissão de cortesias (HU-035) e opcionalmente no kit (HU-163) e no cupom (HU-136).
 - Relatório por parceiro: cortesias, kits e cupons usados.
@@ -1668,6 +2053,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 <a href="../assets/telas/A04.png"><img src="../assets/telas/A04.png" alt="A04 · Clientes e pedidos" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A04 Clientes e pedidos
+
+<a href="../assets/telas/adm/A04.png"><img src="../assets/telas/adm/A04.png" alt="A04 · Clientes e pedidos (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Busca por nome, e-mail, CPF ou nº do pedido.
@@ -1686,6 +2078,15 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): E06 Equipe da portaria · P01 Check-in
+
+<a href="../assets/telas/adm/E06.png"><img src="../assets/telas/adm/E06.png" alt="E06 · Equipe da portaria (administracao.html)" width="720"></a>
+
+<a href="../assets/telas/adm/P01.png"><img src="../assets/telas/adm/P01.png" alt="P01 · Check-in (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - No evento: lista de usuários com perfil Portaria (HU-005) e, se houver, o portão de cada um (portões e restrição por setor: HU-073, Release 2).
 - Acesso pelo link do evento + login do usuário; um QR na tela facilita abrir no celular.
@@ -1695,6 +2096,19 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 ### HU-177 — Regras gerais dos cadastros · M · NV
 **Como** administrador, **quero** que todos os cadastros sigam as mesmas regras, **para** não perder histórico nem quebrar eventos já vendidos.
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A01 Locais · A02 Tipos de entrada · A03 Parceiros · A01 (editar) Formulário de novo cadastro
+
+<a href="../assets/telas/adm/A01.png"><img src="../assets/telas/adm/A01.png" alt="A01 · Locais (administracao.html)" width="720"></a>
+
+<a href="../assets/telas/adm/A02.png"><img src="../assets/telas/adm/A02.png" alt="A02 · Tipos de entrada (administracao.html)" width="720"></a>
+
+<a href="../assets/telas/adm/A03.png"><img src="../assets/telas/adm/A03.png" alt="A03 · Parceiros (administracao.html)" width="720"></a>
+
+<a href="../assets/telas/adm/A01-editar.png"><img src="../assets/telas/adm/A01-editar.png" alt="A01-editar · Formulário de novo cadastro (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Situação Ativo / Inativo. Registro em uso (por evento, pedido, cupom ou kit) **não é excluído**, só inativado; inativo não aparece para novas escolhas, mas continua nos históricos.
@@ -1716,6 +2130,15 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 <!-- /telas -->
 
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A05 Setores e categorias do mapa · A06 Versões do mapa
+
+<a href="../assets/telas/adm/A05.png"><img src="../assets/telas/adm/A05.png" alt="A05 · Setores e categorias do mapa (administracao.html)" width="720"></a>
+
+<a href="../assets/telas/adm/A06.png"><img src="../assets/telas/adm/A06.png" alt="A06 · Versões do mapa (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
 **Critérios de aceite**
 - Criar rascunho de uma versão existente, editar setores e assentos e validar capacidade e vínculos antes de publicar.
 - Registrar o identificador da versão usada no evento. Aplicar outra versão exige revisar ingressos, cupons e kits vinculados.
@@ -1723,6 +2146,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 ### HU-179 — Manter categorias de evento · M · NV
 **Como** produtor, **quero** manter a lista de categorias usada no assistente e na vitrine, **para** classificar meus eventos de modo consistente.
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A07 Categorias de evento
+
+<a href="../assets/telas/adm/A07.png"><img src="../assets/telas/adm/A07.png" alt="A07 · Categorias de evento (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - Criar, editar, inativar e reativar categorias de evento seguindo HU-177. O formulário pede nome e aceita descrição opcional.
@@ -1737,6 +2167,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 <a href="../assets/telas/S08.png"><img src="../assets/telas/S08.png" alt="S08 · Auditoria e LGPD" width="720"></a>
 
 <!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): S08 Auditoria e privacidade
+
+<a href="../assets/telas/adm/S08.png"><img src="../assets/telas/adm/S08.png" alt="S08 · Auditoria e privacidade (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
 
 **Critérios de aceite**
 - A ficha registra protocolo, tipo, solicitante, responsável, situação e histórico das ações. O acesso exige permissão específica e confirmação de identidade antes de entregar ou alterar dados.

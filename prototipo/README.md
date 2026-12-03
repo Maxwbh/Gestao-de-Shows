@@ -19,7 +19,7 @@ Baixe [administracao.html](administracao.html) e abra no navegador. A demonstra�
 
 ## Imagens das telas
 
-Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o código da tela no nome (`E01.png`, `S02.png`…). As imagens aparecem nas HUs, logo antes dos critérios de aceite. Para gerar de novo depois de mudar um quadro, veja [`capturas/`](capturas/README.md).
+Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o código da tela no nome (`E01.png`, `S02.png`…). As imagens aparecem nas HUs, logo antes dos critérios de aceite. As telas de [administracao.html](administracao.html) ficam em [`docs/assets/telas/adm/`](../docs/assets/telas/adm/) e aparecem nas HUs em um bloco próprio, "Demonstração da administração". Para gerar de novo depois de mudar um quadro, veja [`capturas/`](capturas/README.md).
 
 ## Quadros
 
