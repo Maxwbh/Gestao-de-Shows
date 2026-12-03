@@ -37,14 +37,14 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px">
       <div>
         <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 32px">Kits de ingressos</h1>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px"><label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #5F6C88">Evento<select style="min-height: 40px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Festival Expressar 2026 — Sáb 19/12 e Dom 20/12 · 16:30</option><option>Festival Expressar 2027 (rascunho)</option></select></label><span style="font-size: 14px; color: #5F6C88">vendidos ao público na página do evento (venda de kits de 20/08 a 20/10/2026, encerrada), cupons valem para qualquer sessão, sem taxa de conveniência · <a href="PainelEvento.dc.html">painel do evento</a></span></div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px"><label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #5F6C88">Evento<select style="min-height: 40px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Festival Expressar 2026 — Sáb 19/12 e Dom 20/12 · 16:30</option><option>Festival Expressar 2027 (rascunho)</option></select></label><span style="font-size: 14px; color: #5F6C88">Kits vendidos ao público na página do evento (venda de kits de 20/08 a 20/10/2026, encerrada), cupons valem para qualquer sessão, sem taxa de conveniência · <a href="PainelEvento.dc.html">painel do evento</a></span></div>
       </div>
       <button onClick="{{ openNew }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">+ Criar kit</button>
     </div>
 
     <sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}">
       <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin-bottom: 18px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px">
-        <span><strong>! Desconto pendente · kit Patrocinadores.</strong> 18 cupons com desconto a definir (3 já usados sem desconto). Válidos em qualquer sessão (Sáb 19/12 ou Dom 20/12) até o fim das vendas · lembrete em 7 dias.</span>
+        <span><strong>! Desconto pendente · Kit Expressar 2026 · 2º lote.</strong> 310 cupons com X% a definir (10 por kit, 31 kits). Os 5 cupons de 100% de cada kit já valem. Até o desconto ser informado, a compra com esses cupons sai sem desconto · prazo para definir: 10/12.</span>
         <button onClick="{{ openDef }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #B54708; border-radius: 6px; background: #FFFFFF; color: #6B3E00; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Definir desconto</button>
       </div>
     </sc-if>
@@ -70,7 +70,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
               <td style="padding: 12px 14px; color: #0B1533; line-height: 1.45">{{ r.comp }}<span style="display: block; font-size: 12px; color: #5F6C88">{{ r.valid }}</span></td>
               <td style="padding: 12px 14px; white-space: nowrap">{{ r.price }}</td>
               <td style="padding: 12px 14px; white-space: nowrap">{{ r.sold }}</td>
-              <td style="padding: 12px 14px; white-space: nowrap">{{ r.used }}</td>
+              <td style="padding: 12px 14px; white-space: nowrap">{{ r.used }}<span style="display: block; font-size: 12px; color: #5F6C88">{{ r.usedHint }}</span></td>
               <td style="padding: 12px 14px"><span style="{{ r.badge }}">{{ r.status }}</span></td>
               <td style="padding: 6px 14px; text-align: right"><button onClick="{{ r.toggle }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ r.toggleLabel }}</button></td>
             </tr>
@@ -78,7 +78,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
         </tbody>
       </table>
     </div>
-    <p style="font-size: 13px; color: #5F6C88; margin: 12px 0 0">Cupons de kit não usados (valem para qualquer sessão): Plateia 79 · Mezanino 22 · qualquer setor 100. Total 201. Sem lugares reservados: o evento é todo em área livre, então o cupom só dá desconto na compra e o comprador disputa o lugar com o público. Valores de exemplo.</p>
+    <p style="font-size: 13px; color: #5F6C88; margin: 12px 0 0">Cupons de kit não usados (valem para qualquer setor e qualquer sessão): 205 de 100% · 1.032 de 20% · 310 com X% a definir. Total 1.547 de 2.265. Sem lugares reservados: o evento é todo em área livre, então o cupom só dá desconto na compra e o comprador disputa o lugar com o público. Valores de exemplo.</p>
   </main>
 
   <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
@@ -97,8 +97,8 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
           </div>
         </div>
         <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; font-size: 13px; font-weight: 600; color: #5F6C88">
-          <label style="display: flex; flex-direction: column; gap: 4px">Nome do kit *<input value="{{ kitName }}" placeholder="Ex.: Família 4" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px">Preço do kit *<input value="{{ kitPrice }}" placeholder="Ex.: R$ 280,00" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px">Nome do kit *<input value="{{ kitName }}" placeholder="Ex.: Kit Expressar 2026" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px">Preço do kit *<input value="{{ kitPrice }}" placeholder="Ex.: R$ 400,00" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
           <label style="display: flex; flex-direction: column; gap: 4px">Kits à venda<input value="50" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
         </div>
 
@@ -151,16 +151,16 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
   <sc-if value="{{ defOpen }}" hint-placeholder-val="{{ false }}">
     <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; align-items: center; justify-content: center; padding: 24px">
       <div role="dialog" aria-label="Definir desconto" style="width: 100%; max-width: 480px; background: #FFFFFF; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
-        <h2 style="margin: 0; font-size: 20px">Definir desconto · kit Patrocinadores</h2>
+        <h2 style="margin: 0; font-size: 20px">Definir desconto · Kit Expressar 2026 · 2º lote</h2>
         <div style="display: flex; gap: 8px">
           <sc-for list="{{ defOpts }}" as="o" hint-placeholder-count="4">
             <button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button>
           </sc-for>
         </div>
         <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: #0B1533">
-          <li>15 cupons não usados passam a "Disponível" com {{ defVal }}.</li>
-          <li>Os titulares do kit recebem e-mail com o novo desconto.</li>
-          <li>3 cupons já usados sem desconto não recebem desconto retroativo.</li>
+          <li>Os 310 cupons de X% (10 por kit) passam a "Disponível" com {{ defVal }}, em qualquer setor e sessão.</li>
+          <li>Os 31 titulares do kit recebem e-mail com o novo desconto.</li>
+          <li>Nenhum cupom de X% foi usado ainda; os 98 cupons de 100% já usados não mudam.</li>
           <li>Depois do primeiro uso com desconto, o valor não pode mais mudar.</li>
         </ul>
         <div style="display: flex; justify-content: flex-end; gap: 10px">
@@ -179,27 +179,23 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = {
-      drawer: false, defOpen: false, pending: true, defPick: '15%', reserve: false, preset: 0,
-      kitName: '', kitPrice: '',
-      items: [{ qty: 1, setor: 'Qualquer setor', disc: 'pct', val: '10%', valid: 'none', extra: false }],
+      drawer: false, defOpen: false, pending: true, defPick: '20%', reserve: false, preset: 1,
+      kitName: 'Kit Expressar 2026', kitPrice: 'R$ 400,00',
+      items: [{ qty: 5, setor: 'Qualquer setor', disc: 'pct', val: '100%', valid: 'none', extra: false }, { qty: 10, setor: 'Qualquer setor', disc: 'pct', val: '20%', valid: 'none', extra: false }],
       rows: [
-        { name: 'Família 4', comp: '4 cupons de R$ 70,00 de desconto em ingresso Plateia', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 280,00', sold: '48 / 80', used: '150 / 192', st: 'on' },
-        { name: 'Família 6', comp: '6 cupons de R$ 66,00 de desconto em ingresso Plateia', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 396,00', sold: '22 / 40', used: '101 / 132', st: 'on' },
-        { name: 'Dupla Mezanino', comp: '2 cupons de 100% de desconto em ingresso Mezanino', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 110,00', sold: '30 / 60', used: '44 / 60', st: 'on' },
-        { name: 'Aluno 10%', comp: '5 cupons de 10% de desconto (qualquer setor)', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 20,00', sold: '35 / 100', used: '90 / 175', st: 'on' },
-        { name: 'Patrocinadores', comp: '3 cupons com desconto a definir', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 20,00', sold: '6 / 30', used: '3 / 18', st: 'pend' },
-        { name: 'Plateia + Mezanino', comp: '2 cupons de R$ 70,00 em ingresso Plateia + 2 cupons de R$ 50,00 em ingresso Mezanino', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 240,00', sold: '10 / 20', used: '28 / 40', st: 'off' }
+        { name: 'Kit Expressar 2026', comp: '5 cupons de 100% (ingresso gratuito) + 10 cupons de 20% de desconto, qualquer setor', valid: 'Qualquer sessão · até o fim das vendas · X definido no cadastro', price: 'R$ 400,00', sold: '120 / 150', used: '620 / 1.800', usedHint: '100%: 452 / 600 · 20%: 168 / 1.200', st: 'on' },
+        { name: 'Kit Expressar 2026 · 2º lote', comp: '5 cupons de 100% (ingresso gratuito) + 10 cupons com X% a definir, qualquer setor', valid: 'Qualquer sessão · até o fim das vendas · ADM define X até 10/12', price: 'R$ 400,00', sold: '31 / 50', used: '98 / 465', usedHint: '100%: 98 / 155 · X%: 0 / 310', st: 'pend' }
       ]
     };
   }
   presetItems(n) {
     const I = (qty, setor, disc, val, valid, extra) => ({ qty, setor, disc, val, valid, extra: !!extra });
     return ({
-      1: [I(4, 'Plateia', 'fix', 'R$ 70,00', 'none')],
-      2: [I(6, 'Plateia', 'fix', 'R$ 66,00', 'none')],
-      3: [I(2, 'Mezanino', 'pct', '100%', 'none')],
-      4: [I(5, 'Qualquer setor', 'pct', '10%', 'none')],
-      5: [I(3, 'Qualquer setor', 'tbd', '', 'none')],
+      1: [I(5, 'Qualquer setor', 'pct', '100%', 'none'), I(10, 'Qualquer setor', 'pct', '20%', 'none')],
+      2: [I(5, 'Qualquer setor', 'pct', '100%', 'none'), I(10, 'Qualquer setor', 'tbd', '', 'none')],
+      3: [I(4, 'Plateia', 'fix', 'R$ 70,00', 'none')],
+      4: [I(2, 'Mezanino', 'pct', '100%', 'none')],
+      5: [I(5, 'Qualquer setor', 'pct', '10%', 'none')],
       6: [I(2, 'Plateia', 'fix', 'R$ 70,00', 'none'), I(2, 'Mezanino', 'fix', 'R$ 50,00', 'none')]
     })[n];
   }
@@ -211,7 +207,7 @@ class Component extends DCLogic {
     const pill = (on) => 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
     const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + bg + ';color:' + fg;
     const upd = (i, patch) => this.setState({ items: s.items.map((x, j) => j === i ? { ...x, ...patch } : x) });
-    const discText = (it) => it.disc === 'pct' ? (it.val || '10%') + ' de desconto' : it.disc === 'fix' ? (it.val || 'R$ 20,00') + ' de desconto' : 'desconto a definir';
+    const discText = (it) => it.disc === 'pct' ? (it.val || '10%') + ' de desconto' + (it.val === '100%' ? ' (ingresso gratuito)' : '') : it.disc === 'fix' ? (it.val || 'R$ 20,00') + ' de desconto' : 'desconto a definir';
     const itemText = (it) => (it.extra ? '+ ' + it.qty + (it.qty > 1 ? ' cupons extras ' : ' cupom extra ') : it.qty + (it.qty > 1 ? ' cupons ' : ' cupom ')) + (it.disc === 'tbd' ? 'com ' : 'de ') + discText(it) + (it.setor === 'Qualquer setor' ? ' em qualquer setor' : ' em ingresso ' + it.setor) + ', qualquer sessão, ' + VALIDS.find(v => v.id === it.valid).text;
     const items = s.items.map((it, i) => ({
       qty: it.qty, setor: it.setor,
@@ -232,20 +228,20 @@ class Component extends DCLogic {
     const rows = s.rows.map((r, i) => ({ ...r, status: st[r.st][0], badge: st[r.st][1], toggleLabel: st[r.st][2],
       toggle: () => this.setState({ rows: s.rows.map((x, j) => j === i ? { ...x, st: x.st === 'off' ? 'on' : 'off' } : x) }) }));
     const couponCount = s.items.reduce((a, it) => a + it.qty, 0);
-    const pDef = ['5%', '10%', '15%', '20%'];
+    const pDef = ['10%', '15%', '20%', '25%'];
     return {
       rows, items, couponCount,
       pending: s.pending,
       stats: [
-        { label: 'Kits vendidos', value: '151', hint: 'de 330 à venda' },
-        { label: 'Receita de kits', value: 'R$ 28.672', hint: 'sem taxa de conveniência' },
-        { label: 'Cupons usados', value: '416 / 617', hint: '201 disponíveis' },
-        { label: 'Desconto concedido', value: 'R$ 22.206', hint: 'em 416 compras com cupom · Aluno 10%: R$ 720' }
+        { label: 'Kits vendidos', value: '151', hint: 'de 200 à venda (150 + 50 do 2º lote)' },
+        { label: 'Receita de kits', value: 'R$ 60.400', hint: '151 × R$ 400,00 · sem taxa de conveniência' },
+        { label: 'Cupons usados', value: '718 / 2.265', hint: '1.547 não usados (310 aguardam o X%)' },
+        { label: 'Desconto concedido', value: 'R$ 43.920', hint: 'em 718 compras com cupom · 100%: R$ 41.400 · 20%: R$ 2.520' }
       ],
       drawer: s.drawer,
       openNew: () => this.setState({ drawer: true }),
       close: () => this.setState({ drawer: false }),
-      presets: [1, 2, 3, 4, 5, 6].map(n => ({ label: 'Exemplo ' + n, style: pill(s.preset === n), pick: () => this.setState({ preset: n, items: this.presetItems(n), kitName: s.rows[n - 1].name, kitPrice: s.rows[n - 1].price }) })),
+      presets: [['Kit Expressar (5 gratuitos + 10 com X%)', 'Kit Expressar 2026', 'R$ 400,00'], ['Kit Expressar · X% a definir pelo ADM', 'Kit Expressar 2026 · 2º lote', 'R$ 400,00'], ['4 × R$ 70,00 Plateia', 'Kit família', 'R$ 280,00'], ['2 × 100% Mezanino', 'Kit dupla', 'R$ 110,00'], ['5 × 10% qualquer setor', 'Kit aluno', 'R$ 20,00'], ['R$ 70 Plateia + R$ 50 Mezanino', 'Kit misto', 'R$ 240,00']].map(([label, name, price], i) => ({ label, style: pill(s.preset === i + 1), pick: () => this.setState({ preset: i + 1, items: this.presetItems(i + 1), kitName: name, kitPrice: price }) })),
       kitName: s.kitName, kitPrice: s.kitPrice,
       addItem: () => this.setState({ items: s.items.concat([{ qty: 1, setor: 'Qualquer setor', disc: 'pct', val: '10%', valid: 'none', extra: false }]) }),
       toggleRes: () => this.setState({ reserve: false }),
@@ -255,13 +251,13 @@ class Component extends DCLogic {
       hasPending: s.items.some(it => it.disc === 'tbd'),
       save: () => {
         if (!s.items.length) return;
-        this.setState({ drawer: false, rows: [{ name: s.kitName || 'Novo kit', comp: s.items.map(itemText).join(' + '), valid: 'Novo', price: s.kitPrice, sold: '0 / 50', used: '0 / 0', st: s.items.some(it => it.disc === 'tbd') ? 'pend' : 'on' }].concat(s.rows) });
+        this.setState({ drawer: false, rows: [{ name: s.kitName || 'Novo kit', comp: s.items.map(itemText).join(' + '), valid: 'Novo', price: s.kitPrice, sold: '0 / 50', used: '0 / 0', usedHint: '', st: s.items.some(it => it.disc === 'tbd') ? 'pend' : 'on' }].concat(s.rows) });
       },
       defOpen: s.defOpen, defVal: s.defPick + ' de desconto',
       openDef: () => this.setState({ defOpen: true }),
       closeDef: () => this.setState({ defOpen: false }),
       defOpts: pDef.map(v => ({ label: v, style: pill(s.defPick === v) + ';flex:1', pick: () => this.setState({ defPick: v }) })),
-      confirmDef: () => this.setState({ defOpen: false, pending: false, rows: s.rows.map(r => r.st === 'pend' ? { ...r, st: 'on', comp: '3 cupons de ' + s.defPick + ' de desconto' } : r) })
+      confirmDef: () => this.setState({ defOpen: false, pending: false, rows: s.rows.map(r => r.st === 'pend' ? { ...r, st: 'on', comp: '5 cupons de 100% (ingresso gratuito) + 10 cupons de ' + s.defPick + ' de desconto, qualquer setor', valid: 'Qualquer sessão · até o fim das vendas · X definido pelo ADM', usedHint: '100%: 98 / 155 · ' + s.defPick + ': 0 / 310' } : r) })
     };
   }
 }

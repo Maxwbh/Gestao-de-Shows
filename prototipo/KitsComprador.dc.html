@@ -58,7 +58,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
     <sc-if value="{{ isMine }}" hint-placeholder-val="{{ false }}">
       <div>
         <h1 style="margin: 0 0 6px; font-family: Inter, Arial, sans-serif; font-size: 30px">Meus kits</h1>
-        <p style="margin: 0 0 18px; font-size: 15px; color: #5F6C88">Plateia + Mezanino · pedido #47105 · cada cupom dá desconto em 1 ingresso, na compra, em qualquer sessão (Sáb 19/12 ou Dom 20/12), uma única vez.</p>
+        <p style="margin: 0 0 18px; font-size: 15px; color: #5F6C88">Kit Expressar 2026 · pedido #47105 · 15 cupons: 5 de 100% (ingresso gratuito) e 10 de 20% de desconto. Cada cupom dá desconto em 1 ingresso, na compra, em qualquer setor e sessão (Sáb 19/12 ou Dom 20/12), uma única vez. Mostrando 5 de 15.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px">
           <button style="min-height: 44px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Enviar todos por e-mail</button>
           <button style="min-height: 44px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Baixar lista (PDF)</button>
@@ -188,7 +188,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { tab: 'page', buy: null, paid: false, copied: -1, rcase: 'plateia', used: [], sess: null, rsec: 'pla', qty: 1 };
+    this.state = { tab: 'page', buy: null, paid: false, copied: -1, rcase: 'full', used: [], sess: null, rsec: 'pla', qty: 1 };
   }
   renderVals() {
     const s = this.state;
@@ -196,12 +196,8 @@ class Component extends DCLogic {
     const tabStyle = (on) => 'min-height:44px;padding:0 14px;border-radius:8px;border:0;font:inherit;font-size:14px;cursor:pointer;background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (on ? '600' : '500');
     const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + bg + ';color:' + fg;
     const KITS = [
-      { name: 'Família 4', comp: '4 cupons de R$ 70,00 de desconto em ingresso Plateia', valid: 'Use na compra, em qualquer sessão (19/12 ou 20/12)', price: 'R$ 280,00', save: 'Plateia Inteira sai por R$ 10,00 na compra', n: 4 },
-      { name: 'Família 6', comp: '6 cupons de R$ 66,00 de desconto em ingresso Plateia', valid: 'Use na compra, em qualquer sessão (19/12 ou 20/12)', price: 'R$ 396,00', save: 'Plateia Inteira sai por R$ 14,00 na compra', n: 6 },
-      { name: 'Dupla Mezanino', comp: '2 cupons de 100% de desconto em ingresso Mezanino', valid: 'Use na compra, em qualquer sessão (19/12 ou 20/12)', price: 'R$ 110,00', save: 'economia de R$ 10', n: 2 },
-      { name: 'Aluno 10%', comp: '5 cupons de 10% de desconto, qualquer setor', valid: 'Use na compra, em qualquer sessão (19/12 ou 20/12)', price: 'R$ 20,00', save: '', n: 5 },
-      { name: 'Patrocinadores', comp: '3 cupons com desconto a ser anunciado', valid: 'Use na compra, em qualquer sessão (19/12 ou 20/12)', price: 'R$ 20,00', save: '', n: 3, tbd: true },
-      { name: 'Plateia + Mezanino', comp: '2 cupons de R$ 70,00 em ingresso Plateia + 2 cupons de R$ 50,00 em ingresso Mezanino', valid: 'Use na compra, em qualquer sessão (19/12 ou 20/12)', price: 'R$ 240,00', save: 'Plateia sai por R$ 10,00 · Mezanino por R$ 10,00', n: 4 }
+      { name: 'Kit Expressar 2026', comp: '5 cupons de 100% (ingresso gratuito) + 10 cupons de 20% de desconto, em qualquer setor', valid: 'Use na compra, em qualquer setor e sessão (19/12 ou 20/12)', price: 'R$ 400,00', save: '5 ingressos grátis + 20% em mais 10', n: 15 },
+      { name: 'Kit Expressar 2026 · 2º lote', comp: '5 cupons de 100% (ingresso gratuito) + 10 cupons com desconto a ser anunciado, em qualquer setor', valid: 'Use na compra, em qualquer setor e sessão (19/12 ou 20/12)', price: 'R$ 400,00', save: '5 ingressos grátis', n: 15, tbd: true }
     ].map(k => ({ ...k, out: true }));
     const kits = KITS.map((k, i) => ({ ...k,
       tag: k.out ? 'Venda encerrada' : k.tbd ? 'Desconto a anunciar' : 'Disponível',
@@ -209,12 +205,13 @@ class Component extends DCLogic {
       btn: k.out ? 'Venda de kits encerrada em 20/10' : 'Comprar kit',
       btnStyle: 'min-height:44px;border-radius:6px;font:inherit;font-size:15px;font-weight:600;border:0;' + (k.out ? 'background:#F4F7FC;color:#5F6C88;cursor:not-allowed' : 'background:#1D4ED8;color:#FFFFFF;cursor:pointer'),
       buy: () => { if (!k.out) this.setState({ buy: i, paid: false }); } }));
-    const b = s.buy !== null ? KITS[s.buy] : KITS[5];
+    const b = s.buy !== null ? KITS[s.buy] : KITS[0];
     const CPN = [
-      { code: 'PLMEZ-7KD9Q', what: 'R$ 70,00 de desconto em 1 ingresso Plateia', st: 'used', by: 'Ana Souza · Sáb 19/12' },
-      { code: 'PLMEZ-M2X4R', what: 'R$ 70,00 de desconto em 1 ingresso Plateia', st: 'free' },
-      { code: 'PLMEZ-Q8B1T', what: 'R$ 50,00 de desconto em 1 ingresso Mezanino', st: 'used', by: 'Carlos Lima · Dom 20/12' },
-      { code: 'PLMEZ-H5N7W', what: 'R$ 50,00 de desconto em 1 ingresso Mezanino', st: 'free' }
+      { code: 'EXPR26-A3F8L', what: '100% de desconto em 1 ingresso, qualquer setor', st: 'used', by: 'Ana Souza · Sáb 19/12 · Plateia' },
+      { code: 'EXPR26-G4T7K', what: '100% de desconto em 1 ingresso, qualquer setor', st: 'free' },
+      { code: 'EXPR26-B6N2X', what: '20% de desconto em 1 ingresso, qualquer setor', st: 'used', by: 'Carlos Lima · Dom 20/12 · Mezanino' },
+      { code: 'EXPR26-D9W2M', what: '20% de desconto em 1 ingresso, qualquer setor', st: 'free' },
+      { code: 'EXPR26-F1Q5Z', what: '20% de desconto em 1 ingresso, qualquer setor', st: 'used', by: 'Maria Silva · Sáb 19/12 · Plateia' }
     ];
     const coupons = CPN.map((c, i) => {
       const used = c.st === 'used' || s.used.includes(i);
@@ -223,18 +220,16 @@ class Component extends DCLogic {
         badge: used ? badge('#F4F7FC', '#5F6C88') : badge('#E5F5EC', '#047857'),
         copyLabel: s.copied === i ? 'Link copiado ✓' : 'Copiar link',
         copy: () => this.setState({ copied: i }),
-        use: () => this.setState({ tab: 'redeem', rcase: i === 1 ? 'plateia' : 'mezanino', rsec: i === 1 ? 'pla' : 'mez', qty: 1, sess: null }) };
+        use: () => this.setState({ tab: 'redeem', rcase: i === 1 ? 'full' : 'pct', qty: 1, sess: null }) };
     });
     const CASES = {
-      plateia: { label: 'Plateia + Mezanino · R$ 70 Plateia', code: 'PLMEZ-M2X4R', info: 'Cupom do kit Plateia + Mezanino · R$ 70,00 de desconto em 1 ingresso Plateia, qualquer sessão', sec: 'pla', kind: 'fix', val: 70 },
-      mezanino: { label: 'Plateia + Mezanino · R$ 50 Mezanino', code: 'PLMEZ-H5N7W', info: 'Cupom do kit Plateia + Mezanino · R$ 50,00 de desconto em 1 ingresso Mezanino, qualquer sessão', sec: 'mez', kind: 'fix', val: 50 },
-      full: { label: 'Dupla Mezanino · 100%', code: 'DUPMZ-K3V8P', info: 'Cupom do kit Dupla Mezanino · 100% de desconto em 1 ingresso Mezanino, qualquer sessão', sec: 'mez', kind: 'pct', val: 100 },
-      pct: { label: 'Aluno 10% · 10%', code: 'ALUNO-4TR8D', info: 'Cupom do kit Aluno 10% · 10% de desconto em 1 ingresso de qualquer setor, qualquer sessão', kind: 'pct', val: 10 },
-      tbd: { label: 'Patrocinadores · a definir', code: 'PATRO-9PL2C', info: 'Cupom do kit Patrocinadores · desconto ainda não definido pelo organizador', kind: 'tbd', tbd: true },
-      late: { label: 'Cupom de 2025', code: 'F25-B7W3K', err: 'Este cupom é do Festival Expressar 2025 (realizado em 13/12/2025) e não vale para o Festival Expressar 2026.' },
-      usedc: { label: 'Cupom já usado', code: 'PLMEZ-7KD9Q', err: 'Este cupom já foi usado em 21/10/2026 (sessão Sáb 19/12). Cada cupom vale uma única compra.' }
+      full: { label: 'Kit Expressar · 100%', code: 'EXPR26-G4T7K', info: 'Cupom do Kit Expressar 2026 · 100% de desconto em 1 ingresso de qualquer setor, qualquer sessão', kind: 'pct', val: 100 },
+      pct: { label: 'Kit Expressar · 20%', code: 'EXPR26-D9W2M', info: 'Cupom do Kit Expressar 2026 · 20% de desconto em 1 ingresso de qualquer setor, qualquer sessão', kind: 'pct', val: 20 },
+      tbd: { label: '2º lote · X% a definir', code: 'EXPR26-L2-P8Q3', info: 'Cupom do Kit Expressar 2026 · 2º lote · X% ainda não definido pelo organizador (prazo 10/12)', kind: 'tbd', tbd: true },
+      usedc: { label: 'Cupom já usado', code: 'EXPR26-A3F8L', err: 'Este cupom já foi usado em 21/10/2026 (sessão Sáb 19/12). Cada cupom vale uma única compra.' },
+      late: { label: 'Cupom de 2025', code: 'F25-B7W3K', err: 'Este cupom é do Festival Expressar 2025 (realizado em 13/12/2025) e não vale para o Festival Expressar 2026.' }
     };
-    const c = CASES[s.rcase] || CASES.plateia;
+    const c = CASES[s.rcase] || CASES.full;
     const money = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
     const SECS = [['pla', 'Plateia · Inteira', 80], ['mez', 'Mezanino · Inteira', 60]];
     const sec = SECS.find(x => x[0] === s.rsec) || SECS[0];
@@ -265,7 +260,7 @@ class Component extends DCLogic {
       sumDiscLabel: ok ? 'Cupom ' + c.code + (c.tbd ? ' (a definir)' : c.kind === 'fix' ? ' (' + money(c.val) + ')' : ' (' + c.val + '%)') : 'Cupom', sumDisc: discV ? '− ' + money(discV) : 'R$ 0,00', sumTotal: money(totalV),
       confirmLabel: !ok ? 'Corrija o cupom' : !sessOk ? 'Escolha a sessão' : c.tbd ? 'Comprar sem desconto · ' + money(totalV) : totalV === 0 ? 'Confirmar compra (R$ 0,00)' : 'Pagar ' + money(totalV),
       confirmStyle: 'min-height:48px;border:0;border-radius:6px;font:inherit;font-size:15px;font-weight:600;' + (ok && sessOk ? 'background:#1D4ED8;color:#FFFFFF;cursor:pointer' : 'background:#F4F7FC;color:#5F6C88;cursor:not-allowed'),
-      confirm: () => { if (ok && sessOk && secMatch && (s.rcase === 'plateia' || s.rcase === 'mezanino')) this.setState({ tab: 'mine', used: s.used.concat([s.rcase === 'plateia' ? 1 : 3]) }); }
+      confirm: () => { if (ok && sessOk && secMatch && (s.rcase === 'full' || s.rcase === 'pct')) this.setState({ tab: 'mine', used: s.used.concat([s.rcase === 'full' ? 1 : 3]) }); }
     };
   }
 }
