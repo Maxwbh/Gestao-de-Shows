@@ -52,7 +52,7 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 |---|---|---|
 | Disputa pelo assento | Restrição única (sessão, assento) para reserva ativa ou ingresso | Constraint única + `select_for_update` |
 | Estoque de área livre e kits | Baixa condicional atômica | `F()` + filtro em `transaction.atomic` |
-| Reserva no checkout | Expira em 5 min (configurável) e devolve o saldo | Tarefa Celery |
+| Reserva no checkout | Expira em 5 min (configurável) e devolve o saldo | Worker assíncrono |
 | Resgate de cupom de kit | Um cupom vira um ingresso, uma única vez | Constraint única |
 | Eventos de pagamento | Chave única por evento recebido | Tabela + constraint |
 | Ingresso | QR com identificador + assinatura HMAC | `hmac` |
