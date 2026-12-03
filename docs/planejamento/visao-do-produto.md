@@ -52,7 +52,7 @@ timeline
 | Preços, meia-entrada e cancelamento | Os valores usados no planejamento e no protótipo são **fictícios**. No sistema, tudo é configurado pelo administrador | HU-030, HU-032, HU-172 |
 | Antecipação dos recebíveis do cartão | Assunto interno da escola com o banco; **não faz parte do produto** | — |
 
-**Ainda em aberto:** se a plateia e o mezanino terão lugares numerados e como se dividem em setores. Com 600 lugares, o cálculo da HU-029 também pede 12 assentos para pessoa com mobilidade reduzida, além dos 12 espaços para cadeira de rodas. É preciso confirmar se os "12 PCD" do auditório cobrem as duas cotas.
+**Mapa do festival (03/12/2026):** **sem lugares numerados**: todos os setores são área livre. O UNIFEMM tem **12 lugares PCD** (mobilidade reduzida) e **20 espaços para cadeirantes**, o que cobre a cota da HU-029 para 600 lugares (12 + 12 exigidos). O protótipo usa Plateia, Mezanino, PCD e Cadeirantes; a divisão entre Plateia e Mezanino é fictícia.
 
 ## 3. Inspirações
 
