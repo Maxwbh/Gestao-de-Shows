@@ -8,7 +8,7 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 
 | Épico | Nome | HUs |
 |---|---|---|
-| EP01 | Contas e Permissões | HU-001 a HU-006 |
+| EP01 | Contas e Permissões | HU-001 a HU-007 |
 | EP02 | Gestão de Eventos | HU-010 a HU-019, HU-140 a HU-147 (facilidade de criação) |
 | EP03 | Local, Setores e Mapa de Assentos | HU-020 a HU-029 |
 | EP04 | Ingressos, Lotes e Combos | HU-030 a HU-039 |
@@ -22,6 +22,7 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | EP12 | Administração do sistema e LGPD | HU-110 a HU-116 |
 | EP13 | Confirmação, emissão e entrega | HU-120 a HU-122 |
 | EP14 | Kits de ingressos e cupons de kit | HU-160 a HU-168 |
+| EP15 | Cadastros da administração | HU-170 a HU-177 |
 
 ## Prioridade 1 — Jornada do administrador
 
@@ -29,14 +30,53 @@ O desenvolvimento começa pelo **administrador do evento**, nesta ordem. A visã
 
 | Passo | O que o administrador faz | HUs |
 |---|---|---|
+| 0. Configurar a produtora (uma vez) | Dados da produtora, conta de recebimento testada, parâmetros de venda, equipe e perfis, cadastros base (categorias, tipos de entrada, locais, políticas, modelos de e-mail) | HU-003, HU-004, HU-005, HU-007, HU-020, HU-112, HU-170 a HU-173, HU-177 |
 | 1. Criar o evento | Assistente em 4 etapas, rascunho automático, pré-visualização, checklist e publicação | HU-010, HU-011, HU-012, HU-016, HU-140 a HU-144 |
 | 2. Criar os cupons | Cupom rápido, tipos de desconto, regras de uso, link com cupom e gestão | HU-090, HU-130 a HU-132, HU-134, HU-135 |
 | 3. Definir os espaços | Mapa do local com setores (área livre ou assentos numerados), categorias de ingresso e cota PCD do evento | HU-020, HU-021, HU-022, HU-025, HU-026, HU-029 |
 | 4. Venda de kits | Kits com vários ingressos e descontos, gerando cupons individuais usados depois na compra do ingresso | HU-160 a HU-168 |
 
 Observações da ordem:
+- O passo 0 é feito uma vez na instalação. Sem a conta de recebimento testada (HU-007), o evento pode ser criado, mas não publicado com ingressos pagos (HU-012, HU-143).
 - No passo 2 os cupons podem ser criados antes dos espaços; a restrição de cupom por setor/categoria (HU-132) fica disponível assim que o passo 3 existir.
 - Os kits (passo 4) dependem dos passos 2 e 3: geram cupons e podem limitar cada cupom a um setor (ex.: VIP, Setor Norte).
+
+### Mapa da administração (menu × telas × HUs)
+
+Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações**. A tela de cada item está no [protótipo](../../prototipo/README.md).
+
+| Menu | Tela | HUs | Protótipo |
+|---|---|---|---|
+| Eventos | Meus eventos (estágios) | HU-011 | T01 |
+| | Assistente de criação, prévia, checklist, publicação | HU-010, 012, 140 a 144 | T02–T05, T07 |
+| | Mapa do local e assentos | HU-021, 022, 025, 026, 029 | T03b, T03c |
+| | Painel do evento: visão geral | HU-100, 167, 166 | E01 |
+| | Participantes | HU-101 | E02 |
+| | Cortesias | HU-035 | E03 |
+| | Perguntas de inscrição | HU-016 | E04 |
+| | Adiar ou cancelar evento | HU-017, 018 | E05 |
+| | Equipe da portaria do evento | HU-176 | E06 |
+| Cupons | Lista, criação e gestão | HU-090, 130 a 132, 134, 135 | C01–C04 |
+| Kits | Kits do evento selecionado | HU-160 a 162, 166, 167 | K01–K03 |
+| Cadastros | Locais | HU-020 | A01 |
+| | Categorias de ingresso | HU-170 | A02 |
+| | Tipos de entrada e meia-entrada | HU-171, 032 | A03 |
+| | Parceiros e patrocinadores | HU-174 | A04 |
+| | Clientes e pedidos | HU-175 | A05 |
+| Financeiro | Recebimentos e resultado por evento | HU-080, 081 | F01 |
+| | Reembolsos | HU-082 | F02 |
+| | Conciliação | HU-083 | F03 |
+| Relatórios | Catálogo de relatórios e exportações | HU-101, 102, 103 | R01 |
+| Configurações | Produtora | HU-003 | S01 |
+| | Conta de recebimento | HU-007, 112 | S02 |
+| | Venda e pagamento | HU-112, 055 | S03 |
+| | Políticas e textos legais | HU-172 | S04 |
+| | Modelos de e-mail | HU-173 | S05 |
+| | Equipe e perfis | HU-004, 005 | S06, S07 |
+| | Auditoria e LGPD | HU-113, 114 | S08 |
+| Portaria (celular) | Leitura de QR, alertas, busca manual | HU-070, 074, 071 | P01–P03 |
+
+Regras que valem para todos os cadastros estão na HU-177.
 
 ---
 
@@ -60,30 +100,66 @@ Observações da ordem:
 - Bloqueio temporário após 5 tentativas inválidas.
 - Link de redefinição expira em 1 hora e é de uso único.
 
-### HU-003 — Dados da produtora e conta de recebimento · M · NV
-**Como** administrador do sistema, **quero** cadastrar os dados da produtora (razão social, CNPJ, logo, contato) e a conta de recebimento, **para** publicar eventos e receber as vendas direto na conta da produtora.
+### HU-003 — Dados da produtora · M · NV
+**Como** administrador do sistema, **quero** cadastrar os dados da produtora, **para** que apareçam no site, nos ingressos, nos e-mails e nos documentos.
 
 **Critérios de aceite**
 - A instalação tem **uma única produtora**; não há cadastro de outras organizações.
-- Conta de recebimento: banco do Pix e, se houver, convênio C6 para cartão. As credenciais do banco ficam no cofre da Cobranca-API, nunca no banco de dados do Gestão de Shows.
-- Botão "Testar conexão" confirma que a Cobranca-API alcança o banco antes de liberar vendas pagas.
-- Alteração da conta de recebimento exige perfil Administrador e fica na auditoria (HU-113).
+- Campos: razão social*, nome fantasia*, CNPJ* (validado), inscrição municipal, e-mail de contato*, telefone/WhatsApp, endereço com CEP, site e redes sociais, logo (PNG/SVG até 1 MB) e cor de destaque.
+- O nome fantasia e o logo aparecem no cabeçalho do site, no ingresso em PDF e no rodapé dos e-mails.
+- E-mail de contato recebe cópia de avisos críticos (falha de pagamento, falha de entrega, conta de recebimento com erro).
+- Alterações ficam na auditoria (HU-113).
 
-### HU-004 — Convite de colaboradores · M · SY
-**Como** produtor, **quero** convidar colaboradores por e-mail para a produtora, **para** dividir o trabalho com a equipe.
+### HU-007 — Conta de recebimento · M · NV
+**Como** administrador do sistema, **quero** configurar a conta de recebimento e testar a conexão, **para** que as vendas caiam direto na conta da produtora.
 
 **Critérios de aceite**
-- Convite expira em 7 dias.
-- Colaborador pode ser removido a qualquer momento, perdendo acesso imediatamente.
+- Pix: banco, chave Pix e titular (CNPJ da produtora). Cartão: convênio C6, se houver; sem convênio, a venda é só por Pix.
+- As credenciais do banco são enviadas uma vez ao cofre da Cobranca-API e **nunca** ficam no banco de dados do Gestão de Shows; a tela mostra só os 4 últimos caracteres.
+- Situação da conta: Não configurada · Configurada, não testada · Conectada · Com erro.
+```gherkin
+Dado a conta de recebimento preenchida
+Quando o administrador clica em "Testar conexão"
+Então o sistema cria uma cobrança Pix de teste de R$ 0,01 pela Cobranca-API e a cancela em seguida
+E a situação passa a "Conectada" com data e hora do teste
+
+Dado a situação "Com erro" ou "Não configurada"
+Quando alguém tenta publicar um evento com ingressos pagos
+Então a publicação é bloqueada com o link "Configurar conta de recebimento"
+```
+- Só o perfil Administrador vê e altera a conta; toda alteração exige a senha de novo e fica na auditoria (HU-113).
+- Se a Cobranca-API avisar falha de credencial, a situação passa a "Com erro" e o e-mail de contato é avisado.
+
+### HU-004 — Equipe: convite e usuários · M · SY
+**Como** administrador, **quero** convidar pessoas da equipe por e-mail e gerenciar seus acessos, **para** dividir o trabalho com segurança.
+
+**Critérios de aceite**
+- Convite: nome, e-mail, perfil (HU-005) e, se quiser, eventos permitidos. Expira em 7 dias e pode ser reenviado ou cancelado.
+- Situações: Convidado · Ativo · Suspenso. Suspender corta o acesso na hora, sem apagar o histórico.
+- Usuário que já agiu no sistema não é excluído, só suspenso (HU-177); quem não aceitou o convite pode ser excluído.
+- Deve sempre existir pelo menos um Administrador ativo: o sistema não deixa suspender ou rebaixar o último.
+- Lista com filtro por perfil e situação, último acesso e eventos permitidos.
 
 ### HU-005 — Perfis de acesso · M · SY/OD
-**Como** produtor, **quero** atribuir perfis (Administrador, Financeiro, Marketing, Portaria) aos colaboradores, **para** limitar o que cada um vê e faz.
+**Como** administrador, **quero** atribuir perfis à equipe, **para** limitar o que cada pessoa vê e faz.
 
 **Critérios de aceite**
-- Portaria: apenas check-in dos eventos atribuídos.
-- Financeiro: vendas, recebimentos e relatórios; não edita evento.
-- Marketing: cupons, comunicações, afiliados; não vê dados bancários.
-- Permissão pode ser restrita a eventos específicos.
+- Perfis fixos no MVP (perfis personalizados ficam para depois):
+
+| Pode… | Administrador | Produtor | Financeiro | Marketing | Portaria |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Configurações, conta de recebimento, equipe | ✓ | | | | |
+| Cadastros (locais, categorias, tipos de entrada, políticas, modelos) | ✓ | ✓ | | | |
+| Criar, editar, publicar, adiar e cancelar evento | ✓ | ✓ | | | |
+| Cupons e kits | ✓ | ✓ | | ✓ | |
+| Participantes e cortesias | ✓ | ✓ | ver | ver | |
+| Financeiro, reembolsos e conciliação | ✓ | ver | ✓ | | |
+| Relatórios e exportação de dados pessoais | ✓ | ✓ | ✓ | só vendas, sem dados pessoais | |
+| Check-in | ✓ | ✓ | | | ✓ |
+| Auditoria | ✓ | | ver | | |
+
+- Qualquer perfil pode ser restrito a eventos específicos; Portaria vê só os eventos atribuídos e só o check-in.
+- Mudança de perfil vale no próximo clique (sem precisar sair) e fica na auditoria.
 
 ### HU-006 — Autenticação em dois fatores · S · NV
 **Como** produtor, **quero** ativar 2FA (TOTP), **para** proteger o acesso ao financeiro.
@@ -117,7 +193,7 @@ E ele não aparece na vitrine pública
 **Como** produtor, **quero** publicar o evento, **para** que ele apareça na vitrine e aceite vendas.
 
 **Critérios de aceite**
-- Só publica se houver ao menos um tipo de ingresso ativo e, se houver ingresso pago, a conta de recebimento estiver configurada e testada (HU-003).
+- Só publica se houver ao menos um tipo de ingresso ativo e, se houver ingresso pago, a conta de recebimento estiver configurada e testada (HU-007).
 - Opção de visibilidade: **público** (vitrine e busca) ou **privado** (acessível só por link).
 - Gera URL amigável (slug) única.
 
@@ -142,24 +218,29 @@ E ele não aparece na vitrine pública
 
 **Critérios de aceite**
 - Pergunta pode ser obrigatória ou opcional.
-- Pergunta pode ser vinculada a tipos de ingresso específicos.
+- Pergunta pode ser vinculada a categorias ou tipos de entrada específicos.
 - Respostas aparecem na lista de participantes e na exportação.
+- Depois da primeira venda, a pergunta não pode mudar de tipo nem ser excluída, só desativada (as respostas já dadas ficam).
 
 ### HU-017 — Adiar evento · M · SY/NV
 **Como** produtor, **quero** alterar a data de um evento com vendas, **para** remarcá-lo comunicando os compradores.
 
 **Critérios de aceite**
-- Todos os participantes recebem e-mail com a nova data e opção de solicitar reembolso dentro do prazo definido.
-- Ingressos emitidos continuam válidos para a nova data.
+- Informar nova data e horário, motivo (vai no e-mail) e prazo para pedir reembolso (padrão 30 dias, conforme a política do evento, HU-172).
+- Antes de confirmar, a tela mostra quantos participantes e pedidos serão avisados.
+- Todos os participantes recebem o modelo de e-mail "Evento adiado" (HU-173) com a nova data e o link de reembolso.
+- Ingressos emitidos e cupons de kit continuam válidos para a nova data; validades de cupom que terminariam antes da nova data são estendidas na mesma proporção, se o produtor marcar a opção.
+- Fica na auditoria (HU-113).
 
 ### HU-018 — Cancelar evento · M · SY/NV
 **Como** produtor, **quero** cancelar um evento, **para** encerrar vendas e reembolsar os compradores.
 
 **Critérios de aceite**
-- Vendas bloqueadas imediatamente.
-- Reembolso integral disparado para todos os pedidos pagos (inclusive taxa de serviço).
-- Participantes notificados por e-mail.
-- Exige confirmação com digitação do nome do evento.
+- Vendas, kits e cupons bloqueados imediatamente; reservas em andamento são liberadas e as cobranças em aberto canceladas na Cobranca-API.
+- Reembolso integral de todos os pedidos pagos, incluindo kits e a taxa de conveniência, se tiver sido cobrada: Pix devolvido pela Cobranca-API; cartão pela fila de reembolsos (HU-082).
+- Participantes e titulares de kits notificados pelo modelo "Evento cancelado" (HU-173).
+- Exige perfil Administrador ou Produtor e confirmação com digitação do nome do evento; fica na auditoria.
+- Acompanhamento: pedidos reembolsados, pendentes e com falha, com reprocessamento.
 
 ### HU-019 — Política do evento · S · SY
 **Como** produtor, **quero** definir política de cancelamento, transferência e meia-entrada exibida na página do evento, **para** dar transparência ao comprador.
@@ -244,14 +325,17 @@ E ao abri-lo continuo da última etapa preenchida
 ## EP03 — Local, Setores e Mapa de Assentos
 
 ### HU-020 — Cadastro de locais · M · SY
-**Como** produtor, **quero** cadastrar locais (nome, endereço com CEP, capacidade, mapa) reutilizáveis, **para** não redigitar a cada evento.
+**Como** produtor, **quero** cadastrar locais reutilizáveis, **para** não redigitar a cada evento e reaproveitar o mapa.
 
 **Critérios de aceite**
-- Preenchimento automático de endereço pelo CEP.
-- Exibição do mapa (geolocalização) na página do evento.
+- Campos: nome*, CEP* (preenche endereço), número, complemento, cidade/UF, capacidade máxima* (alvará), acessibilidade (rampa, banheiro adaptado, área PCD), estacionamento, observações para o comprador, foto.
+- O local pode ter um **mapa base** (setores desenhados no editor, HU-025). Ao usar o local num evento, o mapa é copiado para o evento; mudar o local depois não muda eventos já criados.
+- A soma das capacidades dos setores de um evento não passa da capacidade máxima do local.
+- Mapa de localização (geolocalização) na página do evento.
+- Local em uso por evento não é excluído, só inativado (HU-177).
 
 ### HU-021 — Setores do evento · M · NV
-**Como** produtor, **quero** dividir o local em setores (Pista, Pista Premium, Camarote) com capacidade própria, **para** controlar a lotação de cada área.
+**Como** produtor, **quero** dividir o local em setores (ex.: VIP, Central, Lateral) com capacidade própria e uma **categoria de ingresso** do cadastro (HU-170), **para** controlar a lotação de cada área.
 
 **Critérios de aceite**
 - A soma das capacidades dos setores não pode exceder a capacidade do local.
@@ -371,7 +455,7 @@ E o painel mostra "Lateral · 300 lugares · 1 setor"
 ## EP04 — Ingressos, Lotes e Combos
 
 ### HU-030 — Tipos de ingresso · M · SY/OD
-**Como** produtor, **quero** criar tipos de ingresso (nome, descrição, setor, preço, quantidade, mín./máx. por pedido, período de venda), **para** oferecer diferentes categorias.
+**Como** produtor, **quero** criar os ingressos do evento combinando **categoria** (HU-170, vinda do setor) e **tipo de entrada** (HU-171: inteira, meia…), com preço, quantidade, mín./máx. por pedido e período de venda, **para** oferecer as opções certas em cada setor.
 
 **Critérios de aceite**
 - Ingresso pode ser pago ou gratuito.
@@ -397,7 +481,7 @@ E o produtor recebe notificação da virada
 **Critérios de aceite**
 - Preço = 50% do valor da inteira do mesmo lote (calculado automaticamente).
 - Sistema alerta se a cota de meia-entrada for inferior a 40% dos ingressos disponíveis.
-- Página do evento informa os documentos aceitos para comprovação.
+- Os grupos com direito e os documentos aceitos vêm do cadastro de tipos de entrada (HU-171) e aparecem na página do evento.
 - No check-in o operador é alertado a conferir o documento (HU-074).
 
 ### HU-033 — Ingresso combo (ingresso + produto) · S · OD
@@ -415,9 +499,11 @@ E o produtor recebe notificação da virada
 **Como** produtor, **quero** emitir ingressos de cortesia nominais, **para** convidados e parceiros.
 
 **Critérios de aceite**
-- Cortesia consome a capacidade do setor, mas não gera receita.
-- Limite de cortesias por evento configurável.
-- Envio por e-mail ao convidado; relatório separado.
+- Emissão individual (nome, e-mail, CPF opcional) ou em lote para um parceiro (HU-174), escolhendo setor/categoria.
+- Cortesia consome a capacidade do setor, mas não gera receita; em setor numerado, o produtor escolhe o lugar.
+- Limite de cortesias por evento configurável; a tela mostra usadas / limite.
+- Envio por e-mail ao convidado; pode ser cancelada enquanto não tiver check-in.
+- Relatório separado e marcação "Cortesia" na lista de participantes e no check-in.
 
 ### HU-036 — Limite de compra por CPF · S · NV
 **Como** produtor, **quero** limitar a quantidade de ingressos por CPF, **para** reduzir ação de cambistas.
@@ -512,8 +598,10 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 **Como** produtor, **quero** escolher se cobro uma taxa de conveniência do comprador, **para** cobrir custos de venda online. Sem repasse, a taxa é receita da própria produtora; o padrão é **sem taxa** (a confirmar).
 
 **Critérios de aceite**
-- Eventos gratuitos não cobram taxa.
-- A taxa é exibida discriminada no resumo do pedido.
+- Definida nos parâmetros de venda (HU-112): não cobrar (padrão), % ou valor fixo por ingresso. Pode ser mudada no evento.
+- Sem taxa, nenhuma tela do comprador mostra a linha de taxa.
+- Eventos gratuitos, cortesias e ingressos resgatados com cupom de kit não cobram taxa.
+- Com taxa, ela é exibida discriminada no resumo do pedido e devolvida no cancelamento do evento.
 
 ### HU-056 — Confirmação do pedido e envio do ingresso · M · SY/OD
 **Como** comprador, **quero** receber e-mail de confirmação com os ingressos (PDF e link) contendo QR Code único, **para** apresentar na entrada.
@@ -618,7 +706,12 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 ## EP09 — Financeiro e Recebimentos
 
 ### HU-080 — Painel financeiro do evento · M · SY
-**Como** produtor/financeiro, **quero** ver receita bruta, taxas, descontos, reembolsos e valor líquido por evento, **para** acompanhar o resultado.
+**Como** produtor/financeiro, **quero** ver o resultado financeiro por evento, **para** acompanhar o caixa.
+
+**Critérios de aceite**
+- Receita bruta (ingressos e kits separados), descontos (cupons e kits), taxa de conveniência (se houver), reembolsos, tarifas do banco e valor líquido.
+- Por meio de pagamento (Pix, cartão) e por categoria de ingresso.
+- Filtro por período; exportação CSV.
 
 ### HU-081 — Recebimentos na conta da produtora · M · NV
 **Como** produtor/financeiro, **quero** acompanhar o que já caiu na conta da produtora e o que está previsto, **para** ter fluxo de caixa.
@@ -629,11 +722,14 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 - Exportação CSV por período e por evento.
 
 ### HU-082 — Gestão de reembolsos · M · NV
-**Como** produtor, **quero** aprovar/recusar solicitações de reembolso e reembolsar pedidos manualmente, **para** tratar exceções.
+**Como** produtor/financeiro, **quero** aprovar ou recusar pedidos de reembolso e reembolsar pedidos manualmente, **para** tratar exceções.
 
 **Critérios de aceite**
-- Reembolso parcial (por ingresso) e total.
-- Estorno no mesmo meio de pagamento; PIX devolvido via gateway.
+- Fila com origem (pedido do comprador, adiamento, cancelamento do evento, manual), prazo do CDC art. 49 (7 dias da compra) e situação: Solicitado · Aprovado · Em processamento · Concluído · Recusado · Falhou.
+- Reembolso parcial (por ingresso) e total. Ao reembolsar, o ingresso é cancelado e o lugar volta à venda.
+- Pix devolvido pela Cobranca-API. **Cartão:** a Cobranca-API ainda não tem estorno; até existir, o reembolso de cartão é marcado como "Fazer no banco" e concluído manualmente com comprovante.
+- Recusa exige motivo, enviado ao comprador.
+- Kit: reembolso só se nenhum cupom do kit foi usado; com cupons usados, reembolso parcial dos não usados (a confirmar, ver fluxo de kits).
 
 ### HU-083 — Conciliação com gateway · S · NV
 **Como** financeiro da produtora, **quero** conciliar automaticamente pedidos com as transações do banco (conciliação da Cobranca-API), **para** identificar divergências.
@@ -755,11 +851,24 @@ E pode remover o cupom no checkout
 
 ## EP11 — Relatórios e Painéis
 
-### HU-100 — Dashboard de vendas em tempo real · M · SY
-**Como** produtor, **quero** ver vendas por dia, por tipo de ingresso e por lote em gráficos, **para** acompanhar o desempenho.
+### HU-100 — Painel do evento (vendas em tempo real) · M · SY
+**Como** produtor, **quero** um painel por evento, **para** acompanhar vendas e ocupação e chegar rápido às ações do evento.
+
+**Critérios de aceite**
+- Indicadores: ingressos vendidos / capacidade, receita líquida, pedidos aguardando pagamento, cortesias, check-ins (no dia do evento).
+- Vendas por dia (gráfico) e ocupação por setor, separando vendidos, reservados para kits (HU-166), cota PCD (HU-029) e disponíveis.
+- Lote atual de cada ingresso e quanto falta para a virada.
+- Atalhos: editar evento, mapa, cupons, kits, participantes, cortesias, adiar/cancelar, portaria.
+- Atualiza sozinho a cada minuto.
 
 ### HU-101 — Lista de participantes · M · SY/OD
-**Como** produtor, **quero** listar, filtrar e exportar (CSV/XLSX) os participantes com respostas às perguntas e status, **para** operar o evento.
+**Como** produtor, **quero** listar, filtrar e exportar os participantes, **para** operar o evento.
+
+**Critérios de aceite**
+- Colunas: nome, CPF (mascarado), e-mail, categoria/setor e lugar, tipo de entrada, origem (venda, kit, cortesia), pedido, situação (Pago · Aguardando · Cancelado · Presente) e respostas às perguntas (HU-016).
+- Busca por nome, CPF, e-mail ou nº do pedido; filtros por setor, tipo de entrada, origem e situação.
+- Ações por participante: reenviar ingresso, corrigir nome, ver pedido, cancelar (vai para reembolsos).
+- Exportação CSV/XLSX só para perfis autorizados (HU-005), registrada na auditoria (HU-114).
 
 ### HU-102 — Relatório de origem das vendas · S · SY
 **Como** marketing, **quero** ver vendas por canal (orgânico, cupom, afiliado, UTM), **para** investir onde funciona.
@@ -780,11 +889,27 @@ Removida em 02/12/2026: o sistema atende uma única produtora.
 ### ~~HU-111 — Moderação de eventos~~ · removida
 Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar já está no EP02.
 
-### HU-112 — Configuração de pagamento · M · NV
-**Como** administrador do sistema, **quero** configurar meios de pagamento (Pix, cartão via C6), parcelamento, prazo do Pix e taxa de conveniência opcional, **para** definir como a produtora vende.
+### HU-112 — Parâmetros de venda e pagamento · M · NV
+**Como** administrador do sistema, **quero** definir os parâmetros padrão de venda, **para** que todos os eventos sigam as mesmas regras sem configurar de novo.
+
+**Critérios de aceite**
+- Meios de pagamento: Pix (sempre) e cartão (só com convênio C6 configurado na conta de recebimento).
+- Tempo de reserva do carrinho: padrão **15 min**, de 5 a 30. A cobrança Pix expira junto com a reserva e o link de cartão é cancelado quando ela expira.
+- Cartão: parcelas máximas (padrão 6x) e se há juros para o comprador.
+- Taxa de conveniência: **não cobrar (padrão)** ou cobrar % ou valor fixo por ingresso (HU-055).
+- Limite padrão de ingressos por pedido (padrão 6) e por CPF por evento (opcional).
+- Prazo padrão de reembolso por arrependimento: 7 dias da compra (CDC art. 49), não pode ser menor.
+- O evento herda os padrões; o produtor pode mudar no evento o que estiver marcado como "pode mudar no evento".
+- Mudanças valem para pedidos novos; pedidos em andamento seguem a regra de quando começaram. Fica na auditoria.
 
 ### HU-113 — Trilha de auditoria · M · NV
-**Como** administrador, **quero** registrar quem fez o quê (alterações de preço, reembolsos, check-ins desfeitos, mudanças de dados bancários), **para** rastreabilidade.
+**Como** administrador, **quero** registrar quem fez o quê, **para** rastreabilidade.
+
+**Critérios de aceite**
+- Registra: data/hora, usuário, ação, objeto (evento, lote, cupom, kit, conta de recebimento, usuário…), valor antes e depois, IP.
+- Ações obrigatórias: mudança de preço ou lote, publicação, adiamento e cancelamento, cortesias, reembolsos, check-in desfeito, conta de recebimento, parâmetros de venda, perfis e equipe, exportação de dados pessoais.
+- Ninguém edita nem apaga registros; tela com filtros por período, usuário, ação e evento; exportação CSV.
+- Guardado por pelo menos 5 anos.
 
 ### HU-114 — Gestão de consentimentos (LGPD) · M · NV
 **Como** administrador, **quero** registrar consentimentos de marketing e atender solicitações de titulares, **para** cumprir a LGPD.
@@ -794,7 +919,7 @@ Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar
 - Exportação de dados de participantes só para perfis autorizados, registrada na auditoria.
 
 ### HU-115 — Suporte ao comprador · S · SY
-**Como** administrador/suporte, **quero** localizar pedidos por e-mail, CPF ou código e reenviar ingressos, **para** resolver chamados rapidamente.
+Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 
 ### HU-116 — Fale com o produtor · C · SY
 **Como** comprador, **quero** enviar mensagem ao produtor pela página do evento, **para** tirar dúvidas.
@@ -986,3 +1111,84 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 **Critérios de aceite**
 - Seção "Kits e pacotes" com composição, preço, economia em relação aos ingressos avulsos e validade dos cupons.
 - Kit esgotado ou fora do período de venda aparece como tal, por texto.
+
+---
+
+## EP15 — Cadastros da administração
+
+> Cadastros base que a produtora configura uma vez e todos os eventos reaproveitam. Os exemplos citados (categorias, tipos de entrada, modelos) são **configurações de exemplo**: o administrador pode criar, renomear e inativar os seus.
+
+### HU-170 — Categorias de ingresso · M · NV
+**Como** produtor, **quero** um cadastro de categorias de ingresso (ex.: VIP, Central, Lateral, PCD), **para** usar os mesmos nomes no mapa, nos ingressos, nos cupons, nos kits e nos relatórios.
+
+**Critérios de aceite**
+- Campos: nome*, cor (usada no mapa), ordem de exibição, descrição para o comprador, se é **área de acessibilidade** (conta para a cota PCD, HU-029).
+- Cada setor do mapa recebe uma categoria (HU-026); ingressos, cupons (HU-132) e kits (HU-161) escolhem categorias deste cadastro, nunca texto livre.
+- O evento mostra só as categorias usadas no seu mapa.
+- Renomear vale para eventos futuros; eventos publicados guardam o nome da época da venda.
+- Categoria em uso não é excluída, só inativada (HU-177).
+- Exemplos de configuração: VIP (dourado), Central (azul), Lateral (ciano), PCD (área de acessibilidade).
+
+### HU-171 — Tipos de entrada e regras de meia-entrada · M · NV
+**Como** produtor, **quero** cadastrar os tipos de entrada (inteira, meia-entrada e outros), com regra de preço e documentos exigidos, **para** criar ingressos sem repetir regras e cumprir a lei.
+
+**Critérios de aceite**
+- Campos: nome*, regra de preço (100% da inteira, 50% da inteira, valor fixo, gratuito), **grupo com direito** e **documentos aceitos** (texto exibido na página do evento e no check-in), se entra na **cota de meia-entrada** (40% — Lei 12.933/2013) e se exige conferência na portaria (HU-074).
+- Exemplos de configuração: Inteira; Meia-entrada estudante (carteira CIE); Meia-entrada idoso (documento com foto, 60+); Meia-entrada PCD e acompanhante; Meia ID Jovem; Promocional (valor fixo, sem documento).
+- Ao criar ingresso no evento (HU-030, HU-144) o produtor escolhe categoria × tipos de entrada; o preço da meia é calculado pela regra.
+- Alerta se a soma dos ingressos da cota de meia ficar abaixo de 40% dos disponíveis.
+
+### HU-172 — Políticas e textos legais · M · NV
+**Como** administrador, **quero** manter os Termos de Uso, a Política de Privacidade e as políticas padrão de cancelamento, transferência e meia-entrada, **para** exibi-las no site e registrar o aceite do comprador.
+
+**Critérios de aceite**
+- Cada texto tem versões; publicar uma nova versão não apaga as anteriores.
+- O pedido guarda a versão aceita pelo comprador (data, hora, IP).
+- A política de cancelamento padrão já vem com o arrependimento de 7 dias (CDC art. 49) e não pode retirá-lo.
+- O evento usa as políticas padrão ou um texto próprio (HU-019).
+
+### HU-173 — Modelos de e-mail · M · OD
+**Como** produtor, **quero** editar os modelos de e-mail enviados pelo sistema, **para** usar a linguagem da produtora.
+
+**Critérios de aceite**
+- Modelos de exemplo: confirmação do pedido com ingresso, aguardando pagamento, Pix expirado, lembrete antes do evento, evento adiado, evento cancelado, reembolso concluído, cupons do kit, desconto de kit definido, cortesia, convite da equipe.
+- Variáveis entre chaves, com lista de apoio na tela: `{nome}`, `{evento}`, `{data}`, `{local}`, `{link_ingresso}`, `{codigo_pedido}`, `{cupons}`.
+- Pré-visualização com dados de exemplo e "Enviar teste para mim".
+- Modelos de sistema podem ser editados, mas não excluídos; "Restaurar texto padrão".
+- Log de envio por destinatário (HU-091).
+
+### HU-174 — Parceiros e patrocinadores · S · NV
+**Como** produtor, **quero** cadastrar parceiros e patrocinadores (nome, CNPJ/CPF, contato, e-mail), **para** emitir cortesias em lote e vender kits de patrocínio sabendo para quem foram.
+
+**Critérios de aceite**
+- Usado na emissão de cortesias (HU-035) e opcionalmente no kit (HU-163) e no cupom (HU-136).
+- Relatório por parceiro: cortesias, kits e cupons usados.
+
+### HU-175 — Clientes e pedidos · M · SY
+**Como** administrador ou produtor, **quero** localizar um cliente e seus pedidos, **para** resolver chamados (reenviar ingresso, corrigir nome, cancelar).
+
+**Critérios de aceite**
+- Busca por nome, e-mail, CPF ou nº do pedido.
+- Ficha do cliente: dados de contato, consentimentos (HU-114), pedidos com situação, ingressos, kits e cupons.
+- Ações: reenviar ingresso ou cupons, corrigir nome do participante (até o check-in), abrir reembolso, exportar ou anonimizar os dados a pedido do titular (LGPD, HU-066).
+- Toda ação fica na auditoria.
+
+### HU-176 — Equipe da portaria por evento · M · NV
+**Como** produtor, **quero** escolher quem trabalha na portaria de cada evento e entregar o acesso pelo celular, **para** que o check-in funcione no dia sem configurar nada na hora.
+
+**Critérios de aceite**
+- No evento: lista de usuários com perfil Portaria (HU-005) e, se houver, o portão de cada um (portões e restrição por setor: HU-073, Release 2).
+- Acesso pelo link do evento + login do usuário; um QR na tela facilita abrir no celular.
+- Teste do leitor antes do evento com um ingresso de teste que não conta presença.
+- O acesso da Portaria ao evento termina 24 h depois do fim do evento.
+
+### HU-177 — Regras gerais dos cadastros · M · NV
+**Como** administrador, **quero** que todos os cadastros sigam as mesmas regras, **para** não perder histórico nem quebrar eventos já vendidos.
+
+**Critérios de aceite**
+- Situação Ativo / Inativo. Registro em uso (por evento, pedido, cupom ou kit) **não é excluído**, só inativado; inativo não aparece para novas escolhas, mas continua nos históricos.
+- Nome único por cadastro (sem diferenciar maiúsculas e acentos).
+- Lista com busca, filtro por situação e ordenação; formulário em painel lateral; "Salvar" só habilitado com os obrigatórios preenchidos; mensagem de erro junto ao campo.
+- Criação, alteração e inativação registradas na auditoria (HU-113).
+- Permissão de cada cadastro conforme a matriz de perfis (HU-005).
+
