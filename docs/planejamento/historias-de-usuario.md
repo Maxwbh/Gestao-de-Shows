@@ -608,8 +608,9 @@ E o produtor recebe notificação da virada
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Preço = 50% do valor da inteira do mesmo lote (calculado automaticamente).
-- Sistema alerta se a cota de meia-entrada for inferior a 40% dos ingressos disponíveis.
+- A meia-entrada é **configurável por evento** (usuário, 03/12/2026): o administrador escolhe se o ingresso tem meia, quais tipos de meia valem (HU-171), a regra de preço e a quantidade.
+- Regra de preço configurável: percentual da inteira (padrão 50%, calculado automaticamente) ou valor fixo.
+- Quantidade de meia configurável por sessão. O sistema alerta, sem bloquear, se ficar abaixo de 40% dos ingressos disponíveis (Lei 12.933/2013).
 - Os grupos com direito e os documentos aceitos vêm do cadastro de tipos de entrada (HU-171) e aparecem na página do evento.
 - No check-in o operador é alertado a conferir o documento (HU-074).
 
@@ -1794,7 +1795,7 @@ Cenário: Abrir a venda de ingressos manualmente
 **Critérios de aceite**
 - Campos: nome*, regra de preço (100% da inteira, 50% da inteira, valor fixo, gratuito), **grupo com direito** e **documentos aceitos** (texto exibido na página do evento e no check-in), se entra na **cota de meia-entrada** (40% — Lei 12.933/2013) e se exige conferência na portaria (HU-074).
 - Exemplos de configuração: Inteira; Meia-entrada estudante (carteira CIE); Meia-entrada idoso (documento com foto, 60+); Meia-entrada PCD e acompanhante; Meia ID Jovem; Promocional (valor fixo, sem documento).
-- Ao criar ingresso no evento (HU-030, HU-144) o produtor escolhe os tipos de entrada; o preço da meia é calculado pela regra.
+- Ao criar ingresso no evento (HU-030, HU-144) o produtor escolhe os tipos de entrada; o preço da meia é calculado pela regra. Um evento pode não ter meia (ex.: só inteira, ou evento gratuito).
 - Alerta se a soma dos ingressos da cota de meia ficar abaixo de 40% dos disponíveis.
 - Ao escolher percentual ou valor fixo, mostrar unidade, validar a faixa e pré-visualizar a regra com um valor de inteira. Tipos já utilizados mantêm a regra aplicada no pedido. Mudanças nas regras de meia-entrada dependem de validação antes da publicação.
 
