@@ -530,7 +530,7 @@ E ao abri-lo continuo da última etapa preenchida
 **Critérios de aceite**
 - Evento pode ser publicado com vendas fechadas e contador "Vendas abrem em DD/MM às HH:MM".
 - Publicação e abertura acontecem automaticamente na hora agendada, com notificação ao produtor.
-- Promovida a **M** em 03/12/2026: a venda geral do festival da Expressar abre numa data marcada, cerca de 60 dias antes (HU-181).
+- Promovida a **M** em 03/12/2026: a Expressar pode agendar a abertura e o fechamento da venda de kits e da venda de ingressos (HU-181).
 
 ---
 
@@ -1716,7 +1716,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Campos do kit: nome, descrição, evento, **preço do kit**, quantidade de kits disponíveis e período de venda do kit. O kit é sempre **público** (aparece na página do evento, HU-168).
+- Campos do kit: nome, descrição, evento, **preço do kit**, quantidade de kits disponíveis e período de venda do kit (a venda de kits do evento abre e fecha manualmente ou por data, HU-181). O kit é sempre **público** (aparece na página do evento, HU-168).
 - **Sem taxa de conveniência** no kit (decisão do negócio).
 - O kit tem um ou mais **itens**. Cada item define: quantidade de ingressos, categoria/setor permitido (ex.: VIP, Setor Norte, ou "qualquer setor"), regra de desconto (HU-161) e validade (HU-161).
 - Não há quantidade fixa de kits nem modelos obrigatórios: qualquer combinação dos elementos configuráveis é aceita, desde que passe nas validações.
@@ -1917,37 +1917,48 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 - Seção "Kits e pacotes" com composição, preço, economia em relação aos ingressos avulsos e validade dos cupons.
 - Kit esgotado ou fora do período de venda aparece como tal, por texto.
 
-### HU-181 — Calendário em duas fases: kits primeiro, venda geral depois · M · NV
-**Como** produtor, **quero** abrir a venda dos kits meses antes e a venda geral de ingressos numa data posterior, **para** fazer caixa com os kits antes de contratar o espetáculo.
+### HU-181 — Abrir e fechar a venda de kits e de ingressos · M · NV
+**Como** produtor, **quero** controlar separadamente quando a venda de kits e a venda de ingressos estão abertas, manualmente ou por data, **para** vender os kits primeiro e fazer caixa antes de contratar o espetáculo.
 
-> Origem: processo da Escola de Dança Expressar (cliente foco, 03/12/2026). Kits 90 a 120 dias antes; venda geral cerca de 60 dias antes.
+> Origem: processo da Escola de Dança Expressar (cliente foco, 03/12/2026). Normalmente os kits abrem 90 a 120 dias antes e os ingressos cerca de 60 dias antes, mas **o calendário não é fixo**: o administrador decide (decisão de 03/12/2026).
 
 **Critérios de aceite**
-- O evento tem duas datas configuráveis: **abertura dos kits** e **abertura da venda geral**. O assistente sugere D-120 e D-60 e aceita qualquer data, desde que a abertura dos kits venha antes ou junto com a venda geral.
-- Entre as duas datas, o evento fica publicado em **fase de kits**. A página mostra "Kits e pacotes" (HU-168) e o aviso "Ingressos a partir de DD/MM às HH:MM". A compra avulsa e o resgate de cupons ficam fechados.
-- Na abertura da venda geral, a compra avulsa e o resgate dos cupons de kit abrem **ao mesmo tempo**. O titular do kit escolhe o lugar junto com o público. A reserva de capacidade (HU-166) garante a quantidade no setor, não um lugar específico.
+- O evento tem dois controles independentes: **Venda de kits** e **Venda de ingressos**. Cada um tem dois modos:
+  - **Manual:** botões "Abrir venda" e "Fechar venda", que valem na hora.
+  - **Por data:** início e fim (data e hora). A venda abre e fecha sozinha nesses horários (HU-147).
+- O administrador pode trocar de modo a qualquer momento. Um "Fechar venda" manual vale mesmo dentro do período agendado, até alguém abrir de novo ou mudar o modo.
+- As duas vendas podem estar abertas ao mesmo tempo, só uma ou nenhuma. O sistema não obriga os kits a abrirem antes dos ingressos.
+- O **resgate dos cupons de kit** segue a venda de ingressos. Com ela fechada, o cupom mostra quando o resgate abre (se houver data) ou "O resgate ainda não foi liberado". O titular do kit escolhe o lugar junto com o público.
+- A página do evento mostra o estado de cada venda: "Kits à venda", "Ingressos a partir de DD/MM às HH:MM", "Vendas encerradas". Com as duas vendas fechadas e sem data, o evento publicado mostra só as informações e "Vendas em breve".
+- Kits vendidos continuam válidos quando a venda de kits fecha. Fechar a venda de kits não fecha o resgate.
+- Quando a venda de ingressos abre pela primeira vez, cada titular de kit com cupom não usado recebe um e-mail com o link de "Meus kits" (HU-164).
+- Cada abertura e cada fechamento, manual ou automático, fica registrado na auditoria (HU-113) com quem fez e a hora.
 - Qualquer pessoa com o link compra o kit; não há validação de matrícula de aluno.
-- Na abertura da venda geral, cada titular de kit recebe um e-mail com o link de "Meus kits" (HU-164) e o lembrete de escolher os lugares.
-- A venda de kits pode continuar depois da abertura da venda geral, até a data de fim do período de venda do kit (HU-160).
-- A abertura de cada fase é automática na hora marcada (HU-147) e fica registrada na auditoria.
 
 ```gherkin
-Cenário: Comprador tenta resgatar cupom de kit antes da venda geral
-  Dado um evento com abertura dos kits em 20/08 e venda geral em 20/10
+Cenário: Fechar a venda de kits manualmente dentro do período agendado
+  Dado a venda de kits por data de 20/08 a 20/12
+  Quando o administrador clica em "Fechar venda" em 10/10
+  Então a página do evento deixa de vender kits
+  E os cupons já vendidos continuam válidos
+  E a auditoria registra o fechamento manual
+
+Cenário: Resgate antes de a venda de ingressos abrir
+  Dado a venda de ingressos agendada para 20/10 às 10:00
   E um cupom de kit "1 ingresso já pago" comprado em 25/08
   Quando o titular abre o link do cupom em 01/10
-  Então a página informa "O resgate abre em 20/10 às 10:00, junto com a venda geral"
+  Então a página informa "O resgate abre em 20/10 às 10:00, junto com a venda de ingressos"
   E nenhum lugar é reservado
 
-Cenário: Abertura da venda geral
-  Dado que são 20/10 às 10:00
-  Quando a venda geral abre
-  Então a compra avulsa e o resgate de cupons ficam disponíveis ao mesmo tempo
-  E cada titular de kit recebe o e-mail "Os ingressos já podem ser escolhidos"
+Cenário: Abrir a venda de ingressos manualmente
+  Dado a venda de ingressos no modo manual e fechada
+  Quando o administrador clica em "Abrir venda"
+  Então a compra avulsa e o resgate de cupons ficam disponíveis na hora
+  E cada titular de kit com cupom não usado recebe o e-mail "Os ingressos já podem ser escolhidos"
 ```
 
 ### HU-182 — Caixa antecipado dos kits · M · NV
-**Como** produtor, **quero** ver quanto os kits já colocaram na conta e quanto ainda vai entrar, por data, **para** planejar as contratações do espetáculo (local, iluminação, som) antes da venda geral.
+**Como** produtor, **quero** ver quanto os kits já colocaram na conta e quanto ainda vai entrar, por data, **para** planejar as contratações do espetáculo (local, iluminação, som) antes da venda de ingressos.
 
 **Critérios de aceite**
 - O painel financeiro (HU-080) separa a receita de kits da receita de ingressos avulsos.

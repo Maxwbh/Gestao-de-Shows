@@ -25,10 +25,10 @@ O evento principal é o **festival de fim de ano** da escola. Em 2026 ele se cha
 
 ```mermaid
 timeline
-    title Calendário de vendas do festival (D = dia do espetáculo)
+    title Calendário típico do festival (D = dia do espetáculo; datas não fixas)
     D-120 a D-90 : Abre a venda dos kits (alunos e famílias)
                  : O dinheiro dos kits paga local, iluminação e demais contratações
-    D-60         : Abre a venda geral de ingressos
+    D-60         : Abre a venda de ingressos
                  : Titulares de kit resgatam os ingressos junto com o público
     D            : Espetáculo em uma ou mais sessões
 ```
@@ -38,9 +38,9 @@ timeline
 | O que vem no kit | Só ingressos do espetáculo (cupons de ingresso) | HU-160, HU-161 |
 | Quem compra o kit | Qualquer pessoa com o link; sem validação de matrícula | HU-163, HU-168 |
 | Pagamento do kit | À vista: Pix ou cartão em até 12x, como o ingresso | HU-053, HU-054, HU-163 |
-| Escolha do lugar | O titular do kit escolhe o lugar no resgate, **junto com o público**, quando a venda geral abre | HU-165, HU-181 |
-| Calendário | Kits 90 a 120 dias antes; venda geral cerca de 60 dias antes; as datas são configuráveis por evento | HU-181, HU-147 |
-| Caixa | O dinheiro dos kits financia a produção antes da venda geral | HU-182 |
+| Escolha do lugar | O titular do kit escolhe o lugar no resgate, **junto com o público**, quando a venda de ingressos abre | HU-165, HU-181 |
+| Calendário | **Não é fixo.** O administrador abre e fecha a venda de kits e a venda de ingressos separadamente, manualmente ou por data. O normal é kits 90 a 120 dias antes e ingressos cerca de 60 dias antes | HU-181, HU-147 |
+| Caixa | O dinheiro dos kits financia a produção antes da venda de ingressos | HU-182 |
 | Sessões | O festival pode ter mais de uma sessão | HU-015 |
 
 **Pontos a confirmar com a Expressar**

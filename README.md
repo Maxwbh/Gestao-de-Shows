@@ -13,7 +13,7 @@
 
 **Gestão de Shows** é o sistema de venda de ingressos e gestão de eventos de **uma produtora**. O produtor publica o show, desenha os setores no mapa do espaço, vende ingressos, kits e cupons, e faz o check-in na portaria. O pagamento cai **direto na conta da produtora**, sem intermediário e sem repasse.
 
-**Cliente foco:** Escola de Dança Expressar (Sete Lagoas/MG). O festival de fim de ano vende **kits de ingressos** 90 a 120 dias antes, e o dinheiro dos kits paga a produção do espetáculo. A **venda geral** abre cerca de 60 dias antes, quando as famílias resgatam os ingressos do kit junto com o público. [Detalhes](docs/planejamento/visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
+**Cliente foco:** Escola de Dança Expressar (Sete Lagoas/MG). O festival de fim de ano vende **kits de ingressos** 90 a 120 dias antes, e o dinheiro dos kits paga a produção do espetáculo. A **venda de ingressos** abre cerca de 60 dias antes, quando as famílias resgatam os ingressos do kit junto com o público. O administrador abre e fecha cada venda quando quiser, manualmente ou por data. [Detalhes](docs/planejamento/visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
 
 > [!NOTE]
 > O projeto está na fase de **planejamento**: HUs, arquitetura, estimativa e protótipo navegável da administração estão prontos. A arquitetura em Django foi aprovada; o código é o próximo passo.

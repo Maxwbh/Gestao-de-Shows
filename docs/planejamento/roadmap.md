@@ -10,7 +10,7 @@ Proposta inicial de releases, para validação com o time e os stakeholders.
 
 Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer o check-in.
 
-**Cliente foco: Escola de Dança Expressar (decisão de 03/12/2026).** O MVP precisa rodar o festival de fim de ano da escola em duas fases: venda de kits 90 a 120 dias antes, com o dinheiro pagando a produção, e venda geral cerca de 60 dias antes, quando os titulares de kit resgatam os ingressos junto com o público (HU-181, HU-182). O festival tem mais de uma sessão (HU-015), e a abertura de cada fase é agendada (HU-147). Na jornada do comprador, a **compra do kit** vem primeiro, porque é a primeira coisa que a escola vende; a compra avulsa e o resgate de cupom vêm depois. Detalhes em [visão do produto](visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
+**Cliente foco: Escola de Dança Expressar (decisão de 03/12/2026).** O MVP precisa rodar o festival de fim de ano da escola: a venda de kits e a venda de ingressos abrem e fecham separadamente, manualmente ou por data (HU-181, HU-147). O normal é kits 90 a 120 dias antes, com o dinheiro pagando a produção (HU-182), e ingressos cerca de 60 dias antes, quando os titulares de kit resgatam os ingressos junto com o público. O festival tem mais de uma sessão (HU-015). Na jornada do comprador, a **compra do kit** vem primeiro, porque é a primeira coisa que a escola vende; a compra avulsa e o resgate de cupom vêm depois. Detalhes em [visão do produto](visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
 
 | Épico | HUs |
 |---|---|
