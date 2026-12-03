@@ -9,7 +9,7 @@ As duas fases usam a mesma base (seção 1) para que a migração troque a tecno
 
 As duas fases recebem pela **[Cobranca-API](https://github.com/Maxwbh/cobranca-api)**, atendem **uma única produtora** e não usam licença Oracle paga.
 
-**Porte esperado:** 2 eventos por ano, cerca de 400 pessoas por evento (cerca de 800 ingressos por ano). Nesse volume, qualquer uma das frentes roda folgada em infraestrutura gratuita ou barata.
+**Porte esperado:** 2 eventos por ano, cerca de 400 pessoas por evento (cerca de 800 ingressos por ano). Nesse volume, qualquer uma das fases roda folgada em infraestrutura gratuita ou barata.
 
 ## 1. Base comum às duas fases
 
