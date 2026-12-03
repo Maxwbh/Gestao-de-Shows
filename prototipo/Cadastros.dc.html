@@ -30,7 +30,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
       <a href="Relatorios.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Relatórios</a>
       <a href="Configuracoes.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Configurações</a>
     </nav>
-    <span style="font-size: 14px; color: #5F6C88">Produtora X · Ana (Administrador)</span>
+    <span style="font-size: 14px; color: #5F6C88">Expressar · Ana (Administrador)</span>
   </header>
 
   <main style="max-width: 1240px; margin: 0 auto; padding: 28px 32px; display: flex; gap: 24px; align-items: flex-start">
@@ -75,8 +75,8 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
             <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
               <strong style="font-size: 18px">Maria Silva</strong>
               <span>maria.silva@email.com</span><span>(31) 98888-1234</span><span>CPF ***.456.789-**</span>
-              <span style="font-size: 13px; color: #5F6C88">Cliente desde 12/10/2026 · 3 pedidos</span>
-              <div style="border-top: 1px solid #DDE5F2; padding-top: 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600">Consentimentos</span><span>✓ Termos v3 · 12/10/2026</span><span>✓ Novidades por e-mail</span></div>
+              <span style="font-size: 13px; color: #5F6C88">Cliente desde 10/11/2025 · 3 pedidos</span>
+              <div style="border-top: 1px solid #DDE5F2; padding-top: 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600">Consentimentos</span><span>✓ Termos v3 · 02/12/2026</span><span>✓ Novidades por e-mail</span></div>
               <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px"><button onClick="{{ lgpdExport }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Exportar dados</button><button onClick="{{ lgpdAnon }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: #B42318">Anonimizar</button></div>
             </div>
             <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
@@ -97,7 +97,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; font-weight: 700">{{ drawerTitle }}</h2><button onClick="{{ close }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
 
         <div style="{{ f.loc }}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Nome *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: Arena Centro" value="{{ form.name }}"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Nome *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: UNIFEMM — Auditório principal" value="{{ form.name }}"></label>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">CEP *<span style="display: flex; gap: 6px"><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="35700-000"><button onClick="{{ cep }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; min-height: 44px">Buscar</button></span></label>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Número e complemento<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.num }}"></label>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Endereço<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.addr }}" placeholder="Preenchido pelo CEP"></label>
@@ -122,7 +122,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         </div></div>
 
         <div style="{{ f.parc }}"><div style="display: flex; flex-direction: column; gap: 12px">
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Nome *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: Patrocinador Z" value="{{ form.name }}"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Nome *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: Passo Certo Artigos de Dança" value="{{ form.name }}"></label>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">CNPJ ou CPF<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="00.000.000/0000-00"></label>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Contato<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Nome da pessoa"></label>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">E-mail *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="contato@empresa.com"></label>
@@ -156,10 +156,8 @@ class Component extends DCLogic {
       accs: ['Rampa', 'Banheiro adaptado', 'Área PCD'], color: 0, accArea: false, rule: '50% da inteira', cota: true, conf: true, ptype: 'Patrocinador', addr: '', 
       data: {
         loc: [
-          { c0: 'Arena Centro', note: 'Rua da Música, 500 · Sete Lagoas/MG', cells: ['450', 'VIP · Central · Lateral · Setor Norte · PCD', '2 (1 publicado)'], used: 2, on: true },
-          { c0: 'Teatro Municipal', note: 'Praça Central, 10 · Sete Lagoas/MG', cells: ['380', 'Plateia (numerada) · Balcão · PCD', '1'], used: 1, on: true },
-          { c0: 'Clube do Lago', note: 'Av. do Lago, 1200 · Sete Lagoas/MG', cells: ['600', 'Não desenhado', '0'], used: 0, on: true },
-          { c0: 'Galpão 7', note: 'Fechado para reforma', cells: ['300', 'Pista', '1 (encerrado)'], used: 1, on: false }
+          { c0: 'UNIFEMM — Auditório principal', note: 'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG', cells: ['600', 'Plateia · Mezanino · PCD · Cadeirantes (área livre)', '3 (1 publicado)'], used: 3, on: true },
+          { c0: 'Sede Expressar — Salão de apresentações', note: 'Rua das Acácias, 250 · Centro · Sete Lagoas/MG', cells: ['150', 'Salão (área livre)', '0'], used: 0, on: true }
         ],
         tipo: [
           { c0: 'Inteira', note: 'Sem documento', cells: ['100% da inteira', '—', '—'], used: 3, on: true },
@@ -170,9 +168,9 @@ class Component extends DCLogic {
           { c0: 'Promocional', note: 'Ex.: primeiros 50 ingressos', cells: ['Valor fixo', '—', '—'], used: 1, on: true }
         ],
         parc: [
-          { c0: 'Patrocinador Z', note: 'contato@patroz.com.br · Juliana', cells: ['Patrocinador', '20 cortesias · 6 kits', '2 eventos'], used: 2, on: true },
-          { c0: 'Rádio Cidade FM', note: 'promo@radiocidade.fm', cells: ['Mídia', '10 cortesias', '1 evento'], used: 1, on: true },
-          { c0: 'Bar do Zé', note: 'ze@bardoze.com', cells: ['Apoio', '—', '0'], used: 0, on: true }
+          { c0: 'Passo Certo Artigos de Dança', note: 'contato@passocerto.com.br · Juliana', cells: ['Patrocinador', '20 cortesias · 6 kits', '2 eventos'], used: 2, on: true },
+          { c0: 'Rádio Lagoa FM', note: 'promo@radiolagoa.fm', cells: ['Mídia', '10 cortesias', '1 evento'], used: 1, on: true },
+          { c0: 'Foto Arte Estúdio', note: 'ola@fotoarte.com.br', cells: ['Apoio', '—', '0'], used: 0, on: true }
         ]
       } };
   }
@@ -202,7 +200,7 @@ class Component extends DCLogic {
                           : this.setState({ data: { ...s.data, [s.sec]: list.filter((_, j) => j !== r.i) }, toast: '"' + r.c0 + '" excluído. Registrado na auditoria.', err: '' })
       }));
     const editing = s.edit >= 0 && list[s.edit] ? list[s.edit] : null;
-    const SET = [['VIP', '#B54708', 'numerado · 140 lugares'], ['Central', '#1D4ED8', 'área livre · 170'], ['Lateral', '#67E8F9', 'área livre · 80 (esquerda e direita)'], ['Setor Norte', '#7C3AED', 'área livre · 40'], ['PCD', '#047857', 'acessibilidade · 20 (cota do evento)']];
+    const SET = [['Plateia', '#1D4ED8', 'área livre · 400 (plateia em rampa)'], ['Mezanino', '#7C3AED', 'área livre · 168'], ['PCD', '#047857', 'área livre · 12 assentos para mobilidade reduzida (6 para pessoa obesa)'], ['Cadeirantes', '#0891B2', 'área livre · 20 espaços para cadeira de rodas; acompanhante ao lado']];
     const mk = (key, arr) => arr.map(o => ({ label: o, style: pill(s[key] === o), pick: () => this.setState({ [key]: o }) }));
     return {
       secs: SECS.map(([k, l, c]) => ({ label: l, code: c, style: sideBtn(s.sec === k), go: () => this.setState({ sec: k, err: '', toast: '', drawer: false, edit: -1 }) })),
@@ -212,9 +210,9 @@ class Component extends DCLogic {
       drawer: s.drawer, drawerTitle: editing ? 'Editar · ' + editing.c0 : CUR.add,
       openNew: () => this.setState({ drawer: true, edit: -1, addr: '' }), close: () => this.setState({ drawer: false }),
       f: { loc: show(s.sec === 'loc'), tipo: show(s.sec === 'tipo'), parc: show(s.sec === 'parc') },
-      setores: (editing && s.sec === 'loc' && editing.c0 === 'Arena Centro' ? SET : []).map(([n, c, d]) => ({ n, d, dot: 'display:inline-block;width:14px;height:14px;border-radius:4px;background:' + c })),
-      form: { name: editing ? editing.c0 : '', num: editing ? '500' : '', addr: editing ? editing.note : s.addr, cap: editing ? editing.cells[0] : '', grp: editing && s.sec === 'tipo' ? 'estudantes' : '', docs: editing && s.sec === 'tipo' ? editing.note : '' },
-      cep: () => this.setState({ addr: 'Rua da Música · Centro · Sete Lagoas/MG' }),
+      setores: (editing && s.sec === 'loc' && editing.c0 === 'UNIFEMM — Auditório principal' ? SET : []).map(([n, c, d]) => ({ n, d, dot: 'display:inline-block;width:14px;height:14px;border-radius:4px;background:' + c })),
+      form: { name: editing ? editing.c0 : '', num: editing ? (s.sec === 'loc' && editing.c0 === 'UNIFEMM — Auditório principal' ? '2765' : '250') : '', addr: editing ? editing.note : s.addr, cap: editing ? editing.cells[0] : '', grp: editing && s.sec === 'tipo' ? 'estudantes' : '', docs: editing && s.sec === 'tipo' ? editing.note : '' },
+      cep: () => this.setState({ addr: 'Av. Marechal Castelo Branco · Santo Antônio · Sete Lagoas/MG' }),
       acc: ['Rampa', 'Banheiro adaptado', 'Área PCD', 'Elevador'].map(a => ({ label: a, style: pill(s.accs.includes(a)), pick: () => this.setState({ accs: s.accs.includes(a) ? s.accs.filter(x => x !== a) : s.accs.concat([a]) }) })),
       priceRule: mk('rule', ['100% da inteira', '50% da inteira', 'Valor fixo', 'Gratuito']),
       toggleCota: () => this.setState({ cota: !s.cota }), cotaSw: sw(s.cota),
@@ -228,9 +226,9 @@ class Component extends DCLogic {
       },
       cliRes: show(s.found), search: () => this.setState({ found: true }),
       orders: [
-        { id: '#48213', date: '02/12/2026 · Pix', what: 'Show Banda Y · 2 VIP Inteira (fila B, 7 e 8)', val: 'R$ 460,00', st: 'Pago', badge: badge('ok') },
-        { id: '#48102', date: '28/11/2026 · Pix', what: 'Show Banda Y · kit Galera (6 cupons, 4 usados)', val: 'R$ 540,00', st: 'Pago', badge: badge('ok') },
-        { id: '#47011', date: '10/08/2026 · Cartão 3x', what: 'Festival de Verão · 1 Central Meia', val: 'R$ 60,00', st: 'Reembolsado', badge: badge('neu') }
+        { id: '#48213', date: '02/12/2026 · Pix', what: 'Festival Expressar 2026 · Sáb 19/12 16:30 · 2 Plateia Inteira (área livre)', val: 'R$ 160,00', st: 'Pago', badge: badge('ok') },
+        { id: '#48102', date: '15/09/2026 · Pix', what: 'Festival Expressar 2026 · kit Família 4 (4 cupons Plateia, 2 usados, qualquer sessão)', val: 'R$ 280,00', st: 'Pago', badge: badge('ok') },
+        { id: '#47011', date: '10/11/2025 · Cartão 3x', what: 'Festival Expressar 2025 · Sáb 13/12 · 1 Plateia Meia', val: 'R$ 35,00', st: 'Reembolsado', badge: badge('neu') }
       ].map(o => ({ ...o, resend: () => say('Ingresso do pedido ' + o.id + ' reenviado para maria.silva@email.com.'), rename: () => say('Nome do participante pode ser corrigido até o check-in. Alteração vai para a auditoria.'), refund: () => say('Reembolso aberto para ' + o.id + ' na fila do Financeiro.') })),
       lgpdExport: () => say('Arquivo com os dados de Maria Silva gerado. Exportação registrada na auditoria.'),
       lgpdAnon: () => say('Anonimização exige confirmação: pedidos ficam para o fiscal, sem nome, e-mail e CPF.'),
