@@ -25,6 +25,17 @@
 >
 > **Boleto (decidido):** os lugares ficam reservados até o vencimento (1 dia útil) mais a compensação (até 3 dias úteis), e o boleto só é aceito até 7 dias antes do evento (HU-057).
 >
+> **Revalidação da administração (03/12/2026).** Reli as HUs e as telas lado a lado e corrigi:
+> - **Porte do exemplo:** Arena Centro com 450 lugares em todas as telas e HUs (VIP 140, Central 170, Lateral 80, Setor Norte 40, PCD 20), com a cota PCD recalculada para 9 lugares. Os números de 2.000 e 400 lugares saíram (C13 resolvida).
+> - **Eventos de exemplo coerentes:** Show Banda Y publicado (275/450), Festival de Verão 2027 em rascunho e Festival de Verão 2026 realizado.
+> - **Termos antigos:** "Pista/Camarote" e "taxa de serviço" foram trocados nas HUs, nos wireframes do administrador e no glossário.
+> - **Assistente:** mostra o mapa do espaço copiado para o evento (setores e categorias vêm do cadastro do local).
+> - **Lacunas preenchidas:**
+>   - modelos de e-mail "Boleto emitido" e "Desconto do kit definido";
+>   - complemento e observações no cadastro do local;
+>   - atalho para o mapa no painel do evento;
+>   - reserva para kits igual no painel e na tela de kits (54 lugares: VIP 38, Setor Norte 16).
+>
 > O mapa menu × telas × HUs está nas [histórias de usuário](historias-de-usuario.md#mapa-da-administração-menu--telas--hus).
 
 Revisão de 03/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../prototipo/README.md) e o [fluxo de telas](fluxo-de-telas.md), com os fluxos do administrador e do comprador revisados.

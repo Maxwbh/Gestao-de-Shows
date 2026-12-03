@@ -86,14 +86,14 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <div style="display: flex; flex-wrap: wrap; gap: 16px; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px">
           <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px">
             <strong style="font-size: 15px">Arena Centro</strong>
-            <span style="font-size: 14px; color: #5F6C88">Rua A, 100 — Centro, Belo Horizonte/MG</span>
-            <span style="font-size: 14px; color: #5F6C88">Capacidade: 2.000 · setor único "Geral" criado automaticamente</span>
+            <span style="font-size: 14px; color: #5F6C88">Rua da Música, 500 — Centro, Sete Lagoas/MG</span>
+            <span style="font-size: 14px; color: #5F6C88">Capacidade: 450 · mapa do espaço com 5 setores (VIP, Central, Lateral, Setor Norte, PCD)</span>
           </div>
           <div style="flex: 0 1 220px; min-height: 96px; border-radius: 8px; background: #E3E9E4; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #3F5245">Mapa</div>
         </div>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 8px; background: #E6EDFA">
-          <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px; font-size: 14px"><strong style="color: #1E3A8A">Separar ingressos por área?</strong><span style="color: #5F6C88">Desenhe palco, pista, camarotes e área PCD e ligue cada setor a uma categoria de ingresso.</span></div>
-          <a href="MapaLocal.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Desenhar mapa do local</a>
+          <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px; font-size: 14px"><strong style="color: #1E3A8A">Mapa do espaço copiado para este evento</strong><span style="color: #5F6C88">Setores e categorias vêm do mapa desenhado no cadastro do local. Ajuste aqui só o que mudar neste evento; local sem mapa vira setor único "Geral".</span></div>
+          <a href="MapaLocal.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Ajustar mapa do evento</a>
         </div>
         <button style="align-self: flex-start; min-height: 44px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0">› Mais opções (várias sessões)</button>
       </section>
@@ -308,8 +308,8 @@ class Component extends DCLogic {
       hasMeia: s.tickets.some(t => t.meia),
       ticketSummary: hasT ? s.tickets.length + ' ingresso(s) · ' + total + ' unidades' : 'Nenhum ingresso cadastrado',
       addTicket: () => this.setState({ tickets: s.tickets.concat([
-        { nome: 'Central — Inteira', lote: '1º lote', preco: 'R$ 120,00', qtd: 108, n: 108 },
-        { nome: 'Central — Meia estudante', lote: '1º lote', preco: 'R$ 60,00', qtd: 72, n: 72, meia: true }]) }),
+        { nome: 'Central — Inteira', lote: '1º lote', preco: 'R$ 120,00', qtd: 102, n: 102 },
+        { nome: 'Central — Meia estudante', lote: '1º lote', preco: 'R$ 60,00', qtd: 68, n: 68, meia: true }]) }),
       lotes: s.lotes, openLotes: () => this.setState({ lotes: true }), closeLotes: () => this.setState({ lotes: false }),
       applyLotes: () => this.setState({ lotes: false, tickets: s.tickets.concat([
         { nome: 'VIP — Inteira', lote: '1º lote', preco: 'R$ 200,00', qtd: 40, n: 40 },
