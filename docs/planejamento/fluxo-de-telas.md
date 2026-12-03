@@ -646,6 +646,8 @@ flowchart LR
 
 Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K06 · Kits (comprador)", na faixa "Venda de kits".
 
+Exemplo principal: **Kit Expressar** (definição do usuário, 03/12/2026): 5 ingressos gratuitos (cupons de 100%) + 10 cupons de X% em qualquer setor; X definido no cadastro ou informado depois pelo administrador (K03, HU-162). Sem reserva de lugares (área livre).
+
 ### 5.1 Fluxo do processo de ponta a ponta
 
 ```mermaid
@@ -671,9 +673,9 @@ flowchart TD
     C1 --> C2{"Cupom válido?"}
     C2 -->|"usado, expirado, fora do período ou outro evento"| C3["Mensagem clara · compra bloqueada"]
     C2 -->|"sim"| C4{"Tipo de desconto"}
-    C4 -->|"100% (Exemplos 1, 5, 6)"| C5["Compra por R$ 0,00"]
+    C4 -->|"100% (5 gratuitos do Kit Expressar)"| C5["Compra por R$ 0,00"]
     C4 -->|"percentual ou valor (R$)"| C6["Compra com desconto"]
-    C4 -->|"a definir"| C7{"Desconto já definido?"}
+    C4 -->|"a definir (X% do Kit Expressar)"| C7{"Desconto já definido?"}
     C7 -->|"sim"| C6
     C7 -->|"não"| C8["Aviso: compra sem desconto"]
     C8 -->|"espera"| C1
@@ -711,8 +713,8 @@ stateDiagram-v2
 | Tela | O que faz | HUs |
 |---|---|---|
 | K01 · Kits do evento | Lista de kits com vendidos, cupons usados, status, indicadores e cupons não usados por setor (reserva só em setor numerado) | HU-167 |
-| K02 · Novo kit (painel lateral) | Cadastro livre de itens, com atalho opcional "Preencher com um exemplo", itens com quantidade, setor, tipo de desconto, validade e "desconto extra", reserva de lugares (só setor numerado), resumo em texto | HU-160, HU-161, HU-166 |
-| K03 · Definir desconto pendente | Alerta de desconto pendente e confirmação do valor, sem desconto retroativo | HU-162 |
+| K02 · Novo kit (painel lateral) | Cadastro livre de itens, com atalho opcional "Preencher com um exemplo" (o primeiro é o Kit Expressar), itens com quantidade, setor, tipo de desconto, validade e "desconto extra", reserva de lugares (só setor numerado), resumo em texto | HU-160, HU-161, HU-166 |
+| K03 · Definir desconto pendente | Alerta de desconto pendente (ex.: X% do Kit Expressar) e confirmação do valor, sem desconto retroativo | HU-162 |
 | K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra sem taxa de conveniência | HU-163, HU-168 |
 | K05 · Meus kits | Um cupom por ingresso, status, copiar link, usar agora, enviar e baixar lista | HU-164 |
 | K06 · Comprar com cupom | Tela de compra normal com o campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, aviso de desconto a definir, erros de cupom | HU-165 |
@@ -722,12 +724,12 @@ stateDiagram-v2
 Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra de negócio ou dinheiro e precisam de decisão antes de construir.
 
 **Regras de negócio — antes do MVP**
-1. **Cupom de 100% não usado.** Se o titular de um kit com cupom de 100% (Exemplos 1, 5 e 6) não comprar o ingresso com ele até o fim das vendas, o que acontece? Opções: perde o desconto, reembolso proporcional, ou o sistema faz a compra em nome do titular X dias antes do evento. Sugestão: compra automática em nome do titular 48 h antes.
-2. **Preço de referência do desconto.** O desconto percentual (ex.: 10% e 5% dos Exemplos 1, 2 e 3) incidem sobre o lote vigente **no dia da compra**? Se o lote subir, o cupom vale mais. Sugestão: lote vigente na compra, como um cupom comum.
+1. **Cupom de 100% não usado.** Se o titular de um kit com cupom de 100% (os 5 gratuitos do Kit Expressar) não comprar o ingresso com ele até o fim das vendas, o que acontece? Opções: perde o desconto, reembolso proporcional, ou o sistema faz a compra em nome do titular X dias antes do evento. Sugestão: compra automática em nome do titular 48 h antes.
+2. **Preço de referência do desconto.** O desconto percentual (ex.: o X% do Kit Expressar) incide sobre o lote vigente **no dia da compra**? Se o lote subir, o cupom vale mais. Sugestão: lote vigente na compra, como um cupom comum.
 3. **Meia-entrada.** O cupom de kit pode ser usado num ingresso de meia-entrada? O desconto acumula com a meia? Com cupom de 100%, o ingresso conta para a cota de 40% de meia (Lei 12.933/2013)?
 4. **Arrependimento e reembolso (CDC art. 49).** Kit comprado online pode ser cancelado em 7 dias. Se parte dos cupons já foi usada, o reembolso é proporcional? E os ingressos já emitidos?
 5. **Evento cancelado ou adiado.** Cupons e ingressos de kit seguem a mesma regra dos ingressos avulsos?
-6. **Preço dos Kits 2, 3 e 4.** O protótipo usa R$ 30, R$ 15 e R$ 20 como exemplo. Confirmar se esses kits são cobrados ou distribuídos de graça (aí vira cortesia, não venda).
+6. **Preço do Kit Expressar.** O protótipo usa R$ 400,00 (fictício). Confirmar o preço real e se algum kit pode ser distribuído de graça (aí vira cortesia, não venda).
 7. **Cupom de desconto extra (ex.: 10% do Exemplo 1).** Vale para 1 ingresso ou para o pedido inteiro? No protótipo: 1 ingresso.
 
 **Segurança e controle**
@@ -738,7 +740,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 **Capacidade e mapa**
 11. **Kits em setor numerado e cota PCD.** A reserva para kits (só existe em setor numerado; em área livre não há reserva) não pode usar os lugares da cota PCD. A cota de 24 h/72 h antes do evento continua valendo.
 12. **Liberação da reserva perto do evento.** Se a reserva para kits fica até o fim das vendas, o setor pode parecer esgotado sem estar. Definir junto com o item 1.
-13. **Setor do kit precisa existir no mapa.** Ex.: "Setor Norte" deve ser criado no passo 3 antes de ser usado no kit (passo 4).
+13. **Setor do kit precisa existir no mapa.** Ex.: "Mezanino" deve ser criado no passo 3 antes de ser usado no kit (passo 4).
 
 **Financeiro e fiscal**
 14. **Receita do kit no borderô.** Como o valor do kit entra no relatório de vendas, na conciliação e na base de impostos (ISS) e de direitos autorais (ECAD)? Sugestão: ratear o preço do kit entre os ingressos.
