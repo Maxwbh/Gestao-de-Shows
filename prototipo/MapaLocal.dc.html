@@ -23,8 +23,8 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
     <a href="Assistente.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #5F6C88; font-size: 14px; font-weight: 500; text-decoration: none">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Voltar ao assistente</a>
     <div style="display: flex; flex-direction: column; align-items: center">
-      <strong style="font-size: 16px">Mapa do espaço · Arena Centro</strong>
-      <span style="font-size: 12px; color: #5F6C88">Show Banda Y — Turnê 2027</span>
+      <strong style="font-size: 16px">Mapa do espaço · UNIFEMM — Auditório principal</strong>
+      <span style="font-size: 12px; color: #5F6C88">Festival Expressar 2026 · Sáb 19/12 e Dom 20/12 · 16:30</span>
     </div>
     <div style="display: flex; align-items: center; gap: 10px">
       <span style="font-size: 13px; color: #047857">✓ Salvo às 14:41</span>
@@ -41,7 +41,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
       </sc-for>
       <div style="border-top: 1px solid #DDE5F2; margin-top: 6px; padding-top: 10px; display: flex; flex-direction: column; gap: 6px">
         <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5F6C88">Modelo
-          <select style="min-height: 40px; padding: 0 8px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font-size: 13px"><option>Palco + VIP + Central + Laterais</option><option>Palco + Pista</option><option>Teatro</option><option>Arena 360°</option></select></label>
+          <select style="min-height: 40px; padding: 0 8px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font-size: 13px"><option>Auditório: Plateia em rampa + Mezanino</option><option>Auditório: só Plateia</option><option>Salão de apresentações (área livre)</option><option>Palco + Plateia + áreas PCD</option></select></label>
         <button style="min-height: 40px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Planta como fundo</button>
         <a href="MapaAssentos.dc.html" style="display: flex; align-items: center; justify-content: center; text-align: center; min-height: 40px; padding: 4px 6px; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none">Lugares numerados (modelo cinema)</a>
       </div>
@@ -86,7 +86,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
         <div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{ totalText }}</span><strong style="{{ totalColor }}">{{ pctText }}</strong></div>
         <div style="height: 8px; border-radius: 4px; background: #DDE5F2; overflow: hidden"><div style="{{ barStyle }}"></div></div>
         <sc-if value="{{ over }}" hint-placeholder-val="{{ false }}">
-          <span role="alert" style="font-size: 13px; color: #B42318; font-weight: 600">✗ Os setores passam da capacidade do local (450). Reduza algum setor.</span>
+          <span role="alert" style="font-size: 13px; color: #B42318; font-weight: 600">✗ Os setores passam da capacidade do local (600). Reduza algum setor.</span>
         </sc-if>
         <sc-if value="{{ unassigned }}" hint-placeholder-val="{{ false }}">
           <span style="font-size: 13px; color: #B54708; font-weight: 600">⚠ Há setor sem categoria. Ligue-o a uma categoria para publicar.</span>
@@ -174,25 +174,22 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = {
-      tool: 'select', buyer: false, sel: 'pcd', added: 0,
+      tool: 'select', buyer: false, sel: 'plateia', added: 0,
       sectors: [
-        { id: 'vip', name: 'VIP', cat: 'vip', kind: 'num', cap: 140, res: { cad: 3, mob: 1, obe: 2, aco: 3 }, x: 200, y: 110, w: 360, h: 100 },
-        { id: 'central', name: 'Central', cat: 'central', cap: 170, x: 200, y: 225, w: 360, h: 175 },
-        { id: 'latE', name: 'Lateral esquerda', cat: 'lateral', cap: 40, x: 20, y: 110, w: 160, h: 290 },
-        { id: 'latD', name: 'Lateral direita', cat: 'lateral', cap: 40, x: 580, y: 110, w: 160, h: 140 },
-        { id: 'norte', name: 'Setor Norte', cat: 'norte', cap: 40, x: 580, y: 260, w: 160, h: 140 },
-        { id: 'pcd', name: 'Área PCD Central', cat: 'pcd', cap: 20, res: { cad: 6, mob: 3, obe: 3, aco: 6 }, x: 200, y: 420, w: 170, h: 80 }
+        { id: 'plateia', name: 'Plateia (rampa)', cat: 'plateia', cap: 400, x: 200, y: 100, w: 360, h: 220 },
+        { id: 'mezanino', name: 'Mezanino', cat: 'mezanino', cap: 168, x: 20, y: 340, w: 720, h: 100 },
+        { id: 'pcd', name: 'Área PCD', cat: 'pcd', cap: 12, res: { cad: 0, mob: 6, obe: 6, aco: 0 }, x: 20, y: 100, w: 160, h: 110 },
+        { id: 'cad', name: 'Cadeirantes', cat: 'cad', cap: 20, res: { cad: 20, mob: 0, obe: 0, aco: 20 }, x: 580, y: 100, w: 160, h: 110 }
       ]
     };
   }
   renderVals() {
     const s = this.state;
     const CATS = {
-      vip: { label: 'VIP', bg: '#B54708', fg: '#FFFFFF', price: 'R$ 350,00', status: 'Últimos ingressos' },
-      central: { label: 'Central', bg: '#1D4ED8', fg: '#FFFFFF', price: 'R$ 150,00', status: 'Disponível' },
-      lateral: { label: 'Lateral', bg: '#67E8F9', fg: '#0B1533', price: 'R$ 100,00', status: 'Disponível' },
-      norte: { label: 'Setor Norte', bg: '#7C3AED', fg: '#FFFFFF', price: 'R$ 120,00', status: 'Disponível' },
-      pcd: { label: '♿ PCD', bg: '#047857', fg: '#FFFFFF', price: 'R$ 50,00', status: 'Disponível' }
+      plateia: { label: 'Plateia', bg: '#1D4ED8', fg: '#FFFFFF', price: 'Inteira R$ 80,00 · Meia R$ 40,00', status: 'Disponível' },
+      mezanino: { label: 'Mezanino', bg: '#7C3AED', fg: '#FFFFFF', price: 'Inteira R$ 60,00 · Meia R$ 30,00', status: 'Disponível' },
+      pcd: { label: 'PCD', bg: '#047857', fg: '#FFFFFF', price: 'R$ 40,00 (meia por lei)', status: 'Disponível' },
+      cad: { label: 'Cadeirantes', bg: '#0891B2', fg: '#FFFFFF', price: 'R$ 40,00 · acomp. R$ 40,00', status: 'Disponível' }
     };
     const box = 'position:absolute;box-sizing:border-box;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:6px;font-family:inherit;';
     const pos = (o) => 'left:' + o.x + 'px;top:' + o.y + 'px;width:' + o.w + 'px;height:' + o.h + 'px;';
@@ -203,7 +200,7 @@ class Component extends DCLogic {
       const ring = on ? 'outline:3px solid #0B1533;outline-offset:2px;border:2px solid #FFFFFF;' : 'border:2px solid ' + (c ? 'rgba(255,255,255,0.6)' : '#5F6C88') + ';' + (c ? '' : 'border-style:dashed;');
       return {
         name: o.name,
-        line1: s.buyer ? (c ? 'A partir de ' + c.price : 'Indisponível') : o.cap + (o.kind === 'num' ? ' lugares numerados' : ' lugares'),
+        line1: s.buyer ? (c ? c.price : 'Indisponível') : o.cap + (o.kind === 'num' ? ' lugares numerados' : ' lugares'),
         line2: s.buyer ? (c ? c.status : '') : (c ? c.label : 'Sem categoria'),
         aria: o.name + ', ' + o.cap + ' lugares, ' + (c ? c.label : 'sem categoria'),
         style: box + pos(o) + fill + ring + 'cursor:pointer;',
@@ -212,10 +209,10 @@ class Component extends DCLogic {
     });
     const fixedStyle = (o, bg, fg) => box + pos(o) + 'background:' + bg + ';color:' + fg + ';font-size:13px;font-weight:700;letter-spacing:0.04em;';
     const fixed = [
-      { label: 'PALCO', style: fixedStyle({ x: 200, y: 20, w: 360, h: 70 }, '#0B1533', '#FFFFFF') },
-      { label: 'BAR', style: fixedStyle({ x: 20, y: 420, w: 160, h: 80 }, '#DDE5F2', '#0B1533') },
-      { label: 'WC', style: fixedStyle({ x: 390, y: 420, w: 170, h: 80 }, '#DDE5F2', '#0B1533') },
-      { label: 'ENTRADA ↓', style: fixedStyle({ x: 580, y: 450, w: 160, h: 50 }, '#FFFFFF', '#0B1533') + 'border:2px solid #0B1533;' }
+      { label: 'PALCO', style: fixedStyle({ x: 200, y: 20, w: 360, h: 60 }, '#0B1533', '#FFFFFF') },
+      { label: 'ESCADA ↑ MEZANINO', style: fixedStyle({ x: 20, y: 230, w: 160, h: 50 }, '#DDE5F2', '#0B1533') },
+      { label: 'WC', style: fixedStyle({ x: 580, y: 230, w: 160, h: 50 }, '#DDE5F2', '#0B1533') },
+      { label: 'ENTRADA ↓', style: fixedStyle({ x: 300, y: 460, w: 160, h: 45 }, '#FFFFFF', '#0B1533') + 'border:2px solid #0B1533;' }
     ];
     const toolDefs = [
       ['select', 'Selecionar'], ['rect', 'Setor retangular'], ['poly', 'Setor em polígono'],
@@ -227,8 +224,8 @@ class Component extends DCLogic {
         style: 'min-height:40px;text-align:left;padding:0 10px;border-radius:6px;font:inherit;font-size:14px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : 'transparent') + ';background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500') };
     });
     const total = s.sectors.reduce((a, o) => a + o.cap, 0);
-    const over = total > 450;
-    const pct = Math.round(total / 450 * 100);
+    const over = total > 600;
+    const pct = Math.round(total / 600 * 100);
     const sel = s.sectors.find(o => o.id === s.sel);
     const setSel = (patch) => this.setState({ sectors: s.sectors.map(o => o.id === s.sel ? { ...o, ...patch } : o) });
     const sw = (bg, dashed) => 'width:14px;height:14px;border-radius:3px;display:inline-block;flex:none;background:' + bg + ';' + (dashed ? 'border:1px dashed #5F6C88;' : '');
@@ -243,7 +240,7 @@ class Component extends DCLogic {
       livrePressed: sel && sel.kind !== 'num' ? 'true' : 'false', numPressed: sel && sel.kind === 'num' ? 'true' : 'false',
       livreStyle: kindStyle(!!sel && sel.kind !== 'num'), numStyle: kindStyle(!!sel && sel.kind === 'num'),
       setLivre: () => setSel({ kind: 'livre' }), setNum: () => setSel({ kind: 'num', cap: 140 }),
-      resOrigin: s.sectors.filter(o => o.res).map(o => ({ text: '• ' + o.name + (o.kind === 'num' ? ' (assentos numerados): ' : ' (área livre): ') + o.res.cad + ' ♿, ' + o.res.aco + ' acomp., ' + (o.res.mob + o.res.obe) + ' assentos (' + o.res.obe + ' p/ obeso)' })),
+      resOrigin: s.sectors.filter(o => o.res).map(o => ({ text: '• ' + o.name + (o.kind === 'num' ? ' (assentos numerados): ' : ' (área livre): ') + [o.res.cad ? o.res.cad + ' espaços ♿' : '', o.res.aco ? o.res.aco + ' acompanhantes ao lado (lugares saem da Plateia)' : '', (o.res.mob + o.res.obe) ? (o.res.mob + o.res.obe) + ' assentos mob. reduzida (' + o.res.obe + ' p/ pessoa obesa)' : ''].filter(Boolean).join(', ') })),
       totalPlain: total.toLocaleString('pt-BR') + ' lugares',
       pcdRows: (() => {
         const need = total <= 1000 ? Math.max(1, Math.ceil(total * 0.02)) : 20 + Math.ceil((total - 1000) * 0.01);
@@ -269,7 +266,7 @@ class Component extends DCLogic {
       adminTab: tab(!s.buyer), buyerTab: tab(s.buyer),
       viewAdmin: () => this.setState({ buyer: false }), viewBuyer: () => this.setState({ buyer: true }),
       legend: catKeys.map(k => ({ label: CATS[k].label, swatch: sw(CATS[k].bg) })).concat([{ label: 'Sem categoria', swatch: sw('#F4F7FC', true) }]),
-      totalText: total.toLocaleString('pt-BR') + ' de 450 lugares',
+      totalText: total.toLocaleString('pt-BR') + ' de 600 lugares',
       pctText: pct + '%', over,
       totalColor: 'color:' + (over ? '#B42318' : '#047857'),
       barStyle: 'height:8px;width:' + Math.min(100, pct) + '%;background:' + (over ? '#B42318' : '#047857'),
