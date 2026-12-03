@@ -104,16 +104,11 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Capacidade máxima (alvará) *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.cap }}"></label>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Estacionamento<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>Sim, pago</option><option>Sim, gratuito</option><option>Não</option></select></label>
           <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Acessibilidade<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ acc }}" as="a" hint-placeholder-count="4"><button onClick="{{ a.pick }}" style="{{ a.style }}">{{ a.label }}</button></sc-for></div></div>
-          <div style="grid-column: 1 / -1; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">Mapa base: desenhe os setores uma vez; cada evento recebe uma cópia, e mudanças no local não alteram eventos já criados. <a href="MapaLocal.dc.html">Abrir editor do mapa</a></div>
-        </div></div>
-
-        <div style="{{ f.cat }}"><div style="display: flex; flex-direction: column; gap: 12px">
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Nome *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: VIP" value="{{ form.name }}"></label>
-          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Cor no mapa<div style="display: flex; gap: 8px"><sc-for list="{{ catColors }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.pick }}" aria-label="{{ c.name }}" style="{{ c.style }}"></button></sc-for></div></div>
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Descrição para o comprador<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: Em frente ao palco, com bar exclusivo"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Ordem de exibição<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="1"></label>
-          <button onClick="{{ toggleAcc }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ accSw.track }}"><span style="{{ accSw.knob }}"></span></span>Área de acessibilidade (conta para a cota PCD do evento)</button>
-          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">Mapa, ingressos, cupons e kits escolhem categorias deste cadastro. Renomear vale para eventos futuros.</div>
+          <div style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid #DDE5F2">
+            <div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-size: 14px; color: #0B1533">Mapa do espaço · setores e categorias</strong><a href="MapaLocal.dc.html" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none">Desenhar no mapa</a></div>
+            <sc-for list="{{ setores }}" as="x" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #0B1533; font-weight: 500"><span style="{{ x.dot }}"></span><strong style="min-width: 110px">{{ x.n }}</strong><span style="color: #5F6C88">{{ x.d }}</span></div></sc-for>
+            <span style="font-size: 13px; color: #5F6C88; font-weight: 500">Setores e categorias nascem no mapa: cada área desenhada recebe nome, cor, tipo (área livre ou numerado) e capacidade. Ingressos, cupons e kits usam esses nomes. Cada evento recebe uma cópia do mapa; mudar o espaço não altera eventos já criados.</span>
+          </div>
         </div></div>
 
         <div style="{{ f.tipo }}"><div style="display: flex; flex-direction: column; gap: 12px">
@@ -140,7 +135,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
   </sc-if>
 
   <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; border-top: 1px solid #DDE5F2; background: #FFFFFF; font-size: 13px; color: #5F6C88"><span style="display: flex; align-items: center; gap: 10px"><strong style="color: #0D1B4B">Gestão de Shows</strong><span>um projeto</span><span style="padding: 10px; margin: -10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144.10 40.54" height="28" style="height:28px;width:auto;display:block" focusable="false" role="img" aria-label="M&amp;S do Brasil"><g transform="scale(0.8445) translate(-4,-8)"><path fill-rule="evenodd" d="M26.59 55.41 L26.89 55.66 L27.23 55.85 L27.61 55.96 L28 56 L28.39 55.96 L28.77 55.85 L29.11 55.66 L29.41 55.41 L38.59 46.24 L35.76 43.41 L28 51.17 L8.83 32 L28 12.83 L47.17 32 L41.41 37.76 L44.24 40.59 L51.41 33.41 L51.66 33.11 L51.85 32.77 L51.96 32.39 L52 32 L51.96 31.61 L51.85 31.23 L51.66 30.89 L51.41 30.59 L29.41 8.59 L29.11 8.34 L28.77 8.15 L28.39 8.04 L28 8 L27.61 8.04 L27.23 8.15 L26.89 8.34 L26.59 8.59 L4.59 30.59 L4.34 30.89 L4.15 31.23 L4.04 31.61 L4 32 L4.04 32.39 L4.15 32.77 L4.34 33.11 L4.59 33.41 Z" fill="#0D1B4B"/><path fill-rule="evenodd" d="M50.59 55.41 L50.89 55.66 L51.23 55.85 L51.61 55.96 L52 56 L52.39 55.96 L52.77 55.85 L53.11 55.66 L53.41 55.41 L75.41 33.41 L75.66 33.11 L75.85 32.77 L75.96 32.39 L76 32 L75.96 31.61 L75.85 31.23 L75.66 30.89 L75.41 30.59 L53.41 8.59 L53.11 8.34 L52.77 8.15 L52.39 8.04 L52 8 L51.61 8.04 L51.23 8.15 L50.89 8.34 L50.59 8.59 L41.41 17.76 L44.24 20.59 L52 12.83 L71.17 32 L52 51.17 L32.83 32 L38.59 26.24 L35.76 23.41 L28.59 30.59 L28.34 30.89 L28.15 31.23 L28.04 31.61 L28 32 L28.04 32.39 L28.15 32.77 L28.34 33.11 L28.59 33.41 Z" fill="#0891B2"/></g><g transform="translate(70.80,0)"><g transform="translate(0,24.74)"><path d="M2.06 0H6.38V-12.62C6.38 -14.28 6.29 -16.85 6.24 -19.29C7.11 -16.62 7.94 -14.06 8.45 -12.62L13.2 0H16.78L21.5 -12.62C22.03 -14.13 22.88 -16.85 23.76 -19.64C23.69 -17.1 23.61 -14.36 23.61 -12.62V0H27.92V-24.74H21.58L16.85 -11.74C16.4 -10.36 15.61 -7.89 15.02 -5.96C14.44 -7.89 13.65 -10.36 13.18 -11.74L8.37 -24.74H2.06Z" fill="#0D1B4B"/><path transform="translate(29.98)" d="M9.16 0.35C11.49 0.35 13.86 -0.43 15.52 -1.83L17.12 0H21.73L18.11 -4.25C19.57 -6.21 20.25 -8.77 20.25 -11.57H16.58C16.58 -10.03 16.19 -8.57 15.51 -7.3L10.94 -12.67L12.55 -13.83C14.73 -15.42 15.84 -17.32 15.84 -19.44C15.84 -22.63 13.33 -25.02 9.58 -25.02C5.71 -25.02 3.1 -22.5 3.1 -18.99C3.1 -17 3.97 -15.42 5.73 -13.2C2.32 -10.74 1.05 -9.13 1.05 -6.57C1.05 -2.56 4.25 0.35 9.16 0.35ZM13.18 -4.52C12.04 -3.64 10.69 -3.12 9.35 -3.12C7.02 -3.12 5.21 -4.73 5.21 -6.72C5.21 -8.04 5.98 -9.01 7.54 -10.18L7.99 -10.51ZM8.75 -15.27C7.45 -16.88 6.91 -17.83 6.91 -18.91C6.91 -20.5 8.05 -21.55 9.58 -21.55C11.14 -21.55 12.19 -20.49 12.19 -19.22C12.19 -18.29 11.65 -17.3 10.41 -16.42Z" fill="#0891B2"/><path transform="translate(51.55)" d="M11.01 0.4C16.87 0.4 20.54 -2.52 20.54 -7.14C20.54 -10.77 18.23 -12.92 13.1 -14.06L10.59 -14.64C7.37 -15.39 6.09 -16.32 6.09 -17.98C6.09 -20 8.04 -21.42 10.77 -21.42C13.66 -21.42 15.56 -19.84 15.74 -17.23H19.91C19.76 -22.15 16.32 -25.13 10.79 -25.13C5.33 -25.13 1.69 -22.18 1.69 -17.76C1.69 -14.29 3.97 -12.12 8.92 -10.99L11.57 -10.39C14.88 -9.63 16.17 -8.62 16.17 -6.87C16.17 -4.7 14.13 -3.3 11.04 -3.3C7.6 -3.3 5.54 -5.08 5.51 -8.07H1.21C1.21 -2.77 4.88 0.4 11.01 0.4Z" fill="#0D1B4B"/></g><path transform="translate(0.80,40.54)" d="M3.35 0C5.68 0 7.05 -1.44 7.05 -3.83C7.05 -6.2 5.68 -7.64 3.4 -7.64H0.77V0ZM2.14 -1.18V-6.45H3.32C4.89 -6.45 5.7 -5.58 5.7 -3.83C5.7 -2.07 4.89 -1.18 3.29 -1.18ZM13.67 0.1C15.67 0.1 17.18 -1.35 17.18 -3.81C17.18 -6.29 15.67 -7.74 13.67 -7.74C11.67 -7.74 10.16 -6.29 10.16 -3.81C10.16 -1.35 11.67 0.1 13.67 0.1ZM13.67 -1.12C12.42 -1.12 11.54 -2.08 11.54 -3.81C11.54 -5.56 12.42 -6.52 13.67 -6.52C14.92 -6.52 15.8 -5.57 15.8 -3.81C15.8 -2.07 14.92 -1.12 13.67 -1.12ZM25.22 0H28.3C30.05 0 30.91 -0.89 30.91 -2.08C30.91 -3.24 30.09 -3.91 29.28 -3.95V-4.03C30.02 -4.2 30.61 -4.73 30.61 -5.66C30.61 -6.79 29.8 -7.64 28.14 -7.64H25.22ZM26.59 -1.14V-3.39H28.13C28.99 -3.39 29.52 -2.87 29.52 -2.18C29.52 -1.58 29.1 -1.14 28.09 -1.14ZM26.59 -4.38V-6.5H28C28.82 -6.5 29.24 -6.07 29.24 -5.48C29.24 -4.8 28.69 -4.38 27.97 -4.38ZM34.2 0H35.56V-2.8H36.99L38.49 0H40.03L38.37 -3.04C39.27 -3.39 39.74 -4.16 39.74 -5.19C39.74 -6.65 38.81 -7.64 37.05 -7.64H34.2ZM35.56 -3.94V-6.49H36.84C37.88 -6.49 38.34 -6.01 38.34 -5.19C38.34 -4.38 37.88 -3.94 36.85 -3.94ZM42.58 0H44.08L44.71 -1.89H47.56L48.21 0H49.72L46.99 -7.64H45.25ZM45.07 -2.99 45.39 -3.97C45.6 -4.65 45.84 -5.51 46.11 -6.57C46.39 -5.52 46.63 -4.67 46.86 -3.97L47.19 -2.99ZM55.47 0.12C57.29 0.12 58.36 -0.8 58.36 -2.14C58.36 -3.48 57.25 -4.07 56.12 -4.34L55.4 -4.52C54.78 -4.68 54.1 -4.93 54.1 -5.57C54.1 -6.15 54.62 -6.58 55.48 -6.58C56.31 -6.58 56.86 -6.2 56.93 -5.55H58.26C58.22 -6.82 57.14 -7.74 55.51 -7.74C53.91 -7.74 52.72 -6.84 52.72 -5.49C52.72 -4.41 53.47 -3.77 54.75 -3.44L55.61 -3.21C56.44 -3 56.99 -2.75 56.99 -2.15C56.99 -1.5 56.36 -1.05 55.46 -1.05C54.6 -1.05 53.92 -1.44 53.85 -2.25H52.51C52.57 -0.74 53.69 0.12 55.47 0.12ZM63.04 -7.64H61.67V0H63.04ZM66.63 0H71.37V-1.15H68V-7.64H66.63Z" fill="#0D1B4B"/></g></svg>
-</span></span><span>Protótipo · identidade M&amp;S v0.7 (proposta em validação)</span></footer>
+</span></span><span>Protótipo · identidade M&amp;S v0.7 (aprovada)</span></footer>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
@@ -160,18 +155,10 @@ class Component extends DCLogic {
       accs: ['Rampa', 'Banheiro adaptado', 'Área PCD'], color: 0, accArea: false, rule: '50% da inteira', cota: true, conf: true, ptype: 'Patrocinador', addr: '', 
       data: {
         loc: [
-          { c0: 'Arena Centro', note: 'Rua da Música, 500 · Sete Lagoas/MG', cells: ['450', 'Sim · 5 setores', '2 (1 publicado)'], used: 2, on: true },
-          { c0: 'Teatro Municipal', note: 'Praça Central, 10 · Sete Lagoas/MG', cells: ['380', 'Sim · plateia numerada', '1'], used: 1, on: true },
-          { c0: 'Clube do Lago', note: 'Av. do Lago, 1200 · Sete Lagoas/MG', cells: ['600', 'Não', '0'], used: 0, on: true },
-          { c0: 'Galpão 7', note: 'Fechado para reforma', cells: ['300', 'Não', '1 (encerrado)'], used: 1, on: false }
-        ],
-        cat: [
-          { c0: 'VIP', color: '#B7791F', note: 'Em frente ao palco, assentos numerados', cells: ['1', '—', '2 eventos'], used: 2, on: true },
-          { c0: 'Central', color: '#1D4ED8', note: 'Área livre central', cells: ['2', '—', '2 eventos'], used: 2, on: true },
-          { c0: 'Lateral', color: '#0891B2', note: 'Laterais, visão parcial', cells: ['3', '—', '1 evento'], used: 1, on: true },
-          { c0: 'Setor Norte', color: '#7C3AED', note: 'Arquibancada norte', cells: ['4', '—', '1 evento'], used: 1, on: true },
-          { c0: 'PCD', color: '#047857', note: 'Plataforma com acompanhante', cells: ['5', 'Sim', '2 eventos'], used: 2, on: true },
-          { c0: 'Camarote', color: '#9F1239', note: 'Sem uso nos locais atuais', cells: ['6', '—', '0'], used: 0, on: true }
+          { c0: 'Arena Centro', note: 'Rua da Música, 500 · Sete Lagoas/MG', cells: ['450', 'VIP · Central · Lateral · Setor Norte · PCD', '2 (1 publicado)'], used: 2, on: true },
+          { c0: 'Teatro Municipal', note: 'Praça Central, 10 · Sete Lagoas/MG', cells: ['380', 'Plateia (numerada) · Balcão · PCD', '1'], used: 1, on: true },
+          { c0: 'Clube do Lago', note: 'Av. do Lago, 1200 · Sete Lagoas/MG', cells: ['600', 'Não desenhado', '0'], used: 0, on: true },
+          { c0: 'Galpão 7', note: 'Fechado para reforma', cells: ['300', 'Pista', '1 (encerrado)'], used: 1, on: false }
         ],
         tipo: [
           { c0: 'Inteira', note: 'Sem documento', cells: ['100% da inteira', '—', '—'], used: 3, on: true },
@@ -190,10 +177,9 @@ class Component extends DCLogic {
   }
   renderVals() {
     const s = this.state;
-    const SECS = [['loc', 'Locais', 'A01'], ['cat', 'Categorias de ingresso', 'A02'], ['tipo', 'Tipos de entrada', 'A03'], ['parc', 'Parceiros', 'A04'], ['cli', 'Clientes e pedidos', 'A05']];
+    const SECS = [['loc', 'Locais e mapa do espaço', 'A01'], ['tipo', 'Tipos de entrada', 'A02'], ['parc', 'Parceiros', 'A03'], ['cli', 'Clientes e pedidos', 'A04']];
     const CUR = {
-      loc: { title: 'Locais', sub: 'Reutilizáveis entre eventos, com endereço, capacidade do alvará e mapa base.', add: 'Novo local', cols: ['Local', 'Capacidade', 'Mapa base', 'Eventos'] },
-      cat: { title: 'Categorias de ingresso', sub: 'Os mesmos nomes no mapa, nos ingressos, nos cupons, nos kits e nos relatórios.', add: 'Nova categoria', cols: ['Categoria', 'Ordem', 'Acessibilidade', 'Em uso'] },
+      loc: { title: 'Locais e mapa do espaço', sub: 'Endereço, capacidade do alvará e o mapa do espaço, onde se desenham os setores e categorias.', add: 'Novo local', cols: ['Local', 'Capacidade', 'Setores e categorias (mapa)', 'Eventos'] },
       tipo: { title: 'Tipos de entrada', sub: 'Inteira, meias-entradas e promocionais, com regra de preço e documentos exigidos.', add: 'Novo tipo', cols: ['Tipo', 'Preço', 'Cota de meia', 'Portaria'] },
       parc: { title: 'Parceiros e patrocinadores', sub: 'Para cortesias em lote, kits de patrocínio e relatório por parceiro.', add: 'Novo parceiro', cols: ['Parceiro', 'Tipo', 'Cortesias e kits', 'Eventos'] },
       cli: { title: '', sub: '', add: '', cols: [] }
@@ -215,7 +201,7 @@ class Component extends DCLogic {
                           : this.setState({ data: { ...s.data, [s.sec]: list.filter((_, j) => j !== r.i) }, toast: '"' + r.c0 + '" excluído. Registrado na auditoria.', err: '' })
       }));
     const editing = s.edit >= 0 && list[s.edit] ? list[s.edit] : null;
-    const CC = [['Dourado', '#B7791F'], ['Azul', '#1D4ED8'], ['Ciano', '#0891B2'], ['Roxo', '#7C3AED'], ['Verde', '#047857'], ['Vinho', '#9F1239']];
+    const SET = [['VIP', '#B7791F', 'numerado · 140 lugares'], ['Central', '#1D4ED8', 'área livre · 180'], ['Lateral', '#0891B2', 'área livre · 80'], ['Setor Norte', '#7C3AED', 'área livre · 40'], ['PCD', '#047857', 'acessibilidade · 10 (cota do evento)']];
     const mk = (key, arr) => arr.map(o => ({ label: o, style: pill(s[key] === o), pick: () => this.setState({ [key]: o }) }));
     return {
       secs: SECS.map(([k, l, c]) => ({ label: l, code: c, style: sideBtn(s.sec === k), go: () => this.setState({ sec: k, err: '', toast: '', drawer: false, edit: -1 }) })),
@@ -224,12 +210,11 @@ class Component extends DCLogic {
       err: s.err, errShow: show(!!s.err),
       drawer: s.drawer, drawerTitle: editing ? 'Editar · ' + editing.c0 : CUR.add,
       openNew: () => this.setState({ drawer: true, edit: -1, addr: '' }), close: () => this.setState({ drawer: false }),
-      f: { loc: show(s.sec === 'loc'), cat: show(s.sec === 'cat'), tipo: show(s.sec === 'tipo'), parc: show(s.sec === 'parc') },
+      f: { loc: show(s.sec === 'loc'), tipo: show(s.sec === 'tipo'), parc: show(s.sec === 'parc') },
+      setores: (editing && s.sec === 'loc' && editing.c0 === 'Arena Centro' ? SET : []).map(([n, c, d]) => ({ n, d, dot: 'display:inline-block;width:14px;height:14px;border-radius:4px;background:' + c })),
       form: { name: editing ? editing.c0 : '', num: editing ? '500' : '', addr: editing ? editing.note : s.addr, cap: editing ? editing.cells[0] : '', grp: editing && s.sec === 'tipo' ? 'estudantes' : '', docs: editing && s.sec === 'tipo' ? editing.note : '' },
       cep: () => this.setState({ addr: 'Rua da Música · Centro · Sete Lagoas/MG' }),
       acc: ['Rampa', 'Banheiro adaptado', 'Área PCD', 'Elevador'].map(a => ({ label: a, style: pill(s.accs.includes(a)), pick: () => this.setState({ accs: s.accs.includes(a) ? s.accs.filter(x => x !== a) : s.accs.concat([a]) }) })),
-      catColors: CC.map(([n, c], i) => ({ name: n, pick: () => this.setState({ color: i }), style: 'width:36px;height:36px;border-radius:8px;cursor:pointer;background:' + c + ';border:3px solid ' + (s.color === i ? '#0B1533' : '#FFFFFF') + ';box-shadow:0 0 0 1px #CBD5E1' })),
-      toggleAcc: () => this.setState({ accArea: !s.accArea }), accSw: sw(s.accArea),
       priceRule: mk('rule', ['100% da inteira', '50% da inteira', 'Valor fixo', 'Gratuito']),
       toggleCota: () => this.setState({ cota: !s.cota }), cotaSw: sw(s.cota),
       toggleConf: () => this.setState({ conf: !s.conf }), confSw: sw(s.conf),
@@ -237,7 +222,7 @@ class Component extends DCLogic {
       save: () => {
         if (s.sec === 'cli') return;
         if (editing) return this.setState({ drawer: false, toast: '"' + editing.c0 + '" atualizado. Vale para eventos futuros; eventos publicados mantêm o nome da época da venda.' });
-        const novo = { loc: { c0: 'Novo local', note: s.addr || 'Endereço a completar', cells: ['—', 'Não', '0'], used: 0, on: true }, cat: { c0: 'Nova categoria', color: CC[s.color][1], note: '', cells: ['7', s.accArea ? 'Sim' : '—', '0'], used: 0, on: true }, tipo: { c0: 'Novo tipo', note: '', cells: [s.rule, s.cota ? 'Sim' : '—', s.conf ? 'Confere' : '—'], used: 0, on: true }, parc: { c0: 'Novo parceiro', note: '', cells: [s.ptype, '—', '0'], used: 0, on: true } }[s.sec];
+        const novo = { loc: { c0: 'Novo local', note: s.addr || 'Endereço a completar', cells: ['—', 'Não desenhado', '0'], used: 0, on: true }, tipo: { c0: 'Novo tipo', note: '', cells: [s.rule, s.cota ? 'Sim' : '—', s.conf ? 'Confere' : '—'], used: 0, on: true }, parc: { c0: 'Novo parceiro', note: '', cells: [s.ptype, '—', '0'], used: 0, on: true } }[s.sec];
         this.setState({ drawer: false, data: { ...s.data, [s.sec]: [novo].concat(list) }, toast: 'Cadastro salvo e registrado na auditoria.' });
       },
       cliRes: show(s.found), search: () => this.setState({ found: true }),

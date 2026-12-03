@@ -16,6 +16,15 @@
 > - **C11:** resolvida no texto da portaria.
 > - **Continuam abertas (lado do comprador):** C1, C3, C4, C9, C10, C12, C14 e C15.
 >
+> **Atualização 03/12/2026 — decisões do Maxwell:**
+> - Setores e categorias são desenhados no mapa do espaço; não há cadastro separado (HU-170). Por isso o "Setor Norte" entrou no mapa de exemplo e a C6 está resolvida.
+> - A taxa de conveniência é configurada no cadastro da produtora: R$, % ou não cobrar.
+> - Na conta de recebimento ficam os meios de pagamento aceitos (Pix, Cartão, Boleto) e o cartão em até 12x: de 1x a 6x sem juros, de 7x a 12x com juros. A HU-054 foi reescrita para usar o link do C6, o que resolve a C1.
+> - A reserva passou a 5 min, configurável (C3 resolvida).
+> - A identidade M&S v0.7 foi aprovada.
+>
+> **Em aberto:** a reserva do boleto, que não cabe nos 5 min (HU-057).
+>
 > O mapa menu × telas × HUs está nas [histórias de usuário](historias-de-usuario.md#mapa-da-administração-menu--telas--hus).
 
 Revisão de 03/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../prototipo/README.md) e o [fluxo de telas](fluxo-de-telas.md), com os fluxos do administrador e do comprador revisados.
