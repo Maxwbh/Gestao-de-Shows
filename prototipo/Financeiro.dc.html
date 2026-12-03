@@ -52,7 +52,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <sc-for list="{{ byMethod }}" as="m" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #DDE5F2; font-size: 14px"><span>{{ m.n }}</span><span><strong>{{ m.v }}</strong> <span style="color: #5F6C88">· {{ m.q }}</span></span></div></sc-for>
         </div>
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px"><h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700">Por categoria</h2>
-          <sc-for list="{{ byCat }}" as="m" hint-placeholder-count="5"><div style="display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #DDE5F2; font-size: 14px"><span>{{ m.n }}</span><span><strong>{{ m.v }}</strong> <span style="color: #5F6C88">· {{ m.q }}</span></span></div></sc-for>
+          <sc-for list="{{ byCat }}" as="m" hint-placeholder-count="6"><div style="display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #DDE5F2; font-size: 14px"><span>{{ m.n }}</span><span><strong>{{ m.v }}</strong> <span style="color: #5F6C88">· {{ m.q }}</span></span></div></sc-for>
         </div>
       </div>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px"><h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700; margin: 0">Recebimentos por pedido</h2><button onClick="{{ csv }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Exportar CSV</button></div>
@@ -142,20 +142,20 @@ class Component extends DCLogic {
     return {
       tabs: TABS.map(([k, l]) => ({ label: l, style: tabBtn(s.tab === k), go: () => this.setState({ tab: k, toast: '' }) })), v,
       res: [
-        { label: 'Receita bruta', value: 'R$ 56.400', hint: 'ingressos R$ 27.540 · kits R$ 28.860' },
+        { label: 'Receita bruta', value: 'R$ 59.406', hint: 'ingressos R$ 27.540 · compras com cupom de kit R$ 3.194 · kits R$ 28.672' },
         { label: 'Descontos', value: '− R$ 1.462', hint: 'cupons R$ 832 · kit Aluno 10% R$ 630' },
         { label: 'Taxa de conveniência', value: 'R$ 0', hint: 'não cobrada' },
         { label: 'Reembolsos', value: '− R$ 1.120', hint: '9 pedidos concluídos' },
         { label: 'Tarifas do banco', value: '− R$ 432', hint: 'cartão 4% · Pix sem tarifa' },
-        { label: 'Líquido', value: 'R$ 53.386', hint: 'R$ 51.946 já na conta' }
+        { label: 'Líquido', value: 'R$ 56.392', hint: 'R$ 54.952 já na conta' }
       ].map((k, i) => ({ ...k, box: i === 5 ? kb + ';border-color:#1D4ED8;background:#F5F8FF' : kb })),
-      byMethod: [{ n: 'Pix', v: 'R$ 44.138', q: '362 pedidos' }, { n: 'Cartão (link C6)', v: 'R$ 10.800', q: '49 pedidos' }, { n: 'Gratuito (cupom de kit já pago / cortesia)', v: 'R$ 0', q: '323 ingressos de kit + 12 cortesias' }],
-      byCat: [{ n: 'Plateia', v: 'R$ 20.240', q: '303 ingressos' }, { n: 'Mezanino', v: 'R$ 6.180', q: '123 ingressos' }, { n: 'PCD', v: 'R$ 400', q: '10 ingressos' }, { n: 'Cadeirantes', v: 'R$ 720', q: '18 ingressos' }, { n: 'Kits (antes do resgate)', v: 'R$ 28.860', q: '151 kits' }],
+      byMethod: [{ n: 'Pix', v: 'R$ 47.144', q: '428 pedidos' }, { n: 'Cartão (link C6)', v: 'R$ 10.800', q: '49 pedidos' }, { n: 'R$ 0,00 (cupom de 100% / cortesia)', v: 'R$ 0', q: '44 ingressos com cupom de 100% + 12 cortesias' }],
+      byCat: [{ n: 'Plateia', v: 'R$ 20.240', q: '303 ingressos' }, { n: 'Mezanino', v: 'R$ 6.180', q: '123 ingressos' }, { n: 'PCD', v: 'R$ 400', q: '10 ingressos' }, { n: 'Cadeirantes', v: 'R$ 720', q: '18 ingressos' }, { n: 'Compras com cupom de kit (valor pago)', v: 'R$ 3.194', q: '279 ingressos · Plateia 265 · Mezanino 14' }, { n: 'Kits (cupons vendidos)', v: 'R$ 28.672', q: '151 kits' }],
       recs: [
         { id: '#48250', c: 'Pedro Lima', m: 'Pix', v: 'R$ 80,00', t: '—', p: 'na hora', r: 'Aguardando pagamento', b: badge('warn') },
         { id: '#48213', c: 'Maria Silva', m: 'Pix', v: 'R$ 160,00', t: 'R$ 0,00', p: '02/12', r: 'Caiu 02/12', b: badge('ok') },
         { id: '#48210', c: 'Otávio Reis', m: 'Cartão 6x', v: 'R$ 400,00', t: 'R$ 16,00', p: '01/01/2027', r: 'Previsto', b: badge('inf') },
-        { id: '#47177', c: 'Carlos Lima', m: 'Pix', v: 'R$ 250,00', t: 'R$ 0,00', p: '15/10', r: 'Caiu 15/10', b: badge('ok') },
+        { id: '#47177', c: 'Carlos Lima', m: 'Pix', v: 'R$ 240,00', t: 'R$ 0,00', p: '15/10', r: 'Caiu 15/10', b: badge('ok') },
         { id: '#48155', c: 'Sônia Prado', m: 'Cartão 3x', v: 'R$ 120,00', t: 'R$ 4,80', p: '29/12', r: 'Reembolso pendente', b: badge('err') },
         { id: '#47105', c: 'Maria Silva', m: 'Pix', v: 'R$ 280,00', t: 'R$ 0,00', p: '28/09', r: 'Caiu 28/09', b: badge('ok') }
       ],
