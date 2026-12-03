@@ -30,13 +30,13 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
       <a href="Relatorios.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Relatórios</a>
       <a href="Configuracoes.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Configurações</a>
     </nav>
-    <span style="font-size: 14px; color: #5F6C88">Produtora X · Ana (Administrador)</span>
+    <span style="font-size: 14px; color: #5F6C88">Expressar · Ana (Administrador)</span>
   </header>
 
   <main style="max-width: 1240px; margin: 0 auto; padding: 28px 32px">
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
-      <div><h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Financeiro</h1><span style="font-size: 14px; color: #5F6C88">O dinheiro cai direto na conta da produtora (Pix e convênio C6) pela Cobranca-API. Sem repasse.</span></div>
-      <div style="display: flex; gap: 10px; align-items: center"><select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; width: 240px" aria-label="Evento"><option>Show Banda Y — Turnê 2027</option><option>Todos os eventos</option></select><select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; width: 180px" aria-label="Período"><option>Desde a abertura</option><option>Últimos 30 dias</option></select></div>
+      <div><h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Financeiro</h1><span style="font-size: 14px; color: #5F6C88">O dinheiro cai direto na conta da Expressar (Pix e convênio C6) pela Cobranca-API. Sem repasse e sem taxa de conveniência.</span></div>
+      <div style="display: flex; gap: 10px; align-items: center"><select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; width: 240px" aria-label="Evento"><option>Festival Expressar 2026 (Sáb 19/12 e Dom 20/12)</option><option>Festival Expressar 2025</option><option>Todos os eventos</option></select><select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; width: 180px" aria-label="Período"><option>Desde a abertura</option><option>Últimos 30 dias</option></select></div>
     </div>
     <div role="tablist" style="display: flex; gap: 4px; border-bottom: 1px solid #DDE5F2; margin: 18px 0">
       <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button role="tab" onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
@@ -73,7 +73,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
     <!-- F03 -->
     <div style="{{ v.f3 }}">
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px">
-        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px"><span style="font-size: 13px; color: #5F6C88">Conciliados</span><strong style="display: block; font-family: Inter, Arial, sans-serif; font-size: 24px; font-weight: 700; margin-top: 4px">268</strong><span style="font-size: 13px; color: #5F6C88; font-size: 12px">pedido = transação do banco</span></div>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px"><span style="font-size: 13px; color: #5F6C88">Conciliados</span><strong style="display: block; font-family: Inter, Arial, sans-serif; font-size: 24px; font-weight: 700; margin-top: 4px">409</strong><span style="font-size: 13px; color: #5F6C88; font-size: 12px">pedido = transação do banco</span></div>
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px"><span style="font-size: 13px; color: #5F6C88">Divergências</span><strong style="display: block; font-family: Inter, Arial, sans-serif; font-size: 24px; font-weight: 700; margin-top: 4px; color: #B54708">{{ divCount }}</strong><span style="font-size: 13px; color: #5F6C88; font-size: 12px">precisam de ação</span></div>
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px"><span style="font-size: 13px; color: #5F6C88">Última conciliação</span><strong style="display: block; font-family: Inter, Arial, sans-serif; font-size: 24px; font-weight: 700; margin-top: 4px; font-size: 20px">03/12 06:00</strong><span style="font-size: 13px; color: #5F6C88; font-size: 12px">automática, diária</span></div>
       </div>
@@ -110,14 +110,14 @@ class Component extends DCLogic {
     super(p);
     this.state = { tab: 'f1', rF: 'Pendentes', refuse: false, refuseIdx: -1, toast: '',
       refs: [
-        ['#48230', 'Paula Reis', 'Desistência (arrependimento)', 'Comprador', 'R$ 230,00', 'Pix', 'Dentro · até 06/12', 'sol'],
-        ['#48190', 'Igor Matos', 'Não poderá ir', 'Comprador', 'R$ 120,00', 'Pix', 'Fora · comprou 10/11', 'sol'],
-        ['#48155', 'Sônia Prado', 'Desistência (arrependimento)', 'Comprador', 'R$ 460,00', 'Cartão 3x', 'Dentro · até 04/12', 'banco'],
-        ['#48120', 'Rui Alves', 'Pedido duplicado', 'Manual (Carla)', 'R$ 90,00', 'Pix', '—', 'proc'],
-        ['#48033', 'Teresa Luz', 'Desistência (arrependimento)', 'Comprador', 'R$ 120,00', 'Pix', 'Dentro', 'ok'],
-        ['#47990', 'Davi Nunes', 'Não poderá ir', 'Comprador', 'R$ 90,00', 'Pix', 'Fora', 'rec']
+        ['#48230', 'Paula Reis', 'Desistência (arrependimento)', 'Comprador', 'R$ 160,00', 'Pix', 'Dentro · até 06/12', 'sol'],
+        ['#48190', 'Igor Matos', 'Não poderá ir', 'Comprador', 'R$ 80,00', 'Pix', 'Fora · comprou 10/11', 'sol'],
+        ['#48155', 'Sônia Prado', 'Desistência (arrependimento)', 'Comprador', 'R$ 120,00', 'Cartão 3x', 'Dentro · até 04/12', 'banco'],
+        ['#48120', 'Rui Alves', 'Pedido duplicado', 'Manual (Carla)', 'R$ 60,00', 'Pix', '—', 'proc'],
+        ['#48033', 'Teresa Luz', 'Desistência (arrependimento)', 'Comprador', 'R$ 80,00', 'Pix', 'Dentro', 'ok'],
+        ['#47990', 'Davi Nunes', 'Não poderá ir', 'Comprador', 'R$ 40,00', 'Pix', 'Fora', 'rec']
       ],
-      divs: [['Pago sem pedido', '#48241', 'Expirado às 14:15', 'Pix R$ 120,00 às 14:16', 'Pix pago após a reserva expirar: emitir se houver lugar ou devolver', 'Resolver'], ['Valor diferente', '#48207', 'R$ 230,00', 'R$ 23,00', 'Conferir com o banco antes de emitir', 'Marcar conferido'], ['Devolução sem registro', '#48011', 'Pago', 'Devolvido R$ 90,00', 'Registrar reembolso no pedido', 'Registrar']] };
+      divs: [['Pago sem pedido', '#48241', 'Expirado às 14:15', 'Pix R$ 80,00 às 14:16', 'Pix pago após a reserva expirar: emitir se houver lugar ou devolver', 'Resolver'], ['Valor diferente', '#48207', 'R$ 160,00', 'R$ 16,00', 'Conferir com o banco antes de emitir', 'Marcar conferido'], ['Devolução sem registro', '#48011', 'Pago', 'Devolvido R$ 60,00', 'Registrar reembolso no pedido', 'Registrar']] };
   }
   renderVals() {
     const s = this.state;
@@ -142,22 +142,22 @@ class Component extends DCLogic {
     return {
       tabs: TABS.map(([k, l]) => ({ label: l, style: tabBtn(s.tab === k), go: () => this.setState({ tab: k, toast: '' }) })), v,
       res: [
-        { label: 'Receita bruta', value: 'R$ 53.680', hint: 'ingressos R$ 29.110 · kits R$ 24.570' },
-        { label: 'Descontos', value: '− R$ 2.904', hint: 'cupons R$ 1.690 · kits R$ 1.214' },
+        { label: 'Receita bruta', value: 'R$ 56.400', hint: 'ingressos R$ 27.540 · kits R$ 28.860' },
+        { label: 'Descontos', value: '− R$ 1.462', hint: 'cupons R$ 832 · kit Aluno 10% R$ 630' },
         { label: 'Taxa de conveniência', value: 'R$ 0', hint: 'não cobrada' },
-        { label: 'Reembolsos', value: '− R$ 1.880', hint: '14 pedidos' },
-        { label: 'Tarifas do banco', value: '− R$ 576', hint: 'Pix e cartão' },
-        { label: 'Líquido', value: 'R$ 48.320', hint: 'R$ 46.900 já na conta' }
+        { label: 'Reembolsos', value: '− R$ 1.120', hint: '9 pedidos concluídos' },
+        { label: 'Tarifas do banco', value: '− R$ 432', hint: 'cartão 4% · Pix sem tarifa' },
+        { label: 'Líquido', value: 'R$ 53.386', hint: 'R$ 51.946 já na conta' }
       ].map((k, i) => ({ ...k, box: i === 5 ? kb + ';border-color:#1D4ED8;background:#F5F8FF' : kb })),
-      byMethod: [{ n: 'Pix', v: 'R$ 41.230', q: '244 pedidos' }, { n: 'Cartão (link C6)', v: 'R$ 12.450', q: '29 pedidos' }, { n: 'Gratuito (cupom já pago / cortesia)', v: 'R$ 0', q: '96 ingressos' }],
-      byCat: [{ n: 'VIP', v: 'R$ 18.940', q: '92' }, { n: 'Central', v: 'R$ 12.380', q: '121' }, { n: 'Lateral', v: 'R$ 3.690', q: '41' }, { n: 'Setor Norte', v: 'R$ 1.800', q: '18' }, { n: 'Kits (antes do resgate)', v: 'R$ 24.570', q: '65 kits' }],
+      byMethod: [{ n: 'Pix', v: 'R$ 44.138', q: '362 pedidos' }, { n: 'Cartão (link C6)', v: 'R$ 10.800', q: '49 pedidos' }, { n: 'Gratuito (cupom de kit já pago / cortesia)', v: 'R$ 0', q: '323 ingressos de kit + 12 cortesias' }],
+      byCat: [{ n: 'Plateia', v: 'R$ 20.240', q: '303 ingressos' }, { n: 'Mezanino', v: 'R$ 6.180', q: '123 ingressos' }, { n: 'PCD', v: 'R$ 400', q: '10 ingressos' }, { n: 'Cadeirantes', v: 'R$ 720', q: '18 ingressos' }, { n: 'Kits (antes do resgate)', v: 'R$ 28.860', q: '151 kits' }],
       recs: [
-        { id: '#48250', c: 'Pedro Lima', m: 'Pix', v: 'R$ 120,00', t: '—', p: 'na hora', r: 'Aguardando pagamento', b: badge('warn') },
-        { id: '#48213', c: 'Maria Silva', m: 'Pix', v: 'R$ 460,00', t: 'R$ 0,00', p: '02/12', r: 'Caiu 02/12', b: badge('ok') },
-        { id: '#48210', c: 'Otávio Reis', m: 'Cartão 6x', v: 'R$ 690,00', t: 'R$ 27,60', p: '01/01/2027', r: 'Previsto', b: badge('inf') },
-        { id: '#48177', c: 'Carlos Lima', m: 'Pix', v: 'R$ 850,00', t: 'R$ 0,00', p: '30/11', r: 'Caiu 30/11', b: badge('ok') },
-        { id: '#48155', c: 'Sônia Prado', m: 'Cartão 3x', v: 'R$ 460,00', t: 'R$ 18,40', p: '29/12', r: 'Reembolso pendente', b: badge('err') },
-        { id: '#48102', c: 'Maria Silva', m: 'Pix', v: 'R$ 540,00', t: 'R$ 0,00', p: '28/11', r: 'Caiu 28/11', b: badge('ok') }
+        { id: '#48250', c: 'Pedro Lima', m: 'Pix', v: 'R$ 80,00', t: '—', p: 'na hora', r: 'Aguardando pagamento', b: badge('warn') },
+        { id: '#48213', c: 'Maria Silva', m: 'Pix', v: 'R$ 160,00', t: 'R$ 0,00', p: '02/12', r: 'Caiu 02/12', b: badge('ok') },
+        { id: '#48210', c: 'Otávio Reis', m: 'Cartão 6x', v: 'R$ 400,00', t: 'R$ 16,00', p: '01/01/2027', r: 'Previsto', b: badge('inf') },
+        { id: '#47177', c: 'Carlos Lima', m: 'Pix', v: 'R$ 250,00', t: 'R$ 0,00', p: '15/10', r: 'Caiu 15/10', b: badge('ok') },
+        { id: '#48155', c: 'Sônia Prado', m: 'Cartão 3x', v: 'R$ 120,00', t: 'R$ 4,80', p: '29/12', r: 'Reembolso pendente', b: badge('err') },
+        { id: '#47105', c: 'Maria Silva', m: 'Pix', v: 'R$ 280,00', t: 'R$ 0,00', p: '28/09', r: 'Caiu 28/09', b: badge('ok') }
       ],
       csv: () => say('CSV exportado com os recebimentos do período.'),
       rF: RF.map(f => ({ label: f, style: pill(s.rF === f), pick: () => this.setState({ rF: f }) })), refs,
