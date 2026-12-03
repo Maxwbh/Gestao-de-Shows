@@ -457,7 +457,7 @@ flowchart TD
 │ [Tenho um cupom]                             │
 ├──────────────────────────────────────────────┤
 │ (•) Pix — confirmação na hora                │
-│ ( ) Cartão de crédito — até 6x               │
+│ ( ) Cartão de crédito — até 12x              │
 │                                              │
 │ [Gerar Pix]                                  │
 │  ▢▢▢ QR Code   [Copiar código Pix]           │
