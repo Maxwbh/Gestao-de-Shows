@@ -43,7 +43,7 @@ Observações da ordem:
 
 ### Mapa da administração (menu × telas × HUs)
 
-Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações**. A tela de cada item está no [protótipo](../../prototipo/README.md).
+Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações**. A tela de cada item está no [protótipo](../../prototipo/README.md). Cada HU com tela mostra a imagem dela antes dos critérios de aceite ([todas as imagens](../assets/telas/)).
 
 | Menu | Tela | HUs | Protótipo |
 |---|---|---|---|
@@ -102,6 +102,13 @@ Regras que valem para todos os cadastros estão na HU-177. Setores e categorias 
 ### HU-003 — Dados da produtora · M · NV
 **Como** administrador do sistema, **quero** cadastrar os dados da produtora, **para** que apareçam no site, nos ingressos, nos e-mails e nos documentos.
 
+<!-- telas -->
+**Tela no protótipo:** S01 Produtora e taxa de conveniência
+
+<a href="../assets/telas/S01.png"><img src="../assets/telas/S01.png" alt="S01 · Produtora e taxa de conveniência" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - A instalação tem **uma única produtora**; não há cadastro de outras organizações.
 - Campos: razão social*, nome fantasia*, CNPJ* (validado), inscrição municipal, e-mail de contato*, telefone/WhatsApp, endereço com CEP, site e redes sociais, logo (PNG/SVG até 1 MB) e cor de destaque.
@@ -112,6 +119,13 @@ Regras que valem para todos os cadastros estão na HU-177. Setores e categorias 
 
 ### HU-007 — Conta de recebimento e meios de pagamento · M · NV
 **Como** administrador do sistema, **quero** configurar a conta de recebimento, os meios de pagamento aceitos e o parcelamento, e testar a conexão, **para** que as vendas caiam direto na conta da produtora.
+
+<!-- telas -->
+**Tela no protótipo:** S02 Conta de recebimento
+
+<a href="../assets/telas/S02.png"><img src="../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - **Meios de pagamento aceitos:** Pix, Cartão de crédito e Boleto, cada um ligado ou desligado; pelo menos um ativo. O checkout só mostra os ativos.
@@ -136,6 +150,13 @@ Então a publicação é bloqueada com o link "Configurar conta de recebimento"
 ### HU-004 — Equipe: convite e usuários · M · SY
 **Como** administrador, **quero** convidar pessoas da equipe por e-mail e gerenciar seus acessos, **para** dividir o trabalho com segurança.
 
+<!-- telas -->
+**Tela no protótipo:** S06 Equipe
+
+<a href="../assets/telas/S06.png"><img src="../assets/telas/S06.png" alt="S06 · Equipe" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Convite: nome, e-mail, perfil (HU-005) e, se quiser, eventos permitidos. Expira em 7 dias e pode ser reenviado ou cancelado.
 - Situações: Convidado · Ativo · Suspenso. Suspender corta o acesso na hora, sem apagar o histórico.
@@ -145,6 +166,13 @@ Então a publicação é bloqueada com o link "Configurar conta de recebimento"
 
 ### HU-005 — Perfis de acesso · M · SY/OD
 **Como** administrador, **quero** atribuir perfis à equipe, **para** limitar o que cada pessoa vê e faz.
+
+<!-- telas -->
+**Tela no protótipo:** S07 Perfis de acesso
+
+<a href="../assets/telas/S07.png"><img src="../assets/telas/S07.png" alt="S07 · Perfis de acesso" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Perfis fixos no MVP (perfis personalizados ficam para depois):
@@ -174,6 +202,19 @@ Então a publicação é bloqueada com o link "Configurar conta de recebimento"
 ### HU-010 — Criar evento · M · SY/OD
 **Como** produtor, **quero** criar um evento com nome, descrição rica, categoria, imagem de capa, classificação etária, local e data/hora de início e fim, **para** divulgá-lo e vender ingressos.
 
+<!-- telas -->
+**Tela no protótipo:** T02 Assistente ⓵ Básico · T03 Assistente ⓶ Data e local · T04 Assistente ⓷ Ingressos · T05 Assistente ⓸ Revisar e publicar
+
+<a href="../assets/telas/T02.png"><img src="../assets/telas/T02.png" alt="T02 · Assistente ⓵ Básico" width="720"></a>
+
+<a href="../assets/telas/T03.png"><img src="../assets/telas/T03.png" alt="T03 · Assistente ⓶ Data e local" width="720"></a>
+
+<a href="../assets/telas/T04.png"><img src="../assets/telas/T04.png" alt="T04 · Assistente ⓷ Ingressos" width="720"></a>
+
+<a href="../assets/telas/T05.png"><img src="../assets/telas/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 ```gherkin
 Dado que estou logado com perfil Administrador ou Produtor
@@ -188,12 +229,28 @@ E ele não aparece na vitrine pública
 ### HU-011 — Estágios do evento (kanban) · M · OD
 **Como** produtor, **quero** acompanhar meus eventos em um quadro por estágios (Rascunho → Publicado → Vendas encerradas → Realizado → Cancelado), **para** ter visão da operação.
 
+<!-- telas -->
+**Tela no protótipo:** T01 Meus eventos
+
+<a href="../assets/telas/T01.png"><img src="../assets/telas/T01.png" alt="T01 · Meus eventos" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Transições permitidas são validadas (ex.: não volta de "Realizado" para "Rascunho").
 - Mudança de estágio é registrada no histórico com usuário e data/hora.
 
 ### HU-012 — Publicar evento · M · SY
 **Como** produtor, **quero** publicar o evento, **para** que ele apareça na vitrine e aceite vendas.
+
+<!-- telas -->
+**Tela no protótipo:** T05 Assistente ⓸ Revisar e publicar · T07 Evento publicado
+
+<a href="../assets/telas/T05.png"><img src="../assets/telas/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
+
+<a href="../assets/telas/T07.png"><img src="../assets/telas/T07.png" alt="T07 · Evento publicado" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Só publica se houver ao menos um tipo de ingresso ativo e, se houver ingresso pago, a conta de recebimento estiver configurada e testada (HU-007).
@@ -219,6 +276,13 @@ E ele não aparece na vitrine pública
 ### HU-016 — Perguntas de inscrição · M · OD
 **Como** produtor, **quero** configurar perguntas personalizadas (texto, múltipla escolha, sim/não) por participante ou por pedido, **para** coletar informações necessárias (tamanho de camiseta, restrição alimentar etc.).
 
+<!-- telas -->
+**Tela no protótipo:** E04 Perguntas de inscrição
+
+<a href="../assets/telas/E04.png"><img src="../assets/telas/E04.png" alt="E04 · Perguntas de inscrição" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Pergunta pode ser obrigatória ou opcional.
 - Pergunta pode ser vinculada a categorias ou tipos de entrada específicos.
@@ -227,6 +291,13 @@ E ele não aparece na vitrine pública
 
 ### HU-017 — Adiar evento · M · SY/NV
 **Como** produtor, **quero** alterar a data de um evento com vendas, **para** remarcá-lo comunicando os compradores.
+
+<!-- telas -->
+**Tela no protótipo:** E05 Adiar evento
+
+<a href="../assets/telas/E05.png"><img src="../assets/telas/E05.png" alt="E05 · Adiar evento" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Informar nova data e horário, motivo (vai no e-mail) e prazo para pedir reembolso (padrão 30 dias, conforme a política do evento, HU-172).
@@ -237,6 +308,13 @@ E ele não aparece na vitrine pública
 
 ### HU-018 — Cancelar evento · M · SY/NV
 **Como** produtor, **quero** cancelar um evento, **para** encerrar vendas e reembolsar os compradores.
+
+<!-- telas -->
+**Tela no protótipo:** E05 (cancelar) Cancelar evento
+
+<a href="../assets/telas/E05-cancelar.png"><img src="../assets/telas/E05-cancelar.png" alt="E05-cancelar · Cancelar evento" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Vendas, kits e cupons bloqueados imediatamente; reservas em andamento são liberadas e as cobranças em aberto canceladas na Cobranca-API.
@@ -257,6 +335,19 @@ E ele não aparece na vitrine pública
 ### HU-140 — Assistente de criação em etapas · M · SY
 **Como** produtor, **quero** criar o evento por um assistente com poucas etapas, **para** não me perder em um formulário longo.
 
+<!-- telas -->
+**Tela no protótipo:** T02 Assistente ⓵ Básico · T03 Assistente ⓶ Data e local · T04 Assistente ⓷ Ingressos · T05 Assistente ⓸ Revisar e publicar
+
+<a href="../assets/telas/T02.png"><img src="../assets/telas/T02.png" alt="T02 · Assistente ⓵ Básico" width="720"></a>
+
+<a href="../assets/telas/T03.png"><img src="../assets/telas/T03.png" alt="T03 · Assistente ⓶ Data e local" width="720"></a>
+
+<a href="../assets/telas/T04.png"><img src="../assets/telas/T04.png" alt="T04 · Assistente ⓷ Ingressos" width="720"></a>
+
+<a href="../assets/telas/T05.png"><img src="../assets/telas/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Etapas: **1. Básico** (nome, categoria, capa) → **2. Data e local** → **3. Ingressos** → **4. Revisar e publicar**.
 - Barra de progresso mostrando a etapa atual; é possível voltar sem perder dados.
@@ -268,6 +359,13 @@ E ele não aparece na vitrine pública
 
 ### HU-141 — Salvamento automático de rascunho · M · NV
 **Como** produtor, **quero** que o evento seja salvo automaticamente como rascunho enquanto preencho, **para** não perder o trabalho se fechar a página ou cair a conexão.
+
+<!-- telas -->
+**Tela no protótipo:** T02 Assistente ⓵ Básico
+
+<a href="../assets/telas/T02.png"><img src="../assets/telas/T02.png" alt="T02 · Assistente ⓵ Básico" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 ```gherkin
@@ -281,6 +379,13 @@ E ao abri-lo continuo da última etapa preenchida
 ### HU-142 — Pré-visualização da página do evento · M · SY
 **Como** produtor, **quero** ver a página do evento exatamente como o comprador verá (desktop e celular), **para** conferir antes de publicar.
 
+<!-- telas -->
+**Tela no protótipo:** T06 Pré-visualização
+
+<a href="../assets/telas/T06.png"><img src="../assets/telas/T06.png" alt="T06 · Pré-visualização" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Botão "Pré-visualizar" disponível em qualquer etapa.
 - A prévia tem um aviso fixo "Pré-visualização — não publicado" e não permite compra.
@@ -288,6 +393,13 @@ E ao abri-lo continuo da última etapa preenchida
 
 ### HU-143 — Checklist de publicação · M · NV
 **Como** produtor, **quero** ver uma lista do que falta para publicar, **para** resolver tudo de uma vez.
+
+<!-- telas -->
+**Tela no protótipo:** T05 Assistente ⓸ Revisar e publicar
+
+<a href="../assets/telas/T05.png"><img src="../assets/telas/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Itens obrigatórios (ex.: "Adicione ao menos um ingresso", "Cadastre os dados bancários") com link direto para corrigir.
@@ -297,6 +409,13 @@ E ao abri-lo continuo da última etapa preenchida
 ### HU-144 — Criação rápida de ingressos e lotes · M · SY/NV
 **Como** produtor, **quero** gerar ingressos e lotes com poucos cliques, **para** não configurar cada um manualmente.
 
+<!-- telas -->
+**Tela no protótipo:** T04 Assistente ⓷ Ingressos
+
+<a href="../assets/telas/T04.png"><img src="../assets/telas/T04.png" alt="T04 · Assistente ⓷ Ingressos" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Ao criar um ingresso pago, opção marcada por padrão: "Criar também a Meia-entrada" (50% do valor, vinculada — ver HU-032).
 - Gerador de lotes: informo nº de lotes, quantidade por lote, preço inicial e aumento (% ou R$) entre lotes; o sistema cria todos e mostra a prévia antes de confirmar.
@@ -305,6 +424,13 @@ E ao abri-lo continuo da última etapa preenchida
 
 ### HU-145 — Upload de capa simplificado · S · NV
 **Como** produtor, **quero** enviar a imagem de capa e recortá-la direto no sistema, **para** que fique bem em todos os formatos sem usar outro programa.
+
+<!-- telas -->
+**Tela no protótipo:** T02 Assistente ⓵ Básico
+
+<a href="../assets/telas/T02.png"><img src="../assets/telas/T02.png" alt="T02 · Assistente ⓵ Básico" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Arrastar e soltar ou selecionar arquivo; recorte com proporção fixa e prévia nos tamanhos da vitrine, da página do evento e do compartilhamento em redes sociais.
@@ -330,6 +456,15 @@ E ao abri-lo continuo da última etapa preenchida
 ### HU-020 — Cadastro de locais · M · SY
 **Como** produtor, **quero** cadastrar locais reutilizáveis, **para** não redigitar a cada evento e reaproveitar o mapa.
 
+<!-- telas -->
+**Tela no protótipo:** A01 Locais e mapa do espaço · T03 Assistente ⓶ Data e local
+
+<a href="../assets/telas/A01.png"><img src="../assets/telas/A01.png" alt="A01 · Locais e mapa do espaço" width="720"></a>
+
+<a href="../assets/telas/T03.png"><img src="../assets/telas/T03.png" alt="T03 · Assistente ⓶ Data e local" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Campos: nome*, CEP* (preenche endereço), número, complemento, cidade/UF, capacidade máxima* (alvará), acessibilidade (rampa, banheiro adaptado, área PCD), estacionamento, observações para o comprador, foto.
 - O local tem o **mapa do espaço**, onde se desenham setores e categorias (HU-025, HU-170). Ao usar o local num evento, o mapa é copiado para o evento; mudar o local depois não muda eventos já criados.
@@ -341,12 +476,26 @@ E ao abri-lo continuo da última etapa preenchida
 ### HU-021 — Setores do evento · M · NV
 **Como** produtor, **quero** dividir o local em setores (ex.: VIP, Central, Lateral) com capacidade própria e uma **categoria de ingresso** desenhados no mapa do espaço (HU-170), **para** controlar a lotação de cada área.
 
+<!-- telas -->
+**Tela no protótipo:** T03b Mapa do espaço (edição)
+
+<a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - A soma das capacidades dos setores não pode exceder a capacidade do local.
 - Vários tipos de ingresso podem consumir a capacidade do mesmo setor (ex.: Inteira e Meia da Central).
 
 ### HU-022 — Mapa de assentos numerados (modelo sala de cinema) · M · NV
 **Como** administrador do evento, **quero** montar um mapa de lugares numerados no padrão das salas de cinema (fileiras com letras, lugares com números, corredores e tela/palco à frente), **para** vender lugares marcados em teatros e auditórios.
+
+<!-- telas -->
+**Tela no protótipo:** T03c Assentos numerados (edição)
+
+<a href="../assets/telas/T03c.png"><img src="../assets/telas/T03c.png" alt="T03c · Assentos numerados (edição)" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Gerador inicial: nº de fileiras, lugares por fileira, posição dos corredores e sentido da numeração; depois é possível ajustar lugar a lugar.
@@ -357,6 +506,13 @@ E ao abri-lo continuo da última etapa preenchida
 
 ### HU-023 — Escolha de assento pelo comprador · M · NV
 **Como** comprador, **quero** escolher meu assento em um mapa interativo, **para** saber exatamente onde vou sentar.
+
+<!-- telas -->
+**Tela no protótipo:** T03c (comprador) Assentos numerados (comprador)
+
+<a href="../assets/telas/T03c-comprador.png"><img src="../assets/telas/T03c-comprador.png" alt="T03c-comprador · Assentos numerados (comprador)" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Assentos ocupados/reservados aparecem indisponíveis em tempo real.
@@ -379,6 +535,13 @@ E ao abri-lo continuo da última etapa preenchida
 ### HU-025 — Editor visual do mapa do local · M · NV
 **Como** administrador do evento, **quero** desenhar a planta do local com setores e elementos fixos, **para** separar visualmente as áreas que vendo.
 
+<!-- telas -->
+**Tela no protótipo:** T03b Mapa do espaço (edição)
+
+<a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Acesso pelo cadastro do local ("Desenhar no mapa", mapa do espaço) e, para a cópia do evento, pela etapa "Data e local" do assistente (HU-140) e pela aba "Local" do evento.
 - Ferramentas: **setor retangular**, **setor em polígono** (clique ponto a ponto), **palco**, **bar**, **banheiro**, **entrada/saída** e **texto livre**.
@@ -392,6 +555,13 @@ E ao abri-lo continuo da última etapa preenchida
 
 ### HU-026 — Ligar setores às categorias de ingresso · M · NV
 **Como** administrador do evento, **quero** ligar cada setor desenhado a uma categoria de ingresso (ex.: VIP, Central, Lateral, PCD), **para** que os ingressos vendidos respeitem a área e a lotação.
+
+<!-- telas -->
+**Tela no protótipo:** T03b Mapa do espaço (edição)
+
+<a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 ```gherkin
@@ -418,6 +588,13 @@ E o painel mostra "Lateral · 300 lugares · 1 setor"
 ### HU-028 — Mapa de setores na página do evento · M · SY
 **Como** comprador, **quero** ver o mapa de setores na página do evento e clicar em um setor para ver os ingressos dele, **para** entender onde vou ficar antes de comprar.
 
+<!-- telas -->
+**Tela no protótipo:** T03b (comprador) Mapa do espaço (visão do comprador)
+
+<a href="../assets/telas/T03b-comprador.png"><img src="../assets/telas/T03b-comprador.png" alt="T03b-comprador · Mapa do espaço (visão do comprador)" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Cada setor mostra categoria, menor preço disponível e situação (disponível, últimos ingressos, esgotado).
 - Ao clicar no setor, a lista de ingressos é filtrada pela categoria.
@@ -436,6 +613,13 @@ E o painel mostra "Lateral · 300 lugares · 1 setor"
 - Fração arredonda para o inteiro superior (§ 9º). Ex.: 140 lugares → 3 espaços e 3 assentos; 1.500 lugares → 25 e 25.
 - 50% dos assentos reservados devem servir a **pessoa obesa** (dimensões da norma ABNT), mínimo 1 (§ 2º).
 - Cada espaço/assento reservado tem lugar para **acompanhante ao lado** (Lei 13.146, art. 44, § 3º).
+
+<!-- telas -->
+**Tela no protótipo:** T03b Mapa do espaço (edição)
+
+<a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Painel "Cota de acessibilidade do evento" no mapa do local (HU-025) mostra exigido × configurado, com ✓/✗ por regra; cumprir a cota é item **obrigatório** no checklist de publicação (HU-143).
@@ -482,6 +666,13 @@ E o produtor recebe notificação da virada
 ### HU-032 — Meia-entrada · M · NV
 **Como** produtor, **quero** criar ingressos de meia-entrada vinculados ao ingresso inteiro, **para** cumprir a Lei 12.933/2013.
 
+<!-- telas -->
+**Tela no protótipo:** A02 Tipos de entrada
+
+<a href="../assets/telas/A02.png"><img src="../assets/telas/A02.png" alt="A02 · Tipos de entrada" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Preço = 50% do valor da inteira do mesmo lote (calculado automaticamente).
 - Sistema alerta se a cota de meia-entrada for inferior a 40% dos ingressos disponíveis.
@@ -501,6 +692,13 @@ E o produtor recebe notificação da virada
 
 ### HU-035 — Cortesias · M · SY/OD
 **Como** produtor, **quero** emitir ingressos de cortesia nominais, **para** convidados e parceiros.
+
+<!-- telas -->
+**Tela no protótipo:** E03 Cortesias
+
+<a href="../assets/telas/E03.png"><img src="../assets/telas/E03.png" alt="E03 · Cortesias" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Emissão individual (nome, e-mail, CPF opcional) ou em lote para um parceiro (HU-174), escolhendo setor/categoria.
@@ -559,6 +757,13 @@ E o produtor recebe notificação da virada
 ### HU-050 — Reserva temporária no carrinho · M · SY/NV
 **Como** comprador, **quero** que os ingressos escolhidos fiquem reservados por um tempo durante o checkout, **para** não perdê-los enquanto pago.
 
+<!-- telas -->
+**Tela no protótipo:** S03 Regras de venda
+
+<a href="../assets/telas/S03.png"><img src="../assets/telas/S03.png" alt="S03 · Regras de venda" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 ```gherkin
 Dado que selecionei 2 ingressos disponíveis
@@ -586,12 +791,26 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 ### HU-053 — Pagamento via PIX · M · NV
 **Como** comprador, **quero** pagar com PIX (QR Code e copia-e-cola), **para** ter confirmação imediata.
 
+<!-- telas -->
+**Tela no protótipo:** S02 Conta de recebimento
+
+<a href="../assets/telas/S02.png"><img src="../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - QR Code expira junto com a reserva.
 - Confirmação via webhook do gateway; ingresso emitido automaticamente.
 
 ### HU-054 — Pagamento com cartão de crédito · M · SY
 **Como** comprador, **quero** pagar com cartão em até 12x, **para** caber no meu orçamento.
+
+<!-- telas -->
+**Tela no protótipo:** S02 Conta de recebimento
+
+<a href="../assets/telas/S02.png"><img src="../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Só aparece se o cartão estiver ativo na conta de recebimento (HU-007).
@@ -602,6 +821,13 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 
 ### HU-055 — Taxa de conveniência (opcional) · M · SY
 **Como** produtor, **quero** escolher se cobro uma taxa de conveniência do comprador, **para** cobrir custos de venda online. Sem repasse, a taxa é receita da própria produtora.
+
+<!-- telas -->
+**Tela no protótipo:** S01 Produtora e taxa de conveniência
+
+<a href="../assets/telas/S01.png"><img src="../assets/telas/S01.png" alt="S01 · Produtora e taxa de conveniência" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Configurada no cadastro da produtora (HU-003): **Não cobrar (padrão)**, **R$ por ingresso** ou **% sobre o preço do ingresso**. Cada evento pode mudar o padrão.
@@ -618,6 +844,13 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 
 ### HU-057 — Pagamento via boleto · M · SY
 **Como** comprador, **quero** pagar com boleto, **para** quando não tenho cartão nem Pix.
+
+<!-- telas -->
+**Tela no protótipo:** S02 Conta de recebimento
+
+<a href="../assets/telas/S02.png"><img src="../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Só aparece se o boleto estiver ativo na conta de recebimento (HU-007) e até X dias antes do evento (padrão 7).
@@ -672,6 +905,13 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 ### HU-070 — Check-in por QR Code · M · SY
 **Como** operador de portaria, **quero** ler o QR Code do ingresso pela câmera do celular, **para** validar a entrada em segundos.
 
+<!-- telas -->
+**Tela no protótipo:** P01 Portaria: leitura do QR
+
+<a href="../assets/telas/P01.png"><img src="../assets/telas/P01.png" alt="P01 · Portaria: leitura do QR" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 ```gherkin
 Dado um ingresso válido e ainda não utilizado
@@ -688,6 +928,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 ### HU-071 — Check-in manual · M · SY
 **Como** operador, **quero** buscar o participante por nome, CPF ou nº do pedido e confirmar a entrada, **para** quando o QR Code não puder ser lido.
 
+<!-- telas -->
+**Tela no protótipo:** P03 Portaria: busca manual
+
+<a href="../assets/telas/P03.png"><img src="../assets/telas/P03.png" alt="P03 · Portaria: busca manual" width="720"></a>
+
+<!-- /telas -->
+
 ### HU-072 — Check-in offline · S · SY/NV
 **Como** operador, **quero** fazer check-in sem internet e sincronizar depois, **para** não parar a entrada em locais sem sinal.
 
@@ -700,6 +947,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 ### HU-074 — Alerta de meia-entrada e itens de combo · M · NV/OD
 **Como** operador, **quero** ser alertado quando o ingresso for meia-entrada ou combo, **para** conferir documento ou entregar itens.
+
+<!-- telas -->
+**Tela no protótipo:** P02 Portaria: alerta de meia-entrada
+
+<a href="../assets/telas/P02.png"><img src="../assets/telas/P02.png" alt="P02 · Portaria: alerta de meia-entrada" width="720"></a>
+
+<!-- /telas -->
 
 ### HU-075 — Painel de entrada em tempo real · S · SY
 **Como** produtor, **quero** ver quantos participantes já entraram e quantos faltam, por setor e portão, **para** gerenciar a lotação.
@@ -717,6 +971,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 ### HU-080 — Painel financeiro do evento · M · SY
 **Como** produtor/financeiro, **quero** ver o resultado financeiro por evento, **para** acompanhar o caixa.
 
+<!-- telas -->
+**Tela no protótipo:** F01 Recebimentos e resultado
+
+<a href="../assets/telas/F01.png"><img src="../assets/telas/F01.png" alt="F01 · Recebimentos e resultado" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Receita bruta (ingressos e kits separados), descontos (cupons e kits), taxa de conveniência (se houver), reembolsos, tarifas do banco e valor líquido.
 - Por meio de pagamento (Pix, cartão) e por categoria de ingresso.
@@ -725,6 +986,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 ### HU-081 — Recebimentos na conta da produtora · M · NV
 **Como** produtor/financeiro, **quero** acompanhar o que já caiu na conta da produtora e o que está previsto, **para** ter fluxo de caixa.
 
+<!-- telas -->
+**Tela no protótipo:** F01 Recebimentos e resultado
+
+<a href="../assets/telas/F01.png"><img src="../assets/telas/F01.png" alt="F01 · Recebimentos e resultado" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - O pagamento cai direto na conta da produtora pelo banco (Cobranca-API); não há repasse nem calendário de repasse.
 - Por pedido: valor, meio de pagamento, data prevista e data em que caiu na conta (pela conciliação da Cobranca-API).
@@ -732,6 +1000,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 ### HU-082 — Gestão de reembolsos · M · NV
 **Como** produtor/financeiro, **quero** aprovar ou recusar pedidos de reembolso e reembolsar pedidos manualmente, **para** tratar exceções.
+
+<!-- telas -->
+**Tela no protótipo:** F02 Reembolsos
+
+<a href="../assets/telas/F02.png"><img src="../assets/telas/F02.png" alt="F02 · Reembolsos" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Fila com origem (pedido do comprador, adiamento, cancelamento do evento, manual), prazo do CDC art. 49 (7 dias da compra) e situação: Solicitado · Aprovado · Em processamento · Concluído · Recusado · Falhou.
@@ -742,6 +1017,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 ### HU-083 — Conciliação com gateway · S · NV
 **Como** financeiro da produtora, **quero** conciliar automaticamente pedidos com as transações do banco (conciliação da Cobranca-API), **para** identificar divergências.
+
+<!-- telas -->
+**Tela no protótipo:** F03 Conciliação
+
+<a href="../assets/telas/F03.png"><img src="../assets/telas/F03.png" alt="F03 · Conciliação" width="720"></a>
+
+<!-- /telas -->
 
 ### HU-084 — Chargeback · S · NV
 **Como** financeiro, **quero** ser notificado de chargebacks e ter o ingresso bloqueado automaticamente, **para** reduzir prejuízo.
@@ -759,6 +1041,15 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 ### HU-090 — Cupons de desconto · M · SY
 **Como** produtor/marketing, **quero** criar cupons (código, % ou valor fixo, validade, quantidade, ingressos elegíveis), **para** promover vendas.
 
+<!-- telas -->
+**Tela no protótipo:** C01 Lista de cupons · C02 Cupom rápido
+
+<a href="../assets/telas/C01.png"><img src="../assets/telas/C01.png" alt="C01 · Lista de cupons" width="720"></a>
+
+<a href="../assets/telas/C02.png"><img src="../assets/telas/C02.png" alt="C02 · Cupom rápido" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Relatório de uso por cupom (quantidade, receita gerada).
 - Cupom pode ser desativado a qualquer momento.
@@ -769,6 +1060,15 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 ### HU-130 — Criação rápida de cupom · M · SY
 **Como** produtor/marketing, **quero** criar um cupom informando só código e desconto, **para** lançar uma promoção na hora.
+
+<!-- telas -->
+**Tela no protótipo:** C02 Cupom rápido · C04 Cupom criado
+
+<a href="../assets/telas/C02.png"><img src="../assets/telas/C02.png" alt="C02 · Cupom rápido" width="720"></a>
+
+<a href="../assets/telas/C04.png"><img src="../assets/telas/C04.png" alt="C04 · Cupom criado" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Botão "Criar cupom" na tela do evento e na lista de cupons.
@@ -782,6 +1082,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 ### HU-131 — Tipos de desconto · M · SY
 **Como** produtor, **quero** escolher o tipo de desconto do cupom, **para** montar promoções diferentes.
 
+<!-- telas -->
+**Tela no protótipo:** C02 Cupom rápido
+
+<a href="../assets/telas/C02.png"><img src="../assets/telas/C02.png" alt="C02 · Cupom rápido" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Tipos: **percentual**, **valor fixo por ingresso**, **valor fixo por pedido** e **ingresso gratuito**.
 - O preço final de um ingresso nunca fica negativo.
@@ -789,6 +1096,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 ### HU-132 — Regras de uso do cupom · M · SY/NV
 **Como** produtor, **quero** limitar o uso do cupom, **para** controlar o custo da promoção.
+
+<!-- telas -->
+**Tela no protótipo:** C03 Mais opções do cupom
+
+<a href="../assets/telas/C03.png"><img src="../assets/telas/C03.png" alt="C03 · Mais opções do cupom" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Limites opcionais: total de usos, usos por CPF, quantidade mínima e máxima de ingressos no pedido, período de validade (início e fim).
@@ -807,6 +1121,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 ### HU-134 — Link com cupom aplicado · M · SY
 **Como** marketing, **quero** um link do evento que já aplica o cupom, **para** que o comprador não precise digitar o código.
 
+<!-- telas -->
+**Tela no protótipo:** C04 Cupom criado
+
+<a href="../assets/telas/C04.png"><img src="../assets/telas/C04.png" alt="C04 · Cupom criado" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 ```gherkin
 Dado o cupom "VIP20" ativo para o evento
@@ -819,6 +1140,13 @@ E pode remover o cupom no checkout
 
 ### HU-135 — Gerenciar cupons (pausar, duplicar, editar) · M · SY
 **Como** produtor, **quero** pausar, reativar, duplicar e editar cupons, **para** ajustar promoções sem recriá-las.
+
+<!-- telas -->
+**Tela no protótipo:** C01 Lista de cupons
+
+<a href="../assets/telas/C01.png"><img src="../assets/telas/C01.png" alt="C01 · Lista de cupons" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Pausar impede novos usos imediatamente; pedidos já pagos não são afetados.
@@ -863,6 +1191,13 @@ E pode remover o cupom no checkout
 ### HU-100 — Painel do evento (vendas em tempo real) · M · SY
 **Como** produtor, **quero** um painel por evento, **para** acompanhar vendas e ocupação e chegar rápido às ações do evento.
 
+<!-- telas -->
+**Tela no protótipo:** E01 Painel do evento: visão geral
+
+<a href="../assets/telas/E01.png"><img src="../assets/telas/E01.png" alt="E01 · Painel do evento: visão geral" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Indicadores: ingressos vendidos / capacidade, receita líquida, pedidos aguardando pagamento, cortesias, check-ins (no dia do evento).
 - Vendas por dia (gráfico) e ocupação por setor, separando vendidos, reservados para kits (HU-166), cota PCD (HU-029) e disponíveis.
@@ -873,6 +1208,15 @@ E pode remover o cupom no checkout
 ### HU-101 — Lista de participantes · M · SY/OD
 **Como** produtor, **quero** listar, filtrar e exportar os participantes, **para** operar o evento.
 
+<!-- telas -->
+**Tela no protótipo:** E02 Participantes · R01 Relatórios
+
+<a href="../assets/telas/E02.png"><img src="../assets/telas/E02.png" alt="E02 · Participantes" width="720"></a>
+
+<a href="../assets/telas/R01.png"><img src="../assets/telas/R01.png" alt="R01 · Relatórios" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Colunas: nome, CPF (mascarado), e-mail, categoria/setor e lugar, tipo de entrada, origem (venda, kit, cortesia), pedido, situação (Pago · Aguardando · Cancelado · Presente) e respostas às perguntas (HU-016).
 - Busca por nome, CPF, e-mail ou nº do pedido; filtros por setor, tipo de entrada, origem e situação.
@@ -882,8 +1226,22 @@ E pode remover o cupom no checkout
 ### HU-102 — Relatório de origem das vendas · S · SY
 **Como** marketing, **quero** ver vendas por canal (orgânico, cupom, afiliado, UTM), **para** investir onde funciona.
 
+<!-- telas -->
+**Tela no protótipo:** R01 Relatórios
+
+<a href="../assets/telas/R01.png"><img src="../assets/telas/R01.png" alt="R01 · Relatórios" width="720"></a>
+
+<!-- /telas -->
+
 ### HU-103 — Relatório de check-in · S · SY
 **Como** produtor, **quero** relatório de presença (comparecimento x vendidos, horário de pico), **para** planejar próximos eventos.
+
+<!-- telas -->
+**Tela no protótipo:** R01 Relatórios
+
+<a href="../assets/telas/R01.png"><img src="../assets/telas/R01.png" alt="R01 · Relatórios" width="720"></a>
+
+<!-- /telas -->
 
 ### HU-104 — Relatório consolidado da produtora · C · NV
 **Como** produtor, **quero** ver indicadores de todos os meus eventos (receita, ticket médio, taxa de comparecimento), **para** decisões estratégicas.
@@ -901,6 +1259,13 @@ Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar
 ### HU-112 — Regras de venda · M · NV
 **Como** administrador do sistema, **quero** definir as regras padrão de venda, **para** que todos os eventos sigam as mesmas regras sem configurar de novo.
 
+<!-- telas -->
+**Tela no protótipo:** S03 Regras de venda
+
+<a href="../assets/telas/S03.png"><img src="../assets/telas/S03.png" alt="S03 · Regras de venda" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - **Tempo de reserva do carrinho: padrão 5 min**, configurável (5, 10, 15 ou 30 min). A cobrança Pix expira junto com a reserva e o link de cartão é cancelado quando ela expira. Boleto segue a HU-057.
 - Limite padrão de ingressos por pedido (padrão 6) e por CPF por evento (opcional).
@@ -912,6 +1277,13 @@ Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar
 ### HU-113 — Trilha de auditoria · M · NV
 **Como** administrador, **quero** registrar quem fez o quê, **para** rastreabilidade.
 
+<!-- telas -->
+**Tela no protótipo:** S08 Auditoria e LGPD
+
+<a href="../assets/telas/S08.png"><img src="../assets/telas/S08.png" alt="S08 · Auditoria e LGPD" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Registra: data/hora, usuário, ação, objeto (evento, lote, cupom, kit, conta de recebimento, usuário…), valor antes e depois, IP.
 - Ações obrigatórias: mudança de preço ou lote, publicação, adiamento e cancelamento, cortesias, reembolsos, check-in desfeito, conta de recebimento, parâmetros de venda, perfis e equipe, exportação de dados pessoais.
@@ -920,6 +1292,13 @@ Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar
 
 ### HU-114 — Gestão de consentimentos (LGPD) · M · NV
 **Como** administrador, **quero** registrar consentimentos de marketing e atender solicitações de titulares, **para** cumprir a LGPD.
+
+<!-- telas -->
+**Tela no protótipo:** S08 Auditoria e LGPD
+
+<a href="../assets/telas/S08.png"><img src="../assets/telas/S08.png" alt="S08 · Auditoria e LGPD" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Consentimento de marketing separado do aceite dos termos.
@@ -1007,6 +1386,13 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 ### HU-160 — Cadastrar kit · M · NV
 **Como** administrador do evento, **quero** cadastrar kits livremente, combinando itens, descontos e validades, **para** vender pacotes ao público na página do evento.
 
+<!-- telas -->
+**Tela no protótipo:** K02 Novo kit
+
+<a href="../assets/telas/K02.png"><img src="../assets/telas/K02.png" alt="K02 · Novo kit" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Campos do kit: nome, descrição, evento, **preço do kit**, quantidade de kits disponíveis e período de venda do kit. O kit é sempre **público** (aparece na página do evento, HU-168).
 - **Sem taxa de conveniência** no kit (decisão do negócio).
@@ -1019,6 +1405,13 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 
 ### HU-161 — Regras de desconto e validade por item do kit · M · NV
 **Como** administrador, **quero** definir para cada item do kit o desconto e o período em que o cupom pode ser usado, **para** montar as condições combinadas com cada cliente.
+
+<!-- telas -->
+**Tela no protótipo:** K02 Novo kit
+
+<a href="../assets/telas/K02.png"><img src="../assets/telas/K02.png" alt="K02 · Novo kit" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Tipos de desconto: **gratuito (100% — já pago no preço do kit)**, **percentual**, **valor fixo por ingresso** e **a definir** (HU-162).
@@ -1047,6 +1440,13 @@ Exemplos:
 ### HU-162 — Desconto a definir (acordo com patrocinadores) · M · NV
 **Como** administrador, **quero** vender ou emitir um kit com o desconto ainda **a definir**, **para** fechar o acordo com patrocinadores depois e só então liberar o valor.
 
+<!-- telas -->
+**Tela no protótipo:** K03 Definir desconto pendente
+
+<a href="../assets/telas/K03.png"><img src="../assets/telas/K03.png" alt="K03 · Definir desconto pendente" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - O item com desconto "a definir" gera os cupons normalmente, com status **"Desconto a definir"**.
 - Enquanto o valor não for informado, o cupom **pode ser usado, mas a compra sai sem desconto**. Antes de confirmar, o comprador vê o aviso "O desconto deste cupom ainda não foi definido. Se comprar agora, o ingresso sai sem desconto" e pode escolher esperar.
@@ -1060,6 +1460,13 @@ Exemplos:
 ### HU-163 — Vender ou emitir o kit · M · NV
 **Como** administrador, **quero** vender o kit ao público pelo checkout, **para** que o comprador receba os cupons logo após o pagamento.
 
+<!-- telas -->
+**Tela no protótipo:** K04 Kits na página do evento
+
+<a href="../assets/telas/K04.png"><img src="../assets/telas/K04.png" alt="K04 · Kits na página do evento" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - O kit aparece na página do evento em "Kits e pacotes"; o comprador paga o preço do kit pelo checkout normal (Pix/cartão, HU-053/054), **sem taxa de conveniência**. Os cupons são gerados quando o pagamento é confirmado.
 - Emissão manual para patrocinadores fica fora do escopo por enquanto (decisão do negócio: venda ao público).
@@ -1068,6 +1475,13 @@ Exemplos:
 
 ### HU-164 — Cupons individuais do kit · M · NV
 **Como** titular de um kit, **quero** receber um cupom individual para cada ingresso do kit, **para** distribuir às pessoas que vão ao evento.
+
+<!-- telas -->
+**Tela no protótipo:** K05 Meus kits
+
+<a href="../assets/telas/K05.png"><img src="../assets/telas/K05.png" alt="K05 · Meus kits" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - **Um cupom por ingresso**: código único, de **uso único** e válido para **uma** compra de **um** ingresso (o cupom é individual para a compra).
@@ -1078,6 +1492,13 @@ Exemplos:
 
 ### HU-165 — Resgatar ingresso com cupom de kit · M · NV
 **Como** comprador que recebeu um cupom de kit, **quero** usá-lo depois para comprar meu ingresso, **para** ter o desconto ou a gratuidade do kit.
+
+<!-- telas -->
+**Tela no protótipo:** K06 Resgatar cupom do kit
+
+<a href="../assets/telas/K06.png"><img src="../assets/telas/K06.png" alt="K06 · Resgatar cupom do kit" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 ```gherkin
@@ -1097,6 +1518,15 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 ### HU-166 — Reserva de capacidade para kits · M · NV
 **Como** administrador, **quero** que os ingressos dos kits vendidos fiquem garantidos no setor, **para** que o VIP não esgote antes de os titulares usarem os cupons.
 
+<!-- telas -->
+**Tela no protótipo:** K02 Novo kit · E01 Painel do evento: visão geral
+
+<a href="../assets/telas/K02.png"><img src="../assets/telas/K02.png" alt="K02 · Novo kit" width="720"></a>
+
+<a href="../assets/telas/E01.png"><img src="../assets/telas/E01.png" alt="E01 · Painel do evento: visão geral" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Opção por kit: **reservar capacidade ao vender o kit** (padrão: ligada). Cada cupom gerado bloqueia 1 lugar da capacidade do setor/categoria do item.
 - O mapa do local e o painel de vendas mostram "reservado para kits" separado de "vendido" e "disponível".
@@ -1107,6 +1537,15 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 ### HU-167 — Painel de kits · M · NV
 **Como** administrador, **quero** acompanhar os kits vendidos e o uso dos cupons, **para** controlar receita, descontos e pendências com patrocinadores.
 
+<!-- telas -->
+**Tela no protótipo:** K01 Kits do evento · E01 Painel do evento: visão geral
+
+<a href="../assets/telas/K01.png"><img src="../assets/telas/K01.png" alt="K01 · Kits do evento" width="720"></a>
+
+<a href="../assets/telas/E01.png"><img src="../assets/telas/E01.png" alt="E01 · Painel do evento: visão geral" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Por kit: vendidos/emitidos, receita, cupons gerados, usados, disponíveis, aguardando desconto e expirados, e desconto total concedido.
 - Filtro por titular e exportação CSV.
@@ -1114,6 +1553,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 ### HU-168 — Kits na página do evento · M · NV
 **Como** comprador, **quero** ver os kits públicos na página do evento, **para** comprar um pacote para meu grupo.
+
+<!-- telas -->
+**Tela no protótipo:** K04 Kits na página do evento
+
+<a href="../assets/telas/K04.png"><img src="../assets/telas/K04.png" alt="K04 · Kits na página do evento" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Seção "Kits e pacotes" com composição, preço, economia em relação aos ingressos avulsos e validade dos cupons.
@@ -1128,6 +1574,15 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 ### HU-170 — Setores e categorias no mapa do espaço · M · NV
 **Como** produtor, **quero** criar os setores e as categorias de ingresso desenhando no mapa do espaço (local), **para** que mapa, ingressos, cupons, kits e relatórios usem os mesmos nomes, sem um cadastro separado.
 
+<!-- telas -->
+**Tela no protótipo:** A01 Locais e mapa do espaço · T03b Mapa do espaço (edição)
+
+<a href="../assets/telas/A01.png"><img src="../assets/telas/A01.png" alt="A01 · Locais e mapa do espaço" width="720"></a>
+
+<a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Não há cadastro avulso de categorias: elas **nascem no editor do mapa do espaço** (HU-025), aberto pelo cadastro do local (HU-020).
 - Cada área desenhada recebe nome, cor, tipo (área livre ou assentos numerados), capacidade, categoria e se é **área de acessibilidade** (conta para a cota PCD, HU-029). Uma categoria pode reunir vários setores (HU-026).
@@ -1140,6 +1595,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 ### HU-171 — Tipos de entrada e regras de meia-entrada · M · NV
 **Como** produtor, **quero** cadastrar os tipos de entrada (inteira, meia-entrada e outros), com regra de preço e documentos exigidos, **para** criar ingressos sem repetir regras e cumprir a lei.
 
+<!-- telas -->
+**Tela no protótipo:** A02 Tipos de entrada
+
+<a href="../assets/telas/A02.png"><img src="../assets/telas/A02.png" alt="A02 · Tipos de entrada" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Campos: nome*, regra de preço (100% da inteira, 50% da inteira, valor fixo, gratuito), **grupo com direito** e **documentos aceitos** (texto exibido na página do evento e no check-in), se entra na **cota de meia-entrada** (40% — Lei 12.933/2013) e se exige conferência na portaria (HU-074).
 - Exemplos de configuração: Inteira; Meia-entrada estudante (carteira CIE); Meia-entrada idoso (documento com foto, 60+); Meia-entrada PCD e acompanhante; Meia ID Jovem; Promocional (valor fixo, sem documento).
@@ -1150,6 +1612,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 ### HU-172 — Políticas e textos legais · M · NV
 **Como** administrador, **quero** manter os Termos de Uso, a Política de Privacidade e as políticas padrão de cancelamento, transferência e meia-entrada, **para** exibi-las no site e registrar o aceite do comprador.
 
+<!-- telas -->
+**Tela no protótipo:** S04 Políticas e textos legais
+
+<a href="../assets/telas/S04.png"><img src="../assets/telas/S04.png" alt="S04 · Políticas e textos legais" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Cada texto tem versões; publicar uma nova versão não apaga as anteriores.
 - O pedido guarda a versão aceita pelo comprador (data, hora, IP).
@@ -1159,6 +1628,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 ### HU-173 — Modelos de e-mail · M · OD
 **Como** produtor, **quero** editar os modelos de e-mail enviados pelo sistema, **para** usar a linguagem da produtora.
+
+<!-- telas -->
+**Tela no protótipo:** S05 Modelos de e-mail
+
+<a href="../assets/telas/S05.png"><img src="../assets/telas/S05.png" alt="S05 · Modelos de e-mail" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Modelos de exemplo: confirmação do pedido com ingresso, aguardando pagamento, Pix expirado, boleto emitido, lembrete antes do evento, evento adiado, evento cancelado, reembolso concluído, cupons do kit, desconto de kit definido, cortesia, convite da equipe.
@@ -1171,6 +1647,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 ### HU-174 — Parceiros e patrocinadores · S · NV
 **Como** produtor, **quero** cadastrar parceiros e patrocinadores (nome, CNPJ/CPF, contato, e-mail), **para** emitir cortesias em lote e vender kits de patrocínio sabendo para quem foram.
 
+<!-- telas -->
+**Tela no protótipo:** A03 Parceiros
+
+<a href="../assets/telas/A03.png"><img src="../assets/telas/A03.png" alt="A03 · Parceiros" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Usado na emissão de cortesias (HU-035) e opcionalmente no kit (HU-163) e no cupom (HU-136).
 - Relatório por parceiro: cortesias, kits e cupons usados.
@@ -1178,6 +1661,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 ### HU-175 — Clientes e pedidos · M · SY
 **Como** administrador ou produtor, **quero** localizar um cliente e seus pedidos, **para** resolver chamados (reenviar ingresso, corrigir nome, cancelar).
+
+<!-- telas -->
+**Tela no protótipo:** A04 Clientes e pedidos
+
+<a href="../assets/telas/A04.png"><img src="../assets/telas/A04.png" alt="A04 · Clientes e pedidos" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - Busca por nome, e-mail, CPF ou nº do pedido.
@@ -1188,6 +1678,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 ### HU-176 — Equipe da portaria por evento · M · NV
 **Como** produtor, **quero** escolher quem trabalha na portaria de cada evento e entregar o acesso pelo celular, **para** que o check-in funcione no dia sem configurar nada na hora.
+
+<!-- telas -->
+**Tela no protótipo:** E06 Equipe da portaria
+
+<a href="../assets/telas/E06.png"><img src="../assets/telas/E06.png" alt="E06 · Equipe da portaria" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - No evento: lista de usuários com perfil Portaria (HU-005) e, se houver, o portão de cada um (portões e restrição por setor: HU-073, Release 2).
@@ -1210,6 +1707,15 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 ### HU-178 — Versionar e aplicar mapa do local · M · NV
 **Como** produtor, **quero** publicar versões do mapa e escolher qual usar no evento, **para** reaproveitar o local sem alterar vendas existentes.
 
+<!-- telas -->
+**Tela no protótipo:** A01 Locais e mapa do espaço · T03b Mapa do espaço (edição)
+
+<a href="../assets/telas/A01.png"><img src="../assets/telas/A01.png" alt="A01 · Locais e mapa do espaço" width="720"></a>
+
+<a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Criar rascunho de uma versão existente, editar setores e assentos e validar capacidade e vínculos antes de publicar.
 - Registrar o identificador da versão usada no evento. Aplicar outra versão exige revisar ingressos, cupons e kits vinculados.
@@ -1224,6 +1730,13 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 ### HU-180 — Acompanhar solicitações de privacidade · M · NV
 **Como** responsável pelos dados da produtora, **quero** registrar e acompanhar solicitações de titulares, **para** executar o atendimento com rastreabilidade.
+
+<!-- telas -->
+**Tela no protótipo:** S08 Auditoria e LGPD
+
+<a href="../assets/telas/S08.png"><img src="../assets/telas/S08.png" alt="S08 · Auditoria e LGPD" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite**
 - A ficha registra protocolo, tipo, solicitante, responsável, situação e histórico das ações. O acesso exige permissão específica e confirmação de identidade antes de entregar ou alterar dados.

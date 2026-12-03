@@ -17,6 +17,10 @@ Baixe [gestao-de-shows-prototipo.html](gestao-de-shows-prototipo.html) e abra no
 
 Baixe [administracao.html](administracao.html) e abra no navegador. A demonstração inclui busca, edição, situação dos cadastros e navegação para as telas de configurações, financeiro, relatórios, operação e portaria. [Fluxos e matriz de cobertura](../docs/planejamento/administracao.md).
 
+## Imagens das telas
+
+Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o código da tela no nome (`E01.png`, `S02.png`…). As imagens aparecem nas HUs, logo antes dos critérios de aceite. Para gerar de novo depois de mudar um quadro, veja [`capturas/`](capturas/README.md).
+
 ## Quadros
 
 | Arquivo | Telas | Seção do fluxo |
