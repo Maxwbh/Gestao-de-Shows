@@ -30,7 +30,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
       <a href="Relatorios.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Relatórios</a>
       <a href="Configuracoes.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Configurações</a>
     </nav>
-    <span style="font-size: 14px; color: #5F6C88">Produtora X</span>
+    <span style="font-size: 14px; color: #5F6C88">Expressar</span>
   </header>
 
   <main style="max-width: 1200px; margin: 0 auto; padding: 32px">
@@ -43,11 +43,11 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
     </div>
     <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px">
       <label style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Buscar código
-        <input placeholder="Ex.: SHOW10" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"></label>
+        <input placeholder="Ex.: EXPRESSAR10" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"></label>
       <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Evento
-        <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Todos</option><option>Show Banda Y</option><option>Festival Z</option></select></label>
+        <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Todos</option><option>Festival Expressar 2026</option><option>Festival Expressar 2025</option><option>Festival Expressar 2027</option></select></label>
       <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Status
-        <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Todos</option><option>Ativo</option><option>Pausado</option><option>Esgotado</option></select></label>
+        <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Todos</option><option>Ativo</option><option>Pausado</option><option>Esgotado</option><option>Inativo</option></select></label>
     </div>
 
     <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
@@ -81,7 +81,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
         <sc-if value="{{ form }}" hint-placeholder-val="{{ true }}">
           <div style="display: flex; flex-direction: column; gap: 16px">
             <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Evento *
-              <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Show Banda Y — 15/03</option><option>Festival de Verão 2027 — 14/02</option></select></label>
+              <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Festival Expressar 2026 — 19/12 e 20/12</option><option>Festival Expressar 2027 — sem data (rascunho)</option></select></label>
             <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">
               <span>Código *</span>
               <div style="display: flex; gap: 8px">
@@ -106,10 +106,10 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
             <sc-if value="{{ more }}" hint-placeholder-val="{{ false }}">
               <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 13px; font-weight: 600; color: #5F6C88">
                 <label style="display: flex; flex-direction: column; gap: 4px">Válido de<input value="02/12/2026" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
-                <label style="display: flex; flex-direction: column; gap: 4px">Até<input value="15/03/2027" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px">Até<input value="20/12/2026" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
                 <label style="display: flex; flex-direction: column; gap: 4px">Limite total<input value="50" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
                 <label style="display: flex; flex-direction: column; gap: 4px">Usos por CPF<input value="1" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
-                <label style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px">Aplicar a<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Todas as categorias</option><option>VIP</option><option>Central</option><option>Lateral</option><option>Setor Norte</option></select></label>
+                <label style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px">Aplicar a<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Todas as categorias</option><option>Plateia</option><option>Mezanino</option><option>PCD</option><option>Cadeirantes</option></select></label>
               </div>
             </sc-if>
             <div style="background: #F4F7FC; border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 1.5">
@@ -126,10 +126,10 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
         <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; flex-direction: column; gap: 14px">
             <div style="display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 8px; background: #E5F5EC; color: #047857; font-size: 14px; font-weight: 600">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{{ code }} · {{ discShort }} · Show Banda Y</div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{{ code }} · {{ discShort }} · Festival Expressar 2026</div>
             <button onClick="{{ copyCode }}" style="min-height: 48px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{ copyCodeLabel }}</button>
             <button onClick="{{ copyLink }}" style="min-height: 48px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{ copyLinkLabel }}</button>
-            <span style="font-size: 13px; color: #5F6C88; overflow-wrap: anywhere">gestaodeshows.com.br/e/show-banda-y?cupom={{ code }}</span>
+            <span style="font-size: 13px; color: #5F6C88; overflow-wrap: anywhere">gestaodeshows.com.br/e/festival-expressar-2026?cupom={{ code }}</span>
             <div style="display: flex; align-items: center; gap: 14px">
               <div aria-hidden="true" style="width: 96px; height: 96px; border-radius: 8px; background: repeating-conic-gradient(#0B1533 0 25%, #FFFFFF 0 50%) 0 0 / 16px 16px; border: 6px solid #FFFFFF; outline: 1px solid #DDE5F2"></div>
               <button style="min-height: 44px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Baixar QR Code</button>
@@ -152,11 +152,11 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = {
-      drawer: false, done: false, more: false, dup: false, type: 'pct', code: 'SHOW10-K7P2', copied: '',
+      drawer: false, done: false, more: false, dup: false, type: 'pct', code: 'EXPR10-K7P2', copied: '',
       rows: [
-        { code: 'VIP20', event: 'Show Banda Y', disc: 'R$ 20,00', uses: '3 / ∞', active: true },
-        { code: 'LANCA15', event: 'Festival de Verão 2026', disc: '15%', uses: '42 / 100', active: false },
-        { code: 'BLACK', event: '3 eventos', disc: '25%', uses: '100 / 100', active: true, soldOut: true }
+        { code: 'EXPRESSAR10', event: 'Festival Expressar 2026', disc: '10%', uses: '37 / 100', active: true },
+        { code: 'FAMILIA20', event: 'Festival Expressar 2026', disc: 'R$ 20,00', uses: '12 / ∞', active: true },
+        { code: 'ALUNO15', event: 'Festival Expressar 2025', disc: '15%', uses: '42 / 100', active: false, ended: true }
       ]
     };
   }
@@ -172,11 +172,11 @@ class Component extends DCLogic {
     const pill = (on) => 'min-height:44px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
     const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:' + bg + ';color:' + fg;
     const rows = s.rows.map((r, i) => {
-      const status = r.soldOut ? 'Esgotado' : r.active ? 'Ativo' : 'Pausado';
+      const status = r.ended ? 'Inativo (evento realizado)' : r.soldOut ? 'Esgotado' : r.active ? 'Ativo' : 'Pausado';
       return { ...r, status,
         badge: r.soldOut ? badge('#FDE7DA', '#8A3A0E') : r.active ? badge('#E5F5EC', '#047857') : badge('#F4F7FC', '#5F6C88'),
-        toggleLabel: r.active ? 'Pausar' : 'Reativar',
-        toggle: () => this.setState({ rows: s.rows.map((x, j) => j === i ? { ...x, active: !x.active } : x) }) };
+        toggleLabel: r.ended ? 'Encerrado' : r.active ? 'Pausar' : 'Reativar',
+        toggle: () => r.ended ? null : this.setState({ rows: s.rows.map((x, j) => j === i ? { ...x, active: !x.active } : x) }) };
     });
     return {
       rows,
@@ -184,20 +184,20 @@ class Component extends DCLogic {
       drawerTitle: s.done ? 'Cupom criado' : 'Novo cupom',
       openNew: () => this.setState({ drawer: true, done: false, dup: false, copied: '' }),
       close: () => this.setState({ drawer: false, done: false }),
-      again: () => this.setState({ done: false, dup: false, copied: '', code: 'SHOW10-' + Math.random().toString(36).slice(2, 6).toUpperCase() }),
+      again: () => this.setState({ done: false, dup: false, copied: '', code: 'EXPR10-' + Math.random().toString(36).slice(2, 6).toUpperCase() }),
       code: s.code, dup: s.dup,
       codeBox: s.dup ? 'border:2px solid #B42318;background:#FFF7F7' : 'border:1px solid #CBD5E1;background:#FFFFFF',
-      gen: () => this.setState({ dup: false, code: 'SHOW10-' + Math.random().toString(36).slice(2, 6).toUpperCase() }),
-      tryDup: () => this.setState({ dup: true, code: 'VIP20' }),
+      gen: () => this.setState({ dup: false, code: 'EXPR10-' + Math.random().toString(36).slice(2, 6).toUpperCase() }),
+      tryDup: () => this.setState({ dup: true, code: 'FAMILIA20' }),
       types: TYPES.map(t => ({ ...t, style: pill(t.id === s.type), pick: () => this.setState({ type: t.id }) })),
       valueText: cur.value, discShort: cur.short,
       more: s.more, moreLabel: s.more ? '⌄ Menos opções' : '› Mais opções (validade, limites, ingressos)',
       toggleMore: () => this.setState({ more: !s.more }),
-      summary: cur.text + (s.more ? ' em todos os ingressos do Show Banda Y, de 02/12/2026 a 15/03/2027, até 50 usos (1 por CPF).' : ' em todos os ingressos do Show Banda Y, válido até o fim das vendas.'),
+      summary: cur.text + (s.more ? ' em todos os ingressos do Festival Expressar 2026 (qualquer sessão), de 02/12/2026 a 20/12/2026, até 50 usos (1 por CPF).' : ' em todos os ingressos do Festival Expressar 2026 (qualquer sessão), válido até o fim das vendas.'),
       noLimit: !s.more,
       save: () => {
         if (s.dup) return;
-        this.setState({ done: true, rows: [{ code: s.code, event: 'Show Banda Y', disc: cur.short, uses: s.more ? '0 / 50' : '0 / ∞', active: true }].concat(s.rows) });
+        this.setState({ done: true, rows: [{ code: s.code, event: 'Festival Expressar 2026', disc: cur.short, uses: s.more ? '0 / 50' : '0 / ∞', active: true }].concat(s.rows) });
       },
       copyCodeLabel: s.copied === 'code' ? 'Código copiado ✓' : 'Copiar código',
       copyLinkLabel: s.copied === 'link' ? 'Link copiado ✓' : 'Copiar link com cupom aplicado',
