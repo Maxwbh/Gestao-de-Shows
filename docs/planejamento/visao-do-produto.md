@@ -15,6 +15,41 @@ Construir o sistema próprio de **uma única produtora**, que cubra o ciclo comp
 
 > **Decisão (02/12/2026):** o sistema atende **uma única produtora**, com cerca de 2 eventos por ano e 400 pessoas por evento. O dinheiro das vendas cai **direto na conta bancária da produtora**, pela [Cobranca-API](https://github.com/Maxwbh/cobranca-api). Não há cadastro de várias produtoras, aprovação de organizações nem repasse.
 
+## 2.1 Cliente foco: Escola de Dança Expressar
+
+> **Decisão (03/12/2026):** a M&S do Brasil desenvolve o sistema **focado na Expressar Sete Lagoas**, escola de dança com 40 anos de tradição em Sete Lagoas/MG. A Expressar é a "produtora única" do sistema.
+
+O evento principal é o **festival de fim de ano** da escola. Em 2026 ele se chamou "Festival Expressar — Além da Terra do Nunca", com duas sessões, em 19 e 20/12/2026 às 16h30, no UNIFEMM (Sete Lagoas/MG). A venda atual é feita pela [Sympla](https://www.sympla.com.br/evento/festival-expressar---alEm-da-terra-do-nunca/3645358).
+
+**Como a Expressar vende hoje**
+
+```mermaid
+timeline
+    title Calendário de vendas do festival (D = dia do espetáculo)
+    D-120 a D-90 : Abre a venda dos kits (alunos e famílias)
+                 : O dinheiro dos kits paga local, iluminação e demais contratações
+    D-60         : Abre a venda geral de ingressos
+                 : Titulares de kit resgatam os ingressos junto com o público
+    D            : Espetáculo em uma ou mais sessões
+```
+
+| Ponto | Decisão do cliente | Onde está |
+|---|---|---|
+| O que vem no kit | Só ingressos do espetáculo (cupons de ingresso) | HU-160, HU-161 |
+| Quem compra o kit | Qualquer pessoa com o link; sem validação de matrícula | HU-163, HU-168 |
+| Pagamento do kit | À vista: Pix ou cartão em até 12x, como o ingresso | HU-053, HU-054, HU-163 |
+| Escolha do lugar | O titular do kit escolhe o lugar no resgate, **junto com o público**, quando a venda geral abre | HU-165, HU-181 |
+| Calendário | Kits 90 a 120 dias antes; venda geral cerca de 60 dias antes; as datas são configuráveis por evento | HU-181, HU-147 |
+| Caixa | O dinheiro dos kits financia a produção antes da venda geral | HU-182 |
+| Sessões | O festival pode ter mais de uma sessão | HU-015 |
+
+**Pontos a confirmar com a Expressar**
+
+1. Capacidade e mapa do auditório do UNIFEMM (lugares numerados ou não, setores e lugares PCD).
+2. Se o cupom do kit vale para qualquer sessão ou para uma sessão definida no kit.
+3. Preços, meia-entrada e política de cancelamento. Na Sympla, aceita-se cancelamento até 7 dias após a compra, desde que pedido até 48 h antes do evento.
+4. Cartão em 12x: o banco paga a escola mês a mês, salvo antecipação. Como o dinheiro dos kits paga as contratações, confirmar com a escola se ela antecipa os recebíveis no banco (HU-182).
+
 ## 3. Inspirações
 
 | Fonte | O que aproveitar |
@@ -34,6 +69,7 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [
 | Persona | Descrição | Objetivo principal |
 |---|---|---|
 | **Comprador / Participante** | Pessoa que compra e usa o ingresso | Encontrar o show, comprar rápido e entrar sem fila |
+| **Família do aluno (titular do kit)** | Aluno da escola ou responsável que compra o kit meses antes e depois resgata os ingressos da família | Garantir os ingressos cedo e escolher bons lugares quando a venda abrir |
 | **Produtor (Organizador)** | Dono do evento | Vender mais, controlar receita e operação |
 | **Colaborador do Produtor** | Equipe (financeiro, marketing, portaria) | Executar sua função com permissão restrita |
 | **Operador de Portaria** | Faz check-in no dia | Validar ingressos de forma rápida e segura, inclusive offline |
