@@ -1,5 +1,7 @@
 # Revisão: HUs × protótipo × fluxos
 
+> **Atualizado em 03/12/2026:** mapa, setores e lugares numerados saíram do MVP; ver branch `release-3-mapa-setores`. O MVP vende 1 ingresso do espetáculo por sessão (Inteira e Meia, em qualquer lugar); PCD e cadeirantes ficam fora do sistema. As HUs do antigo EP03 (exceto HU-020) e as HUs 073, 166, 170 e 178 foram excluídas desta branch, e as telas T03b, T03c, A05 e A06 saíram do protótipo. As menções a mapa, setores, assentos, cota PCD e reserva para kits abaixo são históricas.
+
 > **Atualização 03/12/2026 — administração.** As HUs da administração foram revisadas, e o novo épico EP15 (Cadastros da administração, HU-170 a HU-177) foi criado junto com a HU-007 (Conta de recebimento). Também foram criadas as telas que faltavam:
 > - Configurações S01–S08
 > - Cadastros A01–A05
@@ -17,7 +19,6 @@
 > - **Continuam abertas (lado do comprador):** C1, C3, C4, C9, C10, C12, C14 e C15.
 >
 > **Atualização 03/12/2026 — decisões do Maxwell:**
-> - Setores e categorias são desenhados no mapa do espaço; não há cadastro separado (HU-170). Por isso o "Setor Norte" entrou no mapa de exemplo e a C6 está resolvida.
 > - A taxa de conveniência é configurada no cadastro da produtora: R$, % ou não cobrar.
 > - Na conta de recebimento ficam os meios de pagamento aceitos (Pix, Cartão, Boleto) e o cartão em até 12x: de 1x a 6x sem juros, de 7x a 12x com juros. A HU-054 foi reescrita para usar o link do C6, o que resolve a C1.
 > - A reserva passou a 5 min, configurável (C3 resolvida).
@@ -29,12 +30,9 @@
 > - **Porte do exemplo:** Arena Centro com 450 lugares em todas as telas e HUs (VIP 140, Central 170, Lateral 80, Setor Norte 40, PCD 20), com a cota PCD recalculada para 9 lugares. Os números de 2.000 e 400 lugares saíram (C13 resolvida).
 > - **Eventos de exemplo coerentes:** Show Banda Y publicado (275/450), Festival de Verão 2027 em rascunho e Festival de Verão 2026 realizado.
 > - **Termos antigos:** "Pista/Camarote" e "taxa de serviço" foram trocados nas HUs, nos wireframes do administrador e no glossário.
-> - **Assistente:** mostra o mapa do espaço copiado para o evento (setores e categorias vêm do cadastro do local).
 > - **Lacunas preenchidas:**
 >   - modelos de e-mail "Boleto emitido" e "Desconto do kit definido";
 >   - complemento e observações no cadastro do local;
->   - atalho para o mapa no painel do evento;
->   - reserva para kits igual no painel e na tela de kits (54 lugares: VIP 38, Setor Norte 16).
 >
 > **Atualizado em 03/12/2026 — cupons de kit:** não existe resgate nem troca de cupom por ingresso. O ingresso é sempre comprado na tela de compra, com o cupom do kit incluído (qualquer valor em R$ ou %, inclusive 100%, ou a definir). Reserva de lugares para kits só existe em setor de lugares numerados; em área livre (todo o Festival Expressar) não há reserva. As menções a "resgate" e "reservado para kits" abaixo são registro da revisão anterior (HU-160 a HU-166).
 >
@@ -65,9 +63,7 @@ Revisão de 03/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../pr
 | | HU-012 Publicar | ✓ | Revisão + T07 |
 | | HU-016 Perguntas de inscrição | ◐ | Só o link "Mais opções" |
 | | HU-017 Adiar · HU-018 Cancelar | ✗ | |
-| EP03 | HU-021, 022, 023, 025, 028, 029 | ✓ | Mapa do local e mapa de assentos |
-| | HU-020 Cadastro de locais | ◐ | Botão "+ Novo local" sem formulário |
-| | HU-026 Setor × categoria | ◐ | Categorias existem no mapa, mas a etapa Ingressos não as usa (C5) |
+| EP03 | HU-020 Cadastro de locais | ◐ | Botão "+ Novo local" sem formulário |
 | EP04 | HU-030 Tipos de ingresso · HU-031 Lotes | ◐ | Ingressos sem a coluna Categoria/Setor |
 | | HU-032 Meia-entrada | ◐ | Só o texto dos 40% |
 | | HU-035 Cortesias | ✗ | |
@@ -87,7 +83,6 @@ Revisão de 03/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../pr
 | EP13 | HU-120, 121, 122 | W | B07 |
 | EP14 | HU-160, 161, 162, 164, 165, 167, 168 | ✓ | Kits (administrador e comprador) |
 | | HU-163 Vender o kit | ◐ | Compra sem os dados do titular (C9) |
-| | HU-166 Reserva para kits | ◐ | Mapa do local não mostra "reservado para kits" (C12). Atualizado em 03/12/2026: reserva só em setor de lugares numerados |
 
 ## 3. Fluxo do administrador (revisado)
 

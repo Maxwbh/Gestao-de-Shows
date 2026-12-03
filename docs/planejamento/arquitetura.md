@@ -8,8 +8,8 @@
 |---|---|---|
 | Aplicação | Django em monólito modular | Eventos, catálogos, reservas, cupons, kits, pedidos, pagamentos, emissão, portaria e administração |
 | Banco | PostgreSQL | Fonte de verdade para estoque, pedidos, cupons de kit e check-in |
-| Interface | Templates Django + HTMX e JavaScript no mapa | Painel, vitrine e checkout responsivos com a identidade M&S do Brasil |
-| API | Django REST Framework com contrato OpenAPI | Mapa, check-in móvel e recebimento de eventos de pagamento |
+| Interface | Templates Django + HTMX | Painel, vitrine e checkout responsivos com a identidade M&S do Brasil |
+| API | Django REST Framework com contrato OpenAPI | Check-in móvel e recebimento de eventos de pagamento |
 | Tarefas | Worker assíncrono e Redis | Emissão, e-mail, lembretes e limpeza de reservas. A escolha entre Celery e Django-Q permanece aberta |
 | Entrega | Docker Compose e GitHub Actions | Ambientes reproduzíveis e verificações automatizadas |
 
@@ -18,7 +18,7 @@
 ```mermaid
 flowchart TD
   U["Produtor e comprador"] --> W["Telas Django"]
-  P["Portaria móvel e mapa"] --> R["API REST"]
+  P["Portaria móvel"] --> R["API REST"]
   W --> D["Serviços de domínio"]
   R --> D
   D --> B[("PostgreSQL")]
@@ -42,7 +42,7 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 | Uma única produtora | Um `tenant_id` fixo + cofre de credenciais | Dinheiro direto na conta da produtora |
 
 **Pontos de atenção**
-1. **Link de cartão × reserva do lugar:** o link vale 7 dias e a reserva, minutos. Ao expirar a reserva, cancelar o link (`DELETE /checkout/{id}`); pagamento que chegar depois vai para tratamento financeiro.
+1. **Link de cartão × reserva do ingresso:** o link vale 7 dias e a reserva, minutos. Ao expirar a reserva, cancelar o link (`DELETE /checkout/{id}`); pagamento que chegar depois vai para tratamento financeiro.
 2. **Estorno de cartão:** não existe rota na Cobranca-API (só devolução de Pix e cancelamento do link). Necessário para o arrependimento em 7 dias e para evento cancelado.
 3. **Cartão depende do C6:** sem convênio, só Pix.
 
@@ -50,8 +50,7 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 
 | Tema | Regra | Django |
 |---|---|---|
-| Disputa pelo assento | Restrição única (sessão, assento) para reserva ativa ou ingresso | Constraint única + `select_for_update` |
-| Estoque de área livre e reserva de kits (setor numerado) | Baixa condicional atômica | `F()` + filtro em `transaction.atomic` |
+| Estoque da sessão | Baixa condicional atômica da capacidade da sessão (ingresso sem lugar marcado) | `F()` + filtro em `transaction.atomic` |
 | Reserva no checkout | Expira em 5 min (configurável) e devolve o saldo | Worker assíncrono |
 | Compra com cupom de kit | Um cupom dá desconto em uma compra de um ingresso, uma única vez | Constraint única |
 | Eventos de pagamento | Chave única por evento recebido | Tabela + constraint |

@@ -10,19 +10,19 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 |---|---|---|
 | EP01 | Contas e Permissões | HU-001 a HU-007 |
 | EP02 | Gestão de Eventos | HU-010 a HU-019, HU-140 a HU-147 (facilidade de criação) |
-| EP03 | Local, Setores e Mapa de Assentos | HU-020 a HU-029 |
+| EP03 | Local do evento | HU-020 (mapa, setores e lugares numerados: Release 3, branch `release-3-mapa-setores`) |
 | EP04 | Ingressos, Lotes e Combos | HU-030 a HU-039 |
 | EP05 | Vitrine e Descoberta | HU-040 a HU-045 |
 | EP06 | Carrinho, Checkout e Pagamento | HU-050 a HU-059 |
 | EP07 | Área do Participante | HU-060 a HU-066 |
-| EP08 | Check-in e Credenciamento | HU-070 a HU-077 |
+| EP08 | Check-in e Credenciamento | HU-070 a HU-072, HU-074 a HU-077 |
 | EP09 | Financeiro e Recebimentos | HU-080 a HU-086 |
 | EP10 | Marketing e Comunicação | HU-090 a HU-096, HU-130 a HU-137 (cupons) |
 | EP11 | Relatórios e Painéis | HU-100 a HU-104 |
 | EP12 | Administração do sistema e LGPD | HU-110 a HU-116 |
 | EP13 | Confirmação, emissão e entrega | HU-120 a HU-122 |
-| EP14 | Kits de ingressos e cupons de kit | HU-160 a HU-168, HU-181, HU-182 |
-| EP15 | Cadastros da administração | HU-170 a HU-180 |
+| EP14 | Kits de ingressos e cupons de kit | HU-160 a HU-165, HU-167, HU-168, HU-181, HU-182 |
+| EP15 | Cadastros da administração | HU-171 a HU-177, HU-179, HU-180 |
 
 ## Prioridade 1 — Jornada do administrador
 
@@ -30,16 +30,15 @@ O desenvolvimento começa pelo **administrador do evento**, nesta ordem. A visã
 
 | Passo | O que o administrador faz | HUs |
 |---|---|---|
-| 0. Configurar a produtora (uma vez) | Dados da produtora e taxa de conveniência, conta de recebimento testada com meios de pagamento e parcelas, regras de venda, equipe e perfis, cadastros base (locais com o mapa do espaço, tipos de entrada, políticas, modelos de e-mail) | HU-003, HU-004, HU-005, HU-007, HU-020, HU-112, HU-170 a HU-173, HU-177 |
-| 1. Criar o evento | Assistente em 4 etapas, rascunho automático, pré-visualização, checklist e publicação | HU-010, HU-011, HU-012, HU-016, HU-140 a HU-144 |
+| 0. Configurar a produtora (uma vez) | Dados da produtora e taxa de conveniência, conta de recebimento testada com meios de pagamento e parcelas, regras de venda, equipe e perfis, cadastros base (locais, tipos de entrada, políticas, modelos de e-mail) | HU-003, HU-004, HU-005, HU-007, HU-020, HU-112, HU-171 a HU-173, HU-177 |
+| 1. Criar o evento | Assistente em 4 etapas, com o ingresso do espetáculo (Inteira e Meia, em qualquer lugar) e a capacidade por sessão; rascunho automático, pré-visualização, checklist e publicação | HU-010, HU-011, HU-012, HU-016, HU-140 a HU-144 |
 | 2. Criar os cupons | Cupom rápido, tipos de desconto, regras de uso, link com cupom e gestão | HU-090, HU-130 a HU-132, HU-134, HU-135 |
-| 3. Definir os espaços | Mapa do local com setores (área livre ou assentos numerados), categorias de ingresso e cota PCD do evento | HU-020, HU-021, HU-022, HU-025, HU-026, HU-029 |
-| 4. Venda de kits | Kits com vários ingressos e descontos, gerando cupons individuais usados depois na compra do ingresso | HU-160 a HU-168 |
+| 3. Venda de kits | Kits com vários ingressos e descontos, gerando cupons individuais usados depois na compra do ingresso | HU-160 a HU-165, HU-167, HU-168 |
 
 Observações da ordem:
 - O passo 0 é feito uma vez na instalação. Sem a conta de recebimento testada (HU-007), o evento pode ser criado, mas não publicado com ingressos pagos (HU-012, HU-143).
-- No passo 2 os cupons podem ser criados antes dos espaços; a restrição de cupom por setor/categoria (HU-132) fica disponível assim que o passo 3 existir.
-- Os kits (passo 4) dependem dos passos 2 e 3: geram cupons e podem limitar cada cupom a um setor (ex.: VIP, Setor Norte).
+- Os kits (passo 3) dependem dos passos 1 e 2: geram cupons, e cada cupom vale 1 ingresso do espetáculo, em qualquer lugar.
+- Mapa do espaço, setores e lugares numerados ficam para a Release 3; o material está na branch `release-3-mapa-setores`.
 
 ### Mapa da administração (menu × telas × HUs)
 
@@ -49,16 +48,15 @@ Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits �
 |---|---|---|---|
 | Eventos | Meus eventos (estágios) | HU-011 | T01 |
 | | Assistente de criação, prévia, checklist, publicação | HU-010, 012, 140 a 144 | T02–T05, T07 |
-| | Mapa do evento (cópia do mapa do espaço) e assentos | HU-021, 022, 025, 026, 029 | T03b, T03c |
-| | Painel do evento: visão geral | HU-100, 167, 166 | E01 |
+| | Painel do evento: visão geral | HU-100, 167 | E01 |
 | | Participantes | HU-101 | E02 |
 | | Cortesias | HU-035 | E03 |
 | | Perguntas de inscrição | HU-016 | E04 |
 | | Adiar ou cancelar evento | HU-017, 018 | E05 |
 | | Equipe da portaria do evento | HU-176 | E06 |
 | Cupons | Lista, criação e gestão | HU-090, 130 a 132, 134, 135 | C01–C04 |
-| Kits | Kits do evento selecionado | HU-160 a 162, 166, 167 | K01–K03 |
-| Cadastros | Locais e mapa do espaço (setores e categorias desenhados no mapa) | HU-020, 170, 025, 026 | A01, T03b |
+| Kits | Kits do evento selecionado | HU-160 a 162, 167 | K01–K03 |
+| Cadastros | Locais (nome, endereço, capacidade) | HU-020 | A01 |
 | | Tipos de entrada e meia-entrada | HU-171, 032 | A02 |
 | | Parceiros e patrocinadores | HU-174 | A03 |
 | | Clientes e pedidos | HU-175 | A04 |
@@ -75,7 +73,7 @@ Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits �
 | | Auditoria e LGPD | HU-113, 114 | S08 |
 | Portaria (celular) | Leitura de QR, alertas, busca manual | HU-070, 074, 071 | P01–P03 |
 
-Regras que valem para todos os cadastros estão na HU-177. Setores e categorias não têm cadastro próprio: são desenhados no mapa do espaço (HU-170).
+Regras que valem para todos os cadastros estão na HU-177.
 
 ---
 
@@ -208,7 +206,7 @@ Então a publicação é bloqueada com o link "Configurar conta de recebimento"
 | Pode… | Administrador | Produtor | Financeiro | Marketing | Portaria |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Configurações, conta de recebimento, equipe | ✓ | | | | |
-| Cadastros (locais e mapa do espaço, tipos de entrada, políticas, modelos) | ✓ | ✓ | | | |
+| Cadastros (locais, tipos de entrada, políticas, modelos) | ✓ | ✓ | | | |
 | Criar, editar, publicar, adiar e cancelar evento | ✓ | ✓ | | | |
 | Cupons e kits | ✓ | ✓ | | ✓ | |
 | Participantes e cortesias | ✓ | ✓ | ver | ver | |
@@ -323,9 +321,9 @@ E ele não aparece na vitrine pública
 **Critérios de aceite**
 - Cada sessão tem capacidade e ingressos próprios.
 - O comprador escolhe a sessão antes de escolher os ingressos.
-- Cada sessão usa o mapa do evento com capacidade e lugares próprios; vender um lugar numa sessão não afeta a outra.
+- Cada sessão tem o mesmo ingresso do espetáculo (Inteira e Meia, em qualquer lugar) e capacidade própria (ex.: 600 no UNIFEMM); vender numa sessão não afeta a outra.
 - O kit é **do evento** (decisão da Expressar, 03/12/2026): o cupom vale para qualquer sessão, e o comprador escolhe a sessão na tela de compra, onde inclui o cupom.
-- A reserva de lugares para kits (HU-166) só existe em setor de lugares numerados: fica no total do evento e baixa da sessão escolhida na compra com cupom. O painel avisa quando os cupons ainda não usados passam da capacidade livre de uma das sessões (em área livre, só como informação).
+- Não há reserva de lugares para kits. O painel informa quando os cupons ainda não usados passam da capacidade livre de uma das sessões, só como informação.
 
 ### HU-016 — Perguntas de inscrição · M · OD
 **Como** produtor, **quero** configurar perguntas personalizadas (texto, múltipla escolha, sim/não) por participante ou por pedido, **para** coletar informações necessárias (tamanho de camiseta, restrição alimentar etc.).
@@ -346,7 +344,7 @@ E ele não aparece na vitrine pública
 
 **Critérios de aceite**
 - Pergunta pode ser obrigatória ou opcional.
-- Pergunta pode ser vinculada a categorias ou tipos de entrada específicos.
+- Pergunta pode ser vinculada a tipos de entrada específicos.
 - Respostas aparecem na lista de participantes e na exportação.
 - Depois da primeira venda, a pergunta não pode mudar de tipo nem ser excluída, só desativada (as respostas já dadas ficam).
 
@@ -431,7 +429,7 @@ E ele não aparece na vitrine pública
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Etapas: **1. Básico** (nome, categoria, capa) → **2. Data e local** → **3. Ingressos** → **4. Revisar e publicar**.
+- Etapas: **1. Básico** (nome, categoria, capa) → **2. Data e local** → **3. Ingresso** (1 ingresso do espetáculo, Inteira e Meia, em qualquer lugar; capacidade por sessão) → **4. Revisar e publicar**.
 - Barra de progresso mostrando a etapa atual; é possível voltar sem perder dados.
 - Apenas os campos essenciais aparecem por padrão; os avançados (classificação, perguntas, política, visibilidade) ficam em "Mais opções", com valores padrão sensatos.
 - Validação acontece no campo, ao sair dele, com mensagem que diz como corrigir.
@@ -501,7 +499,7 @@ E ao abri-lo continuo da última etapa preenchida
 **Critérios de aceite**
 - Ao criar um ingresso pago, opção marcada por padrão: "Criar também a Meia-entrada" (50% do valor, vinculada — ver HU-032).
 - Gerador de lotes: informo nº de lotes, quantidade por lote, preço inicial e aumento (% ou R$) entre lotes; o sistema cria todos e mostra a prévia antes de confirmar.
-- Modelos prontos: "Gratuito", "Inteira + Meia", "Uma linha por categoria do mapa" (ex.: VIP + Central + Lateral) e "Lotes progressivos".
+- Modelos prontos: "Gratuito", "Inteira + Meia" e "Lotes progressivos".
 - Ingressos podem ser reordenados por arrastar e soltar e duplicados.
 
 ### HU-145 — Upload de capa simplificado · S · NV
@@ -534,15 +532,17 @@ E ao abri-lo continuo da última etapa preenchida
 
 ---
 
-## EP03 — Local, Setores e Mapa de Assentos
+## EP03 — Local do evento
+
+> Mapa do espaço, setores e lugares numerados ficam para a Release 3; o material está na branch `release-3-mapa-setores`.
 
 ### HU-020 — Cadastro de locais · M · SY
-**Como** produtor, **quero** cadastrar locais reutilizáveis, **para** não redigitar a cada evento e reaproveitar o mapa.
+**Como** produtor, **quero** cadastrar locais reutilizáveis, **para** não redigitar a cada evento.
 
 <!-- telas -->
-**Tela no protótipo:** A01 Locais e mapa do espaço · T03 Assistente ⓶ Data e local
+**Tela no protótipo:** A01 Locais · T03 Assistente ⓶ Data e local
 
-<a href="../assets/telas/A01.png"><img src="../assets/telas/A01.png" alt="A01 · Locais e mapa do espaço" width="720"></a>
+<a href="../assets/telas/A01.png"><img src="../assets/telas/A01.png" alt="A01 · Locais" width="720"></a>
 
 <a href="../assets/telas/T03.png"><img src="../assets/telas/T03.png" alt="T03 · Assistente ⓶ Data e local" width="720"></a>
 
@@ -556,214 +556,21 @@ E ao abri-lo continuo da última etapa preenchida
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Campos: nome*, CEP* (preenche endereço), número, complemento, cidade/UF, capacidade máxima* (alvará), acessibilidade (rampa, banheiro adaptado, área PCD), estacionamento, observações para o comprador, foto.
-- O local tem o **mapa do espaço**, onde se desenham setores e categorias (HU-025, HU-170). Ao usar o local num evento, o mapa é copiado para o evento; mudar o local depois não muda eventos já criados.
-- A soma das capacidades dos setores de um evento não passa da capacidade máxima do local.
+- Campos: nome*, CEP* (preenche endereço), número, complemento, cidade/UF, capacidade máxima* (alvará), acessibilidade (rampa, banheiro adaptado), estacionamento, observações para o comprador, foto.
+- O local não tem mapa nem setores: só nome, endereço e capacidade. A capacidade de cada sessão do evento não passa da capacidade máxima do local.
+- Mudar o local depois não muda eventos já criados.
 - Mapa de localização (geolocalização) na página do evento.
 - Local em uso por evento não é excluído, só inativado (HU-177).
-- A lista permite buscar por nome e cidade. Ao salvar, validar endereço, fuso e capacidade inteira positiva. O botão **Salvar e abrir mapa** leva ao editor do mesmo local. Ao inativá-lo, manter os eventos vinculados consultáveis.
-
-### HU-021 — Setores do evento · M · NV
-**Como** produtor, **quero** dividir o local em setores (ex.: VIP, Central, Lateral) com capacidade própria e uma **categoria de ingresso** desenhados no mapa do espaço (HU-170), **para** controlar a lotação de cada área.
-
-<!-- telas -->
-**Tela no protótipo:** T03b Mapa do espaço (edição)
-
-<a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
-
-<!-- /telas -->
-
-**Critérios de aceite**
-- A soma das capacidades dos setores não pode exceder a capacidade do local.
-- Vários tipos de ingresso podem consumir a capacidade do mesmo setor (ex.: Inteira e Meia da Central).
-
-### HU-022 — Mapa de assentos numerados (modelo sala de cinema) · M · NV
-**Como** administrador do evento, **quero** montar um mapa de lugares numerados no padrão das salas de cinema (fileiras com letras, lugares com números, corredores e tela/palco à frente), **para** vender lugares marcados em teatros e auditórios.
-
-<!-- telas -->
-**Tela no protótipo:** T03c Assentos numerados (edição)
-
-<a href="../assets/telas/T03c.png"><img src="../assets/telas/T03c.png" alt="T03c · Assentos numerados (edição)" width="720"></a>
-
-<!-- /telas -->
-
-<!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): T03c Assentos numerados
-
-<a href="../assets/telas/adm/T03c.png"><img src="../assets/telas/adm/T03c.png" alt="T03c · Assentos numerados (administracao.html)" width="720"></a>
-
-<!-- /telas-adm -->
-
-**Critérios de aceite**
-- Gerador inicial: nº de fileiras, lugares por fileira, posição dos corredores e sentido da numeração; depois é possível ajustar lugar a lugar.
-- Cada lugar tem um **tipo**: comum, espaço para cadeira de rodas, acompanhante, PCD/mobilidade reduzida, pessoa obesa (assento largo) ou bloqueado (técnica, visão obstruída, produção).
-- Tipos se distinguem por cor **e** símbolo (♿, A, M, O, ×) e o assento para pessoa obesa é desenhado mais largo.
-- Um setor do mapa de setores (HU-025) pode ser do tipo "lugares numerados" e abrir este editor; a capacidade do setor passa a ser o total de lugares vendáveis do mapa.
-- O editor mostra quantos lugares reservados (♿, A, M, O) o setor tem; esses lugares entram na **cota do evento** (HU-029), que é recalculada a cada alteração.
-
-### HU-023 — Escolha de assento pelo comprador · M · NV
-**Como** comprador, **quero** escolher meu assento em um mapa interativo, **para** saber exatamente onde vou sentar.
-
-<!-- telas -->
-**Tela no protótipo:** T03c (comprador) Assentos numerados (comprador)
-
-<a href="../assets/telas/T03c-comprador.png"><img src="../assets/telas/T03c-comprador.png" alt="T03c-comprador · Assentos numerados (comprador)" width="720"></a>
-
-<!-- /telas -->
-
-**Critérios de aceite**
-- Assentos ocupados/reservados aparecem indisponíveis em tempo real.
-- Assento fica reservado durante o tempo do carrinho (HU-050).
-- Mesma experiência das salas de cinema: tela/palco no topo, legenda fixa, lugares ocupados indisponíveis, escolha de vários lugares lado a lado.
-- Ao escolher um lugar reservado por lei, o comprador vê um aviso de que a condição pode ser comprovada na entrada e de que o lugar vizinho é do acompanhante.
-- Alternativa em lista de texto (fileira/lugar/tipo), navegável por teclado e leitor de tela.
-
-### HU-024 — Bloqueio de assentos/cotas · S · NV
-**Como** produtor, **quero** bloquear assentos ou quantidades (imprensa, patrocinadores, PCD), **para** que não sejam vendidos ao público.
-
-### Mapa do local por setores (visão do administrador do evento)
-
-> O administrador desenha o local dividido em **setores** (ex.: VIP, Central, Lateral, PCD) e liga cada setor a uma **categoria de ingresso**. Cada setor é de um de **dois tipos**:
-> - **Área livre:** sem lugar marcado; quem compra fica em qualquer ponto do setor e a venda controla só a quantidade.
-> - **Assentos numerados:** o setor abre o mapa de assentos no modelo sala de cinema (HU-022) e o comprador escolhe o lugar (HU-023).
->
-> Um mesmo local pode misturar os dois tipos (ex.: VIP numerado e Central/Laterais em área livre). Os dois tipos fazem parte do MVP.
-
-### HU-025 — Editor visual do mapa do local · M · NV
-**Como** administrador do evento, **quero** desenhar a planta do local com setores e elementos fixos, **para** separar visualmente as áreas que vendo.
-
-<!-- telas -->
-**Tela no protótipo:** T03b Mapa do espaço (edição)
-
-<a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
-
-<!-- /telas -->
-
-<!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A05 Setores e categorias do mapa · T03c Assentos numerados
-
-<a href="../assets/telas/adm/A05.png"><img src="../assets/telas/adm/A05.png" alt="A05 · Setores e categorias do mapa (administracao.html)" width="720"></a>
-
-<a href="../assets/telas/adm/T03c.png"><img src="../assets/telas/adm/T03c.png" alt="T03c · Assentos numerados (administracao.html)" width="720"></a>
-
-<!-- /telas-adm -->
-
-**Critérios de aceite**
-- Acesso pelo cadastro do local ("Desenhar no mapa", mapa do espaço) e, para a cópia do evento, pela etapa "Data e local" do assistente (HU-140) e pela aba "Local" do evento.
-- Ferramentas: **setor retangular**, **setor em polígono** (clique ponto a ponto), **palco**, **bar**, **banheiro**, **entrada/saída** e **texto livre**.
-- Cada setor tem nome, cor e **tipo** (área livre ou assentos numerados); pode ser movido, redimensionado, duplicado e excluído.
-- Área livre: o administrador informa a capacidade. Assentos numerados: o botão "Editar assentos" abre o editor da HU-022 e a capacidade passa a ser o total de lugares vendáveis do mapa.
-- Trocar o tipo de um setor com vendas não é permitido.
-- Grade com "encaixar na grade", zoom, desfazer/refazer e salvamento automático (HU-141).
-- Opção de usar a **planta do local (imagem/PDF)** como fundo para desenhar por cima.
-- No MVP bastam setor retangular, elementos fixos e planta de fundo; setor em polígono, texto livre e zoom podem ficar para a Release 2.
-- Elementos fixos (palco, bar, banheiro, entrada) não são vendáveis e não têm capacidade.
-
-### HU-026 — Ligar setores às categorias de ingresso · M · NV
-**Como** administrador do evento, **quero** ligar cada setor desenhado a uma categoria de ingresso (ex.: VIP, Central, Lateral, PCD), **para** que os ingressos vendidos respeitem a área e a lotação.
-
-<!-- telas -->
-**Tela no protótipo:** T03b Mapa do espaço (edição)
-
-<a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
-
-<!-- /telas -->
-
-<!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A05 Setores e categorias do mapa
-
-<a href="../assets/telas/adm/A05.png"><img src="../assets/telas/adm/A05.png" alt="A05 · Setores e categorias do mapa (administracao.html)" width="720"></a>
-
-<!-- /telas-adm -->
-
-**Critérios de aceite**
-```gherkin
-Dado um mapa com o setor "Lateral esquerda" de 300 lugares
-Quando ligo o setor à categoria "Lateral"
-Então o setor assume a cor da categoria
-E todos os tipos de ingresso da categoria (Inteira, Meia, lotes) consomem a capacidade de 300
-E o painel mostra "Lateral · 300 lugares · 1 setor"
-```
-- Uma categoria pode reunir vários setores (ex.: Lateral esquerda e Lateral direita); um setor pertence a uma só categoria.
-- As categorias são livres e criadas no próprio mapa (HU-170): o administrador cria as que quiser (VIP, Central, Lateral, Camarote, Frontstage…), cada uma com nome, cor e descrição curta exibida ao comprador.
-- A soma das capacidades dos setores não pode exceder a capacidade do local (HU-021); o editor mostra o total em tempo real e avisa ao ultrapassar.
-- Setor sem categoria aparece hachurado e é item **obrigatório** no checklist de publicação (HU-143).
-- Na etapa Ingressos (HU-144), o campo "Setor" passa a listar as categorias do mapa.
-- Alterar a capacidade de um setor com vendas não pode deixá-la abaixo do total já vendido.
-
-### HU-027 — Modelos e reaproveitamento de mapas · S · NV
-**Como** administrador do evento, **quero** começar por um modelo de mapa e salvar o mapa no cadastro do local, **para** não redesenhar a cada show.
-
-**Critérios de aceite**
-- Modelos prontos: "Palco + Pista", "Palco + VIP + Central + Laterais", "Teatro (plateia/balcão)" e "Arena 360°".
-- O mapa salvo fica no local (HU-020) e é copiado para cada evento novo nesse local; mudanças no evento não alteram o mapa original, salvo se o administrador escolher "Atualizar mapa do local".
-
-### HU-028 — Mapa de setores na página do evento · M · SY
-**Como** comprador, **quero** ver o mapa de setores na página do evento e clicar em um setor para ver os ingressos dele, **para** entender onde vou ficar antes de comprar.
-
-<!-- telas -->
-**Tela no protótipo:** T03b (comprador) Mapa do espaço (visão do comprador)
-
-<a href="../assets/telas/T03b-comprador.png"><img src="../assets/telas/T03b-comprador.png" alt="T03b-comprador · Mapa do espaço (visão do comprador)" width="720"></a>
-
-<!-- /telas -->
-
-**Critérios de aceite**
-- Cada setor mostra categoria, menor preço disponível e situação (disponível, últimos ingressos, esgotado).
-- Ao clicar no setor, a lista de ingressos é filtrada pela categoria.
-- Setores esgotados aparecem com o texto "Esgotado", não só com cor diferente.
-
-### HU-029 — Cota legal de acessibilidade no mapa · M · NV
-**Como** administrador do evento, **quero** que o sistema calcule e valide os lugares reservados a pessoas com deficiência e mobilidade reduzida, **para** cumprir a Lei 13.146/2015 (art. 44) e o Decreto 5.296/2004 (arts. 23, 23-A e 23-B, com redação do Decreto 9.404/2018).
-
-**Regras de cálculo** (Decreto 5.296/2004, art. 23)
-
-| Lotação | Espaços para cadeira de rodas | Assentos PCD / mobilidade reduzida |
-|---|---|---|
-| Até 1.000 lugares | 2%, mínimo 1 | 2%, mínimo 1 |
-| Acima de 1.000 | 20 + 1% do que exceder 1.000 | 20 + 1% do que exceder 1.000 |
-
-- Fração arredonda para o inteiro superior (§ 9º). Ex.: 140 lugares → 3 espaços e 3 assentos; 1.500 lugares → 25 e 25.
-- 50% dos assentos reservados devem servir a **pessoa obesa** (dimensões da norma ABNT), mínimo 1 (§ 2º).
-- Cada espaço/assento reservado tem lugar para **acompanhante ao lado** (Lei 13.146, art. 44, § 3º).
-
-<!-- telas -->
-**Tela no protótipo:** T03b Mapa do espaço (edição)
-
-<a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
-
-<!-- /telas -->
-
-<!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): T03c Assentos numerados
-
-<a href="../assets/telas/adm/T03c.png"><img src="../assets/telas/adm/T03c.png" alt="T03c · Assentos numerados (administracao.html)" width="720"></a>
-
-<!-- /telas-adm -->
-
-**Critérios de aceite**
-- Painel "Cota de acessibilidade do evento" no mapa do local (HU-025) mostra exigido × configurado, com ✓/✗ por regra; cumprir a cota é item **obrigatório** no checklist de publicação (HU-143).
-- Validação de que cada espaço para cadeira de rodas tem um lugar de acompanhante (vizinho, no setor numerado; em quantidade igual, na Área PCD).
-- **A cota é única para o evento todo**, calculada sobre a lotação total (soma de todos os setores, livres e numerados), e não por setor.
-- Os lugares reservados de todos os setores somam para a cota:
-  - em **setor de assentos numerados**, os lugares marcados como ♿, A, M e O no mapa (HU-022);
-  - em **setor de área livre**, as quantidades informadas no setor marcado como "Área PCD" (espaços para cadeira de rodas, assentos PCD/mobilidade reduzida, assentos para pessoa obesa e acompanhantes), vendidas como tipos de ingresso próprios (ex.: "PCD — cadeirante + acompanhante").
-- O painel do mapa do local mostra a cota do evento (exigido × configurado, somando todos os setores) e de onde vem cada lugar reservado.
-- Recomendação, sem bloquear a publicação: o art. 44, § 1º, da Lei 13.146/2015 fala em distribuir esses lugares "em locais diversos, de boa visibilidade, em todos os setores"; o painel informa em quais setores há lugares reservados para o administrador decidir.
-- **Prazo de reserva** (art. 23-A): os lugares reservados ficam bloqueados ao público geral desde o início das vendas até **24 h antes** do evento (**72 h** em locais com capacidade acima de 10 mil pessoas). Depois disso, só são liberados se os demais lugares do setor estiverem esgotados. A liberação é automática e registrada na auditoria (HU-113).
-- Os lugares reservados aparecem identificados no mapa da página de venda (art. 23-B), e a página do evento informa os recursos de acessibilidade disponíveis.
-- O ingresso da pessoa com deficiência não pode custar mais do que o das demais pessoas (art. 44, § 7º); a meia-entrada PCD vale em qualquer lugar, não só nos reservados (art. 23, § 11).
-- O mapa do comprador tem alternativa em lista de texto navegável por teclado e leitor de tela.
-- Categorias e tipos de lugar se distinguem por cor **e** por rótulo/símbolo, nunca só por cor.
-
-> Fonte: textos do Planalto (Lei 13.146/2015 e Decreto 9.404/2018). Validar com o jurídico e com normas estaduais/municipais aplicáveis ao local.
+- A lista permite buscar por nome e cidade. Ao salvar, validar endereço, fuso e capacidade inteira positiva. Ao inativá-lo, manter os eventos vinculados consultáveis.
 
 ---
 
 ## EP04 — Ingressos, Lotes e Combos
 
 ### HU-030 — Tipos de ingresso · M · SY/OD
-**Como** produtor, **quero** criar os ingressos do evento combinando **categoria** (vinda do setor desenhado no mapa, HU-170) e **tipo de entrada** (HU-171: inteira, meia…), com preço, quantidade, mín./máx. por pedido e período de venda, **para** oferecer as opções certas em cada setor.
+**Como** produtor, **quero** criar os ingressos do evento a partir dos **tipos de entrada** (HU-171: inteira, meia…), com preço, quantidade, mín./máx. por pedido e período de venda, **para** oferecer as opções certas.
+
+> MVP (03/12/2026): cada sessão tem **1 ingresso do espetáculo**, sem setor e sem lugar marcado (o público senta em qualquer lugar), vendido como **Inteira** ou **Meia-entrada** (ex.: R$ 80,00 e R$ 40,00). Todos os tipos consomem a capacidade da sessão.
 
 **Critérios de aceite**
 - Ingresso pode ser pago ou gratuito.
@@ -835,8 +642,8 @@ E o produtor recebe notificação da virada
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Emissão individual (nome, e-mail, CPF opcional) ou em lote para um parceiro (HU-174), escolhendo setor/categoria.
-- Cortesia consome a capacidade do setor, mas não gera receita; em setor numerado, o produtor escolhe o lugar.
+- Emissão individual (nome, e-mail, CPF opcional) ou em lote para um parceiro (HU-174), escolhendo a sessão.
+- Cortesia consome a capacidade da sessão, mas não gera receita; o convidado senta em qualquer lugar.
 - Limite de cortesias por evento configurável; a tela mostra usadas / limite.
 - Envio por e-mail ao convidado; pode ser cancelada enquanto não tiver check-in.
 - Relatório separado e marcação "Cortesia" na lista de participantes e no check-in.
@@ -868,7 +675,7 @@ E o produtor recebe notificação da virada
 - Resultados mostram só eventos publicados, públicos e com data futura.
 
 ### HU-042 — Página do evento · M · SY
-**Como** visitante, **quero** ver na página do evento descrição, data, local com mapa, ingressos disponíveis com preços, classificação, políticas e produtor, **para** decidir a compra.
+**Como** visitante, **quero** ver na página do evento descrição, data, local com endereço e localização, ingressos disponíveis com preços, classificação, políticas e produtor, **para** decidir a compra.
 
 **Critérios de aceite**
 - Exibir preço com e sem taxa de conveniência, se houver, de forma transparente.
@@ -1024,7 +831,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 **Critérios de aceite**
 - Só aparece se o boleto estiver ativo na conta de recebimento (HU-007) e até X dias antes do evento (padrão 7).
 - Boleto registrado pela Cobranca-API no banco emissor; o comprador recebe a linha digitável e o PDF por e-mail.
-- **Reserva do boleto** (decidido em 03/12/2026): o pedido não usa a reserva de 5 min; os lugares ficam reservados até o vencimento (padrão 1 dia útil) + compensação (até 3 dias úteis). Sem pagamento, o boleto é baixado e os lugares voltam à venda.
+- **Reserva do boleto** (decidido em 03/12/2026): o pedido não usa a reserva de 5 min; os ingressos ficam reservados até o vencimento (padrão 1 dia útil) + compensação (até 3 dias úteis). Sem pagamento, o boleto é baixado e os ingressos voltam à venda.
 - Confirmação pelo aviso de liquidação da Cobranca-API (HU-121).
 
 ### HU-058 — Fila virtual em alta demanda · S · NV
@@ -1101,7 +908,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 ```gherkin
 Dado um ingresso válido e ainda não utilizado
 Quando leio o QR Code
-Então vejo tela verde com nome do participante, tipo de ingresso e setor
+Então vejo tela verde com nome do participante, tipo de ingresso (Inteira ou Meia) e sessão
 E o ingresso é marcado como "Presente" com data/hora e operador
 
 Dado um ingresso já utilizado
@@ -1134,9 +941,6 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 - Download prévio da lista de ingressos do evento.
 - Na sincronização, conflitos (mesmo ingresso em dois dispositivos) são sinalizados.
 
-### HU-073 — Restrição por portão/setor · S · NV
-**Como** produtor, **quero** configurar quais setores cada portão/operador pode validar, **para** evitar acesso indevido a áreas VIP.
-
 ### HU-074 — Alerta de meia-entrada e itens de combo · M · NV/OD
 **Como** operador, **quero** ser alertado quando o ingresso for meia-entrada ou combo, **para** conferir documento ou entregar itens.
 
@@ -1155,7 +959,7 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 <!-- /telas-adm -->
 
 ### HU-075 — Painel de entrada em tempo real · S · SY
-**Como** produtor, **quero** ver quantos participantes já entraram e quantos faltam, por setor e portão, **para** gerenciar a lotação.
+**Como** produtor, **quero** ver quantos participantes já entraram e quantos faltam, por sessão e portão, **para** gerenciar a lotação.
 
 ### HU-076 — Impressão de crachá/pulseira · C · OD
 **Como** operador, **quero** imprimir crachá ou etiqueta de pulseira no check-in, **para** eventos com credenciamento.
@@ -1186,7 +990,7 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 **Critérios de aceite**
 - Receita bruta (ingressos e kits separados), descontos (cupons e kits), taxa de conveniência (se houver), reembolsos, tarifas do banco e valor líquido.
-- Por meio de pagamento (Pix, cartão) e por categoria de ingresso.
+- Por meio de pagamento (Pix, cartão) e por tipo de ingresso (Inteira, Meia, cupom de kit, cortesia).
 - Filtro por período; exportação CSV.
 
 ### HU-081 — Recebimentos na conta da produtora · M · NV
@@ -1230,7 +1034,7 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 **Critérios de aceite**
 - Fila com origem (pedido do comprador, adiamento, cancelamento do evento, manual), prazo do CDC art. 49 (7 dias da compra) e situação: Solicitado · Aprovado · Em processamento · Concluído · Recusado · Falhou.
-- Reembolso parcial (por ingresso) e total. Ao reembolsar, o ingresso é cancelado e o lugar volta à venda.
+- Reembolso parcial (por ingresso) e total. Ao reembolsar, o ingresso é cancelado e volta à venda.
 - Pix devolvido pela Cobranca-API. **Cartão:** a Cobranca-API ainda não tem estorno; até existir, o reembolso de cartão é marcado como "Fazer no banco" e concluído manualmente com comprovante.
 - Recusa exige motivo, enviado ao comprador.
 - Kit: reembolso só se nenhum cupom do kit foi usado; com cupons usados, reembolso parcial dos não usados (a confirmar, ver fluxo de kits).
@@ -1333,7 +1137,7 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 **Critérios de aceite**
 - Tipos: **percentual**, **valor fixo por ingresso**, **valor fixo por pedido** e **ingresso gratuito**.
 - O preço final de um ingresso nunca fica negativo.
-- Um resumo em linguagem natural é exibido ao salvar (ex.: "10% de desconto na Central, até 50 usos, válido até 20/12").
+- Um resumo em linguagem natural é exibido ao salvar (ex.: "10% de desconto na Inteira, até 50 usos, válido até 20/12").
 
 ### HU-132 — Regras de uso do cupom · M · SY/NV
 **Como** produtor, **quero** limitar o uso do cupom, **para** controlar o custo da promoção.
@@ -1464,9 +1268,9 @@ E pode remover o cupom no checkout
 
 **Critérios de aceite**
 - Indicadores: ingressos vendidos / capacidade, receita líquida, pedidos aguardando pagamento, cortesias, check-ins (no dia do evento).
-- Vendas por dia (gráfico) e ocupação por setor, separando vendidos, reservados para kits (HU-166, só em setor de lugares numerados), cota PCD (HU-029) e disponíveis. Em área livre, os cupons de kit não usados aparecem só como informação.
+- Vendas por dia (gráfico) e ocupação por sessão (vendidos e disponíveis da capacidade). Os cupons de kit não usados aparecem só como informação.
 - Lote atual de cada ingresso e quanto falta para a virada.
-- Atalhos: editar evento, mapa, cupons, kits, participantes, cortesias, adiar/cancelar, portaria.
+- Atalhos: editar evento, cupons, kits, participantes, cortesias, adiar/cancelar, portaria.
 - Atualiza sozinho a cada minuto.
 
 ### HU-101 — Lista de participantes · M · SY/OD
@@ -1491,8 +1295,8 @@ E pode remover o cupom no checkout
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Colunas: nome, CPF (mascarado), e-mail, categoria/setor e lugar, tipo de entrada, origem (venda, kit, cortesia), pedido, situação (Pago · Aguardando · Cancelado · Presente) e respostas às perguntas (HU-016).
-- Busca por nome, CPF, e-mail ou nº do pedido; filtros por setor, tipo de entrada, origem e situação.
+- Colunas: nome, CPF (mascarado), e-mail, sessão, tipo de entrada, origem (venda, kit, cortesia), pedido, situação (Pago · Aguardando · Cancelado · Presente) e respostas às perguntas (HU-016).
+- Busca por nome, CPF, e-mail ou nº do pedido; filtros por sessão, tipo de entrada, origem e situação.
 - Ações por participante: reenviar ingresso, corrigir nome, ver pedido, cancelar (vai para reembolsos).
 - Exportação CSV/XLSX só para perfis autorizados (HU-005), registrada na auditoria (HU-114).
 
@@ -1659,10 +1463,10 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 
 ## EP14 — Kits de ingressos e cupons de kit
 
-> **Conceito.** Um **kit** é um pacote vendido **ao público, na página do evento**, que dá direito a **vários cupons de desconto** com regras próprias. Ao confirmar a venda do kit, o sistema gera **um cupom individual por ingresso**. Não existe troca de cupom por ingresso: o ingresso é sempre **comprado** na tela de compra normal (sessão, setor/categoria, quantidade) e o comprador **inclui o cupom** no campo de cupom, um cupom por ingresso. O desconto pode ser de qualquer valor (R$) ou percentual, inclusive 100% (o pedido sai por R$ 0,00, mas continua sendo uma compra).
+> **Conceito.** Um **kit** é um pacote vendido **ao público, na página do evento**, que dá direito a **vários cupons de desconto** com regras próprias. Ao confirmar a venda do kit, o sistema gera **um cupom individual por ingresso**. Não existe troca de cupom por ingresso: o ingresso é sempre **comprado** na tela de compra normal (sessão, tipo Inteira ou Meia, quantidade) e o comprador **inclui o cupom** no campo de cupom, um cupom por ingresso. O desconto pode ser de qualquer valor (R$) ou percentual, inclusive 100% (o pedido sai por R$ 0,00, mas continua sendo uma compra).
 > Diferente do combo (HU-033), que junta ingresso + produto numa única compra.
 
-> **Exemplo principal: Kit Expressar** (definição do usuário, 03/12/2026). **5 ingressos gratuitos** (5 cupons de 100%) **+ 10 cupons de X%**, todos em **qualquer setor** e qualquer sessão do evento. **X é definido no cadastro** ou fica **a definir** e o administrador informa depois (HU-162). Cada cupom é individual e de uso único; o ingresso é comprado na tela de compra com o cupom (o de 100% sai por R$ 0,00). Sem reserva de lugares (o festival é área livre) e sem taxa de conveniência.
+> **Exemplo principal: Kit Expressar** (definição do usuário, 03/12/2026). **5 ingressos gratuitos** (5 cupons de 100%) **+ 10 cupons de X%**, cada um para **1 ingresso** do espetáculo, em qualquer sessão do evento. **X é definido no cadastro** ou fica **a definir** e o administrador informa depois (HU-162). Cada cupom é individual e de uso único; o ingresso é comprado na tela de compra com o cupom (o de 100% sai por R$ 0,00). Sem reserva de lugares (o público senta em qualquer lugar) e sem taxa de conveniência.
 
 > **Cadastro, não lista fixa.** O administrador cadastra **quantos kits quiser**, combinando livremente os elementos abaixo. O Kit Expressar e os 6 exemplos adicionais são **configurações que o cadastro precisa suportar** (e viram cenários de teste); não são os kits do sistema.
 
@@ -1673,26 +1477,25 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 | Kit | Nome, descrição, código (prefixo dos cupons) | Livre |
 | Kit | Preço do kit | R$ 0,00 ou mais |
 | Kit | Quantidade de kits à venda e período de venda | Livre |
-| Kit | Reservar lugares ao vender (HU-166) | Sim / não (só em setor de lugares numerados) |
 | Item (1 ou mais por kit) | Quantidade de cupons | 1 ou mais |
-| Item | Setor/categoria permitido | Qualquer setor, ou um setor/categoria do mapa (ex.: Plateia, Mezanino) |
+| Item | Tipo de entrada permitido | Qualquer, ou um tipo de entrada (ex.: Inteira, Meia) |
 | Item | Tipo de desconto | Percentual (até 100%) · valor fixo (R$) por ingresso · a definir |
 | Item | Validade do cupom | Até a data · de uma data a outra · a partir de uma data · sem prazo (até o fim das vendas) |
-| Item | Papel do item | Ingresso do kit, ou **desconto extra** (cupom adicional, sem reserva de lugar) |
+| Item | Papel do item | Ingresso do kit, ou **desconto extra** (cupom adicional) |
 
 **Exemplo principal e exemplos adicionais de configuração que o cadastro deve suportar**
 
 | Exemplo | Itens | Desconto | Validade | O que exercita |
 |---|---|---|---|---|
-| **Kit Expressar** (principal) | 5 ingressos + 10 ingressos, qualquer setor | 100% nos 5; **X%** nos 10 (X definido no cadastro, ex.: 20%, ou **a definir**) | Sem prazo (até o fim das vendas) | Dois itens; cupom de 100%; percentual definido ou pendente (HU-162) |
-| 1 | 5 ingressos em qualquer setor + 1 desconto extra de 10% | Cupom de 100% nos 5; 10% no extra | Extra válido até a data X | Dois itens; desconto extra |
+| **Kit Expressar** (principal) | 5 ingressos + 10 ingressos | 100% nos 5; **X%** nos 10 (X definido no cadastro, ex.: 20%, ou **a definir**) | Sem prazo (até o fim das vendas) | Dois itens; cupom de 100%; percentual definido ou pendente (HU-162) |
+| 1 | 5 ingressos + 1 desconto extra de 10% | Cupom de 100% nos 5; 10% no extra | Extra válido até a data X | Dois itens; desconto extra |
 | 2 | 5 ingressos | 10% em cada | De x a y | Percentual com período |
 | 3 | 3 ingressos | 5% em cada | A partir do dia z | Validade que começa no futuro |
 | 4 | 3 ingressos | **A definir** (acordo com patrocinadores); sem definição, a compra sai sem desconto | Até o dia X | Desconto pendente (HU-162) |
-| 5 | 2 Mezanino + 3 Plateia | Cupom de 100% | Sem prazo | Itens presos a setores diferentes |
-| 6 | 2 Mezanino | Cupom de 100% | Sem prazo | Um item preso a um setor |
+| 5 | 2 Inteira + 3 Meia | Cupom de 100% | Sem prazo | Itens presos a tipos de entrada diferentes |
+| 6 | 2 Inteira | Cupom de 100% | Sem prazo | Um item preso a um tipo de entrada |
 
-> Os Exemplos 1 a 6 vêm da lista inicial do negócio (nela havia dois "Kit 3"; o segundo virou o Exemplo 4). Os setores seguem o mapa do Festival Expressar (Plateia, Mezanino, PCD, Cadeirantes).
+> Os Exemplos 1 a 6 vêm da lista inicial do negócio (nela havia dois "Kit 3"; o segundo virou o Exemplo 4). Os Exemplos 5 e 6 prendiam itens a setores do mapa; sem setores no MVP, prendem a tipos de entrada.
 
 **Decisões do negócio (02/12/2026)**
 1. Kits são vendidos **ao público**, na página do evento.
@@ -1701,7 +1504,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 4. Desconto "a definir" não informado: o cupom pode ser usado e a **compra sai sem desconto**.
 5. **Sem taxa de conveniência** na venda do kit e na compra de ingressos com cupom de kit.
 
-> **Atualizado em 03/12/2026 (Expressar):** o Kit Expressar (5 gratuitos + 10 com X%, qualquer setor) passa a ser o exemplo principal. Não existe resgate nem troca de cupom por ingresso; existe a **compra de ingresso com cupom de desconto**, na tela de compra, com cupom de qualquer valor (R$) ou percentual. **Reserva de lugares só em setor de lugares numerados**; em área livre (todo o Festival Expressar) o cupom só dá desconto.
+> **Atualizado em 03/12/2026 (Expressar):** o Kit Expressar (5 gratuitos + 10 com X%) passa a ser o exemplo principal. Não existe resgate nem troca de cupom por ingresso; existe a **compra de ingresso com cupom de desconto**, na tela de compra, com cupom de qualquer valor (R$) ou percentual. Não há reserva de lugares: o cupom só dá desconto em 1 ingresso, e o titular senta em qualquer lugar.
 
 ### HU-160 — Cadastrar kit · M · NV
 **Como** administrador do evento, **quero** cadastrar kits livremente, combinando itens, descontos e validades, **para** vender pacotes ao público na página do evento.
@@ -1723,11 +1526,11 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 **Critérios de aceite**
 - Campos do kit: nome, descrição, evento, **preço do kit**, quantidade de kits disponíveis e período de venda do kit (a venda de kits do evento abre e fecha manualmente ou por data, HU-181). O kit é sempre **público** (aparece na página do evento, HU-168).
 - **Sem taxa de conveniência** no kit (decisão do negócio).
-- O kit tem um ou mais **itens**. Cada item define: quantidade de ingressos, categoria/setor permitido (ex.: Plateia, Mezanino, ou "qualquer setor"), regra de desconto (HU-161) e validade (HU-161).
+- O kit tem um ou mais **itens**. Cada item define: quantidade de ingressos, tipo de entrada permitido (ex.: Inteira, Meia, ou "qualquer"), regra de desconto (HU-161) e validade (HU-161).
 - Não há quantidade fixa de kits nem modelos obrigatórios: qualquer combinação dos elementos configuráveis é aceita, desde que passe nas validações.
-- O cadastro precisa montar o **Kit Expressar** (item "5 × qualquer setor, 100%" + item "10 × qualquer setor, X%", com X informado ou a definir) e os 6 exemplos adicionais (ex.: Exemplo 5 = item "2 × Mezanino" + item "3 × Plateia").
+- O cadastro precisa montar o **Kit Expressar** (item "5 × qualquer, 100%" + item "10 × qualquer, X%", com X informado ou a definir) e os 6 exemplos adicionais (ex.: Exemplo 5 = item "2 × Inteira" + item "3 × Meia").
 - Botão opcional "Preencher com um exemplo" carrega uma configuração para o administrador ajustar; a primeira opção é "Kit Expressar (5 gratuitos + 10 com X%)".
-- Resumo em linguagem natural antes de salvar (ex.: "5 cupons de 100% + 10 cupons de 20%, em qualquer setor e qualquer sessão" ou "… + 10 cupons com desconto a definir").
+- Resumo em linguagem natural antes de salvar (ex.: "5 cupons de 100% + 10 cupons de 20%, 1 ingresso cada, em qualquer sessão" ou "… + 10 cupons com desconto a definir").
 - Kit pode ser duplicado e pausado; kit com vendas não pode ter itens removidos.
 
 ### HU-161 — Regras de desconto e validade por item do kit · M · NV
@@ -1749,7 +1552,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 
 **Critérios de aceite**
 - Tipos de desconto: **Percentual (até 100%)**, **Valor fixo (R$) por ingresso** e **A definir** (HU-162). Cupom de 100% faz o pedido sair por R$ 0,00, mas continua sendo uma compra.
-- Um item pode ser marcado como **desconto extra** (ex.: o 10% do Exemplo 1): gera cupom adicional para comprar mais ingressos, fora da quantidade de ingressos do kit e sem reserva de lugares (HU-166).
+- Um item pode ser marcado como **desconto extra** (ex.: o 10% do Exemplo 1): gera cupom adicional para comprar mais ingressos, fora da quantidade de ingressos do kit.
 - Tipos de validade: **até a data X**, **de x a y**, **a partir da data z** e **sem prazo** (até o fim das vendas do evento).
 - Validações: data final depois da inicial; nenhuma validade depois do fim do evento.
 - O Kit Expressar (nos dois estados de X) e os 6 exemplos adicionais passam pelo mesmo esquema de teste:
@@ -1758,21 +1561,21 @@ Esquema do Cenário: Configurações de kit suportadas pelo cadastro
 Dado um kit cadastrado com os itens "<itens>", desconto "<desconto>" e validade "<validade>"
 Quando o kit é vendido
 Então são gerados <cupons> cupons individuais
-E uma compra de ingresso em "<data_uso>" no setor "<setor>", com o cupom incluído na tela de compra, resulta em "<resultado>"
+E uma compra de 1 ingresso "<ingresso>" em "<data_uso>", com o cupom incluído na tela de compra, resulta em "<resultado>"
 
 Exemplos:
-| exemplo               | itens                     | desconto        | validade          | cupons | data_uso | setor     | resultado                                   |
-| Expressar (gratuito)  | 5 qualquer + 10 qualquer  | 100% / 20%      | sem prazo         | 15     | 01/11    | Mezanino  | R$ 0,00 (cupom de 100%)                     |
-| Expressar (X=20%)     | 5 qualquer + 10 qualquer  | 100% / 20%      | sem prazo         | 15     | 01/11    | Plateia   | 20% de desconto (Inteira R$ 80,00 → R$ 64,00) |
-| Expressar (X a definir) | 5 qualquer + 10 qualquer | 100% / a definir | sem prazo        | 15     | 01/11    | Plateia   | aviso e compra sem desconto                 |
-| 1                     | 5 qualquer + 1 extra      | 100% / 10%      | extra até 01/03   | 6      | 15/02    | Plateia   | R$ 0,00 (cupom de 100%)                     |
-| 2                     | 5 qualquer                | 10%             | 01/02 a 28/02     | 5      | 01/03    | Plateia   | recusado: fora do período                   |
-| 3                     | 3 qualquer                | 5%              | a partir de 10/03 | 3      | 05/03    | Plateia   | recusado: válido a partir de 10/03          |
-| 4                     | 3 qualquer                | a definir       | até 10/03         | 3      | 01/03    | Plateia   | aviso e compra sem desconto                 |
-| 5                     | 2 Mezanino + 3 Plateia    | 100%            | sem prazo         | 5      | 01/03    | PCD       | recusado: cupom vale Mezanino ou Plateia    |
-| 6                     | 2 Mezanino                | 100%            | sem prazo         | 2      | 01/03    | Mezanino  | R$ 0,00                                     |
+| exemplo                 | itens                    | desconto         | validade          | cupons | data_uso | ingresso | resultado                                     |
+| Expressar (gratuito)    | 5 qualquer + 10 qualquer | 100% / 20%       | sem prazo         | 15     | 01/11    | Meia     | R$ 0,00 (cupom de 100%)                       |
+| Expressar (X=20%)       | 5 qualquer + 10 qualquer | 100% / 20%       | sem prazo         | 15     | 01/11    | Inteira  | 20% de desconto (Inteira R$ 80,00 → R$ 64,00) |
+| Expressar (X a definir) | 5 qualquer + 10 qualquer | 100% / a definir | sem prazo         | 15     | 01/11    | Inteira  | aviso e compra sem desconto                   |
+| 1                       | 5 qualquer + 1 extra     | 100% / 10%       | extra até 01/03   | 6      | 15/02    | Inteira  | R$ 0,00 (cupom de 100%)                       |
+| 2                       | 5 qualquer               | 10%              | 01/02 a 28/02     | 5      | 01/03    | Inteira  | recusado: fora do período                     |
+| 3                       | 3 qualquer               | 5%               | a partir de 10/03 | 3      | 05/03    | Inteira  | recusado: válido a partir de 10/03            |
+| 4                       | 3 qualquer               | a definir        | até 10/03         | 3      | 01/03    | Inteira  | aviso e compra sem desconto                   |
+| 5                       | 2 Inteira + 3 Meia       | 100%             | sem prazo         | 5      | 01/03    | Meia     | R$ 0,00                                       |
+| 6                       | 2 Inteira                | 100%             | sem prazo         | 2      | 01/03    | Meia     | recusado: cupom vale Inteira                  |
 ```
-- Um kit novo, diferente dos exemplos (ex.: 4 ingressos Mezanino com R$ 20,00 de desconto até 30/01), também é aceito.
+- Um kit novo, diferente dos exemplos (ex.: 4 ingressos Inteira com R$ 20,00 de desconto até 30/01), também é aceito.
 
 ### HU-162 — Desconto a definir (acordo com patrocinadores) · M · NV
 **Como** administrador, **quero** vender ou emitir um kit com o desconto ainda **a definir**, **para** fechar o acordo com patrocinadores depois e só então liberar o valor.
@@ -1831,7 +1634,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 **Critérios de aceite**
 - **Um cupom por ingresso**: código único (o Kit Expressar gera 15: 5 de 100% e 10 de X%), de **uso único** e válido para **uma** compra de **um** ingresso (o cupom é individual para a compra).
-- Cada cupom carrega a regra do item: setor/categoria, desconto e validade.
+- Cada cupom carrega a regra do item: tipo de entrada permitido, desconto e validade.
 - Cupons de kit **não acumulam** com outro cupom na mesma compra.
 - Em "Meus kits" o titular vê cada cupom com status (Disponível, Aguardando desconto, Usado — por quem e quando, Expirado), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
 - O código usa o prefixo definido no cadastro do kit (ex.: `EXPR26-G4T7K`), sem permitir adivinhar outros códigos.
@@ -1849,59 +1652,32 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 **Critérios de aceite**
 ```gherkin
 Cenário: Comprar ingresso com cupom de valor
-Dado a venda de ingressos aberta e a Plateia Inteira a R$ 80,00
-E um cupom de kit de R$ 70,00 em ingresso Plateia, ainda não usado
-Quando a compradora escolhe na tela de compra a sessão e 1 Plateia Inteira
+Dado a venda de ingressos aberta e a Inteira a R$ 80,00
+E um cupom de kit de R$ 70,00, ainda não usado
+Quando a compradora escolhe na tela de compra a sessão e 1 Inteira
 E inclui o código do cupom no campo "Cupom"
 Então o resumo mostra R$ 80,00 − R$ 70,00 = R$ 10,00, sem taxa de conveniência
 E ao confirmar o pagamento o cupom passa a "Usado", vinculado ao pedido e ao participante
 
 Cenário: Comprar ingresso com cupom gratuito do Kit Expressar
-Dado um cupom de 100% do Kit Expressar, válido em qualquer setor, ainda não usado
-Quando o comprador escolhe 1 Mezanino na tela de compra e inclui o cupom
+Dado um cupom de 100% do Kit Expressar, ainda não usado
+Quando o comprador escolhe 1 Meia (R$ 40,00) na tela de compra e inclui o cupom
 Então o pedido sai por R$ 0,00 e é confirmado como compra, sem etapa de pagamento
 
 Cenário: Comprar ingresso com cupom de X% do Kit Expressar
-Dado um cupom de 20% do Kit Expressar, válido em qualquer setor, ainda não usado
-Quando a compradora escolhe 1 Plateia Inteira (R$ 80,00) na tela de compra e inclui o cupom
+Dado um cupom de 20% do Kit Expressar, ainda não usado
+Quando a compradora escolhe 1 Inteira (R$ 80,00) na tela de compra e inclui o cupom
 Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 ```
 - Não existe tela de resgate: o link do cupom abre a tela de compra normal com o cupom já preenchido.
-- O cupom vale para **1 ingresso** do setor/categoria permitido (se o item for preso a um); para mais ingressos, um cupom por ingresso.
+- O cupom vale para **1 ingresso** do espetáculo, em qualquer lugar, do tipo de entrada permitido (se o item for preso a um); para mais ingressos, um cupom por ingresso.
 - Mensagens claras para cupom usado, expirado, fora do período, aguardando desconto ou de outro evento.
 - Pedido não pago ou expirado devolve o cupom ao status "Disponível".
 - O participante do ingresso comprado com cupom pode ser diferente do titular do kit.
-- O cupom vale para qualquer sessão do evento (HU-015): com mais de uma sessão, o titular escolhe a sessão e depois o lugar.
+- O cupom vale para qualquer sessão do evento (HU-015): com mais de uma sessão, o titular escolhe a sessão na tela de compra.
 - Ingresso comprado com cupom de kit **não tem taxa de conveniência**, qualquer que seja o desconto.
 - Cupom com desconto a definir (ex.: X% do Kit Expressar ainda não informado): compra sem desconto, com o aviso da HU-162.
-- Sem reserva de lugar em área livre: o titular compra junto com o público (HU-166).
-
-### HU-166 — Reserva de lugares para kits (lugares numerados) · M · NV
-**Como** administrador, **quero** que, em setor de lugares numerados, os lugares dos kits vendidos fiquem garantidos, **para** que o setor não esgote antes de os titulares comprarem com os cupons.
-
-<!-- telas -->
-**Tela no protótipo:** K02 Novo kit · E01 Painel do evento: visão geral
-
-<a href="../assets/telas/K02.png"><img src="../assets/telas/K02.png" alt="K02 · Novo kit" width="720"></a>
-
-<a href="../assets/telas/E01.png"><img src="../assets/telas/E01.png" alt="E01 · Painel do evento: visão geral" width="720"></a>
-
-<!-- /telas -->
-
-<!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): K01 Kits do evento
-
-<a href="../assets/telas/adm/K01.png"><img src="../assets/telas/adm/K01.png" alt="K01 · Kits do evento (administracao.html)" width="720"></a>
-
-<!-- /telas-adm -->
-
-**Critérios de aceite**
-- **Reserva só existe em setor de lugares numerados** (decisão de 03/12/2026). Em **área livre** não há reserva: o cupom só dá desconto e a compra disputa o lugar com o público. O Festival Expressar é todo área livre.
-- Opção por kit, disponível só para item preso a setor de lugares numerados: **reservar lugares ao vender o kit**. Cada cupom gerado bloqueia 1 lugar da capacidade desse setor.
-- A reserva é de quantidade; o lugar é escolhido na compra com cupom, na tela de compra (HU-023).
-- O mapa do local e o painel de vendas mostram "reservado para kits" separado de "vendido" e "disponível" nos setores numerados. Em área livre, o painel mostra "Cupons de kit não usados" apenas como informação, e "Disponível" é lugares − vendidos.
-- Cupom expirado ou kit cancelado devolve a reserva ao setor.
-- Com reserva ligada, não é possível vender mais kits do que a capacidade restante do setor permite.
+- Sem reserva de lugar: o titular compra junto com o público e senta em qualquer lugar.
 
 ### HU-167 — Painel de kits · M · NV
 **Como** administrador, **quero** acompanhar os kits vendidos e o uso dos cupons, **para** controlar receita, descontos e pendências com patrocinadores.
@@ -1989,7 +1765,7 @@ Cenário: Abrir a venda de ingressos manualmente
 **Critérios de aceite**
 - O painel financeiro (HU-080) separa a receita de kits da receita de ingressos avulsos.
 - Para os kits, mostra: kits vendidos, valor bruto, **já na conta** (Pix e parcelas de cartão recebidas) e **a receber por mês** (parcelas futuras do cartão), conforme a conciliação da Cobranca-API (HU-081, HU-083).
-- Mostra os cupons ainda não usados por setor e sessão, para a escola estimar a procura. Em área livre é só informação: nenhum lugar fica reservado (HU-166).
+- Mostra os cupons ainda não usados por sessão, para a escola estimar a procura. É só informação: nenhum lugar fica reservado.
 - Exportação em CSV dos recebimentos dos kits por data.
 
 ---
@@ -1997,36 +1773,6 @@ Cenário: Abrir a venda de ingressos manualmente
 ## EP15 — Cadastros da administração
 
 > Cadastros base que a produtora configura uma vez e todos os eventos reaproveitam. Os exemplos citados (categorias, tipos de entrada, modelos) são **configurações de exemplo**: o administrador pode criar, renomear e inativar os seus.
-
-### HU-170 — Setores e categorias no mapa do espaço · M · NV
-**Como** produtor, **quero** criar os setores e as categorias de ingresso desenhando no mapa do espaço (local), **para** que mapa, ingressos, cupons, kits e relatórios usem os mesmos nomes, sem um cadastro separado.
-
-<!-- telas -->
-**Tela no protótipo:** A01 Locais e mapa do espaço · T03b Mapa do espaço (edição)
-
-<a href="../assets/telas/A01.png"><img src="../assets/telas/A01.png" alt="A01 · Locais e mapa do espaço" width="720"></a>
-
-<a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
-
-<!-- /telas -->
-
-<!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A01 Locais · A05 Setores e categorias do mapa
-
-<a href="../assets/telas/adm/A01.png"><img src="../assets/telas/adm/A01.png" alt="A01 · Locais (administracao.html)" width="720"></a>
-
-<a href="../assets/telas/adm/A05.png"><img src="../assets/telas/adm/A05.png" alt="A05 · Setores e categorias do mapa (administracao.html)" width="720"></a>
-
-<!-- /telas-adm -->
-
-**Critérios de aceite**
-- Não há cadastro avulso de categorias: elas **nascem no editor do mapa do espaço** (HU-025), aberto pelo cadastro do local (HU-020).
-- Cada área desenhada recebe nome, cor, tipo (área livre ou assentos numerados), capacidade, categoria e se é **área de acessibilidade** (conta para a cota PCD, HU-029). Uma categoria pode reunir vários setores (HU-026).
-- O evento recebe uma **cópia** do mapa do espaço e pode ajustá-la; mudar o espaço depois não altera eventos já criados.
-- Ingressos (HU-030, HU-144), cupons (HU-132) e kits (HU-161) escolhem categorias do mapa do evento, nunca texto livre.
-- Renomear uma categoria num evento com vendas mantém o nome da época da venda nos pedidos.
-- Exemplos de configuração: VIP (numerado), Central, Lateral, Setor Norte, PCD (área de acessibilidade).
-- O editor indica o local e a versão em edição. Antes de publicar, comparar capacidade dos setores ativos com o limite do local e listar os conflitos. Setores numerados contam lugares cadastrados e respeitam os bloqueios da sessão.
 
 ### HU-171 — Tipos de entrada e regras de meia-entrada · M · NV
 **Como** produtor, **quero** cadastrar os tipos de entrada (inteira, meia-entrada e outros), com regra de preço e documentos exigidos, **para** criar ingressos sem repetir regras e cumprir a lei.
@@ -2048,7 +1794,7 @@ Cenário: Abrir a venda de ingressos manualmente
 **Critérios de aceite**
 - Campos: nome*, regra de preço (100% da inteira, 50% da inteira, valor fixo, gratuito), **grupo com direito** e **documentos aceitos** (texto exibido na página do evento e no check-in), se entra na **cota de meia-entrada** (40% — Lei 12.933/2013) e se exige conferência na portaria (HU-074).
 - Exemplos de configuração: Inteira; Meia-entrada estudante (carteira CIE); Meia-entrada idoso (documento com foto, 60+); Meia-entrada PCD e acompanhante; Meia ID Jovem; Promocional (valor fixo, sem documento).
-- Ao criar ingresso no evento (HU-030, HU-144) o produtor escolhe categoria × tipos de entrada; o preço da meia é calculado pela regra.
+- Ao criar ingresso no evento (HU-030, HU-144) o produtor escolhe os tipos de entrada; o preço da meia é calculado pela regra.
 - Alerta se a soma dos ingressos da cota de meia ficar abaixo de 40% dos disponíveis.
 - Ao escolher percentual ou valor fixo, mostrar unidade, validar a faixa e pré-visualizar a regra com um valor de inteira. Tipos já utilizados mantêm a regra aplicada no pedido. Mudanças nas regras de meia-entrada dependem de validação antes da publicação.
 
@@ -2169,7 +1915,7 @@ Cenário: Abrir a venda de ingressos manualmente
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- No evento: lista de usuários com perfil Portaria (HU-005) e, se houver, o portão de cada um (portões e restrição por setor: HU-073, Release 2).
+- No evento: lista de usuários com perfil Portaria (HU-005) e, se houver, o portão de cada um (portões: Release 2).
 - Acesso pelo link do evento + login do usuário; um QR na tela facilita abrir no celular.
 - Teste do leitor antes do evento com um ingresso de teste que não conta presença.
 - O acesso da Portaria ao evento termina 24 h depois do fim do evento.
@@ -2198,32 +1944,6 @@ Cenário: Abrir a venda de ingressos manualmente
 - Criação, alteração e inativação registradas na auditoria (HU-113).
 - Permissão de cada cadastro conforme a matriz de perfis (HU-005).
 - Aplicar a unicidade normalizada aos catálogos com chave de nome, no escopo da produtora ou do cadastro pai. Clientes, pedidos e versões usam identificadores próprios. Disputas por duplicidade mantêm os campos preenchidos e mostram o erro no formulário. Inativar exige confirmação com indicação dos vínculos. Reativar revalida as regras atuais.
-
-### HU-178 — Versionar e aplicar mapa do local · M · NV
-**Como** produtor, **quero** publicar versões do mapa e escolher qual usar no evento, **para** reaproveitar o local sem alterar vendas existentes.
-
-<!-- telas -->
-**Tela no protótipo:** A01 Locais e mapa do espaço · T03b Mapa do espaço (edição)
-
-<a href="../assets/telas/A01.png"><img src="../assets/telas/A01.png" alt="A01 · Locais e mapa do espaço" width="720"></a>
-
-<a href="../assets/telas/T03b.png"><img src="../assets/telas/T03b.png" alt="T03b · Mapa do espaço (edição)" width="720"></a>
-
-<!-- /telas -->
-
-<!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A05 Setores e categorias do mapa · A06 Versões do mapa
-
-<a href="../assets/telas/adm/A05.png"><img src="../assets/telas/adm/A05.png" alt="A05 · Setores e categorias do mapa (administracao.html)" width="720"></a>
-
-<a href="../assets/telas/adm/A06.png"><img src="../assets/telas/adm/A06.png" alt="A06 · Versões do mapa (administracao.html)" width="720"></a>
-
-<!-- /telas-adm -->
-
-**Critérios de aceite**
-- Criar rascunho de uma versão existente, editar setores e assentos e validar capacidade e vínculos antes de publicar.
-- Registrar o identificador da versão usada no evento. Aplicar outra versão exige revisar ingressos, cupons e kits vinculados.
-- Com reserva ativa ou venda confirmada, impedir a troca que invalide assento ou categoria em uso. A tentativa identifica os vínculos e mantém o mapa vigente.
 
 ### HU-179 — Manter categorias de evento · M · NV
 **Como** produtor, **quero** manter a lista de categorias usada no assistente e na vitrine, **para** classificar meus eventos de modo consistente.
