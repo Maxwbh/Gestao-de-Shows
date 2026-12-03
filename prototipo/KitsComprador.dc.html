@@ -34,7 +34,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
       <div>
         <span style="font-size: 13px; font-weight: 600; color: #5F6C88">Festival Expressar 2026 — Além da Terra do Nunca · Sáb 19/12 e Dom 20/12 · 16:30 · UNIFEMM — Auditório principal</span>
         <h1 style="margin: 4px 0 6px; font-family: Inter, Arial, sans-serif; font-size: 30px">Kits e pacotes</h1>
-        <p style="margin: 0 0 18px; font-size: 15px; color: #5F6C88">Venda de kits encerrada em 20/10. Quem comprou um kit recebeu um cupom por ingresso: cada pessoa usa o seu cupom para retirar o ingresso em qualquer sessão. Sem taxa de serviço.</p>
+        <p style="margin: 0 0 18px; font-size: 15px; color: #5F6C88">Venda de kits encerrada em 20/10. Quem comprou um kit recebeu cupons de desconto, um por ingresso: cada pessoa compra o seu ingresso na tela de compra, em qualquer sessão, e inclui o cupom no campo de cupom. Sem taxa de serviço nos ingressos comprados com cupom de kit.</p>
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
           <sc-for list="{{ kits }}" as="k" hint-placeholder-count="6">
             <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
@@ -58,7 +58,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
     <sc-if value="{{ isMine }}" hint-placeholder-val="{{ false }}">
       <div>
         <h1 style="margin: 0 0 6px; font-family: Inter, Arial, sans-serif; font-size: 30px">Meus kits</h1>
-        <p style="margin: 0 0 18px; font-size: 15px; color: #5F6C88">Plateia + Mezanino · pedido #47105 · cada cupom vale 1 ingresso em qualquer sessão (Sáb 19/12 ou Dom 20/12), uma única vez.</p>
+        <p style="margin: 0 0 18px; font-size: 15px; color: #5F6C88">Plateia + Mezanino · pedido #47105 · cada cupom dá desconto em 1 ingresso, na compra, em qualquer sessão (Sáb 19/12 ou Dom 20/12), uma única vez.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px">
           <button style="min-height: 44px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Enviar todos por e-mail</button>
           <button style="min-height: 44px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Baixar lista (PDF)</button>
@@ -93,43 +93,53 @@ input{font:inherit;font-size:15px;color:#0B1533}
     <sc-if value="{{ isRedeem }}" hint-placeholder-val="{{ false }}">
       <div style="display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start">
         <div>
-          <h1 style="margin: 0 0 6px; font-family: Inter, Arial, sans-serif; font-size: 30px">Resgatar ingresso com cupom</h1>
-          <p style="margin: 0 0 14px; font-size: 15px; color: #5F6C88">Digite o código ou abra o link recebido. Teste os casos:</p>
+          <h1 style="margin: 0 0 6px; font-family: Inter, Arial, sans-serif; font-size: 30px">Comprar ingresso</h1>
+          <p style="margin: 0 0 14px; font-size: 15px; color: #5F6C88">Festival Expressar 2026 · escolha sessão, setor e quantidade e inclua o cupom do kit no campo de cupom. Teste os cupons:</p>
           <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px">
-            <sc-for list="{{ cases }}" as="x" hint-placeholder-count="5">
+            <sc-for list="{{ cases }}" as="x" hint-placeholder-count="7">
               <button onClick="{{ x.pick }}" style="{{ x.style }}">{{ x.label }}</button>
             </sc-for>
           </div>
-          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; max-width: 420px">Código do cupom
-            <input value="{{ rcode }}" style="min-height: 48px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-family: 'JetBrains Mono', ui-monospace, monospace"></label>
-          <sc-if value="{{ rError }}" hint-placeholder-val="{{ false }}">
-            <div role="alert" style="margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: #FFF7F7; border: 1px solid #F2C4BE; color: #8C2A1F; font-size: 14px; max-width: 520px">{{ rMsg }}</div>
-          </sc-if>
-          <sc-if value="{{ rOk }}" hint-placeholder-val="{{ true }}">
-            <div style="margin-top: 16px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px; max-width: 560px">
-              <span style="display: block; font-size: 13px; color: #5F6C88; margin-bottom: 8px">{{ rInfo }}</span>
-              <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin-bottom: 6px">Sessão *</span>
-              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px">
-                <sc-for list="{{ rSessions }}" as="ss" hint-placeholder-count="2">
-                  <button onClick="{{ ss.pick }}" style="{{ ss.style }}">{{ ss.label }}</button>
-                </sc-for>
-              </div>
-              <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin-bottom: 6px">Setor (área livre, sem lugar marcado)</span>
-              <sc-for list="{{ rTickets }}" as="t" hint-placeholder-count="2">
-                <div style="{{ t.style }}"><span>{{ t.label }}</span><span style="font-weight: 600">{{ t.price }}</span></div>
+          <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px; max-width: 560px">
+            <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin-bottom: 6px">Sessão *</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px">
+              <sc-for list="{{ rSessions }}" as="ss" hint-placeholder-count="2">
+                <button onClick="{{ ss.pick }}" style="{{ ss.style }}">{{ ss.label }}</button>
               </sc-for>
-              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5F6C88; margin-top: 12px">Nome do participante (pode ser outra pessoa)
-                <input value="Carlos Lima" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
             </div>
-          </sc-if>
+            <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin-bottom: 6px">Setor (área livre, sem lugar marcado)</span>
+            <sc-for list="{{ rTickets }}" as="t" hint-placeholder-count="2">
+              <button onClick="{{ t.pick }}" style="{{ t.style }}"><span>{{ t.label }}</span><span style="font-weight: 600">{{ t.price }}</span></button>
+            </sc-for>
+            <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin: 12px 0 6px">Quantidade</span>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <button onClick="{{ qtyDown }}" aria-label="Diminuir" style="width: 44px; height: 44px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">−</button>
+              <strong style="min-width: 24px; text-align: center; font-size: 16px">{{ qty }}</strong>
+              <button onClick="{{ qtyUp }}" aria-label="Aumentar" style="width: 44px; height: 44px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">+</button>
+              <span style="font-size: 13px; color: #5F6C88">até 6 por pedido · cada cupom dá desconto em 1 ingresso</span>
+            </div>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5F6C88; margin-top: 12px">Cupom de desconto
+              <input value="{{ rcode }}" style="min-height: 48px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-family: 'JetBrains Mono', ui-monospace, monospace"></label>
+            <sc-if value="{{ rError }}" hint-placeholder-val="{{ false }}">
+              <div role="alert" style="margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #FFF7F7; border: 1px solid #F2C4BE; color: #8C2A1F; font-size: 14px">{{ rMsg }}</div>
+            </sc-if>
+            <sc-if value="{{ rOk }}" hint-placeholder-val="{{ true }}">
+              <span style="display: block; font-size: 13px; color: #047857; margin-top: 8px">{{ rInfo }}</span>
+            </sc-if>
+            <sc-if value="{{ rMismatch }}" hint-placeholder-val="{{ false }}">
+              <div role="status" style="margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 14px">{{ rMismatchMsg }}</div>
+            </sc-if>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5F6C88; margin-top: 12px">Nome no ingresso com cupom (pode ser outra pessoa)
+              <input value="Carlos Lima" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+          </div>
         </div>
         <aside style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
           <strong style="font-size: 16px">Resumo do pedido</strong>
           <div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{ sumItem }}</span><span>{{ sumBase }}</span></div>
-          <div style="display: flex; justify-content: space-between; font-size: 14px; color: #047857"><span>Cupom de kit</span><span>{{ sumDisc }}</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 14px; color: #047857"><span>{{ sumDiscLabel }}</span><span>{{ sumDisc }}</span></div>
           <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; border-top: 1px solid #DDE5F2; padding-top: 10px"><span>Total</span><span>{{ sumTotal }}</span></div>
           <sc-if value="{{ rTbd }}" hint-placeholder-val="{{ false }}">
-            <div role="status" style="padding: 12px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 13px; line-height: 1.5"><strong>! Desconto ainda não definido.</strong> Se comprar agora, o ingresso sai sem desconto e o desconto não é aplicado depois. O cupom vale para qualquer sessão até o fim das vendas.</div>
+            <div role="status" style="padding: 12px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 13px; line-height: 1.5"><strong>! Desconto ainda não definido.</strong> Se comprar agora, o ingresso sai sem desconto e o desconto não é aplicado depois. O cupom continua valendo para qualquer sessão até o fim das vendas.</div>
           </sc-if>
           <button onClick="{{ confirm }}" style="{{ confirmStyle }}">{{ confirmLabel }}</button>
           <sc-if value="{{ rTbd }}" hint-placeholder-val="{{ false }}">
@@ -178,7 +188,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { tab: 'page', buy: null, paid: false, copied: -1, rcase: 'plateia', used: [], sess: null };
+    this.state = { tab: 'page', buy: null, paid: false, copied: -1, rcase: 'plateia', used: [], sess: null, rsec: 'pla', qty: 1 };
   }
   renderVals() {
     const s = this.state;
@@ -186,12 +196,12 @@ class Component extends DCLogic {
     const tabStyle = (on) => 'min-height:44px;padding:0 14px;border-radius:8px;border:0;font:inherit;font-size:14px;cursor:pointer;background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (on ? '600' : '500');
     const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + bg + ';color:' + fg;
     const KITS = [
-      { name: 'Família 4', comp: '4 ingressos Plateia (já pagos)', valid: 'Use em qualquer sessão (19/12 ou 20/12)', price: 'R$ 280,00', save: 'economia de R$ 40', n: 4 },
-      { name: 'Família 6', comp: '6 ingressos Plateia (já pagos)', valid: 'Use em qualquer sessão (19/12 ou 20/12)', price: 'R$ 400,00', save: 'economia de R$ 80', n: 6 },
-      { name: 'Dupla Mezanino', comp: '2 ingressos Mezanino (já pagos)', valid: 'Use em qualquer sessão (19/12 ou 20/12)', price: 'R$ 110,00', save: 'economia de R$ 10', n: 2 },
-      { name: 'Aluno 10%', comp: '5 cupons de 10% de desconto, qualquer setor', valid: 'Use em qualquer sessão (19/12 ou 20/12)', price: 'R$ 20,00', save: '', n: 5 },
-      { name: 'Patrocinadores', comp: '3 cupons com desconto a ser anunciado', valid: 'Use em qualquer sessão (19/12 ou 20/12)', price: 'R$ 20,00', save: '', n: 3, tbd: true },
-      { name: 'Plateia + Mezanino', comp: '2 ingressos Plateia + 2 ingressos Mezanino (já pagos)', valid: 'Use em qualquer sessão (19/12 ou 20/12)', price: 'R$ 250,00', save: 'economia de R$ 30', n: 4 }
+      { name: 'Família 4', comp: '4 cupons de R$ 70,00 de desconto em ingresso Plateia', valid: 'Use na compra, em qualquer sessão (19/12 ou 20/12)', price: 'R$ 280,00', save: 'Plateia Inteira sai por R$ 10,00 na compra', n: 4 },
+      { name: 'Família 6', comp: '6 cupons de R$ 66,00 de desconto em ingresso Plateia', valid: 'Use na compra, em qualquer sessão (19/12 ou 20/12)', price: 'R$ 396,00', save: 'Plateia Inteira sai por R$ 14,00 na compra', n: 6 },
+      { name: 'Dupla Mezanino', comp: '2 cupons de 100% de desconto em ingresso Mezanino', valid: 'Use na compra, em qualquer sessão (19/12 ou 20/12)', price: 'R$ 110,00', save: 'economia de R$ 10', n: 2 },
+      { name: 'Aluno 10%', comp: '5 cupons de 10% de desconto, qualquer setor', valid: 'Use na compra, em qualquer sessão (19/12 ou 20/12)', price: 'R$ 20,00', save: '', n: 5 },
+      { name: 'Patrocinadores', comp: '3 cupons com desconto a ser anunciado', valid: 'Use na compra, em qualquer sessão (19/12 ou 20/12)', price: 'R$ 20,00', save: '', n: 3, tbd: true },
+      { name: 'Plateia + Mezanino', comp: '2 cupons de R$ 70,00 em ingresso Plateia + 2 cupons de R$ 50,00 em ingresso Mezanino', valid: 'Use na compra, em qualquer sessão (19/12 ou 20/12)', price: 'R$ 240,00', save: 'Plateia sai por R$ 10,00 · Mezanino por R$ 10,00', n: 4 }
     ].map(k => ({ ...k, out: true }));
     const kits = KITS.map((k, i) => ({ ...k,
       tag: k.out ? 'Venda encerrada' : k.tbd ? 'Desconto a anunciar' : 'Disponível',
@@ -201,10 +211,10 @@ class Component extends DCLogic {
       buy: () => { if (!k.out) this.setState({ buy: i, paid: false }); } }));
     const b = s.buy !== null ? KITS[s.buy] : KITS[5];
     const CPN = [
-      { code: 'PLMEZ-7KD9Q', what: '1 ingresso Plateia', st: 'used', by: 'Ana Souza · Sáb 19/12' },
-      { code: 'PLMEZ-M2X4R', what: '1 ingresso Plateia', st: 'free' },
-      { code: 'PLMEZ-Q8B1T', what: '1 ingresso Mezanino', st: 'used', by: 'Carlos Lima · Dom 20/12' },
-      { code: 'PLMEZ-H5N7W', what: '1 ingresso Mezanino', st: 'free' }
+      { code: 'PLMEZ-7KD9Q', what: 'R$ 70,00 de desconto em 1 ingresso Plateia', st: 'used', by: 'Ana Souza · Sáb 19/12' },
+      { code: 'PLMEZ-M2X4R', what: 'R$ 70,00 de desconto em 1 ingresso Plateia', st: 'free' },
+      { code: 'PLMEZ-Q8B1T', what: 'R$ 50,00 de desconto em 1 ingresso Mezanino', st: 'used', by: 'Carlos Lima · Dom 20/12' },
+      { code: 'PLMEZ-H5N7W', what: 'R$ 50,00 de desconto em 1 ingresso Mezanino', st: 'free' }
     ];
     const coupons = CPN.map((c, i) => {
       const used = c.st === 'used' || s.used.includes(i);
@@ -213,23 +223,31 @@ class Component extends DCLogic {
         badge: used ? badge('#F4F7FC', '#5F6C88') : badge('#E5F5EC', '#047857'),
         copyLabel: s.copied === i ? 'Link copiado ✓' : 'Copiar link',
         copy: () => this.setState({ copied: i }),
-        use: () => this.setState({ tab: 'redeem', rcase: i === 1 ? 'plateia' : 'mezanino', sess: null }) };
+        use: () => this.setState({ tab: 'redeem', rcase: i === 1 ? 'plateia' : 'mezanino', rsec: i === 1 ? 'pla' : 'mez', qty: 1, sess: null }) };
     });
     const CASES = {
-      plateia: { label: 'Plateia + Mezanino · Plateia', code: 'PLMEZ-M2X4R', info: 'Cupom do kit Plateia + Mezanino · vale 1 ingresso Plateia em qualquer sessão · já pago no kit', tickets: [['Plateia · área livre', 'R$ 80,00', true]], base: 'R$ 80,00', disc: '− R$ 80,00', total: 'R$ 0,00' },
-      mezanino: { label: 'Plateia + Mezanino · Mezanino', code: 'PLMEZ-H5N7W', info: 'Cupom do kit Plateia + Mezanino · vale 1 ingresso Mezanino em qualquer sessão · já pago no kit', tickets: [['Mezanino · área livre', 'R$ 60,00', true]], base: 'R$ 60,00', disc: '− R$ 60,00', total: 'R$ 0,00' },
-      pct: { label: 'Aluno 10% · 10%', code: 'ALUNO-4TR8D', info: 'Cupom do kit Aluno 10% · 10% em 1 ingresso de qualquer setor, em qualquer sessão', tickets: [['Plateia · inteira', 'R$ 80,00', true], ['Mezanino · inteira', 'R$ 60,00', false]], base: 'R$ 80,00', disc: '− R$ 8,00', total: 'R$ 72,00' },
-      tbd: { label: 'Patrocinadores · a definir', code: 'PATRO-9PL2C', info: 'Cupom do kit Patrocinadores · desconto ainda não definido pelo organizador', tickets: [['Plateia · inteira', 'R$ 80,00', true]], base: 'R$ 80,00', disc: 'R$ 0,00', total: 'R$ 80,00', tbd: true },
+      plateia: { label: 'Plateia + Mezanino · R$ 70 Plateia', code: 'PLMEZ-M2X4R', info: 'Cupom do kit Plateia + Mezanino · R$ 70,00 de desconto em 1 ingresso Plateia, qualquer sessão', sec: 'pla', kind: 'fix', val: 70 },
+      mezanino: { label: 'Plateia + Mezanino · R$ 50 Mezanino', code: 'PLMEZ-H5N7W', info: 'Cupom do kit Plateia + Mezanino · R$ 50,00 de desconto em 1 ingresso Mezanino, qualquer sessão', sec: 'mez', kind: 'fix', val: 50 },
+      full: { label: 'Dupla Mezanino · 100%', code: 'DUPMZ-K3V8P', info: 'Cupom do kit Dupla Mezanino · 100% de desconto em 1 ingresso Mezanino, qualquer sessão', sec: 'mez', kind: 'pct', val: 100 },
+      pct: { label: 'Aluno 10% · 10%', code: 'ALUNO-4TR8D', info: 'Cupom do kit Aluno 10% · 10% de desconto em 1 ingresso de qualquer setor, qualquer sessão', kind: 'pct', val: 10 },
+      tbd: { label: 'Patrocinadores · a definir', code: 'PATRO-9PL2C', info: 'Cupom do kit Patrocinadores · desconto ainda não definido pelo organizador', kind: 'tbd', tbd: true },
       late: { label: 'Cupom de 2025', code: 'F25-B7W3K', err: 'Este cupom é do Festival Expressar 2025 (realizado em 13/12/2025) e não vale para o Festival Expressar 2026.' },
       usedc: { label: 'Cupom já usado', code: 'PLMEZ-7KD9Q', err: 'Este cupom já foi usado em 21/10/2026 (sessão Sáb 19/12). Cada cupom vale uma única compra.' }
     };
     const c = CASES[s.rcase] || CASES.plateia;
+    const money = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
+    const SECS = [['pla', 'Plateia · Inteira', 80], ['mez', 'Mezanino · Inteira', 60]];
+    const sec = SECS.find(x => x[0] === s.rsec) || SECS[0];
+    const unit = sec[2], qty = s.qty || 1, base = unit * qty;
+    const secMatch = !c.sec || c.sec === sec[0];
+    const discV = c.err || c.tbd || !secMatch ? 0 : c.kind === 'fix' ? Math.min(c.val, unit) : Math.round(unit * c.val) / 100;
+    const totalV = base - discV;
     const SESS = [['sab', 'Sáb 19/12 · 16:30', '188 lugares livres'], ['dom', 'Dom 20/12 · 16:30', '235 lugares livres']];
     const sessOk = !!s.sess;
-    const tk = (t) => ({ label: t[0], price: t[1], style: 'display:flex;justify-content:space-between;gap:10px;padding:12px;border-radius:8px;margin-bottom:6px;font-size:14px;border:1px solid ' + (t[2] ? '#1D4ED8' : '#DDE5F2') + ';background:' + (t[2] ? '#E6EDFA' : '#FFFFFF') });
+    const tk = (t) => { const on = t[0] === sec[0]; return { label: t[1], price: money(t[2]), pick: () => this.setState({ rsec: t[0] }), style: 'width:100%;display:flex;justify-content:space-between;gap:10px;padding:12px;border-radius:8px;margin-bottom:6px;font:inherit;font-size:14px;color:#0B1533;cursor:pointer;text-align:left;border:1px solid ' + (on ? '#1D4ED8' : '#DDE5F2') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') }; };
     const ok = !c.err;
     return {
-      tabs: [['page', 'Página do evento'], ['mine', 'Meus kits'], ['redeem', 'Resgatar cupom']].map(([id, label]) => ({ label, style: tabStyle(s.tab === id), pick: () => this.setState({ tab: id }) })),
+      tabs: [['page', 'Página do evento'], ['mine', 'Meus kits'], ['redeem', 'Comprar com cupom']].map(([id, label]) => ({ label, style: tabStyle(s.tab === id), pick: () => this.setState({ tab: id }) })),
       isPage: s.tab === 'page', isMine: s.tab === 'mine', isRedeem: s.tab === 'redeem',
       kits, coupons,
       buyOpen: s.buy !== null, buyForm: s.buy !== null && !s.paid, buyDone: s.paid,
@@ -237,15 +255,17 @@ class Component extends DCLogic {
       closeBuy: () => this.setState({ buy: null }),
       pay: () => this.setState({ paid: true }),
       goMine: () => this.setState({ buy: null, paid: false, tab: 'mine' }),
-      cases: Object.keys(CASES).map(k => ({ label: CASES[k].label, style: pill(s.rcase === k), pick: () => this.setState({ rcase: k }) })),
+      cases: Object.keys(CASES).map(k => ({ label: CASES[k].label, style: pill(s.rcase === k), pick: () => this.setState({ rcase: k, rsec: CASES[k].sec || s.rsec }) })),
       rcode: c.code, rError: !ok, rMsg: c.err || '', rOk: ok, rInfo: c.info || '',
-      rTickets: ok ? c.tickets.map(tk) : [],
+      rTickets: SECS.map(tk), qty, qtyDown: () => this.setState({ qty: Math.max(1, qty - 1) }), qtyUp: () => this.setState({ qty: Math.min(6, qty + 1) }),
+      rMismatch: ok && !secMatch, rMismatchMsg: 'Este cupom vale só para ingresso ' + (c.sec === 'mez' ? 'Mezanino' : 'Plateia') + ': escolha esse setor para aplicar o desconto.',
       rSessions: SESS.map(([id, label, free]) => ({ label: label + ' · ' + free, style: pill(s.sess === id), pick: () => this.setState({ sess: id }) })),
       rTbd: !!c.tbd,
-      sumItem: ok ? '1 ingresso · ' + (sessOk ? SESS.find(x => x[0] === s.sess)[1] : 'escolha a sessão') : '—', sumBase: c.base || '—', sumDisc: c.disc || '—', sumTotal: c.total || '—',
-      confirmLabel: !ok ? 'Corrija o cupom' : !sessOk ? 'Escolha a sessão' : c.tbd ? 'Comprar sem desconto' : c.total === 'R$ 0,00' ? 'Confirmar ingresso' : 'Pagar ' + c.total,
+      sumItem: qty + ' × ' + sec[1] + ' · ' + (sessOk ? SESS.find(x => x[0] === s.sess)[1] : 'escolha a sessão'), sumBase: money(base),
+      sumDiscLabel: ok ? 'Cupom ' + c.code + (c.tbd ? ' (a definir)' : c.kind === 'fix' ? ' (' + money(c.val) + ')' : ' (' + c.val + '%)') : 'Cupom', sumDisc: discV ? '− ' + money(discV) : 'R$ 0,00', sumTotal: money(totalV),
+      confirmLabel: !ok ? 'Corrija o cupom' : !sessOk ? 'Escolha a sessão' : c.tbd ? 'Comprar sem desconto · ' + money(totalV) : totalV === 0 ? 'Confirmar compra (R$ 0,00)' : 'Pagar ' + money(totalV),
       confirmStyle: 'min-height:48px;border:0;border-radius:6px;font:inherit;font-size:15px;font-weight:600;' + (ok && sessOk ? 'background:#1D4ED8;color:#FFFFFF;cursor:pointer' : 'background:#F4F7FC;color:#5F6C88;cursor:not-allowed'),
-      confirm: () => { if (ok && sessOk && (s.rcase === 'plateia' || s.rcase === 'mezanino')) this.setState({ tab: 'mine', used: s.used.concat([s.rcase === 'plateia' ? 1 : 3]) }); }
+      confirm: () => { if (ok && sessOk && secMatch && (s.rcase === 'plateia' || s.rcase === 'mezanino')) this.setState({ tab: 'mine', used: s.used.concat([s.rcase === 'plateia' ? 1 : 3]) }); }
     };
   }
 }

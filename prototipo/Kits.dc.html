@@ -78,7 +78,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
         </tbody>
       </table>
     </div>
-    <p style="font-size: 13px; color: #5F6C88; margin: 12px 0 0">Reservado para kits (cupons ainda não usados, valem para qualquer sessão): Plateia 79 · Mezanino 22 · qualquer setor 100 (a reserva sai do setor no resgate). Total 201. Valores de exemplo.</p>
+    <p style="font-size: 13px; color: #5F6C88; margin: 12px 0 0">Cupons de kit não usados (valem para qualquer sessão): Plateia 79 · Mezanino 22 · qualquer setor 100. Total 201. Sem lugares reservados: o evento é todo em área livre, então o cupom só dá desconto na compra e o comprador disputa o lugar com o público. Valores de exemplo.</p>
   </main>
 
   <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
@@ -126,14 +126,14 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
                   <button onClick="{{ v.pick }}" style="{{ v.style }}">{{ v.label }}</button>
                 </sc-for>
               </div>
-              <button onClick="{{ it.toggleExtra }}" style="margin-top: 8px; min-height: 40px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; color: #0B1533; cursor: pointer; display: flex; align-items: center; gap: 8px"><span style="{{ it.checkStyle }}">{{ it.checkMark }}</span>Desconto extra (cupom adicional, sem reservar lugar)</button>
+              <button onClick="{{ it.toggleExtra }}" style="margin-top: 8px; min-height: 40px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; color: #0B1533; cursor: pointer; display: flex; align-items: center; gap: 8px"><span style="{{ it.checkStyle }}">{{ it.checkMark }}</span>Desconto extra (cupom adicional)</button>
               <span style="display: block; margin-top: 4px; font-size: 13px; color: #5F6C88">{{ it.text }}</span>
             </div>
           </sc-for>
           <button onClick="{{ addItem }}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px dashed #1D4ED8; border-radius: 8px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Adicionar item</button>
         </div>
 
-        <button onClick="{{ toggleRes }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ resSwitch }}"><span style="{{ resKnob }}"></span></span>Reservar capacidade no setor ao vender o kit</button>
+        <button onClick="{{ toggleRes }}" aria-disabled="true" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: #5F6C88; cursor: not-allowed; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ resSwitch }}"><span style="{{ resKnob }}"></span></span><span>Reservar lugares ao vender o kit (só em setor de lugares numerados)<span style="display: block; font-size: 13px">Indisponível neste evento: todos os setores são área livre. O cupom dá só o desconto na compra.</span></span></button>
 
         <div style="background: #F4F7FC; border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 1.5">
           <strong style="display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88; margin-bottom: 4px">Resumo</strong>{{ summary }}
@@ -179,51 +179,51 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = {
-      drawer: false, defOpen: false, pending: true, defPick: '15%', reserve: true, preset: 0,
+      drawer: false, defOpen: false, pending: true, defPick: '15%', reserve: false, preset: 0,
       kitName: '', kitPrice: '',
       items: [{ qty: 1, setor: 'Qualquer setor', disc: 'pct', val: '10%', valid: 'none', extra: false }],
       rows: [
-        { name: 'Família 4', comp: '4 ingressos Plateia (já pagos)', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 280,00', sold: '48 / 80', used: '150 / 192', st: 'on' },
-        { name: 'Família 6', comp: '6 ingressos Plateia (já pagos)', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 400,00', sold: '22 / 40', used: '101 / 132', st: 'on' },
-        { name: 'Dupla Mezanino', comp: '2 ingressos Mezanino (já pagos)', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 110,00', sold: '30 / 60', used: '44 / 60', st: 'on' },
-        { name: 'Aluno 10%', comp: '5 ingressos com 10% de desconto (qualquer setor)', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 20,00', sold: '35 / 100', used: '90 / 175', st: 'on' },
-        { name: 'Patrocinadores', comp: '3 ingressos com desconto a definir', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 20,00', sold: '6 / 30', used: '3 / 18', st: 'pend' },
-        { name: 'Plateia + Mezanino', comp: '2 Plateia + 2 Mezanino (já pagos)', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 250,00', sold: '10 / 20', used: '28 / 40', st: 'off' }
+        { name: 'Família 4', comp: '4 cupons de R$ 70,00 de desconto em ingresso Plateia', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 280,00', sold: '48 / 80', used: '150 / 192', st: 'on' },
+        { name: 'Família 6', comp: '6 cupons de R$ 66,00 de desconto em ingresso Plateia', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 396,00', sold: '22 / 40', used: '101 / 132', st: 'on' },
+        { name: 'Dupla Mezanino', comp: '2 cupons de 100% de desconto em ingresso Mezanino', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 110,00', sold: '30 / 60', used: '44 / 60', st: 'on' },
+        { name: 'Aluno 10%', comp: '5 cupons de 10% de desconto (qualquer setor)', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 20,00', sold: '35 / 100', used: '90 / 175', st: 'on' },
+        { name: 'Patrocinadores', comp: '3 cupons com desconto a definir', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 20,00', sold: '6 / 30', used: '3 / 18', st: 'pend' },
+        { name: 'Plateia + Mezanino', comp: '2 cupons de R$ 70,00 em ingresso Plateia + 2 cupons de R$ 50,00 em ingresso Mezanino', valid: 'Qualquer sessão · até o fim das vendas', price: 'R$ 240,00', sold: '10 / 20', used: '28 / 40', st: 'off' }
       ]
     };
   }
   presetItems(n) {
     const I = (qty, setor, disc, val, valid, extra) => ({ qty, setor, disc, val, valid, extra: !!extra });
     return ({
-      1: [I(4, 'Plateia', 'free', '100%', 'none')],
-      2: [I(6, 'Plateia', 'free', '100%', 'none')],
-      3: [I(2, 'Mezanino', 'free', '100%', 'none')],
+      1: [I(4, 'Plateia', 'fix', 'R$ 70,00', 'none')],
+      2: [I(6, 'Plateia', 'fix', 'R$ 66,00', 'none')],
+      3: [I(2, 'Mezanino', 'pct', '100%', 'none')],
       4: [I(5, 'Qualquer setor', 'pct', '10%', 'none')],
       5: [I(3, 'Qualquer setor', 'tbd', '', 'none')],
-      6: [I(2, 'Plateia', 'free', '100%', 'none'), I(2, 'Mezanino', 'free', '100%', 'none')]
+      6: [I(2, 'Plateia', 'fix', 'R$ 70,00', 'none'), I(2, 'Mezanino', 'fix', 'R$ 50,00', 'none')]
     })[n];
   }
   renderVals() {
     const s = this.state;
     const SETORES = ['Plateia', 'Mezanino', 'PCD', 'Cadeirantes', 'Qualquer setor'];
-    const DISCS = [{ id: 'free', label: 'Gratuito (já pago)' }, { id: 'pct', label: 'Percentual' }, { id: 'fix', label: 'R$ por ingresso' }, { id: 'tbd', label: 'A definir' }];
+    const DISCS = [{ id: 'pct', label: 'Percentual' }, { id: 'fix', label: 'Valor (R$) por ingresso' }, { id: 'tbd', label: 'A definir' }];
     const VALIDS = [{ id: 'until', label: 'Até 30/11', text: 'válido até 30/11/2026' }, { id: 'range', label: 'De 20/10 a 15/11', text: 'válido de 20/10 a 15/11/2026' }, { id: 'from', label: 'A partir de 01/12', text: 'válido a partir de 01/12/2026' }, { id: 'none', label: 'Sem prazo', text: 'até o fim das vendas' }];
     const pill = (on) => 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
     const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + bg + ';color:' + fg;
     const upd = (i, patch) => this.setState({ items: s.items.map((x, j) => j === i ? { ...x, ...patch } : x) });
-    const discText = (it) => it.disc === 'free' ? 'gratuito' : it.disc === 'pct' ? it.val + ' de desconto' : it.disc === 'fix' ? 'R$ 20,00 de desconto' : 'desconto a definir';
-    const itemText = (it) => (it.extra ? '+ 1 cupom extra de ' + (it.val || '10%') : it.qty + (it.qty > 1 ? ' ingressos ' : ' ingresso ') + discText(it)) + (it.setor === 'Qualquer setor' ? ' em qualquer setor' : ' no setor ' + it.setor) + ', qualquer sessão, ' + VALIDS.find(v => v.id === it.valid).text;
+    const discText = (it) => it.disc === 'pct' ? (it.val || '10%') + ' de desconto' : it.disc === 'fix' ? (it.val || 'R$ 20,00') + ' de desconto' : 'desconto a definir';
+    const itemText = (it) => (it.extra ? '+ ' + it.qty + (it.qty > 1 ? ' cupons extras ' : ' cupom extra ') : it.qty + (it.qty > 1 ? ' cupons ' : ' cupom ')) + (it.disc === 'tbd' ? 'com ' : 'de ') + discText(it) + (it.setor === 'Qualquer setor' ? ' em qualquer setor' : ' em ingresso ' + it.setor) + ', qualquer sessão, ' + VALIDS.find(v => v.id === it.valid).text;
     const items = s.items.map((it, i) => ({
       qty: it.qty, setor: it.setor,
-      qtyLabel: it.extra ? (it.qty > 1 ? 'cupons extras' : 'cupom extra') : (it.qty > 1 ? 'ingressos' : 'ingresso'),
+      qtyLabel: it.extra ? (it.qty > 1 ? 'cupons extras' : 'cupom extra') : (it.qty > 1 ? 'cupons (1 por ingresso)' : 'cupom (1 por ingresso)'),
       box: 'border:1px solid ' + (it.extra ? '#67E8F9' : '#DDE5F2') + ';border-radius:8px;padding:12px;background:' + (it.extra ? '#F0FDFF' : '#FFFFFF'),
       minus: () => upd(i, { qty: Math.max(1, it.qty - 1) }),
       plus: () => upd(i, { qty: it.qty + 1 }),
       nextSetor: () => upd(i, { setor: SETORES[(SETORES.indexOf(it.setor) + 1) % SETORES.length] }),
       remove: () => this.setState({ items: s.items.filter((_, j) => j !== i) }),
-      discs: DISCS.map(d => ({ label: d.label, style: pill(it.disc === d.id), pick: () => upd(i, { disc: d.id, val: d.id === 'pct' ? (it.val && it.val !== '100%' ? it.val : '10%') : d.id === 'free' ? '100%' : '' }) })),
+      discs: DISCS.map(d => ({ label: d.label, style: pill(it.disc === d.id), pick: () => upd(i, { disc: d.id, val: d.id === 'pct' ? (/%$/.test(it.val || '') ? it.val : '10%') : d.id === 'fix' ? (/^R\$/.test(it.val || '') ? it.val : 'R$ 20,00') : '' }) })),
       vals: VALIDS.map(v => ({ label: v.label, style: pill(it.valid === v.id), pick: () => upd(i, { valid: v.id }) })),
-      toggleExtra: () => upd(i, { extra: !it.extra, disc: !it.extra && it.disc === 'free' ? 'pct' : it.disc, val: !it.extra && it.disc === 'free' ? '10%' : it.val }),
+      toggleExtra: () => upd(i, { extra: !it.extra }),
       checkStyle: 'width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2px solid ' + (it.extra ? '#1D4ED8' : '#CBD5E1') + ';background:' + (it.extra ? '#1D4ED8' : '#FFFFFF') + ';color:#FFFFFF',
       checkMark: it.extra ? '✓' : '',
       text: itemText(it)
@@ -238,9 +238,9 @@ class Component extends DCLogic {
       pending: s.pending,
       stats: [
         { label: 'Kits vendidos', value: '151', hint: 'de 330 à venda' },
-        { label: 'Receita de kits', value: 'R$ 28.860', hint: 'sem taxa de conveniência' },
+        { label: 'Receita de kits', value: 'R$ 28.672', hint: 'sem taxa de conveniência' },
         { label: 'Cupons usados', value: '416 / 617', hint: '201 disponíveis' },
-        { label: 'Desconto concedido', value: 'R$ 720', hint: 'Aluno 10% · 90 cupons sobre a inteira da Plateia' }
+        { label: 'Desconto concedido', value: 'R$ 22.206', hint: 'em 416 compras com cupom · Aluno 10%: R$ 720' }
       ],
       drawer: s.drawer,
       openNew: () => this.setState({ drawer: true }),
@@ -248,10 +248,10 @@ class Component extends DCLogic {
       presets: [1, 2, 3, 4, 5, 6].map(n => ({ label: 'Exemplo ' + n, style: pill(s.preset === n), pick: () => this.setState({ preset: n, items: this.presetItems(n), kitName: s.rows[n - 1].name, kitPrice: s.rows[n - 1].price }) })),
       kitName: s.kitName, kitPrice: s.kitPrice,
       addItem: () => this.setState({ items: s.items.concat([{ qty: 1, setor: 'Qualquer setor', disc: 'pct', val: '10%', valid: 'none', extra: false }]) }),
-      toggleRes: () => this.setState({ reserve: !s.reserve }),
-      resSwitch: 'flex:none;width:44px;height:26px;border-radius:999px;position:relative;background:' + (s.reserve ? '#1D4ED8' : '#CBD5E1'),
+      toggleRes: () => this.setState({ reserve: false }),
+      resSwitch: 'flex:none;width:44px;height:26px;border-radius:999px;position:relative;background:' + (s.reserve ? '#1D4ED8' : '#E2E8F0'),
       resKnob: 'position:absolute;top:3px;left:' + (s.reserve ? '21px' : '3px') + ';width:20px;height:20px;border-radius:50%;background:#FFFFFF',
-      summary: s.items.length ? s.items.map(itemText).join(' + ') + '.' + (s.reserve ? ' Lugares reservados ao vender o kit.' : ' Sem reserva de lugares.') : 'Adicione pelo menos um item.',
+      summary: s.items.length ? s.items.map(itemText).join(' + ') + '.' + ' Sem reserva de lugares (área livre): o cupom é usado na compra do ingresso.' : 'Adicione pelo menos um item.',
       hasPending: s.items.some(it => it.disc === 'tbd'),
       save: () => {
         if (!s.items.length) return;
@@ -261,7 +261,7 @@ class Component extends DCLogic {
       openDef: () => this.setState({ defOpen: true }),
       closeDef: () => this.setState({ defOpen: false }),
       defOpts: pDef.map(v => ({ label: v, style: pill(s.defPick === v) + ';flex:1', pick: () => this.setState({ defPick: v }) })),
-      confirmDef: () => this.setState({ defOpen: false, pending: false, rows: s.rows.map(r => r.st === 'pend' ? { ...r, st: 'on', comp: '3 ingressos com ' + s.defPick + ' de desconto' } : r) })
+      confirmDef: () => this.setState({ defOpen: false, pending: false, rows: s.rows.map(r => r.st === 'pend' ? { ...r, st: 'on', comp: '3 cupons de ' + s.defPick + ' de desconto' } : r) })
     };
   }
 }
