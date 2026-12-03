@@ -769,6 +769,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 **Critérios de aceite**
 - Cobrança Pix dinâmica pela API do banco único da conta de recebimento (caminho On), com a chave Pix da conta (HU-007); a confirmação chega sozinha pelo webhook (HU-056). Não há Pix com QR estático.
 - QR Code expira junto com a reserva.
+- **Taxa do Pix (pesquisado em 03/12/2026):** no C6 o Pix é gratuito para conta PJ, inclusive no link de pagamento (recebimento na hora); a tarifa de R$ 0,35 por operação vale só para cartão. Fontes: [Link de Pagamento C6](https://www.c6bank.com.br/link-de-pagamento), [Pix gratuito para PJ](https://www.c6bank.com.br/blog/cliente-pj-do-c6-bank-tem-pix-gratuito-e-ilimitado). Conferir na tabela de tarifas do contrato da produtora; se houver tarifa, ela fica com a produtora (sem acréscimo ao comprador).
 - Confirmação via webhook do gateway; ingresso emitido automaticamente.
 
 ### HU-054 — Pagamento com cartão de crédito · M · SY
