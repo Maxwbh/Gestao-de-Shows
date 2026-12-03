@@ -23,7 +23,7 @@
 > - A reserva passou a 5 min, configurável (C3 resolvida).
 > - A identidade M&S v0.7 foi aprovada.
 >
-> **Em aberto:** a reserva do boleto, que não cabe nos 5 min (HU-057).
+> **Boleto (decidido):** os lugares ficam reservados até o vencimento (1 dia útil) mais a compensação (até 3 dias úteis), e o boleto só é aceito até 7 dias antes do evento (HU-057).
 >
 > O mapa menu × telas × HUs está nas [histórias de usuário](historias-de-usuario.md#mapa-da-administração-menu--telas--hus).
 
