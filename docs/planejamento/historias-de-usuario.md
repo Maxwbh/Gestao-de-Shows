@@ -21,7 +21,7 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | EP11 | Relatórios e Painéis | HU-100 a HU-104 |
 | EP12 | Administração do sistema e LGPD | HU-110 a HU-116 |
 | EP13 | Confirmação, emissão e entrega | HU-120 a HU-122 |
-| EP14 | Kits de ingressos e cupons de kit | HU-160 a HU-168 |
+| EP14 | Kits de ingressos e cupons de kit | HU-160 a HU-168, HU-181, HU-182 |
 | EP15 | Cadastros da administração | HU-170 a HU-180 |
 
 ## Prioridade 1 — Jornada do administrador
@@ -315,12 +315,17 @@ E ele não aparece na vitrine pública
 **Critérios de aceite**
 - Copia configurações, ingressos (sem vendas), perguntas e comunicações; datas ficam em branco.
 
-### HU-015 — Múltiplas sessões · S · SY/OD
+### HU-015 — Múltiplas sessões · M · SY/OD
 **Como** produtor, **quero** cadastrar várias sessões (datas/horários) para o mesmo evento, **para** vender uma turnê ou temporada em uma única página.
+
+> Promovida a **M** em 03/12/2026: o festival da Expressar tem duas sessões (19 e 20/12/2026).
 
 **Critérios de aceite**
 - Cada sessão tem capacidade e ingressos próprios.
 - O comprador escolhe a sessão antes de escolher os ingressos.
+- Cada sessão usa o mapa do evento com capacidade e lugares próprios; vender um lugar numa sessão não afeta a outra.
+- Item de kit define a sessão do cupom: uma sessão específica ou "qualquer sessão" (escolhida no resgate). **A confirmar com a Expressar** qual é o padrão.
+- Com "qualquer sessão", a reserva de capacidade do kit (HU-166) fica no total do evento e baixa da sessão escolhida no resgate. O painel avisa quando os cupons ainda não usados passam da capacidade livre de uma das sessões.
 
 ### HU-016 — Perguntas de inscrição · M · OD
 **Como** produtor, **quero** configurar perguntas personalizadas (texto, múltipla escolha, sim/não) por participante ou por pedido, **para** coletar informações necessárias (tamanho de camiseta, restrição alimentar etc.).
@@ -519,12 +524,13 @@ E ao abri-lo continuo da última etapa preenchida
 **Critérios de aceite**
 - Todo o assistente (HU-140) funciona em telas a partir de 360 px de largura.
 
-### HU-147 — Agendar publicação e abertura de vendas · S · SY
+### HU-147 — Agendar publicação e abertura de vendas · M · SY
 **Como** produtor, **quero** agendar data/hora para publicar o evento e para abrir as vendas, **para** coordenar com a divulgação.
 
 **Critérios de aceite**
 - Evento pode ser publicado com vendas fechadas e contador "Vendas abrem em DD/MM às HH:MM".
 - Publicação e abertura acontecem automaticamente na hora agendada, com notificação ao produtor.
+- Promovida a **M** em 03/12/2026: a venda geral do festival da Expressar abre numa data marcada, cerca de 60 dias antes (HU-181).
 
 ---
 
@@ -1910,6 +1916,45 @@ E o cupom passa a "Usado", vinculado ao pedido e ao participante
 **Critérios de aceite**
 - Seção "Kits e pacotes" com composição, preço, economia em relação aos ingressos avulsos e validade dos cupons.
 - Kit esgotado ou fora do período de venda aparece como tal, por texto.
+
+### HU-181 — Calendário em duas fases: kits primeiro, venda geral depois · M · NV
+**Como** produtor, **quero** abrir a venda dos kits meses antes e a venda geral de ingressos numa data posterior, **para** fazer caixa com os kits antes de contratar o espetáculo.
+
+> Origem: processo da Escola de Dança Expressar (cliente foco, 03/12/2026). Kits 90 a 120 dias antes; venda geral cerca de 60 dias antes.
+
+**Critérios de aceite**
+- O evento tem duas datas configuráveis: **abertura dos kits** e **abertura da venda geral**. O assistente sugere D-120 e D-60 e aceita qualquer data, desde que a abertura dos kits venha antes ou junto com a venda geral.
+- Entre as duas datas, o evento fica publicado em **fase de kits**. A página mostra "Kits e pacotes" (HU-168) e o aviso "Ingressos a partir de DD/MM às HH:MM". A compra avulsa e o resgate de cupons ficam fechados.
+- Na abertura da venda geral, a compra avulsa e o resgate dos cupons de kit abrem **ao mesmo tempo**. O titular do kit escolhe o lugar junto com o público. A reserva de capacidade (HU-166) garante a quantidade no setor, não um lugar específico.
+- Qualquer pessoa com o link compra o kit; não há validação de matrícula de aluno.
+- Na abertura da venda geral, cada titular de kit recebe um e-mail com o link de "Meus kits" (HU-164) e o lembrete de escolher os lugares.
+- A venda de kits pode continuar depois da abertura da venda geral, até a data de fim do período de venda do kit (HU-160).
+- A abertura de cada fase é automática na hora marcada (HU-147) e fica registrada na auditoria.
+
+```gherkin
+Cenário: Comprador tenta resgatar cupom de kit antes da venda geral
+  Dado um evento com abertura dos kits em 20/08 e venda geral em 20/10
+  E um cupom de kit "1 ingresso já pago" comprado em 25/08
+  Quando o titular abre o link do cupom em 01/10
+  Então a página informa "O resgate abre em 20/10 às 10:00, junto com a venda geral"
+  E nenhum lugar é reservado
+
+Cenário: Abertura da venda geral
+  Dado que são 20/10 às 10:00
+  Quando a venda geral abre
+  Então a compra avulsa e o resgate de cupons ficam disponíveis ao mesmo tempo
+  E cada titular de kit recebe o e-mail "Os ingressos já podem ser escolhidos"
+```
+
+### HU-182 — Caixa antecipado dos kits · M · NV
+**Como** produtor, **quero** ver quanto os kits já colocaram na conta e quanto ainda vai entrar, por data, **para** planejar as contratações do espetáculo (local, iluminação, som) antes da venda geral.
+
+**Critérios de aceite**
+- O painel financeiro (HU-080) separa a receita de kits da receita de ingressos avulsos.
+- Para os kits, mostra: kits vendidos, valor bruto, **já na conta** (Pix e parcelas de cartão recebidas) e **a receber por mês** (parcelas futuras do cartão), conforme a conciliação da Cobranca-API (HU-081, HU-083).
+- Mostra os cupons ainda não resgatados por setor e sessão, para a escola saber quantos lugares já estão comprometidos.
+- Aviso na tela: com cartão parcelado, o banco paga mês a mês, a não ser que a escola antecipe os recebíveis no banco. O sistema não faz a antecipação.
+- Exportação em CSV dos recebimentos dos kits por data.
 
 ---
 
