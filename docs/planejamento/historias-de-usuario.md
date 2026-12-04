@@ -1824,9 +1824,9 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 **Critérios de aceite**
 - Campos do kit: nome, descrição, evento, **preço do kit**, quantidade de kits disponíveis e período de venda do kit (a venda de kits do evento abre e fecha manualmente ou por data, HU-181). O kit é sempre **público** (aparece na página do evento, HU-168).
 - **Sem taxa de conveniência** no kit (decisão do negócio).
-- O kit tem um ou mais **itens**. Cada item define quantidade de ingressos, regra de desconto e validade (HU-161). O cupom vale só na Inteira.
+- O kit tem um ou mais **itens**. Cada item gera um cupom e define os usos (quantidade ou ilimitado, cada uso = 1 Inteira), a regra de desconto e a validade (HU-161). O cupom vale só na Inteira.
 - Não há quantidade fixa de kits nem modelos obrigatórios: qualquer combinação dos elementos configuráveis é aceita, desde que passe nas validações.
-- O cadastro precisa montar o **Kit Expressar** (item "5 × 100%" + item "10 × X%", com X informado ou a definir) e os 5 exemplos adicionais.
+- O cadastro precisa montar o **Kit Expressar** (item 100% com 5 usos + item X% com 10 usos, com X informado ou a definir) e os 5 exemplos adicionais.
 - Botão opcional "Preencher com um exemplo" carrega uma configuração para o administrador ajustar; a primeira opção é "Kit Expressar (5 gratuitos + 10 com X%)".
 - Resumo em linguagem natural antes de salvar (ex.: "2 cupons por kit: 100% com 5 usos + 20% com 10 usos; cada uso vale 1 Inteira, em qualquer sessão" ou "… + desconto a definir com 10 usos").
 - Kit pode ser duplicado e pausado; kit com vendas não pode ter itens removidos.
@@ -2104,7 +2104,9 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 
 **Critérios de aceite**
 - Por kit: vendidos, valor pago, cupons gerados e usos (gerados, gastos, restantes, com desconto a definir e expirados), e desconto total concedido. Kit com mais de um item mostra o uso por item (ex.: Kit Expressar: usos do cupom de 100% e do cupom de X%).
-- Filtro por titular e exportação CSV.
+- Filtro por titular e exportação CSV. **Buscar cupom** pelo código leva à ficha do cupom (HU-183).
+- **Vendas do kit** (revisão do administrador dos kits, 04/12/2026): ao abrir um kit, a lista de pedidos mostra pedido, titular, data, situação (Aguardando pagamento, Pago, Sem cobrança, Estornado) e os usos dos cupons. Ações: reenviar o e-mail dos cupons (HU-175), abrir a ficha do cupom (HU-183) e reembolsar o kit, só sem nenhum uso (HU-082).
+- Kits emitidos sem cobrança (HU-035) contam como vendidos e aparecem indicados à parte ("121 vendidos · 3 sem cobrança"), com R$ 0,00 no valor pago.
 - Filtros por evento e por situação (Todas, À venda, Venda fechada, Desconto pendente), com contagem; os filtros se mantêm ao abrir e fechar o cadastro. Cada linha mostra o selo da venda ("À venda" ou "Venda fechada"), o selo "Desconto pendente" quando houver (os dois podem aparecer juntos, usuário 04/12/2026), e o botão "Abrir venda"/"Fechar venda". Os totais acompanham o filtro.
 - Destaque para kits com **desconto a definir** (HU-162), com quantos cupons aguardam e o aviso de que a venda de ingressos não abre enquanto houver pendência (ex.: Kit Expressar com X a definir).
 
@@ -2230,7 +2232,7 @@ Cenário: Regerar cupom vazado
 - O painel financeiro (HU-080) separa os kits dos ingressos avulsos.
 - Para os kits, mostra: kits vendidos, **valor pago** pelos compradores e reembolsos, por data.
 - O caixa mostra sempre o valor pago (usuário, 04/12/2026). Descontos e taxas do banco vêm do extrato do banco e não entram no produto: não há líquido de taxas nem parcelas futuras a receber.
-- Mostra os cupons ainda não usados, para a escola estimar a procura. Eles valem para qualquer sessão; o painel compara o total com a capacidade livre de cada sessão (HU-015). É só informação: nenhum lugar fica reservado.
+- Mostra os usos restantes dos cupons (por desconto), para a escola estimar a procura; cupom com usos ilimitados aparece à parte, sem total. Eles valem para qualquer sessão; o painel compara o total com a capacidade livre de cada sessão (HU-015). É só informação: nenhum lugar fica reservado.
 - Exportação em CSV dos valores pagos dos kits por data.
 
 ---
