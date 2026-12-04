@@ -57,39 +57,50 @@ a{color:#1D4ED8}a:hover{color:#1E40AF}
       </label>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
-      <section style="background: #F4F7FC; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
-        <h2 style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5F6C88">Rascunho · 1</h2>
-        <article style="background: #FFFFFF; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border: 1px solid #DDE5F2">
-          <div style="height: 96px; border-radius: 8px; background: #DDE5F2; display: flex; align-items: center; justify-content: center; color: #5F6C88; font-size: 13px">Sem capa</div>
-          <h3 style="margin: 0; font-size: 16px; font-weight: 600">Festival Expressar 2027</h3>
-          <div style="font-size: 13px; color: #5F6C88">Sem data · UNIFEMM — Auditório principal · Etapa 2 de 4 · Salvo às 14:32</div>
-          <div style="height: 6px; border-radius: 3px; background: #DDE5F2"><div style="width: 50%; height: 6px; border-radius: 3px; background: #1D4ED8"></div></div>
-          <a href="Assistente.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 8px; border: 1px solid #1D4ED8; color: #1D4ED8; font-weight: 600; font-size: 14px; text-decoration: none">Continuar</a>
-        </article>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start">
+      <section aria-labelledby="col-rasc" style="background: #F4F7FC; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="col-rasc" style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5F6C88">Rascunho · {{ nRasc }}</h2>
+        <sc-for list="{{ rascunhos }}" as="r" hint-placeholder-count="2">
+          <article style="background: #FFFFFF; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border: 1px solid #DDE5F2">
+            <div style="{{ r.capa }}">{{ r.capaTxt }}</div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px"><h3 style="margin: 0; font-size: 16px; font-weight: 600">{{ r.nome }}</h3><span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: #F4F7FC; color: #5F6C88; border: 1px solid #DDE5F2">Rascunho</span></div>
+            <div style="font-size: 13px; color: #5F6C88; line-height: 1.45">{{ r.meta }}</div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><strong>{{ r.etapa }}</strong><span style="color: #5F6C88; white-space: nowrap">{{ r.feito }}</span></div>
+            <div style="height: 6px; border-radius: 3px; background: #DDE5F2"><div style="{{ r.barra }}"></div></div>
+            <div role="status" style="{{ r.salvoStyle }}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="{{ r.icone }}"></path></svg>
+              <span style="flex: 1 1 160px">{{ r.salvo }}</span>
+              <sc-if value="{{ r.falha }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.tentar }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #B42318; border-radius: 6px; background: #FFFFFF; color: #B42318; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Tentar novamente</button></sc-if>
+            </div>
+            <a href="Assistente.dc.html" aria-describedby="{{ r.id }}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none">Continuar rascunho</a>
+            <span id="{{ r.id }}" style="font-size: 12px; color: #5F6C88; text-align: center">{{ r.abre }}</span>
+          </article>
+        </sc-for>
+        <button onClick="{{ simularFalha }}" style="align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: #5F6C88; cursor: pointer; text-align: left">(protótipo) simular falha ao salvar: {{ falhaLabel }}</button>
       </section>
 
-      <section style="background: #F4F7FC; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
-        <h2 style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5F6C88">Publicado · 1</h2>
+      <section aria-labelledby="col-pub" style="background: #F4F7FC; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="col-pub" style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5F6C88">Publicado · 1</h2>
         <article style="background: #FFFFFF; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border: 1px solid #DDE5F2">
           <div style="height: 96px; border-radius: 8px; background: #0B1533; display: flex; align-items: flex-end; padding: 10px; box-sizing: border-box"><span style="font-family: Inter, Arial, sans-serif; font-weight: 700; color: #FFFFFF; font-size: 18px">EXPRESSAR 2026</span></div>
-          <h3 style="margin: 0; font-size: 16px; font-weight: 600">Festival Expressar 2026 — Além da Terra do Nunca</h3>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px"><h3 style="margin: 0; font-size: 16px; font-weight: 600">Festival Expressar 2026 — Além da Terra do Nunca</h3><span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: #E5F5EC; color: #047857">Publicado</span></div>
           <div style="font-size: 13px; color: #5F6C88">Sáb 19/12 e Dom 20/12/2026 · 16:30 · UNIFEMM — Auditório principal</div>
+          <div aria-label="Situação da página e das vendas" style="font-size: 13px; line-height: 1.6; padding: 8px 10px; border-radius: 6px; background: #F4F7FC; border: 1px solid #DDE5F2"><sc-for list="{{ partes }}" as="pt" hint-placeholder-count="3"><span style="white-space: nowrap">{{ pt.sep }}<span style="color: #5F6C88">{{ pt.nome }}</span> <strong style="{{ pt.cor }}">{{ pt.estado }}</strong>{{ pt.quando }}</span> </sc-for></div>
           <div style="display: flex; justify-content: space-between; font-size: 13px"><span>777 de 1.200 vendidos (2 sessões)</span><span style="color: #047857; font-weight: 600">65%</span></div>
           <div style="font-size: 12px; color: #5F6C88">Sáb 19/12: 412 / 600 · Dom 20/12: 365 / 600</div>
           <div style="height: 6px; border-radius: 3px; background: #DDE5F2"><div style="width: 65%; height: 6px; border-radius: 3px; background: #047857"></div></div>
-          <a href="PainelEvento.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 8px; border: 1px solid #CBD5E1; color: #0B1533; font-weight: 600; font-size: 14px; text-decoration: none">Painel do evento</a>
+          <a href="PainelEvento.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 6px; border: 1px solid #1D4ED8; color: #1D4ED8; font-weight: 600; font-size: 14px; text-decoration: none">Abrir painel</a>
         </article>
       </section>
 
-      <section style="background: #F4F7FC; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
-        <h2 style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5F6C88">Realizado · 1</h2>
+      <section aria-labelledby="col-real" style="background: #F4F7FC; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="col-real" style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5F6C88">Realizado · 1</h2>
         <article style="background: #FFFFFF; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border: 1px solid #DDE5F2">
           <div style="height: 96px; border-radius: 8px; background: #CBD5E1; display: flex; align-items: center; justify-content: center; color: #5F6C88; font-size: 13px">Capa</div>
           <h3 style="margin: 0; font-size: 16px; font-weight: 600">Festival Expressar 2025</h3>
           <div style="font-size: 13px; color: #5F6C88">13/12/2025 · UNIFEMM — Auditório principal</div>
           <span style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #FDE7DA; color: #8A3A0E; font-size: 12px; font-weight: 600">1.104 de 1.200 vendidos · 92%</span>
-          <a href="Relatorios.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 8px; border: 1px solid #CBD5E1; color: #0B1533; font-weight: 600; font-size: 14px; text-decoration: none">Relatório</a>
+          <a href="Relatorios.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 6px; border: 1px solid #CBD5E1; color: #0B1533; font-weight: 600; font-size: 14px; text-decoration: none">Relatório</a>
         </article>
       </section>
     </div>
@@ -99,9 +110,42 @@ a{color:#1D4ED8}a:hover{color:#1E40AF}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+const ETAPAS = ['Básico', 'Data e local', 'Ingresso', 'Revisar e publicar'];
+const CHECK = 'M20 6 9 17l-5-5', ALERTA = 'M12 8v5M12 16.5v.5M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z';
+
 class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    // falha: simula a gravação automática do rascunho "Mostra de Inverno" falhando (as alterações ficam no navegador)
+    this.state = { falha: false, salvoMostra: '09:15' };
+  }
   renderVals() {
-    return {};
+    const s = this.state;
+    // id, nome, dados já preenchidos, etapa atual (1–4), capa, salvo às, falhou
+    const R = [
+      ['r1', 'Festival Expressar 2027', 'Sem data e sem local ainda · 2 imagens · categoria Dança', 2, ['#1E3A8A', 'EXPRESSAR 2027'], '14:32', false],
+      ['r2', 'Mostra de Inverno Expressar', 'Sáb 03/07/2027 · 19:00 · Sede da Expressar — Sala de espetáculos · 1 sessão, 120 lugares', 3, ['#0891B2', 'MOSTRA DE INVERNO'], s.salvoMostra, s.falha]
+    ];
+    const rascunhos = R.map(([id, nome, meta, et, capa, hora, falha]) => ({
+      id: 'abre-' + id, nome, meta,
+      capa: 'height:96px;border-radius:8px;background:' + capa[0] + ';display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;font-family:Inter,Arial,sans-serif;font-weight:700;color:#FFFFFF;font-size:16px',
+      capaTxt: capa[1],
+      etapa: 'Etapa ' + et + ' de 4 · ' + ETAPAS[et - 1], feito: (et - 1) + ' de 4 concluídas',
+      barra: 'width:' + ((et - 1) / 4 * 100) + '%;height:6px;border-radius:3px;background:#1D4ED8',
+      falha,
+      salvo: falha ? 'Falha ao salvar às 14:35 · as alterações estão neste navegador' : 'Salvo às ' + hora + ' de hoje',
+      icone: falha ? ALERTA : CHECK,
+      salvoStyle: 'display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;font-size:13px;line-height:1.45;' + (falha ? 'padding:8px 10px;border-radius:6px;background:#FDECEA;border:1px solid #F2B8B5;color:#8A1C14' : 'color:#047857'),
+      tentar: () => this.setState({ falha: false, salvoMostra: '14:36' }),
+      abre: 'Abre na etapa ' + et + ' · ' + ETAPAS[et - 1] + ', com os dados deste rascunho'
+    }));
+    const partes = [['Página', 'publicada', '', true], ['Kits:', 'fechada', ' (20/09–20/10)', false], ['Ingressos:', 'aberta', ' desde 10/11', true]]
+      .map(([nome, estado, quando, ok], i) => ({ sep: i ? '· ' : '', nome, estado, quando, cor: ok ? 'color:#047857' : 'color:#0B1533' }));
+    return {
+      rascunhos, nRasc: rascunhos.length, partes,
+      falhaLabel: s.falha ? 'sim' : 'não',
+      simularFalha: () => this.setState({ falha: !s.falha })
+    };
   }
 }
 </script>
