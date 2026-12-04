@@ -59,7 +59,6 @@ Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits �
 | Cadastros | Locais (nome, endereço, capacidade) | HU-020 | A01 |
 | | Tipos de entrada e meia-entrada | HU-171, 032 | A02 |
 | | Categorias de evento | HU-179 | A07 |
-| | Parceiros | HU-174 | A03 |
 | | Clientes e pedidos | HU-175 | A04 |
 | Financeiro | Recebimentos e resultado por evento | HU-080, 081 | F01 |
 | | Reembolsos | HU-082 | F02 |
@@ -91,6 +90,7 @@ Regras que valem para todos os cadastros estão na HU-177.
 - E-mail de confirmação enviado; conta só compra após confirmar e-mail ou concluir login social.
 - Aceite de Termos de Uso e Política de Privacidade registrado com data/hora.
 - **Compra só com conta (usuário, 04/12/2026):** para comprar kit ou ingresso, o comprador precisa estar logado. Não existe compra como convidado. Os dados do titular (nome, CPF, e-mail) vêm da conta.
+- **Finalidade do CPF** (usuário, 04/12/2026): o CPF fica na conta do comprador e vem dela em toda compra (kit, ingresso, kit emitido sem cobrança, cupom de cortesia). Nenhuma tela de compra pede CPF digitado. A portaria e o atendimento buscam por ele, sempre mascarado na tela.
 
 ### HU-002 — Login e recuperação de senha · M · SY
 **Como** usuário, **quero** entrar com e-mail/senha e recuperar a senha por e-mail, **para** acessar minha conta com segurança.
@@ -336,17 +336,17 @@ E ele não aparece na vitrine pública
 <!-- telas -->
 **Tela no protótipo:** T03 Assistente ⓶ Data e local
 
-<a href="../assets/telas/T03-erro.png"><img src="../assets/telas/T03-erro.png" alt="T03 · Sessão com capacidade acima do local" width="720"></a>
+<a href="../assets/telas/T03-erro.png"><img src="../assets/telas/T03-erro.png" alt="T03 · Capacidade por sessão acima do local" width="720"></a>
 
 <!-- /telas -->
 
 **Critérios de aceite**
-- Cada sessão tem capacidade e ingressos próprios.
+- **Cada sessão só muda data e hora; o resto é igual** (usuário, 04/12/2026): capacidade por sessão, ingresso, preços, Meia e lotes são do evento e valem para todas as sessões. O estoque é independente: cada sessão vende até a capacidade.
 - **Limites combinados** (referência: Odoo 20, "Múltiplos horários"): a capacidade da sessão é o limite geral; o máximo de Meias (HU-032) e as quantidades por lote valem dentro dele. A venda para no primeiro limite atingido. O máximo de Meias não reserva lugares para a Meia.
 - O comprador escolhe primeiro a sessão, com a disponibilidade de cada uma, e depois Inteira ou Meia (como no Odoo).
-- No assistente (T03), cada sessão tem **data\***, **horário de início\***, horário de término (opcional), abertura dos portões (opcional) e **capacidade da sessão\*** (padrão: capacidade do local; não pode passar dela). Botões: `+ Adicionar sessão`, `Duplicar` e `Remover` (some quando há uma só sessão).
+- No assistente (T03), cada sessão tem **data\***, **horário de início\***, horário de término (opcional) e abertura dos portões (opcional). A **capacidade por sessão\*** é um campo único do evento (padrão: capacidade do local; não pode passar dela). Botões: `+ Adicionar sessão`, `Duplicar` e `Remover` (some quando há uma só sessão).
 - Validação no campo: a data precisa estar no futuro e não pode haver duas sessões com a mesma data e horário de início.
-- Capacidade acima da do local: a caixa da sessão fica vermelha com "Capacidade X acima do limite do local (600 lugares em …). Reduza para até 600." e o checklist (HU-143) aponta a sessão. Abaixo do campo aparece "Limite do local: 600 lugares (usado como padrão)".
+- Capacidade acima da do local: o campo fica vermelho com "Capacidade X acima do limite do local (600 lugares em …). Reduza para até 600." e o checklist (HU-143) aponta o campo. Abaixo dele aparece "Limite do local: 600 lugares (usado como padrão)".
 ```gherkin
 Esquema do Cenário: Sessões do evento no assistente
   Dado o local "UNIFEMM — Auditório principal" com 600 lugares
@@ -711,7 +711,7 @@ E o produtor recebe notificação da virada
 **Como** produtor, **quero** criar ingressos visíveis apenas com código ou link específico, **para** vendas exclusivas (fã-clube, pré-venda de clientes).
 
 ### HU-035 — Cortesias · M · SY/OD
-**Como** produtor, **quero** dar cortesias a convidados e parceiros, **para** convidar pessoas sem cobrar.
+**Como** produtor, **quero** dar cortesias a convidados, **para** convidar pessoas sem cobrar.
 
 > Decisão do usuário (04/12/2026): **cortesia é feita via cupom ou via kit**. Não existe um ingresso de cortesia separado.
 
@@ -732,8 +732,8 @@ E o produtor recebe notificação da virada
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- **Via cupom:** a cortesia é um cupom de 100%, de uso único e nominal (nome, e-mail), na Inteira, válido em qualquer sessão. O convidado recebe o cupom por e-mail, entra com a conta de comprador (HU-001) e compra o ingresso por R$ 0,00 na tela de compra normal. Pode ser associada a um parceiro (HU-174) e emitida em lote para ele.
-- **Via kit:** o administrador emite um kit sem cobrança para um titular (HU-163); os cupons do kit seguem as regras do kit (HU-160 a HU-165).
+- **Via cupom:** a cortesia é um cupom de 100%, de uso único e nominal (nome, e-mail), na Inteira, válido em qualquer sessão. O convidado recebe o cupom por e-mail, entra com a conta de comprador (HU-001) e compra o ingresso por R$ 0,00 na tela de compra normal. O cupom de cortesia aparece também na lista de Cupons (C01), com o tipo "Cortesia", onde pode ser pausado ou cancelado (usuário, 04/12/2026).
+- **Via kit:** o administrador emite um kit sem cobrança (R$ 0,00) para a **conta de comprador** do titular, buscada pelo e-mail; sem conta, não emite e pede que a pessoa crie a conta no site (usuário, 04/12/2026). O kit emitido usa 1 kit do estoque do lote e fica na auditoria. Os cupons seguem as regras do kit (HU-160 a HU-165).
 - A cortesia não reserva lugar: o ingresso só ocupa a capacidade da sessão quando o convidado compra com o cupom.
 - Não há limite separado de cortesias; o limite é a quantidade de cupons emitidos.
 - O cupom de cortesia pode ser cancelado enquanto não for usado. Cupom não usado até o fim das vendas expira.
@@ -1267,7 +1267,7 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 - Usos de pedidos expirados ou cancelados são devolvidos ao saldo do cupom.
 
 ### HU-133 — Geração de cupons em massa · S · SY
-**Como** marketing, **quero** gerar centenas de códigos únicos de uso único de uma vez, **para** distribuir a parceiros, sorteios ou listas de clientes.
+**Como** marketing, **quero** gerar centenas de códigos únicos de uso único de uma vez, **para** distribuir em sorteios, ações ou listas de clientes.
 
 **Critérios de aceite**
 - Informo prefixo, quantidade (até 10.000) e regras; o sistema gera os códigos com as mesmas regras.
@@ -1611,7 +1611,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 8. Cupom de kit e cupom comum **não acumulam**: a mesma mensagem.
 9. Cupons de kit não usados até o fim das vendas, inclusive os de 100%, **expiram**, sem reembolso nem crédito.
 10. Reembolso do kit inteiro só se nenhum cupom foi usado; sem reembolso parcial (HU-082).
-11. Kits não têm vínculo com parceiros (HU-174).
+11. Não há cadastro de parceiros (usuário, 04/12/2026).
 
 ### HU-160 — Cadastrar kit · M · NV
 **Como** administrador do evento, **quero** cadastrar kits livremente, combinando itens, descontos e validades, **para** vender pacotes ao público na página do evento.
@@ -2011,31 +2011,6 @@ Cenário: Abrir a venda de ingressos manualmente
 - Log de envio por destinatário (HU-091).
 - O preview valida variáveis do tipo de mensagem e identifica as desconhecidas. O envio de teste vai ao endereço do usuário autenticado e não altera os envios programados.
 
-### HU-174 — Parceiros · S · NV
-**Como** produtor, **quero** cadastrar parceiros (nome, CNPJ/CPF, contato, e-mail), **para** emitir cupons de cortesia em lote e ver o relatório por parceiro.
-
-<!-- telas -->
-**Tela no protótipo:** A03 Parceiros
-
-<a href="../assets/telas/A03.png"><img src="../assets/telas/A03.png" alt="A03 · Parceiros" width="720"></a>
-
-<!-- /telas -->
-
-<!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A03 Parceiros · E03 Cortesias
-
-<a href="../assets/telas/adm/A03.png"><img src="../assets/telas/adm/A03.png" alt="A03 · Parceiros (administracao.html)" width="720"></a>
-
-<a href="../assets/telas/adm/E03.png"><img src="../assets/telas/adm/E03.png" alt="E03 · Cortesias (administracao.html)" width="720"></a>
-
-<!-- /telas-adm -->
-
-**Critérios de aceite**
-- Usado nos cupons de cortesia (HU-035) e opcionalmente no cupom promocional (HU-136). Prioridade S mantida: a cortesia funciona sem parceiro (usuário, 04/12/2026).
-- Relatório por parceiro: cupons de cortesia e cupons promocionais emitidos e usados.
-- Tipos: Apoio, Mídia e Outro. Não há tipo "Patrocinador" nem vínculo com kits (usuário, 04/12/2026).
-- Buscar por nome e documento autorizado. Inativação retira o parceiro de novas associações. Os vínculos de cortesia e cupom continuam na ficha histórica.
-
 ### HU-175 — Clientes e pedidos · M · SY
 **Como** administrador ou produtor, **quero** localizar um cliente e seus pedidos, **para** resolver chamados (reenviar ingresso, corrigir nome, cancelar).
 
@@ -2090,13 +2065,11 @@ Cenário: Abrir a venda de ingressos manualmente
 **Como** administrador, **quero** que todos os cadastros sigam as mesmas regras, **para** não perder histórico nem quebrar eventos já vendidos.
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A01 Locais · A02 Tipos de entrada · A03 Parceiros · A01 (editar) Formulário de novo cadastro
+**Demonstração da administração** ([administracao.html](../../prototipo/administracao.html)): A01 Locais · A02 Tipos de entrada · A01 (editar) Formulário de novo cadastro
 
 <a href="../assets/telas/adm/A01.png"><img src="../assets/telas/adm/A01.png" alt="A01 · Locais (administracao.html)" width="720"></a>
 
 <a href="../assets/telas/adm/A02.png"><img src="../assets/telas/adm/A02.png" alt="A02 · Tipos de entrada (administracao.html)" width="720"></a>
-
-<a href="../assets/telas/adm/A03.png"><img src="../assets/telas/adm/A03.png" alt="A03 · Parceiros (administracao.html)" width="720"></a>
 
 <a href="../assets/telas/adm/A01-editar.png"><img src="../assets/telas/adm/A01-editar.png" alt="A01-editar · Formulário de novo cadastro (administracao.html)" width="720"></a>
 

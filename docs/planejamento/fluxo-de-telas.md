@@ -393,11 +393,11 @@ flowchart TD
 ```
 ┌ Gerar cupons em massa ───────────────────────────────────┐
 │ Evento(s) [Festival Z ▾]                                 │
-│ Prefixo [PARCEIRO-]   Quantidade [500]  (máx. 10.000)    │
+│ Prefixo [PROMO-]      Quantidade [500]  (máx. 10.000)    │
 │ Desconto (•) % ( ) R$  [15]                              │
 │ Cada código: uso único  ✓                                │
 │ ▸ Mais opções (validade, ingressos)                      │
-│ Exemplo: PARCEIRO-8KD2Q, PARCEIRO-M3ZT7 …                │
+│ Exemplo: PROMO-8KD2Q, PROMO-M3ZT7 …                      │
 │                         [Cancelar]  [Gerar 500 cupons]   │
 └──────────────────────────────────────────────────────────┘
 ```

@@ -106,7 +106,7 @@ Lado do comprador, nesta ordem:
 
 | Tema | Decisão |
 |---|---|
-| Compra | Kit e ingresso exigem conta de comprador; não há convidado (HU-001) |
+| Compra | Kit e ingresso exigem conta de comprador; não há convidado; o CPF vem da conta (HU-001) |
 | Reserva | 5 min, configurável (HU-112) |
 | Cartão | Link do banco pela Cobranca-API; parcelas e "sem juros até" configuráveis (HU-054, HU-007) |
 | Meios de pagamento | Configurados separadamente para kits e para ingressos (HU-007) |
@@ -115,7 +115,7 @@ Lado do comprador, nesta ordem:
 | Local | Exemplo UNIFEMM, 600 lugares por sessão, sem setores; cadastro de local completo (HU-020) |
 | Porte | 2 eventos de 2 sessões, cerca de 400 ingressos vendidos por sessão |
 | Cupom de kit | Só na Inteira; com outro cupom ou na Meia: "Cupom não disponível para esta compra" (HU-164, HU-165) |
-| Cortesia | Via cupom de 100% ou via kit emitido sem cobrança; sem limite separado (HU-035) |
+| Cortesia | Via cupom de 100% (aparece também em Cupons) ou via kit sem cobrança para a conta do comprador; sem limite separado (HU-035) |
 | Limite por CPF | Não há (HU-112) |
 | Combo | Não há (HU-074 trata só da meia-entrada) |
-| Patrocinador | Não há; parceiros são Apoio, Mídia ou Outro (HU-174) |
+| Patrocinador e parceiros | Não há |
