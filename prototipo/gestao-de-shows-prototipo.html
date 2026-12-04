@@ -82,7 +82,7 @@ fieldset{border:1px solid var(--ms-linha);border-radius:8px;padding:12px 16px;ma
 <p class="muted">Tipos de meia aceitos</p>
 <div class="checks"><label class="check"><input id="halfStudent" type="checkbox" checked> Estudante</label><label class="check"><input id="halfSenior" type="checkbox" checked> Idoso (60+)</label><label class="check"><input id="halfPcd" type="checkbox" checked> PCD e acompanhante</label><label class="check"><input id="halfYouth" type="checkbox" checked> ID Jovem</label></div>
 <div class="pair"><label>Regra de preço<select id="halfRule"><option value="half">50% da inteira (padrão)</option><option value="fixed">Valor fixo</option></select></label><label>Meia em R$<input id="halfPrice" type="number" min="0" step=".01" value="40"></label></div>
-<label>Meias por sessão<input id="halfQty" type="number" min="0" step="1" value="240"></label>
+<label>Máximo de meias por sessão (opcional)<input id="halfQty" type="number" min="0" step="1" value="" placeholder="Sem limite"></label>
 <p id="halfInfo" class="callout" aria-live="polite"></p>
 </div></fieldset>
 <div class="pair"><label>Quantidade por sessão<input id="capacity" type="number" required min="1" step="1" value="600"></label><label>Limite por pedido<input id="orderLimit" type="number" min="1" step="1" value="6"></label></div>
@@ -108,7 +108,7 @@ const screens = [...document.querySelectorAll('.screen')];
 const forms = screens.slice(0, 3);
 const labels = ['Dados básicos', 'Data e local', 'Ingresso', 'Revisão'];
 const draftFields = forms.flatMap(form => [...form.querySelectorAll('input:not([type=file]), select, textarea')]).filter(field => field.id);
-const key = 'msbr-gestao-de-shows-demo-v08-assistente-revisado';
+const key = 'msbr-gestao-de-shows-demo-v09-meia-sem-limite';
 let draft = {};
 try { draft = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch {}
 const coupons = Array.isArray(draft.coupons) ? draft.coupons : [];
@@ -180,20 +180,20 @@ function validateSessions() {
 function validateDates() {
   validateSessions();
   const minCap = Math.min(...sessions.map(sessionCap));
-  const qty = Number(value('capacity')), halfQty = Number(value('halfQty')), hasHalf = byId('hasHalf').checked;
+  const qty = Number(value('capacity')), halfSet = value('halfQty') !== '', halfQty = Number(value('halfQty')), hasHalf = byId('hasHalf').checked;
   byId('halfBox').hidden = !hasHalf;
   byId('halfPrice').readOnly = value('halfRule') === 'half';
   if (value('halfRule') === 'half') byId('halfPrice').value = (Number(value('price')) / 2).toFixed(2);
   byId('capacity').max = String(minCap);
   byId('capacity').setCustomValidity(qty > minCap ? 'A quantidade passa a capacidade da sessão (' + minCap + ').' : '');
   const minHalf = Math.ceil(qty * 0.4);
-  byId('halfInfo').textContent = hasHalf ? (halfQty < minHalf ? 'Atenção: meias abaixo de 40% (Lei 12.933/2013). O recomendado é no mínimo ' + minHalf + ' por sessão; o alerta não impede salvar.' : 'Até ' + halfQty + ' meias de ' + qty + ' por sessão (' + Math.round(halfQty / Math.max(1, qty) * 100) + '%).') : '';
+  byId('halfInfo').textContent = hasHalf ? (!halfSet ? 'Sem limite de meias: valem dentro da quantidade da sessão. O mínimo legal de 40% (Lei 12.933/2013) é só um alerta.' : halfQty < minHalf ? 'Atenção: meias abaixo de 40% (Lei 12.933/2013). O recomendado é no mínimo ' + minHalf + ' por sessão; o alerta não impede salvar.' : 'Até ' + halfQty + ' meias de ' + qty + ' por sessão (' + Math.round(halfQty / Math.max(1, qty) * 100) + '%).') : '';
 }
 const appliesLabel = { both: 'Inteira e Meia', full: 'Só Inteira', half: 'Só Meia' };
 function render() {
   validateDates();
   byId('eventSummary').textContent = [title(), images.length + (images.length === 1 ? ' imagem' : ' imagens'), sessions.map(session => dateLabel(session.date) + ' ' + (session.start || '')).join(' e '), value('venue') && value('venue') + ' (' + venueCap() + ' lugares)'].filter(Boolean).join(' · ');
-  byId('ticketSummary').textContent = [value('ticket'), value('batch'), 'Inteira ' + currency.format(Number(value('price'))), byId('hasHalf').checked ? 'Meia ' + currency.format(Number(value('halfPrice'))) + ' (até ' + value('halfQty') + ')' : 'sem meia', value('capacity') + ' por sessão', 'até ' + value('orderLimit') + ' por pedido'].join(' · ');
+  byId('ticketSummary').textContent = [value('ticket'), value('batch'), 'Inteira ' + currency.format(Number(value('price'))), byId('hasHalf').checked ? 'Meia ' + currency.format(Number(value('halfPrice'))) + (value('halfQty') !== '' ? ' (até ' + value('halfQty') + ')' : ' (sem limite)') : 'sem meia', value('capacity') + ' por sessão', 'até ' + value('orderLimit') + ' por pedido'].join(' · ');
   byId('couponSummary').textContent = coupons.length ? 'Cupons · ' + coupons.map(coupon => coupon.code + ' (' + appliesLabel[coupon.appliesTo || 'both'] + ')').join(', ') : 'Nenhum cupom cadastrado.';
   byId('coupons').textContent = byId('couponSummary').textContent;
   const valid = forms.map(form => form.checkValidity());

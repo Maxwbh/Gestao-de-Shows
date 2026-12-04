@@ -117,9 +117,14 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">As credenciais vão uma única vez para a Cobranca-API, que devolve um token. O Gestão de Shows guarda só o token: client secret, chave e certificado não ficam no banco de dados.</div>
         </div>
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px 20px; margin-top: 16px">
-          <h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700">Meios de pagamento aceitos</h2>
-          <div style="display: flex; flex-wrap: wrap; gap: 24px"><sc-for list="{{ meios }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.toggle }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ m.track }}"><span style="{{ m.knob }}"></span></span><span><strong style="display: block">{{ m.label }}</strong><span style="font-size: 12px; color: #5F6C88">{{ m.hint }}</span></span></button></sc-for></div>
-          <div style="{{ meioErr }}; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; color: #8A1C14; font-size: 14px; line-height: 1.5; margin-top: 10px">Pelo menos um meio de pagamento precisa ficar ativo.</div>
+          <h2 style="margin: 0 0 4px; font-size: 16px; font-weight: 700">Meios de pagamento aceitos</h2>
+          <p style="margin: 0 0 12px; font-size: 13px; color: #5F6C88">Escolha separadamente para a venda de kits e para a venda de ingressos (ao menos 1 em cada). O banco e as parcelas do cartão são os mesmos nas duas.</p>
+          <div style=""><h3 style="margin: 0 0 2px; font-size: 14px; font-weight: 700">Venda de kits</h3><span style="display: block; font-size: 12px; color: #5F6C88; margin-bottom: 8px">pagamento do kit na página do evento</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 24px"><sc-for list="{{ meiosKit }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.toggle }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ m.track }}"><span style="{{ m.knob }}"></span></span><span><strong style="display: block">{{ m.label }}</strong><span style="font-size: 12px; color: #5F6C88">{{ m.hint }}</span></span></button></sc-for></div>
+          <div style="{{ meioErrKit }}; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; color: #8A1C14; font-size: 14px; line-height: 1.5; margin-top: 10px">Pelo menos um meio de pagamento precisa ficar ativo na venda de kits.</div></div>
+          <div style="border-top: 1px solid #DDE5F2; margin-top: 14px; padding-top: 14px"><h3 style="margin: 0 0 2px; font-size: 14px; font-weight: 700">Venda de ingressos</h3><span style="display: block; font-size: 12px; color: #5F6C88; margin-bottom: 8px">compra de Inteira e Meia, com ou sem cupom</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 24px"><sc-for list="{{ meiosTkt }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.toggle }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ m.track }}"><span style="{{ m.knob }}"></span></span><span><strong style="display: block">{{ m.label }}</strong><span style="font-size: 12px; color: #5F6C88">{{ m.hint }}</span></span></button></sc-for></div>
+          <div style="{{ meioErrTkt }}; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; color: #8A1C14; font-size: 14px; line-height: 1.5; margin-top: 10px">Pelo menos um meio de pagamento precisa ficar ativo na venda de ingressos.</div></div>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 16px">
           <div style="{{ pixShow }}"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
@@ -135,7 +140,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
             <span style="font-size: 13px; color: #5F6C88">{{ parcMsg }}</span>
             <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid #DDE5F2">
               <strong style="font-size: 14px">Taxas do seu contrato com o C6</strong>
-              <span style="font-size: 12px; color: #5F6C88; line-height: 1.5">Copie os valores do seu contrato com o C6. Os padrões são os "a partir de" publicados pelo banco (crédito parcelado, recebimento em D+14).</span>
+              <span style="font-size: 12px; color: #5F6C88; line-height: 1.5">Copie os valores do seu contrato com o C6. Servem só para calcular o acréscimo que o comprador paga nas parcelas com juros. Os padrões são os "a partir de" publicados pelo banco.</span>
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
                 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Taxa base do crédito parcelado (%)<input inputmode="decimal" onInput="{{ setTxBase }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ txBaseTxt }}"></label>
                 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Adicional por parcela (%)<input inputmode="decimal" onInput="{{ setTxParc }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ txParcTxt }}"></label>
@@ -144,14 +149,14 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
               <button onClick="{{ repasse.toggle }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ repasse.track }}"><span style="{{ repasse.knob }}"></span></span><span><strong style="display: block">Repassar a tarifa ao comprador</strong><span style="font-size: 12px; color: #5F6C88">{{ repasse.hint }}</span></span></button>
               <span style="{{ txErr }}; font-size: 13px; color: #B42318">Use números entre 0 e 100 nas taxas (vírgula para decimais), e a taxa da maior parcela precisa ficar abaixo de 100%.</span>
               <div style="{{ jurosShow }}">
-                <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin-bottom: 6px">Exemplo: ingresso Inteira de R$ 80,00</span>
+                <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin-bottom: 6px">Exemplo: ingresso Inteira de R$ 80,00 · "Total" é o valor pago pelo comprador</span>
                 <div style="font-size: 13px">
                   <div style="display: grid; grid-template-columns: 0.7fr 0.8fr 1.6fr 1.6fr; gap: 8px; padding: 6px 8px; border-bottom: 1px solid #DDE5F2; color: #5F6C88; font-weight: 600"><span>Parcelas</span><span>Taxa</span><span>Total</span><span>Parcela</span></div>
                   <sc-for list="{{ jurosTab }}" as="r" hint-placeholder-count="6"><div style="display: grid; grid-template-columns: 0.7fr 0.8fr 1.6fr 1.6fr; gap: 8px; padding: 6px 8px; border-bottom: 1px solid #F4F7FC"><strong>{{ r.n }}</strong><span>{{ r.taxa }}</span><span>{{ r.total }} <span style="color: #6B3E00">{{ r.acr }}</span></span><span>{{ r.parc }}</span></div></sc-for>
                 </div>
               </div>
             </div>
-            <div style="{{ parcMix }}; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5">Como funciona com a Cobranca-API: o link do C6 sai sempre com juros por conta da loja e as parcelas fixas que o comprador escolheu na tela de compra. Até o "sem juros até", o link vai com o valor do pedido (a produtora absorve a taxa do C6). Acima dele, o Gestão de Shows soma o acréscimo calculado com as taxas acima: total = (pedido + tarifa) ÷ (1 − taxa base − adicional × parcelas). Assim a produtora recebe o valor do pedido líquido da taxa. O comprador vê parcela, acréscimo e total antes de pagar.</div>
+            <div style="{{ parcMix }}; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5">Como funciona com a Cobranca-API: o link do C6 sai sempre com juros por conta da loja e as parcelas fixas que o comprador escolheu na tela de compra. Até o "sem juros até", o link vai com o valor do pedido (a produtora absorve a taxa do C6). Acima dele, o Gestão de Shows soma o acréscimo calculado com as taxas acima: total = (pedido + tarifa) ÷ (1 − taxa base − adicional × parcelas). O comprador vê parcela, acréscimo e total antes de pagar. O caixa do Gestão de Shows mostra o valor pago pelo comprador; taxas e descontos do banco ficam no extrato do C6 (fora do sistema).</div>
           </div></div>
           <div style="{{ boletoShow }}"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
             <h2 style="margin: 0; font-size: 16px; font-weight: 700">Boleto</h2>
@@ -322,7 +327,7 @@ const showf = (on) => on ? 'display:flex' : 'display:none';
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { sec: 's2', color: 0, acc: 'untested', toast: '', meios: { pix: true, card: true, boleto: false }, meioErr: false, maxP: 12, freeP: 6, txBase: 2.79, txParc: 1.29, tarifa: 0.35, txBaseTxt: '2,79', txParcTxt: '1,29', tarifaTxt: '0,35', repassa: true, txErr: false,
+    this.state = { sec: 's2', color: 0, acc: 'untested', toast: '', meios: { kit: { pix: true, card: true, boleto: false }, tkt: { pix: true, card: true, boleto: false } }, meioErr: { kit: false, tkt: false }, maxP: 12, freeP: 6, txBase: 2.79, txParc: 1.29, tarifa: 0.35, txBaseTxt: '2,79', txParcTxt: '1,29', tarifaTxt: '0,35', repassa: true, txErr: false,
       bank: 'C6 Bank', certMode: 'crt', amb: 'Produção', credSaved: false, crt: '', key: '', pfx: '',
       reserva: '5 min', taxa: 'Não cobrar', porPedido: '6', porCpf: 'Sem limite',
       tpl: 0, invite: false, role: 'Portaria', evs: ['Festival Expressar 2026'], lastAdmin: false,
@@ -343,6 +348,10 @@ class Component extends DCLogic {
     const setNum = (e, k, max) => { const txt = typeof e === 'string' || typeof e === 'number' ? String(e) : e && e.target ? String(e.target.value) : ''; const v = parseNum(txt); const ok = v !== null && v >= 0 && v <= max; this.setState(ok ? { [k + 'Txt']: txt, [k]: v, txErr: false } : { [k + 'Txt']: txt, txErr: true }); };
     const API = ['C6 Bank', 'Sicoob', 'Inter', 'Itaú'];
     const cardOk = s.bank === 'C6 Bank';
+    // Meios de pagamento separados: venda de kits e venda de ingressos (ao menos 1 em cada); banco e parcelas do cartão são os mesmos.
+    const noCard = (m) => m.pix || m.boleto ? { ...m, card: false } : { ...m, card: false, pix: true };
+    const anyM = (k) => s.meios.kit[k] || s.meios.tkt[k];
+    const meiosDe = (g) => [['pix', 'Pix', 'confirmação na hora'], ['card', 'Cartão de crédito', cardOk ? 'link do C6, até ' + s.maxP + 'x' : 'só no C6 Bank'], ['boleto', 'Boleto', 'compensa em até 3 dias úteis']].map(([k, l, h]) => ({ label: l, hint: h, ...sw(s.meios[g][k]), toggle: () => { if (k === 'card' && !cardOk) return this.setState({ toast: 'Cartão só disponível no C6 Bank.' }); const m = { ...s.meios[g], [k]: !s.meios[g][k] }; if (!m.pix && !m.card && !m.boleto) return this.setState({ meioErr: { ...s.meioErr, [g]: true } }); this.setState({ meios: { ...s.meios, [g]: m }, meioErr: { ...s.meioErr, [g]: false } }); } }));
     const CART = { 'C6 Bank': '10', Sicoob: '1', Inter: '112', 'Itaú': '109' };
     const ACC = {
       untested: ['Configurada, não testada', 'warn', 'warn', 'Dados preenchidos, mas a conexão ainda não foi testada. Eventos com ingressos pagos não podem ser publicados até o teste passar.'],
@@ -401,7 +410,7 @@ class Component extends DCLogic {
       acc: { label: ACC[0], badge: badge(ACC[1]), boxStyle: { warn: 'padding:12px 14px;border-radius:8px;background:#FFF4E0;border:1px solid #F3D19C;color:#6B3E00;font-size:14px', info: 'padding:12px 14px;border-radius:8px;background:#E6F3FA;border:1px solid #B9DDF0;color:#0B3B5C;font-size:14px', okbox: 'padding:12px 14px;border-radius:8px;background:#E5F5EC;border:1px solid #A6D9BC;color:#035C42;font-size:14px' }[ACC[2]], msg: ACC[3] },
       test: () => { this.setState({ acc: 'testing' }); setTimeout(() => this.setState({ acc: 'ok', credSaved: true }), 1200); },
       saveAcc: () => this.setState({ credSaved: true, toast: 'Credenciais enviadas à Cobranca-API. Token guardado; alteração registrada na auditoria.' }),
-      banks: API.map(b => ({ label: b === 'C6 Bank' ? 'C6 Bank · com cartão' : b, style: pill(s.bank === b), pick: () => this.setState({ bank: b, acc: 'untested', credSaved: false, meios: b === 'C6 Bank' ? s.meios : (s.meios.pix || s.meios.boleto ? { ...s.meios, card: false } : { ...s.meios, card: false, pix: true }) }) })),
+      banks: API.map(b => ({ label: b === 'C6 Bank' ? 'C6 Bank · com cartão' : b, style: pill(s.bank === b), pick: () => this.setState({ bank: b, acc: 'untested', credSaved: false, meios: b === 'C6 Bank' ? s.meios : { kit: noCard(s.meios.kit), tkt: noCard(s.meios.tkt) } }) })),
       carteira: CART[s.bank], carteiraHint: 'carteira de cobrança do boleto',
       bank: s.bank, bankWarn: show(!cardOk),
       certModes: [['crt', 'Arquivo .crt + .key'], ['pfx', 'Arquivo .pfx + senha']].map(([k, l]) => ({ label: l, style: pill(s.certMode === k), pick: () => this.setState({ certMode: k }) })),
@@ -411,10 +420,10 @@ class Component extends DCLogic {
       ambs: ['Sandbox', 'Produção'].map(a => ({ label: a, style: pill(s.amb === a), pick: () => this.setState({ amb: a, credSaved: false }) })),
       cred: s.credSaved ? { label: 'Conectado', badge: badge('ok'), msg: 'Token guardado · ' + s.amb + ' · certificado válido até 15/11/2027 (CNPJ 98.765.432/0001-10). Avisamos 30 dias antes de vencer.' } : { label: 'Não enviadas', badge: badge('neu'), msg: 'Ao salvar, as credenciais vão para a Cobranca-API, que devolve o token.' },
       testLabel: s.acc === 'ok' ? 'Testar de novo' : 'Testar conexão',
-      meios: [['pix', 'Pix', 'confirmação na hora'], ['card', 'Cartão de crédito', cardOk ? 'link do C6, até 12x' : 'só no C6 Bank'], ['boleto', 'Boleto', 'compensa em até 3 dias úteis']].map(([k, l, h]) => ({ label: l, hint: h, ...sw(s.meios[k]), toggle: () => { if (k === 'card' && !cardOk) return this.setState({ toast: 'Cartão só disponível no C6 Bank.' }); const m = { ...s.meios, [k]: !s.meios[k] }; if (!m.pix && !m.card && !m.boleto) return this.setState({ meioErr: true }); this.setState({ meios: m, meioErr: false }); } })),
+      meiosKit: meiosDe('kit'), meiosTkt: meiosDe('tkt'),
       pixMsg: 'Pix no ' + s.bank + ', com a chave Pix da conta acima. O banco avisa o pagamento na hora e o QR expira junto com a reserva (' + s.reserva + ').',
       boletoMsg: 'Boleto registrado pela API do ' + s.bank + ', com o convênio e a carteira da conta acima. A baixa chega sozinha.',
-      meioErr: show(s.meioErr), pixShow: show(s.meios.pix), cardShow: show(s.meios.card), boletoShow: show(s.meios.boleto), reserva: s.reserva,
+      meioErrKit: show(s.meioErr.kit), meioErrTkt: show(s.meioErr.tkt), pixShow: show(anyM('pix')), cardShow: show(anyM('card')), boletoShow: show(anyM('boleto')), reserva: s.reserva,
       maxParc: Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ label: n + 'x', style: pill(s.maxP === n), pick: () => this.setState({ maxP: n, freeP: Math.min(s.freeP, n) }) })),
       semJuros: Array.from({ length: 13 }, (_, i) => i).filter(n => n <= s.maxP).map(n => ({ label: n === 0 ? '0 · todas com juros' : n + 'x', style: pill(s.freeP === n), pick: () => this.setState({ freeP: n }) })),
       parcGrid: Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ n: n + 'x', t: n > s.maxP ? '—' : n <= s.freeP ? 'sem juros' : 'com acréscimo', style: 'text-align:center;padding:6px 0;border-radius:6px;font-size:13px;font-weight:700;' + (n > s.maxP ? 'background:#F4F7FC;color:#CBD5E1' : n <= s.freeP ? 'background:#E5F5EC;color:#047857' : 'background:#FFF4E0;color:#6B3E00') })),

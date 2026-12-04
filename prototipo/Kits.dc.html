@@ -78,7 +78,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
         </tbody>
       </table>
     </div>
-    <p style="font-size: 13px; color: #5F6C88; margin: 12px 0 0">Cupons de kit não usados (cada um vale 1 ingresso, Inteira ou Meia, em qualquer sessão): 205 de 100% · 1.032 de 20% · 310 com X% a definir. Total 1.547 de 2.265. O cupom só dá desconto na compra: não há lugar marcado e o público senta em qualquer lugar. Valores de exemplo.</p>
+    <p style="font-size: 13px; color: #5F6C88; margin: 12px 0 0">Cupons de kit não usados (cada um vale 1 ingresso Inteira, em qualquer sessão; não vale na Meia): 205 de 100% · 1.032 de 20% · 310 com X% a definir. Total 1.547 de 2.265. O cupom só dá desconto na compra: não há lugar marcado e o público senta em qualquer lugar. Cupons não usados até o fim das vendas expiram, sem reembolso nem crédito. Reembolso de kit: só do kit inteiro e só se nenhum cupom foi usado. Valores de exemplo.</p>
   </main>
 
   <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
@@ -155,7 +155,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
           </sc-for>
         </div>
         <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: #0B1533">
-          <li>Os 310 cupons de X% (10 por kit) passam a "Disponível" com {{ defVal }}, em 1 ingresso de qualquer sessão.</li>
+          <li>Os 310 cupons de X% (10 por kit) passam a "Disponível" com {{ defVal }}, em 1 ingresso Inteira de qualquer sessão.</li>
           <li>Os 31 titulares do kit recebem e-mail com o novo desconto.</li>
           <li>Nenhum cupom de X% foi usado ainda; os 98 cupons de 100% já usados não mudam.</li>
           <li>Depois do primeiro uso com desconto, o valor não pode mais mudar.</li>
@@ -204,7 +204,7 @@ class Component extends DCLogic {
     const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + bg + ';color:' + fg;
     const upd = (i, patch) => this.setState({ items: s.items.map((x, j) => j === i ? { ...x, ...patch } : x) });
     const discText = (it) => it.disc === 'pct' ? (it.val || '10%') + ' de desconto' + (it.val === '100%' ? ' (ingresso gratuito)' : '') : it.disc === 'fix' ? (it.val || 'R$ 20,00') + ' de desconto' : 'desconto a definir';
-    const itemText = (it) => (it.extra ? '+ ' + it.qty + (it.qty > 1 ? ' cupons extras ' : ' cupom extra ') : it.qty + (it.qty > 1 ? ' cupons ' : ' cupom ')) + (it.disc === 'tbd' ? 'com ' : 'de ') + discText(it) + ' em 1 ingresso, qualquer sessão, ' + VALIDS.find(v => v.id === it.valid).text;
+    const itemText = (it) => (it.extra ? '+ ' + it.qty + (it.qty > 1 ? ' cupons extras ' : ' cupom extra ') : it.qty + (it.qty > 1 ? ' cupons ' : ' cupom ')) + (it.disc === 'tbd' ? 'com ' : 'de ') + discText(it) + ' em 1 ingresso Inteira, qualquer sessão, ' + VALIDS.find(v => v.id === it.valid).text;
     const items = s.items.map((it, i) => ({
       qty: it.qty,
       qtyLabel: it.extra ? (it.qty > 1 ? 'cupons extras' : 'cupom extra') : (it.qty > 1 ? 'cupons (1 por ingresso)' : 'cupom (1 por ingresso)'),
@@ -229,9 +229,9 @@ class Component extends DCLogic {
       pending: s.pending,
       stats: [
         { label: 'Kits vendidos', value: '151', hint: 'de 200 à venda (150 + 50 do 2º lote)' },
-        { label: 'Receita de kits', value: 'R$ 60.400', hint: '151 × R$ 400,00 · sem taxa de conveniência' },
+        { label: 'Valor pago de kits', value: 'R$ 60.400', hint: '151 × R$ 400,00 · sem reembolsos · taxas do banco: ver extrato' },
         { label: 'Cupons usados', value: '718 / 2.265', hint: '1.547 não usados (310 aguardam o X%)' },
-        { label: 'Desconto concedido', value: 'R$ 43.920', hint: 'em 718 compras com cupom · 100%: R$ 41.400 · 20%: R$ 2.520' }
+        { label: 'Desconto concedido', value: 'R$ 46.688', hint: 'em 718 Inteiras com cupom · 100%: 550 × R$ 80 = R$ 44.000 · 20%: 168 × R$ 16 = R$ 2.688' }
       ],
       drawer: s.drawer,
       openNew: () => this.setState({ drawer: true }),

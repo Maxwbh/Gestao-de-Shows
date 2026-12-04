@@ -263,7 +263,7 @@ class Component extends DCLogic {
         { titulo: 'Página do evento', estado: cancelled ? 'Cancelada' : 'Publicada', badge: badge(cancelled ? 'err' : 'ok'),
           detalhe: 'Publicada em 15/09/2026 · visibilidade pública · expressar.gestaodeshows.com.br/festival-2026', temAcao: false },
         { titulo: 'Venda de kits', estado: s.kitOpen && !cancelled ? 'Aberta' : 'Fechada', badge: badge(s.kitOpen && !cancelled ? 'ok' : 'warn'),
-          detalhe: (s.kitOpen ? 'Aberta manualmente agora. ' : 'Por data: 20/09 a 20/10/2026 (encerrada). ') + '151 kits vendidos; os cupons continuam valendo com a venda fechada.',
+          detalhe: (s.kitOpen ? 'Aberta manualmente agora. ' : 'Por data: 20/09 a 20/10/2026 (encerrada). ') + '151 kits vendidos; os cupons continuam valendo com a venda fechada e os não usados expiram no fim das vendas.',
           temAcao: !cancelled, acaoLabel: s.kitOpen ? 'Fechar venda' : 'Abrir venda', acao: () => this.setState({ kitOpen: !s.kitOpen, toast: s.kitOpen ? 'Venda de kits fechada.' : 'Venda de kits aberta.' }) },
         { titulo: 'Venda de ingressos', estado: s.tktOpen && !cancelled ? 'Aberta' : 'Fechada', badge: badge(s.tktOpen && !cancelled ? 'ok' : 'warn'),
           detalhe: s.tktOpen ? 'Por data: desde 10/11/2026 10:00 até o início de cada sessão. Compra com ou sem cupom de kit.' : 'Fechada manualmente. A página mostra "Vendas em breve"; cupons de kit aguardam a reabertura.',
@@ -277,7 +277,7 @@ class Component extends DCLogic {
       tabs: TABS.map(([k, l]) => ({ label: l, style: tabBtn(s.tab === k), go: () => this.setState({ tab: k, toast: '' }) })), v,
       kpis: [
         { label: 'Ingressos vendidos', value: sold + ' / ' + (both ? '1.200' : '600'), hint: (sold / cap * 100).toFixed(1).replace('.', ',') + '% · +' + B[13] + ' hoje' },
-        { label: 'Receita líquida', value: 'R$ 73.248', hint: 'evento todo: ingressos + kits, após reembolsos' },
+        { label: 'Valor pago', value: 'R$ 73.834', hint: 'evento todo: ingressos + kits, pagos − reembolsos · taxas do banco: ver extrato' },
         { label: 'Aguardando pagamento', value: String(pickS(4, 3)), hint: 'Pix com reserva ativa' },
         { label: 'Cupons de kit não usados', value: '1.547', hint: 'sem lugar reservado · 205 de 100% · 1.032 de 20% · 310 com X% a definir · 718 de 2.265 usados, valem para as 2 sessões' },
         { label: 'Cortesias', value: s.cCount + ' / 30', hint: 'não geram receita' }

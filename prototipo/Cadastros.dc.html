@@ -122,7 +122,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Contato<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Nome da pessoa"></label>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">E-mail *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="contato@empresa.com"></label>
           <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Tipo<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ parcType }}" as="p" hint-placeholder-count="3"><button onClick="{{ p.pick }}" style="{{ p.style }}">{{ p.label }}</button></sc-for></div></div>
-          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">Usado nas cortesias em lote e, se quiser, nos kits e cupons, para o relatório por parceiro.</div>
+          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">Usado nas cortesias em lote e no relatório por parceiro (cortesias emitidas e usadas).</div>
         </div></div>
 
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: auto"><button onClick="{{ close }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Cancelar</button><button onClick="{{ save }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar</button></div>
@@ -148,7 +148,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { sec: 'loc', drawer: false, edit: -1, stF: 'Ativos', err: '', toast: '', found: true,
-      accs: ['Rampa', 'Banheiro adaptado'], color: 0, accArea: false, rule: '50% da inteira', cota: true, conf: true, ptype: 'Patrocinador', addr: '', 
+      accs: ['Rampa', 'Banheiro adaptado'], color: 0, accArea: false, rule: '50% da inteira', cota: true, conf: true, ptype: 'Apoio', addr: '', 
       data: {
         loc: [
           { c0: 'UNIFEMM — Auditório principal', note: 'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG', cells: ['600', 'Rampa · Banheiro adaptado', '3 (1 publicado)'], used: 3, on: true },
@@ -162,7 +162,7 @@ class Component extends DCLogic {
           { c0: 'Promocional', note: 'Ex.: primeiros 50 ingressos', cells: ['Valor fixo', '—', '—'], used: 1, on: true }
         ],
         parc: [
-          { c0: 'Passo Certo Artigos de Dança', note: 'contato@passocerto.com.br · Juliana', cells: ['Patrocinador', '20 cortesias · 6 kits', '2 eventos'], used: 2, on: true },
+          { c0: 'Passo Certo Artigos de Dança', note: 'contato@passocerto.com.br · Juliana', cells: ['Apoio', '20 cortesias', '2 eventos'], used: 2, on: true },
           { c0: 'Rádio Lagoa FM', note: 'promo@radiolagoa.fm', cells: ['Mídia', '10 cortesias', '1 evento'], used: 1, on: true },
           { c0: 'Foto Arte Estúdio', note: 'ola@fotoarte.com.br', cells: ['Apoio', '—', '0'], used: 0, on: true }
         ]
@@ -174,7 +174,7 @@ class Component extends DCLogic {
     const CUR = {
       loc: { title: 'Locais', sub: 'Nome, endereço e capacidade do alvará. Sem lugar marcado: o público senta em qualquer lugar, até a capacidade de cada sessão.', add: 'Novo local', cols: ['Local', 'Capacidade', 'Acessibilidade', 'Eventos'] },
       tipo: { title: 'Tipos de entrada', sub: 'Inteira, meias-entradas e promocionais, com regra de preço e documentos exigidos.', add: 'Novo tipo', cols: ['Tipo', 'Preço', 'Cota de meia', 'Portaria'] },
-      parc: { title: 'Parceiros e patrocinadores', sub: 'Para cortesias em lote, kits de patrocínio e relatório por parceiro.', add: 'Novo parceiro', cols: ['Parceiro', 'Tipo', 'Cortesias e kits', 'Eventos'] },
+      parc: { title: 'Parceiros', sub: 'Para cortesias em lote e relatório por parceiro.', add: 'Novo parceiro', cols: ['Parceiro', 'Tipo', 'Cortesias', 'Eventos'] },
       cli: { title: '', sub: '', add: '', cols: [] }
     }[s.sec];
     const say = (t) => this.setState({ toast: t, err: '' });
@@ -209,7 +209,7 @@ class Component extends DCLogic {
       priceRule: mk('rule', ['100% da inteira', '50% da inteira', 'Valor fixo', 'Gratuito']),
       toggleCota: () => this.setState({ cota: !s.cota }), cotaSw: sw(s.cota),
       toggleConf: () => this.setState({ conf: !s.conf }), confSw: sw(s.conf),
-      parcType: mk('ptype', ['Patrocinador', 'Mídia', 'Apoio']),
+      parcType: mk('ptype', ['Apoio', 'Mídia', 'Outro']),
       save: () => {
         if (s.sec === 'cli') return;
         if (editing) return this.setState({ drawer: false, toast: '"' + editing.c0 + '" atualizado. Vale para eventos futuros; eventos publicados mantêm o nome da época da venda.' });
