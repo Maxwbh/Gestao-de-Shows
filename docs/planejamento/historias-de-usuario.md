@@ -957,6 +957,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
   - Sem conexão, "Meus ingressos" e "Ingresso para entrada" abrem com os ingressos salvos e a linha "Salvo neste aparelho · atualizado em DD/MM às HH:MM".
   - A situação mostrada offline é a da última atualização. A validação vale na portaria, pelo QR assinado (HU-070): ingresso cancelado ou já usado depois da gravação é recusado na leitura.
   - Ao voltar a conexão, a tela atualiza a situação e os dados salvos. Ao sair da conta (Sair), os ingressos salvos no aparelho são apagados.
+  - Só os ingressos ficam salvos. O Comprovante de pagamento, os pedidos aguardando pagamento e os pedidos anteriores precisam de conexão (usuário, 04/12/2026).
   - Ingresso nunca aberto naquele aparelho com internet não está salvo: o e-mail e "Meus ingressos" recomendam abrir o ingresso antes de ir ao evento.
 - O **Comprovante de pagamento** é separado do ingresso e não serve para entrar.
 
@@ -1807,7 +1808,8 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 **Critérios de aceite**
 - O item com desconto "a definir" gera os cupons normalmente, com status **"Desconto a definir"** (ex.: os 10 cupons de X% do Kit Expressar; os 5 de 100% ficam "Disponível").
 - **Enquanto algum kit do evento tiver desconto a definir, a venda de ingressos não abre** (usuário, 04/12/2026). Vale para a abertura manual e para a agendada (HU-181): o botão "Abrir venda" de ingressos fica desativado com o motivo ("Não pode abrir: Kit Expressar 2026 · 2º lote com desconto a definir — defina em Kits") e, na data agendada, a venda não abre e o painel avisa o administrador.
-- O prazo para definir o desconto é a abertura da venda de ingressos. Como a venda só abre com todos os descontos definidos, nenhuma compra usa cupom com desconto a definir: não há compra sem desconto nem desconto retroativo.
+- O prazo para definir o desconto é sempre a abertura da venda de ingressos do evento; o cadastro do kit não tem data própria para isso (evento sem data de ingressos mostra "ainda sem data"). O bloqueio vale desde o cadastro: até a definição, a abertura manual também fica travada.
+- Com a venda de ingressos já aberta, o cadastro não aceita item com desconto "a definir": mostra "Desconto a definir: a venda de ingressos deste evento já está aberta; informe o %" (usuário, 04/12/2026). Como a venda só abre com todos os descontos definidos, nenhuma compra usa cupom com desconto a definir: não há compra sem desconto nem desconto retroativo.
 - O painel do kit mostra o alerta "Desconto pendente" com a data agendada da venda de ingressos e quantos cupons estão aguardando.
 - Ao informar o desconto (ex.: X = 20%), todos os cupons do item passam a "Disponível" com o valor definido, o titular do kit é avisado por e-mail e a alteração fica na auditoria (HU-113).
 - Lembrete automático ao administrador 7 dias e 1 dia antes da abertura agendada da venda de ingressos se o valor ainda não estiver definido.
