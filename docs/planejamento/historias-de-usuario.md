@@ -1845,6 +1845,8 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 
 <a href="../assets/telas/K02-datas-invertidas.png"><img src="../assets/telas/K02-datas-invertidas.png" alt="K02 · Datas invertidas: erro no campo e composição preservada" width="720"></a>
 
+<a href="../assets/telas/K02-ilimitado.png"><img src="../assets/telas/K02-ilimitado.png" alt="K02 · Novo kit com cupom de 100% (5 usos) e cupom de 10% com usos ilimitados" width="720"></a>
+
 <!-- /telas -->
 
 <!-- telas-adm -->
@@ -1946,7 +1948,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 <!-- telas -->
 **Tela no protótipo:** K05 Meus kits
 
-<a href="../assets/telas/K05.png"><img src="../assets/telas/K05.png" alt="K05 · Meus kits" width="720"></a>
+<a href="../assets/telas/K05.png"><img src="../assets/telas/K05.png" alt="K05 · Meus kits: um cartão por cupom, com saldo de usos e quem usou" width="720"></a>
 
 <a href="../assets/telas/K05-antes-abertura.png"><img src="../assets/telas/K05-antes-abertura.png" alt="K05 · Antes da abertura da venda de ingressos" width="720"></a>
 
@@ -1977,7 +1979,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 <a href="../assets/telas/K06-gratuito.png"><img src="../assets/telas/K06-gratuito.png" alt="K06 · Total R$ 0,00: Confirmar ingresso" width="720"></a>
 
-<a href="../assets/telas/K06-varios-cupons.png"><img src="../assets/telas/K06-varios-cupons.png" alt="K06 · Vários cupons de kit no mesmo pedido" width="720"></a>
+<a href="../assets/telas/K06-varios-cupons.png"><img src="../assets/telas/K06-varios-cupons.png" alt="K06 · 3 Inteiras com o mesmo cupom de 100%; total R$ 0,00" width="720"></a>
 
 <a href="../assets/telas/K06-esgotado.png"><img src="../assets/telas/K06-esgotado.png" alt="K06 · Sábado esgotado, sugestão de domingo" width="720"></a>
 
@@ -1985,7 +1987,9 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 <a href="../assets/telas/K06-visitante.png"><img src="../assets/telas/K06-visitante.png" alt="K06 · Carrinho do visitante: cupom e continuar pedem login" width="720"></a>
 
-<a href="../assets/telas/K06-cinco.png"><img src="../assets/telas/K06-cinco.png" alt="K06 · 5 ingressos · 4 cupons: total R$ 144,00" width="720"></a>
+<a href="../assets/telas/K06-cinco.png"><img src="../assets/telas/K06-cinco.png" alt="K06 · 5 ingressos com 2 cupons: 100% em 3 Inteiras, 20% em 1 e 1 sem cupom; total R$ 144,00" width="720"></a>
+
+<a href="../assets/telas/K06-sem-usos.png"><img src="../assets/telas/K06-sem-usos.png" alt="K06 · Cupom de kit sem usos restantes" width="720"></a>
 
 <!-- /telas -->
 
