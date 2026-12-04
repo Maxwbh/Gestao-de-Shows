@@ -4,7 +4,7 @@
 
 [Protótipo navegável](../../prototipo/administracao.html) · [Histórias de usuário](historias-de-usuario.md)
 
-O administrador da produtora prepara os cadastros, publica o evento e acompanha a operação. As ações de atendimento, financeiro e portaria seguem os perfis da HU-005. O protótipo usa dados fictícios no navegador e apresenta confirmações simuladas.
+O administrador da produtora prepara os cadastros, publica o evento, abre a venda de kits e depois a de ingressos, e acompanha a operação. Publicar não exige ingresso cadastrado (HU-012, HU-143). As ações de atendimento, financeiro e portaria seguem os perfis da HU-005. O protótipo usa dados fictícios no navegador e apresenta confirmações simuladas.
 
 ## Preparação do evento
 
@@ -13,12 +13,15 @@ flowchart TD
   P["Produtora e conta de recebimento"] --> L["Cadastrar local (nome, endereço, capacidade)"]
   L --> E["Criar evento e sessões"]
   T["Tipos de entrada e categorias de evento"] --> E
-  E --> I["Configurar o ingresso (Inteira e Meia) e lotes"]
-  I --> C["Configurar cupons e kits"]
-  C --> R{"Checklist completo?"}
+  E --> I["Configurar o ingresso (Inteira e Meia), lotes e cupons"]
+  E --> R{"Checklist: publicar e vender kits"}
   R -->|Pendência| X["Abrir cadastro de origem"]
   X --> R
-  R -->|Completo| A["Publicar evento"]
+  R -->|"Nome, imagem, local e sessões"| A["Publicar evento"]
+  A --> K["Criar kits"]
+  K -->|"1 kit + conta de recebimento"| VK["Abrir a venda de kits"]
+  I -->|"Ao menos 1 ingresso"| VI["Abrir a venda de ingressos"]
+  VK -.->|"vem antes"| VI
 ```
 
 ## Ciclo e exceções dos cadastros

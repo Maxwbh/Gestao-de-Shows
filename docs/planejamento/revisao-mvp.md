@@ -5,6 +5,8 @@
 
 > **Atualizado em 03/12/2026:** mapa, setores e lugares numerados saíram do MVP; ver branch `release-3-mapa-setores`. O MVP vende 1 ingresso do espetáculo por sessão (Inteira e Meia, em qualquer lugar). As menções a mapa, setores, assentos e cota PCD abaixo são históricas.
 
+> **Atualizado em 04/12/2026:** as HUs 021 a 029, 073, 166, 170 e 178 não existem mais nesta branch; a HU-165 passou a ser "Comprar ingresso com cupom de kit". A venda de kits vem antes da venda de ingressos, e publicar o evento não exige ingresso cadastrado (HU-012, HU-143, HU-181).
+
 A branch reúne 121 histórias de usuário. A sequência de construção começa pelo produtor. Mapa, assentos e kits seguem no escopo do MVP, com entregas verificáveis para cada conjunto.
 
 | Prioridade | HUs | Melhoria e critério de aceite proposto |
@@ -28,6 +30,8 @@ A branch reúne 121 histórias de usuário. A sequência de construção começa
 | 1 · Produtor | Rascunho → data e local → setor de área livre → ingresso e lote → cupom opcional → prévia e checklist → publicar | Produtor cria um show e uma promoção sem sair do assistente. |
 | 2 · Comprador e portaria | Página pública → quantidade e reserva → participantes → total e cupom → gratuito ou Pix → emissão → check-in | Primeira venda ponta a ponta com teste de disputa pela última unidade, confirmação duplicada e falha no e-mail. |
 | 4 · Kits | Criar itens e regras → publicar → reservar e pagar kit → gerar direitos → resgatar → emitir → check-in | Fluxos de ingresso já pago e de benefício com complemento usam o mesmo estoque. O segundo valida o pagamento antes da emissão. |
+
+> **Atualizado em 04/12/2026:** a entrega 3 (mapa e assentos) saiu desta revisão e foi para a Release 3. A ordem de construção vigente é (1) evento, (2) cupons, (3) kits e depois comprador e check-in ([roadmap](roadmap.md)). No fluxo 1 não há setor: o ingresso vale para qualquer lugar.
 
 O produtor mantém a prioridade de construção. As entregas 3 e 4 conservam o escopo da Release 1 e dependem da validação das regras de acessibilidade e dos kits. Cartão, estorno e relatórios são homologados conforme a programação da release, após a primeira jornada operável.
 

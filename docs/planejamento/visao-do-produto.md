@@ -26,9 +26,9 @@ O evento principal é o **festival de fim de ano** da escola. Em 2026 ele se cha
 ```mermaid
 timeline
     title Calendário típico do festival (D = dia do espetáculo; datas não fixas)
-    D-120 a D-90 : Abre a venda dos kits (alunos e famílias)
+    D-90         : Abre a venda dos kits (alunos e famílias), por cerca de 30 dias
                  : O dinheiro dos kits paga local, iluminação e demais contratações
-    D-60         : Abre a venda de ingressos
+    D-40 a D-30  : Abre a venda de ingressos
                  : Titulares de kit compram os ingressos com os cupons, junto com o público
     D            : Espetáculo em uma ou mais sessões
 ```
@@ -39,7 +39,7 @@ timeline
 | Quem compra o kit | Qualquer pessoa com o link; sem validação de matrícula | HU-163, HU-168 |
 | Pagamento do kit | À vista: Pix ou cartão em até 12x, como o ingresso | HU-053, HU-054, HU-163 |
 | Compra com o cupom | O titular do kit compra com o cupom **junto com o público**, quando a venda de ingressos abre. Não há reserva de lugares: o público senta em qualquer lugar | HU-165, HU-181 |
-| Calendário | **Não é fixo.** O administrador abre e fecha a venda de kits e a venda de ingressos separadamente, manualmente ou por data. O normal é kits 90 a 120 dias antes e ingressos cerca de 60 dias antes | HU-181, HU-147 |
+| Calendário | **Não é fixo.** O administrador abre e fecha a venda de kits e a venda de ingressos separadamente, manualmente ou por data. A venda de kits vem antes. Padrão comum (editável): kits abrem cerca de 90 dias antes e ficam uns 30 dias abertos; ingressos abrem 30 a 40 dias antes. Exemplo 2026: kits de 20/09 a 20/10; ingressos a partir de 10/11 às 10:00 | HU-181, HU-147 |
 | Caixa | O dinheiro dos kits financia a produção antes da venda de ingressos | HU-182 |
 | Sessões | O festival pode ter mais de uma sessão | HU-015 |
 
@@ -84,16 +84,16 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [
 
 ## 5. Escopo
 
-**Dentro do escopo (MVP + evoluções):** eventos presenciais (shows), ingressos pagos e gratuitos, lotes, meia-entrada, cupons, checkout com PIX e cartão, ingresso digital com QR Code, check-in, painel do produtor, financeiro básico, comunicação por e-mail.
+**Dentro do escopo (MVP + evoluções):** eventos presenciais (shows), ingressos pagos e gratuitos, lotes, meia-entrada, cupons, kits de cupons, checkout com Pix, cartão e boleto, ingresso digital com QR Code, check-in, painel do produtor, financeiro básico, comunicação por e-mail.
 
 **Fora do escopo inicial:** várias produtoras na mesma instalação (marketplace) e repasse financeiro, eventos online com transmissão, revenda/mercado secundário, ingressos tokenizados, app nativo do comprador (web responsivo no MVP).
 
 ## 6. Requisitos legais e não funcionais relevantes
 
-- **Meia-entrada** — Lei 12.933/2013 e Decreto 8.537/2015 (cota mínima de 40% dos ingressos disponíveis para meia-entrada; comprovação na entrada).
+- **Meia-entrada** — Lei 12.933/2013 e Decreto 8.537/2015 (cota mínima de 40% dos ingressos disponíveis para meia-entrada; comprovação na entrada). No sistema, a meia é configurável por evento e ingresso (tipos aceitos, regra de preço, máximo por sessão); abaixo de 40% o sistema só alerta (HU-032, HU-171).
 - **Direito de arrependimento** — CDC, art. 49 (7 dias para compras fora do estabelecimento; regras de prazo em relação à data do evento a definir com o jurídico).
 - **LGPD** — consentimento, finalidade, direito de acesso/exclusão de dados do participante.
-- **Segurança de pagamento** — não armazenar dados de cartão (uso de gateway com tokenização / PCI DSS).
+- **Segurança de pagamento** — não armazenar dados de cartão: o cartão é digitado no link de pagamento do banco (C6), fora do Gestão de Shows; as credenciais do banco ficam na Cobranca-API, e o sistema guarda só o token.
 - **Desempenho** — suportar picos de abertura de vendas (fila virtual / reserva temporária de ingressos).
 - **Acessibilidade** — WCAG 2.1 AA na vitrine e checkout.
 - **Lugares reservados PCD / mobilidade reduzida** — Lei 13.146/2015, art. 44, e Decreto 5.296/2004 (redação do Decreto 9.404/2018). No MVP o ingresso não tem lugar marcado e a acomodação é feita pela equipe na entrada, fora do sistema. A cota no mapa de venda vai com o mapa para a Release 3.
@@ -105,6 +105,8 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [
 | Evento | Show com uma ou mais sessões (datas/horários) |
 | Sessão | Ocorrência específica do evento em data/hora/local |
 | Tipo de ingresso | Categoria vendável (Inteira, Meia, Combo). No MVP, 1 ingresso do espetáculo por sessão, sem lugar marcado |
+| Kit | Pacote de cupons de desconto do evento, vendido antes da venda de ingressos |
+| Cupom de kit | Cupom individual de uso único gerado pela venda do kit; dá desconto (R$ ou %, até 100%) na compra de 1 ingresso, em qualquer sessão |
 | Lote | Faixa de preço/quantidade/período de um tipo de ingresso |
 | Pedido | Compra feita por um comprador, contendo um ou mais ingressos |
 | Participante | Titular de um ingresso |

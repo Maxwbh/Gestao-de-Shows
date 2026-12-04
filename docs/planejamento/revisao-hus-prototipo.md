@@ -14,7 +14,6 @@
 > - **Resolvidas:** C7 (menu único e "Criar kit") e C8 (seletor de evento nos kits).
 > - **C2:** resolvida no assistente e nos kits; ainda falta nos wireframes B02/B06.
 > - **C5:** resolvida no assistente e nos cupons. As categorias agora vêm do cadastro HU-170.
-> - **C6:** parcial. "Setor Norte" foi criado como categoria, mas ainda não está desenhado no mapa de exemplo.
 > - **C11:** resolvida no texto da portaria.
 > - **Continuam abertas (lado do comprador):** C1, C3, C4, C9, C10, C12, C14 e C15.
 >
@@ -37,6 +36,14 @@
 > **Atualizado em 03/12/2026 — cupons de kit:** não existe resgate nem troca de cupom por ingresso. O ingresso é sempre comprado na tela de compra, com o cupom do kit incluído (qualquer valor em R$ ou %, inclusive 100%, ou a definir). Reserva de lugares para kits só existe em setor de lugares numerados; em área livre (todo o Festival Expressar) não há reserva. As menções a "resgate" e "reservado para kits" abaixo são registro da revisão anterior (HU-160 a HU-166).
 >
 > O mapa menu × telas × HUs está nas [histórias de usuário](historias-de-usuario.md#mapa-da-administração-menu--telas--hus).
+
+> **Atualizado em 04/12/2026:**
+> - **Telas:** os cadastros são A01–A04 (A05 e A06 saíram; A07 Categorias existe só em `administracao.html`). As categorias de evento vêm da HU-179, porque a HU-170 foi excluída. A maior parte dos itens do administrador e da portaria marcados ✗ na seção 2 ganhou tela (S01–S08, E01–E06, F01–F03, R01, P01–P03); os achados 1 a 5 da seção 3 estão resolvidos. O lado do comprador continua só em wireframe, exceto kits e compra com cupom (K04–K07).
+> - **Assistente:** 4 etapas (Básico, Data e local, Ingresso, Revisar e publicar), sem etapa de mapa. A ordem de construção vigente é (1) evento, (2) cupons, (3) kits.
+> - **Publicação:** não exige ingresso. O checklist tem dois grupos: "Para publicar e vender kits" e "Para abrir a venda de ingressos" (HU-012, HU-143). A venda de kits vem antes da venda de ingressos (HU-181).
+> - **Cartão:** o máximo de parcelas (1–12) e o "sem juros até" (0–12) são configuráveis em S02; o padrão do protótipo é até 12x, sem juros até 6x.
+> - **Inconsistências:** C1, C3, C5, C7, C8, C11 e C13 resolvidas. C2: B02 e B06 agora dizem que a taxa só aparece quando configurada. C10: B07 marca "Adicionar à carteira" como Release 3. Continuam abertas C4, C9, C14 e C15.
+> - **Decisões da seção 7:** a 2 foi decidida (5 min, configurável) e a 3 também (offline na Release 2). A 4 perdeu o objeto: o exemplo passou a ser o UNIFEMM, 600 lugares por sessão, sem setores. A 1 continua aberta.
 
 Revisão de 03/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../prototipo/README.md) e o [fluxo de telas](fluxo-de-telas.md), com os fluxos do administrador e do comprador revisados.
 
@@ -193,16 +200,16 @@ flowchart TD
 | C3 | HU-050 e fluxo (15 min) × arquitetura (10 min) | Tempo de reserva diferente | Alinhar em 15 min configurável; Pix expira junto com a reserva |
 | C4 | HU-001, HU-059, B05 | Conta obrigatória no MVP; convidado só na R3, mas o fluxo já oferece | Levar HU-059 (convidado) para o MVP; "Meus ingressos" por link enviado ao e-mail |
 | C5 | Assistente (modelos "Pista + Camarote"), Cupons ("Pista — Inteira", "Camarote") × mapa (VIP, Central, Lateral, PCD) | Categorias diferentes em cada tela | Ingressos, cupons e kits usam as categorias do mapa do evento |
-| C6 | Kits e Kits do comprador ("Setor Norte") × mapa | Setor Norte não existe no mapa de exemplo | Incluir "Setor Norte" no mapa de exemplo (é o setor pedido no Exemplo 5) |
 | C7 | Menus de todas as telas do administrador | Itens diferentes em cada tela | Menu único: Eventos · Cupons · Kits · Financeiro · Relatórios · Configurações; "Criar kit" nos próximos passos do T07 |
 | C8 | Tela de kits | Sem evento selecionado | Seletor de evento no topo (o kit pertence a um evento, HU-160) |
 | C9 | Compra do kit (comprador) | Sem dados do titular | Nome, CPF e e-mail do titular antes do pagamento |
 | C10 | B07 | "Adicionar à carteira" é HU-064 (Release 3) | Tirar do wireframe do MVP |
 | C11 | HU-072 (offline, Release 2) × arquitetura (PWA offline como base) | Escopo diferente | MVP com check-in online (HU-070/071) e lista impressa de reserva; offline na Release 2 |
-| C12 | HU-166 × mapa do local | Mapa não mostra o que está reservado para kits | Mostrar "reservado para kits" por setor no mapa e no painel. Atualizado em 03/12/2026: só em setor de lugares numerados; em área livre, "cupons de kit não usados" como informação |
 | C13 | Protótipo (local com 2.000 lugares) | Porte real é ~400 pessoas | Ajustar os números de exemplo para ~400 (opcional) |
 | C14 | B06 | Cupom comum + cupom de kit | Mensagem: "O cupom de kit não acumula com outros cupons" e manter só o de kit |
 | C15 | Fluxo 4.1 | Sem os caminhos de kit | Substituir pelo fluxo da seção 4 |
+
+> Atualizado em 04/12/2026: C6 e C12 foram retiradas desta tabela; tratavam só do mapa e da HU-166 (Release 3).
 
 ## 6. Telas que faltam no protótipo (ordem sugerida)
 

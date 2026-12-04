@@ -13,7 +13,7 @@
 
 **Gestão de Shows** é o sistema de venda de ingressos e gestão de eventos de **uma produtora**. O produtor publica o show, vende ingressos (Inteira e Meia, em qualquer lugar), kits e cupons, e faz o check-in na portaria. O pagamento cai **direto na conta da produtora**, sem intermediário e sem repasse.
 
-**Cliente foco:** Escola de Dança Expressar (Sete Lagoas/MG). O festival de fim de ano vende **kits de ingressos** 90 a 120 dias antes, e o dinheiro dos kits paga a produção do espetáculo. A **venda de ingressos** abre cerca de 60 dias antes, quando as famílias compram os ingressos com os cupons do kit, junto com o público. O administrador abre e fecha cada venda quando quiser, manualmente ou por data. [Detalhes](docs/planejamento/visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
+**Cliente foco:** Escola de Dança Expressar (Sete Lagoas/MG). O festival de fim de ano vende **kits de cupons** antes dos ingressos: a venda de kits costuma abrir cerca de 90 dias antes e ficar uns 30 dias aberta, e o dinheiro dos kits paga a produção do espetáculo. A **venda de ingressos** costuma abrir 30 a 40 dias antes; as famílias compram os ingressos com os cupons do kit, junto com o público. O administrador abre e fecha cada venda quando quiser, manualmente ou por data. [Detalhes](docs/planejamento/visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
 
 > [!NOTE]
 > O projeto está na fase de **planejamento**: HUs, arquitetura, estimativa e protótipo navegável da administração estão prontos. A arquitetura em Django foi aprovada; o código é o próximo passo.
@@ -28,12 +28,12 @@ Plataformas de ingresso genéricas cobram taxa por ingresso, seguram o dinheiro 
 
 | | Recurso | Resumo |
 |---|---|---|
-| 🎫 | **Eventos e lotes** | Assistente de criação, tipos de entrada, meia-entrada, lotes por data ou quantidade, publicação com link próprio |
+| 🎫 | **Eventos e lotes** | Assistente de criação em 4 etapas, várias sessões, meia-entrada configurável, lotes por data ou quantidade, publicação com link próprio |
 | 🎟️ | **Ingresso único** | 1 ingresso do espetáculo por sessão, Inteira ou Meia, lugar livre; capacidade por sessão. Mapa, setores e lugares numerados ficam para a Release 3 (branch `release-3-mapa-setores`) |
-| 💳 | **Pagamento direto** | Pix, cartão em até 12x (1x–6x sem juros, 7x–12x com juros) e boleto; o administrador escolhe os meios aceitos |
+| 💳 | **Pagamento direto** | Pix, cartão em até 12x e boleto num banco único (C6, Sicoob, Inter ou Itaú; cartão só no C6); o administrador escolhe os meios aceitos, o máximo de parcelas e o "sem juros até" (padrão: 6x) |
 | ⏱️ | **Reserva segura** | Ingresso reservado por 5 min (configurável); boleto segura o ingresso até a compensação |
-| 🎁 | **Kits e cupons** | Kits que geram cupons de desconto (R$ ou %, até 100%) usados na compra do ingresso; cupons de desconto com limites de uso, por tipo de ingresso, lote ou vários eventos |
-| 💲 | **Taxa de conveniência** | Definida na produtora: não cobrar, valor fixo (R$) ou percentual (%) |
+| 🎁 | **Kits e cupons** | Kits vendidos antes dos ingressos, que geram cupons de desconto (R$ ou %, até 100%) usados na compra do ingresso; cupons de desconto com limites de uso, por tipo de ingresso, lote ou vários eventos |
+| 💲 | **Taxa de conveniência** | Definida na produtora: não cobrar (padrão), valor fixo (R$) ou percentual (%) |
 | 📱 | **Check-in** | QR Code por ingresso, equipe da portaria por evento, validação contra uso repetido |
 | 📊 | **Financeiro e relatórios** | Painel do evento, conciliação com o banco, vendas por tipo (Inteira, Meia, cupom de kit, cortesia), lote e meio de pagamento |
 | 🔒 | **LGPD** | Consentimento de marketing separado dos termos, exportação de dados só para perfis autorizados e trilha de auditoria |
@@ -69,7 +69,7 @@ Detalhes em [arquitetura.md](docs/planejamento/arquitetura.md).
 
 - [x] Visão do produto, HUs e critérios de aceite
 - [x] Arquitetura Django aprovada e integração com a Cobranca-API
-- [x] Protótipo navegável da administração (12 telas)
+- [x] Protótipo navegável da administração (12 quadros no canvas; 27 telas na demonstração `administracao.html`)
 - [x] Identidade visual M&S v0.7 aprovada
 - [ ] **Release 1 — MVP:** vender e validar ingressos (administração primeiro, depois comprador e check-in)
 - [ ] **Release 2 — Operação profissional:** transferência de ingresso, fila virtual, conciliação com o banco, parceiros
@@ -109,6 +109,8 @@ O protótipo da administração cobre eventos, cupons, kits, cadastros, configur
 |---|---|
 | [Revisão do MVP](docs/planejamento/revisao-mvp.md) | HUs, processo, prioridades, arquitetura aprovada e identidade visual |
 | [Revisão HUs × protótipo](docs/planejamento/revisao-hus-prototipo.md) | Fluxos do administrador e do comprador revisados; decisões registradas |
+| [Revisão de UX](docs/planejamento/revisao-ux.md) | Prioridades de UX por jornada e componentes reutilizáveis em Django |
+| [Revisão do cadastro de evento](docs/planejamento/revisao-adm-cadastro-evento.md) | Assistente de criação, sessões, checklist e estados de publicação e vendas |
 | [Estimativa](docs/planejamento/estimativa.md) | Histórico: esforço do MVP em Django e comparação com APEX e Odoo, usada na escolha da stack |
 
 ## Identidade visual
@@ -130,7 +132,9 @@ O produto usa a identidade **M&S do Brasil v0.7**, aprovada em 03/12/2026, em ar
 Gestao-de-Shows/
 ├── docs/
 │   ├── planejamento/   visão, HUs, roadmap, arquitetura, estimativa e revisões
-│   └── assets/readme/  banner e paleta deste README
+│   └── assets/
+│       ├── readme/     banner e paleta deste README
+│       └── telas/      imagens das telas do protótipo, usadas nas HUs
 ├── prototipo/          telas do protótipo e versões navegáveis (fluxo e administração)
 └── marca/              kit de marca M&S do Brasil v0.7
 ```

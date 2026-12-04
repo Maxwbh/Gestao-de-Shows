@@ -10,7 +10,7 @@
 | Banco | PostgreSQL | Fonte de verdade para estoque, pedidos, cupons de kit e check-in |
 | Interface | Templates Django + HTMX | Painel, vitrine e checkout responsivos com a identidade M&S do Brasil |
 | API | Django REST Framework com contrato OpenAPI | Check-in móvel e recebimento de eventos de pagamento |
-| Tarefas | Worker assíncrono e Redis | Emissão, e-mail, lembretes e limpeza de reservas. A escolha entre Celery e Django-Q permanece aberta |
+| Tarefas | Worker assíncrono e Redis | Emissão, e-mail, lembretes, limpeza de reservas e abertura e fechamento das vendas por data (HU-147, HU-181). A escolha entre Celery e Django-Q permanece aberta |
 | Entrega | Docker Compose e GitHub Actions | Ambientes reproduzíveis e verificações automatizadas |
 
 ## 2. Fluxo de dados
@@ -37,6 +37,7 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 |---|---|---|
 | Conta e credenciais (HU-007) | `POST /credenciais`: client ID, client secret e certificado (.crt + .key ou .pfx + senha) enviados **uma vez**; volta um token opaco `bapi_…` e os metadados do certificado (CN/CNPJ, validade, ambiente) | **Banco único** para Pix, cartão e boleto. Cada chamada leva o banco e os dados da conta (C6: agência, conta, convênio, carteira; chave Pix). O Gestão de Shows guarda só o token |
 | Pix do pedido (HU-053) | `POST /pix` (cobrança imediata com QR dinâmico) e consulta por `txid` | No banco único (C6, Sicoob, Inter ou Itaú), caminho On |
+| Boleto (HU-057) | Boleto registrado no caminho On | No banco único. O ingresso fica reservado até a compensação (HU-057) |
 | Cartão (HU-054) | `POST /checkout`: **link de pagamento hospedado no banco** (crédito/débito, `parcelas`, `parcelas_fixas`, `juros_por`, Pix no mesmo link) | Hoje só no **C6**. O cartão é digitado no site do banco. O comprador escolhe as parcelas na tela de compra; o link sai sempre com `juros_por` = loja e `parcelas_fixas`. Acima do "sem juros até", o valor do link já inclui o acréscimo calculado pelo Gestão de Shows com as taxas do contrato C6 configuradas em S02 (HU-007) |
 | Confirmação (HU-056) | Webhook do banco → Cobranca-API → **evento assinado (HMAC)**, com fila de reenvio | Gravar a chave do evento para nunca confirmar duas vezes |
 | Não cobrar duas vezes | Cabeçalho `Idempotency-Key` | Usar o número do pedido |
@@ -54,7 +55,7 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 
 | Tema | Regra | Django |
 |---|---|---|
-| Estoque da sessão | Baixa condicional atômica da capacidade da sessão (ingresso sem lugar marcado) | `F()` + filtro em `transaction.atomic` |
+| Estoque da sessão | Baixa condicional atômica da capacidade da sessão (ingresso sem lugar marcado). O máximo de Meias e os lotes são limites dentro da capacidade da sessão e não reservam lugares | `F()` + filtro em `transaction.atomic` |
 | Reserva no checkout | Expira em 5 min (configurável) e devolve o saldo | Worker assíncrono |
 | Compra com cupom de kit | Um cupom dá desconto em uma compra de um ingresso, uma única vez | Constraint única |
 | Eventos de pagamento | Chave única por evento recebido | Tabela + constraint |
