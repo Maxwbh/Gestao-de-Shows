@@ -112,6 +112,7 @@ O protótipo cobre a administração (eventos, cupons, kits, cadastros, configur
 | [Revisão de UX](docs/planejamento/revisao-ux.md) | Prioridades de UX por jornada (feito e pendente) e componentes reutilizáveis em Django |
 | [Revisão do cadastro de evento](docs/planejamento/revisao-adm-cadastro-evento.md) | Achados do assistente e do painel (feito e pendente), regras a testar e referência Odoo |
 | [Revisão da jornada do comprador](docs/planejamento/revisao-comprador.md) | Comprar kit, usar cupons, ver ingressos e abrir o comprovante: correções e pontos para decidir |
+| [Revisão do administrador dos kits](docs/planejamento/revisao-adm-kits.md) | Cadastrar, vender, acompanhar e resolver cupons de kit: correções e pontos para decidir |
 | [Estimativa](docs/planejamento/estimativa.md) | Histórico: esforço do MVP em Django e comparação com APEX e Odoo, usada na escolha da stack |
 
 ## Identidade visual
