@@ -1,0 +1,33 @@
+# Revisão das histórias · Administração da portaria
+
+O operador valida ingressos; o responsável pela portaria prepara a equipe, acompanha a entrada e resolve ocorrências. A HU-005 prevê perfis fixos no MVP. A sugestão é atribuir a supervisão ao Administrador ou Produtor autorizado no evento, com ações específicas de portaria. Criar um perfil exclusivo depende de decisão de produto.
+
+| Momento | HUs | Lacuna | Critério de aceite proposto |
+|---|---|---|---|
+| Preparação | HU-005, HU-176 | Há atribuição por evento; falta detalhar como selecionar e confirmar a sessão de trabalho. | O responsável vê evento, sessão, operadores ativos e revogados. O operador confirma a sessão; trocar de sessão exige nova seleção explícita. Revogar acesso bloqueia a próxima requisição, inclusive com a tela já aberta. |
+| Ensaio | HU-176 | Há ingresso de teste, mas falta distinguir ensaio de operação. | O modo de teste fica identificado e simula válido, usado, sessão errada e meia-entrada. O teste não altera presença nem relatórios reais. |
+| Entrada por QR | HU-070 | A recusa por outra sessão já está prevista; falta detalhar disputa entre dispositivos. | Duas leituras simultâneas geram uma entrada. A segunda retorna “Já utilizado” e a hora do primeiro uso. Em caso de timeout, consultar o resultado antes de autorizar nova entrada. |
+| Busca manual e meia | HU-071, HU-074 | O protótipo registra a presença pela ação de busca manual; é preciso conferir se passa pelas mesmas regras do QR. | Mostrar nome, sessão, modalidade e situação antes de confirmar. Aplicar as mesmas regras de sessão e duplicidade. Solicitar a conferência da meia antes do registro. Mascarar CPF nos resultados e registrar operador, horário e origem da validação, sem anexar documento. |
+| Supervisão | HU-075, HU-103 | Painel em tempo real e relatório estão como Should. | Separar emitidos aptos, presentes e ainda não registrados por sessão. Exibir horário da atualização e separar tentativas recusadas de participantes presentes. Portões ficam para a Release 2. |
+| Correção | HU-077, HU-113 | A história prevê desfazer, mas não define o contexto nem os efeitos. | Mostrar a entrada original, exigir motivo e confirmar com permissão de supervisão. Registrar a reversão sem apagar o histórico. Refletir a correção na contagem e reavaliar a validade do ingresso antes de uma nova entrada. |
+| Contingência e encerramento | HU-072, HU-103, HU-176 | O check-in offline é evolução. Falta descrever a falha de conexão na operação online. | Exibir “Sem conexão · entrada não confirmada” e orientar o procedimento aprovado. No encerramento, conferir totais por sessão, registrar ocorrências e aplicar a expiração do acesso 24 h após o fim do evento. |
+
+## Menu sugerido
+
+| Perfil | Ações principais |
+|---|---|
+| Operador | **Ler QR** e **Buscar ingresso**, com evento e sessão sempre visíveis. |
+| Responsável pela portaria | **Visão geral**, **Equipe** e **Ocorrências**, com atalho para **Testar leitor** antes do evento. Consulta e correção dependem da permissão atribuída. |
+
+## Cenários para homologação
+
+1. No Expressar, abrir a sessão de sábado e tentar usar um ingresso de domingo. Exibir recusa por sessão e manter a presença das duas sessões inalterada.
+2. Ler o mesmo ingresso em dois aparelhos, incluindo um teste que combine QR e busca manual. Confirmar uma única entrada.
+3. Encontrar um ingresso de meia-entrada pela busca e confirmar que a presença só muda após conferência.
+4. Revogar um operador com a tela aberta e testar uma nova leitura. Validar também o vencimento automático de acesso.
+5. Simular queda de rede durante o registro e consultar o resultado antes de repetir.
+6. Quando a HU-077 for implementada, reverter uma entrada com motivo e verificar o log, a contagem e a revalidação do ingresso.
+
+A preparação da equipe, a leitura, a busca manual e a conferência de meia já integram o MVP. Vale avaliar a inclusão de uma contagem básica por sessão na primeira entrega. Painel completo, reversão, relatórios avançados e sincronização offline devem seguir a priorização vigente até nova decisão.
+
+Revisão baseada nas [HUs](historias-de-usuario.md) e no [protótipo P01–P03](../../prototipo/Portaria.dc.html). Os cenários acima são critérios propostos para homologação funcional.
