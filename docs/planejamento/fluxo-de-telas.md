@@ -594,7 +594,7 @@ flowchart LR
 
 ## 4. Kits de ingressos (EP14)
 
-Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K07 · Kits (comprador)", na faixa "Venda de kits". A K07 é a K06 com cupom de % e cartão em 10x. As capturas `K07-meia` (cupom de kit na Meia) e `K07-deslogado` (comprador sem login) mostram outros estados da mesma tela.
+Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K07 · Kits (comprador)", na faixa "Venda de kits". A K07 é uma variação da tela Compra com desconto percentual e cartão em 10x. A opção **5 ingressos · 4 cupons** na K06 simula cinco Inteiras de R$ 80,00 no mesmo pedido, com três cupons de 100%, um de 20% e um ingresso sem cupom: subtotal R$ 400,00, descontos R$ 256,00, total R$ 144,00, sem taxa de conveniência no exemplo. As capturas `K07-meia` (cupom de kit na Meia) e `K07-deslogado` (comprador sem login) mostram outros estados da mesma tela.
 
 A venda de kits abre antes da venda de ingressos; cada uma abre e fecha separada, por botão ou por data (HU-181). Exemplo 2026: kits de 20/09 a 20/10; ingressos a partir de 10/11.
 
@@ -661,7 +661,7 @@ stateDiagram-v2
 | K03 · Definir desconto pendente | Alerta de desconto pendente (ex.: X% do Kit Expressar) e confirmação do valor; a venda de ingressos só abre depois da definição | HU-162 |
 | K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra logado e sem taxa de conveniência | HU-163, HU-168 |
 | K05 · Meus kits | Um cupom por ingresso, status, copiar link, usar agora, enviar e baixar lista | HU-164 |
-| K06 · Comprar com cupom | Tela de compra normal com o campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, erros de cupom (não há cupom a definir: a venda de ingressos só abre com os descontos definidos) | HU-165 |
+| K06 · Compra de ingressos | Tela de compra normal com o campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, erros de cupom (não há cupom a definir: a venda de ingressos só abre com os descontos definidos) | HU-165 |
 | K07 · Compra com cartão parcelado | A mesma tela com cupom de % e cartão em 10x: parcela, acréscimo e total antes de pagar no link do C6 | HU-054, HU-165 |
 
 ### 4.4 O que mais seria necessário
