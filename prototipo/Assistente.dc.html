@@ -944,7 +944,7 @@ class Component extends DCLogic {
       lgSubst: () => setLg({ modo: 'subst' }), lgAcresc: () => setLg({ modo: 'acresc' }),
       applyLotes: () => { if (lgErro) return; this.setState({ lotes: false, modelo: s.form ? s.modelo : 'lotes', form: Object.assign({}, s.form || Object.assign(clone(this.BASE), { origem: 'Preenchido pelo modelo Lotes progressivos' }), { lotes: finais.map(l => ({ n: l.n, preco: l.preco, qtd: l.qtd, virada: L.virada, ate: l.ate })), inteira: finais.length ? finais[0].preco : lgP }) }); },
       // etapa 4
-      ticketSummary: hasT ? s.tickets.map(t => t.nome).join(', ') + ' · vale igual para as ' + s.sessions.length + (s.sessions.length === 1 ? ' sessão' : ' sessões') : 'Nenhum ingresso cadastrado',
+      ticketSummary: hasT ? s.tickets.map(t => t.nome).join(', ') + (s.sessions.length === 1 ? ' · 1 sessão' : ' · vale igual para as ' + s.sessions.length + ' sessões') : 'Nenhum ingresso cadastrado',
       prevSess: s.sessions.map(se => ({ label: curta(se.data) + ' · ' + se.ini, livre: capEvt + ' lugares' })),
       prevSale: tOk ? 'Ingressos a partir de 10/11/2026 às 10:00 · Kits à venda de 20/09 a 20/10' : 'Vendas em breve · Kits à venda de 20/09 a 20/10',
       estados: (() => {
