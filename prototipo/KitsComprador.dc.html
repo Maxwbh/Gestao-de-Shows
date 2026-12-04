@@ -140,7 +140,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
       </div>
     </sc-if>
 
-    <!-- K06/K07 · Comprar ingresso com cupom -->
+    <!-- K06/K07 · Compra de ingressos com cupom opcional -->
     <sc-if value="{{ isRedeem }}" hint-placeholder-val="{{ false }}">
       <div style="display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start">
         <div>
@@ -371,11 +371,12 @@ class Component extends DCLogic {
       full: () => [it0('int', s.code || 'EXPR26-G4T7K', me)],
       pct: () => [it0('int', s.code || 'EXPR26-D9W2M', me)],
       multi: () => [it0('int', 'EXPR26-A3F8L', me), it0('int', 'EXPR26-G4T7K', ['Beatriz Lima', 'beatriz.lima@exemplo.com']), it0('int', 'EXPR26-P5V8N', ['Helena Lima', 'helena.lima@exemplo.com'])],
+      mixed: () => [it0('int', 'EXPR26-A3F8L', me), it0('int', 'EXPR26-G4T7K', ['Beatriz Lima', 'beatriz@example.test']), it0('int', 'EXPR26-P5V8N', ['Helena Lima', 'helena@example.test']), it0('int', 'EXPR26-D9W2M', ['Rafael Lima', 'rafael@example.test']), it0('int', '', ['Lia Lima', 'lia@example.test'])],
       meiak: () => [it0('meia', 'EXPR26-D9W2M', me)],
       usedc: () => [it0('int', 'EXPR26-B6N2X', me)],
       late: () => [it0('int', 'F25-B7W3K', me)]
     };
-    const CASEL = { full: 'Kit · 100%', pct: 'Kit · 20%', multi: '3 Inteiras · 3 cupons', meiak: 'Meia + cupom de kit', usedc: 'Cupom já usado', late: 'Cupom de 2025' };
+    const CASEL = { full: 'Kit · 100%', pct: 'Kit · 20%', multi: '3 Inteiras · 3 cupons', mixed: '5 ingressos · 4 cupons', meiak: 'Meia + cupom de kit', usedc: 'Cupom já usado', late: 'Cupom de 2025' };
     let items = s.items;
     if (!items) { items = (PRE[s.rcase] || PRE.full)(); for (let k = 1; k < (s.qty || 1); k++) items.push(it0('int', '', null)); }
     const upd = (fn) => { const cur = items.map(x => ({ ...x })); fn(cur); this.setState({ items: cur }); };
@@ -450,7 +451,7 @@ class Component extends DCLogic {
       moreLabel: s.showAll ? 'Mostrar menos' : 'Ver todos os ' + availAll.length + ' disponíveis', toggleAll: () => this.setState({ showAll: !s.showAll }),
       usedList, usedCount: usedList.length + ' de 15', noUsed: usedList.length === 0,
       // K06
-      cases: Object.keys(CASEL).map(k => ({ label: CASEL[k], style: pill(s.rcase === k && !s.code), pick: () => this.setState({ rcase: k, code: null, items: null, qty: 1 }) })),
+      cases: Object.keys(CASEL).map(k => ({ label: CASEL[k], style: pill(s.rcase === k && !s.code), pick: () => this.setState({ rcase: k, code: null, items: null, qty: 1, ...(k === 'mixed' ? { sess: 'dom', pay: 'pix', parc: 1 } : {}) }) })),
       soldOpts: [[false, 'Normal'], [true, 'Sábado esgotado']].map(([v, l]) => ({ label: l, style: pill(!!s.soldOut === v), pick: () => this.setState({ soldOut: v, sess: v && s.sess === 'sab' ? null : s.sess }) })),
       rSessions: SESS.map(([id, label, free]) => { const sold = s.soldOut && id === 'sab'; const on = s.sess === id && !sold;
         return { label, sub: sold ? 'Esgotado' : 'portões 15:45 · ' + free + ' lugares', dis: sold, on: on ? 'true' : 'false',
