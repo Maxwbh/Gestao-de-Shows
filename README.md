@@ -13,7 +13,7 @@
 
 **Gestão de Shows** é o sistema de venda de ingressos e gestão de eventos de **uma produtora**. O produtor publica o show, vende ingressos (Inteira e Meia, em qualquer lugar), kits e cupons, e faz o check-in na portaria. O pagamento cai **direto na conta da produtora**, sem intermediário e sem repasse. Para comprar kit ou ingresso, o comprador entra com a própria conta.
 
-**Cliente foco:** Escola de Dança Expressar (Sete Lagoas/MG). O festival de fim de ano vende **kits de cupons** antes dos ingressos: a venda de kits costuma abrir cerca de 90 dias antes e ficar uns 30 dias aberta, e o dinheiro dos kits paga a produção do espetáculo. A **venda de ingressos** costuma abrir 30 a 40 dias antes; as famílias compram os ingressos com os cupons do kit, junto com o público. O administrador abre e fecha cada venda quando quiser, manualmente ou por data. [Detalhes](docs/planejamento/visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
+**Cliente de referência.** Escola de Dança Expressar (Sete Lagoas/MG). O festival de fim de ano vende **kits de cupons** antes dos ingressos: a venda de kits costuma abrir cerca de 90 dias antes e ficar uns 30 dias aberta, e o dinheiro dos kits paga a produção do espetáculo. A **venda de ingressos** costuma abrir 30 a 40 dias antes; as famílias compram os ingressos com os cupons do kit, junto com o público. O administrador abre e fecha cada venda quando quiser, manualmente ou por data. [Detalhes](docs/planejamento/visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
 
 > [!NOTE]
 > O projeto está na fase de **planejamento**: HUs, arquitetura, estimativa e protótipo navegável da administração estão prontos. A arquitetura em Django foi aprovada; o código é o próximo passo.
@@ -22,7 +22,7 @@
 
 ## Por que existe
 
-Plataformas de ingresso genéricas cobram taxa por ingresso, seguram o dinheiro e repassam depois. Para uma produtora com **2 eventos de 2 sessões e cerca de 400 ingressos vendidos por sessão**, um sistema próprio sai mais barato, deixa o dinheiro direto na conta da produtora e dá controle total dos ingressos, dos kits e da portaria.
+O projeto foi dimensionado para uma produtora com dois eventos de duas sessões e cerca de 400 ingressos vendidos por sessão. A operação própria centraliza a venda de ingressos e kits, a gestão de cupons e o check-in. Os pagamentos são destinados diretamente à conta bancária da produtora.
 
 ## O que o sistema faz
 
@@ -37,6 +37,37 @@ Plataformas de ingresso genéricas cobram taxa por ingresso, seguram o dinheiro 
 | 📱 | **Check-in** | QR Code por ingresso, equipe da portaria por evento, validação contra uso repetido |
 | 📊 | **Financeiro e relatórios** | Painel do evento, valor pago (pagos − reembolsos), vendas por tipo (Inteira, Meia, cupom de kit, cortesia) e meio de pagamento |
 | 🔒 | **LGPD** | Consentimento de marketing separado dos termos, exportação de dados só para perfis autorizados e trilha de auditoria |
+
+## Como funciona a compra
+
+Para o festival da Escola de Dança Expressar, a família pode começar com um kit ou comprar ingressos diretamente quando a venda abrir.
+
+- **Comprar um kit.** Entre na sua conta, confira os cupons incluídos e quando eles poderão ser usados, e finalize o pedido. Após a confirmação, acesse **Meus kits** para consultar os cupons. O ingresso com QR Code é emitido após a confirmação da compra para uma sessão.
+- **Comprar ingressos.** Selecione a sessão e a quantidade. Você pode montar o carrinho como visitante. Ao aplicar um cupom ou continuar, entre na sua conta ou crie uma. O carrinho é preservado e a reserva começa quando você entra na conta e continua a compra.
+
+### Checkout em três etapas
+
+O total fica visível durante a compra, e o botão **Voltar** permite revisar as etapas anteriores.
+
+| Etapa | O que o comprador faz |
+|---|---|
+| **1. Ingressos** | Escolhe a sessão e a quantidade de ingressos Inteira ou Meia. Se veio de **Meus kits** ou de um link com cupom, encontra o código preenchido. |
+| **2. Participantes** | Confere os dados, pode reutilizar os da própria conta e responde às perguntas configuradas para o evento. |
+| **3. Pagamento** | Confere ingressos, taxas, descontos e total. Usa **Tenho um cupom** para aplicar um código elegível e escolhe um meio de pagamento habilitado. Se o total for R$ 0,00, seleciona **Confirmar ingresso**. |
+
+O cupom de kit vale para ingressos **Inteira**. Se o código estiver vencido, esgotado ou for incompatível com a compra, o checkout informa o motivo e mostra o total atualizado antes de o comprador decidir se quer prosseguir.
+
+No **Pix**, a mensagem **Aguardando pagamento** aparece com o QR Code, a opção **Copiar código Pix** e o prazo da reserva. No **boleto**, o ingresso fica reservado até a compensação, conforme as regras do pedido. Quando a compra é confirmada e os ingressos são emitidos, o comprador encontra os QR Codes em **Meus ingressos**.
+
+### Referências para o checkout
+
+| Sistema | O que serviu de referência | Como aparece no Gestão de Shows |
+|---|---|---|
+| [Sympla](https://ajuda.sympla.com.br/hc/pt-br/articles/204767825-Como-posso-utilizar-c%C3%B3digos-promocionais) | Aplicação de código promocional com atualização dos valores. | A opção **Tenho um cupom** fica junto ao resumo, com o desconto discriminado no total. |
+| [Eventbrite](https://www.eventbrite.com/help/en-us/articles/319355/where-are-my-tickets/) | Confirmação por e-mail e acesso aos ingressos pela conta. | A confirmação indica onde encontrar os QR Codes em **Meus ingressos**. |
+| [Odoo Eventos](https://www.odoo.com/documentation/20.0/pt_BR/applications/marketing/events/promote_monetize/sell_tickets.html) | A compra começa na página do evento, com seleção de tipos de ingresso. | A página do evento dá acesso às sessões e às opções Inteira e Meia. |
+
+Veja os [wireframes da compra](docs/planejamento/fluxo-de-telas.md) e as [decisões da jornada do comprador](docs/planejamento/revisao-comprador.md).
 
 ## Arquitetura
 
