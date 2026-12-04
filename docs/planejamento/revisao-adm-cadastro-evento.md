@@ -23,8 +23,9 @@ O caso Expressar tem sessões em 19 e 20/12/2026. O MVP usa entrada livre, um in
 
 > Atualizado em 04/12/2026:
 > - T03: o canvas agora valida sessões repetidas no checklist. Nome e categoria continuam marcados como válidos sempre.
-> - T04: os modelos preenchem o formulário do ingresso, e a Meia segue a regra cadastrada. "Gerar lotes" ainda mostra três lotes fixos.
-> - T05: o checklist tem dois grupos (HU-143). O canvas ainda põe a conta de recebimento no grupo que bloqueia a publicação e marca a conta como pronta ao clicar em "Configurar agora"; pela HU-012, a conta bloqueia só a abertura da venda de kits e, com ingresso pago, a de ingressos.
+> - T04: os modelos preenchem o formulário do ingresso, e a Meia segue a regra cadastrada. "Gerar lotes" calcula a prévia com os parâmetros (arredondar, virada ao esgotar, por data ou o que vier primeiro), pede para substituir ou acrescentar quando já há lotes e bloqueia se a soma passar da capacidade da sessão.
+> - T05: o checklist tem dois grupos (HU-143): "Para publicar" (nome e categoria, imagem, sessões e local), que bloqueia a publicação, e "Para abrir as vendas" (conta de recebimento, ao menos 1 kit, ao menos 1 ingresso), que não bloqueia. A conta bloqueia só a abertura da venda de kits e, com ingresso pago, a de ingressos (HU-012). O canvas ainda marca a conta como pronta ao clicar no link de Configurações, sem ler o estado real.
+> - T02–T05: o salvamento do rascunho por ID de evento continua em aberto no protótipo.
 > - T05/T07: a revisão mostra venda de kits e venda de ingressos separadas, e o Painel do evento (E01) mostra os três estados. "Vendas em breve" aparece na prévia.
 > - Regra 6: não há "direito de resgate". Depois de fechar a venda de kits, os cupons já vendidos seguem a própria validade na compra de ingressos (HU-161, HU-165).
 
@@ -52,7 +53,7 @@ O caso Expressar tem sessões em 19 e 20/12/2026. O MVP usa entrada livre, um in
 
 ## Pontos de produto para fechar
 
-- ~~**Publicação informativa ou venda antecipada de kits.**~~ **Decidido em 04/12/2026:** a venda de kits vem antes da venda de ingressos, então o ingresso não precisa estar configurado para publicar e vender kits. Calendário comum: kits abrem ~90 dias antes, por ~30 dias; ingressos abrem 30 a 40 dias antes. O checklist (HU-143) ficou em dois grupos: "Para publicar e vender kits" e "Para abrir a venda de ingressos"; HU-012, HU-147 e HU-181 atualizadas.
+- ~~**Publicação informativa ou venda antecipada de kits.**~~ **Decidido em 04/12/2026:** a venda de kits vem antes da venda de ingressos, então o ingresso não precisa estar configurado para publicar e vender kits. Calendário comum: kits abrem ~90 dias antes, por ~30 dias; ingressos abrem 30 a 40 dias antes. O checklist (HU-143) ficou em dois grupos: "Para publicar" e "Para abrir as vendas"; HU-012, HU-147 e HU-181 atualizadas.
 - **Configuração por sessão.** Definir quais dados podem ser comuns (preço, modalidades, lotes) e quais podem ser substituídos em uma sessão. A HU-015 exige estoque independente.
 - **Alterações depois de vendas.** Definir se troca de local e diminuição de capacidade seguem o mesmo fluxo de adiamento e como tratar pedidos ativos. O protótipo deve mostrar impacto antes de confirmar.
   > Atualizado em 04/12/2026: decidido. Ao salvar troca de local, redução de capacidade ou mudança de data, o sistema mostra aviso; se a nova capacidade for menor que os ingressos já comprados na sessão, mostra aviso importante com quantos excedem. O sistema não remaneja nem reembolsa sozinho; o administrador trata fora do sistema (HU-015, HU-017, HU-020).

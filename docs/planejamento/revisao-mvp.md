@@ -3,9 +3,17 @@
 
 ## Parecer sobre as histórias de usuário
 
-> **Atualizado em 03/12/2026:** mapa, setores e lugares numerados saíram do MVP; ver branch `release-3-mapa-setores`. O MVP vende 1 ingresso do espetáculo por sessão (Inteira e Meia, em qualquer lugar). As menções a mapa, setores, assentos e cota PCD abaixo são históricas.
+> **Atualizado em 03/12/2026:**
+> - Mapa, setores e lugares numerados saíram do MVP; ver branch `release-3-mapa-setores`. O MVP vende 1 ingresso do espetáculo por sessão (Inteira e Meia, em qualquer lugar). As menções a mapa, setores, assentos e cota PCD abaixo são históricas.
+> - Não existe resgate de cupom de kit. O cupom de kit é um cupom de desconto (R$ ou %, inclusive 100%, ou a definir) incluído na tela de compra; o ingresso é sempre comprado. Sem lugar numerado, não há reserva de lugares para kits. As menções a "direito de resgate", "ingresso já pago" e "resgate" abaixo são históricas (HU-160 a HU-165, HU-181).
 
-> **Atualizado em 04/12/2026:** as HUs 021 a 029, 073, 166, 170 e 178 não existem mais nesta branch; a HU-165 passou a ser "Comprar ingresso com cupom de kit". A venda de kits vem antes da venda de ingressos, e publicar o evento não exige ingresso cadastrado (HU-012, HU-143, HU-181).
+> **Atualizado em 04/12/2026:**
+> - As HUs 021 a 029, 059, 073, 166, 170 e 178 não existem mais nesta branch; a HU-165 passou a ser "Comprar ingresso com cupom de kit".
+> - A venda de kits vem antes da venda de ingressos, e publicar o evento não exige ingresso cadastrado (HU-012, HU-143, HU-181).
+> - Linha P1 de HU-001: comprar kit ou ingresso exige conta de comprador; não há checkout como convidado.
+> - Linha P0 de HU-017 a 166: cupons de kit não usados até o fim das vendas expiram, sem reembolso nem crédito; o kit só é reembolsado inteiro e se nenhum cupom foi usado, inclusive no cancelamento do evento.
+> - Linha P0 de HU-032, 052 e 029: o cupom de kit vale só na Inteira; o máximo de Meias começa vazio e os 40% são só alerta.
+> - O caixa mostra o valor pago (pagos − reembolsos); taxas do banco ficam no extrato, fora do produto.
 
 A branch reúne 121 histórias de usuário. A sequência de construção começa pelo produtor. Mapa, assentos e kits seguem no escopo do MVP, com entregas verificáveis para cada conjunto.
 
@@ -20,10 +28,6 @@ A branch reúne 121 histórias de usuário. A sequência de construção começa
 | P0 | HU-032, 052 e 029 | Validar juridicamente o cálculo e a oferta de meia-entrada, a relação com promoções e as regras de lugares reservados e liberação. O exemplo B06 aplica cupom à meia, enquanto a política ainda está em aberto. Cobrir essas regras com exemplos aprovados antes de automatizar. |
 | P1 | HU-001, 051, 059, 066, 114 | Alinhar telas e roadmap sobre login: checkout como convidado está na Release 3. Documentar finalidade de CPF por fluxo e permissões de acesso. Nos wireframes do MVP, exibir ações de releases futuras somente quando anotadas como evolução. |
 | P1 | HU-005, 070 a 074, 113 | Separar administrador do sistema, produtor, financeiro e portaria. No check-in, recusar QR de outra sessão, cancelado ou já utilizado e registrar operador e horário. Duas leituras concorrentes devem gerar uma única entrada. |
-
-> Atualizado em 04/12/2026: comprar kit ou ingresso exige conta de comprador; a HU-059 (convidado) saiu do produto (linha P1 de HU-001). Cupons de kit não usados até o fim das vendas expiram, sem reembolso nem crédito, e o kit só é reembolsado se nenhum cupom foi usado (linha P0 de HU-017 a 166). O cupom de kit vale só na Inteira (linha P0 de HU-032 e 052). O caixa mostra o valor pago; taxas do banco ficam fora do produto, no extrato do banco.
-
-> **Atualizado em 03/12/2026:** não existe resgate de cupom de kit. O cupom de kit é um cupom de desconto (R$ ou %, inclusive 100%, ou a definir) incluído na tela de compra; o ingresso é sempre comprado. Reserva de lugares para kits só em setor de lugares numerados; em área livre não há reserva. As menções a "direito de resgate", "ingresso já pago" e "resgate" nesta revisão são históricas (HU-160 a HU-166, HU-181).
 
 ## Processo operacional proposto
 
