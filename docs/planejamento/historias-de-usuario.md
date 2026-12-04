@@ -230,6 +230,7 @@ Então a abertura é bloqueada com o link "Configurar conta de recebimento"
 | Auditoria | ✓ | | ver | | |
 
 - Qualquer perfil pode ser restrito a eventos específicos; Portaria vê só os eventos atribuídos e só o check-in.
+- **Responsável pela portaria:** é o Administrador ou o Produtor do evento; não há perfil próprio de supervisor no MVP (usuário, 04/12/2026). No check-in, o menu dele tem **Visão geral**, **Equipe**, **Ocorrências** e o atalho **Testar leitor**; o do operador (perfil Portaria) tem só **Ler QR** e **Buscar ingresso**.
 - Mudança de perfil vale no próximo clique (sem precisar sair) e fica na auditoria.
 
 ### HU-006 — Autenticação em dois fatores · S · NV
@@ -1092,7 +1093,12 @@ Dado um ingresso já utilizado
 Quando leio o QR Code
 Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do primeiro uso
 ```
-- Ingresso de outro evento/sessão ou cancelado é recusado com motivo.
+- Ingresso de outro evento/sessão ou cancelado é recusado com motivo (ex.: "Ingresso de outra sessão: Dom 20/12"); a recusa não muda a presença de nenhuma sessão e fica em Ocorrências.
+- **Sessão sempre visível:** ao abrir o check-in, o operador confirma a sessão de trabalho; evento, sessão e local ficam no topo de todas as telas. Trocar de sessão exige nova seleção explícita (revisão da portaria, 04/12/2026).
+- **Dois aparelhos, mesmo ingresso:** leituras simultâneas geram uma única entrada; a segunda mostra "Já utilizado" com a hora, o operador e a origem (QR ou busca) da primeira.
+- **Falha de conexão:** se a validação não responde, a tela mostra "Sem conexão · entrada não confirmada" e orienta não liberar a entrada. Se a conexão cair durante o envio, o aparelho consulta o resultado ("Consultando o resultado…") antes de permitir nova tentativa.
+- Cada entrada registra operador, aparelho, hora e origem (QR ou busca manual).
+- Operador com acesso revogado é bloqueado na próxima leitura, mesmo com a tela aberta: "Seu acesso foi revogado. Fale com o responsável." (HU-176).
 
 ### HU-071 — Check-in manual · M · SY
 **Como** operador, **quero** buscar o participante por nome, CPF ou nº do pedido e confirmar a entrada, **para** quando o QR Code não puder ser lido.
@@ -1111,12 +1117,20 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 <!-- /telas-adm -->
 
+**Critérios de aceite**
+- Busca por nome, CPF ou nº do pedido, só na sessão confirmada; o CPF aparece mascarado nos resultados.
+- Antes de confirmar, a tela mostra nome do participante, sessão, tipo (Inteira ou Meia) e situação; a entrada só é registrada no botão **Confirmar entrada** (revisão da portaria, 04/12/2026).
+- Mesmas regras da leitura por QR (HU-070): outra sessão, cancelado e já utilizado são recusados; QR e busca no mesmo ingresso geram uma única entrada.
+- Com Meia, a conferência do documento (HU-074) vem antes do registro.
+- O registro guarda operador, hora e origem "Busca manual", sem anexar documento.
+
 ### HU-072 — Check-in offline · S · SY/NV
 **Como** operador, **quero** fazer check-in sem internet e sincronizar depois, **para** não parar a entrada em locais sem sinal.
 
 **Critérios de aceite**
 - Download prévio da lista de ingressos do evento.
 - Na sincronização, conflitos (mesmo ingresso em dois dispositivos) são sinalizados.
+- No MVP o check-in é online: a falha de conexão é tratada na HU-070 ("Sem conexão · entrada não confirmada" e consulta do resultado antes de repetir).
 
 ### HU-074 — Alerta de meia-entrada · M · NV/OD
 **Como** operador, **quero** ser alertado quando o ingresso for meia-entrada, **para** conferir o documento.
@@ -1137,14 +1151,35 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 <!-- /telas-adm -->
 
-### HU-075 — Painel de entrada em tempo real · S · SY
+**Critérios de aceite**
+- Ingresso de Meia mostra o alerta "Meia-entrada · confira o documento" antes de registrar a entrada, na leitura por QR e na busca manual (revisão da portaria, 04/12/2026).
+- O operador escolhe **Documento conferido · confirmar entrada** ou **Recusar**; a presença só muda depois da conferência. A recusa fica em Ocorrências com o motivo.
+- Nenhum documento é fotografado ou anexado; fica registrado só quem conferiu e a hora.
+
+### HU-075 — Painel de entrada em tempo real · M (contagem básica) · SY
 **Como** produtor, **quero** ver quantos participantes já entraram e quantos faltam, por sessão e portão, **para** gerenciar a lotação.
+
+> A contagem básica por sessão entrou no MVP (usuário, 04/12/2026). Portões, gráfico por horário e painel completo ficam para a Release 2.
+
+**Critérios de aceite**
+- Em **Visão geral** do responsável pela portaria, por sessão: ingressos válidos (emitidos e aptos), **presentes** e **ainda não entraram**, com "Atualizado às HH:MM:SS" (revisão da portaria, 04/12/2026).
+- Recusas (outra sessão, já utilizado, cancelado, inválido, meia recusada) são contadas à parte e não somam na presença.
+- Entradas do modo de teste (HU-176) não aparecem na contagem.
+- Release 2: por portão e por horário de pico.
 
 ### HU-076 — Impressão de crachá/pulseira · C · OD
 **Como** operador, **quero** imprimir crachá ou etiqueta de pulseira no check-in, **para** eventos com credenciamento.
 
 ### HU-077 — Desfazer check-in · S · NV
 **Como** operador com permissão, **quero** desfazer um check-in feito por engano, **para** corrigir o registro (com auditoria).
+
+> Fica fora do MVP (usuário, 04/12/2026); os critérios abaixo orientam a Release 2.
+
+**Critérios de aceite**
+- Só o responsável pela portaria (Administrador ou Produtor do evento) desfaz uma entrada, a partir de Ocorrências ou da busca (revisão da portaria, 04/12/2026).
+- A tela mostra a entrada original (participante, sessão, hora, operador, origem) e exige o motivo.
+- A reversão é registrada na auditoria (HU-113) sem apagar o histórico; a contagem (HU-075) é atualizada.
+- Antes de uma nova entrada, o ingresso é validado de novo (sessão, situação, cancelamento).
 
 ---
 
@@ -1521,6 +1556,10 @@ E pode remover o cupom no checkout
 <a href="../assets/telas/adm/R01.png"><img src="../assets/telas/adm/R01.png" alt="R01 · Relatórios e exportações (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
+
+**Critérios de aceite**
+- Por sessão: válidos, presentes, ausentes, comparecimento (%) e horário de pico; recusas por motivo, separadas da presença (revisão da portaria, 04/12/2026).
+- Encerramento da sessão: totais conferidos e ocorrências registradas; entradas do modo de teste não aparecem.
 
 ### HU-104 — Relatório consolidado da produtora · C · NV
 **Como** produtor, **quero** ver indicadores de todos os meus eventos (receita, ticket médio, taxa de comparecimento), **para** decisões estratégicas.
@@ -2195,7 +2234,10 @@ Cenário: Abrir a venda de ingressos manualmente
 - Acesso pelo link do evento + login do usuário; um QR na tela facilita abrir no celular.
 - Teste do leitor antes do evento com um ingresso de teste que não conta presença.
 - O acesso da Portaria ao evento termina 24 h depois do fim do evento.
-- Um operador revogado perde acesso ao evento nas novas requisições. O teste de leitura deve indicar ingresso válido, já utilizado ou inválido e não alterar o relatório de presença.
+- Um operador revogado perde acesso ao evento na próxima requisição, inclusive com a tela aberta.
+- **Equipe:** o responsável vê evento, sessão, operadores ativos e revogados e a validade de cada acesso (revisão da portaria, 04/12/2026).
+- **Testar leitor (modo de teste):** faixa "Modo de teste · não conta presença" sempre visível; simula ingresso válido, já utilizado, de outra sessão e de Meia. O teste não altera presença, Ocorrências reais nem relatórios.
+- **Ocorrências:** recusas e falhas por sessão, com hora, código do ingresso, motivo, operador e origem. Desfazer entrada fica para a Release 2 (HU-077).
 
 ### HU-177 — Regras gerais dos cadastros · M · NV
 **Como** administrador, **quero** que todos os cadastros sigam as mesmas regras, **para** não perder histórico nem quebrar eventos já vendidos.
