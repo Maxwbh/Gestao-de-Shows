@@ -51,7 +51,7 @@ flowchart TD
 | Financeiro | F01 → F03 → verificar divergência; F02 → conferir pagamento e motivo → confirmar | Situação do pedido, devolução e conciliação ficam distinguíveis. |
 | Equipe | S06 → S07 → perfil e convite → E06 → atribuir evento | Convite e revogação auditáveis. |
 | Portaria | E06 → P01 → validar código ou buscar participante → conferir documento quando exigido | Aceite único, indicação de ingresso inválido ou já utilizado. |
-| Evento publicado | E01 → E05 → revisar impacto → confirmar → acompanhar avisos e pagamentos | Ação rastreável com motivo, situação e tratamento de participantes. |
+| Evento publicado | E01 → E05 → revisar impacto → confirmar → acompanhar avisos e pagamentos | Ação rastreável com motivo, situação e tratamento de participantes. Alteração depois de vendas mostra aviso; o administrador trata os casos fora do sistema (HU-015). |
 | Políticas e e-mails | S04/S05 → editar rascunho → prévia → publicar ou testar | Versões anteriores consultáveis e teste separado dos envios reais. |
 
 ## Mapa de telas
@@ -60,7 +60,7 @@ flowchart TD
 |---|---|---|---|
 | A01 | Cadastros · Locais | HU-020, HU-177 | Nome, Endereço, Capacidade, Fuso horário |
 | A02 | Cadastros · Tipos de entrada | HU-171, HU-032, HU-177 | Nome, Regra de preço, Valor, Documentos, Conferir na portaria |
-| A03 | Cadastros · Parceiros | HU-174, HU-177 | Nome, Tipo, Contato, E-mail |
+| A03 | Cadastros · Parceiros | HU-174, HU-177 | Nome, Contato, E-mail |
 | A04 | Cadastros · Clientes e pedidos | HU-175, HU-066, HU-115 | Cliente, Pedido, E-mail mascarado, Situação |
 | A07 | Cadastros · Categorias de evento | HU-179 | Nome, Descrição |
 | T01 | Eventos · Meus eventos | HU-010, HU-011, HU-012, HU-140 | Evento, Data, Local, Estágio |
@@ -72,12 +72,12 @@ flowchart TD
 | E06 | Eventos · Equipe da portaria | HU-176 | Operador, Evento, Acesso |
 | C01 | Cupons · Cupons promocionais | HU-090, HU-130, HU-132, HU-135 | Código, Evento, Tipo, Desconto, Limite |
 | K01 | Kits · Kits do evento | HU-160, HU-161, HU-162, HU-167 | Kit, Quantidade, Preço, Tipo de desconto (%, R$ ou a definir) |
-| F01 | Financeiro · Recebimentos | HU-080, HU-081 | Pedido, Meio, Valor, Situação |
+| F01 | Financeiro · Recebimentos | HU-080, HU-081 | Pedido, Meio, Valor pago, Situação |
 | F02 | Financeiro · Reembolsos | HU-082 | Pedido, Valor, Motivo, Status |
-| F03 | Financeiro · Conciliação | HU-083 | Referência, Valor do pedido, Valor recebido, Resultado |
+| F03 | Financeiro · Conciliação | HU-083 | Referência, Valor do pedido, Valor pago, Resultado |
 | R01 | Relatórios · Relatórios e exportações | HU-100, HU-101, HU-102, HU-103 | Relatório, Evento, Escopo |
 | S01 | Configurações · Produtora | HU-003, HU-055 | Nome público, Contato, Taxa |
-| S02 | Configurações · Conta de recebimento | HU-007, HU-053, HU-054, HU-057 | Conta mascarada, Pix, Cartão, Boleto |
+| S02 | Configurações · Conta de recebimento | HU-007, HU-053, HU-054, HU-057 | Conta mascarada, Pix, Cartão, Boleto (para kits e para ingressos) |
 | S03 | Configurações · Regras de venda | HU-112, HU-050 | Regra, Reserva em minutos, Limite por pedido |
 | S04 | Configurações · Políticas e textos | HU-172 | Documento, Versão, Status, Texto |
 | S05 | Configurações · Modelos de e-mail | HU-173 | Modelo, Assunto, Corpo |

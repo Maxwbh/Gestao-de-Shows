@@ -11,7 +11,7 @@
   <img alt="Identidade M&S v0.7" src="https://img.shields.io/badge/identidade-M%26S%20v0.7-0B1533?style=flat-square">
 </p>
 
-**Gestão de Shows** é o sistema de venda de ingressos e gestão de eventos de **uma produtora**. O produtor publica o show, vende ingressos (Inteira e Meia, em qualquer lugar), kits e cupons, e faz o check-in na portaria. O pagamento cai **direto na conta da produtora**, sem intermediário e sem repasse.
+**Gestão de Shows** é o sistema de venda de ingressos e gestão de eventos de **uma produtora**. O produtor publica o show, vende ingressos (Inteira e Meia, em qualquer lugar), kits e cupons, e faz o check-in na portaria. O pagamento cai **direto na conta da produtora**, sem intermediário e sem repasse. Para comprar kit ou ingresso, o comprador entra com a própria conta.
 
 **Cliente foco:** Escola de Dança Expressar (Sete Lagoas/MG). O festival de fim de ano vende **kits de cupons** antes dos ingressos: a venda de kits costuma abrir cerca de 90 dias antes e ficar uns 30 dias aberta, e o dinheiro dos kits paga a produção do espetáculo. A **venda de ingressos** costuma abrir 30 a 40 dias antes; as famílias compram os ingressos com os cupons do kit, junto com o público. O administrador abre e fecha cada venda quando quiser, manualmente ou por data. [Detalhes](docs/planejamento/visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
 
@@ -22,20 +22,20 @@
 
 ## Por que existe
 
-Plataformas de ingresso genéricas cobram taxa por ingresso, seguram o dinheiro e repassam depois. Para uma produtora com **cerca de 2 eventos por ano e 400 pessoas por evento**, um sistema próprio sai mais barato, deixa o dinheiro direto na conta da produtora e dá controle total dos ingressos, dos kits e da portaria.
+Plataformas de ingresso genéricas cobram taxa por ingresso, seguram o dinheiro e repassam depois. Para uma produtora com **2 eventos de 2 sessões e cerca de 400 ingressos vendidos por sessão**, um sistema próprio sai mais barato, deixa o dinheiro direto na conta da produtora e dá controle total dos ingressos, dos kits e da portaria.
 
 ## O que o sistema faz
 
 | | Recurso | Resumo |
 |---|---|---|
-| 🎫 | **Eventos e lotes** | Assistente de criação em 4 etapas, várias sessões, meia-entrada configurável, lotes por data ou quantidade, publicação com link próprio |
+| 🎫 | **Eventos e lotes** | Assistente de criação em 4 etapas, carrossel de imagens, várias sessões, meia-entrada configurável, lotes por data ou quantidade, publicação com link próprio |
 | 🎟️ | **Ingresso único** | 1 ingresso do espetáculo por sessão, Inteira ou Meia, lugar livre; capacidade por sessão. Mapa, setores e lugares numerados ficam para a Release 3 (branch `release-3-mapa-setores`) |
-| 💳 | **Pagamento direto** | Pix, cartão em até 12x e boleto num banco único (C6, Sicoob, Inter ou Itaú; cartão só no C6); o administrador escolhe os meios aceitos, o máximo de parcelas e o "sem juros até" (padrão: 6x) |
+| 💳 | **Pagamento direto** | Pix, cartão em até 12x e boleto num banco único (C6, Sicoob, Inter ou Itaú; cartão só no C6); o administrador escolhe os meios aceitos para kits e para ingressos, o máximo de parcelas e o "sem juros até" (padrão: 6x) |
 | ⏱️ | **Reserva segura** | Ingresso reservado por 5 min (configurável); boleto segura o ingresso até a compensação |
-| 🎁 | **Kits e cupons** | Kits vendidos antes dos ingressos, que geram cupons de desconto (R$ ou %, até 100%) usados na compra do ingresso; cupons de desconto com limites de uso, por tipo de ingresso, lote ou vários eventos |
+| 🎁 | **Kits e cupons** | Kits vendidos antes dos ingressos, que geram cupons de desconto (R$ ou %, até 100%) usados na compra do ingresso Inteira; cupons de desconto com limites de uso, por tipo de ingresso, lote ou vários eventos |
 | 💲 | **Taxa de conveniência** | Definida na produtora: não cobrar (padrão), valor fixo (R$) ou percentual (%) |
 | 📱 | **Check-in** | QR Code por ingresso, equipe da portaria por evento, validação contra uso repetido |
-| 📊 | **Financeiro e relatórios** | Painel do evento, conciliação com o banco, vendas por tipo (Inteira, Meia, cupom de kit, cortesia), lote e meio de pagamento |
+| 📊 | **Financeiro e relatórios** | Painel do evento, valor pago (pagos − reembolsos), vendas por tipo (Inteira, Meia, cupom de kit, cortesia), lote e meio de pagamento |
 | 🔒 | **LGPD** | Consentimento de marketing separado dos termos, exportação de dados só para perfis autorizados e trilha de auditoria |
 
 ## Arquitetura
