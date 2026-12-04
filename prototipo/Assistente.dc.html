@@ -236,7 +236,6 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
             <button onClick="{{ modelGratuito }}" style="{{ chipGratuito }}">Gratuito</button>
             <button onClick="{{ addTicket }}" style="{{ chipInteiraMeia }}">Inteira + Meia</button>
             <button onClick="{{ modelSoInteira }}" style="{{ chipSoInteira }}">Só inteira</button>
-            <button onClick="{{ openLotes }}" style="{{ chipLotes }}">Lotes progressivos</button>
           </div>
         </div>
 
@@ -273,7 +272,8 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
               <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Nome do ingresso *
                 <input value="{{ fv.nome }}" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
               <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Preço da inteira (R$) *
-                <input value="{{ fv.inteira }}" inputmode="decimal" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                <input value="{{ fv.inteira }}" inputmode="decimal" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px">
+                <span style="font-size: 13px; font-weight: 400; color: #5F6C88">Preço único do ingresso. O administrador pode alterá-lo depois (fica na auditoria).</span></label>
             </div>
             <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Descrição curta
               <input value="{{ fv.desc }}" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
@@ -349,21 +349,6 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
                     <input value="18/10/2026 10:00" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
                   <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Fim das vendas
                     <input value="Início de cada sessão" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
-                </div>
-              </sc-if>
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 8px">
-              <span style="font-size: 14px; font-weight: 600">Lotes</span>
-              <div style="display: flex; flex-wrap: wrap; gap: 8px">
-                <button onClick="{{ loteUnico }}" style="{{ fv.loteUnicoStyle }}">Lote único</button>
-                <button onClick="{{ openLotes }}" style="{{ fv.loteVariosStyle }}">Vários lotes</button>
-              </div>
-              <sc-if value="{{ fv.temLotes }}" hint-placeholder-val="{{ false }}">
-                <div style="background: #F4F7FC; border-radius: 6px; padding: 12px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 6px">
-                  <sc-for list="{{ formLotes }}" as="lo" hint-placeholder-count="3">
-                    <span>{{ lo.txt }}</span>
-                  </sc-for>
                 </div>
               </sc-if>
             </div>
@@ -517,51 +502,6 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
     </footer>
   </main>
 
-  <sc-if value="{{ lotes }}" hint-placeholder-val="{{ false }}">
-    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 80px 16px">
-      <div role="dialog" aria-label="Gerar lotes" style="width: 100%; max-width: 620px; background: #FFFFFF; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.25)">
-        <div><h2 style="margin: 0 0 4px; font-size: 20px">Gerar lotes</h2>
-        <p style="margin: 0; font-size: 13px; color: #5F6C88">{{ lg.sub }}</p></div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; font-size: 13px; font-weight: 600">
-          <label style="display: flex; flex-direction: column; gap: 4px">Nº de lotes<input inputmode="numeric" onInput="{{ lgN }}" value="{{ lg.n }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; font: inherit; font-weight: 400; box-sizing: border-box; width: 100%"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px">Qtd. por lote<input inputmode="numeric" onInput="{{ lgQtd }}" value="{{ lg.qtd }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; font: inherit; font-weight: 400; box-sizing: border-box; width: 100%"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px">Preço inicial (R$)<input inputmode="decimal" onInput="{{ lgPreco }}" value="{{ lg.preco }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; font: inherit; font-weight: 400; box-sizing: border-box; width: 100%"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px">Aumento por lote<input inputmode="decimal" onInput="{{ lgAum }}" value="{{ lg.aum }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; font: inherit; font-weight: 400; box-sizing: border-box; width: 100%"></label>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px">
-          <div role="group" aria-label="Tipo de aumento" style="display: flex; gap: 6px; align-items: center"><span style="font-size: 13px; font-weight: 600">Aumento em</span>
-            <button onClick="{{ lgPct }}" style="{{ lg.pctStyle }}">%</button><button onClick="{{ lgVal }}" style="{{ lg.valStyle }}">R$</button></div>
-          <button onClick="{{ lgArred }}" role="switch" aria-checked="{{ lg.arredAria }}" style="{{ lg.arredStyle }}">{{ lg.arredMark }} Arredondar para o real</button>
-        </div>
-        <div role="group" aria-label="Virada de lote" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px"><span style="font-size: 13px; font-weight: 600; margin-right: 4px">Virada</span>
-          <button onClick="{{ lgVEsg }}" style="{{ lg.vEsgStyle }}">Ao esgotar</button>
-          <button onClick="{{ lgVData }}" style="{{ lg.vDataStyle }}">Por data</button>
-          <button onClick="{{ lgVAmbos }}" style="{{ lg.vAmbosStyle }}">O que vier primeiro</button>
-        </div>
-        <div style="border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
-          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 480px">
-            <caption style="text-align: left; padding: 10px 14px 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Prévia · calculada com os valores acima</caption>
-            <thead><tr style="background: #F4F7FC; text-align: left; color: #5F6C88"><th style="padding: 8px 14px; font-weight: 600">Lote</th><th style="padding: 8px 14px; font-weight: 600">Inteira</th><th style="padding: 8px 14px; font-weight: 600">Meia</th><th style="padding: 8px 14px; font-weight: 600">Qtd.</th><th style="padding: 8px 14px; font-weight: 600">Virada</th></tr></thead>
-            <tbody><sc-for list="{{ lg.rows }}" as="lr" hint-placeholder-count="3"><tr style="border-top: 1px solid #DDE5F2"><td style="padding: 8px 14px; font-weight: 500">{{ lr.n }}</td><td style="padding: 8px 14px">{{ lr.inteira }}</td><td style="padding: 8px 14px">{{ lr.meia }}</td><td style="padding: 8px 14px">{{ lr.qtd }}</td><td style="padding: 8px 14px; color: #5F6C88">{{ lr.virada }}</td></tr></sc-for></tbody>
-          </table>
-          <p style="{{ lg.totStyle }}">{{ lg.totMsg }}</p>
-        </div>
-        <sc-if value="{{ lg.temAtuais }}" hint-placeholder-val="{{ false }}">
-          <div role="radiogroup" aria-label="Lotes atuais" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px"><span style="font-size: 13px; font-weight: 600; margin-right: 4px">{{ lg.atuaisTxt }}</span>
-            <button onClick="{{ lgSubst }}" style="{{ lg.substStyle }}">Substituir</button>
-            <button onClick="{{ lgAcresc }}" style="{{ lg.acrescStyle }}">Acrescentar depois do último</button></div>
-        </sc-if>
-        <sc-if value="{{ lg.erro }}" hint-placeholder-val="{{ false }}">
-          <div role="alert" style="padding: 10px 12px; border-radius: 6px; background: #FDECEC; color: #B42318; font-size: 14px; font-weight: 500">✗ {{ lg.erroMsg }}</div>
-        </sc-if>
-        <div style="display: flex; justify-content: flex-end; gap: 10px">
-          <button onClick="{{ closeLotes }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
-          <button onClick="{{ applyLotes }}" style="{{ lg.applyStyle }}">{{ lg.applyLbl }}</button>
-        </div>
-      </div>
-    </div>
-  </sc-if>
-
   <sc-if value="{{ cupom }}" hint-placeholder-val="{{ false }}">
     <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; justify-content: flex-end">
       <div role="dialog" aria-label="Novo cupom" style="width: 100%; max-width: 420px; background: #FFFFFF; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
@@ -638,7 +578,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     const clone = o => JSON.parse(JSON.stringify(o));
-    this.BASE = { nome: 'Ingresso do espetáculo', desc: 'Acesso a uma sessão, em qualquer lugar da plateia', inteira: 80, meia: true, tipos: ['estudante', 'idoso', 'pcd', 'jovem'], regra: '50', fixo: 40, meiaQtd: null, qtd: 600, limite: 6, periodo: 'venda', lotes: [], visivel: true };
+    this.BASE = { nome: 'Ingresso do espetáculo', desc: 'Acesso a uma sessão, em qualquer lugar da plateia', inteira: 80, meia: true, tipos: ['estudante', 'idoso', 'pcd', 'jovem'], regra: '50', fixo: 40, meiaQtd: null, qtd: 600, limite: 6, periodo: 'venda', visivel: true };
     this.state = {
       step: 1, imgSel: 0, auto: true,
       imgs: [
@@ -654,7 +594,7 @@ class Component extends DCLogic {
         { data: 'Sáb 19/12/2026', ini: '16:30', fim: '18:30', port: '15:45' },
         { data: 'Dom 20/12/2026', ini: '16:30', fim: '18:30', port: '15:45' }], cap: null,
       tickets: [clone(this.BASE)], form: null, modelo: 'inteiraMeia',
-      lotes: false, lg: { n: '3', qtd: '200', preco: '80', aum: '20', tipo: 'pct', arred: true, virada: 'esgotar', modo: 'subst' }, pub: false, vendidos: [412, 365], nome: 'Festival Expressar 2026 — Além da Terra do Nunca', cat: 'Dança', fix: false, imgFail: false, prevMobile: false, kitOk: false, kitTbd: '',
+      pub: false, vendidos: [412, 365], nome: 'Festival Expressar 2026 — Além da Terra do Nunca', cat: 'Dança', fix: false, imgFail: false, prevMobile: false, kitOk: false, kitTbd: '',
       cupom: false, preview: false, bank: false, coupon: null, code: 'EXPR10-K7P2', vale: 'ambas'
     };
   }
@@ -734,12 +674,12 @@ class Component extends DCLogic {
     const capMin = capEvt;
 
     // Etapa 3 · ingressos
-    const precoInteira = t => t.lotes && t.lotes.length ? t.lotes[0].preco : t.inteira;
+    const precoInteira = t => t.inteira;
     const precoMeia = t => t.regra === 'fixo' ? t.fixo : precoInteira(t) / 2;
     const ticketRows = s.tickets.map((t, i) => ({
       nome: t.nome,
       precos: precoInteira(t) === 0 ? 'Gratuito' : 'Inteira ' + fmt(precoInteira(t)) + (t.meia ? ' · Meia ' + fmt(precoMeia(t)) : ' · sem meia-entrada'),
-      detalhe: t.qtd + ' por sessão' + (t.meia ? (t.meiaQtd == null ? ' · meia sem limite' : ' · até ' + t.meiaQtd + ' meias') : '') + ' · ' + (t.lotes && t.lotes.length ? t.lotes.length + ' lotes' : 'Lote único') + ' · até ' + t.limite + ' por pedido',
+      detalhe: t.qtd + ' por sessão' + (t.meia ? (t.meiaQtd == null ? ' · meia sem limite' : ' · até ' + t.meiaQtd + ' meias') : '') + ' · até ' + t.limite + ' por pedido',
       vis: t.visivel ? 'Visível' : 'Oculto',
       visStyle: 'display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;background:' + (t.visivel ? '#E5F5EC;color:#047857' : '#F4F7FC;color:#5F6C88'),
       edit: () => set({ form: Object.assign(clone(t), { idx: i, origem: 'Editando ingresso salvo' }) }),
@@ -782,53 +722,10 @@ class Component extends DCLogic {
       limite: String(f.limite),
       periodoVendaStyle: chip(f.periodo !== 'proprio'), periodoProprioStyle: chip(f.periodo === 'proprio'),
       periodoSegue: f.periodo !== 'proprio', periodoProprio: f.periodo === 'proprio',
-      loteUnicoStyle: chip(!f.lotes.length), loteVariosStyle: chip(f.lotes.length > 0), temLotes: f.lotes.length > 0,
       visStyle: chip(f.visivel), ocultoStyle: chip(!f.visivel)
     };
-    const formLotes = f.lotes.map((l, i) => ({ txt: l.n + ' · Inteira ' + fmt(l.preco) + (f.meia ? ' · Meia ' + fmt(f.regra === 'fixo' ? f.fixo : l.preco / 2) : '') + ' · ' + l.qtd + ' un · ' + (i < f.lotes.length - 1 ? (l.virada === 'data' ? 'vira em ' + l.ate : l.virada === 'ambos' ? 'vira ao esgotar ou em ' + l.ate : 'vira ao esgotar') : 'até o fim das vendas') }));
     const fill = k => set({ form: clone(MODELOS[k]), modelo: k });
-    // Gerar lotes · prévia calculada com os parâmetros
-    const L = s.lg, num = v => { const x = parseFloat(String(v).replace(/[^0-9,.-]/g, '').replace(',', '.')); return isNaN(x) ? NaN : x; };
     const txt = e => typeof e === 'string' || typeof e === 'number' ? String(e) : e && e.target ? String(e.target.value) : '';
-    const setLg = o => set({ lg: Object.assign({}, L, o) });
-    const lgN = Math.round(num(L.n)), lgQ = Math.round(num(L.qtd)), lgP = num(L.preco), lgA = num(L.aum);
-    const atuais = (s.form && s.form.lotes) || [];
-    const acresc = L.modo === 'acresc' && atuais.length > 0;
-    const base0 = acresc ? atuais.length : 0;
-    const DATAS = ['20/11', '30/11', '05/12', '10/12', '14/12', '16/12', '17/12', '18/12', '19/12'];
-    let lgErro = '';
-    if (!(lgN >= 1 && lgN <= 10)) lgErro = 'Nº de lotes: de 1 a 10.';
-    else if (!(lgQ >= 1)) lgErro = 'Qtd. por lote: informe um número maior que zero.';
-    else if (!(lgP >= 0)) lgErro = 'Preço inicial: informe um valor em reais.';
-    else if (!(lgA >= 0)) lgErro = 'Aumento por lote: informe um valor (0 para manter o preço).';
-    const gerados = [];
-    if (!lgErro) for (let k = 0; k < lgN; k++) {
-      let pr = L.tipo === 'pct' ? lgP * Math.pow(1 + lgA / 100, k) : lgP + lgA * k;
-      pr = L.arred ? Math.round(pr) : Math.round(pr * 100) / 100;
-      gerados.push({ n: (base0 + k + 1) + 'º lote', preco: pr, qtd: lgQ, ate: DATAS[Math.min(base0 + k, DATAS.length - 1)] });
-    }
-    const finais = acresc ? atuais.concat(gerados) : gerados;
-    const somaLotes = finais.reduce((a, l) => a + l.qtd, 0);
-    if (!lgErro && somaLotes > capMin) lgErro = 'A soma dos lotes (' + somaLotes + ') passa da capacidade da sessão (' + capMin + '). Reduza a quantidade ou o número de lotes.';
-    const virTxt = (i, ult) => ult ? 'até o fim das vendas' : L.virada === 'esgotar' ? 'ao esgotar' : L.virada === 'data' ? 'em ' + gerados[i - base0].ate : 'ao esgotar ou em ' + gerados[i - base0].ate;
-    const meiaDe = pr => f.meia ? fmt(f.regra === 'fixo' ? f.fixo : pr / 2) : '—';
-    const lgRows = finais.map((l, i) => ({ n: l.n + (i < base0 ? ' (atual)' : ''), inteira: fmt(l.preco), meia: meiaDe(l.preco), qtd: String(l.qtd),
-      virada: i < base0 ? (i === base0 - 1 ? 'passa a virar ao esgotar' : 'como está') : virTxt(i, i === finais.length - 1) }));
-    const sobra = capMin - somaLotes;
-    const lg = {
-      n: L.n, qtd: L.qtd, preco: L.preco, aum: L.aum, rows: lgErro && !gerados.length ? [] : lgRows,
-      sub: 'Para "' + (f.nome || 'Ingresso') + '". A Meia segue a regra do ingresso (' + (f.meia ? (f.regra === 'fixo' ? 'valor fixo ' + fmt(f.fixo) : '50% da inteira') : 'sem meia') + '). Capacidade por sessão: ' + capMin + '.',
-      pctStyle: chip(L.tipo === 'pct'), valStyle: chip(L.tipo !== 'pct'),
-      arredAria: L.arred ? 'true' : 'false', arredMark: L.arred ? '✓' : '+', arredStyle: chip(L.arred),
-      vEsgStyle: chip(L.virada === 'esgotar'), vDataStyle: chip(L.virada === 'data'), vAmbosStyle: chip(L.virada === 'ambos'),
-      totMsg: lgErro ? '' : 'Total dos lotes: ' + somaLotes + ' de ' + capMin + ' lugares por sessão' + (sobra > 0 ? ' · ' + sobra + ' lugares ficam fora dos lotes (não são vendidos)' : ' · usa toda a capacidade') + '. Inteira e Meia dividem a quantidade de cada lote.',
-      totStyle: (lgErro ? 'display:none;' : '') + 'margin:0;padding:10px 14px;border-top:1px solid #DDE5F2;font-size:13px;color:' + (sobra > 0 ? '#B54708' : '#5F6C88'),
-      temAtuais: atuais.length > 0, atuaisTxt: 'Este ingresso já tem ' + atuais.length + (atuais.length === 1 ? ' lote' : ' lotes') + ':',
-      substStyle: chip(L.modo !== 'acresc'), acrescStyle: chip(L.modo === 'acresc'),
-      erro: !!lgErro, erroMsg: lgErro,
-      applyLbl: lgErro ? 'Corrija para continuar' : (acresc ? 'Acrescentar ' : 'Criar ') + gerados.length + (gerados.length === 1 ? ' lote' : ' lotes'),
-      applyStyle: 'min-height:44px;padding:0 16px;border:0;border-radius:6px;font:inherit;font-weight:600;cursor:' + (lgErro ? 'not-allowed;background:#CBD5E1;color:#5F6C88' : 'pointer;background:#1D4ED8;color:#FFFFFF')
-    };
     const resumoSessoes = s.sessions.map(se => {
       const cap = capEvt, qtd = s.tickets.reduce((a, t) => a + t.qtd, 0), meiaSem = s.tickets.some(t => t.meia && t.meiaQtd == null), meias = s.tickets.reduce((a, t) => a + (t.meia && t.meiaQtd != null ? t.meiaQtd : 0), 0);
       return { sessao: curta(se.data) + ' · ' + se.ini, cap: String(cap), qtd: String(qtd), meias: meiaSem ? 'Sem limite' : meias ? String(meias) : '—', qtdStyle: 'padding:12px 16px;' + (qtd > cap ? 'color:#B42318;font-weight:700' : '') };
@@ -919,16 +816,15 @@ class Component extends DCLogic {
       // etapa 3
       ticketRows, ticketCount: String(s.tickets.length), noTickets: !hasT, tickets: s.tickets,
       hasMeia: s.tickets.some(t => t.meia),
-      chipGratuito: chip(s.modelo === 'gratuito'), chipInteiraMeia: chip(s.modelo === 'inteiraMeia'), chipSoInteira: chip(s.modelo === 'soInteira'), chipLotes: chip(s.modelo === 'lotes'),
+      chipGratuito: chip(s.modelo === 'gratuito'), chipInteiraMeia: chip(s.modelo === 'inteiraMeia'), chipSoInteira: chip(s.modelo === 'soInteira'),
       modelGratuito: () => fill('gratuito'), addTicket: () => fill('inteiraMeia'), modelSoInteira: () => fill('soInteira'),
-      newTicket: () => set({ form: { nome: '', desc: '', inteira: 0, meia: true, tipos: this.BASE.tipos.slice(), regra: '50', fixo: 0, meiaQtd: null, qtd: capMin, limite: 6, periodo: 'venda', lotes: [], visivel: true, origem: 'Em branco' }, modelo: '' }),
-      formOpen: !!s.form, fv, meiaTipos, formLotes, resumoSessoes,
+      newTicket: () => set({ form: { nome: '', desc: '', inteira: 0, meia: true, tipos: this.BASE.tipos.slice(), regra: '50', fixo: 0, meiaQtd: null, qtd: capMin, limite: 6, periodo: 'venda', visivel: true, origem: 'Em branco' }, modelo: '' }),
+      formOpen: !!s.form, fv, meiaTipos, resumoSessoes,
       toggleMeia: () => upd(f.meia ? { meia: false } : { meia: true, tipos: f.tipos.length ? f.tipos : this.BASE.tipos.slice() }),
       regra50: () => upd({ regra: '50' }), regraFixo: () => upd({ regra: 'fixo', fixo: f.fixo || precoInteira(f) / 2 }),
       meiaMenos: () => upd({ meiaQtd: f.meiaQtd == null ? null : (f.meiaQtd - 30 <= 0 ? null : f.meiaQtd - 30) }), meiaMais: () => upd({ meiaQtd: Math.min(f.qtd, (f.meiaQtd == null ? 0 : f.meiaQtd) + 30) }),
       meiaSemLimite: () => upd({ meiaQtd: null }),
       periodoVenda: () => upd({ periodo: 'venda' }), periodoProprio: () => upd({ periodo: 'proprio' }),
-      loteUnico: () => upd({ lotes: [], inteira: precoInteira(f) }),
       setVisivel: () => upd({ visivel: true }), setOculto: () => upd({ visivel: false }),
       closeForm: () => set({ form: null }),
       saveTicket: () => {
@@ -937,12 +833,6 @@ class Component extends DCLogic {
         const a = s.tickets.slice(); if (idx != null && idx < a.length) a[idx] = t; else a.push(t);
         set({ tickets: a, form: null });
       },
-      lotes: s.lotes, openLotes: () => this.setState({ lotes: true }), closeLotes: () => this.setState({ lotes: false }),
-      lg, lgN: e => setLg({ n: txt(e) }), lgQtd: e => setLg({ qtd: txt(e) }), lgPreco: e => setLg({ preco: txt(e) }), lgAum: e => setLg({ aum: txt(e) }),
-      lgPct: () => setLg({ tipo: 'pct' }), lgVal: () => setLg({ tipo: 'val' }), lgArred: () => setLg({ arred: !L.arred }),
-      lgVEsg: () => setLg({ virada: 'esgotar' }), lgVData: () => setLg({ virada: 'data' }), lgVAmbos: () => setLg({ virada: 'ambos' }),
-      lgSubst: () => setLg({ modo: 'subst' }), lgAcresc: () => setLg({ modo: 'acresc' }),
-      applyLotes: () => { if (lgErro) return; this.setState({ lotes: false, modelo: s.form ? s.modelo : 'lotes', form: Object.assign({}, s.form || Object.assign(clone(this.BASE), { origem: 'Preenchido pelo modelo Lotes progressivos' }), { lotes: finais.map(l => ({ n: l.n, preco: l.preco, qtd: l.qtd, virada: L.virada, ate: l.ate })), inteira: finais.length ? finais[0].preco : lgP }) }); },
       // etapa 4
       ticketSummary: hasT ? s.tickets.map(t => t.nome).join(', ') + (s.sessions.length === 1 ? ' · 1 sessão' : ' · vale igual para as ' + s.sessions.length + ' sessões') : 'Nenhum ingresso cadastrado',
       prevSess: s.sessions.map(se => ({ label: curta(se.data) + ' · ' + se.ini, livre: capEvt + ' lugares' })),
