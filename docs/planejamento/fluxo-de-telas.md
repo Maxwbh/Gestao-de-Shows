@@ -598,7 +598,7 @@ Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K07 · Kits (co
 
 A venda de kits abre antes da venda de ingressos; cada uma abre e fecha separada, por botão ou por data (HU-181). Exemplo 2026: kits de 20/09 a 20/10; ingressos a partir de 10/11.
 
-Exemplo principal: **Kit Expressar** (definição do usuário, 03/12/2026): 5 ingressos gratuitos (cupons de 100%) + 10 cupons de X%, cada um para 1 ingresso do espetáculo; X definido no cadastro ou informado depois pelo administrador (K03, HU-162). Sem reserva de lugares: o público senta em qualquer lugar.
+Exemplo principal: **Kit Expressar** (definição do usuário, 03/12/2026): 5 ingressos gratuitos (cupons de 100%) + 10 cupons de X%, cada um para 1 ingresso do espetáculo; X definido no cadastro ou informado depois pelo administrador (K03, HU-162). Enquanto houver desconto a definir, a venda de ingressos não abre (usuário, 04/12/2026). Sem reserva de lugares: o público senta em qualquer lugar.
 
 ### 4.1 Fluxo do processo de ponta a ponta
 
@@ -626,17 +626,11 @@ flowchart TD
     C2 -->|"sim"| C4{"Tipo de desconto"}
     C4 -->|"100% (5 gratuitos do Kit Expressar)"| C5["Compra por R$ 0,00"]
     C4 -->|"percentual ou valor (R$)"| C6["Compra com desconto"]
-    C4 -->|"a definir (X% do Kit Expressar)"| C7{"Desconto já definido?"}
-    C7 -->|"sim"| C6
-    C7 -->|"não"| C8["Aviso: compra sem desconto"]
-    C8 -->|"espera"| C1
-    C8 -->|"compra assim mesmo"| C9["Compra sem desconto"]
     C5 --> C10["Dados do participante"]
     C6 --> C10
-    C9 --> C10
     C10 --> C11["Ingresso emitido · cupom Usado · QR Code"]
   end
-  A6 -.->|"cupons passam a Disponível com o valor"| C7
+  A6 -.->|"desconto definido libera a venda de ingressos"| C1
   C11 --> D1["Check-in normal"]
 ```
 
@@ -647,7 +641,6 @@ stateDiagram-v2
   [*] --> Disponivel: kit pago
   [*] --> DescontoADefinir: kit pago, item a definir
   DescontoADefinir --> Disponivel: administrador define o valor
-  DescontoADefinir --> Usado: compra sem desconto
   Disponivel --> EmUso: pedido aberto
   EmUso --> Disponivel: pedido não pago ou expirado
   EmUso --> Usado: pedido confirmado
@@ -665,10 +658,10 @@ stateDiagram-v2
 |---|---|---|
 | K01 · Kits do evento | Lista de kits com vendidos, cupons usados, status, indicadores e cupons não usados (só informação; cada cupom vale para qualquer sessão) | HU-167 |
 | K02 · Novo kit (painel lateral) | Cadastro livre de itens, com atalho opcional "Preencher com um exemplo" (o primeiro é o Kit Expressar), itens com quantidade, tipo de desconto, validade e "desconto extra" (cupom só na Inteira), resumo em texto | HU-160, HU-161 |
-| K03 · Definir desconto pendente | Alerta de desconto pendente (ex.: X% do Kit Expressar) e confirmação do valor, sem desconto retroativo | HU-162 |
+| K03 · Definir desconto pendente | Alerta de desconto pendente (ex.: X% do Kit Expressar) e confirmação do valor; a venda de ingressos só abre depois da definição | HU-162 |
 | K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra logado e sem taxa de conveniência | HU-163, HU-168 |
 | K05 · Meus kits | Um cupom por ingresso, status, copiar link, usar agora, enviar e baixar lista | HU-164 |
-| K06 · Comprar com cupom | Tela de compra normal com o campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, aviso de desconto a definir, erros de cupom | HU-165 |
+| K06 · Comprar com cupom | Tela de compra normal com o campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, erros de cupom (não há cupom a definir: a venda de ingressos só abre com os descontos definidos) | HU-165 |
 | K07 · Compra com cartão parcelado | A mesma tela com cupom de % e cartão em 10x: parcela, acréscimo e total antes de pagar no link do C6 | HU-054, HU-165 |
 
 ### 4.4 O que mais seria necessário
