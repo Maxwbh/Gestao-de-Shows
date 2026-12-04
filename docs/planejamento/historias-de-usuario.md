@@ -333,12 +333,20 @@ E ele não aparece na vitrine pública
 
 > Promovida a **M** em 03/12/2026: o festival da Expressar tem duas sessões (19 e 20/12/2026).
 
+<!-- telas -->
+**Tela no protótipo:** T03 Assistente ⓶ Data e local
+
+<a href="../assets/telas/T03-erro.png"><img src="../assets/telas/T03-erro.png" alt="T03 · Sessão com capacidade acima do local" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Cada sessão tem capacidade e ingressos próprios.
 - **Limites combinados** (referência: Odoo 20, "Múltiplos horários"): a capacidade da sessão é o limite geral; o máximo de Meias (HU-032) e as quantidades por lote valem dentro dele. A venda para no primeiro limite atingido. O máximo de Meias não reserva lugares para a Meia.
 - O comprador escolhe primeiro a sessão, com a disponibilidade de cada uma, e depois Inteira ou Meia (como no Odoo).
 - No assistente (T03), cada sessão tem **data\***, **horário de início\***, horário de término (opcional), abertura dos portões (opcional) e **capacidade da sessão\*** (padrão: capacidade do local; não pode passar dela). Botões: `+ Adicionar sessão`, `Duplicar` e `Remover` (some quando há uma só sessão).
 - Validação no campo: a data precisa estar no futuro e não pode haver duas sessões com a mesma data e horário de início.
+- Capacidade acima da do local: a caixa da sessão fica vermelha com "Capacidade X acima do limite do local (600 lugares em …). Reduza para até 600." e o checklist (HU-143) aponta a sessão. Abaixo do campo aparece "Limite do local: 600 lugares (usado como padrão)".
 ```gherkin
 Esquema do Cenário: Sessões do evento no assistente
   Dado o local "UNIFEMM — Auditório principal" com 600 lugares
@@ -495,6 +503,8 @@ Então encontro o evento em "Rascunho" na minha lista
 E ao abri-lo continuo da última etapa preenchida
 ```
 - Salva a cada alteração (com debounce de alguns segundos) e exibe "Salvo às HH:MM".
+- Se o salvamento falhar, mostra "Não foi possível salvar" com o botão `Tentar novamente` e mantém o que foi digitado na tela.
+- A lista "Meus eventos" mostra os rascunhos com a etapa em que pararam, a hora do último salvamento e o botão `Continuar rascunho`. Pode haver mais de um rascunho ao mesmo tempo.
 
 ### HU-142 — Pré-visualização da página do evento · M · SY
 **Como** produtor, **quero** ver a página do evento exatamente como o comprador verá (desktop e celular), **para** conferir antes de publicar.
@@ -504,6 +514,8 @@ E ao abri-lo continuo da última etapa preenchida
 
 <a href="../assets/telas/T06.png"><img src="../assets/telas/T06.png" alt="T06 · Pré-visualização" width="720"></a>
 
+<a href="../assets/telas/T06-celular.png"><img src="../assets/telas/T06-celular.png" alt="T06 · Pré-visualização no celular" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
@@ -511,6 +523,7 @@ E ao abri-lo continuo da última etapa preenchida
 - A prévia tem um aviso fixo "Pré-visualização — não publicado" e não permite compra.
 - O topo da página mostra o **carrossel** com as imagens na ordem definida no Básico (capa primeiro), com setas, pontos e troca automática opcional; os preços mostram o cupom de lançamento só no tipo em que ele vale (HU-130).
 - Link de prévia compartilhável com a equipe (só para usuários da equipe).
+- Alternância **Computador / Celular** na prévia; no modo celular a página aparece numa moldura de 390 px.
 - A prévia mostra o estado das vendas ("Vendas em breve", "Kits à venda de … a …", "Ingressos a partir de …") e a lista de sessões com a disponibilidade, antes da escolha entre Inteira e Meia.
 
 ### HU-143 — Checklist de publicação · M · NV
@@ -523,6 +536,10 @@ E ao abri-lo continuo da última etapa preenchida
 
 <a href="../assets/telas/T05-sem-ingresso.png"><img src="../assets/telas/T05-sem-ingresso.png" alt="T05 · Checklist sem ingresso cadastrado (publica e vende kits)" width="720"></a>
 
+<a href="../assets/telas/T05-pendente.png"><img src="../assets/telas/T05-pendente.png" alt="T05 · Checklist com pendências e botão de correção direta" width="720"></a>
+
+<a href="../assets/telas/T02-corrigir.png"><img src="../assets/telas/T02-corrigir.png" alt="T02 · Corrigindo a partir da revisão (erro no campo e "Voltar à revisão")" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
@@ -532,6 +549,7 @@ E ao abri-lo continuo da última etapa preenchida
 - O checklist é calculado com os dados preenchidos e o servidor revalida tudo ao publicar e ao abrir cada venda.
 - Itens recomendados (ex.: "Adicione uma descrição com mais de 200 caracteres", "Configure a política de cancelamento") não bloqueiam a publicação.
 - O botão "Publicar" fica desabilitado enquanto houver item que bloqueia a publicação, com o motivo exibido.
+- Cada pendência diz o que falta em texto (ex.: "Nome do evento: falta preencher", "Sessões: Sessão 2 acima da capacidade do local") e tem um botão de correção ("Corrigir em Básico", "Corrigir em Data e local"). O botão abre a etapa com o campo marcado em vermelho e a mensagem de erro, e mostra a faixa "Corrigindo a partir da revisão" com o botão `Voltar à revisão`, que volta direto ao ⓸ sem passar pelas etapas do meio (matriz de UX, 04/12/2026).
 
 ### HU-144 — Criação rápida de ingressos e lotes · M · SY/NV
 **Como** produtor, **quero** gerar ingressos e lotes com poucos cliques, **para** não configurar cada um manualmente.
@@ -566,6 +584,7 @@ E ao abri-lo continuo da última etapa preenchida
 
 **Critérios de aceite**
 - Até 10 imagens, JPG/PNG/WebP, até 5 MB cada, mínimo 1200×600; arrastar e soltar ou selecionar vários arquivos.
+- Arquivo recusado aparece na lista com o motivo (ex.: "8,4 MB, acima de 5 MB") e os botões `Enviar outra versão` e `Descartar`; as outras imagens continuam enviadas.
 - Reordenar (arrastar ou setas ↑ ↓), excluir e **definir como capa**: a capa é a 1ª do carrossel e a imagem da vitrine e do compartilhamento em redes sociais.
 - Texto alternativo por imagem (acessibilidade); imagem sem texto alternativo gera aviso e item recomendado no checklist (HU-143).
 - Prévia do carrossel como o comprador vê (setas, pontos, troca automática opcional).
