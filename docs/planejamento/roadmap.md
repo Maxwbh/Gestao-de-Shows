@@ -35,7 +35,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP11 Relatórios | HU-100, HU-101 |
 | EP12 Admin/LGPD | HU-112, HU-113, HU-114 |
 | EP13 Confirmação, emissão e entrega | HU-120, HU-121, HU-122 |
-| EP14 Kits de ingressos | HU-160, HU-161, HU-162, HU-163, HU-164, HU-165, HU-167, HU-168, HU-181, HU-182 |
+| EP14 Kits de ingressos | HU-160, HU-161, HU-162, HU-163, HU-164, HU-165, HU-167, HU-168, HU-181, HU-182, HU-183 |
 | EP15 Cadastros da administração | HU-171, HU-172, HU-173, HU-175, HU-176, HU-177, HU-179, HU-180 |
 
 **Primeira entrega de ponta a ponta:** criar um show pelo assistente (HU-140), configurar o ingresso (Inteira e, se o evento tiver, Meia) e um lote (HU-144), criar um cupom na revisão (HU-130), publicar e abrir a venda de ingressos (HU-181). Pelo link do evento, aplicar o cupom no checkout (HU-052), confirmar pedido gratuito ou pagamento Pix, emitir o QR Code e validar a entrada. Testar disputa pela última unidade, confirmação repetida e reprocessamento de entrega antes do piloto.

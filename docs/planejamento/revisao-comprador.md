@@ -52,7 +52,7 @@ Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe dep
 2. **Participantes:** para cada ingresso, nome e e-mail; o CPF fica vinculado ao do comprador (HU-051).
 3. **Vários kits:** o comprador pode comprar mais de um kit no mesmo pedido (HU-168).
 4. **Preço de referência:** o desconto percentual incide sobre o preço do ingresso no momento da compra (HU-161, HU-165).
-5. **Cupom vazado:** o comprador não cancela cupom; fala com a organização, e o administrador cancela e emite outro (HU-164).
+5. **Cupom vazado:** o comprador não cancela cupom; fala com a organização. O administrador busca o código e clica em **Regerar** com o motivo: o antigo fica Finalizado e um novo com os usos restantes vai para o titular (HU-183).
 6. **Desconto a definir:** enquanto algum kit do evento tiver desconto a definir, a venda de ingressos não abre; o administrador define o desconto (K03) para liberar. Na compra nunca aparece cupom a definir (HU-162, HU-181).
 7. **Ingresso sem internet:** a tela "Ingresso para entrada" grava os dados no aparelho e abre offline na portaria; só os ingressos ficam salvos, não o comprovante nem os pedidos pendentes (HU-056).
 8. **Prazo do desconto a definir:** sempre a abertura da venda de ingressos; com ela aberta, não se cria kit "a definir"; definido depois da data agendada, a confirmação oferece "Abrir a venda de ingressos agora" (HU-162).
@@ -61,6 +61,8 @@ Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe dep
 10. **Carrinho do visitante:** sem login, o visitante adiciona ingressos ao carrinho; aplicar cupom ou continuar exige login. O carrinho fica gravado e não reserva lugar até o comprador logado continuar (HU-001, HU-050).
 
 11. **Cupons do kit com usos:** um cupom por item do kit, com usos (Kit Expressar: 100% × 5 e 20% × 10); usos em várias compras, só na Inteira; qualquer pessoa com o código usa com a própria conta; outro comprador recebe outros códigos (HU-164, HU-165).
+
+12. **Último uso disputado:** só o primeiro pedido leva; o outro vê a mensagem, o ingresso fica no carrinho sem o cupom e nada é cobrado (HU-164).
 
 ## Para decidir
 

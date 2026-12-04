@@ -21,7 +21,7 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | EP11 | Relatórios e Painéis | HU-100 a HU-104 |
 | EP12 | Administração do sistema e LGPD | HU-112 a HU-116 (HU-110 e HU-111 removidas) |
 | EP13 | Confirmação, emissão e entrega | HU-120 a HU-122 |
-| EP14 | Kits de ingressos e cupons de kit | HU-160 a HU-165, HU-167, HU-168, HU-181, HU-182 |
+| EP14 | Kits de ingressos e cupons de kit | HU-160 a HU-165, HU-167, HU-168, HU-181, HU-182, HU-183 |
 | EP15 | Cadastros da administração | HU-171 a HU-177, HU-179, HU-180 |
 
 ## Prioridade 1 — Jornada do administrador
@@ -33,7 +33,7 @@ O desenvolvimento começa pelo **administrador do evento**, nesta ordem. A visã
 | 0. Configurar a produtora (uma vez) | Dados da produtora e taxa de conveniência, conta de recebimento testada com meios de pagamento (separados para kits e ingressos) e parcelas, regras de venda, equipe e perfis, cadastros base (locais, categorias, tipos de entrada, políticas, modelos de e-mail) | HU-003, HU-004, HU-005, HU-007, HU-020, HU-112, HU-171 a HU-173, HU-177, HU-179 |
 | 1. Criar o evento | Assistente em 4 etapas, com o ingresso do espetáculo (Inteira e Meia, em qualquer lugar) e a capacidade por sessão; várias sessões, carrossel de imagens, rascunho automático, pré-visualização, checklist e publicação | HU-010, HU-011, HU-012, HU-015, HU-016, HU-140 a HU-145, HU-147 |
 | 2. Criar os cupons | Cupom rápido, tipos de desconto, regras de uso, link com cupom e gestão | HU-090, HU-130 a HU-132, HU-134, HU-135 |
-| 3. Venda de kits | Kits com vários descontos, gerando um cupom por item com uma quantidade de usos, usados depois na compra do ingresso; abertura e fechamento das vendas; caixa dos kits | HU-160 a HU-165, HU-167, HU-168, HU-181, HU-182 |
+| 3. Venda de kits | Kits com vários descontos, gerando um cupom por item com uma quantidade de usos, usados depois na compra do ingresso; abertura e fechamento das vendas; caixa dos kits | HU-160 a HU-165, HU-167, HU-168, HU-181, HU-182, HU-183 |
 
 Observações da ordem:
 - O passo 0 é feito uma vez na instalação. Sem a conta de recebimento testada (HU-007), o evento pode ser criado e publicado, mas a venda de kits e a venda de ingressos pagos não abrem (HU-012, HU-143).
@@ -1956,13 +1956,14 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 **Critérios de aceite**
 - **Um cupom por item do kit, com usos** (usuário, 04/12/2026): código único por kit vendido, com a quantidade de usos do item ou ilimitado (o Kit Expressar gera 2: 100% com 5 usos e X% com 10 usos). Cada uso vale **um** ingresso Inteira. Os usos podem ser gastos no mesmo pedido (vários ingressos com o mesmo código) ou em várias compras, até acabarem. Outro comprador do mesmo kit recebe outros códigos.
-- **Quem usa:** qualquer pessoa com o código, com a própria conta de comprador (HU-001), até acabarem os usos. Dois pedidos disputando o último uso: só um leva. Pedido não pago ou expirado devolve os usos.
+- **Quem usa:** qualquer pessoa com o código, com a própria conta de comprador (HU-001), até acabarem os usos. Pedido não pago ou expirado devolve os usos.
+- **Último uso disputado** (usuário, 04/12/2026): dois pedidos confirmados ao mesmo tempo com o último uso — o servidor aceita só o primeiro, de forma atômica. O outro comprador vê "O último uso deste cupom acabou de ser usado em outro pedido. Seu pedido não foi feito; o ingresso continua no carrinho sem o cupom", com o resumo atualizado e as opções "Continuar sem o cupom" ou "Remover ingresso". Nada é cobrado.
 - Cada cupom carrega a regra do item: desconto e validade. O cupom vale só na Inteira; na Meia, a tela mostra "Cupom não disponível para esta compra".
 - No mesmo ingresso, o cupom de kit **não acumula** com outro cupom, e o pedido não mistura cupom de kit com cupom promocional. Ao tentar, o comprador vê "Cupom não disponível para esta compra". No mesmo pedido, cada ingresso Inteira recebe no máximo um cupom de kit; o mesmo código pode ir em vários ingressos, e códigos diferentes de kit podem ser combinados.
 - Usos não gastos até o fim das vendas expiram (status Expirado), sem reembolso nem crédito, inclusive os de 100% (usuário, 04/12/2026).
 - Em "Meus kits", os cupons **Disponíveis** ficam em destaque, no topo, com **Usar cupom** como ação principal; usados, expirados e cancelados ficam abaixo. "Usar cupom" abre a compra normal com o código preenchido. Se a venda de ingressos ainda estiver fechada, o botão dá lugar a "A venda de ingressos abre em DD/MM às HH:MM", quando a data é conhecida (matriz de UX do comprador, 04/12/2026). O titular também pode enviar o código a outras pessoas. Quem recebe precisa ter a própria conta de comprador para usar (HU-001).
-- Em "Meus kits" o titular vê cada cupom com o saldo de usos (ex.: "2 de 5 usados · restam 3"), a situação (Disponível, Desconto a definir — só antes da abertura da venda de ingressos, Esgotado, Expirado, Cancelado) e a lista de usos (data, quem usou, sessão e pedido), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
-- **Cupom vazado ou com problema:** o comprador não cancela nem troca cupom. "Meus kits" mostra "Problema com um cupom? Fale com a organização", com o contato da produtora. O administrador resolve: cancela os usos restantes do código e emite outro código para o titular com o mesmo saldo, com registro na auditoria (HU-113) (usuário, 04/12/2026).
+- Em "Meus kits" o titular vê cada cupom com o saldo de usos (ex.: "2 de 5 usados · restam 3"), a situação (Disponível, Desconto a definir — só antes da abertura da venda de ingressos, Esgotado, Expirado, Cancelado, Finalizado — substituído por outro código, HU-183) e a lista de usos (data, quem usou, sessão e pedido), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
+- **Cupom vazado ou com problema:** o comprador não cancela nem troca cupom. "Meus kits" mostra "Problema com um cupom? Fale com a organização", com o contato da produtora. O administrador resolve com **Regerar** (HU-183): o código antigo fica **Finalizado** e um novo código com os usos restantes vai para a conta do titular (usuário, 04/12/2026).
 - O código usa o prefixo definido no cadastro do kit (ex.: `EXPR26-G4T7K`), sem permitir adivinhar outros códigos.
 
 ### HU-165 — Aplicar cupons de kit na compra de ingressos · M · NV
@@ -2179,6 +2180,30 @@ Cenário: Abrir a venda de ingressos manualmente
   Quando o administrador clica em "Abrir venda"
   Então a compra de ingressos, com ou sem cupom de kit, fica disponível na hora
   E cada titular de kit com usos restantes recebe o e-mail "A venda de ingressos abriu: use seus cupons na tela de compra", com o link de "Meus kits"
+```
+
+### HU-183 — Regerar cupom de kit vazado · M · NV
+**Como** administrador, **quero** substituir um cupom de kit que vazou por um código novo com os usos que faltam, **para** proteger o titular sem perder o saldo dele.
+
+> Decisão do usuário (04/12/2026): "O administrador busca o cupom vazado, clica em Regerar, informa o motivo; o novo cupom é gerado com os usos faltantes e o antigo é Finalizado."
+
+**Critérios de aceite**
+- **Buscar cupom** (Kits): pelo código, mostra kit, titular (nome e e-mail mascarado), desconto, usos ("2 de 5 usados · restam 3"), situação e a lista de usos (data, quem usou, sessão e pedido).
+- **Regerar** abre um diálogo com o efeito: o código antigo fica **Finalizado** e não aceita novos usos; os usos já feitos e os ingressos emitidos continuam válidos; um código novo, com os usos restantes, vai para a conta do titular, que recebe e-mail.
+- **Motivo** obrigatório; sem ele, o botão "Regerar cupom" fica desativado.
+- Pedido aguardando pagamento com o código antigo: se for pago, o uso vale; se expirar, o uso volta para o código novo.
+- O código antigo mostra "Finalizado · substituído por <novo código> em DD/MM por <administrador>"; em "Meus kits" (HU-164) o titular vê o antigo como Finalizado e o novo como Disponível.
+- Só cupom com usos restantes pode ser regerado; Esgotado, Expirado, Cancelado e Finalizado não mostram o botão.
+- A regeração fica na auditoria (HU-113) com quem fez, a hora, o motivo, o código antigo e o novo.
+
+```gherkin
+Cenário: Regerar cupom vazado
+  Dado o cupom EXPR26-A3F8L (100%) com 2 de 5 usos feitos
+  Quando o administrador busca o código, clica em "Regerar" e informa o motivo "Código divulgado em grupo de WhatsApp"
+  Então EXPR26-A3F8L fica "Finalizado" e recusa novos usos
+  E um novo código com 3 usos de 100% vai para a conta do titular, com e-mail
+  E os 2 ingressos já emitidos continuam válidos
+  E a auditoria registra o motivo, o código antigo e o novo
 ```
 
 ### HU-182 — Caixa antecipado dos kits · M · NV

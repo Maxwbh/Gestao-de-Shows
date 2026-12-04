@@ -645,7 +645,9 @@ stateDiagram-v2
   Disponivel --> Esgotado: pedido confirmado gasta o último uso
   Esgotado --> Disponivel: pedido cancelado devolve usos
   Disponivel --> Expirado: fim da validade ou das vendas (usos restantes)
-  Disponivel --> Cancelado: kit estornado ou código cancelado pelo administrador
+  Disponivel --> Cancelado: kit estornado
+  Disponivel --> Finalizado: administrador regera o código vazado (novo código com os usos restantes, HU-183)
+  Finalizado --> [*]
   DescontoADefinir --> Cancelado: kit estornado
   Esgotado --> [*]
   Expirado --> [*]
