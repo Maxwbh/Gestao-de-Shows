@@ -54,7 +54,8 @@ Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe dep
 4. **Preço de referência:** o desconto percentual incide sobre o preço do ingresso no momento da compra (HU-161, HU-165).
 5. **Cupom vazado:** o comprador não cancela cupom; fala com a organização, e o administrador cancela e emite outro (HU-164).
 6. **Desconto a definir:** enquanto algum kit do evento tiver desconto a definir, a venda de ingressos não abre; o administrador define o desconto (K03) para liberar. Na compra nunca aparece cupom a definir (HU-162, HU-181).
-7. **Ingresso sem internet:** a tela "Ingresso para entrada" grava os dados no aparelho e abre offline na portaria (HU-056).
+7. **Ingresso sem internet:** a tela "Ingresso para entrada" grava os dados no aparelho e abre offline na portaria; só os ingressos ficam salvos, não o comprovante nem os pedidos pendentes (HU-056).
+8. **Prazo do desconto a definir:** sempre a abertura da venda de ingressos; com ela aberta, não se cria kit "a definir"; definido depois da data agendada, a confirmação oferece "Abrir a venda de ingressos agora" (HU-162).
 
 ## Para decidir
 

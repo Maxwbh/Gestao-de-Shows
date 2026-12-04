@@ -28,7 +28,7 @@ Caso Expressar: sessões em 19 e 20/12/2026, UNIFEMM com 600 lugares por sessão
 - Checklist em dois grupos: "Para publicar" (nome e categoria, imagem, sessões e local) e "Para abrir as vendas" (conta testada, 1 kit, 1 ingresso).
 - Máximo de Meias começa vazio; abaixo de 40% é só alerta.
 - Mudança depois de vendas (local, capacidade, data) mostra aviso; capacidade menor que os ingressos comprados mostra aviso importante. O administrador trata fora do sistema.
-- Kit com desconto a definir bloqueia a abertura da venda de ingressos, manual ou agendada, até o administrador definir o desconto (HU-162, HU-181).
+- Kit com desconto a definir bloqueia a abertura da venda de ingressos, manual ou agendada, até o administrador definir o desconto (HU-162, HU-181). O prazo é sempre a abertura da venda de ingressos; com ela aberta, não se cria kit "a definir"; definido depois da data agendada, a confirmação oferece "Abrir a venda de ingressos agora".
 - Fechamento manual tem prioridade sobre o agendamento. "Abrir venda" manual vale mesmo depois do fim do período; só é bloqueado com evento em rascunho.
 - Cadastro de local completo (HU-020), inclusive fuso horário.
 - Cada sessão só muda data e hora; capacidade por sessão, ingresso, preços, Meia e lotes são do evento e valem para todas (HU-015). O estoque é independente por sessão.
