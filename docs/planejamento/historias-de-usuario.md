@@ -1800,7 +1800,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 
 <a href="../assets/telas/K02-revisao.png"><img src="../assets/telas/K02-revisao.png" alt="K02 · Revisão antes de salvar" width="720"></a>
 
-<a href="../assets/telas/K02-editar.png"><img src="../assets/telas/K02-editar.png" alt="K02 · Editar kit com vendas: preço, cupons, usos e desconto travados" width="720"></a>
+<a href="../assets/telas/K02-editar.png"><img src="../assets/telas/K02-editar.png" alt="K02 · Editar kit com vendas: só o nome muda" width="720"></a>
 
 <!-- /telas -->
 
@@ -1818,7 +1818,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 - Não há quantidade fixa de kits nem modelos obrigatórios: qualquer combinação dos elementos configuráveis é aceita, desde que passe nas validações.
 - O cadastro precisa montar o **Kit Expressar** (item 100% com 5 usos + item X% com 10 usos, com X informado ou a definir) e os 5 exemplos adicionais.
 - **Não existe lote, nem de kit nem de ingresso** (usuário, 04/12/2026): cada kit tem um preço e uma quantidade disponível. Para vender em outra condição (ex.: outro preço), o administrador cria **outro kit**.
-- **Editar kit com vendas** (usuário, 04/12/2026): só os dados de venda — descrição, quantidade disponível (nunca abaixo do já vendido) e período de venda. Preço, itens, usos, desconto e validade (período de uso dos cupons) ficam travados, com o aviso "Kit com vendas: preço, cupons, usos e desconto não mudam. Para outra condição, crie um novo kit." Os cupons já gerados mantêm a regra. A exceção é definir o desconto a definir (HU-162). Toda edição vai para a auditoria (HU-103).
+- **Editar kit com vendas** (usuário, 04/12/2026): **só o nome** muda. Preço, quantidade disponível, descrição, período de venda, itens, usos, desconto e período de uso dos cupons ficam travados, com o aviso "Kit com vendas: só o nome muda. … Para outra condição, crie um novo kit." Abrir e fechar a venda do kit (HU-181) continua permitido. Os cupons já gerados mantêm a regra. A exceção é definir o desconto a definir (HU-162). Toda edição vai para a auditoria (HU-103).
 - Botão opcional "Preencher com um exemplo" carrega uma configuração para o administrador ajustar; a primeira opção é "Kit Expressar (5 gratuitos + 10 com X%)".
 - Resumo em linguagem natural antes de salvar (ex.: "2 cupons por kit: 100% com 5 usos + 20% com 10 usos; cada uso vale 1 Inteira, em qualquer sessão" ou "… + desconto a definir com 10 usos").
 - Kit pode ser duplicado e pausado; kit com vendas não pode ter itens removidos.
