@@ -44,7 +44,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 
 ## Release 2 — Operação profissional
 
-HU-006, HU-146, HU-133, HU-136, HU-137, HU-013, HU-014, HU-019, HU-034, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-115, HU-174
+HU-006, HU-146, HU-133, HU-136, HU-137, HU-013, HU-014, HU-019, HU-034, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-115
 
 ## Release 3 — Mapa e diferenciais
 

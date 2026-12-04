@@ -60,13 +60,12 @@ flowchart TD
 |---|---|---|---|
 | A01 | Cadastros · Locais | HU-020, HU-177 | Nome, Endereço, Capacidade, Fuso horário |
 | A02 | Cadastros · Tipos de entrada | HU-171, HU-032, HU-177 | Nome, Regra de preço, Valor, Documentos, Conferir na portaria |
-| A03 | Cadastros · Parceiros | HU-174, HU-177 | Nome, Tipo (Apoio, Mídia, Outro), Contato, E-mail |
 | A04 | Cadastros · Clientes e pedidos | HU-175, HU-066, HU-115 | Cliente, Pedido, E-mail mascarado, Situação |
 | A07 | Cadastros · Categorias de evento | HU-179 | Nome, Descrição |
 | T01 | Eventos · Meus eventos | HU-010, HU-011, HU-012, HU-140 | Evento, Sessões, Local, Estágio |
 | E01 | Eventos · Painel do evento | HU-100, HU-167 | Evento, Sessão, Vendidos, Disponíveis |
 | E02 | Eventos · Participantes | HU-101 | Participante, Ingresso, Status |
-| E03 | Eventos · Cortesias | HU-035, HU-174 | Cupom de cortesia (100%, uso único): Destinatário, E-mail, Parceiro (opcional), Quantidade · ou emitir kit sem cobrança |
+| E03 | Eventos · Cortesias | HU-035 | Cupom de cortesia (100%, uso único): Destinatário, E-mail · ou kit sem cobrança para a conta do comprador |
 | E04 | Eventos · Perguntas de inscrição | HU-016 | Pergunta, Escopo, Obrigatória |
 | E05 | Eventos · Adiar ou cancelar | HU-017, HU-018 | Evento, Nova data, Motivo |
 | E06 | Eventos · Equipe da portaria | HU-176 | Operador, Evento, Acesso |
