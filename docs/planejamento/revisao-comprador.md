@@ -57,6 +57,9 @@ Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe dep
 7. **Ingresso sem internet:** a tela "Ingresso para entrada" grava os dados no aparelho e abre offline na portaria; só os ingressos ficam salvos, não o comprovante nem os pedidos pendentes (HU-056).
 8. **Prazo do desconto a definir:** sempre a abertura da venda de ingressos; com ela aberta, não se cria kit "a definir"; definido depois da data agendada, a confirmação oferece "Abrir a venda de ingressos agora" (HU-162).
 
+9. **Compra em 3 etapas:** Ingressos → Participantes → Pagamento na mesma tela Compra, com total visível e Voltar; cupom opcional por ingresso; pedido de R$ 0,00 termina em "Confirmar ingresso" (HU-165).
+10. **Carrinho do visitante:** sem login, o visitante adiciona ingressos ao carrinho; aplicar cupom ou continuar exige login. O carrinho fica gravado e não reserva lugar até o comprador logado continuar (HU-001, HU-050).
+
 ## Para decidir
 
 Nenhum ponto da jornada do comprador em aberto.

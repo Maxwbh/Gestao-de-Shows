@@ -661,7 +661,7 @@ stateDiagram-v2
 | K03 · Definir desconto pendente | Alerta de desconto pendente (ex.: X% do Kit Expressar) e confirmação do valor; a venda de ingressos só abre depois da definição | HU-162 |
 | K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra logado e sem taxa de conveniência | HU-163, HU-168 |
 | K05 · Meus kits | Um cupom por ingresso, status, copiar link, usar agora, enviar e baixar lista | HU-164 |
-| K06 · Compra de ingressos | Tela de compra normal com o campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, erros de cupom (não há cupom a definir: a venda de ingressos só abre com os descontos definidos) | HU-165 |
+| K06 · Compra de ingressos | Compra em 3 etapas (Ingressos → Participantes → Pagamento) com total visível e Voltar; o visitante monta o carrinho, e cupom ou continuar pedem login (carrinho gravado, sem reserva até continuar); campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, erros de cupom (não há cupom a definir: a venda de ingressos só abre com os descontos definidos) | HU-165 |
 | K07 · Compra com cartão parcelado | A mesma tela com cupom de % e cartão em 10x: parcela, acréscimo e total antes de pagar no link do C6 | HU-054, HU-165 |
 
 ### 4.4 O que mais seria necessário
