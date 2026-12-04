@@ -98,13 +98,18 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
 
         <div style="{{ f.loc }}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Nome *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: UNIFEMM — Auditório principal" value="{{ form.name }}"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">CEP *<span style="display: flex; gap: 6px"><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="35700-000"><button onClick="{{ cep }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; min-height: 44px">Buscar</button></span></label>
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Número e complemento<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.num }}"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">CEP *<span style="display: flex; gap: 6px"><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.cep }}" placeholder="00000-000"><button onClick="{{ cep }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Buscar</button></span><span style="font-weight: 400; font-size: 12px">Preenche endereço, bairro e cidade.</span></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Número<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.num }}" placeholder="Ex.: 2765"></label>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Endereço<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.addr }}" placeholder="Preenchido pelo CEP"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Capacidade máxima (alvará) *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.cap }}"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Estacionamento<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>Sim, pago</option><option>Sim, gratuito</option><option>Não</option></select></label>
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Observações para o comprador<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: proibido entrar com garrafas; abertura dos portões 1 h antes"></label>
-          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Acessibilidade<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ acc }}" as="a" hint-placeholder-count="3"><button onClick="{{ a.pick }}" style="{{ a.style }}">{{ a.label }}</button></sc-for></div></div>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Complemento<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.comp }}" placeholder="Ex.: Bloco A"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Bairro<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.bairro }}"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Cidade/UF<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.cidade }}"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Fuso horário<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>America/Sao_Paulo</option><option>America/Manaus</option><option>America/Cuiaba</option><option>America/Rio_Branco</option><option>America/Noronha</option></select></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Capacidade máxima (alvará) *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.cap }}" inputmode="numeric"><span style="font-weight: 400; font-size: 12px">Nenhuma sessão passa deste número.</span></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Estacionamento<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>Sim, gratuito</option><option>Sim, pago</option><option>Não</option></select></label>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Acessibilidade<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ acc }}" as="a" hint-placeholder-count="3"><button onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="{{ a.style }}">{{ a.label }}</button></sc-for></div></div>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Observações para o comprador<textarea style="padding: 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; min-height: 64px" placeholder="Ex.: portões abrem 45 min antes; entrada pela Av. Marechal Castelo Branco">{{ form.obs }}</textarea><span style="font-weight: 400; font-size: 12px">Aparece na página do evento e no e-mail do ingresso.</span></label>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Foto do local<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px dashed #CBD5E1; border-radius: 8px; background: #F4F7FC; font-weight: 400"><div style="{{ form.fotoStyle }}" role="img" aria-label="Foto do local"></div><span style="font-size: 13px; color: #5F6C88; flex: 1">{{ form.fotoTxt }}</span><button onClick="{{ foto }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ form.fotoBtn }}</button></div></div>
         </div></div>
 
         <div style="{{ f.tipo }}"><div style="display: flex; flex-direction: column; gap: 12px">
@@ -122,7 +127,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Contato<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Nome da pessoa"></label>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">E-mail *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="contato@empresa.com"></label>
           <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Tipo<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ parcType }}" as="p" hint-placeholder-count="3"><button onClick="{{ p.pick }}" style="{{ p.style }}">{{ p.label }}</button></sc-for></div></div>
-          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">Usado nas cortesias em lote e no relatório por parceiro (cortesias emitidas e usadas).</div>
+          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">Usado nos cupons de cortesia e no relatório por parceiro (cupons emitidos e usados).</div>
         </div></div>
 
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: auto"><button onClick="{{ close }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Cancelar</button><button onClick="{{ save }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar</button></div>
@@ -148,11 +153,11 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { sec: 'loc', drawer: false, edit: -1, stF: 'Ativos', err: '', toast: '', found: true,
-      accs: ['Rampa', 'Banheiro adaptado'], color: 0, accArea: false, rule: '50% da inteira', cota: true, conf: true, ptype: 'Apoio', addr: '', 
+      accs: ['Rampa', 'Banheiro adaptado'], color: 0, accArea: false, rule: '50% da inteira', cota: true, conf: true, ptype: 'Apoio', addr: '', foto: false, 
       data: {
         loc: [
-          { c0: 'UNIFEMM — Auditório principal', note: 'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG', cells: ['600', 'Rampa · Banheiro adaptado', '3 (1 publicado)'], used: 3, on: true },
-          { c0: 'Sede Expressar — Salão de apresentações', note: 'Rua das Acácias, 250 · Centro · Sete Lagoas/MG', cells: ['150', 'Rampa', '0'], used: 0, on: true }
+          { c0: 'UNIFEMM — Auditório principal', note: 'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG', det: { cep: '35701-242', rua: 'Av. Marechal Castelo Branco', num: '2765', comp: 'Auditório principal', bairro: 'Santo Antônio', cidade: 'Sete Lagoas/MG', obs: 'Portões abrem 45 min antes. Estacionamento do campus.', foto: true }, cells: ['600', 'Rampa · Banheiro adaptado', '3 (1 publicado)'], used: 3, on: true },
+          { c0: 'Sede Expressar — Salão de apresentações', note: 'Rua das Acácias, 250 · Centro · Sete Lagoas/MG', det: { cep: '35700-000', rua: 'Rua das Acácias', num: '250', comp: '', bairro: 'Centro', cidade: 'Sete Lagoas/MG', obs: '', foto: false }, cells: ['150', 'Rampa', '0'], used: 0, on: true }
         ],
         tipo: [
           { c0: 'Inteira', note: 'Sem documento', cells: ['100% da inteira', '—', '—'], used: 3, on: true },
@@ -162,8 +167,8 @@ class Component extends DCLogic {
           { c0: 'Promocional', note: 'Ex.: primeiros 50 ingressos', cells: ['Valor fixo', '—', '—'], used: 1, on: true }
         ],
         parc: [
-          { c0: 'Passo Certo Artigos de Dança', note: 'contato@passocerto.com.br · Juliana', cells: ['Apoio', '20 cortesias', '2 eventos'], used: 2, on: true },
-          { c0: 'Rádio Lagoa FM', note: 'promo@radiolagoa.fm', cells: ['Mídia', '10 cortesias', '1 evento'], used: 1, on: true },
+          { c0: 'Passo Certo Artigos de Dança', note: 'contato@passocerto.com.br · Juliana', cells: ['Apoio', '8 emitidos · 5 usados', '2 eventos'], used: 2, on: true },
+          { c0: 'Rádio Lagoa FM', note: 'promo@radiolagoa.fm', cells: ['Mídia', '4 emitidos · 3 usados', '1 evento'], used: 1, on: true },
           { c0: 'Foto Arte Estúdio', note: 'ola@fotoarte.com.br', cells: ['Apoio', '—', '0'], used: 0, on: true }
         ]
       } };
@@ -172,9 +177,9 @@ class Component extends DCLogic {
     const s = this.state;
     const SECS = [['loc', 'Locais', 'A01'], ['tipo', 'Tipos de entrada', 'A02'], ['parc', 'Parceiros', 'A03'], ['cli', 'Clientes e pedidos', 'A04']];
     const CUR = {
-      loc: { title: 'Locais', sub: 'Nome, endereço e capacidade do alvará. Sem lugar marcado: o público senta em qualquer lugar, até a capacidade de cada sessão.', add: 'Novo local', cols: ['Local', 'Capacidade', 'Acessibilidade', 'Eventos'] },
+      loc: { title: 'Locais', sub: 'Nome, endereço, capacidade do alvará, acessibilidade e foto. Sem lugar marcado: o público senta em qualquer lugar, até a capacidade de cada sessão.', add: 'Novo local', cols: ['Local', 'Capacidade', 'Acessibilidade', 'Eventos'] },
       tipo: { title: 'Tipos de entrada', sub: 'Inteira, meias-entradas e promocionais, com regra de preço e documentos exigidos.', add: 'Novo tipo', cols: ['Tipo', 'Preço', 'Cota de meia', 'Portaria'] },
-      parc: { title: 'Parceiros', sub: 'Para cortesias em lote e relatório por parceiro.', add: 'Novo parceiro', cols: ['Parceiro', 'Tipo', 'Cortesias', 'Eventos'] },
+      parc: { title: 'Parceiros', sub: 'Associe um parceiro ao cupom de cortesia para ver o relatório por parceiro.', add: 'Novo parceiro', cols: ['Parceiro', 'Tipo', 'Cupons de cortesia', 'Eventos'] },
       cli: { title: '', sub: '', add: '', cols: [] }
     }[s.sec];
     const say = (t) => this.setState({ toast: t, err: '' });
@@ -189,11 +194,13 @@ class Component extends DCLogic {
         st: r.on ? 'Ativo' : 'Inativo', badge: badge(r.on ? 'ok' : 'neu'), rowStyle: r.on ? '' : 'opacity:0.7',
         toggleLabel: r.on ? 'Inativar' : 'Reativar',
         toggle: () => { setRow(r.i, { on: !r.on }); },
-        edit: () => this.setState({ drawer: true, edit: r.i }),
+        edit: () => this.setState({ drawer: true, edit: r.i, foto: false }),
         del: () => r.used ? this.setState({ err: '"' + r.c0 + '" está em uso (' + r.cells[r.cells.length - 1] + ') e não pode ser excluído. Use "Inativar": some das novas escolhas e continua nos históricos.', toast: '' })
                           : this.setState({ data: { ...s.data, [s.sec]: list.filter((_, j) => j !== r.i) }, toast: '"' + r.c0 + '" excluído. Registrado na auditoria.', err: '' })
       }));
     const editing = s.edit >= 0 && list[s.edit] ? list[s.edit] : null;
+    const det = editing && editing.det ? editing.det : {};
+    const temFoto = s.foto || !!det.foto;
     const mk = (key, arr) => arr.map(o => ({ label: o, style: pill(s[key] === o), pick: () => this.setState({ [key]: o }) }));
     return {
       secs: SECS.map(([k, l, c]) => ({ label: l, code: c, style: sideBtn(s.sec === k), go: () => this.setState({ sec: k, err: '', toast: '', drawer: false, edit: -1 }) })),
@@ -201,11 +208,13 @@ class Component extends DCLogic {
       stF: ['Ativos', 'Inativos', 'Todos'].map(f => ({ label: f, style: pill(s.stF === f), pick: () => this.setState({ stF: f }) })),
       err: s.err, errShow: show(!!s.err),
       drawer: s.drawer, drawerTitle: editing ? 'Editar · ' + editing.c0 : CUR.add,
-      openNew: () => this.setState({ drawer: true, edit: -1, addr: '' }), close: () => this.setState({ drawer: false }),
+      openNew: () => this.setState({ drawer: true, edit: -1, addr: '', foto: false }), close: () => this.setState({ drawer: false }),
       f: { loc: show(s.sec === 'loc'), tipo: show(s.sec === 'tipo'), parc: show(s.sec === 'parc') },
-      form: { name: editing ? editing.c0 : '', num: editing ? (s.sec === 'loc' && editing.c0 === 'UNIFEMM — Auditório principal' ? '2765' : '250') : '', addr: editing ? editing.note : s.addr, cap: editing ? editing.cells[0] : '', grp: editing && s.sec === 'tipo' ? 'estudantes' : '', docs: editing && s.sec === 'tipo' ? editing.note : '' },
-      cep: () => this.setState({ addr: 'Av. Marechal Castelo Branco · Santo Antônio · Sete Lagoas/MG' }),
-      acc: ['Rampa', 'Banheiro adaptado', 'Elevador'].map(a => ({ label: a, style: pill(s.accs.includes(a)), pick: () => this.setState({ accs: s.accs.includes(a) ? s.accs.filter(x => x !== a) : s.accs.concat([a]) }) })),
+      form: { name: editing ? editing.c0 : '', cep: det.cep || (s.addr ? '35701-242' : ''), num: det.num || '', addr: det.rua || s.addr, comp: det.comp || '', bairro: det.bairro || (s.addr ? 'Santo Antônio' : ''), cidade: det.cidade || (s.addr ? 'Sete Lagoas/MG' : ''), obs: det.obs || '', cap: editing ? editing.cells[0] : '',
+        fotoStyle: 'flex:none;width:96px;height:64px;border-radius:6px;' + (temFoto ? 'background:linear-gradient(135deg,#1E3A8A,#0891B2)' : 'background:#FFFFFF;border:1px solid #DDE5F2'),
+        fotoTxt: temFoto ? 'foto-local.jpg · aparece na página do evento' : 'JPG, PNG ou WebP, até 5 MB. Opcional.', fotoBtn: temFoto ? 'Trocar foto' : 'Escolher foto', grp: editing && s.sec === 'tipo' ? 'estudantes' : '', docs: editing && s.sec === 'tipo' ? editing.note : '' },
+      cep: () => this.setState({ addr: 'Av. Marechal Castelo Branco' }), foto: () => this.setState({ foto: true }),
+      acc: ['Rampa', 'Banheiro adaptado', 'Elevador'].map(a => ({ label: a, on: s.accs.includes(a) ? 'true' : 'false', style: pill(s.accs.includes(a)), pick: () => this.setState({ accs: s.accs.includes(a) ? s.accs.filter(x => x !== a) : s.accs.concat([a]) }) })),
       priceRule: mk('rule', ['100% da inteira', '50% da inteira', 'Valor fixo', 'Gratuito']),
       toggleCota: () => this.setState({ cota: !s.cota }), cotaSw: sw(s.cota),
       toggleConf: () => this.setState({ conf: !s.conf }), confSw: sw(s.conf),

@@ -623,6 +623,8 @@ E ao abri-lo continuo da última etapa preenchida
 
 <a href="../assets/telas/A01.png"><img src="../assets/telas/A01.png" alt="A01 · Locais" width="720"></a>
 
+<a href="../assets/telas/A01-editar.png"><img src="../assets/telas/A01-editar.png" alt="A01 · Cadastro completo do local" width="720"></a>
+
 <a href="../assets/telas/T03.png"><img src="../assets/telas/T03.png" alt="T03 · Assistente ⓶ Data e local" width="720"></a>
 
 <!-- /telas -->
@@ -717,6 +719,8 @@ E o produtor recebe notificação da virada
 **Tela no protótipo:** E03 Cortesias
 
 <a href="../assets/telas/E03.png"><img src="../assets/telas/E03.png" alt="E03 · Cortesias" width="720"></a>
+
+<a href="../assets/telas/E03-kit.png"><img src="../assets/telas/E03-kit.png" alt="E03 · Cortesia via kit sem cobrança" width="720"></a>
 
 <!-- /telas -->
 
@@ -1703,6 +1707,8 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 **Tela no protótipo:** K03 Definir desconto pendente
 
 <a href="../assets/telas/K03.png"><img src="../assets/telas/K03.png" alt="K03 · Definir desconto pendente" width="720"></a>
+
+<a href="../assets/telas/K03-vazio.png"><img src="../assets/telas/K03-vazio.png" alt="K03 · Diálogo recém-aberto, sem valor" width="720"></a>
 
 <!-- /telas -->
 

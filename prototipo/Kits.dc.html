@@ -114,6 +114,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
                       <span style="font-size: 12px; color: #6B3E00; white-space: nowrap">{{ r.pendHint }}</span>
                     </sc-if>
                     <button onClick="{{ r.toggle }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">{{ r.toggleLabel }}</button>
+                    <button onClick="{{ r.gift }}" style="min-height: 36px; padding: 0 4px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Emitir sem cobrança</button>
                   </span>
                 </td>
               </tr>
@@ -439,6 +440,7 @@ class Component extends DCLogic {
         pend: pendOf(r), pendBadge: badge('#FFF4E0', '#6B3E00'),
         pendHint: 'até ' + prazoTxt(r.prazo) + ' · ' + int(r.sold * tq) + ' cupons',
         openDef: () => openDef(r.id),
+        gift: () => this.setState({ toastId: r.id, toast: 'Cortesia por kit (HU-163): informe nome e e-mail do titular; ele recebe os cupons do "' + r.name + '" por e-mail e compra os ingressos como qualquer titular. Valor R$ 0,00, fora do caixa dos kits.' }),
         toggleLabel: r.open ? 'Fechar venda' : 'Abrir venda',
         toggle: () => {
           if (!r.open && !EVTS[r.evt].pub) return this.setState({ toast: 'Venda do "' + r.name + '" continua fechada: publique o ' + EVTS[r.evt].name + ' antes de abrir a venda de kits.', toastId: r.id });
