@@ -29,7 +29,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP05 Vitrine | HU-040, HU-041, HU-042 |
 | EP06 Checkout | HU-050, HU-051, HU-052, HU-053, HU-054, HU-055, HU-056, HU-057 |
 | EP07 Participante | HU-060, HU-063, HU-066 |
-| EP08 Check-in | HU-070, HU-071, HU-074 |
+| EP08 Check-in | HU-070, HU-071, HU-074, HU-075 (contagem básica por sessão) |
 | EP09 Financeiro | HU-080, HU-081, HU-082 |
 | EP10 Marketing | HU-090, HU-091, HU-130, HU-131, HU-132, HU-134, HU-135 |
 | EP11 Relatórios | HU-100, HU-101 |
@@ -44,7 +44,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 
 ## Release 2 — Operação profissional
 
-HU-006, HU-146, HU-133, HU-136, HU-137, HU-013, HU-014, HU-019, HU-034, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-115
+HU-006, HU-146, HU-133, HU-136, HU-137, HU-013, HU-014, HU-019, HU-034, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-075 (portões e painel completo), HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-115
 
 ## Release 3 — Mapa e diferenciais
 

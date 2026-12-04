@@ -12,7 +12,15 @@ O operador valida ingressos; o responsável pela portaria prepara a equipe, acom
 | Correção | HU-077, HU-113 | A história prevê desfazer, mas não define o contexto nem os efeitos. | Mostrar a entrada original, exigir motivo e confirmar com permissão de supervisão. Registrar a reversão sem apagar o histórico. Refletir a correção na contagem e reavaliar a validade do ingresso antes de uma nova entrada. |
 | Contingência e encerramento | HU-072, HU-103, HU-176 | O check-in offline é evolução. Falta descrever a falha de conexão na operação online. | Exibir “Sem conexão · entrada não confirmada” e orientar o procedimento aprovado. No encerramento, conferir totais por sessão, registrar ocorrências e aplicar a expiração do acesso 24 h após o fim do evento. |
 
-## Menu sugerido
+## Decidido (04/12/2026)
+
+1. **Aplicado nas HUs:** os critérios propostos acima estão nas HU-005, 070, 071, 072, 074, 075, 077, 103 e 176.
+2. **Contagem básica por sessão no MVP:** HU-075 passa a M só com válidos, presentes, ainda não entraram, recusas à parte e hora da atualização. Portões e painel completo seguem na Release 2.
+3. **Supervisão:** o responsável pela portaria é o Administrador ou o Produtor do evento; não há perfil próprio de supervisor no MVP (HU-005).
+4. **Desfazer check-in (HU-077):** fica fora do MVP; os critérios orientam a Release 2.
+5. **Falha de conexão:** o MVP segue online; "Sem conexão · entrada não confirmada" e a consulta do resultado antes de repetir estão na HU-070. O check-in offline segue na Release 2 (HU-072).
+
+## Menu
 
 | Perfil | Ações principais |
 |---|---|
@@ -26,8 +34,8 @@ O operador valida ingressos; o responsável pela portaria prepara a equipe, acom
 3. Encontrar um ingresso de meia-entrada pela busca e confirmar que a presença só muda após conferência.
 4. Revogar um operador com a tela aberta e testar uma nova leitura. Validar também o vencimento automático de acesso.
 5. Simular queda de rede durante o registro e consultar o resultado antes de repetir.
-6. Quando a HU-077 for implementada, reverter uma entrada com motivo e verificar o log, a contagem e a revalidação do ingresso.
+6. Na Release 2, quando a HU-077 for implementada, reverter uma entrada com motivo e verificar o log, a contagem e a revalidação do ingresso.
 
-A preparação da equipe, a leitura, a busca manual e a conferência de meia já integram o MVP. Vale avaliar a inclusão de uma contagem básica por sessão na primeira entrega. Painel completo, reversão, relatórios avançados e sincronização offline devem seguir a priorização vigente até nova decisão.
+A preparação da equipe, a leitura, a busca manual, a conferência de meia e a contagem básica por sessão integram o MVP. Painel completo, reversão, relatórios avançados e sincronização offline seguem na Release 2.
 
 Revisão baseada nas [HUs](historias-de-usuario.md) e no [protótipo P01–P03](../../prototipo/Portaria.dc.html). Os cenários acima são critérios propostos para homologação funcional.
