@@ -49,5 +49,9 @@
   ["Portaria.dc.html", "P02", [], {"state": {"res": "meia"}}],
   ["Portaria.dc.html", "P03", [], {"state": {"tab": "man"}}],
   ["KitsComprador.dc.html", "K07-meia", [], {"state": {"tab": "redeem", "rcase": "meiak", "rtype": "meia", "sess": "dom"}}],
-  ["KitsComprador.dc.html", "K07-deslogado", [], {"state": {"tab": "redeem", "logged": false, "sess": "sab"}}]
+  ["KitsComprador.dc.html", "K07-deslogado", [], {"state": {"tab": "redeem", "logged": false, "sess": "sab"}}],
+  ["Assistente.dc.html", "T05-pendente", [], {"state": {"step": 4, "cat": "", "imgs": []}, "fit": true}],
+  ["Assistente.dc.html", "T02-corrigir", [], {"state": {"step": 1, "cat": "", "fix": true, "imgFail": true}, "fit": true}],
+  ["Assistente.dc.html", "T03-erro", [], {"state": {"step": 2, "sessions": [{"data": "Sáb 19/12/2026", "ini": "16:30", "fim": "18:30", "port": "15:45", "cap": null}, {"data": "Dom 20/12/2026", "ini": "16:30", "fim": "18:30", "port": "15:45", "cap": 650}]}, "fit": true}],
+  ["Assistente.dc.html", "T06-celular", [], {"state": {"step": 4, "preview": true, "prevMobile": true}, "fit": true}]
 ]
