@@ -79,7 +79,7 @@ Lista completa das HUs por release em [roadmap.md](docs/planejamento/roadmap.md)
 
 ## Protótipo
 
-O protótipo da administração cobre eventos, cupons, kits, cadastros, configurações, financeiro, relatórios e portaria.
+O protótipo cobre a administração (eventos, cupons, kits, cadastros, configurações, financeiro, relatórios e portaria) e, do lado do comprador, a compra de kit e de ingresso com cupom (K04–K07). Vitrine e checkout estão em wireframe no [fluxo de telas](docs/planejamento/fluxo-de-telas.md).
 
 - Fluxo principal: [`prototipo/gestao-de-shows-prototipo.html`](prototipo/gestao-de-shows-prototipo.html) (baixe e abra no navegador)
 - Administração e cadastros: [`prototipo/administracao.html`](prototipo/administracao.html)

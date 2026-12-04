@@ -196,14 +196,21 @@ Regras gerais do assistente:
 ┌ Gerar lotes ─────────────────────────────────────────────┐
 │ Nº de lotes [3]  Qtd. por lote [200]                     │
 │ Preço inicial [R$ 80,00]  Aumento [20] (•) %  ( ) R$     │
-│ Virada: [x] ao esgotar  [ ] em data: [__/__]             │
-│ Prévia (preço da inteira; a meia segue a regra):         │
-│   1º lote  R$  80,00  200 un                             │
-│   2º lote  R$  96,00  200 un                             │
-│   3º lote  R$ 115,20  200 un                             │
+│ [✓ Arredondar para o real]                               │
+│ Virada: (•) Ao esgotar  ( ) Por data                     │
+│         ( ) O que vier primeiro                          │
+│ Prévia (calculada com os valores acima):                 │
+│   Lote  Inteira    Meia      Qtd.  Virada                │
+│   1º    R$  80,00  R$ 40,00  200   ao esgotar            │
+│   2º    R$  96,00  R$ 48,00  200   ao esgotar            │
+│   3º    R$ 115,00  R$ 57,50  200   até o fim das vendas  │
+│ Total dos lotes: 600 de 600 lugares por sessão           │
+│ Lotes atuais: (•) Substituir ( ) Acrescentar depois      │
 │                              [Cancelar] [Criar 3 lotes]  │
 └──────────────────────────────────────────────────────────┘
 ```
+- A prévia é calculada com os parâmetros; a Meia segue a regra do ingresso. "Substituir ou acrescentar" só aparece quando o ingresso já tem lotes.
+- Se a soma dos lotes passar da capacidade da sessão, o modal mostra o erro e não cria os lotes. Se sobrar capacidade, avisa que esses lugares ficam fora dos lotes.
 
 ### T05 · ⓸ Revisar e publicar
 
@@ -219,7 +226,7 @@ Regras gerais do assistente:
 │ Meia    R$ 40,00 (cupom não vale) Para abrir as vendas           │
 │ [Editar básico]                   (não bloqueiam a publicação)   │
 │ [Editar data e local]             ! Conta de recebimento         │
-│ [Editar ingressos]                  → [Abrir Configurações › Conta]│
+│ [Editar ingressos]                  → [Configurações › Conta]    │
 │                                   ! Ao menos 1 kit → [Criar kit] │
 │ Promoção (opcional)               ✓ Ao menos 1 ingresso          │
 │ EXPR10-K7P2 · 10% · Só Inteira    Recomendados                   │
@@ -316,7 +323,7 @@ flowchart TD
 ├──────────────────────────────────────────────────────────────────┤
 │ Código        Evento          Desconto  Usos     Status          │
 │ SHOW10-K7P2   Show Banda Y    10%       12/50    ● Ativo    [⋮]  │
-│ VIP20         Festival Z      R$ 20     3/∞      ● Ativo    [⋮]  │
+│ VIP20         Show Banda Y    20%       3/∞      ● Ativo    [⋮]  │
 │ BLACK         (3 eventos)     25%       100/100  ○ Esgotado [⋮]  │
 │                                                                  │
 │ [⋮] → Copiar link · Pausar/Reativar · Duplicar · Editar · Desempenho│
@@ -536,6 +543,7 @@ flowchart TD
 │  Aguardando pagamento… expira com a reserva  │
 └──────────────────────────────────────────────┘
 ```
+- Como na B02, o exemplo supõe taxa de conveniência de 10%. Sem taxa (padrão da Expressar), a linha não aparece.
 - Cupom inválido, expirado ou esgotado: mensagem com o motivo e a compra segue sem desconto.
 - Cupom de kit com outro cupom, ou na Meia: "Cupom não disponível para esta compra"; o cupom de kit não é aplicado (HU-164, HU-165).
 - Só aparecem os meios de pagamento aceitos para ingressos (S02, HU-007).
@@ -580,7 +588,7 @@ flowchart LR
 
 ## 4. Kits de ingressos (EP14)
 
-Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K06 · Kits (comprador)", na faixa "Venda de kits". A K07 é uma captura do quadro do comprador: compra com cupom de % e cartão parcelado.
+Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K07 · Kits (comprador)", na faixa "Venda de kits". A K07 é a K06 com cupom de % e cartão em 10x. As capturas `K07-meia` (cupom de kit na Meia) e `K07-deslogado` (comprador sem login) mostram outros estados da mesma tela.
 
 A venda de kits abre antes da venda de ingressos; cada uma abre e fecha separada, por botão ou por data (HU-181). Exemplo 2026: kits de 20/09 a 20/10; ingressos a partir de 10/11.
 
@@ -662,13 +670,13 @@ stateDiagram-v2
 Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra de negócio ou dinheiro e precisam de decisão antes de construir.
 
 **Regras de negócio — antes do MVP**
-1. **Cupom de 100% não usado.** Se o titular de um kit com cupom de 100% (os 5 gratuitos do Kit Expressar) não comprar o ingresso com ele até o fim das vendas, o que acontece? Opções: perde o desconto, reembolso proporcional, ou o sistema faz a compra em nome do titular X dias antes do evento. Sugestão: compra automática em nome do titular 48 h antes. Atualizado em 04/12/2026: decidido; o cupom expira, sem reembolso nem crédito (HU-164).
+1. ~~**Cupom de 100% não usado.**~~ Decidido em 04/12/2026: cupom não usado até o fim das vendas expira, sem reembolso nem crédito (HU-164).
 2. **Preço de referência do desconto.** O desconto percentual (ex.: o X% do Kit Expressar) incide sobre o lote vigente **no dia da compra**? Se o lote subir, o cupom vale mais. Sugestão: lote vigente na compra, como um cupom comum.
-3. **Meia-entrada.** O cupom de kit pode ser usado num ingresso de meia-entrada? O desconto acumula com a meia? Com cupom de 100%, o ingresso conta para o máximo de Meias da sessão? Atualizado em 04/12/2026: o cupom de kit vale só na Inteira; na Meia, "Cupom não disponível para esta compra" (HU-164). O máximo de Meias começa vazio e o 40% é só alerta (HU-032). Como o cupom de kit não vale na Meia, a pergunta sobre o limite de Meias deixou de existir (resolvida em 04/12/2026).
-4. **Arrependimento e reembolso (CDC art. 49).** Kit comprado online pode ser cancelado em 7 dias. Se parte dos cupons já foi usada, o reembolso é proporcional? E os ingressos já emitidos? Atualizado em 04/12/2026: decidido; reembolso do kit inteiro só se nenhum cupom foi usado, sem reembolso parcial (HU-082).
-5. **Evento cancelado ou adiado.** Cupons e ingressos de kit seguem a mesma regra dos ingressos avulsos? Atualizado em 04/12/2026: no cancelamento, o kit só é reembolsado se nenhum cupom foi usado (HU-018, HU-082); ingressos comprados com cupom seguem a regra dos ingressos.
+3. ~~**Meia-entrada.**~~ Decidido em 04/12/2026: o cupom de kit vale só na Inteira; na Meia, "Cupom não disponível para esta compra" (HU-164, HU-165). Por isso, o cupom de kit não afeta o máximo de Meias.
+4. ~~**Arrependimento e reembolso (CDC art. 49).**~~ Decidido em 04/12/2026: o kit só é reembolsado inteiro e só se nenhum cupom foi usado; não há reembolso parcial (HU-082).
+5. ~~**Evento cancelado ou adiado.**~~ Decidido: no cancelamento, o kit só é reembolsado se nenhum cupom foi usado (HU-018, HU-082); ingressos comprados com cupom seguem a regra dos ingressos. No adiamento, ingressos e cupons de kit continuam válidos para a nova data (HU-017).
 6. **Preço do Kit Expressar.** O protótipo usa R$ 400,00 (fictício). Confirmar o preço real e se algum kit pode ser distribuído de graça (aí vira cortesia, não venda).
-7. **Cupom de desconto extra (ex.: 10% do Exemplo 1).** Vale para 1 ingresso ou para o pedido inteiro? No protótipo: 1 ingresso.
+7. ~~**Cupom de desconto extra (ex.: 10% do Exemplo 1).**~~ Decidido: como todo cupom de kit, vale para 1 ingresso Inteira, uma única vez (HU-165).
 
 **Segurança e controle**
 8. **Limite de kits por CPF** e antifraude, para evitar revenda por cambistas.
@@ -678,7 +686,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 **Financeiro e fiscal**
 11. **Receita do kit no borderô.** Como o valor do kit entra no relatório de vendas, na conciliação e na base de impostos (ISS) e de direitos autorais (ECAD)? Sugestão: ratear o preço do kit entre os ingressos.
 12. **Nota fiscal / recibo** do kit para empresas que compram pacotes.
-13. ~~**Parcelamento no cartão** para kits caros.~~ Decidido: o kit é pago à vista, por Pix ou cartão em até 12x, como o ingresso (HU-163).
+13. ~~**Parcelamento no cartão** para kits caros.~~ Decidido: o kit é pago pelos meios aceitos para kits em S02 (Pix, cartão em até 12x, boleto), configurados separadamente dos meios do ingresso (HU-007, HU-163).
 
 **Comunicação**
 14. E-mails novos: compra do kit com os cupons, desconto definido (item a definir), lembrete de cupons não usados (7 dias e 1 dia antes do evento ou do fim da validade).
@@ -691,5 +699,5 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 
 1. Painel lateral (C02) ou página inteira no celular? Sugestão: tela cheia abaixo de 768 px.
 2. Formato do código gerado automaticamente (prefixo pelo nome do evento?).
-3. ~~Publicação sem conta de recebimento para eventos **gratuitos**: confirmar que é permitida.~~ Atualizado em 04/12/2026: publicar não exige a conta; ela é exigida para abrir a venda de kits e, se houver ingresso pago, a de ingressos (HU-012).
+3. ~~Publicação sem conta de recebimento para eventos **gratuitos**: confirmar que é permitida.~~ Decidido em 04/12/2026: publicar não exige a conta; ela é exigida para abrir a venda de kits e, se houver ingresso pago, a de ingressos (HU-012).
 4. Validar os wireframes com 3 a 5 produtores antes do protótipo de alta fidelidade.
