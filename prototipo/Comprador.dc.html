@@ -98,8 +98,10 @@ input{font:inherit;font-size:15px;color:#0B1533}
         </sc-if>
         <sc-if value="{{ logged }}" hint-placeholder-val="{{ true }}">
           <div>
+            <div class="demo" style="margin-bottom: 10px"><span>Demonstração · conexão:</span><sc-for list="{{ netOpts }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.pick }}" style="{{ x.style }}">{{ x.label }}</button></sc-for></div>
+            <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; background: #0B1533; color: #FFFFFF; font-size: 14px; font-weight: 600">Sem conexão · mostrando ingressos salvos neste aparelho</div></sc-if>
             <h1 style="margin: 0 0 4px; font-size: 30px">Meus ingressos</h1>
-            <p style="margin: 0 0 16px; font-size: 15px; color: #5F6C88">O Ingresso para entrada (QR Code) aparece aqui quando a compra é confirmada. Cupons de kit ficam em <a href="KitsComprador.dc.html#mine">Meus kits</a>.</p>
+            <p style="margin: 0 0 16px; font-size: 15px; color: #5F6C88">{{ b08Intro }} Cupons de kit ficam em <a href="KitsComprador.dc.html#mine">Meus kits</a>.</p>
             <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
               <section style="margin-bottom: 20px">
                 <h2 style="{{ g.hStyle }}">{{ g.title }}</h2>
@@ -113,8 +115,10 @@ input{font:inherit;font-size:15px;color:#0B1533}
                           <span style="font-size: 13px; color: #5F6C88">Pedido #{{ o.id }} · {{ o.count }} · comprado em {{ o.bought }}</span>
                         </div>
                         <sc-if value="{{ o.hasReceipt }}" hint-placeholder-val="{{ true }}"><button onClick="{{ o.openReceipt }}" class="b3">Comprovante de pagamento</button></sc-if>
+                        <sc-if value="{{ o.offRc }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6C88; padding-top: 12px">Comprovante: precisa de internet</span></sc-if>
                         <sc-if value="{{ o.noReceipt }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6C88; padding-top: 12px">Comprovante disponível após o pagamento</span></sc-if>
                       </div>
+                      <sc-if value="{{ o.saved }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin: -6px 16px 10px; font-size: 12px; color: #047857">{{ o.savedLine }}</span></sc-if>
                       <sc-if value="{{ o.emailFail }}" hint-placeholder-val="{{ false }}">
                         <div role="status" style="margin: 0 16px 10px; padding: 8px 12px; border-radius: 6px; background: #F4F7FC; font-size: 13px; color: #5F6C88; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px"><span>Não conseguimos enviar o e-mail. Seu ingresso está aqui e no PDF.</span><button onClick="{{ retryMail }}" class="b3" style="min-height: 32px; font-size: 13px">{{ retryLabel }}</button></div>
                       </sc-if>
@@ -124,7 +128,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                           <span style="font-size: 13px">{{ t.origin }}</span>
                           <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><span style="{{ t.badge }}">{{ t.status }}</span><sc-if value="{{ t.hasNote }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5F6C88; line-height: 1.4">{{ t.note }}</span></sc-if></div>
                           <div style="display: flex; gap: 8px; justify-content: flex-end">
-                            <sc-if value="{{ t.canOpen }}" hint-placeholder-val="{{ true }}"><button onClick="{{ t.pdf }}" class="b2">Baixar PDF</button><button onClick="{{ t.open }}" class="b1">Abrir ingresso</button></sc-if>
+                            <sc-if value="{{ t.canOpen }}" hint-placeholder-val="{{ true }}"><button onClick="{{ t.pdf }}" disabled="{{ pdfOff }}" title="{{ pdfTitle }}" class="b2" style="{{ pdfStyle }}">{{ pdfLabel }}</button><button onClick="{{ t.open }}" class="b1">Abrir ingresso</button></sc-if>
                             <sc-if value="{{ t.canPay }}" hint-placeholder-val="{{ false }}"><button onClick="{{ payNow }}" class="b1">Pagar agora</button></sc-if>
                           </div>
                         </div>
@@ -147,6 +151,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                 </div>
               </section>
             </sc-for>
+            <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #5F6C88">Pedidos sem ingresso salvo (aguardando pagamento e anteriores) aparecem quando a conexão voltar.</p></sc-if>
           </div>
         </sc-if>
       </div>
@@ -160,6 +165,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
           <h1 style="margin: 0; font-size: 28px">Ingresso para entrada</h1>
           <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5F6C88">Tela do celular do comprador. A portaria lê este QR Code. O Comprovante de pagamento é outro documento e não dá entrada.</p>
           <div class="demo"><span>Demonstração · situação:</span><sc-for list="{{ stOpts }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.pick }}" style="{{ x.style }}">{{ x.label }}</button></sc-for></div>
+          <div class="demo"><span>Demonstração · conexão:</span><sc-for list="{{ netOpts }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.pick }}" style="{{ x.style }}">{{ x.label }}</button></sc-for></div>
         </div>
         <div style="width: 390px; min-height: 800px; border: 10px solid #0B1533; border-radius: 36px; background: #F4F7FC; overflow: hidden; display: flex; flex-direction: column">
           <div style="background: #FFFFFF; border-bottom: 1px solid #DDE5F2; padding: 10px 14px 4px">
@@ -168,6 +174,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
               <sc-for list="{{ mMenu }}" as="m" hint-placeholder-count="3"><sc-if value="{{ m.link }}" hint-placeholder-val="{{ false }}"><a href="{{ m.href }}" style="{{ m.style }}">{{ m.label }}</a></sc-if><sc-if value="{{ m.btn }}" hint-placeholder-val="{{ true }}"><button onClick="{{ m.go }}" aria-current="{{ m.cur }}" style="{{ m.style }}">{{ m.label }}</button></sc-if></sc-for>
             </nav>
           </div>
+          <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><div role="status" style="padding: 8px 12px; background: #0B1533; color: #FFFFFF; font-size: 13px; font-weight: 600">Sem conexão · mostrando ingressos salvos neste aparelho</div></sc-if>
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px">
             <button onClick="{{ goB08 }}" style="min-height: 44px; border: 0; background: transparent; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">← Voltar</button>
             <span style="display: flex; align-items: center; gap: 4px"><button onClick="{{ prev }}" aria-label="Ingresso anterior" style="width: 44px; height: 44px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">‹</button><strong style="font-size: 14px; min-width: 56px; text-align: center">{{ pos }}</strong><button onClick="{{ next }}" aria-label="Próximo ingresso" style="width: 44px; height: 44px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">›</button></span>
@@ -175,6 +182,8 @@ input{font:inherit;font-size:15px;color:#0B1533}
           <div style="margin: 0 12px 12px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
             <div><strong style="display: block; font-size: 17px; line-height: 1.25">Festival Expressar 2026</strong><span style="font-size: 14px; color: #5F6C88">Além da Terra do Nunca</span></div>
             <span style="{{ stBadge }}">{{ stLabel }}</span>
+            <span style="align-self: center; font-size: 12px; color: #047857; text-align: center">{{ savedB09 }}</span>
+            <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><span role="note" style="padding: 8px 10px; border-radius: 6px; background: #F4F7FC; font-size: 12px; color: #5F6C88; line-height: 1.45; text-align: center">Situação da última atualização (04/12 às 14:32). A portaria confere o ingresso na leitura.</span></sc-if>
             <sc-if value="{{ showQr }}" hint-placeholder-val="{{ true }}">
               <div style="position: relative; align-self: center">
                 <svg viewBox="-2 -2 29 29" width="250" height="250" shape-rendering="crispEdges" role="img" aria-label="{{ qrAria }}" style="{{ qrStyle }}"><rect x="-2" y="-2" width="29" height="29" fill="#FFFFFF"></rect><path d="{{ qr }}" fill="#0B1533"></path></svg>
@@ -193,8 +202,8 @@ input{font:inherit;font-size:15px;color:#0B1533}
             </sc-if>
             <sc-if value="{{ notCancel }}" hint-placeholder-val="{{ true }}">
               <div style="display: flex; flex-direction: column; gap: 6px">
-                <button onClick="{{ pdf }}" class="b1" style="min-height: 48px; font-size: 15px">{{ pdfLabel }}</button>
-                <span style="font-size: 13px; color: #5F6C88; line-height: 1.45; text-align: center">Baixe o PDF antes do dia do evento para abrir sem internet.</span>
+                <button onClick="{{ pdf }}" disabled="{{ pdfOff }}" title="{{ pdfTitle }}" class="b1" style="{{ pdfStyle9 }}">{{ pdfLabel }}</button>
+                <span style="font-size: 13px; color: #5F6C88; line-height: 1.45; text-align: center">{{ pdfHint }}</span>
               </div>
             </sc-if>
           </div>
@@ -242,7 +251,7 @@ class Component extends DCLogic {
     super(p);
     let view = 'b01';
     try { const h = (typeof location !== 'undefined' && location.hash || '').slice(1); if (['b01', 'b08', 'b09'].includes(h)) view = h; } catch (e) {}
-    this.state = { view, logged: true, acct: false, q: '', notified: false, receipt: null, tk: 0, b09st: 'ok', satPay: 'pending', pixCopied: false, mailRetry: false, pdfDone: false };
+    this.state = { view, logged: true, acct: false, q: '', notified: false, receipt: null, tk: 0, b09st: 'ok', satPay: 'pending', pixCopied: false, mailRetry: false, pdfDone: false, offline: false };
   }
   renderVals() {
     const s = this.state;
@@ -300,16 +309,21 @@ class Component extends DCLogic {
       used: ['Usado', badge('#F4F7FC', '#5F6C88'), ''],
       cancel: ['Cancelado', badge('#FDECEA', '#B42318'), '']
     };
-    const ordV = (o) => ({ ...o, count: o.tickets.length + (o.tickets.length > 1 ? ' ingressos' : ' ingresso'),
-      cardStyle: o.up ? '' : 'opacity:0.92', hasReceipt: !!o.rc, noReceipt: !o.rc, openReceipt: () => this.setState({ receipt: o.id }),
-      pixOpen: o.id === '48391' && sat === 'pay', emitting: o.id === '48391' && sat === 'emit', emailFail: !!o.emailFail,
+    // Ingresso para entrada fica salvo no aparelho (abre sem internet); "Aguardando pagamento" não é salvo
+    const off = !!s.offline;
+    const SAVED = { '48262': '04/12 às 14:32', '48391': '04/12 às 18:21' };
+    const isSaved = (o) => o.up && o.tickets.some(t => t.st === 'ok');
+    const ordV = (o) => ({ ...o,
+      saved: isSaved(o), savedLine: '✓ Salvo neste aparelho · abre sem internet · atualizado em ' + (SAVED[o.id] || '04/12 às 14:32'), count: o.tickets.length + (o.tickets.length > 1 ? ' ingressos' : ' ingresso'),
+      cardStyle: o.up ? '' : 'opacity:0.92', hasReceipt: !!o.rc && !off, offRc: !!o.rc && off, noReceipt: !o.rc, openReceipt: () => this.setState({ receipt: o.id }),
+      pixOpen: o.id === '48391' && sat === 'pay', emitting: o.id === '48391' && sat === 'emit', emailFail: !!o.emailFail && !off,
       tickets: o.tickets.map((t, i) => { const st = ST[t.st]; const note = t.note || st[2];
         return { ...t, status: st[0], badge: st[1], note, hasNote: !!note, canOpen: t.st === 'ok', canPay: t.st === 'wait' && sat === 'pending',
-          open: () => this.setState({ view: 'b09', tk: o.id === '48262' ? i : 0, b09st: 'ok', receipt: null }), pdf: () => this.setState({ pdfDone: true }) }; }) });
+          open: () => this.setState({ view: 'b09', tk: o.id === '48262' ? i : 0, b09st: 'ok', receipt: null }), pdf: () => { if (!(off && !s.pdfDone)) this.setState({ pdfDone: true }); } }; }) });
     const groups = [
-      { title: 'Próximos', hStyle: 'margin:0 0 10px;font-size:19px', orders: ORD.filter(o => o.up).map(ordV) },
+      { title: off ? 'Salvos neste aparelho' : 'Próximos', hStyle: 'margin:0 0 10px;font-size:19px', orders: ORD.filter(o => off ? isSaved(o) : o.up).map(ordV) },
       { title: 'Anteriores', hStyle: 'margin:8px 0 10px;font-size:17px;color:#5F6C88', orders: ORD.filter(o => !o.up).map(ordV) }
-    ];
+    ].filter(g => !off || g.title !== 'Anteriores');
     const rcO = ORD.find(o => o.id === s.receipt && o.rc);
     const rc = rcO ? { id: rcO.id, ev: rcO.ev, sess: rcO.sess, bought: rcO.bought,
       items: rcO.rc.items.map(([k, v]) => ({ k, v: money(v) })), discounts: rcO.rc.discounts.map(([k, v]) => ({ k, v: '− ' + money(v) })),
@@ -342,7 +356,12 @@ class Component extends DCLogic {
       code: t.code,
       details: [['Sessão', 'Dom 20/12/2026 · 16:30'], ['Portões', '15:45'], ['Local', 'UNIFEMM — Auditório principal'], ['Participante', t.name], ['Tipo', t.type]].map(([k, v]) => ({ k, v })),
       isMeia: t.type === 'Meia-entrada' && st !== 'cancel',
-      pdf: () => this.setState({ pdfDone: true }), pdfLabel: s.pdfDone ? 'PDF baixado ✓' : 'Baixar PDF'
+      offline: off, netOpts: [[false, 'Online'], [true, 'Sem internet']].map(([k, l]) => ({ label: l, style: pill(off === k), pick: () => this.setState({ offline: k, receipt: null }) })),
+      b08Intro: off ? 'Sem internet você abre os ingressos salvos neste aparelho e mostra o QR Code na portaria.' : 'O Ingresso para entrada (QR Code) aparece aqui quando a compra é confirmada e fica salvo neste aparelho.',
+      savedB09: '✓ Salvo neste aparelho · abre sem internet · atualizado em 04/12 às 14:32',
+      pdfOff: off && !s.pdfDone, pdfTitle: off && !s.pdfDone ? 'Precisa de internet para baixar' : '', pdfStyle: off && !s.pdfDone ? 'opacity:0.5;cursor:not-allowed' : '', pdfStyle9: 'min-height:48px;font-size:15px' + (off && !s.pdfDone ? ';opacity:0.5;cursor:not-allowed' : ''),
+      pdfHint: off && !s.pdfDone ? 'Sem internet: o PDF baixa quando a conexão voltar. O QR Code acima vale para a entrada.' : 'Esta tela abre sem internet neste aparelho. O PDF serve para imprimir ou usar em outro aparelho.',
+      pdf: () => { if (!(off && !s.pdfDone)) this.setState({ pdfDone: true }); }, pdfLabel: s.pdfDone ? 'PDF baixado ✓' : 'Baixar PDF'
     };
   }
 }

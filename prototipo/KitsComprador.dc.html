@@ -331,6 +331,8 @@ class Component extends DCLogic {
       { name: 'Kit Expressar 2026 · 1º lote', price: 400, stock: 37, comp: '5 cupons de 100% + 10 cupons de 20%', compQ: (q) => (5 * q) + ' de 100% + ' + (10 * q) + ' de 20%', detail: '5 ingressos Inteira gratuitos e 20% de desconto em mais 10 ingressos Inteira.' },
       { name: 'Kit Expressar 2026 · 2º lote', price: 400, stock: 60, tbd: true, comp: '5 cupons de 100% + 10 cupons com desconto a definir', compQ: (q) => (5 * q) + ' de 100% + ' + (10 * q) + ' com desconto a definir', detail: '10 cupons com desconto a definir — definido antes da abertura da venda de ingressos (10/11 às 10:00); avisamos você por e-mail.' }
     ];
+    // hoje (04/12, venda de kits encerrada): o X do 2º lote já foi definido em 05/11 (20%)
+    if (!kitOpen) Object.assign(KITS[1], { tbd: false, comp: '5 cupons de 100% + 10 cupons de 20%', compQ: (q) => (5 * q) + ' de 100% + ' + (10 * q) + ' de 20%', detail: 'Desconto dos 10 cupons definido em 05/11/2026: 20%, antes da abertura da venda de ingressos.' });
     const kits = KITS.map((k, i) => ({ ...k, priceTxt: money(k.price),
       tag: !kitOpen ? 'Venda encerrada' : k.tbd ? 'Desconto a definir' : 'À venda',
       tagStyle: !kitOpen ? badge('#F4F7FC', '#5F6C88') : k.tbd ? badge('#FFF4E0', '#6B3E00') : badge('#E5F5EC', '#047857'),

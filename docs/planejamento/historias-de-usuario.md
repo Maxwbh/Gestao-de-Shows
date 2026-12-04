@@ -940,6 +940,8 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 
 <a href="../assets/telas/B09-cancelado.png"><img src="../assets/telas/B09-cancelado.png" alt="B09 · Ingresso cancelado, sem QR Code" width="720"></a>
 
+<a href="../assets/telas/B09-offline.png"><img src="../assets/telas/B09-offline.png" alt="B09 · Ingresso para entrada sem internet (salvo no aparelho)" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
@@ -1000,6 +1002,8 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 <a href="../assets/telas/B08-emitindo.png"><img src="../assets/telas/B08-emitindo.png" alt="B08 · Emitindo ingresso" width="720"></a>
 
 <a href="../assets/telas/B08-comprovante.png"><img src="../assets/telas/B08-comprovante.png" alt="B08 · Comprovante de pagamento" width="720"></a>
+
+<a href="../assets/telas/B08-offline.png"><img src="../assets/telas/B08-offline.png" alt="B08 · Meus ingressos sem internet" width="720"></a>
 
 <!-- /telas -->
 
