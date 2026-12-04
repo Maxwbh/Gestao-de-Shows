@@ -110,5 +110,10 @@
   ["Kits.dc.html", "K02-modelo", ["+ Criar kit", "css=button:has-text('Festival Expressar 2026')", "Usar modelo Expressar"], {"state": {"cen": "nov01"}}],
   ["Kits.dc.html", "K02-datas-invertidas", [], {"state": {"drawer": true, "fSaleIni": "20/10/2026", "fSaleFim": "20/09/2026"}}],
   ["Kits.dc.html", "K02-revisao", [], {"state": {"drawer": true, "review": true}}],
-  ["Kits.dc.html", "K02-ilimitado", [], {"state": {"drawer": true, "lines": [{"qty": "5", "type": "pct", "val": "100"}, {"qty": "", "unl": true, "type": "pct", "val": "10"}]}}]
+  ["Kits.dc.html", "K02-ilimitado", [], {"state": {"drawer": true, "lines": [{"qty": "5", "type": "pct", "val": "100"}, {"qty": "", "unl": true, "type": "pct", "val": "10"}]}}],
+  ["Kits.dc.html", "K08", [], {"state": {"cupView": true, "cupCode": "EXPR26-A3F8L", "cupSearched": true}}],
+  ["Kits.dc.html", "K08-regerar", [], {"state": {"cupView": true, "cupCode": "EXPR26-A3F8L", "cupSearched": true, "regOpen": true, "regMotivo": "Código divulgado em grupo de WhatsApp"}}],
+  ["Kits.dc.html", "K08-regerado", ["Regerar cupom"], {"state": {"cupView": true, "cupCode": "EXPR26-A3F8L", "cupSearched": true, "regOpen": true, "regMotivo": "Código divulgado em grupo de WhatsApp"}}],
+  ["KitsComprador.dc.html", "K05-regerado", [], {"state": {"tab": "mine", "regen": true}, "fit": true}],
+  ["KitsComprador.dc.html", "K06-ultimo-uso", ["Gerar Pix de R$ 40,00"], {"state": {"tab": "redeem", "rcase": "last", "sess": "sab", "step": "pay", "pay": "pix"}, "fit": true}]
 ]

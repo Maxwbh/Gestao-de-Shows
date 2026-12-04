@@ -40,7 +40,10 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
           <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 32px">Kits de ingressos</h1>
           <p style="margin: 6px 0 0; font-size: 14px; color: #5F6C88; max-width: 760px">Pacotes de cupons de desconto vendidos na página do evento. Cada kit comprado gera 1 cupom por item, com uma quantidade de usos; cada uso vale 1 ingresso Inteira, em qualquer sessão, na compra do ingresso. Sem taxa de conveniência · <a href="PainelEvento.dc.html">painel do evento</a></p>
         </div>
-        <button onClick="{{ openNew }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">+ Criar kit</button>
+        <span style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button onClick="{{ openCup }}" style="min-height: 44px; padding: 0 18px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Buscar cupom</button>
+          <button onClick="{{ openNew }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">+ Criar kit</button>
+        </span>
       </div>
 
       <div role="group" aria-label="Ver cenário (protótipo)" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 10px; font-size: 12px; color: #5F6C88">Ver cenário<sc-for list="{{ cenarios }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button></sc-for></div>
@@ -131,6 +134,49 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
         </table>
       </div>
       <p style="font-size: 13px; color: #5F6C88; margin: 12px 0 0">{{ foot }}</p>
+    </sc-if>
+
+    <!-- K08 · Buscar cupom de kit e regerar (HU-183) -->
+    <sc-if value="{{ cupView }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ closeCup }}" style="min-height: 40px; padding: 0; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">← Kits de ingressos</button>
+      <h1 style="margin: 6px 0 4px; font-family: Inter, Arial, sans-serif; font-size: 30px">Buscar cupom de kit</h1>
+      <p style="margin: 0 0 16px; font-size: 14px; color: #5F6C88; max-width: 760px">Veja titular, usos e situação de um cupom. Se o código vazou, use <strong>Regerar</strong>: o código antigo deixa de aceitar usos e o titular recebe um novo com os usos restantes.</p>
+      <sc-if value="{{ regToast }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="padding: 12px 16px; margin-bottom: 16px; border-radius: 8px; background: #E5F5EC; border: 1px solid #A7DDBF; color: #065F46; font-size: 14px; line-height: 1.5"><strong>✓ Registrado na auditoria. </strong>{{ regToast }}</div>
+      </sc-if>
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 14px 16px; margin-bottom: 8px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px">
+        <label style="flex: 1; min-width: 240px; max-width: 360px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Código do cupom<input value="{{ cupCode }}" onInput="{{ setCupCode }}" placeholder="Ex.: EXPR26-A3F8L" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; box-sizing: border-box; width: 100%; font-family: 'JetBrains Mono', monospace; text-transform: uppercase"></label>
+        <button onClick="{{ cupSearch }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Buscar</button>
+      </div>
+      <p style="margin: 0 0 16px; font-size: 12px; color: #5F6C88">Situações: <strong>Disponível</strong> · <strong>Esgotado</strong> (todos os usos feitos) · <strong>Finalizado</strong> (substituído por outro código; não aceita novos usos) · <strong>Cancelado</strong> (kit estornado)</p>
+      <sc-if value="{{ cupMissing }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="padding: 12px 14px; border-radius: 8px; background: #FFF8F8; border: 1px solid #F3B8B2; color: #B42318; font-size: 14px; font-weight: 500">✗ {{ cupMissing }}</div>
+      </sc-if>
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <sc-for list="{{ cupCards }}" as="c" hint-placeholder-count="1">
+          <section style="{{ c.box }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><strong style="font-family: 'JetBrains Mono', monospace; font-size: 20px">{{ c.code }}</strong><span style="{{ c.badge }}">{{ c.sit }}</span></span>
+              <sc-if value="{{ c.canRegen }}" hint-placeholder-val="{{ false }}"><button onClick="{{ c.regen }}" style="min-height: 44px; padding: 0 18px; border: 1px solid #B54708; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Regerar</button></sc-if>
+            </div>
+            <sc-if value="{{ c.sitNote }}" hint-placeholder-val="{{ false }}"><span style="{{ c.sitNoteStyle }}">{{ c.sitNote }}</span></sc-if>
+            <dl style="margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 14px">
+              <sc-for list="{{ c.facts }}" as="f" hint-placeholder-count="4">
+                <div><dt style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #5F6C88">{{ f.k }}</dt><dd style="margin: 2px 0 0; font-weight: 600">{{ f.v }}</dd><dd style="margin: 2px 0 0; font-size: 13px; color: #5F6C88">{{ f.h }}</dd></div>
+              </sc-for>
+            </dl>
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+              <thead><tr style="text-align: left; color: #5F6C88; background: #F4F7FC"><th style="padding: 8px 12px; font-weight: 600">Data</th><th style="padding: 8px 12px; font-weight: 600">Quem usou</th><th style="padding: 8px 12px; font-weight: 600">Sessão</th><th style="padding: 8px 12px; font-weight: 600">Pedido</th><th style="padding: 8px 12px; font-weight: 600">Situação do pedido</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ c.uses }}" as="u" hint-placeholder-count="2">
+                  <tr style="border-top: 1px solid #DDE5F2"><td style="padding: 8px 12px">{{ u.date }}</td><td style="padding: 8px 12px">{{ u.who }}</td><td style="padding: 8px 12px">{{ u.sess }}</td><td style="padding: 8px 12px">{{ u.order }}</td><td style="padding: 8px 12px">{{ u.st }}</td></tr>
+                </sc-for>
+                <sc-if value="{{ c.noUses }}" hint-placeholder-val="{{ false }}"><tr style="border-top: 1px solid #DDE5F2"><td colspan="5" style="padding: 10px 12px; color: #5F6C88">Nenhum uso ainda.</td></tr></sc-if>
+              </tbody>
+            </table>
+          </section>
+        </sc-for>
+      </div>
     </sc-if>
 
     <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
@@ -370,6 +416,28 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
       </div>
     </div>
   </sc-if>
+  <sc-if value="{{ regOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 48px 24px">
+      <div role="dialog" aria-label="Regerar cupom" style="width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div>
+          <h2 style="margin: 0; font-size: 20px">Regerar cupom <span style="font-family: 'JetBrains Mono', monospace">{{ regCode }}</span></h2>
+          <span style="display: block; margin-top: 4px; font-size: 14px; color: #5F6C88">{{ regSub }}</span>
+        </div>
+        <div>
+          <strong style="display: block; font-size: 14px; margin-bottom: 4px">O que acontece</strong>
+          <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55">
+            <sc-for list="{{ regWhat }}" as="g" hint-placeholder-count="3"><li>{{ g.t }}</li></sc-for>
+          </ul>
+        </div>
+        <div role="note" style="padding: 10px 12px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 13px; line-height: 1.5">{{ regPend }}</div>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Motivo *<input value="{{ regMotivo }}" onInput="{{ setRegMotivo }}" placeholder="Ex.: código divulgado em grupo de WhatsApp" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; box-sizing: border-box; width: 100%"><span style="font-weight: 400">Fica na auditoria e no histórico do cupom.</span></label>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button onClick="{{ closeReg }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+          <button onClick="{{ confirmReg }}" disabled="{{ regBad }}" style="{{ regBtnStyle }}">Regerar cupom</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
   <sc-if value="{{ giftOpen }}" hint-placeholder-val="{{ false }}">
     <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 48px 24px">
       <div role="dialog" aria-label="Emitir kit sem cobrança" style="width: 100%; max-width: 520px; background: #FFFFFF; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
@@ -431,6 +499,8 @@ class Component extends DCLogic {
       defOpen: false, defKit: 'k2', defPick: '',
       // diálogo Emitir sem cobrança: sempre para uma conta de comprador existente
       giftOpen: false, giftKit: 'k1', giftEmail: '', giftSearched: false, giftMotivo: '',
+      // K08 · buscar cupom de kit; regerar (HU-183): regOpen = diálogo, regDone = já regerado
+      cupView: false, cupCode: '', cupSearched: false, regOpen: false, regMotivo: '', regDone: false,
       rows: kitRows()
     };
   }
@@ -674,9 +744,55 @@ class Component extends DCLogic {
       { t: otherPend.length ? 'A venda de ingressos continua bloqueada: ainda falta definir o desconto de ' + otherPend.map(r => r.name).join(', ') + '.' : 'A venda de ingressos do ' + dE.name + ' fica liberada' + (dE.tktAt && !dE.tktIsOpen ? ' e abre na data agendada (' + dE.tktAt + ').' : '.') }
     ];
 
+    // ---------- K08: buscar cupom e regerar ----------
+    const CUP = { code: 'EXPR26-A3F8L', kit: 'Kit Expressar 2026', order: 'pedido #47177 · pago em 02/10/2026', holder: 'Carlos Lima', mail: 'c***.l***@exemplo.com', what: '100% · Inteira gratuita', total: 5,
+      uses: [['12/11/2026 19:04', 'Carlos Lima (titular)', 'Dom 20/12 · 16:30', '#48262', 'Pago · ingresso emitido'],
+        ['04/12/2026 10:12', 'Rafael Souza · r***@exemplo.com', 'Sáb 19/12 · 16:30', '#48433', 'Aguardando pagamento (Pix vence 10:20)']] };
+    const NEW_CODE = 'EXPR26-Q7M4T'; const ADM = 'Ana Prado';
+    const cpUsed = CUP.uses.length, cpLeft = CUP.total - cpUsed;
+    const cpPend = CUP.uses.filter(u => /^Aguardando/.test(u[4])).length;
+    const SITB = { disp: ['Disponível', badge('#E5F5EC', '#047857')], fin: ['Finalizado', badge('#E4E7EC', '#344054')], esg: ['Esgotado', badge('#FFF4E0', '#6B3E00')], canc: ['Cancelado', badge('#FEF3F2', '#B42318')] };
+    const motivo = String(s.regMotivo || '').trim();
+    const q = String(s.cupCode || '').trim().toUpperCase();
+    const cupHit = s.cupSearched && (q === CUP.code || (s.regDone && q === NEW_CODE));
+    const cardBox = on => 'background:#FFFFFF;border:1px solid ' + (on ? '#B9D2F5' : '#DDE5F2') + ';border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px';
+    const mapUses = us => us.map(u => ({ date: u[0], who: u[1], sess: u[2], order: u[3], st: u[4] }));
+    const oldCard = { code: CUP.code, sit: s.regDone ? SITB.fin[0] : SITB.disp[0], badge: s.regDone ? SITB.fin[1] : SITB.disp[1], box: cardBox(!s.regDone),
+      sitNote: s.regDone ? 'Finalizado · substituído por ' + NEW_CODE + ' em 04/12/2026 por ' + ADM + ' (motivo: ' + (motivo || 'não informado') + '). Não aceita novos usos; os usos feitos e os ingressos emitidos continuam válidos.' : '',
+      sitNoteStyle: 'display:block;padding:8px 12px;border-radius:6px;background:#F4F7FC;color:#344054;font-size:13px;line-height:1.5',
+      canRegen: !s.regDone, regen: () => this.setState({ regOpen: true }),
+      facts: [{ k: 'Kit', v: CUP.kit, h: CUP.order }, { k: 'Titular', v: CUP.holder, h: CUP.mail }, { k: 'Desconto', v: CUP.what, h: 'cada uso = 1 Inteira, qualquer sessão' },
+        { k: 'Usos', v: cpUsed + ' de ' + CUP.total + ' usados · ' + (s.regDone ? 'restantes foram para ' + NEW_CODE : 'restam ' + cpLeft), h: cpPend ? cpPend + ' em pedido aguardando pagamento' : '' }],
+      uses: mapUses(CUP.uses), noUses: false };
+    const newCard = { code: NEW_CODE, sit: SITB.disp[0], badge: SITB.disp[1], box: cardBox(true),
+      sitNote: 'Disponível · 0 de ' + cpLeft + ' usados. Gerado em 04/12/2026 a partir de ' + CUP.code + ' e enviado para a conta e o e-mail de ' + CUP.holder + '.',
+      sitNoteStyle: 'display:block;padding:8px 12px;border-radius:6px;background:#E5F5EC;color:#065F46;font-size:13px;line-height:1.5',
+      canRegen: false, regen: () => {},
+      facts: [{ k: 'Kit', v: CUP.kit, h: CUP.order }, { k: 'Titular', v: CUP.holder, h: CUP.mail }, { k: 'Desconto', v: CUP.what, h: 'cada uso = 1 Inteira, qualquer sessão' },
+        { k: 'Usos', v: '0 de ' + cpLeft + ' usados · restam ' + cpLeft, h: cpPend ? '+' + cpPend + ' se o pedido pendente não for pago' : '' }],
+      uses: [], noUses: true };
+    const cupCards = cupHit ? (s.regDone ? [oldCard, newCard] : [oldCard]) : [];
+
     return {
+      // K08
+      cupView: s.cupView && !s.drawer, openCup: () => this.setState({ cupView: true, toast: '' }), closeCup: () => this.setState({ cupView: false, regOpen: false }),
+      cupCode: s.cupCode, setCupCode: e => this.setState({ cupCode: txt(e).toUpperCase(), cupSearched: false }), cupSearch: () => this.setState({ cupSearched: true }),
+      cupMissing: s.cupSearched && q && !cupHit ? 'Nenhum cupom de kit com o código ' + q + '. Confira o código (ex.: EXPR26-A3F8L).' : '',
+      cupCards,
+      regToast: s.cupView && s.regDone ? CUP.code + ' está Finalizado e ' + NEW_CODE + ' foi enviado para ' + CUP.holder + ' com ' + cpLeft + ' usos.' : '',
+      regOpen: s.cupView && s.regOpen && !s.regDone, regCode: CUP.code, regSub: CUP.kit + ' · titular ' + CUP.holder + ' · ' + cpUsed + ' de ' + CUP.total + ' usados · restam ' + cpLeft,
+      regWhat: [
+        { t: CUP.code + ' fica Finalizado e não aceita novos usos.' },
+        { t: 'Os ' + cpUsed + ' usos já feitos e os ingressos emitidos continuam válidos.' },
+        { t: 'Um novo código com os ' + cpLeft + ' usos restantes vai para a conta do titular (' + CUP.holder.split(' ')[0] + '), com e-mail.' }
+      ],
+      regPend: 'Pedidos aguardando pagamento com o código antigo: ' + cpPend + ' — se não forem pagos, o uso volta para o novo código.',
+      regMotivo: s.regMotivo, setRegMotivo: e => this.setState({ regMotivo: txt(e) }),
+      regBad: !motivo, regBtnStyle: primary(!motivo).replace('min-height:48px', 'min-height:44px'),
+      closeReg: () => this.setState({ regOpen: false }),
+      confirmReg: () => { if (motivo) this.setState({ regOpen: false, regDone: true, cupCode: CUP.code, cupSearched: true }); },
       // lista
-      listView: !s.drawer, viewRows, noRows: viewRows.length === 0,
+      listView: !s.drawer && !s.cupView, viewRows, noRows: viewRows.length === 0,
       emptyText: evtRows.length ? 'Nenhum kit "' + SIT[s.fSit] + '" em ' + evtLabel + '.' : 'Nenhum kit cadastrado em ' + evtLabel + '. Use "+ Criar kit".',
       evtFilters, sitFilters, filtered, clearFilters,
       filterNote: 'Mostrando ' + viewRows.length + ' de ' + s.rows.length + ' kits',

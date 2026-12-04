@@ -92,6 +92,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
     <sc-if value="{{ isMine }}" hint-placeholder-val="{{ false }}">
       <div>
         <div class="demo"><span>Demonstração · venda de ingressos:</span><sc-for list="{{ tktSaleOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+        <div class="demo"><span>Demonstração · cupom de 100%:</span><sc-for list="{{ regenOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
         <sc-if value="{{ mineLocked }}" hint-placeholder-val="{{ false }}">
           <div class="card" style="padding: 24px; max-width: 520px; display: flex; flex-direction: column; gap: 10px"><h1 style="margin: 0; font-size: 26px">Meus kits</h1><span style="font-size: 15px; color: #5F6C88">Entre com a sua conta para ver os kits e cupons que você comprou.</span><button onClick="{{ login }}" class="b1" style="align-self: flex-start">Entrar</button></div>
         </sc-if>
@@ -108,18 +109,24 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <sc-if value="{{ before }}" hint-placeholder-val="{{ false }}">
               <div role="status" style="margin-bottom: 14px; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px"><strong>A venda de ingressos abre em 10/11 às 10:00.</strong> Seus cupons ficam guardados aqui até lá.</div>
             </sc-if>
+            <sc-if value="{{ regenBox }}" hint-placeholder-val="{{ false }}">
+              <div role="status" style="margin-bottom: 14px; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5"><strong>Novo código para o seu cupom de 100%.</strong> Em 04/12/2026 a organização finalizou EXPR26-A3F8L e gerou EXPR26-Q7M4T com os 3 usos restantes. Enviamos um e-mail para você. Use o novo código; o antigo não aceita novos usos.</div>
+            </sc-if>
             <div style="display: flex; flex-direction: column; gap: 12px">
               <sc-for list="{{ cpns }}" as="c" hint-placeholder-count="2">
-                <div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; border-color: #B9D2F5">
+                <div class="card" style="{{ c.cardStyle }}">
                   <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
-                    <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px"><strong class="mono" style="font-size: 18px">{{ c.code }}</strong><strong style="font-size: 15px">{{ c.what }}</strong></span>
-                    <span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
-                      <button onClick="{{ c.copyCode }}" class="b2">{{ c.copyCodeLabel }}</button>
-                      <button onClick="{{ c.copyLink }}" class="b2">{{ c.copyLinkLabel }}</button>
-                      <button onClick="{{ c.send }}" class="b2">{{ c.sendLabel }}</button>
-                      <sc-if value="{{ c.canUse }}" hint-placeholder-val="{{ true }}"><button onClick="{{ c.use }}" class="b1">Usar cupom</button></sc-if>
-                    </span>
+                    <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px"><strong class="mono" style="{{ c.codeStyle }}">{{ c.code }}</strong><strong style="font-size: 15px">{{ c.what }}</strong><sc-if value="{{ c.tag }}" hint-placeholder-val="{{ false }}"><span style="{{ c.tagStyle }}">{{ c.tag }}</span></sc-if></span>
+                    <sc-if value="{{ c.active }}" hint-placeholder-val="{{ true }}">
+                      <span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+                        <button onClick="{{ c.copyCode }}" class="b2">{{ c.copyCodeLabel }}</button>
+                        <button onClick="{{ c.copyLink }}" class="b2">{{ c.copyLinkLabel }}</button>
+                        <button onClick="{{ c.send }}" class="b2">{{ c.sendLabel }}</button>
+                        <sc-if value="{{ c.canUse }}" hint-placeholder-val="{{ true }}"><button onClick="{{ c.use }}" class="b1">Usar cupom</button></sc-if>
+                      </span>
+                    </sc-if>
                   </div>
+                  <sc-if value="{{ c.note }}" hint-placeholder-val="{{ false }}"><span style="{{ c.noteStyle }}">{{ c.note }}</span></sc-if>
                   <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
                     <strong style="font-size: 15px">{{ c.usage }}</strong>
                     <div role="img" aria-label="{{ c.usage }}" style="flex: 1; min-width: 200px; height: 10px; border-radius: 999px; background: #E6EDFA; overflow: hidden"><div style="{{ c.bar }}"></div></div>
@@ -137,7 +144,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                 </div>
               </sc-for>
             </div>
-            <p style="margin: 14px 0 0; font-size: 13px; color: #5F6C88; line-height: 1.5">Código vazou? Fale com a organização: <a href="mailto:contato@expressar.example">contato@expressar.example</a> · (31) 3333-0000. Ela cancela os usos restantes do código e emite outro código com o saldo.</p>
+            <p style="margin: 14px 0 0; font-size: 13px; color: #5F6C88; line-height: 1.5">Problema com um cupom? Fale com a organização: <a href="mailto:contato@expressar.example">contato@expressar.example</a> · (31) 3333-0000. Se o código vazou, ela finaliza o código e gera outro com os usos restantes, na sua conta.</p>
           </div>
         </sc-if>
       </div>
@@ -225,6 +232,17 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <!-- Etapa 3 · Pagamento -->
             <sc-if value="{{ stPay }}" hint-placeholder-val="{{ false }}">
               <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+                <sc-if value="{{ raceOn }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 10px">
+                    <strong style="font-size: 17px">Pagamento</strong>
+                    <div role="alert" style="padding: 12px 14px; border-radius: 8px; background: #FFF7F7; border: 1px solid #F2C4BE; color: #8C2A1F; font-size: 14px; line-height: 1.5"><strong style="display: block">O último uso deste cupom acabou de ser usado em outro pedido.</strong>Seu pedido não foi feito; o ingresso continua no carrinho sem o cupom (<span class="mono">{{ raceCode }}</span>). Nada foi cobrado.</div>
+                    <span style="font-size: 14px; line-height: 1.5">{{ raceLine }}</span>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                      <button onClick="{{ raceKeep }}" class="b1">Continuar sem o cupom</button>
+                      <button onClick="{{ raceRemove }}" class="b2">Remover ingresso</button>
+                    </div>
+                  </div>
+                </sc-if>
                 <sc-if value="{{ payFree }}" hint-placeholder-val="{{ false }}">
                   <div style="display: flex; flex-direction: column; gap: 8px">
                     <strong style="font-size: 17px">Pagamento</strong>
@@ -385,7 +403,7 @@ class Component extends DCLogic {
     super(p);
     let tab = 'page';
     try { const h = (typeof location !== 'undefined' && location.hash || '').slice(1); if (['page', 'mine', 'redeem'].includes(h)) tab = h; } catch (e) {}
-    this.state = { tab, logged: true, acct: false, kitSale: 'open', tktSale: 'open', buy: null, buyStep: 'form', kitQty: 1, kitPay: 'pix', pixCopied: false, copied: '', showAll: false, rcase: 'full', code: null, qty: 1, items: null, step: 'ing', payStep: 'form', tried: false, used: [], sess: null, soldOut: false, pay: 'pix', parc: 1, done: null };
+    this.state = { tab, logged: true, acct: false, kitSale: 'open', tktSale: 'open', buy: null, buyStep: 'form', kitQty: 1, kitPay: 'pix', pixCopied: false, copied: '', showAll: false, rcase: 'full', code: null, qty: 1, items: null, step: 'ing', payStep: 'form', tried: false, used: [], sess: null, soldOut: false, pay: 'pix', parc: 1, done: null, regen: false, race: false };
   }
   renderVals() {
     const s = this.state;
@@ -425,18 +443,27 @@ class Component extends DCLogic {
     // K05 · cupons do pedido #47177: 1 cupom por item do kit, com usos; usos = [data, quem, sessão, pedido, n]
     const before = s.tktSale === 'before';
     const CPN = [
-      { code: 'EXPR26-A3F8L', pct: 100, total: 5, uses: [['12/11/2026', 'Carlos Lima', 'Dom 20/12', '#48262', 2]] },
+      // 2º uso: pedido de outra conta aguardando pagamento (o uso fica com o pedido; se não for pago, volta)
+      { code: 'EXPR26-A3F8L', pct: 100, total: 5, uses: [['12/11/2026', 'Carlos Lima', 'Dom 20/12', '#48262', 1], ['04/12/2026', 'Rafael Souza', 'Sáb 19/12', '#48433 · aguardando pagamento', 1]] },
       { code: 'EXPR26-D9W2M', pct: 20, total: 10, uses: [['14/11/2026', 'Maria Silva', 'Sáb 19/12', '#48155', 1], ['18/11/2026', 'João Pereira', 'Dom 20/12', '#48230', 1]] }
     ];
     const what = (pct) => pct === 100 ? '100% · ingresso Inteira gratuito' : pct + '% de desconto na Inteira';
     const usesOf = (c) => { if (before) return []; const n = s.used.filter(x => x === c.code).length;
       return c.uses.concat(n ? [['hoje', 'Carlos Lima', s.done && s.done.sess === 'sab' ? 'Sáb 19/12' : 'Dom 20/12', '#48420', n]] : []); };
     const usedN = (c) => usesOf(c).reduce((a, u) => a + u[4], 0);
+    // K05-regerado (HU-183): a organização finalizou EXPR26-A3F8L e gerou EXPR26-Q7M4T com os usos restantes
+    const REGEN = !!s.regen && !before;
+    if (REGEN) { CPN[0].fin = 'EXPR26-Q7M4T'; CPN.splice(1, 0, { code: 'EXPR26-Q7M4T', pct: 100, total: 3, uses: [], from: 'EXPR26-A3F8L' }); }
     const cpns = CPN.map(c => { const n = usedN(c), left = c.total - n;
-      return { code: c.code, what: what(c.pct),
-        usage: n + ' de ' + c.total + ' usados · restam ' + left,
-        bar: 'height:100%;border-radius:999px;background:#1D4ED8;width:' + Math.round(n / c.total * 100) + '%',
-        canUse: !before && left > 0, wait: before,
+      return { code: c.code, what: what(c.pct), active: !c.fin,
+        tag: c.fin ? 'Finalizado' : c.from ? 'Novo código' : '', tagStyle: c.fin ? badge('#E4E7EC', '#344054') : badge('#E5F5EC', '#047857'),
+        note: c.fin ? 'Finalizado · substituído por ' + c.fin + ' em 04/12/2026. Não aceita novos usos; os usos feitos e os ingressos emitidos continuam válidos.' : c.from ? 'Substitui ' + c.from + ' (finalizado pela organização em 04/12/2026), com os usos que restavam.' : '',
+        noteStyle: 'display:block;font-size:13px;line-height:1.5;color:' + (c.fin ? '#344054' : '#065F46'),
+        cardStyle: 'padding:14px 16px;display:flex;flex-direction:column;gap:10px;' + (c.fin ? 'border-color:#DDE5F2;background:#F9FAFB' : 'border-color:#B9D2F5'),
+        codeStyle: 'font-size:18px;' + (c.fin ? 'color:#5F6C88;text-decoration:line-through' : ''),
+        usage: c.fin ? n + ' de ' + c.total + ' usados · os ' + left + ' restantes foram para ' + c.fin : n + ' de ' + c.total + ' usados · restam ' + left,
+        bar: 'height:100%;border-radius:999px;background:' + (c.fin ? '#98A2B3' : '#1D4ED8') + ';width:' + Math.round(n / c.total * 100) + '%',
+        canUse: !before && left > 0 && !c.fin, wait: before,
         uses: usesOf(c).map(u => ({ date: u[0], who: u[1], sess: u[2], order: 'Pedido ' + u[3], n: u[4] + (u[4] > 1 ? ' ingressos' : ' ingresso') })), noUses: !usesOf(c).length,
         copyCodeLabel: s.copied === c.code + ':c' ? 'Código copiado ✓' : 'Copiar código', copyCode: () => this.setState({ copied: c.code + ':c' }),
         copyLinkLabel: s.copied === c.code + ':l' ? 'Link copiado ✓' : 'Copiar link', copyLink: () => this.setState({ copied: c.code + ':l' }),
@@ -446,7 +473,8 @@ class Component extends DCLogic {
     // K06 · cupons conhecidos (protótipo)
     // left = usos restantes antes deste pedido; qualquer conta com o código pode usar
     const KITC = {};
-    CPN.forEach(c => { KITC[c.code] = { pct: c.pct, total: c.total, left: c.total - usedN(c) }; });
+    CPN.forEach(c => { KITC[c.code] = c.fin ? { err: 'Este cupom foi finalizado pela organização e não aceita novos usos. O titular recebeu um novo código.' } : { pct: c.pct, total: c.total, left: c.total - usedN(c) }; });
+    KITC['EXPR26-V4N7C'] = { pct: 100, total: 5, left: 1 }; // código recebido de uma amiga: 1 uso restante (disputa pelo último uso)
     KITC['EXPR26-L2-P8Q3'] = { pct: 20, total: 10, left: 10 }; // 2º lote: X definido em 05/11 (20%), antes da abertura da venda de ingressos
     KITC['EXPR26-H2K9P'] = { pct: 100, total: 5, left: 0 }; // cupom de outro comprador, já sem usos
     KITC['F25-B7W3K'] = { err: 'Este cupom é do Festival Expressar 2025 (realizado em 13/12/2025) e não vale para o Festival Expressar 2026.' };
@@ -459,9 +487,10 @@ class Component extends DCLogic {
       mixed: () => [it0('int', 'EXPR26-A3F8L', null), it0('int', 'EXPR26-A3F8L', ['Beatriz Lima', 'beatriz@example.test']), it0('int', 'EXPR26-A3F8L', ['Helena Lima', 'helena@example.test']), it0('int', 'EXPR26-D9W2M', ['Rafael Lima', 'rafael@example.test']), it0('int', '', ['Lia Lima', 'lia@example.test'])],
       meiak: () => [it0('meia', 'EXPR26-D9W2M', null)],
       usedc: () => [it0('int', 'EXPR26-H2K9P', null)],
-      late: () => [it0('int', 'F25-B7W3K', null)]
+      late: () => [it0('int', 'F25-B7W3K', null)],
+      last: () => [it0('int', 'EXPR26-V4N7C', null), it0('meia', '', ['Beatriz Lima', 'beatriz.lima@exemplo.com'])]
     };
-    const CASEL = { cart: 'Sem cupom', full: 'Kit · 100%', pct: 'Kit · 20%', multi: '3 Inteiras · mesmo cupom', mixed: '5 ingressos · 2 cupons', meiak: 'Meia + cupom de kit', usedc: 'Cupom sem usos', late: 'Cupom de 2025' };
+    const CASEL = { cart: 'Sem cupom', full: 'Kit · 100%', pct: 'Kit · 20%', multi: '3 Inteiras · mesmo cupom', mixed: '5 ingressos · 2 cupons', meiak: 'Meia + cupom de kit', usedc: 'Cupom sem usos', late: 'Cupom de 2025', last: 'Último uso disputado' };
     const step = s.step || 'ing';
     let items = s.items;
     if (!items) {
@@ -469,6 +498,10 @@ class Component extends DCLogic {
       // demonstração: quem chega à etapa 3 já preencheu os participantes
       if (step === 'pay') { const DEMO = [[ACC.name, ACC.email], ['Beatriz Lima', 'beatriz.lima@exemplo.com'], ['Helena Lima', 'helena.lima@exemplo.com'], ['Rafael Lima', 'rafael@example.test'], ['Lia Lima', 'lia@example.test'], ['Theo Lima', 'theo@example.test']]; items.forEach((x, i) => { if (!x.name) { x.name = DEMO[i][0]; x.email = DEMO[i][1]; } }); }
     }
+    // disputa pelo último uso (HU-164/165): outra pessoa confirmou antes; o ingresso fica no carrinho sem o cupom
+    const RACE_CODE = 'EXPR26-V4N7C';
+    const raceOn = !!s.race && step === 'pay';
+    if (raceOn) items = items.map(x => x.cf && (x.code || '').trim().toUpperCase() === RACE_CODE ? { ...x, cf: false, code: '', lost: true } : x);
     const upd = (fn) => { const cur = items.map(x => ({ ...x })); fn(cur); this.setState({ items: cur }); };
     const codes = items.map(x => (x.cf ? (x.code || '').trim().toUpperCase() : ''));
     const ev = items.map((it, i) => {
@@ -531,7 +564,7 @@ class Component extends DCLogic {
     } else {
       canNext = true;
       nextLabel = totalV === 0 ? (plural ? 'Confirmar ingressos' : 'Confirmar ingresso') : card ? 'Pagar ' + money(payTotal) + ' em ' + pc.n + 'x' : 'Gerar Pix de ' + money(totalV);
-      next = () => { if (totalV > 0 && !card) return this.setState({ payStep: 'pix' }); finish(totalV === 0 ? 'free' : 'card'); };
+      next = () => { if (codes.some((c, i) => c === RACE_CODE && ev[i].disc > 0)) return this.setState({ race: true, items }); if (totalV > 0 && !card) return this.setState({ payStep: 'pix' }); finish(totalV === 0 ? 'free' : 'card'); };
     }
     const finish = (kind) => this.setState({ tab: 'done', step: 'ing', payStep: 'form', done: { kind, sess: s.sess, total: payTotal, lines: items.map((it, i) => (it.t === 'int' ? 'Inteira' : 'Meia') + ' · ' + it.name + ' · ' + it.email + (ev[i].disc ? ' · cupom ' + codes[i] + ' (− ' + money(ev[i].disc) + ')' : '')) }, used: s.used.concat(codes.filter((c, i) => c && ev[i].disc > 0)), items: null });
     const STEPS = [['ing', 'Ingressos'], ['part', 'Participantes'], ['pay', 'Pagamento']];
@@ -569,9 +602,10 @@ class Component extends DCLogic {
       // K05
       tktSaleOpts: [['open', 'Aberta (hoje, 04/12)'], ['before', 'Antes de 10/11 (fechada)']].map(([k, l]) => ({ label: l, style: pill(s.tktSale === k), pick: () => this.setState({ tktSale: k }) })),
       mineLocked: !s.logged, mineOpen: s.logged, before,
-      cpns,
+      cpns, regenBox: REGEN,
+      regenOpts: [[false, 'Original'], [true, 'Regerado pela organização (04/12)']].map(([v, l]) => ({ label: l, style: pill(!!s.regen === v), pick: () => this.setState({ regen: v, tktSale: 'open' }) })),
       // K06 · Compra em 3 etapas
-      cases: Object.keys(CASEL).map(k => ({ label: CASEL[k], style: pill(s.rcase === k && !s.code), pick: () => this.setState({ rcase: k, code: null, items: null, qty: 1, step: 'ing', payStep: 'form', tried: false, ...(k === 'mixed' ? { sess: 'dom', pay: 'pix', parc: 1 } : {}) }) })),
+      cases: Object.keys(CASEL).map(k => ({ label: CASEL[k], style: pill(s.rcase === k && !s.code), pick: () => this.setState({ rcase: k, code: null, items: null, qty: 1, step: 'ing', payStep: 'form', tried: false, race: false, ...(k === 'mixed' ? { sess: 'dom', pay: 'pix', parc: 1 } : k === 'last' ? { sess: 'sab', pay: 'pix' } : {}) }) })),
       soldOpts: [[false, 'Normal'], [true, 'Sábado esgotado']].map(([v, l]) => ({ label: l, style: pill(!!s.soldOut === v), pick: () => this.setState({ soldOut: v, step: 'ing', sess: v && s.sess === 'sab' ? null : s.sess }) })),
       steps, stIng: step === 'ing', stPart: step === 'part', stPay: step === 'pay',
       rSessions: SESS.map(([id, label, free]) => { const sold = s.soldOut && id === 'sab'; const on = s.sess === id && !sold;
@@ -582,7 +616,11 @@ class Component extends DCLogic {
       soldSuggest: !!s.soldOut && s.sess !== 'dom', pickDom: () => this.setState({ sess: 'dom' }),
       steppers: [['int', 'Inteira', nInt], ['meia', 'Meia-entrada', nMeia]].map(([t, l, n]) => ({ label: l, price: money(PRICE[t]), n, down: () => addStep(t, -1), up: () => addStep(t, 1), downLabel: 'Menos uma ' + l, upLabel: 'Mais uma ' + l })),
       items: itemsV, parts, cpnSum,
-      payFree: step === 'pay' && totalV === 0, payChoose: step === 'pay' && totalV > 0 && !payPix, payPix, payCard: card, payPixInfo: !card,
+      raceOn, raceCode: RACE_CODE,
+      raceLine: 'Resumo atualizado sem o desconto: total ' + money(totalV) + '. Continue sem o cupom ou remova o ingresso.',
+      raceKeep: () => this.setState({ race: false, payStep: 'form', items: items.map(x => ({ ...x, lost: false })) }),
+      raceRemove: () => { const rest = items.filter(x => !x.lost); this.setState({ race: false, payStep: 'form', items: rest.length ? rest : null, step: rest.length ? 'pay' : 'ing', rcase: rest.length ? s.rcase : 'cart' }); },
+      payFree: step === 'pay' && totalV === 0 && !raceOn, payChoose: step === 'pay' && totalV > 0 && !payPix && !raceOn, payPix, payCard: card, payPixInfo: !card,
       freeText: 'Ao confirmar, ' + (plural ? 'os ingressos são emitidos' : 'o ingresso é emitido') + ' e enviado' + (plural ? 's' : '') + ' para o e-mail de cada participante.',
       payOpts: [['pix', 'Pix', 'QR Code ou copia e cola'], ['card', 'Cartão de crédito', 'até 6x sem juros · até 12x']].map(([k, l, sub]) => ({ label: l, sub, on: s.pay === k ? 'true' : 'false', style: 'display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:8px;font:inherit;text-align:left;color:#0B1533;cursor:pointer;border:1px solid ' + (s.pay === k ? '#1D4ED8' : '#DDE5F2') + ';background:' + (s.pay === k ? '#E6EDFA' : '#FFFFFF'), pick: () => this.setState({ pay: k }) })),
       parcHint: '1x a ' + CARD.free + 'x sem juros; ' + (CARD.free + 1) + 'x a ' + CARD.max + 'x com acréscimo',
@@ -592,14 +630,14 @@ class Component extends DCLogic {
       simTktPaid: () => finish('pix'), changePay: () => this.setState({ payStep: 'form', pixCopied: false }),
       // Resumo (visível em todas as etapas)
       sumSess: s.sess ? sessLabel(s.sess) : 'Escolha a sessão',
-      sumLines: items.map((it, i) => ({ label: (it.t === 'int' ? 'Inteira' : 'Meia') + (step !== 'ing' && it.name ? ' · ' + it.name : ' · ingresso ' + (i + 1)), price: money(PRICE[it.t]), hasDisc: ev[i].disc > 0, discLabel: 'Cupom ' + codes[i] + ' (' + ev[i].pct + '%)', disc: '− ' + money(ev[i].disc) })),
+      sumLines: items.map((it, i) => ({ label: (it.t === 'int' ? 'Inteira' : 'Meia') + (step !== 'ing' && it.name ? ' · ' + it.name : ' · ingresso ' + (i + 1)) + (it.lost ? ' (sem cupom)' : ''), price: money(PRICE[it.t]), hasDisc: ev[i].disc > 0, discLabel: 'Cupom ' + codes[i] + ' (' + ev[i].pct + '%)', disc: '− ' + money(ev[i].disc) })),
       sumSub: money(base), sumDisc: discV ? '− ' + money(discV) : 'R$ 0,00', sumTotal: money(totalV),
       sumCard: step === 'pay' && card && pc.acr > 0, sumCardLine: 'No cartão em ' + pc.n + 'x: ' + money(pc.total),
       resInfo: step === 'ing', resOn: step !== 'ing', resEnd: '14:35', resLeft: step === 'part' ? '4:12' : '3:05',
       visitorBox: step === 'ing' && !s.logged, cartSaved: step === 'ing' && s.logged,
-      mainShow: !payPix, next, nextLabel,
+      mainShow: !payPix && !raceOn, next, nextLabel,
       nextStyle: 'min-height:48px;border:0;border-radius:6px;font:inherit;font-size:15px;font-weight:600;' + (canNext ? 'background:#1D4ED8;color:#FFFFFF;cursor:pointer' : 'background:#F4F7FC;color:#5F6C88;cursor:not-allowed'),
-      backShow: step !== 'ing' && !payPix, back: () => this.setState({ step: step === 'pay' ? 'part' : 'ing', payStep: 'form' }),
+      backShow: step !== 'ing' && !payPix && !raceOn, back: () => this.setState({ step: step === 'pay' ? 'part' : 'ing', payStep: 'form' }),
       // Compra confirmada
       doneText: DONE_TXT,
       doneSess: s.done ? sessLabel(s.done.sess) + ' · UNIFEMM — Auditório principal' : '',
