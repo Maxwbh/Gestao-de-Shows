@@ -90,6 +90,7 @@ Regras que valem para todos os cadastros estão na HU-177.
 - E-mail de confirmação enviado; conta só compra após confirmar e-mail ou concluir login social.
 - Aceite de Termos de Uso e Política de Privacidade registrado com data/hora.
 - **Compra só com conta (usuário, 04/12/2026):** para comprar kit ou ingresso, o comprador precisa estar logado. Não existe compra como convidado. Os dados do titular (nome, CPF, e-mail) vêm da conta.
+- **Carrinho do visitante** (usuário, 04/12/2026): sem login, o visitante navega e adiciona ingressos ao carrinho. O login é pedido ao aplicar cupom ou continuar a compra; depois de entrar, volta ao carrinho como estava. O carrinho fica gravado.
 - **Finalidade do CPF** (usuário, 04/12/2026): o CPF fica na conta do comprador e vem dela em toda compra (kit, ingresso, kit emitido sem cobrança, cupom de cortesia). Nenhuma tela de compra pede CPF digitado. A portaria e o atendimento buscam por ele, sempre mascarado na tela.
 
 ### HU-002 — Login e recuperação de senha · M · SY
@@ -840,6 +841,8 @@ E vejo um contador regressivo
 E se o tempo expirar os ingressos voltam ao estoque e sou informado
 ```
 - Controle de concorrência: nunca vender acima da capacidade (sem overbooking).
+- O checkout começa quando o comprador **logado** sai da etapa Ingressos ("Continuar com N ingressos", HU-165). O carrinho do visitante e o carrinho gravado não reservam lugar; o resumo avisa "Os lugares só ficam reservados ao continuar, por 5 min" (usuário, 04/12/2026).
+- Ao voltar a um carrinho gravado, a disponibilidade e os preços são conferidos de novo; ingresso que esgotou é indicado antes de continuar.
 
 ### HU-051 — Dados dos participantes · M · SY/OD
 **Como** comprador, **quero** informar os dados de cada participante e responder às perguntas do evento, **para** emitir ingressos nominais.
@@ -877,6 +880,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 **Critérios de aceite**
 - Cobrança Pix dinâmica pela API do banco único da conta de recebimento (caminho On), com a chave Pix da conta (HU-007); a confirmação chega sozinha pelo aviso de pagamento da Cobranca-API (HU-121). Não há Pix com QR estático.
 - QR Code expira junto com a reserva.
+- Tela do Pix: "Aguardando pagamento", QR Code, **Copiar código Pix**, valor e horário de vencimento. Confirmado o pagamento, muda sozinha para **Compra confirmada** com **Ver meus ingressos** (usuário, 04/12/2026).
 - **Taxa do Pix (pesquisado em 03/12/2026):** no C6 o Pix é gratuito para conta PJ, inclusive no link de pagamento (recebimento na hora); a tarifa de R$ 0,35 por operação vale só para cartão. Fontes: [Link de Pagamento C6](https://www.c6bank.com.br/link-de-pagamento), [Pix gratuito para PJ](https://www.c6bank.com.br/blog/cliente-pj-do-c6-bank-tem-pix-gratuito-e-ilimitado). Conferir na tabela de tarifas do contrato da produtora; se houver tarifa, ela fica com a produtora (sem acréscimo ao comprador).
 - Ingresso emitido automaticamente após a confirmação (HU-056).
 
@@ -2018,9 +2022,15 @@ Quando a compradora escolhe 1 Inteira (R$ 80,00) na tela de compra e inclui o cu
 Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 ```
 - A tela **Compra** atende pedidos com ou sem cupons. Cada ingresso pode receber um cupom elegível distinto ou permanecer sem cupom no mesmo pedido. O link do cupom abre essa tela com o código já preenchido.
-- O comprador precisa estar logado (HU-001). Quem abre o link do cupom sem estar logado entra ou cria a conta e volta à tela de compra com o cupom preenchido.
+- **Compra em 3 etapas** (usuário, 04/12/2026), com o total visível em todas e **Voltar** para editar o pedido:
+  1. **Ingressos:** sessão com disponibilidade, tipo e quantidade, "Tenho um cupom" em cada Inteira e resumo com subtotal, desconto, taxa e total; o desconto aparece no resumo assim que o cupom é aplicado. Botão "Continuar com N ingressos".
+  2. **Participantes:** nome e e-mail de cada ingresso (HU-051), com "Usar meus dados" no primeiro e o aviso "Enviaremos cada ingresso para o e-mail do participante". Botão "Ir para pagamento".
+  3. **Pagamento:** Pix ou cartão, conforme os meios aceitos (HU-053, HU-054), com o total visível. Total R$ 0,00: sem meio de pagamento; o botão é **Confirmar ingresso** (HU-120).
+- Confirmado o pagamento, a tela muda para **Compra confirmada** com **Ver meus ingressos** (HU-060).
+- **Login e carrinho** (usuário, 04/12/2026): o visitante pode escolher a sessão e adicionar ingressos ao carrinho sem entrar. Para **aplicar cupom** ou **continuar** para os participantes e o pagamento, precisa entrar ou criar a conta (HU-001) e volta à Compra com o carrinho como estava. O carrinho fica gravado na conta e é encontrado ao voltar. O carrinho do visitante não reserva lugar; a reserva começa quando o comprador logado continua da etapa 1 (HU-050).
+- Quem abre o link do cupom sem estar logado entra ou cria a conta e volta à Compra com o cupom preenchido.
 - A tela de compra mostra a disponibilidade de cada sessão e, no resumo, Inteira, desconto aplicado e total (matriz de UX do comprador, 04/12/2026).
-- **Total R$ 0,00:** o botão é **Confirmar ingresso** e não há tela de pagamento; o comprador vai direto ao ingresso pronto (HU-120, HU-060).
+- **Total R$ 0,00:** a etapa de pagamento só mostra o resumo e o botão **Confirmar ingresso**, sem meio de pagamento; o comprador vai direto ao ingresso pronto (HU-120, HU-060).
 - **Sessão esgotada:** a sessão aparece como "Esgotada" e a tela sugere a outra sessão, se tiver lugares (ex.: "Domingo 20/12 tem 235 lugares"). O cupom continua Disponível.
 - Quem usa o cupom pode ser o titular do kit ou qualquer pessoa que recebeu o código; o cupom fica vinculado à conta de quem comprou o ingresso.
 - O cupom vale para **1 ingresso Inteira** do espetáculo, em qualquer lugar. Para mais ingressos, um cupom por ingresso, no mesmo pedido ("+ Adicionar outro cupom") ou em compras separadas (usuário, 04/12/2026).
