@@ -38,7 +38,7 @@ Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o có
 | `Financeiro.dc.html` | F01–F03 · Recebimentos e resultado, reembolsos, conciliação | Administração |
 | `PainelEvento.dc.html` | E01–E06 · Visão geral, participantes, cortesias, perguntas, adiar/cancelar, equipe da portaria | Operação |
 | `Relatorios.dc.html` | R01 · Catálogo de relatórios e prévia de check-in | Operação |
-| `Portaria.dc.html` | P01–P03 · Leitura de QR, alertas de meia-entrada, busca manual (celular) | Operação |
+| `Portaria.dc.html` | P01–P08 · Portaria com seletor "Ver como: Operador \| Responsável". Operador (celular, Leitor 1): P01 Ler QR, P02 meia-entrada, P03 Buscar ingresso (`P03-confirmar`), P04 Confirmar sessão; estados `P01-outra-sessao`, `P01-ja-usado` (dois leitores), `P01-sem-conexao`, `P01-consultando`, `P01-ja-confirmada`, `P01-revogado`. Responsável (Administrador ou Produtor): P05 Visão geral (contagem por sessão), P06 Equipe, P07 Ocorrências, P08 Testar leitor | Operação |
 | `canvas.json` | Posição e título de cada quadro no canvas | — |
 
 ## Observações

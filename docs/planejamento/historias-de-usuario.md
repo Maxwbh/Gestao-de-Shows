@@ -1073,6 +1073,18 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 
 <a href="../assets/telas/P01.png"><img src="../assets/telas/P01.png" alt="P01 · Portaria: leitura do QR" width="720"></a>
 
+<a href="../assets/telas/P01-outra-sessao.png"><img src="../assets/telas/P01-outra-sessao.png" alt="P01-outra-sessao · Ingresso de outra sessão recusado" width="720"></a>
+
+<a href="../assets/telas/P01-ja-usado.png"><img src="../assets/telas/P01-ja-usado.png" alt="P01-ja-usado · Mesmo ingresso em dois leitores" width="720"></a>
+
+<a href="../assets/telas/P01-ja-confirmada.png"><img src="../assets/telas/P01-ja-confirmada.png" alt="P01-ja-confirmada · Entrada já confirmada neste leitor" width="720"></a>
+
+<a href="../assets/telas/P01-sem-conexao.png"><img src="../assets/telas/P01-sem-conexao.png" alt="P01-sem-conexao · Sem conexão · entrada não confirmada" width="720"></a>
+
+<a href="../assets/telas/P01-consultando.png"><img src="../assets/telas/P01-consultando.png" alt="P01-consultando · Consultando o resultado" width="720"></a>
+
+<a href="../assets/telas/P01-revogado.png"><img src="../assets/telas/P01-revogado.png" alt="P01-revogado · Acesso revogado" width="720"></a>
+
 <!-- /telas -->
 
 <!-- telas-adm -->
@@ -1110,6 +1122,8 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 **Tela no protótipo:** P03 Portaria: busca manual
 
 <a href="../assets/telas/P03.png"><img src="../assets/telas/P03.png" alt="P03 · Portaria: busca manual" width="720"></a>
+
+<a href="../assets/telas/P03-confirmar.png"><img src="../assets/telas/P03-confirmar.png" alt="P03-confirmar · Busca manual: confirmar entrada" width="720"></a>
 
 <!-- /telas -->
 
@@ -1162,6 +1176,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 ### HU-075 — Painel de entrada em tempo real · M (contagem básica) · SY
 **Como** produtor, **quero** ver quantos participantes já entraram e quantos faltam, por sessão e portão, **para** gerenciar a lotação.
 
+<!-- telas -->
+**Tela no protótipo:** P05 Portaria
+
+<a href="../assets/telas/P05.png"><img src="../assets/telas/P05.png" alt="P05 · Visão geral: contagem por sessão" width="720"></a>
+
+<!-- /telas -->
+
 > A contagem básica por sessão entrou no MVP (usuário, 04/12/2026). Portões, gráfico por horário e painel completo ficam para a Release 2.
 
 **Critérios de aceite**
@@ -1175,6 +1196,13 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 ### HU-077 — Desfazer check-in · S · NV
 **Como** operador com permissão, **quero** desfazer um check-in feito por engano, **para** corrigir o registro (com auditoria).
+
+<!-- telas -->
+**Tela no protótipo:** P07 Portaria
+
+<a href="../assets/telas/P07.png"><img src="../assets/telas/P07.png" alt="P07 · Ocorrências, desfazer fora do MVP" width="720"></a>
+
+<!-- /telas -->
 
 > Fica fora do MVP (usuário, 04/12/2026); os critérios abaixo orientam a Release 2.
 
@@ -2220,6 +2248,12 @@ Cenário: Abrir a venda de ingressos manualmente
 **Tela no protótipo:** E06 Equipe da portaria
 
 <a href="../assets/telas/E06.png"><img src="../assets/telas/E06.png" alt="E06 · Equipe da portaria" width="720"></a>
+
+<a href="../assets/telas/P04.png"><img src="../assets/telas/P04.png" alt="P04 · Confirmar sessão" width="720"></a>
+
+<a href="../assets/telas/P06.png"><img src="../assets/telas/P06.png" alt="P06 · Equipe: ativos, revogados e validade" width="720"></a>
+
+<a href="../assets/telas/P08.png"><img src="../assets/telas/P08.png" alt="P08 · Testar leitor (modo de teste)" width="720"></a>
 
 <!-- /telas -->
 

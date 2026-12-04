@@ -18,123 +18,406 @@ a{color:#1D4ED8}a:hover{color:#1E40AF}
 input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
 </style>
 </helmet>
-<div style="font-family: Inter, system-ui, sans-serif; color: #0B1533; background: #F4F7FC; min-height: 920px; position: relative">
-
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B1533; background: #F4F7FC; min-height: 1000px; position: relative">
 
   <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; background: #FFFFFF; border-bottom: 1px solid #DDE5F2">
     <a href="PainelEvento.dc.html" style="color: #5F6C88; font-size: 14px; text-decoration: none">← Painel do evento</a>
     <strong style="color: #0D1B4B; font-weight: 800; font-size: 18px">Gestão de Shows · Portaria</strong>
-    <span style="font-size: 14px; color: #5F6C88">Tela do celular do operador</span>
+    <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 14px; color: #5F6C88">Ver como:</span><sc-for list="{{ views }}" as="v" hint-placeholder-count="2"><button onClick="{{ v.go }}" style="{{ v.style }}">{{ v.label }}</button></sc-for></div>
   </header>
-  <main style="max-width: 1100px; margin: 0 auto; padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; align-items: flex-start">
-    <div style="width: 390px; min-height: 780px; border: 10px solid #0B1533; border-radius: 36px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column">
-      <div style="padding: 14px 16px 10px; background: #0D1B4B; color: #FFFFFF">
-        <div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-size: 15px">Festival Expressar 2026</strong><span style="font-size: 12px; opacity: 0.8">Eva · Sáb 19/12 · Entrada principal</span></div>
-        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px"><span style="font-size: 28px; font-weight: 800">{{ present }}</span><span style="font-size: 13px; opacity: 0.85">presentes de 412 vendidos · {{ pctTxt }}</span></div>
-        <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); margin-top: 6px"><div style="{{ barStyle }}"></div></div>
-      </div>
-      <div style="display: flex; border-bottom: 1px solid #DDE5F2"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" style="{{ t.style }}; flex: 1">{{ t.label }}</button></sc-for></div>
 
-      <div style="{{ scanShow }}; flex: 1">
-        <div style="{{ camShow }}">
+  <main style="max-width: 1216px; margin: 0 auto; padding: 28px 32px; display: flex; gap: 24px; justify-content: center; align-items: flex-start">
+
+    <sc-if value="{{ isResp }}" hint-placeholder-val="{{ false }}">
+      <aside style="width: 220px; flex: none; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+        <div style="padding: 4px 8px 10px; border-bottom: 1px solid #DDE5F2; margin-bottom: 6px"><strong style="display: block; font-size: 14px">Festival Expressar 2026</strong><span style="font-size: 12px; color: #5F6C88">Bruno Costa · Produtor</span></div>
+        <sc-for list="{{ menu }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.go }}" style="{{ m.style }}">{{ m.label }}<span style="font-size: 12px; font-weight: 500; color: #5F6C88">{{ m.sub }}</span></button></sc-for>
+        <div style="border-top: 1px solid #DDE5F2; margin: 6px 0"></div>
+        <button onClick="{{ testBtn.go }}" style="{{ testBtn.style }}">Testar leitor<span style="font-size: 12px; font-weight: 500; color: #5F6C88">P08 · antes do evento</span></button>
+        <p style="margin: 10px 8px 4px; font-size: 12px; line-height: 1.5; color: #5F6C88">Responsável pela portaria: Administrador ou Produtor do evento (HU-005). Sem perfil próprio no MVP.</p>
+      </aside>
+    </sc-if>
+
+    <sc-if value="{{ phoneOn }}" hint-placeholder-val="{{ true }}">
+      <div style="width: 390px; flex: none; min-height: 780px; border: 10px solid #0B1533; border-radius: 36px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column">
+        <div style="padding: 14px 16px 12px; background: #0D1B4B; color: #FFFFFF">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><strong style="font-size: 15px">Festival Expressar 2026</strong><span style="font-size: 12px; opacity: 0.8">{{ ph.who }}</span></div>
+          <div style="font-size: 14px; font-weight: 600; margin-top: 4px">{{ ph.sessLine }}</div>
+          <sc-if value="{{ ph.countOn }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px"><span style="font-size: 13px; opacity: 0.9">{{ ph.countTxt }}</span><button onClick="{{ ph.swap }}" style="{{ ph.swapStyle }}">Trocar sessão</button></div>
+            <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); margin-top: 6px"><div style="{{ ph.barStyle }}"></div></div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ ph.test }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 9px 12px; background: repeating-linear-gradient(135deg, #FDE68A 0 12px, #FCD34D 12px 24px); color: #6B3E00; font-size: 14px; font-weight: 800; text-align: center; border-bottom: 1px solid #F3D19C">Modo de teste · não conta presença</div>
+        </sc-if>
+
+        <sc-if value="{{ ph.pickOn }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 20px 16px; display: flex; flex-direction: column; gap: 12px">
+            <strong style="font-size: 20px">Confirme a sessão de trabalho</strong>
+            <span style="font-size: 14px; color: #5F6C88; line-height: 1.5">As leituras valem só para esta sessão. Para mudar depois, use "Trocar sessão" e escolha de novo.</span>
+            <sc-for list="{{ ph.sessOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.go }}" style="{{ o.style }}"><strong style="font-size: 16px">{{ o.mark }} {{ o.label }}</strong><span style="font-size: 13px; color: #5F6C88">{{ o.sub }}</span></button></sc-for>
+            <span style="font-size: 13px; color: #5F6C88">Entrada principal (única entrada no MVP)</span>
+            <button onClick="{{ ph.confirmSess }}" style="{{ ph.confirmStyle }}">Confirmar sessão</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ ph.tabsOn }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; border-bottom: 1px solid #DDE5F2"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" style="{{ t.style }}; flex: 1">{{ t.label }}</button></sc-for></div>
+        </sc-if>
+
+        <sc-if value="{{ ph.resOn }}" hint-placeholder-val="{{ false }}">
+          <div style="{{ res.box }}">
+            <div style="font-size: 56px; line-height: 1; font-weight: 800">{{ res.icon }}</div>
+            <strong style="display: block; font-size: 26px; margin-top: 8px">{{ res.title }}</strong>
+            <span style="display: block; font-size: 15px; margin-top: 6px; opacity: 0.95; line-height: 1.4">{{ res.sub }}</span>
+          </div>
+          <div style="padding: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 15px">
+            <sc-for list="{{ res.lines }}" as="l" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #DDE5F2; padding: 8px 0"><span style="color: #5F6C88">{{ l.k }}</span><strong style="text-align: right">{{ l.v }}</strong></div></sc-for>
+            <div style="{{ res.alertStyle }}">{{ res.alert }}</div>
+            <div style="display: flex; gap: 8px; margin-top: 8px">
+              <button onClick="{{ res.a2 }}" style="{{ res.a2s }}">{{ res.a2l }}</button>
+              <button onClick="{{ res.next }}" style="{{ res.nexts }}">{{ res.nextl }}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ ph.camOn }}" hint-placeholder-val="{{ true }}">
           <div style="margin: 16px; height: 300px; border-radius: 16px; background: #111827; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center">
             <div style="width: 190px; height: 190px; border: 3px solid #06B6D4; border-radius: 16px; box-shadow: 0 0 0 999px rgba(0,0,0,0.25)"></div>
             <span style="position: absolute; bottom: 14px; color: #FFFFFF; font-size: 13px">Aponte para o QR Code do ingresso</span>
           </div>
-          <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 8px">
-            <span style="font-size: 12px; color: #5F6C88">(protótipo) simular leitura:</span>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><sc-for list="{{ sims }}" as="m" hint-placeholder-count="4"><button onClick="{{ m.go }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; min-height: 44px">{{ m.label }}</button></sc-for></div>
+          <div style="padding: 0 16px 16px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 12px; color: #5F6C88">{{ ph.simsHint }}</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><sc-for list="{{ sims }}" as="m" hint-placeholder-count="4"><button onClick="{{ m.go }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ m.label }}</button></sc-for></div>
           </div>
-        </div>
-        <div style="{{ resShow }}">
-          <div style="{{ res.box }}">
-            <div style="font-size: 56px; line-height: 1; font-weight: 800">{{ res.icon }}</div>
-            <strong style="display: block; font-size: 26px; margin-top: 8px">{{ res.title }}</strong>
-            <span style="display: block; font-size: 15px; margin-top: 6px; opacity: 0.95">{{ res.sub }}</span>
+        </sc-if>
+
+        <sc-if value="{{ ph.manOn }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 16px">
+            <input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="silva" aria-label="Buscar por nome, CPF ou pedido">
+            <span style="display: block; font-size: 12px; color: #5F6C88; margin: 6px 0 4px">Nome, CPF ou nº do pedido · CPF sempre mascarado</span>
+            <sc-for list="{{ found }}" as="f" hint-placeholder-count="4">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #DDE5F2">
+                <div style="min-width: 0"><strong style="display: block">{{ f.n }}</strong><span style="display: block; font-size: 13px; color: #5F6C88">{{ f.d }}</span><span style="{{ f.b }}; margin-top: 4px">{{ f.sit }}</span></div>
+                <button onClick="{{ f.go }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; flex: none">Ver</button>
+              </div>
+            </sc-for>
           </div>
+        </sc-if>
+
+        <sc-if value="{{ ph.sheetOn }}" hint-placeholder-val="{{ false }}">
           <div style="padding: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 15px">
-            <sc-for list="{{ res.lines }}" as="l" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; border-bottom: 1px solid #DDE5F2; padding: 8px 0"><span style="color: #5F6C88">{{ l.k }}</span><strong>{{ l.v }}</strong></div></sc-for>
-            <div style="{{ res.alertStyle }}">{{ res.alert }}</div>
-            <div style="display: flex; gap: 8px; margin-top: 8px">
-              <button onClick="{{ res.a2 }}" style="{{ res.a2s }}">{{ res.a2l }}</button>
-              <button onClick="{{ next }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; flex: 1; min-height: 52px; font-size: 16px">Próximo</button>
+            <button onClick="{{ sh.back }}" style="align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; cursor: pointer">← Voltar à busca</button>
+            <strong style="font-size: 22px">{{ sh.n }}</strong>
+            <sc-for list="{{ sh.lines }}" as="l" hint-placeholder-count="5"><div style="display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #DDE5F2; padding: 8px 0"><span style="color: #5F6C88">{{ l.k }}</span><strong style="text-align: right">{{ l.v }}</strong></div></sc-for>
+            <sc-if value="{{ sh.meia }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top: 6px; padding: 12px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">Meia-entrada: peça a Carteira de Identificação Estudantil antes de registrar. Sem documento: não liberar; orientar a pagar a diferença na bilheteria.</div>
+              <button onClick="{{ sh.doc }}" style="{{ sh.docStyle }}">{{ sh.docLabel }}</button>
+            </sc-if>
+            <button onClick="{{ sh.confirm }}" style="{{ sh.cs }}">Confirmar entrada</button>
+            <span style="font-size: 12px; color: #5F6C88; line-height: 1.5">Mesmas regras do QR. O registro guarda leitor, operador, hora e origem (busca), sem anexar documento.</span>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ respContent }}" hint-placeholder-val="{{ false }}">
+      <section style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+          <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 26px">{{ r.title }}</h1>
+          <sc-if value="{{ r.pillsOn }}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 8px"><sc-for list="{{ r.pills }}" as="p" hint-placeholder-count="2"><button onClick="{{ p.go }}" style="{{ p.style }}">{{ p.label }}</button></sc-for></div></sc-if>
+        </div>
+
+        <sc-if value="{{ r.geral }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: #5F6C88"><span>Festival Expressar 2026 · {{ r.sessLabel }} · Entrada principal</span><span style="display: flex; align-items: center; gap: 8px">Atualizado às {{ r.upd }}<button onClick="{{ r.refresh }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Atualizar</button></span></div>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px">
+            <sc-for list="{{ r.tiles }}" as="t" hint-placeholder-count="4"><div style="{{ t.style }}"><span style="font-size: 13px; color: #5F6C88">{{ t.k }}</span><strong style="display: block; font-size: 32px; font-weight: 800; margin: 4px 0">{{ t.v }}</strong><span style="font-size: 12px; color: #5F6C88">{{ t.sub }}</span></div></sc-for>
+          </div>
+          <div style="height: 10px; border-radius: 5px; background: #DDE5F2"><div style="{{ r.bar }}"></div></div>
+          <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; align-items: start">
+            <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px">
+              <strong style="display: block; font-size: 14px; margin-bottom: 6px">Recusas nesta sessão</strong>
+              <sc-for list="{{ r.why }}" as="w" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; font-size: 14px; padding: 7px 0; border-top: 1px solid #DDE5F2"><span>{{ w.k }}</span><strong>{{ w.v }}</strong></div></sc-for>
+              <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 7px 0; border-top: 1px solid #DDE5F2; color: #5F6C88"><span>Falhas de conexão (fora das recusas)</span><strong>{{ r.fails }}</strong></div>
+              <button onClick="{{ r.toOc }}" style="margin-top: 8px; min-height: 36px; padding: 0; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; cursor: pointer">Ver ocorrências →</button>
+            </div>
+            <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px">
+              <strong style="display: block; font-size: 14px; margin-bottom: 6px">Todas as sessões</strong>
+              <div style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr 1fr; gap: 8px; font-size: 12px; color: #5F6C88; padding: 6px 0"><span>Sessão</span><span>Válidos</span><span>Presentes</span><span>Ainda não entraram</span><span>Recusas</span></div>
+              <sc-for list="{{ r.all }}" as="a" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr 1fr; gap: 8px; font-size: 14px; padding: 8px 0; border-top: 1px solid #DDE5F2"><strong>{{ a.s }}</strong><span>{{ a.val }}</span><span>{{ a.pres }}</span><span>{{ a.falta }}</span><span>{{ a.rec }}</span></div></sc-for>
             </div>
           </div>
-        </div>
-      </div>
+          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">Contagem básica do MVP (HU-075): válidos são os ingressos emitidos aptos; recusas ficam à parte e não somam na presença. Portões e painel completo: Release 2. Totais para o encerramento: relatório de check-in (HU-103).</div>
+        </sc-if>
 
-      <div style="{{ manShow }}; padding: 16px">
-        <input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="silva" aria-label="Buscar por nome, CPF ou pedido">
-        <span style="display: block; font-size: 12px; color: #5F6C88; margin: 6px 0 10px">Nome, CPF ou nº do pedido</span>
-        <sc-for list="{{ found }}" as="f" hint-placeholder-count="3">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #DDE5F2">
-            <div><strong style="display: block">{{ f.n }}</strong><span style="font-size: 13px; color: #5F6C88">{{ f.d }}</span></div>
-            <button onClick="{{ f.go }}" style="{{ f.s }}">{{ f.l }}</button>
+        <sc-if value="{{ r.equipe }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 14px; color: #5F6C88">Festival Expressar 2026 · operadores com perfil Portaria. Cada um confirma a sessão no celular ao entrar.</span>
+          <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 4px 16px">
+            <div style="display: grid; grid-template-columns: 1.3fr 1.4fr 0.9fr 0.9fr 1.3fr 1fr; gap: 10px; font-size: 12px; color: #5F6C88; padding: 10px 0"><span>Operador</span><span>Sessão em uso</span><span>Leitor</span><span>Situação</span><span>Acesso até</span><span></span></div>
+            <sc-for list="{{ r.team }}" as="e" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: 1.3fr 1.4fr 0.9fr 0.9fr 1.3fr 1fr; gap: 10px; align-items: center; font-size: 14px; padding: 10px 0; border-top: 1px solid #DDE5F2"><strong>{{ e.n }}</strong><span>{{ e.sess }}</span><span>{{ e.dev }}</span><span><span style="{{ e.b }}">{{ e.st }}</span></span><span>{{ e.until }}</span><button onClick="{{ e.go }}" style="{{ e.bs }}">{{ e.bl }}</button></div></sc-for>
           </div>
-        </sc-for>
-      </div>
-    </div>
+          <sc-if value="{{ r.revNote }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F5C2BC; color: #7A1A12; font-size: 14px; line-height: 1.5"><span>{{ r.revTxt }}</span><button onClick="{{ r.seeOp }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #B42318; border-radius: 6px; background: #FFFFFF; color: #B42318; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; flex: none">Ver como Eva</button></div>
+          </sc-if>
+          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">Revogar bloqueia a próxima leitura, mesmo com a tela aberta. O acesso expira sozinho 24 h após o fim do evento (Dom 20/12 · 19:00). Para atribuir operadores: Painel do evento › Portaria (E06).</div>
+        </sc-if>
 
-    <div style="flex: 1 1 360px; max-width: 460px; display: flex; flex-direction: column; gap: 12px">
-      <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px; font-size: 26px">Portaria (P01–P03)</h1>
-      <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px; font-size: 14px; line-height: 1.6">
-        <strong>P01 · Leitura de QR</strong> (HU-070): tela inteira verde ou vermelha, legível a 1 m; nome, sessão e tipo (Inteira ou Meia; sem lugar marcado). Ingresso já usado mostra hora e portão do primeiro uso.<br>
-        <strong>P02 · Alertas</strong> (HU-074): meia-entrada em amarelo, pedindo o documento cadastrado no tipo de entrada; sem documento, "Recusar" ou "Cobrar diferença" (na bilheteria).<br>
-        <strong>P03 · Busca manual</strong> (HU-071): por nome, CPF ou pedido, quando o QR não lê.<br>
-        <strong>Acesso</strong> (HU-176): só eventos atribuídos; termina 24 h depois da última sessão.
+        <sc-if value="{{ r.ocor }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 14px; color: #5F6C88">{{ r.ocSum }}</span>
+          <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 4px 16px">
+            <div style="display: grid; grid-template-columns: 0.8fr 1.7fr 2.2fr 0.9fr 0.6fr; gap: 10px; font-size: 12px; color: #5F6C88; padding: 10px 0"><span>Hora</span><span>Ingresso / código</span><span>Motivo</span><span>Leitor</span><span>Origem</span></div>
+            <sc-for list="{{ r.oc }}" as="o" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: 0.8fr 1.7fr 2.2fr 0.9fr 0.6fr; gap: 10px; align-items: center; font-size: 13px; padding: 9px 0; border-top: 1px solid #DDE5F2"><span style="font-family: 'JetBrains Mono', monospace">{{ o.h }}</span><span>{{ o.code }}</span><span><span style="{{ o.b }}; white-space: normal">{{ o.mot }}</span></span><span>{{ o.op }}</span><span>{{ o.orig }}</span></div></sc-for>
+            <sc-if value="{{ r.ocEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 0; border-top: 1px solid #DDE5F2; font-size: 14px; color: #5F6C88">Nenhuma ocorrência nesta sessão.</div></sc-if>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: #5F6C88"><button aria-disabled="true" style="min-height: 40px; padding: 0 14px; border: 1px dashed #CBD5E1; border-radius: 6px; background: #F4F7FC; color: #94A3B8; font: inherit; font-size: 13px; font-weight: 600; cursor: not-allowed">Desfazer entrada</button><span>Próxima versão (HU-077, Release 2). No MVP não há reversão.</span></div>
+        </sc-if>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ notesOn }}" hint-placeholder-val="{{ true }}">
+      <div style="flex: 1 1 340px; max-width: 460px; display: flex; flex-direction: column; gap: 12px">
+        <sc-if value="{{ opNotes }}" hint-placeholder-val="{{ true }}">
+          <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 26px">Portaria · operador</h1>
+          <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px; font-size: 14px; line-height: 1.6">
+            Menu do perfil Portaria: só <strong>Ler QR</strong> e <strong>Buscar ingresso</strong>; evento e sessão sempre no topo.<br>
+            <strong>P01 · Ler QR</strong> (HU-070): verde ou vermelho, legível a 1 m. Recusa ingresso de outra sessão; um ingresso = uma entrada, registrada por ingresso + leitor; em dois leitores, só a primeira leitura vale.<br>
+            <strong>P02 · Meia-entrada</strong> (HU-074): conferir o documento antes de registrar.<br>
+            <strong>P03 · Buscar ingresso</strong> (HU-071): mesmas regras do QR, registra o leitor; nome, sessão, tipo, situação e CPF mascarado antes de confirmar.<br>
+            <strong>P04 · Confirmar sessão</strong> (HU-176): ao entrar e ao trocar de sessão.<br>
+            <strong>Sem conexão</strong> (HU-072): MVP online; nunca liberar sem confirmação. Offline: Release 2.
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px"><strong style="display: block; margin-bottom: 8px; font-size: 14px">Mais situações (protótipo)</strong>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><sc-for list="{{ more }}" as="m" hint-placeholder-count="5"><button onClick="{{ m.go }}" style="min-height: 40px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left">{{ m.label }}</button></sc-for></div>
+            <span style="display: block; margin-top: 8px; font-size: 12px; color: #5F6C88">Revogar o acesso: Ver como Responsável › Equipe.</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ testNotes }}" hint-placeholder-val="{{ false }}">
+          <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 26px">Testar leitor (P08)</h1>
+          <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px; font-size: 14px; line-height: 1.6">Use antes do evento (HU-176) com ingressos de teste: válido, já usado, sessão errada e meia-entrada. O teste não muda presença, ocorrências nem relatórios.</div>
+        </sc-if>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px"><strong style="display: block; margin-bottom: 4px; font-size: 14px">Presença por sessão</strong>
+          <sc-for list="{{ mini }}" as="a" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 7px 0; border-top: 1px solid #DDE5F2"><strong>{{ a.s }}</strong><span>{{ a.txt }}</span></div></sc-for>
+        </div>
+        <sc-if value="{{ opNotes }}" hint-placeholder-val="{{ true }}">
+          <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px"><strong style="display: block; margin-bottom: 8px; font-size: 14px">Últimas leituras</strong>
+            <sc-for list="{{ log }}" as="l" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 6px 0; border-top: 1px solid #DDE5F2"><span>{{ l.h }} · {{ l.n }} · {{ l.o }}</span><span style="{{ l.b }}">{{ l.r }}</span></div></sc-for>
+          </div>
+        </sc-if>
       </div>
-      <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">MVP com internet. Check-in offline é da Release 2 (HU-072); até lá, imprimir a lista de participantes como plano B.</div>
-      <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px"><strong style="display: block; margin-bottom: 8px; font-size: 14px">Últimas leituras</strong>
-        <sc-for list="{{ log }}" as="l" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-top: 1px solid #DDE5F2"><span>{{ l.h }} · {{ l.n }}</span><span style="{{ l.b }}">{{ l.r }}</span></div></sc-for>
-      </div>
-    </div>
+    </sc-if>
   </main>
 
   <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; border-top: 1px solid #DDE5F2; background: #FFFFFF; font-size: 13px; color: #5F6C88"><span style="display: flex; align-items: center; gap: 10px"><strong style="color: #0D1B4B">Gestão de Shows</strong><span>um projeto</span><span style="padding: 10px; margin: -10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144.10 40.54" height="28" style="height:28px;width:auto;display:block" focusable="false" role="img" aria-label="M&amp;S do Brasil"><g transform="scale(0.8445) translate(-4,-8)"><path fill-rule="evenodd" d="M26.59 55.41 L26.89 55.66 L27.23 55.85 L27.61 55.96 L28 56 L28.39 55.96 L28.77 55.85 L29.11 55.66 L29.41 55.41 L38.59 46.24 L35.76 43.41 L28 51.17 L8.83 32 L28 12.83 L47.17 32 L41.41 37.76 L44.24 40.59 L51.41 33.41 L51.66 33.11 L51.85 32.77 L51.96 32.39 L52 32 L51.96 31.61 L51.85 31.23 L51.66 30.89 L51.41 30.59 L29.41 8.59 L29.11 8.34 L28.77 8.15 L28.39 8.04 L28 8 L27.61 8.04 L27.23 8.15 L26.89 8.34 L26.59 8.59 L4.59 30.59 L4.34 30.89 L4.15 31.23 L4.04 31.61 L4 32 L4.04 32.39 L4.15 32.77 L4.34 33.11 L4.59 33.41 Z" fill="#0D1B4B"/><path fill-rule="evenodd" d="M50.59 55.41 L50.89 55.66 L51.23 55.85 L51.61 55.96 L52 56 L52.39 55.96 L52.77 55.85 L53.11 55.66 L53.41 55.41 L75.41 33.41 L75.66 33.11 L75.85 32.77 L75.96 32.39 L76 32 L75.96 31.61 L75.85 31.23 L75.66 30.89 L75.41 30.59 L53.41 8.59 L53.11 8.34 L52.77 8.15 L52.39 8.04 L52 8 L51.61 8.04 L51.23 8.15 L50.89 8.34 L50.59 8.59 L41.41 17.76 L44.24 20.59 L52 12.83 L71.17 32 L52 51.17 L32.83 32 L38.59 26.24 L35.76 23.41 L28.59 30.59 L28.34 30.89 L28.15 31.23 L28.04 31.61 L28 32 L28.04 32.39 L28.15 32.77 L28.34 33.11 L28.59 33.41 Z" fill="#0891B2"/></g><g transform="translate(70.80,0)"><g transform="translate(0,24.74)"><path d="M2.06 0H6.38V-12.62C6.38 -14.28 6.29 -16.85 6.24 -19.29C7.11 -16.62 7.94 -14.06 8.45 -12.62L13.2 0H16.78L21.5 -12.62C22.03 -14.13 22.88 -16.85 23.76 -19.64C23.69 -17.1 23.61 -14.36 23.61 -12.62V0H27.92V-24.74H21.58L16.85 -11.74C16.4 -10.36 15.61 -7.89 15.02 -5.96C14.44 -7.89 13.65 -10.36 13.18 -11.74L8.37 -24.74H2.06Z" fill="#0D1B4B"/><path transform="translate(29.98)" d="M9.16 0.35C11.49 0.35 13.86 -0.43 15.52 -1.83L17.12 0H21.73L18.11 -4.25C19.57 -6.21 20.25 -8.77 20.25 -11.57H16.58C16.58 -10.03 16.19 -8.57 15.51 -7.3L10.94 -12.67L12.55 -13.83C14.73 -15.42 15.84 -17.32 15.84 -19.44C15.84 -22.63 13.33 -25.02 9.58 -25.02C5.71 -25.02 3.1 -22.5 3.1 -18.99C3.1 -17 3.97 -15.42 5.73 -13.2C2.32 -10.74 1.05 -9.13 1.05 -6.57C1.05 -2.56 4.25 0.35 9.16 0.35ZM13.18 -4.52C12.04 -3.64 10.69 -3.12 9.35 -3.12C7.02 -3.12 5.21 -4.73 5.21 -6.72C5.21 -8.04 5.98 -9.01 7.54 -10.18L7.99 -10.51ZM8.75 -15.27C7.45 -16.88 6.91 -17.83 6.91 -18.91C6.91 -20.5 8.05 -21.55 9.58 -21.55C11.14 -21.55 12.19 -20.49 12.19 -19.22C12.19 -18.29 11.65 -17.3 10.41 -16.42Z" fill="#0891B2"/><path transform="translate(51.55)" d="M11.01 0.4C16.87 0.4 20.54 -2.52 20.54 -7.14C20.54 -10.77 18.23 -12.92 13.1 -14.06L10.59 -14.64C7.37 -15.39 6.09 -16.32 6.09 -17.98C6.09 -20 8.04 -21.42 10.77 -21.42C13.66 -21.42 15.56 -19.84 15.74 -17.23H19.91C19.76 -22.15 16.32 -25.13 10.79 -25.13C5.33 -25.13 1.69 -22.18 1.69 -17.76C1.69 -14.29 3.97 -12.12 8.92 -10.99L11.57 -10.39C14.88 -9.63 16.17 -8.62 16.17 -6.87C16.17 -4.7 14.13 -3.3 11.04 -3.3C7.6 -3.3 5.54 -5.08 5.51 -8.07H1.21C1.21 -2.77 4.88 0.4 11.01 0.4Z" fill="#0D1B4B"/></g><path transform="translate(0.80,40.54)" d="M3.35 0C5.68 0 7.05 -1.44 7.05 -3.83C7.05 -6.2 5.68 -7.64 3.4 -7.64H0.77V0ZM2.14 -1.18V-6.45H3.32C4.89 -6.45 5.7 -5.58 5.7 -3.83C5.7 -2.07 4.89 -1.18 3.29 -1.18ZM13.67 0.1C15.67 0.1 17.18 -1.35 17.18 -3.81C17.18 -6.29 15.67 -7.74 13.67 -7.74C11.67 -7.74 10.16 -6.29 10.16 -3.81C10.16 -1.35 11.67 0.1 13.67 0.1ZM13.67 -1.12C12.42 -1.12 11.54 -2.08 11.54 -3.81C11.54 -5.56 12.42 -6.52 13.67 -6.52C14.92 -6.52 15.8 -5.57 15.8 -3.81C15.8 -2.07 14.92 -1.12 13.67 -1.12ZM25.22 0H28.3C30.05 0 30.91 -0.89 30.91 -2.08C30.91 -3.24 30.09 -3.91 29.28 -3.95V-4.03C30.02 -4.2 30.61 -4.73 30.61 -5.66C30.61 -6.79 29.8 -7.64 28.14 -7.64H25.22ZM26.59 -1.14V-3.39H28.13C28.99 -3.39 29.52 -2.87 29.52 -2.18C29.52 -1.58 29.1 -1.14 28.09 -1.14ZM26.59 -4.38V-6.5H28C28.82 -6.5 29.24 -6.07 29.24 -5.48C29.24 -4.8 28.69 -4.38 27.97 -4.38ZM34.2 0H35.56V-2.8H36.99L38.49 0H40.03L38.37 -3.04C39.27 -3.39 39.74 -4.16 39.74 -5.19C39.74 -6.65 38.81 -7.64 37.05 -7.64H34.2ZM35.56 -3.94V-6.49H36.84C37.88 -6.49 38.34 -6.01 38.34 -5.19C38.34 -4.38 37.88 -3.94 36.85 -3.94ZM42.58 0H44.08L44.71 -1.89H47.56L48.21 0H49.72L46.99 -7.64H45.25ZM45.07 -2.99 45.39 -3.97C45.6 -4.65 45.84 -5.51 46.11 -6.57C46.39 -5.52 46.63 -4.67 46.86 -3.97L47.19 -2.99ZM55.47 0.12C57.29 0.12 58.36 -0.8 58.36 -2.14C58.36 -3.48 57.25 -4.07 56.12 -4.34L55.4 -4.52C54.78 -4.68 54.1 -4.93 54.1 -5.57C54.1 -6.15 54.62 -6.58 55.48 -6.58C56.31 -6.58 56.86 -6.2 56.93 -5.55H58.26C58.22 -6.82 57.14 -7.74 55.51 -7.74C53.91 -7.74 52.72 -6.84 52.72 -5.49C52.72 -4.41 53.47 -3.77 54.75 -3.44L55.61 -3.21C56.44 -3 56.99 -2.75 56.99 -2.15C56.99 -1.5 56.36 -1.05 55.46 -1.05C54.6 -1.05 53.92 -1.44 53.85 -2.25H52.51C52.57 -0.74 53.69 0.12 55.47 0.12ZM63.04 -7.64H61.67V0H63.04ZM66.63 0H71.37V-1.15H68V-7.64H66.63Z" fill="#0D1B4B"/></g></svg>
 </span></span><span>Protótipo · identidade M&amp;S v0.7 (aprovada)</span></footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":920}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
 
 const pill = (on) => 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
 const badge = (k) => 'display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;' + ({ ok: 'background:#E5F5EC;color:#047857', warn: 'background:#FFF4E0;color:#6B3E00', err: 'background:#FDECEA;color:#B42318', neu: 'background:#F4F7FC;color:#5F6C88', inf: 'background:#E6F3FA;color:#0369A1', blue: 'background:#E6EDFA;color:#1E3A8A' })[k];
 const sideBtn = (on) => 'display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:8px;text-align:left;font:inherit;font-size:14px;cursor:pointer;background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
 const tabBtn = (on) => 'min-height:44px;padding:0 14px;border:0;border-bottom:3px solid ' + (on ? '#1D4ED8' : 'transparent') + ';background:none;font:inherit;font-size:14px;cursor:pointer;color:' + (on ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (on ? '700' : '500');
-const sw = (on) => ({ track: 'flex:none;width:44px;height:26px;border-radius:999px;position:relative;background:' + (on ? '#1D4ED8' : '#CBD5E1'), knob: 'position:absolute;top:3px;left:' + (on ? '21px' : '3px') + ';width:20px;height:20px;border-radius:50%;background:#FFFFFF' });
-const show = (on) => on ? 'display:block' : 'display:none';
-const showf = (on) => on ? 'display:flex' : 'display:none';
+const big = 'min-height:52px;padding:0 14px;border-radius:6px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;flex:1;';
+const alertBox = { warn: 'margin-top:6px;padding:12px;border-radius:8px;background:#FFF4E0;border:1px solid #F3D19C;color:#6B3E00;font-size:14px;line-height:1.5', inf: 'margin-top:6px;padding:12px;border-radius:8px;background:#E6F3FA;border:1px solid #B9DDF0;color:#0B3B5C;font-size:14px;line-height:1.5' };
+
+// Dados fictícios · Festival Expressar 2026 (UNIFEMM, 600 lugares por sessão)
+const T0 = 16 * 3600 + 14 * 60 + 5;
+const hms = (x) => [Math.floor(x / 3600), Math.floor(x % 3600 / 60), x % 60].map(n => String(n).padStart(2, '0')).join(':');
+const SESS = { sab: { label: 'Sáb 19/12 · 16:30', short: 'Sáb 19/12', val: 412, base: 286 }, dom: { label: 'Dom 20/12 · 16:30', short: 'Dom 20/12', val: 365, base: 0 } };
+const TK = {
+  maria: { n: 'Maria Silva', s: 'sab', t: 'Inteira', ped: '#48213', code: 'EXP-48213-1', cpf: '***.482.136-**' },
+  carlos: { n: 'Carlos Silva', s: 'sab', t: 'Inteira', ped: '#48213', code: 'EXP-48213-2', cpf: '***.731.904-**' },
+  ana: { n: 'Ana Silva Souza', s: 'sab', t: 'Meia', ped: '#48236', code: 'EXP-48236-1', cpf: '***.215.668-**' },
+  julia: { n: 'Júlia Silva Rocha', s: 'dom', t: 'Inteira', ped: '#48302', code: 'EXP-48302-1', cpf: '***.904.512-**' },
+  luis: { n: 'Luís Prado', s: 'sab', t: 'Inteira', ped: '#48001', code: 'EXP-48001-1', canc: true },
+  paulo: { n: 'Paulo Mendes', s: 'sab', t: 'Inteira', ped: '#48240', code: 'EXP-48240-1' },
+  renata: { n: 'Renata Alves', s: 'sab', t: 'Inteira', ped: '#48255', code: 'EXP-48255-1' },
+  lucas: { n: 'Lucas Ferreira', s: 'sab', t: 'Inteira', ped: '#48262', code: 'EXP-48262-1' }
+};
+const TT = {
+  tok: { n: 'Ingresso de teste 1', s: 'sab', t: 'Inteira', ped: 'TESTE-01' },
+  tused: { n: 'Ingresso de teste 2', s: 'sab', t: 'Inteira', ped: 'TESTE-02' },
+  tdom: { n: 'Ingresso de teste 3', s: 'dom', t: 'Inteira', ped: 'TESTE-03' },
+  tmeia: { n: 'Ingresso de teste 4', s: 'sab', t: 'Meia', ped: 'TESTE-04' }
+};
+const TE = { tused: { h: '15:30:00', op: 'Rui', dev: 'Leitor 2', orig: 'QR' } };
+const OC0 = [
+  ['16:02:10', 'EXP-48302-1 · Júlia Silva Rocha', 'Ingresso de outra sessão: Dom 20/12', 'Eva', 'QR', 'outra'],
+  ['16:04:33', 'EXP-48311-2 · Marcos Teixeira', 'Ingresso de outra sessão: Dom 20/12', 'Rui', 'busca', 'outra'],
+  ['16:05:12', 'EXP-48270-1 · Sandra Lima', 'Sem conexão · entrada não confirmada', 'Rui', 'QR', 'falha'],
+  ['16:07:51', 'EXP-48290-1 · Paula Antunes', 'Ingresso de outra sessão: Dom 20/12', 'Eva', 'QR', 'outra'],
+  ['16:09:02', 'EXP-48150-1 · Pedro Lima', 'Já utilizado · entrada às 15:58:02 no Leitor 1 (Eva)', 'Rui', 'QR', 'used'],
+  ['16:10:47', 'EXP-48177-2 · Teresa Gomes', 'Já utilizado · entrada às 16:01:15 no Leitor 2 (Rui)', 'Eva', 'QR', 'used'],
+  ['16:11:40', 'EXP-48001-1 · Luís Prado', 'Pedido cancelado (reembolsado)', 'Eva', 'QR', 'canc'],
+  ['16:13:15', 'QX-9F2 (não reconhecido)', 'Código inválido', 'Rui', 'QR', 'inval']
+].map(([h, code, mot, op, orig, cat]) => ({ h, sess: 'sab', code, mot, op: (op === 'Eva' ? 'Leitor 1 · ' : 'Leitor 2 · ') + op, orig, cat }));
+const CAT = [['outra', 'Outra sessão'], ['used', 'Já utilizado'], ['canc', 'Cancelado'], ['inval', 'Inválido']];
+const origL = (o) => o === 'busca' ? 'busca' : 'QR';
+const who = (e) => 'entrada às ' + e.h + ' no ' + e.dev + ' (' + e.op + ')';
+const ME = 'Leitor 1';
+const UNTIL = 'Seg 21/12 · 19:00';
 
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { tab: 'scan', res: null, present: 287, log: [['16:12', 'Carlos Silva', 'ok'], ['16:11', 'Luís Prado', 'err'], ['16:11', 'Ana Souza', 'ok']], done: [] }; }
+  constructor(p) {
+    super(p);
+    this.state = { view: 'op', rtab: 'geral', rsess: 'sab', sess: 'sab', sessOk: true, pickSess: 'sab', tab: 'scan', res: null, resId: null, resOrig: 'QR', resTest: false, pick: null, docOk: false, tick: 0,
+      entries: { carlos: { h: '16:12:41', op: 'Rui', dev: 'Leitor 2', orig: 'busca' } }, added: { sab: 0, dom: 0 }, oc: OC0,
+      log: [['16:13:15', 'QX-9F2', 'err', 'QR'], ['16:12:41', 'Carlos Silva', 'ok', 'busca'], ['16:11:40', 'Luís Prado', 'err', 'QR']],
+      rev: { eva: false, rui: false, davi: true }, revAt: { davi: '15:40 por Bruno' } };
+  }
   renderVals() {
     const s = this.state;
-    const R = {
-      ok: { icon: '✓', title: 'Entrada liberada', sub: 'Maria Silva', bg: '#047857', lines: [['Sessão', 'Sáb 19/12 · 16:30'], ['Tipo', 'Inteira'], ['Pedido', '#48213']], alert: '', log: 'ok' },
-      meia: { icon: '!', title: 'Conferir documento', sub: 'Ana Souza · Meia-entrada estudante', bg: '#B54708', lines: [['Sessão', 'Sáb 19/12 · 16:30'], ['Tipo', 'Meia-entrada'], ['Pedido', '#48236'], ['Documento', 'CIE válida']], alert: 'Peça a Carteira de Identificação Estudantil. Sem documento: não liberar; orientar a pagar a diferença na bilheteria.', log: 'warn' },
-      used: { icon: '✕', title: 'Ingresso já utilizado', sub: 'Carlos Silva', bg: '#B42318', lines: [['Primeiro uso', 'hoje 16:12'], ['Portão', 'Entrada principal'], ['Operador', 'Eva']], alert: '', log: 'err' },
-      other: { icon: '✕', title: 'Ingresso não vale aqui', sub: 'Luís Prado', bg: '#B42318', lines: [['Motivo', 'Pedido cancelado (reembolsado)'], ['Sessão', 'Sáb 19/12 · 16:30'], ['Pedido', '#48001']], alert: '', log: 'err' }
+    const isResp = s.view === 'resp';
+    const testMode = isResp && s.rtab === 'teste';
+    const cur = testMode ? 'sab' : s.sess;
+    const now = () => hms(T0 + s.tick * 13);
+    const present = (x) => SESS[x].base + s.added[x];
+    const recs = (x) => s.oc.filter(o => o.sess === x && o.cat !== 'falha');
+    const fails = (x) => s.oc.filter(o => o.sess === x && o.cat === 'falha');
+    const pctOf = (x) => Math.round(present(x) / SESS[x].val * 100);
+    const clear = { res: null, resId: null, pick: null, docOk: false };
+
+    const judge = (id, test) => {
+      const tk = (test ? TT : TK)[id]; const en = test ? TE : s.entries;
+      if (!test && s.rev.eva) return 'revoked';
+      if (!tk) return 'inval'; if (tk.canc) return 'canc'; if (tk.s !== cur) return 'outra'; if (en[id]) return en[id].dev === ME ? 'mine' : 'used'; if (tk.t === 'Meia') return 'meia'; return 'ok';
     };
-    const NAMES = { ok: 'Maria Silva', meia: 'Ana Souza', used: 'Carlos Silva', other: 'Luís Prado' };
-    const r = s.res ? R[s.res] : null;
-    const pct = Math.round(s.present / 412 * 100);
-    const scan = (k) => this.setState({ res: k, present: k === 'ok' ? s.present + 1 : s.present, log: (k === 'meia' ? s.log : [[ '16:1' + (3 + s.log.length % 6), NAMES[k], R[k].log ]].concat(s.log)).slice(0, 5) });
-    const big = 'min-height:52px;padding:0 14px;border-radius:6px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;flex:1;';
-    const F = [['Maria Silva', 'Inteira · Sáb 19/12 · #48213', 'pres'], ['Carlos Silva', 'Inteira · Sáb 19/12 · #48213', 'pres'], ['Maria Silva Prado', 'Inteira · Sáb 19/12 · #48244', 'no']];
+    const motive = (k, id, en) => k === 'outra' ? 'Ingresso de outra sessão: ' + SESS[TK[id].s].short : k === 'used' ? 'Já utilizado · ' + who(en[id]) : k === 'canc' ? 'Pedido cancelado (reembolsado)' : 'Código inválido';
+    const logRow = (h, n, r, o) => [[h, n, r, o]].concat(s.log).slice(0, 6);
+    const reg = (id, orig, k) => { const t = now(); const tk = TK[id];
+      return { tick: s.tick + 1, entries: Object.assign({}, s.entries, { [id]: { h: t, op: 'Eva', dev: ME, orig } }), added: Object.assign({}, s.added, { [tk.s]: s.added[tk.s] + 1 }),
+        log: logRow(t, tk.n, 'ok', orig), res: k || 'ok', resId: id, resOrig: orig, resTest: false, pick: null, docOk: false }; };
+    const refuse = (id, k, orig, en) => { const t = now(); const tk = TK[id]; en = en || s.entries;
+      return { tick: s.tick + 1, oc: s.oc.concat([{ h: t, sess: cur, code: tk ? tk.code + ' · ' + tk.n : 'QX-7K1 (não reconhecido)', mot: motive(k, id, en), op: 'Leitor 1 · Eva', orig, cat: k }]),
+        log: logRow(t, tk ? tk.n : 'QX-7K1', 'err', orig), res: k, resId: id, resOrig: orig, resTest: false, pick: null, docOk: false }; };
+    const attempt = (id, orig) => {
+      if (testMode) { this.setState({ res: judge(id, true), resId: id, resOrig: orig, resTest: true }); return; }
+      const k = judge(id, false);
+      if (k === 'revoked') { this.setState({ res: 'revoked', pick: null }); return; }
+      if (k === 'ok') { this.setState(reg(id, orig)); return; }
+      if (k === 'mine') { this.setState({ tick: s.tick + 1, log: logRow(now(), TK[id].n, 'mine', orig), res: 'mine', resId: id, resOrig: orig, resTest: false, pick: null, docOk: false }); return; }
+      if (k === 'meia') { this.setState({ res: 'meia', resId: id, resOrig: orig, resTest: false, pick: null }); return; }
+      this.setState(refuse(id, k, orig));
+    };
+    const netFail = () => { if (s.rev.eva) { this.setState({ res: 'revoked' }); return; } const t = now();
+      this.setState({ tick: s.tick + 1, oc: s.oc.concat([{ h: t, sess: cur, code: TK.lucas.code + ' · ' + TK.lucas.n, mot: 'Sem conexão · entrada não confirmada', op: 'Leitor 1 · Eva', orig: 'QR', cat: 'falha' }]),
+        log: logRow(t, TK.lucas.n, 'net', 'QR'), res: 'offline', resId: 'lucas', resOrig: 'QR', resTest: false, pick: null }); };
+    const dropped = () => { const k = judge('paulo', false); if (k !== 'ok') { attempt('paulo', 'QR'); return; } this.setState(reg('paulo', 'QR', 'consult')); };
+    const dup = () => {
+      if (judge('renata', false) !== 'ok' || s.entries.renata) { attempt('renata', 'QR'); return; }
+      const en = Object.assign({}, s.entries, { renata: { h: now(), op: 'Rui', dev: 'Leitor 2', orig: 'QR' } });
+      this.setState(Object.assign(refuse('renata', 'used', 'QR', en), { entries: en, added: Object.assign({}, s.added, { sab: s.added.sab + 1 }) }));
+    };
+
+    // Cartão de resultado (QR e busca usam as mesmas regras)
+    const card = () => {
+      const k = s.res, test = s.resTest, id = s.resId; const tk = (test ? TT : TK)[id]; const en = (test ? TE : s.entries)[id];
+      const G = '#047857', R = '#B42318', O = '#B54708';
+      const sessT = tk ? SESS[tk.s].label : '—';
+      const tipo = tk && tk.t === 'Meia' ? 'Meia-entrada estudante' : 'Inteira';
+      const C = { a2l: '', a2: () => {}, nextl: 'Próximo', next: () => this.setState(clear), nextOn: true, alert: '', alertK: 'warn' };
+      if (k === 'ok') Object.assign(C, { icon: '✓', title: 'Entrada liberada', sub: tk.n, bg: G, lines: [['Sessão', sessT], ['Tipo', tipo], ['Pedido', tk.ped], ['Registro', test ? 'não registrado (teste)' : en.dev + ' · ' + en.op + ' · ' + en.h + ' · ' + origL(en.orig)]] });
+      else if (k === 'meia') Object.assign(C, { icon: '!', title: 'Conferir documento', sub: tk.n + ' · Meia-entrada estudante', bg: O, lines: [['Sessão', sessT], ['Tipo', 'Meia-entrada'], ['Pedido', tk.ped], ['Documento', 'CIE válida']],
+        alert: 'Peça a Carteira de Identificação Estudantil. Sem documento: não liberar; orientar a pagar a diferença na bilheteria.', a2l: 'Documento ok',
+        a2: () => { if (test) { this.setState({ res: 'ok' }); return; } if (s.rev.eva) { this.setState({ res: 'revoked' }); return; } this.setState(reg(id, s.resOrig)); } });
+      else if (k === 'used') Object.assign(C, { icon: '✕', title: 'Já utilizado', sub: 'Entrada às ' + en.h + ' no ' + en.dev + ' (' + en.op + ')', bg: R, lines: [['Nome', tk.n], ['Sessão', sessT], ['Pedido', tk.ped], ['Origem da entrada', origL(en.orig)]],
+        alert: id === 'renata' ? 'Leituras simultâneas em dois leitores: só a primeira vale. Não libere.' : 'Não libere: um ingresso vale uma entrada.', alertK: id === 'renata' ? 'inf' : 'warn' });
+      else if (k === 'mine') Object.assign(C, { icon: '✓', title: 'Entrada já confirmada', sub: 'Neste leitor às ' + en.h + '. Não conta de novo.', bg: G, lines: [['Nome', tk.n], ['Sessão', sessT], ['Tipo', tipo], ['Registro', en.dev + ' · ' + en.op + ' · ' + en.h + ' · ' + origL(en.orig)]] });
+      else if (k === 'outra') Object.assign(C, { icon: '✕', title: 'Recusado', sub: 'Ingresso de outra sessão: ' + SESS[tk.s].short, bg: R, lines: [['Nome', tk.n], ['Sessão do ingresso', sessT], ['Esta portaria', SESS[cur].label], ['Pedido', tk.ped]],
+        alert: 'Oriente a voltar na sessão do ingresso. A presença das duas sessões não muda.', alertK: 'inf' });
+      else if (k === 'canc') Object.assign(C, { icon: '✕', title: 'Recusado', sub: 'Pedido cancelado (reembolsado)', bg: R, lines: [['Nome', tk.n], ['Sessão', sessT], ['Pedido', tk.ped]] });
+      else if (k === 'inval') Object.assign(C, { icon: '✕', title: 'Recusado', sub: 'Código inválido', bg: R, lines: [['Código lido', 'QX-7K1'], ['Motivo', 'Não é ingresso deste evento']], alert: 'Se o QR não ler, use Buscar ingresso.', alertK: 'inf' });
+      else if (k === 'offline') Object.assign(C, { icon: '!', title: 'Sem conexão', sub: 'Entrada não confirmada', bg: '#344054', lines: [['Ingresso', tk.n + ' · ' + tk.ped], ['Sessão', sessT]],
+        alert: 'Não libere a entrada. Tente de novo quando a conexão voltar; se persistir, chame o responsável.', a2l: 'Tentar de novo', a2: () => attempt('lucas', 'QR'), nextl: 'Voltar' });
+      else if (k === 'consult') Object.assign(C, { icon: '…', title: 'Consultando o resultado…', sub: 'A conexão caiu durante o envio.', bg: '#1E3A8A', lines: [['Ingresso', tk.n + ' · ' + tk.ped], ['Sessão', sessT]],
+        alert: 'Não libere nem leia de novo até o resultado chegar.', a2l: 'Resultado recebido (protótipo)', a2: () => this.setState({ res: 'mine' }), nextl: 'Nova tentativa', nextOn: false });
+      else Object.assign(C, { icon: '⊘', title: 'Acesso revogado', sub: 'Seu acesso foi revogado. Fale com o responsável.', bg: '#0B1533', lines: [['Evento', 'Festival Expressar 2026'], ['Revogado', 'hoje ' + (s.revAt.eva || '—')]], nextOn: false, nextl: '' });
+      if (test) C.lines = C.lines.concat([['Modo de teste', 'não conta presença']]);
+      return { icon: C.icon, title: C.title, sub: C.sub, box: 'padding:28px 18px;text-align:center;color:#FFFFFF;background:' + C.bg, lines: C.lines.map(([k2, v]) => ({ k: k2, v })),
+        alert: C.alert, alertStyle: C.alert ? alertBox[C.alertK] : 'display:none',
+        a2l: C.a2l, a2: C.a2, a2s: C.a2l ? big + (k === 'meia' || k === 'offline' ? 'border:0;background:#047857;color:#FFFFFF' : 'border:1px solid #CBD5E1;background:#FFFFFF;color:#0B1533;font-size:13px') : 'display:none',
+        nextl: C.nextl, next: C.nextOn ? C.next : () => {},
+        nexts: C.nextl === '' ? 'display:none' : big + (C.nextOn ? 'border:0;background:#1D4ED8;color:#FFFFFF;font-size:16px' : 'border:0;background:#E2E8F0;color:#94A3B8;cursor:not-allowed') };
+    };
+    const emptyRes = { icon: '', title: '', sub: '', box: '', lines: [], alert: '', alertStyle: 'display:none', a2l: '', a2: () => {}, a2s: 'display:none', nextl: '', next: () => {}, nexts: 'display:none' };
+
+    const revokedView = !testMode && s.res === 'revoked';
+    const working = testMode || s.sessOk;
+    const tab = testMode ? 'scan' : s.tab;
+    const pickTk = s.pick ? TK[s.pick] : null;
+    const sit = (id) => { const tk = TK[id]; const en = s.entries[id];
+      if (en) return ['Presente · ' + en.h + ' · ' + (en.dev === ME ? 'este leitor' : en.dev), 'ok']; if (tk.s !== cur) return ['Outra sessão: ' + SESS[tk.s].short, 'err']; if (tk.t === 'Meia') return ['Apto · conferir documento', 'warn']; return ['Apto', 'inf']; };
+    const shMeia = !!pickTk && pickTk.t === 'Meia' && !s.entries[s.pick] && pickTk.s === cur;
+
+    const ocList = s.oc.filter(o => o.sess === s.rsess).slice().reverse();
+    const rs = s.rsess, nRec = recs(rs).length;
+    const TEAM = [['eva', 'Eva Martins', 'Leitor 1'], ['rui', 'Rui Campos', 'Leitor 2'], ['davi', 'Davi Lopes', 'Leitor 3']];
+    const teamSess = { eva: s.sessOk ? SESS[s.sess].label : 'Aguardando confirmação', rui: SESS.sab.label, davi: '—' };
+    const goResp = (t) => this.setState(Object.assign({ rtab: t }, clear));
+
     return {
-      present: s.present, pctTxt: pct + '%', barStyle: 'height:6px;border-radius:3px;background:#06B6D4;width:' + pct + '%',
-      tabs: [['scan', 'Ler QR'], ['man', 'Buscar']].map(([k, l]) => ({ label: l, style: tabBtn(s.tab === k), go: () => this.setState({ tab: k }) })),
-      scanShow: show(s.tab === 'scan'), manShow: show(s.tab === 'man'),
-      camShow: show(!r), resShow: show(!!r),
-      sims: [['ok', 'Válido'], ['meia', 'Meia-entrada'], ['used', 'Já usado'], ['other', 'Cancelado']].map(([k, l]) => ({ label: l, go: () => scan(k) })),
-      res: r ? { icon: r.icon, title: r.title, sub: r.sub, box: 'padding:28px 18px;text-align:center;color:#FFFFFF;background:' + r.bg, lines: r.lines.map(([k, v]) => ({ k, v })),
-        alert: r.alert, alertStyle: r.alert ? 'margin-top:6px;padding:12px;border-radius:8px;background:#FFF4E0;border:1px solid #F3D19C;color:#6B3E00;font-size:14px;line-height:1.5' : 'display:none',
-        a2l: s.res === 'meia' ? 'Documento ok' : '', a2s: s.res === 'meia' ? big + 'border:0;background:#047857;color:#FFFFFF' : 'display:none',
-        a2: () => this.setState({ res: 'ok', present: s.present + 1, log: [['16:14', 'Ana Souza', 'ok']].concat(s.log).slice(0, 5) }) } : { icon: '', title: '', sub: '', box: '', lines: [], alert: '', alertStyle: 'display:none', a2l: '', a2s: 'display:none', a2: () => {} },
-      next: () => this.setState({ res: null }),
-      found: F.map((f, i) => { const isDone = f[2] === 'pres' || s.done.includes(i); return { n: f[0], d: f[1] + (isDone ? ' · presente' : ''), l: isDone ? 'Presente' : 'Confirmar entrada',
-        s: isDone ? 'min-height:44px;padding:0 12px;border:0;border-radius:6px;background:#E5F5EC;color:#047857;font:inherit;font-size:13px;font-weight:600' : 'min-height:44px;padding:0 12px;border:0;border-radius:6px;background:#1D4ED8;color:#FFFFFF;font:inherit;font-size:13px;font-weight:600;cursor:pointer',
-        go: () => { if (!isDone) this.setState({ done: s.done.concat([i]), present: s.present + 1, log: [['16:15', f[0] + ' (manual)', 'ok']].concat(s.log).slice(0, 5) }); } }; }),
-      log: s.log.map(l => ({ h: l[0], n: l[1], r: l[2] === 'ok' ? 'Liberado' : l[2] === 'warn' ? 'Conferir' : 'Recusado', b: badge(l[2] === 'ok' ? 'ok' : l[2] === 'warn' ? 'warn' : 'err') }))
+      views: [['op', 'Operador'], ['resp', 'Responsável']].map(([k, l]) => ({ label: l, style: pill(s.view === k), go: () => this.setState(Object.assign({ view: k }, clear)) })),
+      isResp, phoneOn: !isResp || testMode, respContent: isResp && !testMode, notesOn: !isResp || testMode, opNotes: !isResp, testNotes: testMode,
+      menu: [['geral', 'Visão geral', 'P05 · contagem por sessão'], ['equipe', 'Equipe', 'P06 · operadores e acesso'], ['ocor', 'Ocorrências', 'P07 · recusas e falhas']].map(([k, l, sub]) => ({ label: l, sub, style: sideBtn(s.rtab === k), go: () => goResp(k) })),
+      testBtn: { style: sideBtn(testMode), go: () => goResp('teste') },
+      ph: {
+        who: testMode ? 'Leitor de teste · Bruno' : 'Leitor 1 · Eva',
+        sessLine: working ? SESS[cur].label + ' · Entrada principal' : 'Sessão não confirmada',
+        countOn: working, countTxt: present(cur) + ' presentes de ' + SESS[cur].val + ' válidos · ' + pctOf(cur) + '%',
+        barStyle: 'height:6px;border-radius:3px;background:#06B6D4;width:' + pctOf(cur) + '%',
+        swap: () => this.setState(Object.assign({ sessOk: false, pickSess: null }, clear)),
+        swapStyle: testMode || revokedView ? 'display:none' : 'min-height:32px;padding:0 10px;border:1px solid rgba(255,255,255,0.5);border-radius:6px;background:transparent;color:#FFFFFF;font:inherit;font-size:12px;font-weight:600;cursor:pointer;flex:none',
+        test: testMode,
+        pickOn: !working,
+        sessOpts: ['sab', 'dom'].map(k => ({ mark: s.pickSess === k ? '●' : '○', label: SESS[k].label, sub: SESS[k].val + ' válidos · ' + present(k) + ' presentes', go: () => this.setState({ pickSess: k }),
+          style: 'display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;padding:10px 14px;border-radius:10px;text-align:left;font:inherit;cursor:pointer;color:#0B1533;border:2px solid ' + (s.pickSess === k ? '#1D4ED8' : '#DDE5F2') + ';background:' + (s.pickSess === k ? '#E6EDFA' : '#FFFFFF') })),
+        confirmSess: () => { if (s.pickSess) this.setState({ sessOk: true, sess: s.pickSess, tab: 'scan' }); },
+        confirmStyle: big + 'flex:none;border:0;' + (s.pickSess ? 'background:#1D4ED8;color:#FFFFFF' : 'background:#E2E8F0;color:#94A3B8;cursor:not-allowed'),
+        tabsOn: working && !revokedView,
+        resOn: working && !!s.res,
+        camOn: working && !s.res && tab === 'scan',
+        manOn: working && !s.res && tab === 'man' && !s.pick,
+        sheetOn: working && !s.res && tab === 'man' && !!s.pick,
+        simsHint: testMode ? 'Ingressos de teste:' : '(protótipo) simular leitura:'
+      },
+      tabs: (testMode ? [['scan', 'Ler QR']] : [['scan', 'Ler QR'], ['man', 'Buscar ingresso']]).map(([k, l]) => ({ label: l, style: tabBtn(tab === k), go: () => this.setState(Object.assign({ tab: k }, clear)) })),
+      sims: (testMode ? [['tok', 'Válido'], ['tused', 'Já usado'], ['tdom', 'Sessão errada'], ['tmeia', 'Meia-entrada']] : [['maria', 'Válido'], ['ana', 'Meia-entrada'], ['carlos', 'Já usado'], ['julia', 'Outra sessão']]).map(([id, l]) => ({ label: l, go: () => attempt(id, 'QR') })),
+      more: [['Cancelado', () => attempt('luis', 'QR')], ['Código inválido', () => attempt('qx', 'QR')], ['Mesmo ingresso em 2 leitores', dup], ['Sem conexão', netFail], ['Conexão caiu no envio', dropped]].map(([l, go]) => ({ label: l, go })),
+      res: s.res ? card() : emptyRes,
+      found: ['maria', 'carlos', 'ana', 'julia'].map(id => { const tk = TK[id]; const [st, b] = sit(id);
+        return { n: tk.n, d: (tk.t === 'Meia' ? 'Meia' : 'Inteira') + ' · ' + SESS[tk.s].short + ' · CPF ' + tk.cpf, sit: st, b: badge(b), go: () => this.setState({ pick: id, docOk: false }) }; }),
+      sh: pickTk ? {
+        n: pickTk.n, back: () => this.setState({ pick: null, docOk: false }),
+        lines: [['Sessão', SESS[pickTk.s].label], ['Tipo', pickTk.t === 'Meia' ? 'Meia-entrada estudante' : 'Inteira'], ['Situação', sit(s.pick)[0]], ['CPF', pickTk.cpf], ['Pedido', pickTk.ped]].map(([k, v]) => ({ k, v })),
+        meia: shMeia, doc: () => this.setState({ docOk: !s.docOk }), docLabel: (s.docOk ? '☑' : '☐') + ' Documento conferido',
+        docStyle: 'min-height:48px;padding:0 14px;border-radius:6px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left;border:1px solid ' + (s.docOk ? '#047857' : '#CBD5E1') + ';background:' + (s.docOk ? '#E5F5EC' : '#FFFFFF') + ';color:' + (s.docOk ? '#047857' : '#0B1533'),
+        cs: big + 'flex:none;margin-top:8px;border:0;' + (shMeia && !s.docOk ? 'background:#E2E8F0;color:#94A3B8;cursor:not-allowed' : 'background:#1D4ED8;color:#FFFFFF;font-size:16px'),
+        confirm: () => { if (shMeia) { if (!s.docOk) return; if (s.rev.eva) { this.setState({ res: 'revoked', pick: null }); return; } this.setState(reg(s.pick, 'busca')); return; } attempt(s.pick, 'busca'); }
+      } : { n: '', back: () => {}, lines: [], meia: false, doc: () => {}, docLabel: '', docStyle: '', cs: '', confirm: () => {} },
+
+      r: {
+        title: { geral: 'Visão geral', equipe: 'Equipe da portaria', ocor: 'Ocorrências', teste: 'Testar leitor' }[s.rtab],
+        pillsOn: s.rtab === 'geral' || s.rtab === 'ocor',
+        pills: ['sab', 'dom'].map(k => ({ label: SESS[k].label, style: pill(rs === k), go: () => this.setState({ rsess: k }) })),
+        geral: s.rtab === 'geral', equipe: s.rtab === 'equipe', ocor: s.rtab === 'ocor',
+        sessLabel: SESS[rs].label, upd: now(), refresh: () => this.setState({ tick: s.tick + 1 }),
+        tiles: [['Válidos', SESS[rs].val, 'ingressos emitidos aptos', '#DDE5F2'], ['Presentes', present(rs), pctOf(rs) + '% dos válidos', '#047857'], ['Ainda não entraram', SESS[rs].val - present(rs), 'válidos sem entrada', '#DDE5F2'], ['Recusas', nRec, 'à parte · não somam na presença', '#F5C2BC']]
+          .map(([k, v, sub, bc]) => ({ k, v, sub, style: 'background:#FFFFFF;border:1px solid ' + bc + ';border-top:4px solid ' + bc + ';border-radius:8px;padding:14px 16px' })),
+        bar: 'height:10px;border-radius:5px;background:#047857;width:' + pctOf(rs) + '%',
+        why: CAT.map(([c, l]) => ({ k: l, v: recs(rs).filter(o => o.cat === c).length })),
+        fails: fails(rs).length, toOc: () => this.setState({ rtab: 'ocor' }),
+        all: ['sab', 'dom'].map(k => ({ s: SESS[k].short, val: SESS[k].val, pres: present(k), falta: SESS[k].val - present(k), rec: recs(k).length })),
+        team: TEAM.map(([id, n, dev]) => { const off = s.rev[id];
+          return { n, sess: off ? '—' : teamSess[id], dev, st: off ? 'Revogado' : 'Ativo', b: badge(off ? 'err' : 'ok'), until: off ? 'revogado ' + s.revAt[id] : UNTIL, bl: off ? 'Reativar' : 'Revogar',
+            bs: 'min-height:40px;padding:0 12px;border-radius:6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:#FFFFFF;border:1px solid ' + (off ? '#CBD5E1' : '#B42318') + ';color:' + (off ? '#0B1533' : '#B42318'),
+            go: () => this.setState({ rev: Object.assign({}, s.rev, { [id]: !off }), revAt: Object.assign({}, s.revAt, { [id]: off ? '' : now() + ' por Bruno' }), res: null }) }; }),
+        revNote: s.rev.eva, revTxt: 'Eva Martins revogada às ' + (s.revAt.eva || '—') + '. A próxima leitura dela é bloqueada, mesmo com a tela aberta.', seeOp: () => this.setState(Object.assign({ view: 'op' }, clear)),
+        ocSum: SESS[rs].label + ' · ' + nRec + ' recusas · ' + fails(rs).length + (fails(rs).length === 1 ? ' falha' : ' falhas') + ' de conexão. Nada aqui conta presença.',
+        oc: ocList.map(o => ({ h: o.h, code: o.code, mot: o.mot, op: o.op, orig: o.orig === 'busca' ? 'Busca' : 'QR', b: badge(o.cat === 'falha' ? 'warn' : 'err') })), ocEmpty: ocList.length === 0
+      },
+      mini: ['sab', 'dom'].map(k => ({ s: SESS[k].short, txt: present(k) + ' presentes · ' + (SESS[k].val - present(k)) + ' ainda não entraram · ' + recs(k).length + ' recusas' })),
+      log: s.log.map(l => ({ h: l[0], n: l[1], o: origL(l[3]), r: l[2] === 'ok' ? 'Liberado' : l[2] === 'mine' ? 'Já confirmada' : l[2] === 'net' ? 'Sem conexão' : 'Recusado', b: badge(l[2] === 'ok' ? 'ok' : l[2] === 'mine' ? 'blue' : l[2] === 'net' ? 'warn' : 'err') }))
     };
   }
 }
