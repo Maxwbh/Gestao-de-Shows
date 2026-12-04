@@ -41,7 +41,7 @@ timeline
 | Compra com o cupom | O titular do kit compra com o cupom **junto com o público**, quando a venda de ingressos abre. Não há reserva de lugares: o público senta em qualquer lugar. O cupom de kit vale só na Inteira e não acumula com cupom comum ("Cupom não disponível para esta compra"). Cupom não usado até o fim das vendas expira (04/12/2026) | HU-164, HU-165, HU-181 |
 | Calendário | **Não é fixo.** O administrador abre e fecha a venda de kits e a venda de ingressos separadamente, manualmente ou por data. A venda de kits vem antes. Padrão comum (editável): kits abrem cerca de 90 dias antes e ficam uns 30 dias abertos; ingressos abrem 30 a 40 dias antes. Exemplo 2026: kits de 20/09 a 20/10; ingressos a partir de 10/11 às 10:00 | HU-181, HU-147 |
 | Caixa | O dinheiro dos kits financia a produção antes da venda de ingressos. O caixa mostra o valor pago; taxas do banco vêm do extrato, fora do produto (04/12/2026) | HU-182 |
-| Reembolso do kit | Só se nenhum cupom foi usado; sem reembolso parcial (04/12/2026) | HU-082 |
+| Reembolso do kit | Só o kit inteiro e só se nenhum cupom foi usado, inclusive no cancelamento do evento; sem reembolso parcial (04/12/2026) | HU-018, HU-082 |
 | Sessões | O festival pode ter mais de uma sessão | HU-015 |
 
 **Respostas da Expressar (03/12/2026)**
@@ -107,7 +107,7 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [
 | Sessão | Ocorrência específica do evento em data/hora/local |
 | Tipo de ingresso | Categoria vendável (Inteira, Meia, Combo). No MVP, 1 ingresso do espetáculo por sessão, sem lugar marcado |
 | Kit | Pacote de cupons de desconto do evento, vendido antes da venda de ingressos |
-| Cupom de kit | Cupom individual de uso único gerado pela venda do kit; dá desconto (R$ ou %, até 100%) na compra de 1 ingresso, em qualquer sessão |
+| Cupom de kit | Cupom individual de uso único gerado pela venda do kit; dá desconto (R$ ou %, até 100%) na compra de 1 ingresso Inteira, em qualquer sessão; expira no fim das vendas se não for usado |
 | Lote | Faixa de preço/quantidade/período de um tipo de ingresso |
 | Pedido | Compra feita por um comprador, contendo um ou mais ingressos |
 | Participante | Titular de um ingresso |

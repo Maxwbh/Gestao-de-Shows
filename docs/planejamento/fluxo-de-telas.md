@@ -212,18 +212,19 @@ Regras gerais do assistente:
 │ ⓵ ✓ ── ⓶ ✓ ── ⓷ ✓ ── ⓸ Revisar e publicar                        │
 ├──────────────────────────────────────────────────────────────────┤
 │ Resumo                            Checklist (HU-143)             │
-│ [capa · 4 imagens] Festival 2026  Para publicar e vender kits    │
+│ [capa · 4 imagens] Festival 2026  Para publicar                  │
 │ 2 sessões: Sáb 19/12 e Dom 20/12  ✓ Nome e categoria             │
 │ 16:30 · UNIFEMM (600 lugares)     ✓ Ao menos 1 imagem            │
 │ Inteira R$ 80,00 → R$ 72,00       ✓ Sessões e local              │
-│ Meia    R$ 40,00 (cupom não vale) ✗ Ao menos 1 kit → [Ir p/ Kits]│
-│ [Editar básico]                   ✗ Conta de recebimento         │
-│ [Editar data e local]               → [Configurar agora]         │
-│ [Editar ingressos]                Para abrir a venda de ingressos│
-│                                   ✓ Ao menos 1 ingresso          │
-│ Promoção (opcional)               Recomendados                   │
-│ EXPR10-K7P2 · 10% · Só Inteira    ! Descrição curta              │
-│ [Editar cupom]                    ! Imagem sem texto alt.        │
+│ Meia    R$ 40,00 (cupom não vale) Para abrir as vendas           │
+│ [Editar básico]                   (não bloqueiam a publicação)   │
+│ [Editar data e local]             ! Conta de recebimento         │
+│ [Editar ingressos]                  → [Abrir Configurações › Conta]│
+│                                   ! Ao menos 1 kit → [Criar kit] │
+│ Promoção (opcional)               ✓ Ao menos 1 ingresso          │
+│ EXPR10-K7P2 · 10% · Só Inteira    Recomendados                   │
+│ [Editar cupom]                    ! Descrição curta              │
+│                                   ! Imagem sem texto alt.        │
 │                                                                  │
 │ Publicação: (•) Agora  ( ) Agendar [__/__/____ __:__]            │
 │ Vendas (cada uma abre e fecha separada, HU-181)                  │
@@ -234,7 +235,7 @@ Regras gerais do assistente:
 │ "A venda de kits só abre com 1 kit e a conta de recebimento."    │
 └──────────────────────────────────────────────────────────────────┘
 ```
-- Checklist em dois grupos (HU-012, HU-143). **Para publicar e vender kits:** nome e categoria, ao menos 1 imagem, sessões e local bloqueiam a publicação; ao menos 1 kit e a conta de recebimento bloqueiam a abertura da venda de kits. O botão `[Publicar evento]` só fica desabilitado por item que bloqueia a publicação. **Para abrir a venda de ingressos:** ao menos 1 ingresso; não bloqueia a publicação.
+- Checklist em dois grupos (HU-012, HU-143), como no protótipo. **Para publicar:** nome e categoria, ao menos 1 imagem, sessões e local; só estes itens desabilitam `[Publicar evento]`. **Para abrir as vendas** (não bloqueiam a publicação): conta de recebimento (venda de kits e venda de ingressos pagos), ao menos 1 kit (venda de kits) e ao menos 1 ingresso (venda de ingressos).
 - Venda de kits e venda de ingressos abrem e fecham separadas, por botão ou por data (HU-181). Sugestão do protótipo: kits abrem 90 dias antes da 1ª sessão e ficam 30 dias abertos; ingressos abrem 30 a 40 dias antes. Publicado com as vendas fechadas, o evento mostra "Vendas em breve" e a data da próxima abertura.
 - Itens pendentes levam diretamente à etapa ou ao cadastro correspondente; ao concluir, o usuário volta à revisão.
 - `[+ Criar cupom de lançamento]` abre o painel **Novo cupom** com o evento já selecionado: código, desconto e **Vale para: (•) Inteira e Meia ( ) Só Inteira ( ) Só Meia** (HU-130). O resumo mostra o exemplo ("Inteira R$ 80,00 → R$ 72,00 · Meia R$ 40,00 sem desconto"); ao salvar ou fechar, retorna à revisão.
