@@ -46,13 +46,16 @@ Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe dep
 3. Abrir o link do cupom antes da abertura das vendas, sem estar logado e com o sábado esgotado (HU-165).
 4. Ler o QR na portaria (P01) para fechar o percurso. A homologação funcional fica para a implementação.
 
+## Decidido (04/12/2026)
+
+1. **Vários cupons de kit:** os dois jeitos valem: um pedido com vários ingressos Inteira, um cupom em cada, ou compras separadas. Cupom de kit não se mistura com cupom promocional (HU-164, HU-165).
+2. **Participantes:** para cada ingresso, nome e e-mail; o CPF fica vinculado ao do comprador (HU-051).
+3. **Vários kits:** o comprador pode comprar mais de um kit no mesmo pedido (HU-168).
+4. **Preço de referência:** o desconto percentual incide sobre o preço do ingresso no momento da compra (HU-161, HU-165).
+
 ## Para decidir
 
-1. **Vários cupons de kit na mesma compra.** A HU-164 diz que o cupom vale para "uma compra de um ingresso" e não acumula com outro cupom; a HU-165 diz "um cupom por ingresso". Quem tem 5 cupons de 100% compra 5 ingressos num pedido só (um cupom em cada) ou faz 5 compras?
-2. **Participante nominal.** A HU-051 pede CPF e e-mail de cada participante, mas a decisão de 04/12 diz que nenhuma tela de compra pede CPF digitado. Para os outros participantes do pedido, pedir só nome e e-mail?
-3. **Quantidade de kits por compra.** O comprador pode comprar mais de um kit no mesmo pedido?
-4. **Cupom vazado** (fluxo de telas, 4.4 item 9). O titular pode cancelar um cupom não usado e gerar outro?
-5. **Preço de referência do X%** (fluxo de telas, 4.4 item 2). O desconto percentual vale sobre o preço do lote no dia da compra?
+1. **Cupom vazado** (fluxo de telas, 4.4 item 9). O titular pode cancelar um cupom não usado e gerar outro?
 
 ## Falta no protótipo
 
