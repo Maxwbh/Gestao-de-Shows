@@ -243,7 +243,8 @@ class Component extends DCLogic {
     super(p);
     this.state = { tab: 'e1', menu: false, adiar: false, cancel: false, ext: true, typed: false, st: 'pub', ses: 'ambas', pF: 'Todos', cMode: 'one', cSeq: 0, toast: '', cenario: 'atual', kitMan: false, tktMan: false,
       // cupons de cortesia: nome, e-mail, código, compra, situação (env = enviado, uso = usado, canc = cancelado)
-      corts: [['João Pires', 'joao.pires@exemplo.com', 'CORT-7K2P', 'Sáb 19/12 · #48262', 'uso'], ['Lia Mota', 'lia.mota@exemplo.com', 'CORT-3M9A', 'Dom 20/12 · #48270', 'uso'], ['Ana Prado', 'ana.prado@exemplo.com', 'CORT-Q4T8', 'Dom 20/12 · #48275', 'uso'], ['Bruno Teles', 'bruno.teles@exemplo.com', 'CORT-H6W1', '—', 'env'], ['Carla Nunes', 'carla.nunes@exemplo.com', 'CORT-Z8R5', '—', 'env'], ['Marcos Dias', 'marcos.dias@exemplo.com', 'CORT-B2N7', '—', 'canc']],
+      corts: [['João Pires', 'joao.pires@exemplo.com', 'CORT-7K2P', 'Sáb 19/12 · #48262', 'uso'], ['Lia Mota', 'lia.mota@exemplo.com', 'CORT-3M9A', 'Dom 20/12 · #48270', 'uso'], ['Ana Prado', 'ana.prado@exemplo.com', 'CORT-Q4T8', 'Dom 20/12 · #48275', 'uso'], ['Bruno Teles', 'bruno.teles@exemplo.com', 'CORT-H6W1', '—', 'env'], ['Carla Nunes', 'carla.nunes@exemplo.com', 'CORT-Z8R5', '—', 'env'], ['Marcos Dias', 'marcos.dias@exemplo.com', 'CORT-B2N7', '—', 'canc'],
+        ['Rita Alves', 'rita.alves@exemplo.com', 'CORT-A1F4', 'Sáb 19/12 · #47820', 'uso'], ['Paulo Lima', 'paulo.lima@exemplo.com', 'CORT-C5J2', 'Sáb 19/12 · #47826', 'uso'], ['Sônia Reis', 'sonia.reis@exemplo.com', 'CORT-D8L6', 'Sáb 19/12 · #47911', 'uso'], ['Tiago Ramos', 'tiago.ramos@exemplo.com', 'CORT-E3M8', 'Dom 20/12 · #47915', 'uso'], ['Vera Campos', 'vera.campos@exemplo.com', 'CORT-F9P1', 'Dom 20/12 · #48004', 'uso'], ['Hugo Faria', 'hugo.faria@exemplo.com', 'CORT-G2S5', 'Dom 20/12 · #48012', 'uso']],
       qs: [['Nome do(a) aluno(a) e turma', 'Texto · por pedido · para a escola saber de qual aluno(a) é a família', true, true], ['Precisa de apoio de acessibilidade?', 'Texto · por participante', false, true], ['Como soube do festival?', 'Múltipla escolha · por pedido', false, false]],
       gate: [['Eva Martins', 'eva@gmail.com', 'Entrada principal', 'ok'], ['Bruno Costa', 'Coordenação', 'Entrada principal', 'no']] };
   }
@@ -282,9 +283,9 @@ class Component extends DCLogic {
       rStyle: linkBtn(c[4] === 'env', '#1D4ED8'), cStyle: linkBtn(c[4] === 'env', '#B42318'),
       resend: () => say('Cupom ' + c[2] + ' reenviado para ' + c[1] + '.'),
       cancel: () => this.setState({ corts: s.corts.map((x, j) => j === i ? x.slice(0, 4).concat(['canc']) : x), toast: 'Cupom ' + c[2] + ' cancelado. Não havia lugar ocupado: o ingresso não tinha sido comprado.' }) }));
-    // 6 cupons de cortesia anteriores fora da lista: todos usados (compras de R$ 0, Inteira, já contadas nos 777 vendidos)
+    // cortesias usadas: compras de R$ 0, Inteira, já contadas nos 777 vendidos
     const cnt = k => s.corts.filter(c => c[4] === k).length;
-    const cUsed = cnt('uso') + 6, cSent = cnt('env'), cCanc = cnt('canc'), cTot = s.corts.length + 6;
+    const cUsed = cnt('uso'), cSent = cnt('env'), cCanc = cnt('canc'), cTot = s.corts.length;
     const cancelled = s.st === 'canc', adiado = s.st === 'adiado';
     // Página e vendas (HU-012, HU-147, HU-181): cada parte é Agendada, Aberta ou Fechada, com modo, datas e motivo de bloqueio
     const C = s.cenario;
@@ -351,7 +352,7 @@ class Component extends DCLogic {
         { label: 'Valor pago', value: 'R$ 73.834', hint: 'evento todo: ingressos + kits, pagos − reembolsos · taxas do banco: ver extrato' },
         { label: 'Aguardando pagamento', value: String(pickS(4, 3)), hint: 'Pix com reserva ativa' },
         { label: 'Cupons de kit não usados', value: '1.556', hint: 'sem lugar reservado · 214 de 100% · 1.342 de 20% · 709 de 2.265 usados, valem para as 2 sessões' },
-        { label: 'Cupons de cortesia', value: cUsed + ' usados', hint: 'de ' + cTot + ' emitidos · ' + cSent + ' aguardando compra · ingressos de R$ 0, já nos vendidos' }
+        { label: 'Cupons de cortesia', value: cUsed + ' usados', hint: 'de ' + cTot + ' emitidos · ' + cSent + ' enviados · ingressos de R$ 0, já nos vendidos' }
       ],
       bars: B.map((n, i) => ({ n, d: dl(i), style: 'width:100%;border-radius:4px 4px 0 0;background:' + (i === bPeak ? '#1E3A8A' : '#1D4ED8') + ';height:' + Math.round(n / bMax * 120) + 'px' })),
       barsLabel: 'Vendas diárias (' + sesName + ') entre ' + Math.min(...B) + ' e ' + bMax + ' ingressos, pico em ' + dl(bPeak),
@@ -369,9 +370,9 @@ class Component extends DCLogic {
       cKpis: [
         { label: 'Cupons de cortesia', value: String(cTot), hint: 'emitidos neste evento · sem limite' },
         { label: 'Usados', value: String(cUsed), hint: 'ingressos Inteira de R$ 0, já contados nos vendidos' },
-        { label: 'Aguardando compra', value: String(cSent), hint: cCanc + ' cancelado' + (cCanc === 1 ? '' : 's') + ' · não ocupam lugar' }
+        { label: 'Enviados', value: String(cSent), hint: cCanc + ' cancelado' + (cCanc === 1 ? '' : 's') + ' · não ocupam lugar' }
       ],
-      corts, cNote: 'Mostrando ' + s.corts.length + ' de ' + cTot + ' cupons. Cupom de cortesia não tem custo nem receita. Também aparece em Cupons, com o tipo Cortesia.',
+      corts, cNote: cTot + ' cupons emitidos. Cupom de cortesia não tem custo nem receita. Também aparece em Cupons, com o tipo Cortesia.',
       emit: () => { const code = 'CORT-' + ['N4X6', 'P7D3', 'W5K9'][s.cSeq % 3]; this.setState({ cSeq: s.cSeq + 1, corts: [['Novo convidado', 'convidado@exemplo.com', code, '—', 'env']].concat(s.corts), toast: 'Cupom ' + code + ' (100%, uso único) enviado por e-mail ao convidado. Registrado na auditoria.' }); },
       qs: s.qs.map((q, i) => ({ t: q[0], d: q[1], req: q[2] ? 'Obrigatória' : 'Opcional', b1: badge(q[2] ? 'blue' : 'neu'), st: q[3] ? 'Ativa' : 'Desativada', b2: badge(q[3] ? 'ok' : 'neu'), tl: q[3] ? 'Desativar' : 'Ativar',
         toggle: () => this.setState({ qs: s.qs.map((x, j) => j === i ? [x[0], x[1], x[2], !x[3]] : x) }) })),

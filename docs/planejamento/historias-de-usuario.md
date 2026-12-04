@@ -738,8 +738,9 @@ E o produtor recebe notificação da virada
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- **Via cupom:** a cortesia é um cupom de 100%, de uso único e nominal (nome, e-mail), na Inteira, válido em qualquer sessão. O convidado recebe o cupom por e-mail, entra com a conta de comprador (HU-001) e compra o ingresso por R$ 0,00 na tela de compra normal. O cupom de cortesia aparece também na lista de Cupons (C01), com o tipo "Cortesia", onde pode ser pausado ou cancelado (usuário, 04/12/2026).
-- **Via kit:** o administrador emite um kit sem cobrança (R$ 0,00) para a **conta de comprador** do titular, buscada pelo e-mail; sem conta, não emite e pede que a pessoa crie a conta no site (usuário, 04/12/2026). O kit emitido usa 1 kit do estoque do lote e fica na auditoria. Os cupons seguem as regras do kit (HU-160 a HU-165).
+- **Via cupom:** a cortesia é um cupom de 100%, de uso único e nominal (nome, e-mail), na Inteira, válido em qualquer sessão. O convidado recebe o cupom por e-mail, entra com a conta de comprador (HU-001) e compra o ingresso por R$ 0,00 na tela de compra normal. O cupom de cortesia aparece também na lista de Cupons (C01), com o tipo "Cortesia", onde pode ser pausado ou cancelado. Todos os cupons de cortesia do evento aparecem, inclusive os já usados (usuário, 04/12/2026).
+- Situação do cupom de cortesia: **Enviado** (aguardando a compra do convidado), **Usado**, **Pausado**, **Cancelado** ou **Expirado** (usuário, 04/12/2026).
+- **Via kit:** o administrador emite um kit sem cobrança (R$ 0,00) para a **conta de comprador** do titular, buscada pelo e-mail; sem conta, não emite e pede que a pessoa crie a conta no site (usuário, 04/12/2026). O kit emitido usa 1 kit do estoque do lote, **conta como kit vendido** (venda é venda, independente do preço; entra com R$ 0,00 no valor pago) e fica na auditoria (usuário, 04/12/2026). Os cupons seguem as regras do kit (HU-160 a HU-165).
 - A cortesia não reserva lugar: o ingresso só ocupa a capacidade da sessão quando o convidado compra com o cupom.
 - Não há limite separado de cortesias; o limite é a quantidade de cupons emitidos.
 - O cupom de cortesia pode ser cancelado enquanto não for usado. Cupom não usado até o fim das vendas expira.
