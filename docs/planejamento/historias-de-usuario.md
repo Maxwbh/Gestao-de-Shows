@@ -763,6 +763,17 @@ E o produtor recebe notificação da virada
 ### HU-040 — Página inicial / vitrine · M · SY
 **Como** visitante, **quero** ver eventos em destaque, próximos e por categoria, **para** descobrir shows.
 
+<!-- telas -->
+**Tela no protótipo:** B01 Eventos
+
+<a href="../assets/telas/B01.png"><img src="../assets/telas/B01.png" alt="B01 · Eventos (comprador logado)" width="720"></a>
+
+<a href="../assets/telas/B01-deslogado.png"><img src="../assets/telas/B01-deslogado.png" alt="B01 · Eventos para visitante" width="720"></a>
+
+<a href="../assets/telas/B01-conta.png"><img src="../assets/telas/B01-conta.png" alt="B01 · Menu da conta" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite** (usuário, 04/12/2026)
 - A página inicial do comprador abre em **Eventos**, com a lista pública disponível antes do login. Selecionar um evento abre sua página com sessões, ingressos e kits conforme a disponibilidade das vendas.
 - A lista mostra os eventos publicados, os próximos primeiro, com imagem de capa, nome, datas das sessões, local e o estado das vendas em texto ("Kits à venda", "Ingressos à venda", "Em breve").
@@ -918,6 +929,19 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 ### HU-056 — Confirmação do pedido e envio do ingresso · M · SY/OD
 **Como** comprador, **quero** receber e-mail de confirmação com os ingressos (PDF e link) contendo QR Code único, **para** apresentar na entrada.
 
+<!-- telas -->
+**Tela no protótipo:** B09 Ingresso para entrada
+
+<a href="../assets/telas/B09.png"><img src="../assets/telas/B09.png" alt="B09 · Ingresso para entrada (1 de 3)" width="720"></a>
+
+<a href="../assets/telas/B09-meia.png"><img src="../assets/telas/B09-meia.png" alt="B09 · Ingresso de Meia com aviso do documento" width="720"></a>
+
+<a href="../assets/telas/B09-usado.png"><img src="../assets/telas/B09-usado.png" alt="B09 · Ingresso usado" width="720"></a>
+
+<a href="../assets/telas/B09-cancelado.png"><img src="../assets/telas/B09-cancelado.png" alt="B09 · Ingresso cancelado, sem QR Code" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - QR Code assinado (não adivinhável), um por ingresso.
 - Cada participante recebe seu próprio ingresso no e-mail informado.
@@ -959,6 +983,19 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 
 ### HU-060 — Meus ingressos · M · SY
 **Como** comprador, **quero** ver meus pedidos e ingressos (futuros e passados), **para** acessá-los a qualquer momento.
+
+<!-- telas -->
+**Tela no protótipo:** B08 Meus ingressos
+
+<a href="../assets/telas/B08.png"><img src="../assets/telas/B08.png" alt="B08 · Meus ingressos" width="720"></a>
+
+<a href="../assets/telas/B08-pix.png"><img src="../assets/telas/B08-pix.png" alt="B08 · Aguardando pagamento (Pix)" width="720"></a>
+
+<a href="../assets/telas/B08-emitindo.png"><img src="../assets/telas/B08-emitindo.png" alt="B08 · Emitindo ingresso" width="720"></a>
+
+<a href="../assets/telas/B08-comprovante.png"><img src="../assets/telas/B08-comprovante.png" alt="B08 · Comprovante de pagamento" width="720"></a>
+
+<!-- /telas -->
 
 **Critérios de aceite** (revisão do comprador e matriz de UX, 04/12/2026)
 - **Onde fica:** menu do comprador logado, **Meus ingressos** (HU-040). Também pelo link do e-mail de confirmação e pela tela de compra confirmada ("Ver meus ingressos").
@@ -1775,6 +1812,10 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 <a href="../assets/telas/K04.png"><img src="../assets/telas/K04.png" alt="K04 · Kits na página do evento" width="720"></a>
 
+<a href="../assets/telas/K04-aguardando.png"><img src="../assets/telas/K04-aguardando.png" alt="K04 · Kit aguardando pagamento" width="720"></a>
+
+<a href="../assets/telas/K04-confirmado.png"><img src="../assets/telas/K04-confirmado.png" alt="K04 · Kit pago: Ver meus cupons" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
@@ -1793,6 +1834,8 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 **Tela no protótipo:** K05 Meus kits
 
 <a href="../assets/telas/K05.png"><img src="../assets/telas/K05.png" alt="K05 · Meus kits" width="720"></a>
+
+<a href="../assets/telas/K05-antes-abertura.png"><img src="../assets/telas/K05-antes-abertura.png" alt="K05 · Antes da abertura da venda de ingressos" width="720"></a>
 
 <!-- /telas -->
 
@@ -1817,6 +1860,16 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 <a href="../assets/telas/K07-meia.png"><img src="../assets/telas/K07-meia.png" alt="K07 · Cupom de kit na Meia: Cupom não disponível para esta compra" width="720"></a>
 
 <a href="../assets/telas/K07-deslogado.png"><img src="../assets/telas/K07-deslogado.png" alt="K07 · Comprador sem login: Entre ou crie sua conta para comprar" width="720"></a>
+
+<a href="../assets/telas/K06-gratuito.png"><img src="../assets/telas/K06-gratuito.png" alt="K06 · Total R$ 0,00: Confirmar ingresso" width="720"></a>
+
+<a href="../assets/telas/K06-varios-cupons.png"><img src="../assets/telas/K06-varios-cupons.png" alt="K06 · Vários cupons de kit no mesmo pedido" width="720"></a>
+
+<a href="../assets/telas/K06-esgotado.png"><img src="../assets/telas/K06-esgotado.png" alt="K06 · Sábado esgotado, sugestão de domingo" width="720"></a>
+
+<a href="../assets/telas/K06-a-definir.png"><img src="../assets/telas/K06-a-definir.png" alt="K06 · Cupom com desconto a definir" width="720"></a>
+
+<a href="../assets/telas/K06-confirmado.png"><img src="../assets/telas/K06-confirmado.png" alt="K06 · Ingressos confirmados" width="720"></a>
 
 <!-- /telas -->
 
@@ -1925,6 +1978,10 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 **Tela no protótipo:** K04 Kits na página do evento
 
 <a href="../assets/telas/K04.png"><img src="../assets/telas/K04.png" alt="K04 · Kits na página do evento" width="720"></a>
+
+<a href="../assets/telas/K04-quantidade.png"><img src="../assets/telas/K04-quantidade.png" alt="K04 · Dois kits no mesmo pedido" width="720"></a>
+
+<a href="../assets/telas/K04-encerrada.png"><img src="../assets/telas/K04-encerrada.png" alt="K04 · Venda de kits encerrada" width="720"></a>
 
 <!-- /telas -->
 

@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Comprador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+h1{font-weight:800;letter-spacing:-0.01em}
+:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+body{margin:0;background:#F4F7FC}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+input{font:inherit;font-size:15px;color:#0B1533}
+.b1{min-height:44px;padding:0 16px;border:0;border-radius:6px;background:#1D4ED8;color:#FFFFFF;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.b1:hover{background:#1E40AF;color:#FFFFFF}
+.b2{min-height:44px;padding:0 14px;border:1px solid #CBD5E1;border-radius:6px;background:#FFFFFF;color:#0B1533;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.b2:hover{border-color:#1D4ED8;color:#0B1533}
+.b3{min-height:44px;padding:0 4px;border:0;background:transparent;color:#1D4ED8;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.card{background:#FFFFFF;border:1px solid #DDE5F2;border-radius:8px}
+.demo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border:1px dashed #CBD5E1;border-radius:8px;font-size:12px;color:#5F6C88}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #DDE5F2;font-size:14px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B1533; background: #F4F7FC; min-height: 1100px; position: relative">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 32px; background: #FFFFFF; border-bottom: 1px solid #DDE5F2">
+    <button onClick="{{ goB01 }}" style="display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 0; min-height: 44px; font: inherit; cursor: pointer"><span style="color: #0D1B4B; font-weight: 800; font-size: 20px; letter-spacing: -0.01em">Gestão de Shows</span><span style="color: #5F6C88; font-size: 14px; font-weight: 600">Escola de Dança Expressar</span></button>
+    <nav aria-label="Menu do comprador" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px">
+      <sc-for list="{{ menu }}" as="m" hint-placeholder-count="3">
+        <sc-if value="{{ m.link }}" hint-placeholder-val="{{ false }}"><a href="{{ m.href }}" style="{{ m.style }}">{{ m.label }}</a></sc-if>
+        <sc-if value="{{ m.btn }}" hint-placeholder-val="{{ true }}"><button onClick="{{ m.go }}" aria-current="{{ m.cur }}" style="{{ m.style }}">{{ m.label }}</button></sc-if>
+      </sc-for>
+      <sc-if value="{{ logged }}" hint-placeholder-val="{{ true }}">
+        <div style="position: relative; margin-left: 8px">
+          <button onClick="{{ toggleAcct }}" aria-expanded="{{ acctExp }}" aria-haspopup="menu" class="b2">Carlos ▾</button>
+          <sc-if value="{{ acctOpen }}" hint-placeholder-val="{{ false }}">
+            <div role="menu" style="position: absolute; right: 0; top: 50px; width: 260px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; box-shadow: 0 8px 24px rgba(11,21,51,0.12); padding: 6px; z-index: 5; display: flex; flex-direction: column">
+              <div style="padding: 8px 10px; font-size: 13px; color: #5F6C88"><strong style="display: block; color: #0B1533; font-size: 14px">Carlos Lima</strong>carlos.lima@exemplo.com</div>
+              <button role="menuitem" style="min-height: 44px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 14px; color: #0B1533; text-align: left; cursor: pointer">Meus dados</button>
+              <button role="menuitem" onClick="{{ logout }}" style="min-height: 44px; padding: 0 10px; border: 0; border-top: 1px solid #DDE5F2; background: transparent; font: inherit; font-size: 14px; color: #0B1533; text-align: left; cursor: pointer">Sair</button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{ notLogged }}" hint-placeholder-val="{{ false }}"><button onClick="{{ login }}" class="b1" style="margin-left: 8px">Entrar</button></sc-if>
+    </nav>
+  </header>
+
+  <main style="max-width: 1100px; margin: 0 auto; padding: 24px 32px 32px">
+    <!-- B01 · Eventos -->
+    <sc-if value="{{ isB01 }}" hint-placeholder-val="{{ true }}">
+      <div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px">
+          <div><h1 style="margin: 0 0 4px; font-size: 30px">Eventos</h1><span style="font-size: 15px; color: #5F6C88">Escola de Dança Expressar · Sete Lagoas/MG</span></div>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5F6C88; width: 340px">Buscar evento
+            <input value="{{ q }}" onchange="{{ setQ }}" placeholder="Nome do evento" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"></label>
+        </div>
+        <div role="note" style="margin-bottom: 16px; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5"><strong>Kit e ingresso são coisas diferentes.</strong> Comprar o kit libera cupons de desconto. O Ingresso para entrada (QR Code) só existe depois que a compra para uma sessão é confirmada.</div>
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <sc-for list="{{ events }}" as="e" hint-placeholder-count="2">
+            <article class="card" style="display: grid; grid-template-columns: 260px minmax(0, 1fr); overflow: hidden">
+              <div style="{{ e.poster }}"><span style="font-size: 13px; font-weight: 600; opacity: 0.85">{{ e.posterTop }}</span><strong style="font-size: 22px; line-height: 1.2">{{ e.posterTitle }}</strong></div>
+              <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px"><h2 style="margin: 0; font-size: 20px">{{ e.name }}</h2><span style="{{ e.tagStyle }}">{{ e.tag }}</span></div>
+                <span style="font-size: 14px; color: #5F6C88">{{ e.where }}</span>
+                <sc-if value="{{ e.onSale }}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; flex-direction: column; gap: 8px">
+                    <sc-for list="{{ e.sessions }}" as="ss" hint-placeholder-count="2">
+                      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #DDE5F2; border-radius: 8px">
+                        <span style="font-size: 14px"><strong>{{ ss.label }}</strong> · portões 15:45 · <span style="color: #047857; font-weight: 600">{{ ss.free }}</span></span>
+                        <a href="KitsComprador.dc.html#redeem" class="b1">Comprar ingresso</a>
+                      </div>
+                    </sc-for>
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 14px"><span>Inteira R$ 80,00 · Meia R$ 40,00</span><a href="KitsComprador.dc.html#page">Kits do festival</a><a href="KitsComprador.dc.html#redeem">Tenho cupom de kit</a></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ e.soon }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="font-size: 14px">{{ e.soonText }}</span><button onClick="{{ e.notify }}" class="b2">{{ e.notifyLabel }}</button></div>
+                </sc-if>
+              </div>
+            </article>
+          </sc-for>
+          <sc-if value="{{ noEvents }}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 20px; font-size: 15px; color: #5F6C88">Nenhum evento encontrado para “{{ q }}”. <button onClick="{{ clearQ }}" class="b3">Limpar busca</button></div></sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- B08 · Meus ingressos -->
+    <sc-if value="{{ isB08 }}" hint-placeholder-val="{{ false }}">
+      <div>
+        <sc-if value="{{ notLogged }}" hint-placeholder-val="{{ false }}">
+          <div class="card" style="padding: 24px; max-width: 520px; display: flex; flex-direction: column; gap: 10px"><h1 style="margin: 0; font-size: 26px">Meus ingressos</h1><span style="font-size: 15px; color: #5F6C88">Entre com a sua conta para ver seus ingressos.</span><button onClick="{{ login }}" class="b1" style="align-self: flex-start">Entrar</button></div>
+        </sc-if>
+        <sc-if value="{{ logged }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <h1 style="margin: 0 0 4px; font-size: 30px">Meus ingressos</h1>
+            <p style="margin: 0 0 16px; font-size: 15px; color: #5F6C88">O Ingresso para entrada (QR Code) aparece aqui quando a compra é confirmada. Cupons de kit ficam em <a href="KitsComprador.dc.html#mine">Meus kits</a>.</p>
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+              <section style="margin-bottom: 20px">
+                <h2 style="{{ g.hStyle }}">{{ g.title }}</h2>
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <sc-for list="{{ g.orders }}" as="o" hint-placeholder-count="2">
+                    <div class="card" style="{{ o.cardStyle }}">
+                      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 16px">
+                        <div style="display: flex; flex-direction: column; gap: 3px">
+                          <strong style="font-size: 16px">{{ o.ev }}</strong>
+                          <span style="font-size: 14px">{{ o.sess }} · {{ o.local }}</span>
+                          <span style="font-size: 13px; color: #5F6C88">Pedido #{{ o.id }} · {{ o.count }} · comprado em {{ o.bought }}</span>
+                        </div>
+                        <sc-if value="{{ o.hasReceipt }}" hint-placeholder-val="{{ true }}"><button onClick="{{ o.openReceipt }}" class="b3">Comprovante de pagamento</button></sc-if>
+                        <sc-if value="{{ o.noReceipt }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6C88; padding-top: 12px">Comprovante disponível após o pagamento</span></sc-if>
+                      </div>
+                      <sc-if value="{{ o.emailFail }}" hint-placeholder-val="{{ false }}">
+                        <div role="status" style="margin: 0 16px 10px; padding: 8px 12px; border-radius: 6px; background: #F4F7FC; font-size: 13px; color: #5F6C88; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px"><span>Não conseguimos enviar o e-mail. Seu ingresso está aqui e no PDF.</span><button onClick="{{ retryMail }}" class="b3" style="min-height: 32px; font-size: 13px">{{ retryLabel }}</button></div>
+                      </sc-if>
+                      <sc-for list="{{ o.tickets }}" as="t" hint-placeholder-count="3">
+                        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 270px; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid #DDE5F2">
+                          <div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">{{ t.name }}</strong><span style="font-size: 13px; color: #5F6C88">{{ t.type }}</span></div>
+                          <span style="font-size: 13px">{{ t.origin }}</span>
+                          <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><span style="{{ t.badge }}">{{ t.status }}</span><sc-if value="{{ t.hasNote }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5F6C88; line-height: 1.4">{{ t.note }}</span></sc-if></div>
+                          <div style="display: flex; gap: 8px; justify-content: flex-end">
+                            <sc-if value="{{ t.canOpen }}" hint-placeholder-val="{{ true }}"><button onClick="{{ t.pdf }}" class="b2">Baixar PDF</button><button onClick="{{ t.open }}" class="b1">Abrir ingresso</button></sc-if>
+                            <sc-if value="{{ t.canPay }}" hint-placeholder-val="{{ false }}"><button onClick="{{ payNow }}" class="b1">Pagar agora</button></sc-if>
+                          </div>
+                        </div>
+                      </sc-for>
+                      <sc-if value="{{ o.pixOpen }}" hint-placeholder-val="{{ false }}">
+                        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 14px 16px; border-top: 1px solid #DDE5F2; background: #FFFBF3">
+                          <svg viewBox="-2 -2 29 29" width="130" height="130" shape-rendering="crispEdges" role="img" aria-label="QR Code do Pix (fictício)" style="flex-shrink: 0"><rect x="-2" y="-2" width="29" height="29" fill="#FFFFFF"></rect><path d="{{ pixQr }}" fill="#0B1533"></path></svg>
+                          <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; max-width: 520px">
+                            <strong>Pague R$ 80,00 com Pix até 04/12 às 18:40.</strong>
+                            <span style="color: #5F6C88">Depois do prazo, o pedido é cancelado e nada é cobrado. O Ingresso para entrada é emitido quando o pagamento for confirmado.</span>
+                            <span style="display: flex; flex-wrap: wrap; gap: 8px"><button onClick="{{ copyPix }}" class="b2">{{ pixLabel }}</button><button onClick="{{ simPay }}" class="b3">(demonstração) Simular pagamento</button></span>
+                          </div>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ o.emitting }}" hint-placeholder-val="{{ false }}">
+                        <div style="padding: 0 16px 12px"><button onClick="{{ simEmit }}" class="b3" style="font-size: 13px">(demonstração) Concluir emissão</button></div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </section>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- B09 · Ingresso para entrada (celular) -->
+    <sc-if value="{{ isB09 }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; align-items: flex-start">
+        <div style="width: 340px; display: flex; flex-direction: column; gap: 12px; padding-top: 12px">
+          <button onClick="{{ goB08 }}" class="b3" style="align-self: flex-start; padding: 0; text-decoration: none">← Meus ingressos</button>
+          <h1 style="margin: 0; font-size: 28px">Ingresso para entrada</h1>
+          <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5F6C88">Tela do celular do comprador. A portaria lê este QR Code. O Comprovante de pagamento é outro documento e não dá entrada.</p>
+          <div class="demo"><span>Demonstração · situação:</span><sc-for list="{{ stOpts }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.pick }}" style="{{ x.style }}">{{ x.label }}</button></sc-for></div>
+        </div>
+        <div style="width: 390px; min-height: 800px; border: 10px solid #0B1533; border-radius: 36px; background: #F4F7FC; overflow: hidden; display: flex; flex-direction: column">
+          <div style="background: #FFFFFF; border-bottom: 1px solid #DDE5F2; padding: 10px 14px 4px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><strong style="color: #0D1B4B; font-size: 16px; font-weight: 800">Gestão de Shows</strong><span style="font-size: 13px; font-weight: 600; padding: 6px 10px; border: 1px solid #CBD5E1; border-radius: 6px">Carlos ▾</span></div>
+            <nav aria-label="Menu do comprador (celular)" style="display: flex; gap: 2px; margin-top: 4px">
+              <sc-for list="{{ mMenu }}" as="m" hint-placeholder-count="3"><sc-if value="{{ m.link }}" hint-placeholder-val="{{ false }}"><a href="{{ m.href }}" style="{{ m.style }}">{{ m.label }}</a></sc-if><sc-if value="{{ m.btn }}" hint-placeholder-val="{{ true }}"><button onClick="{{ m.go }}" aria-current="{{ m.cur }}" style="{{ m.style }}">{{ m.label }}</button></sc-if></sc-for>
+            </nav>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px">
+            <button onClick="{{ goB08 }}" style="min-height: 44px; border: 0; background: transparent; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">← Voltar</button>
+            <span style="display: flex; align-items: center; gap: 4px"><button onClick="{{ prev }}" aria-label="Ingresso anterior" style="width: 44px; height: 44px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">‹</button><strong style="font-size: 14px; min-width: 56px; text-align: center">{{ pos }}</strong><button onClick="{{ next }}" aria-label="Próximo ingresso" style="width: 44px; height: 44px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">›</button></span>
+          </div>
+          <div style="margin: 0 12px 12px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+            <div><strong style="display: block; font-size: 17px; line-height: 1.25">Festival Expressar 2026</strong><span style="font-size: 14px; color: #5F6C88">Além da Terra do Nunca</span></div>
+            <span style="{{ stBadge }}">{{ stLabel }}</span>
+            <sc-if value="{{ showQr }}" hint-placeholder-val="{{ true }}">
+              <div style="position: relative; align-self: center">
+                <svg viewBox="-2 -2 29 29" width="250" height="250" shape-rendering="crispEdges" role="img" aria-label="{{ qrAria }}" style="{{ qrStyle }}"><rect x="-2" y="-2" width="29" height="29" fill="#FFFFFF"></rect><path d="{{ qr }}" fill="#0B1533"></path></svg>
+                <sc-if value="{{ isUsed }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg); padding: 6px 16px; border: 3px solid #5F6C88; border-radius: 8px; background: #FFFFFF; color: #5F6C88; font-size: 22px; font-weight: 800">USADO</span></sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{ isCancel }}" hint-placeholder-val="{{ false }}">
+              <div role="status" style="padding: 18px 14px; border-radius: 8px; background: #FDECEA; color: #8C2A1F; font-size: 14px; line-height: 1.5; text-align: center"><strong style="display: block; font-size: 16px">Ingresso cancelado</strong>Cancelado em 05/12/2026. Este ingresso não dá entrada. O reembolso aparece no Comprovante de pagamento.</div>
+            </sc-if>
+            <div style="text-align: center"><span style="font-size: 12px; color: #5F6C88">Código do ingresso</span><strong class="mono" style="display: block; font-size: 20px; letter-spacing: 0.04em">{{ code }}</strong></div>
+            <div>
+              <sc-for list="{{ details }}" as="d" hint-placeholder-count="5"><div class="row"><span style="color: #5F6C88">{{ d.k }}</span><strong style="text-align: right">{{ d.v }}</strong></div></sc-for>
+            </div>
+            <sc-if value="{{ isMeia }}" hint-placeholder-val="{{ false }}">
+              <div role="note" style="padding: 10px 12px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 13px; line-height: 1.5"><strong>Meia-entrada:</strong> leve documento com foto que comprove o direito. A portaria confere na entrada.</div>
+            </sc-if>
+            <sc-if value="{{ notCancel }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <button onClick="{{ pdf }}" class="b1" style="min-height: 48px; font-size: 15px">{{ pdfLabel }}</button>
+                <span style="font-size: 13px; color: #5F6C88; line-height: 1.45; text-align: center">Baixe o PDF antes do dia do evento para abrir sem internet.</span>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+
+  <!-- Comprovante de pagamento -->
+  <sc-if value="{{ rcOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; justify-content: flex-end">
+      <div role="dialog" aria-label="Comprovante de pagamento" style="width: 460px; background: #FFFFFF; padding: 24px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 20px">Comprovante de pagamento</h2><button onClick="{{ closeReceipt }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: transparent; font: inherit; font-size: 22px; cursor: pointer">×</button></div>
+        <div role="note" style="padding: 10px 12px; border-radius: 8px; background: #F4F7FC; font-size: 13px; line-height: 1.5; color: #5F6C88">Registro financeiro do pedido. <strong style="color: #0B1533">Não dá entrada no evento:</strong> para entrar, use o Ingresso para entrada (QR Code).</div>
+        <div style="font-size: 14px; display: flex; flex-direction: column; gap: 2px">
+          <strong style="font-size: 15px">Pedido #{{ rc.id }}</strong>
+          <span>{{ rc.ev }}</span>
+          <span style="color: #5F6C88">{{ rc.sess }}</span>
+          <span style="color: #5F6C88">Comprado em {{ rc.bought }} · Carlos Lima · CPF ***.***.555-**</span>
+        </div>
+        <div>
+          <strong style="display: block; font-size: 13px; color: #5F6C88; margin-bottom: 2px">Itens</strong>
+          <sc-for list="{{ rc.items }}" as="l" hint-placeholder-count="2"><div class="row"><span>{{ l.k }}</span><span>{{ l.v }}</span></div></sc-for>
+          <sc-for list="{{ rc.discounts }}" as="l" hint-placeholder-count="2"><div class="row" style="color: #047857"><span>{{ l.k }}</span><span>{{ l.v }}</span></div></sc-for>
+          <div class="row"><span>Taxa de conveniência</span><span>R$ 0,00</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 10px 0; font-size: 18px; font-weight: 700"><span>Total pago</span><span>{{ rc.total }}</span></div>
+        </div>
+        <div style="font-size: 14px; display: flex; flex-direction: column; gap: 2px">
+          <strong style="font-size: 13px; color: #5F6C88">Meio de pagamento</strong>
+          <span>{{ rc.method }}</span>
+          <span class="mono" style="font-size: 12px; color: #5F6C88">{{ rc.tx }}</span>
+        </div>
+        <sc-if value="{{ rc.hasRefund }}" hint-placeholder-val="{{ false }}"><div style="padding: 10px 12px; border-radius: 8px; background: #FDECEA; color: #8C2A1F; font-size: 13px">{{ rc.refund }}</div></sc-if>
+        <div style="display: flex; gap: 8px; margin-top: 4px"><button class="b1">Baixar comprovante (PDF)</button><button onClick="{{ closeReceipt }}" class="b2">Fechar</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; border-top: 1px solid #DDE5F2; background: #FFFFFF; font-size: 13px; color: #5F6C88"><span style="display: flex; align-items: center; gap: 10px"><strong style="color: #0D1B4B">Gestão de Shows</strong><span>um projeto</span><span style="padding: 10px; margin: -10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144.10 40.54" height="28" style="height:28px;width:auto;display:block" focusable="false" role="img" aria-label="M&amp;S do Brasil"><g transform="scale(0.8445) translate(-4,-8)"><path fill-rule="evenodd" d="M26.59 55.41 L26.89 55.66 L27.23 55.85 L27.61 55.96 L28 56 L28.39 55.96 L28.77 55.85 L29.11 55.66 L29.41 55.41 L38.59 46.24 L35.76 43.41 L28 51.17 L8.83 32 L28 12.83 L47.17 32 L41.41 37.76 L44.24 40.59 L51.41 33.41 L51.66 33.11 L51.85 32.77 L51.96 32.39 L52 32 L51.96 31.61 L51.85 31.23 L51.66 30.89 L51.41 30.59 L29.41 8.59 L29.11 8.34 L28.77 8.15 L28.39 8.04 L28 8 L27.61 8.04 L27.23 8.15 L26.89 8.34 L26.59 8.59 L4.59 30.59 L4.34 30.89 L4.15 31.23 L4.04 31.61 L4 32 L4.04 32.39 L4.15 32.77 L4.34 33.11 L4.59 33.41 Z" fill="#0D1B4B"/><path fill-rule="evenodd" d="M50.59 55.41 L50.89 55.66 L51.23 55.85 L51.61 55.96 L52 56 L52.39 55.96 L52.77 55.85 L53.11 55.66 L53.41 55.41 L75.41 33.41 L75.66 33.11 L75.85 32.77 L75.96 32.39 L76 32 L75.96 31.61 L75.85 31.23 L75.66 30.89 L75.41 30.59 L53.41 8.59 L53.11 8.34 L52.77 8.15 L52.39 8.04 L52 8 L51.61 8.04 L51.23 8.15 L50.89 8.34 L50.59 8.59 L41.41 17.76 L44.24 20.59 L52 12.83 L71.17 32 L52 51.17 L32.83 32 L38.59 26.24 L35.76 23.41 L28.59 30.59 L28.34 30.89 L28.15 31.23 L28.04 31.61 L28 32 L28.04 32.39 L28.15 32.77 L28.34 33.11 L28.59 33.41 Z" fill="#0891B2"/></g><g transform="translate(70.80,0)"><g transform="translate(0,24.74)"><path d="M2.06 0H6.38V-12.62C6.38 -14.28 6.29 -16.85 6.24 -19.29C7.11 -16.62 7.94 -14.06 8.45 -12.62L13.2 0H16.78L21.5 -12.62C22.03 -14.13 22.88 -16.85 23.76 -19.64C23.69 -17.1 23.61 -14.36 23.61 -12.62V0H27.92V-24.74H21.58L16.85 -11.74C16.4 -10.36 15.61 -7.89 15.02 -5.96C14.44 -7.89 13.65 -10.36 13.18 -11.74L8.37 -24.74H2.06Z" fill="#0D1B4B"/><path transform="translate(29.98)" d="M9.16 0.35C11.49 0.35 13.86 -0.43 15.52 -1.83L17.12 0H21.73L18.11 -4.25C19.57 -6.21 20.25 -8.77 20.25 -11.57H16.58C16.58 -10.03 16.19 -8.57 15.51 -7.3L10.94 -12.67L12.55 -13.83C14.73 -15.42 15.84 -17.32 15.84 -19.44C15.84 -22.63 13.33 -25.02 9.58 -25.02C5.71 -25.02 3.1 -22.5 3.1 -18.99C3.1 -17 3.97 -15.42 5.73 -13.2C2.32 -10.74 1.05 -9.13 1.05 -6.57C1.05 -2.56 4.25 0.35 9.16 0.35ZM13.18 -4.52C12.04 -3.64 10.69 -3.12 9.35 -3.12C7.02 -3.12 5.21 -4.73 5.21 -6.72C5.21 -8.04 5.98 -9.01 7.54 -10.18L7.99 -10.51ZM8.75 -15.27C7.45 -16.88 6.91 -17.83 6.91 -18.91C6.91 -20.5 8.05 -21.55 9.58 -21.55C11.14 -21.55 12.19 -20.49 12.19 -19.22C12.19 -18.29 11.65 -17.3 10.41 -16.42Z" fill="#0891B2"/><path transform="translate(51.55)" d="M11.01 0.4C16.87 0.4 20.54 -2.52 20.54 -7.14C20.54 -10.77 18.23 -12.92 13.1 -14.06L10.59 -14.64C7.37 -15.39 6.09 -16.32 6.09 -17.98C6.09 -20 8.04 -21.42 10.77 -21.42C13.66 -21.42 15.56 -19.84 15.74 -17.23H19.91C19.76 -22.15 16.32 -25.13 10.79 -25.13C5.33 -25.13 1.69 -22.18 1.69 -17.76C1.69 -14.29 3.97 -12.12 8.92 -10.99L11.57 -10.39C14.88 -9.63 16.17 -8.62 16.17 -6.87C16.17 -4.7 14.13 -3.3 11.04 -3.3C7.6 -3.3 5.54 -5.08 5.51 -8.07H1.21C1.21 -2.77 4.88 0.4 11.01 0.4Z" fill="#0D1B4B"/></g><path transform="translate(0.80,40.54)" d="M3.35 0C5.68 0 7.05 -1.44 7.05 -3.83C7.05 -6.2 5.68 -7.64 3.4 -7.64H0.77V0ZM2.14 -1.18V-6.45H3.32C4.89 -6.45 5.7 -5.58 5.7 -3.83C5.7 -2.07 4.89 -1.18 3.29 -1.18ZM13.67 0.1C15.67 0.1 17.18 -1.35 17.18 -3.81C17.18 -6.29 15.67 -7.74 13.67 -7.74C11.67 -7.74 10.16 -6.29 10.16 -3.81C10.16 -1.35 11.67 0.1 13.67 0.1ZM13.67 -1.12C12.42 -1.12 11.54 -2.08 11.54 -3.81C11.54 -5.56 12.42 -6.52 13.67 -6.52C14.92 -6.52 15.8 -5.57 15.8 -3.81C15.8 -2.07 14.92 -1.12 13.67 -1.12ZM25.22 0H28.3C30.05 0 30.91 -0.89 30.91 -2.08C30.91 -3.24 30.09 -3.91 29.28 -3.95V-4.03C30.02 -4.2 30.61 -4.73 30.61 -5.66C30.61 -6.79 29.8 -7.64 28.14 -7.64H25.22ZM26.59 -1.14V-3.39H28.13C28.99 -3.39 29.52 -2.87 29.52 -2.18C29.52 -1.58 29.1 -1.14 28.09 -1.14ZM26.59 -4.38V-6.5H28C28.82 -6.5 29.24 -6.07 29.24 -5.48C29.24 -4.8 28.69 -4.38 27.97 -4.38ZM34.2 0H35.56V-2.8H36.99L38.49 0H40.03L38.37 -3.04C39.27 -3.39 39.74 -4.16 39.74 -5.19C39.74 -6.65 38.81 -7.64 37.05 -7.64H34.2ZM35.56 -3.94V-6.49H36.84C37.88 -6.49 38.34 -6.01 38.34 -5.19C38.34 -4.38 37.88 -3.94 36.85 -3.94ZM42.58 0H44.08L44.71 -1.89H47.56L48.21 0H49.72L46.99 -7.64H45.25ZM45.07 -2.99 45.39 -3.97C45.6 -4.65 45.84 -5.51 46.11 -6.57C46.39 -5.52 46.63 -4.67 46.86 -3.97L47.19 -2.99ZM55.47 0.12C57.29 0.12 58.36 -0.8 58.36 -2.14C58.36 -3.48 57.25 -4.07 56.12 -4.34L55.4 -4.52C54.78 -4.68 54.1 -4.93 54.1 -5.57C54.1 -6.15 54.62 -6.58 55.48 -6.58C56.31 -6.58 56.86 -6.2 56.93 -5.55H58.26C58.22 -6.82 57.14 -7.74 55.51 -7.74C53.91 -7.74 52.72 -6.84 52.72 -5.49C52.72 -4.41 53.47 -3.77 54.75 -3.44L55.61 -3.21C56.44 -3 56.99 -2.75 56.99 -2.15C56.99 -1.5 56.36 -1.05 55.46 -1.05C54.6 -1.05 53.92 -1.44 53.85 -2.25H52.51C52.57 -0.74 53.69 0.12 55.47 0.12ZM63.04 -7.64H61.67V0H63.04ZM66.63 0H71.37V-1.15H68V-7.64H66.63Z" fill="#0D1B4B"/></g></svg>
+</span></span><span>Protótipo · identidade M&amp;S v0.7 (aprovada)</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    let view = 'b01';
+    try { const h = (typeof location !== 'undefined' && location.hash || '').slice(1); if (['b01', 'b08', 'b09'].includes(h)) view = h; } catch (e) {}
+    this.state = { view, logged: true, acct: false, q: '', notified: false, receipt: null, tk: 0, b09st: 'ok', satPay: 'pending', pixCopied: false, mailRetry: false, pdfDone: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const money = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
+    const pill = (on) => 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
+    const navStyle = (on, sm) => 'min-height:44px;display:inline-flex;align-items:center;padding:0 ' + (sm ? '10px' : '14px') + ';border-radius:8px;border:0;font:inherit;font-size:' + (sm ? '13px' : '14px') + ';text-decoration:none;cursor:pointer;background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (on ? '600' : '500');
+    const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + bg + ';color:' + fg;
+    const go = (view) => () => this.setState({ view, acct: false, receipt: null });
+
+    // Cabeçalho: Eventos · Meus kits · Meus ingressos (logado) | Eventos · Entrar (visitante)
+    const evOn = s.view === 'b01', tkOn = s.view !== 'b01';
+    const menu = [{ label: 'Eventos', btn: true, go: go('b01'), cur: evOn ? 'page' : false, style: navStyle(evOn) }];
+    if (s.logged) menu.push({ label: 'Meus kits', link: true, href: 'KitsComprador.dc.html#mine', style: navStyle(false) }, { label: 'Meus ingressos', btn: true, go: go('b08'), cur: tkOn ? 'page' : false, style: navStyle(tkOn) });
+    const mMenu = [{ label: 'Eventos', btn: true, go: go('b01'), cur: false, style: navStyle(false, true) }, { label: 'Meus kits', link: true, href: 'KitsComprador.dc.html#mine', style: navStyle(false, true) }, { label: 'Meus ingressos', btn: true, go: go('b08'), cur: 'page', style: navStyle(true, true) }];
+
+    // B01 · vitrine
+    const EV = [
+      { name: 'Festival Expressar 2026 — Além da Terra do Nunca', where: 'UNIFEMM — Auditório principal · Sete Lagoas/MG', tag: 'Ingressos à venda', tagStyle: badge('#E5F5EC', '#047857'), onSale: true, soon: false,
+        posterTop: 'Festival Expressar 2026', posterTitle: 'Além da Terra do Nunca', poster: 'background:linear-gradient(150deg,#0D1B4B 0%,#1D4ED8 70%,#0891B2 100%);color:#FFFFFF',
+        sessions: [{ label: 'Sáb 19/12/2026 · 16:30', free: '188 lugares' }, { label: 'Dom 20/12/2026 · 16:30', free: '235 lugares' }] },
+      { name: 'Mostra de Inverno Expressar 2027', where: 'Julho de 2027 · data e local a confirmar', tag: 'Em breve', tagStyle: badge('#F4F7FC', '#5F6C88'), onSale: false, soon: true,
+        posterTop: 'Mostra de Inverno', posterTitle: 'Expressar 2027', poster: 'background:linear-gradient(150deg,#5F6C88 0%,#94A3B8 100%);color:#FFFFFF', sessions: [],
+        soonText: 'A venda ainda não abriu.' }
+    ];
+    const qn = (s.q || '').trim().toLowerCase();
+    const events = EV.filter(e => !qn || e.name.toLowerCase().includes(qn)).map(e => ({ ...e,
+      poster: e.poster + ';padding:20px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:200px',
+      notifyLabel: s.notified ? (s.logged ? 'Vamos avisar em carlos.lima@exemplo.com ✓' : 'Entre para receber o aviso') : 'Avise-me quando abrir',
+      notify: () => this.setState({ notified: true }) }));
+
+    // B08 · pedidos
+    const sat = s.satPay;
+    const satSt = sat === 'emit' ? 'emit' : sat === 'ok' ? 'ok' : 'wait';
+    const ORD = [
+      { id: '48391', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: 'Sáb 19/12/2026 · 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '04/12/2026 às 18:10', up: true,
+        tickets: [{ name: 'Carlos Lima', type: 'Inteira', origin: 'Compra · R$ 80,00 · Pix', st: satSt, code: '5WD3-48391' }],
+        rc: sat === 'ok' || sat === 'emit' ? { items: [['1 × Inteira', 80]], discounts: [], total: 80, method: 'Pix · aprovado em 04/12/2026 às 18:21', tx: 'E00038166202612041821W5D3' } : null },
+      { id: '48262', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: 'Dom 20/12/2026 · 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '12/11/2026 às 10:14', up: true, emailFail: !s.mailRetry,
+        tickets: [
+          { name: 'Carlos Lima', type: 'Inteira', origin: 'Cupom de kit EXPR26-H2K9P · R$ 0,00', st: 'ok', code: '7K2P-48262' },
+          { name: 'Beatriz Lima', type: 'Inteira', origin: 'Cupom de kit EXPR26-M7R4C · R$ 0,00', st: 'ok', code: '3MF8-48262' },
+          { name: 'Lucas Lima', type: 'Meia-entrada', origin: 'Meia-entrada · R$ 40,00 · Pix', st: 'ok', code: '9TQ5-48262' }],
+        rc: { items: [['2 × Inteira', 160], ['1 × Meia-entrada', 40]], discounts: [['Cupom de kit EXPR26-H2K9P (100%)', 80], ['Cupom de kit EXPR26-M7R4C (100%)', 80]], total: 40, method: 'Pix · aprovado em 12/11/2026 às 10:15', tx: 'E00038166202611121015K7P2' } },
+      { id: '39518', ev: 'Festival Expressar 2025', sess: 'Sáb 13/12/2025 · 16:00', local: 'UNIFEMM — Auditório principal', bought: '20/11/2025 às 20:03', up: false,
+        tickets: [{ name: 'Carlos Lima', type: 'Inteira', origin: 'Compra · R$ 70,00 · cartão', st: 'used', note: 'Usado em 13/12/2025 às 15:52' }],
+        rc: { items: [['1 × Inteira', 70]], discounts: [], total: 70, method: 'Cartão de crédito · 1x · aprovado em 20/11/2025 às 20:04', tx: 'C6-7713-0425' } },
+      { id: '44120', ev: 'Mostra de Inverno Expressar 2026', sess: 'Sáb 18/07/2026 · 19:00', local: 'UNIFEMM — Auditório principal', bought: '02/07/2026 às 09:40', up: false,
+        tickets: [{ name: 'Carlos Lima', type: 'Meia-entrada', origin: 'Meia-entrada · R$ 35,00 · Pix', st: 'cancel', note: 'Cancelado em 10/07/2026 a seu pedido' }],
+        rc: { items: [['1 × Meia-entrada', 35]], discounts: [], total: 35, method: 'Pix · aprovado em 02/07/2026 às 09:41', tx: 'E00038166202607020941Q2M8', refund: 'Reembolso de R$ 35,00 por Pix em 10/07/2026.' } }
+    ];
+    const ST = {
+      ok: ['Disponível', badge('#E5F5EC', '#047857'), ''],
+      wait: ['Aguardando pagamento', badge('#FFF4E0', '#6B3E00'), 'Pix · pague até 04/12 às 18:40'],
+      emit: ['Emitindo ingresso', badge('#E6EDFA', '#1E3A8A'), 'Estamos gerando seu ingresso; você não precisa fazer nada.'],
+      used: ['Usado', badge('#F4F7FC', '#5F6C88'), ''],
+      cancel: ['Cancelado', badge('#FDECEA', '#B42318'), '']
+    };
+    const ordV = (o) => ({ ...o, count: o.tickets.length + (o.tickets.length > 1 ? ' ingressos' : ' ingresso'),
+      cardStyle: o.up ? '' : 'opacity:0.92', hasReceipt: !!o.rc, noReceipt: !o.rc, openReceipt: () => this.setState({ receipt: o.id }),
+      pixOpen: o.id === '48391' && sat === 'pay', emitting: o.id === '48391' && sat === 'emit', emailFail: !!o.emailFail,
+      tickets: o.tickets.map((t, i) => { const st = ST[t.st]; const note = t.note || st[2];
+        return { ...t, status: st[0], badge: st[1], note, hasNote: !!note, canOpen: t.st === 'ok', canPay: t.st === 'wait' && sat === 'pending',
+          open: () => this.setState({ view: 'b09', tk: o.id === '48262' ? i : 0, b09st: 'ok', receipt: null }), pdf: () => this.setState({ pdfDone: true }) }; }) });
+    const groups = [
+      { title: 'Próximos', hStyle: 'margin:0 0 10px;font-size:19px', orders: ORD.filter(o => o.up).map(ordV) },
+      { title: 'Anteriores', hStyle: 'margin:8px 0 10px;font-size:17px;color:#5F6C88', orders: ORD.filter(o => !o.up).map(ordV) }
+    ];
+    const rcO = ORD.find(o => o.id === s.receipt && o.rc);
+    const rc = rcO ? { id: rcO.id, ev: rcO.ev, sess: rcO.sess, bought: rcO.bought,
+      items: rcO.rc.items.map(([k, v]) => ({ k, v: money(v) })), discounts: rcO.rc.discounts.map(([k, v]) => ({ k, v: '− ' + money(v) })),
+      total: money(rcO.rc.total), method: rcO.rc.method, tx: 'Identificador da transação: ' + rcO.rc.tx, hasRefund: !!rcO.rc.refund, refund: rcO.rc.refund || '' } : { id: '', ev: '', sess: '', bought: '', items: [], discounts: [], total: '', method: '', tx: '', hasRefund: false, refund: '' };
+
+    // B09 · ingresso para entrada (pedido #48262)
+    const TK = ORD[1].tickets;
+    const ti = Math.max(0, Math.min(TK.length - 1, s.tk || 0));
+    const t = TK[ti];
+    const st = s.b09st;
+    const STB = { ok: ['Válido para a entrada', '#E5F5EC', '#047857'], used: ['Usado em 20/12 às 15:58', '#F4F7FC', '#5F6C88'], cancel: ['Cancelado', '#FDECEA', '#B42318'] }[st] || ['Válido para a entrada', '#E5F5EC', '#047857'];
+    return {
+      menu, mMenu, logged: s.logged, notLogged: !s.logged,
+      acctOpen: !!s.acct, acctExp: s.acct ? 'true' : 'false', toggleAcct: () => this.setState({ acct: !s.acct }),
+      login: () => this.setState({ logged: true }), logout: () => this.setState({ logged: false, acct: false, view: 'b01', receipt: null }),
+      goB01: go('b01'), goB08: go('b08'),
+      isB01: s.view === 'b01', isB08: s.view === 'b08', isB09: s.view === 'b09',
+      q: s.q, setQ: (v) => this.setState({ q: v || '' }), clearQ: () => this.setState({ q: '' }),
+      events, noEvents: events.length === 0,
+      groups, retryMail: () => this.setState({ mailRetry: true }), retryLabel: 'Tentar enviar de novo',
+      payNow: () => this.setState({ satPay: 'pay' }), simPay: () => this.setState({ satPay: 'emit' }), simEmit: () => this.setState({ satPay: 'ok' }),
+      pixQr: qrPath('PIX48391'), pixLabel: s.pixCopied ? 'Código Pix copiado ✓' : 'Copiar código Pix', copyPix: () => this.setState({ pixCopied: true }),
+      rcOpen: !!rcO, rc, closeReceipt: () => this.setState({ receipt: null }),
+      stOpts: [['ok', 'Válido'], ['used', 'Usado'], ['cancel', 'Cancelado']].map(([k, l]) => ({ label: l, style: pill(st === k), pick: () => this.setState({ b09st: k }) })),
+      pos: (ti + 1) + ' de ' + TK.length,
+      prev: () => this.setState({ tk: (ti + TK.length - 1) % TK.length }), next: () => this.setState({ tk: (ti + 1) % TK.length }),
+      stLabel: STB[0], stBadge: 'align-self:center;padding:8px 14px;border-radius:999px;font-size:15px;font-weight:700;background:' + STB[1] + ';color:' + STB[2],
+      showQr: st !== 'cancel', isUsed: st === 'used', isCancel: st === 'cancel', notCancel: st === 'ok',
+      qr: qrPath(t.code), qrAria: 'QR Code do ingresso ' + t.code + (st === 'used' ? ' (já usado)' : ''), qrStyle: st === 'used' ? 'opacity:0.25;display:block' : 'display:block',
+      code: t.code,
+      details: [['Sessão', 'Dom 20/12/2026 · 16:30'], ['Portões', '15:45'], ['Local', 'UNIFEMM — Auditório principal'], ['Participante', t.name], ['Tipo', t.type]].map(([k, v]) => ({ k, v })),
+      isMeia: t.type === 'Meia-entrada' && st !== 'cancel',
+      pdf: () => this.setState({ pdfDone: true }), pdfLabel: s.pdfDone ? 'PDF baixado ✓' : 'Baixar PDF'
+    };
+  }
+}
+// QR Code fictício (só ilustração): 25×25 com os 3 marcadores de canto.
+function qrPath(seed) {
+  let h = 2166136261; for (const ch of seed) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const rnd = () => { h ^= h << 13; h >>>= 0; h ^= h >> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+  const N = 25; let d = '';
+  const finder = (x, y) => { for (const [fx, fy] of [[0, 0], [N - 7, 0], [0, N - 7]]) { const dx = x - fx, dy = y - fy; if (dx >= -1 && dx <= 7 && dy >= -1 && dy <= 7) { if (dx < 0 || dy < 0 || dx > 6 || dy > 6) return 0; const r = Math.max(Math.abs(dx - 3), Math.abs(dy - 3)); return r === 2 ? 0 : 1; } } return -1; };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const f = finder(x, y); const on = f >= 0 ? f === 1 : (y === 6 ? x % 2 === 0 : x === 6 ? y % 2 === 0 : rnd() < 0.5); if (on) d += 'M' + x + ' ' + y + 'h1v1h-1z'; }
+  return d;
+}
+</script>
+</body>
+</html>
