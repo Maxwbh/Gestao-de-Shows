@@ -31,7 +31,7 @@ Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o có
 | `Cupons.dc.html` | C01–C04 · Cupons | 2 |
 | `Kits.dc.html` | K01–K03 · Kits (administrador) | 4 |
 | `KitsComprador.dc.html` | K04–K07 · Kits (comprador): kits na página do evento, Meus kits, compra de ingresso com cupom (K07: cupom de % e cartão parcelado) | 4 |
-| `Configuracoes.dc.html` | S01–S08 · Produtora e taxa de conveniência, conta de recebimento (banco único para Pix, cartão até 12x e boleto), regras de venda, políticas, modelos de e-mail, equipe, perfis, auditoria e LGPD | Administração |
+| `Configuracoes.dc.html` | S01–S08 · Produtora e taxa de conveniência, conta de recebimento (banco único para Pix, cartão até 12x e boleto; meios aceitos separados para kits e ingressos), regras de venda, políticas, modelos de e-mail, equipe, perfis, auditoria e LGPD | Administração |
 | `Cadastros.dc.html` | A01–A04 · Locais (nome, endereço e capacidade), tipos de entrada, parceiros, clientes e pedidos | Administração |
 | `Financeiro.dc.html` | F01–F03 · Recebimentos e resultado, reembolsos, conciliação | Administração |
 | `PainelEvento.dc.html` | E01–E06 · Visão geral, participantes, cortesias, perguntas, adiar/cancelar, equipe da portaria | Operação |
