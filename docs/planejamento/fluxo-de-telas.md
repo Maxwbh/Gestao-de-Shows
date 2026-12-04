@@ -505,12 +505,12 @@ flowchart TD
 ├──────────────────────────────────────────────┤
 │ Ingresso 1 · Inteira · 15/03 21:00           │
 │ [x] Usar meus dados                          │
-│ Nome [Maria Souza____]  CPF [___.___.___-__] │
+│ Nome [Maria Souza____]                       │
 │ E-mail [maria@...____]                       │
 │ Tamanho da camiseta * [M ▾]   (pergunta do evento)│
 │                                              │
 │ Ingresso 2 · Meia-entrada · 15/03 21:00      │
-│ Nome [__________]  CPF [__________]          │
+│ Nome [__________]                            │
 │ E-mail [__________]                          │
 │ ⚠ Meia-entrada: leve o documento que comprove│
 │   o direito no dia do evento.                │
@@ -519,7 +519,7 @@ flowchart TD
 └──────────────────────────────────────────────┘
 ```
 - O comprador chega aqui logado (HU-001): entrou com e-mail e senha ou login social, ou criou a conta. `[x] Usar meus dados` preenche com os dados da conta.
-- CPF e e-mail validados por participante; cada participante recebe o próprio ingresso.
+- Por ingresso: nome e e-mail do participante; o CPF fica vinculado ao do comprador e não é pedido (HU-051). Cada participante recebe o próprio ingresso.
 
 ### B06 · Pagamento (HU-052 a HU-055)
 
@@ -677,7 +677,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 
 **Regras de negócio — antes do MVP**
 1. ~~**Cupom de 100% não usado.**~~ Decidido em 04/12/2026: cupom não usado até o fim das vendas expira, sem reembolso nem crédito (HU-164).
-2. **Preço de referência do desconto.** O desconto percentual (ex.: o X% do Kit Expressar) incide sobre o lote vigente **no dia da compra**? Se o lote subir, o cupom vale mais. Sugestão: lote vigente na compra, como um cupom comum.
+2. ~~**Preço de referência do desconto.**~~ Decidido em 04/12/2026: o desconto percentual incide sobre o preço do ingresso no momento da compra (lote vigente) (HU-161, HU-165).
 3. ~~**Meia-entrada.**~~ Decidido em 04/12/2026: o cupom de kit vale só na Inteira; na Meia, "Cupom não disponível para esta compra" (HU-164, HU-165). Por isso, o cupom de kit não afeta o máximo de Meias.
 4. ~~**Arrependimento e reembolso (CDC art. 49).**~~ Decidido em 04/12/2026: o kit só é reembolsado inteiro e só se nenhum cupom foi usado; não há reembolso parcial (HU-082).
 5. ~~**Evento cancelado ou adiado.**~~ Decidido: no cancelamento, o kit só é reembolsado se nenhum cupom foi usado (HU-018, HU-082); ingressos comprados com cupom seguem a regra dos ingressos. No adiamento, ingressos e cupons de kit continuam válidos para a nova data (HU-017).
