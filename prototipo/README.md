@@ -43,7 +43,7 @@ Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o có
 
 ## Observações
 
-- Todas as telas do administrador usam o mesmo menu: Eventos · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações. O mapa menu × telas × HUs está nas [histórias de usuário](../docs/planejamento/historias-de-usuario.md#mapa-da-administração-menu--telas--hus).
+- Todas as telas do administrador usam o mesmo menu: Eventos · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações. O mapa menu × telas × HUs está nas [histórias de usuário](../docs/planejamento/historias/README.md#mapa-da-administração-menu--telas--hus).
 
 - Os arquivos `*.dc.html` são componentes do canvas de design (marcação `{{ }}`, `sc-for`, `sc-if` e uma classe `DCLogic`). Eles dependem do `support.js` do visualizador, que não faz parte deste repositório; por isso não abrem sozinhos no navegador. Use o link acima para navegar.
 - Dados, preços e nomes são de exemplo. Cada sessão tem 1 ingresso do espetáculo (Inteira R$ 80,00 · Meia R$ 40,00, valores fictícios), sem lugar marcado, com 600 lugares.
