@@ -31,7 +31,6 @@
   ["KitsComprador.dc.html", "K06-gratuito", [], {"state": {"tab": "redeem", "rcase": "full", "sess": "dom"}, "fit": true}],
   ["KitsComprador.dc.html", "K06-varios-cupons", [], {"state": {"tab": "redeem", "rcase": "multi", "sess": "dom"}, "fit": true}],
   ["KitsComprador.dc.html", "K06-esgotado", [], {"state": {"tab": "redeem", "rcase": "full", "soldOut": true}, "fit": true}],
-  ["KitsComprador.dc.html", "K06-a-definir", [], {"state": {"tab": "redeem", "rcase": "tbd", "sess": "sab"}, "fit": true}],
   ["KitsComprador.dc.html", "K06-confirmado", ["Confirmar ingresso"], {"state": {"tab": "redeem", "rcase": "full", "sess": "dom"}, "fit": true}],
   ["KitsComprador.dc.html", "K07", [], {"state": {"tab": "redeem", "rcase": "pct", "sess": "sab", "qty": 2, "pay": "card", "parc": 10}, "fit": true}],
   ["KitsComprador.dc.html", "K07-meia", [], {"state": {"tab": "redeem", "rcase": "meiak", "sess": "dom"}, "fit": true}],
