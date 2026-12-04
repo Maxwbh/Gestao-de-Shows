@@ -480,7 +480,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
 // kits da demonstração. def = desconto "a definir" já definido pelo ADM (valor e data); vale a partir dessa data
 function kitRows() {
   return [
-    // um kit só (não há lote de kit). free = emitidos sem cobrança (entram em sold, não no valor pago)
+    // um kit só por condição. free = emitidos sem cobrança (entram em sold, não no valor pago)
     { id: 'k1', evt: 'e26', name: 'Kit Expressar 2026', desc: '5 ingressos Inteira gratuitos e desconto em mais 10 ingressos Inteira, em qualquer sessão.', price: 400, cap: 180, sold: 151, free: 0, open: false,
       lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'tbd', val: 0 }], used: [541, 168], def: { val: 20, on: '05/11/2026' },
       saleIni: '20/09/2026', saleFim: '20/10/2026', useMode: 'fim', useIni: '', useFim: '', note: '' }
