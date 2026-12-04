@@ -761,6 +761,10 @@ E o produtor recebe notificação da virada
 ### HU-040 — Página inicial / vitrine · M · SY
 **Como** visitante, **quero** ver eventos em destaque, próximos e por categoria, **para** descobrir shows.
 
+**Critérios de aceite** (usuário, 04/12/2026)
+- O comprador entra no site e vê a **lista dos eventos** publicados, os próximos primeiro, com imagem de capa, nome, datas das sessões, local e o estado das vendas em texto ("Kits à venda", "Ingressos à venda", "Em breve").
+- **Menu do site do comprador:** deslogado, "Eventos" e "Entrar"; logado, poucos menus: **Eventos · Meus ingressos · Meus kits · Minha conta** (com "Sair"). O comprador não vê nenhuma tela da administração.
+
 ### HU-041 — Busca e filtros · M · SY
 **Como** visitante, **quero** buscar por nome/artista e filtrar por cidade, data, categoria e preço, **para** encontrar o evento desejado.
 
@@ -912,10 +916,11 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 **Critérios de aceite**
 - QR Code assinado (não adivinhável), um por ingresso.
 - Cada participante recebe seu próprio ingresso no e-mail informado.
-- **Comprovante de entrada** (Abrir ingresso, em "Meus ingressos" ou pelo link do e-mail): tela própria para o celular, com o QR Code grande e centralizado, nome do participante, evento, sessão (data, hora e abertura dos portões), local, tipo (Inteira ou Meia) e código curto do ingresso para a busca manual (HU-071). Com Meia, o aviso "Leve o documento que comprova a meia-entrada".
-- O comprovante mostra a situação em texto: "Válido para a entrada", "Usado em DD/MM às HH:MM" ou "Cancelado". Ingresso cancelado não mostra o QR Code.
-- Com vários ingressos no pedido, o comprador passa de um para outro na mesma tela.
-- O PDF tem o mesmo conteúdo, para imprimir ou abrir sem internet.
+- **Ingresso para entrada** (Abrir ingresso, em "Meus ingressos" ou pelo link do e-mail): tela própria para o celular, com o QR Code grande e centralizado, nome do participante, evento, sessão (data, hora e abertura dos portões), local, tipo (Inteira ou Meia) e código curto do ingresso para a busca manual (HU-071). Com Meia, o aviso "Leve o documento que comprova a meia-entrada".
+- A tela mostra a situação em texto: "Válido para a entrada", "Usado em DD/MM às HH:MM" ou "Cancelado". Ingresso cancelado não mostra o QR Code.
+- Com vários ingressos no pedido, o comprador passa de um para outro na mesma tela, com a indicação "1 de 3".
+- **Baixar PDF** fica disponível assim que o ingresso é emitido, antes do dia do evento, com a dica "Baixe o PDF para abrir sem internet". O PDF tem o mesmo conteúdo, para imprimir ou abrir sem conexão.
+- O **Comprovante de pagamento** é separado do ingresso e não serve para entrar.
 
 ### HU-057 — Pagamento via boleto · M · SY
 **Como** comprador, **quero** pagar com boleto, **para** quando não tenho cartão nem Pix.
@@ -950,12 +955,19 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 ### HU-060 — Meus ingressos · M · SY
 **Como** comprador, **quero** ver meus pedidos e ingressos (futuros e passados), **para** acessá-los a qualquer momento.
 
-**Critérios de aceite** (revisão do comprador, 04/12/2026)
-- Área da conta, logada, com duas abas: **Meus ingressos** e **Meus kits** (HU-164). Os próximos eventos vêm primeiro; os passados ficam em "Anteriores".
-- Cada ingresso mostra evento, sessão (data e hora), local, tipo (Inteira ou Meia), nome do participante, pedido, como foi pago (ex.: "Cupom de kit EXPR26-G4T7K · R$ 0,00") e a situação: Confirmado, Aguardando pagamento (com prazo e botão para pagar), Emissão pendente (HU-122), Usado (com data e hora da entrada) ou Cancelado.
+**Critérios de aceite** (revisão do comprador e matriz de UX, 04/12/2026)
+- **Onde fica:** menu do comprador logado, **Meus ingressos** (HU-040). Também pelo link do e-mail de confirmação e pela tela de compra confirmada ("Ver meus ingressos").
+- **Lista:** os próximos eventos primeiro, agrupados por evento e sessão; os passados em "Anteriores". Cada ingresso mostra evento, sessão (data e horário), local, participante, tipo (Inteira ou Meia), origem (ex.: "Cupom de kit EXPR26-G4T7K · R$ 0,00") e a situação.
+- **Situação, sempre em texto:**
+  - **Aguardando pagamento:** prazo do Pix ou do link e botão "Pagar agora". Ainda não há QR Code.
+  - **Emitindo ingresso:** pagamento confirmado, ingresso sendo gerado; "você não precisa fazer nada" (HU-122).
+  - **Disponível:** botões **Abrir ingresso** (HU-056) e **Baixar PDF**.
+  - **Usado** (data e hora da entrada) e **Cancelado** (sem QR Code).
+- Se o e-mail falhar, o ingresso continua aqui e no PDF, com o aviso "Não conseguimos enviar o e-mail. Seu ingresso está aqui."
+- **Termos da interface:** **Ingresso para entrada** é a tela com o QR Code; **Comprovante de pagamento** é o registro financeiro do pedido (itens, descontos, total pago, meio de pagamento), aberto por um link no pedido.
 - Ingresso de Meia lembra de levar o documento que comprova o direito.
-- Botão **Abrir ingresso** para o comprovante de entrada (HU-056) e **Baixar PDF**. Também os botões para cancelar ou pedir reembolso conforme a política (HU-063).
-- Ingressos comprados para outras pessoas aparecem na conta de quem comprou, com o nome de cada participante.
+- Ingressos comprados para outras pessoas aparecem na conta de quem comprou, com o nome de cada participante. Cancelar ou pedir reembolso segue a política (HU-063).
+- "Meus kits" (HU-164) é outro menu: lá ficam os cupons; aqui, só ingressos de uma sessão.
 
 ### HU-061 — Editar dados do participante · S · SY
 **Como** comprador, **quero** alterar o nome/CPF do participante uma vez até 24h antes do evento, **para** corrigir erros ou presentear.
@@ -1764,7 +1776,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 - O comprador precisa estar logado (HU-001); os dados do titular (nome, CPF, e-mail) vêm da conta.
 - O administrador também pode emitir um kit sem cobrança para a conta de um comprador (cortesia via kit, HU-035).
 - A reserva do kit segue o tempo de reserva do carrinho (HU-050): enquanto o pagamento não é confirmado, o kit fica separado do estoque do lote; se a reserva expirar, volta ao estoque e o Pix ou link de cartão é cancelado.
-- Depois do pagamento, a tela de confirmação leva a "Meus kits" (HU-164).
+- Com o pagamento pendente, o pedido do kit aparece como **Aguardando pagamento**, com o prazo do Pix ou do link. Confirmado, a tela oferece **Ver meus cupons**, que abre "Meus kits" (HU-164) (matriz de UX do comprador, 04/12/2026).
 - O titular do kit recebe um e-mail com os cupons e o acesso à área "Meus kits".
 - Kit cancelado/estornado invalida os cupons ainda não usados; ingressos já comprados com cupom seguem a política de cancelamento (HU-063). O comprador só pede reembolso do kit se nenhum cupom foi usado (HU-082).
 
@@ -1783,7 +1795,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 - Cada cupom carrega a regra do item: desconto e validade. O cupom vale só na Inteira; na Meia, a tela mostra "Cupom não disponível para esta compra".
 - Cupons de kit **não acumulam** com outro cupom na mesma compra. Ao tentar, o comprador vê "Cupom não disponível para esta compra".
 - Cupom não usado até o fim das vendas expira (status Expirado), sem reembolso nem crédito, inclusive o de 100% (usuário, 04/12/2026).
-- O titular pode usar os próprios cupons (botão "Usar agora", que abre a tela de compra com o cupom) ou enviá-los a outras pessoas. Quem recebe o cupom precisa ter a própria conta de comprador para usar (HU-001).
+- Em "Meus kits", os cupons **Disponíveis** ficam em destaque, no topo, com **Usar cupom** como ação principal; usados, expirados e cancelados ficam abaixo. "Usar cupom" abre a compra normal com o código preenchido. Se a venda de ingressos ainda estiver fechada, o botão dá lugar a "A venda de ingressos abre em DD/MM às HH:MM", quando a data é conhecida (matriz de UX do comprador, 04/12/2026). O titular também pode enviar os cupons a outras pessoas. Quem recebe o cupom precisa ter a própria conta de comprador para usar (HU-001).
 - Em "Meus kits" o titular vê cada cupom com status (Disponível, Desconto a definir, Usado — por quem e quando, Expirado), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
 - O código usa o prefixo definido no cadastro do kit (ex.: `EXPR26-G4T7K`), sem permitir adivinhar outros códigos.
 
@@ -1813,8 +1825,26 @@ E ao confirmar o pagamento o cupom passa a "Usado", vinculado ao pedido e ao par
 
 Cenário: Comprar ingresso com cupom gratuito do Kit Expressar
 Dado um cupom de 100% do Kit Expressar, ainda não usado
-Quando o comprador escolhe 1 Inteira (R$ 80,00) na tela de compra e inclui o cupom
-Então o pedido sai por R$ 0,00 e é confirmado como compra, sem etapa de pagamento
+Quando o comprador escolhe 1 Inteira (R$ 80,00) de domingo na tela de compra e inclui o cupom
+Então o pedido sai por R$ 0,00 e o botão é "Confirmar ingresso", sem etapa de pagamento
+E o ingresso de domingo aparece "Disponível" em Meus ingressos, com "Abrir ingresso"
+
+Cenário: Link do cupom antes da abertura da venda de ingressos
+Dado a venda de ingressos agendada para 10/11 às 10:00
+Quando o titular abre o link do cupom em 25/10
+Então a tela mostra "A venda de ingressos abre em 10/11 às 10:00"
+E o cupom continua Disponível
+
+Cenário: Link do cupom sem estar logado
+Dado um comprador não logado com o link do cupom EXPR26-G4T7K
+Quando ele entra na conta
+Então volta à tela de compra com o cupom EXPR26-G4T7K preenchido
+
+Cenário: Sessão esgotada
+Dado o sábado 19/12 esgotado e o domingo 20/12 com 235 lugares
+Quando o comprador abre a compra com um cupom de kit
+Então o sábado aparece "Esgotado" e a tela sugere o domingo
+E o cupom continua Disponível
 
 Cenário: Cupom de kit na Meia
 Dado um cupom do Kit Expressar, ainda não usado
@@ -1835,6 +1865,10 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 ```
 - Não existe tela de resgate: o link do cupom abre a tela de compra normal com o cupom já preenchido.
 - O comprador precisa estar logado (HU-001). Quem abre o link do cupom sem estar logado entra ou cria a conta e volta à tela de compra com o cupom preenchido.
+- A tela de compra mostra a disponibilidade de cada sessão e, no resumo, Inteira, desconto aplicado e total (matriz de UX do comprador, 04/12/2026).
+- **Total R$ 0,00:** o botão é **Confirmar ingresso** e não há tela de pagamento; o comprador vai direto ao ingresso pronto (HU-120, HU-060).
+- **Sessão esgotada:** a sessão aparece como "Esgotada" e a tela sugere a outra sessão, se tiver lugares (ex.: "Domingo 20/12 tem 235 lugares"). O cupom continua Disponível.
+- **Desconto a definir:** antes de confirmar, a tela mostra o preço sem desconto e o aviso da HU-162.
 - Quem usa o cupom pode ser o titular do kit ou qualquer pessoa que recebeu o código; o cupom fica vinculado à conta de quem comprou o ingresso.
 - O cupom vale para **1 ingresso Inteira** do espetáculo, em qualquer lugar; para mais ingressos, um cupom por ingresso.
 - Mensagens claras para cupom usado, expirado, fora do período ou de outro evento.
@@ -1888,6 +1922,8 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 
 **Critérios de aceite**
 - Seção "Kits e pacotes" com composição, preço, economia em relação aos ingressos avulsos e validade dos cupons.
+- O cartão do kit mostra o **preço total**, a **quantidade de cupons por desconto** (Kit Expressar: "5 cupons de 100% + 10 cupons de 20%"; com o percentual a definir, "10 cupons com desconto a definir até DD/MM") e a **janela de uso** dos cupons (da abertura da venda de ingressos até o fim das vendas) (matriz de UX do comprador, 04/12/2026).
+- Desde o início fica claro que **comprar o kit libera cupons, não ingressos**: "O kit não reserva lugar. Você usa cada cupom para comprar 1 ingresso Inteira na sessão que escolher." O ingresso com QR Code só existe depois da compra para uma sessão (HU-165).
 - Kit esgotado ou fora do período de venda aparece como tal, por texto.
 - "Comprar kit" leva ao login quando o comprador não está logado e volta ao mesmo kit depois de entrar (HU-001, HU-002).
 - Antes de pagar, o comprador vê o resumo do kit: cupons que vai receber (ex.: 5 de 100% + 10 de 20%), que cada cupom vale 1 Inteira em qualquer sessão, a partir de quando os cupons podem ser usados (abertura da venda de ingressos), o preço sem taxa e a regra de reembolso (só se nenhum cupom for usado).
