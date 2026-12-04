@@ -211,15 +211,11 @@ input{font:inherit;font-size:15px;color:#0B1533}
               </sc-if>
             </div>
           </sc-if>
-          <sc-if value="{{ rTbd }}" hint-placeholder-val="{{ false }}">
-            <div role="status" style="padding: 12px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 13px; line-height: 1.5"><strong>Desconto ainda não definido.</strong> O resumo mostra o preço sem desconto. Se comprar agora, o ingresso sai sem desconto e o desconto não é aplicado depois. O cupom continua valendo até o fim das vendas.</div>
-          </sc-if>
           <sc-if value="{{ notLogged }}" hint-placeholder-val="{{ false }}">
             <div role="status" style="padding: 12px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5; display: flex; flex-direction: column; gap: 8px"><strong>Entre ou crie sua conta para comprar.</strong><span>{{ returnLine }}</span><span style="display: flex; gap: 8px"><button onClick="{{ login }}" class="b1" style="min-height: 40px">Entrar</button><button onClick="{{ login }}" class="b2" style="min-height: 40px">Criar conta</button></span></div>
           </sc-if>
           <button onClick="{{ confirm }}" style="{{ confirmStyle }}">{{ confirmLabel }}</button>
           <sc-if value="{{ freeNote }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5F6C88; line-height: 1.5">{{ freeText }}</span></sc-if>
-          <sc-if value="{{ rTbd }}" hint-placeholder-val="{{ false }}"><button class="b2">Esperar o desconto</button></sc-if>
         </aside>
       </div>
     </sc-if>
@@ -333,7 +329,7 @@ class Component extends DCLogic {
     const kitOpen = s.kitSale === 'open';
     const KITS = [
       { name: 'Kit Expressar 2026 · 1º lote', price: 400, stock: 37, comp: '5 cupons de 100% + 10 cupons de 20%', compQ: (q) => (5 * q) + ' de 100% + ' + (10 * q) + ' de 20%', detail: '5 ingressos Inteira gratuitos e 20% de desconto em mais 10 ingressos Inteira.' },
-      { name: 'Kit Expressar 2026 · 2º lote', price: 400, stock: 60, tbd: true, comp: '5 cupons de 100% + 10 cupons com desconto a definir', compQ: (q) => (5 * q) + ' de 100% + ' + (10 * q) + ' com desconto a definir', detail: 'O organizador informa o desconto dos 10 cupons até 10/12/2026; avisamos você por e-mail. Até lá, esses cupons não dão desconto.' }
+      { name: 'Kit Expressar 2026 · 2º lote', price: 400, stock: 60, tbd: true, comp: '5 cupons de 100% + 10 cupons com desconto a definir', compQ: (q) => (5 * q) + ' de 100% + ' + (10 * q) + ' com desconto a definir', detail: '10 cupons com desconto a definir — definido antes da abertura da venda de ingressos (10/11 às 10:00); avisamos você por e-mail.' }
     ];
     const kits = KITS.map((k, i) => ({ ...k, priceTxt: money(k.price),
       tag: !kitOpen ? 'Venda encerrada' : k.tbd ? 'Desconto a definir' : 'À venda',
@@ -365,7 +361,7 @@ class Component extends DCLogic {
     // K06 · cupons conhecidos (protótipo)
     const KITC = {};
     CPN.forEach(c => { KITC[c[0]] = usedBy(c) ? { err: 'Este cupom já foi usado (' + usedBy(c).split(' · ').slice(0, 1)[0] + '). Cada cupom vale uma única vez.' } : { pct: c[1] }; });
-    KITC['EXPR26-L2-P8Q3'] = { tbd: true };
+    KITC['EXPR26-L2-P8Q3'] = { pct: 20 }; // 2º lote: X definido em 05/11 (20%), antes da abertura da venda de ingressos
     KITC['F25-B7W3K'] = { err: 'Este cupom é do Festival Expressar 2025 (realizado em 13/12/2025) e não vale para o Festival Expressar 2026.' };
     const it0 = (t, code, who) => ({ t, code: code || '', cf: !!code, name: who ? who[0] : '', email: who ? who[1] : '' });
     const me = s.logged ? [ACC.name, ACC.email] : null;
@@ -374,11 +370,10 @@ class Component extends DCLogic {
       pct: () => [it0('int', s.code || 'EXPR26-D9W2M', me)],
       multi: () => [it0('int', 'EXPR26-A3F8L', me), it0('int', 'EXPR26-G4T7K', ['Beatriz Lima', 'beatriz.lima@exemplo.com']), it0('int', 'EXPR26-P5V8N', ['Helena Lima', 'helena.lima@exemplo.com'])],
       meiak: () => [it0('meia', 'EXPR26-D9W2M', me)],
-      tbd: () => [it0('int', 'EXPR26-L2-P8Q3', me)],
       usedc: () => [it0('int', 'EXPR26-B6N2X', me)],
       late: () => [it0('int', 'F25-B7W3K', me)]
     };
-    const CASEL = { full: 'Kit · 100%', pct: 'Kit · 20%', multi: '3 Inteiras · 3 cupons', meiak: 'Meia + cupom de kit', tbd: '2º lote · a definir', usedc: 'Cupom já usado', late: 'Cupom de 2025' };
+    const CASEL = { full: 'Kit · 100%', pct: 'Kit · 20%', multi: '3 Inteiras · 3 cupons', meiak: 'Meia + cupom de kit', usedc: 'Cupom já usado', late: 'Cupom de 2025' };
     let items = s.items;
     if (!items) { items = (PRE[s.rcase] || PRE.full)(); for (let k = 1; k < (s.qty || 1); k++) items.push(it0('int', '', null)); }
     const upd = (fn) => { const cur = items.map(x => ({ ...x })); fn(cur); this.setState({ items: cur }); };
@@ -391,7 +386,6 @@ class Component extends DCLogic {
       if (!k) return { disc: 0, err: 'Cupom não encontrado. Confira o código.' };
       if (k.err) return { disc: 0, err: k.err };
       if (it.t === 'meia') return { disc: 0, warn: 'Cupom não disponível para este ingresso: o cupom de kit vale só na Inteira. A Meia sai pelo preço normal e o cupom continua disponível.' };
-      if (k.tbd) return { disc: 0, tbd: true, warn: 'Cupom do 2º lote: desconto ainda não definido pelo organizador (prazo 10/12). Sem desconto nesta compra.' };
       const d = Math.round(PRICE.int * k.pct) / 100;
       return { disc: d, pct: k.pct, ok: 'Cupom de kit · ' + k.pct + '% · − ' + money(d) };
     });
@@ -400,7 +394,6 @@ class Component extends DCLogic {
     const discV = ev.reduce((a, x) => a + x.disc, 0);
     const totalV = base - discV;
     const hasErr = ev.some(x => x.err);
-    const hasTbd = ev.some(x => x.tbd);
     const missing = items.some(x => !x.name || !x.email);
     const firstCode = codes.find(x => x) || '';
     const SESS = [['sab', 'Sáb 19/12 · 16:30', 188], ['dom', 'Dom 20/12 · 16:30', 235]];
@@ -475,10 +468,9 @@ class Component extends DCLogic {
       parcHint: '1x a ' + CARD.free + 'x sem juros; ' + (CARD.free + 1) + 'x a ' + CARD.max + 'x com acréscimo',
       parcOpts: Array.from({ length: CARD.max }, (_, i) => i + 1).map(n => ({ label: n + 'x', style: pill(s.parc === n) + ';padding:0', pick: () => this.setState({ parc: n }) })),
       parcLine: parcText(pc),
-      rTbd: hasTbd && !hasErr,
       returnLine: firstCode ? 'Depois de entrar, você volta com o cupom ' + firstCode + ' preenchido, na mesma sessão e com os mesmos ingressos.' : 'Depois de entrar, você volta para esta compra com a sessão e os ingressos escolhidos.',
       freeNote: canGo && totalV === 0, freeText: 'Total R$ 0,00: não há pagamento. ' + (items.length > 1 ? 'Os ingressos ficam prontos' : 'O ingresso fica pronto') + ' ao confirmar.',
-      confirmLabel: !s.logged ? 'Entre para comprar' : !sessOk ? 'Escolha a sessão' : hasErr ? 'Corrija o cupom' : missing ? 'Preencha os participantes' : totalV === 0 ? (items.length > 1 ? 'Confirmar ingressos' : 'Confirmar ingresso') : hasTbd ? 'Comprar sem desconto · ' + money(payTotal) : 'Pagar ' + money(payTotal) + (card ? ' em ' + pc.n + 'x' : ''),
+      confirmLabel: !s.logged ? 'Entre para comprar' : !sessOk ? 'Escolha a sessão' : hasErr ? 'Corrija o cupom' : missing ? 'Preencha os participantes' : totalV === 0 ? (items.length > 1 ? 'Confirmar ingressos' : 'Confirmar ingresso') : 'Pagar ' + money(payTotal) + (card ? ' em ' + pc.n + 'x' : ''),
       confirmStyle: 'min-height:48px;border:0;border-radius:6px;font:inherit;font-size:15px;font-weight:600;' + (canGo ? 'background:#1D4ED8;color:#FFFFFF;cursor:pointer' : 'background:#F4F7FC;color:#5F6C88;cursor:not-allowed'),
       confirm: () => { if (!canGo) return; const kind = totalV === 0 ? 'free' : s.pay === 'card' ? 'card' : 'pix';
         this.setState({ tab: 'done', done: { kind, sess: s.sess, total: payTotal, lines: items.map((it, i) => (it.t === 'int' ? 'Inteira' : 'Meia') + ' · ' + it.name + (ev[i].disc ? ' · cupom ' + codes[i] + ' (− ' + money(ev[i].disc) + ')' : '')) }, used: s.used.concat(codes.filter((c, i) => c && ev[i].disc > 0)) }); },
