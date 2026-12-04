@@ -107,10 +107,10 @@ O protótipo cobre a administração (eventos, cupons, kits, cadastros, configur
 
 | Documento | Conteúdo |
 |---|---|
-| [Revisão do MVP](docs/planejamento/revisao-mvp.md) | HUs, processo, prioridades, arquitetura aprovada e identidade visual |
-| [Revisão HUs × protótipo](docs/planejamento/revisao-hus-prototipo.md) | Fluxos do administrador e do comprador revisados; decisões registradas |
-| [Revisão de UX](docs/planejamento/revisao-ux.md) | Prioridades de UX por jornada e componentes reutilizáveis em Django |
-| [Revisão do cadastro de evento](docs/planejamento/revisao-adm-cadastro-evento.md) | Assistente de criação, sessões, checklist e estados de publicação e vendas |
+| [Revisão do MVP](docs/planejamento/revisao-mvp.md) | Situação das prioridades P0/P1, processo, arquitetura aprovada e identidade visual |
+| [Revisão HUs × protótipo](docs/planejamento/revisao-hus-prototipo.md) | Matriz HU × tela do MVP, telas que faltam e decisões que não mudam |
+| [Revisão de UX](docs/planejamento/revisao-ux.md) | Prioridades de UX por jornada (feito e pendente) e componentes reutilizáveis em Django |
+| [Revisão do cadastro de evento](docs/planejamento/revisao-adm-cadastro-evento.md) | Achados do assistente e do painel (feito e pendente), regras a testar e referência Odoo |
 | [Estimativa](docs/planejamento/estimativa.md) | Histórico: esforço do MVP em Django e comparação com APEX e Odoo, usada na escolha da stack |
 
 ## Identidade visual
