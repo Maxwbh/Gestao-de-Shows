@@ -11,7 +11,7 @@ Legenda dos wireframes: `[Botão]`, `( ) opção`, `[x] marcado`, `[____]` campo
 
 - **Organizador** — [Criar evento](#1-criação-de-evento), [Criar cupom](#2-criação-de-cupom) e [Configurar kits](#43-telas).
 - **Comprador** — [Comprar ingressos](#3-visão-do-comprador), [Aplicar cupom](#32-cupom-na-compra-hu-052--hu-134) e [Comprar um kit](#4-kits-de-ingressos).
-- **Equipe de produto** — [Pontos em aberto](#5-pontos-em-aberto-para-ux) e [critérios de aceite das HUs](historias-de-usuario.md).
+- **Equipe de produto** — [Pontos em aberto](#5-pontos-em-aberto-para-ux) [Validação com produtores](#6-validação-dos-wireframes-com-produtores) e [critérios de aceite das HUs](historias-de-usuario.md).
 
 ## 1. Criação de evento
 
@@ -698,4 +698,19 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 1. Painel lateral (C02) ou página inteira no celular? Sugestão: tela cheia abaixo de 768 px.
 2. Formato do código gerado automaticamente (prefixo pelo nome do evento?).
 3. ~~Publicação sem conta de recebimento para eventos **gratuitos**: confirmar que é permitida.~~ Decidido em 04/12/2026: publicar não exige a conta; ela é exigida para abrir a venda de kits e, se houver ingresso pago, a de ingressos (HU-012).
-4. Validar os wireframes com 3 a 5 produtores antes do protótipo de alta fidelidade.
+## 6. Validação dos wireframes com produtores
+
+**Situação:** sessões pendentes. Realizar a rodada com **3 a 5 produtores** antes de avançar para o protótipo de alta fidelidade.
+
+Convidar pessoas que organizam eventos e operam a venda de ingressos. Incluir, se possível, alguém da Expressar com experiência na venda antecipada de kits. Reservar cerca de **30 minutos por pessoa**, em sessões individuais. Usar um festival e dados fictícios. Pedir que a pessoa pense em voz alta e apresentar as tarefas sem indicar qual botão usar.
+
+| Tarefa apresentada ao produtor | O que observar |
+|---|---|
+| Prepare um festival com duas sessões, capacidade por sessão, Inteira e Meia. Deixe a publicação agendada. | Se encontra o assistente, identifica onde configurar a capacidade e entende quando o evento ficará visível. |
+| Crie um cupom promocional de 20% válido apenas para Inteira e encontre o link para compartilhar. | Se configura a elegibilidade, confere o desconto e encontra o link. |
+| Configure um kit com cinco usos de 100% e dez usos de 20%. Faça a venda do kit começar antes da venda dos ingressos. | Se diferencia a quantidade de usos de cada cupom, as datas de venda e o efeito da compra do kit. |
+| No celular, abra o link de um cupom de 100% como visitante e simule a compra de uma Inteira. | Se entende a entrada na conta, a retomada do carrinho, o total de R$ 0,00 e onde encontrar o QR Code. |
+
+Para cada tarefa, registrar **concluiu sozinho**, **concluiu com ajuda** ou **não concluiu**. Anotar a tela, a ação esperada, o que aconteceu e o impacto. Quando o wireframe for estático, o facilitador pode trocar de tela após a ação indicada pelo participante, sem sugerir a próxima ação. A simulação do checkout com produtores serve para avaliar a clareza do fluxo e pode orientar uma rodada posterior com compradores.
+
+**Critério proposto para avançar:** realizar as sessões, consolidar os achados, corrigir os bloqueios que impeçam a publicação, a configuração de cupons e kits ou a confirmação do pedido, e repetir as tarefas afetadas nos wireframes revisados. Registrar as melhorias menores para a próxima versão.
