@@ -52,10 +52,11 @@ Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe dep
 2. **Participantes:** para cada ingresso, nome e e-mail; o CPF fica vinculado ao do comprador (HU-051).
 3. **Vários kits:** o comprador pode comprar mais de um kit no mesmo pedido (HU-168).
 4. **Preço de referência:** o desconto percentual incide sobre o preço do ingresso no momento da compra (HU-161, HU-165).
+5. **Cupom vazado:** o comprador não cancela cupom; fala com a organização, e o administrador cancela e emite outro (HU-164).
 
 ## Para decidir
 
-1. **Cupom vazado** (fluxo de telas, 4.4 item 9). O titular pode cancelar um cupom não usado e gerar outro?
+Nenhum ponto da jornada do comprador em aberto.
 
 ## Falta no protótipo
 
