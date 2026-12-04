@@ -6,7 +6,8 @@ Fonte do protótipo de telas do Gestão de Shows, com a identidade do [kit de ma
 - Cores funcionais do `tokens.css` (ação #1D4ED8, texto #0B1533, apoio #5F6C88, sucesso #047857, alerta #B54708, erro #B42318) e fonte Inter; títulos de página em Inter ExtraBold.
 - O símbolo dos losangos é só da empresa e não é usado como símbolo do produto.
 
-- Versão navegável: https://claude.ai/artifact/D22ZqddA3Fducb6osScVBQ (privada; compartilhar pelo menu Share).
+- Versão navegável: https://claude.ai/artifact/D22ZqddA3Fducb6osScVBQ (qualquer pessoa com o link).
+- **Abrir no computador:** baixe a pasta `prototipo` e abra [index.html](index.html) no navegador. Cada quadro `*.dc.html` também abre sozinho: o [`support.js`](support.js) desenha a tela com o mesmo renderizador das capturas ([`capturas/runtime.js`](capturas/runtime.js)). No GitHub os quadros aparecem só como código; as imagens atuais estão em [`docs/assets/telas/`](../docs/assets/telas/).
 - Fluxos e wireframes: [docs/planejamento/fluxo-de-telas.md](../docs/planejamento/fluxo-de-telas.md).
 
 ## Protótipo autônomo · kit M&S v0.7
