@@ -18,8 +18,9 @@ O operador valida ingressos; o responsável pela portaria prepara a equipe, acom
 2. **Contagem básica por sessão no MVP:** HU-075 passa a M só com válidos, presentes, ainda não entraram, recusas à parte e hora da atualização. Portões e painel completo seguem na Release 2.
 3. **Supervisão:** o responsável pela portaria é o Administrador ou o Produtor do evento; não há perfil próprio de supervisor no MVP (HU-005).
 4. **Desfazer check-in (HU-077):** fica fora do MVP; os critérios orientam a Release 2.
-5. **Um ingresso, uma entrada:** a entrada é registrada pelo par ingresso + leitor. Leituras simultâneas em leitores diferentes: só a primeira vale e o outro leitor vê "Já utilizado" com hora e leitor; repetição no mesmo leitor mostra "Entrada já confirmada neste leitor" (HU-070).
-6. **Falha de conexão:** o MVP segue online; "Sem conexão · entrada não confirmada" e a consulta do resultado antes de repetir estão na HU-070. O check-in offline segue na Release 2 (HU-072).
+5. **Um ingresso, uma entrada:** a entrada é registrada pelo par ingresso + leitor. Leituras simultâneas em leitores diferentes: só a primeira vale e o outro leitor vê "Já utilizado" com hora e leitor; nova leitura no mesmo leitor é recusada em vermelho ("Já utilizado neste leitor"); só a consulta do resultado depois de falha de conexão mostra "Entrada confirmada" (HU-070).
+6. **Perfis do MVP:** Administrador, Produtor, Financeiro e Portaria; o perfil Marketing sai do MVP (HU-005).
+7. **Falha de conexão:** o MVP segue online; "Sem conexão · entrada não confirmada" e a consulta do resultado antes de repetir estão na HU-070. O check-in offline segue na Release 2 (HU-072).
 
 ## Menu
 
