@@ -151,8 +151,8 @@ class Component extends DCLogic {
         { label: 'Taxa de conveniência', value: 'R$ 0', hint: 'não cobrada' },
         { label: 'Valor pago', value: 'R$ 73.834', hint: 'pagos − reembolsos · taxas e descontos do banco: ver extrato' }
       ].map((k, i) => ({ ...k, box: i === 5 ? kb + ';border-color:#1D4ED8;background:#F5F8FF' : kb })),
-      byMethod: [{ n: 'Pix', v: 'R$ 60.314', q: '219 pedidos · 117 kits' }, { n: 'Cartão (link C6)', v: 'R$ 14.640', q: '42 pedidos · 34 kits' }, { n: 'R$ 0,00 (cupom de 100% / cortesia)', v: 'R$ 0', q: '550 ingressos com cupom de 100% + 12 cortesias' }],
-      byCat: [{ n: 'Inteira (sem cupom de kit)', v: 'R$ 3.120', q: '39 ingressos × R$ 80,00' }, { n: 'Meia-entrada', v: 'R$ 800', q: '20 ingressos × R$ 40,00' }, { n: 'Cupom de kit (valor pago)', v: 'R$ 10.752', q: '718 ingressos · 550 com 100% (R$ 0) · 168 com 20% (R$ 64,00 cada)' }, { n: 'Cortesias', v: 'R$ 0', q: '12 ingressos' }, { n: 'Kits (cupons vendidos)', v: 'R$ 60.400', q: '151 kits × R$ 400,00' }],
+      byMethod: [{ n: 'Pix', v: 'R$ 60.314', q: '219 pedidos · 117 kits' }, { n: 'Cartão (link C6)', v: 'R$ 14.640', q: '42 pedidos · 34 kits' }, { n: 'R$ 0,00 (cupom de 100%)', v: 'R$ 0', q: '541 ingressos com cupom de kit + 9 com cupom de cortesia' }],
+      byCat: [{ n: 'Inteira (sem cupom de kit)', v: 'R$ 3.120', q: '39 ingressos × R$ 80,00' }, { n: 'Meia-entrada', v: 'R$ 800', q: '20 ingressos × R$ 40,00' }, { n: 'Cupom de kit (valor pago)', v: 'R$ 10.752', q: '709 ingressos · 541 com 100% (R$ 0) · 168 com 20% (R$ 64,00 cada)' }, { n: 'Cupom de cortesia (Inteira, R$ 0)', v: 'R$ 0', q: '9 ingressos · uso único e nominal' }, { n: 'Kits (cupons vendidos)', v: 'R$ 60.400', q: '151 kits × R$ 400,00' }],
       recs: [
         { id: '#48250', c: 'Pedro Lima', m: 'Pix', v: 'R$ 80,00', p: '—', r: 'Aguardando pagamento', b: badge('warn') },
         { id: '#48213', c: 'Maria Silva', m: 'Pix', v: 'R$ 160,00', p: '02/12', r: 'Pago', b: badge('ok') },

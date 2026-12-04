@@ -67,7 +67,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         </div>
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
           <h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700; margin: 0">Taxa de conveniência</h2>
-          <span style="font-size: 13px; color: #5F6C88">Cobrada do comprador por ingresso pago, é receita da produtora. Não se aplica a eventos gratuitos, cortesias e ingressos comprados com cupom de kit.</span>
+          <span style="font-size: 13px; color: #5F6C88">Cobrada do comprador por ingresso pago, é receita da produtora. Não se aplica a eventos gratuitos nem a ingressos comprados com cupom de kit ou de cortesia.</span>
           <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ taxaOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
           <div style="{{ taxaValShow }}"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; max-width: 260px">{{ taxaValLabel }}<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ taxaVal }}"></label></div>
           <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">{{ taxaMsg }}</div>
@@ -329,7 +329,7 @@ class Component extends DCLogic {
     super(p);
     this.state = { sec: 's2', color: 0, acc: 'untested', toast: '', meios: { kit: { pix: true, card: true, boleto: false }, tkt: { pix: true, card: true, boleto: false } }, meioErr: { kit: false, tkt: false }, maxP: 12, freeP: 6, txBase: 2.79, txParc: 1.29, tarifa: 0.35, txBaseTxt: '2,79', txParcTxt: '1,29', tarifaTxt: '0,35', repassa: true, txErr: false,
       bank: 'C6 Bank', certMode: 'crt', amb: 'Produção', credSaved: false, crt: '', key: '', pfx: '',
-      reserva: '5 min', taxa: 'Não cobrar', porPedido: '6', porCpf: 'Sem limite',
+      reserva: '5 min', taxa: 'Não cobrar', porPedido: '6',
       tpl: 0, invite: false, role: 'Portaria', evs: ['Festival Expressar 2026'], lastAdmin: false,
       team: [
         { name: 'Ana Ribeiro', email: 'ana@expressar.com.br', role: 'Administrador', events: 'Todos', last: 'agora', st: 'on' },
@@ -362,7 +362,6 @@ class Component extends DCLogic {
     const params = [
       { label: 'Tempo de reserva do carrinho', hint: 'O Pix expira junto; o link de cartão é cancelado', opts: opt('reserva', ['5 min', '10 min', '15 min', '30 min']), evt: 'Fixo para todos', ev: false },
       { label: 'Ingressos por pedido', hint: 'Máximo em uma compra', opts: opt('porPedido', ['4', '6', '10']), evt: 'Pode mudar no evento', ev: true },
-      { label: 'Ingressos por CPF no evento', hint: 'Contra cambistas (opcional)', opts: opt('porCpf', ['Sem limite', '4', '6']), evt: 'Pode mudar no evento', ev: true },
       { label: 'Arrependimento', hint: 'CDC art. 49: não pode ser menor', opts: [{ label: '7 dias da compra', style: pill(true), pick: () => say('O prazo de arrependimento de 7 dias é exigido por lei e não pode ser reduzido.') }], evt: 'Fixo por lei', ev: false }
     ].map(p => ({ ...p, evtStyle: p.ev ? badge('blue') : badge('neu') }));
     const TPL = [
@@ -376,7 +375,7 @@ class Component extends DCLogic {
       ['Reembolso concluído', 'ao reembolsar', 'Reembolso concluído', 'Olá, {nome}. O reembolso de {valor} do pedido {codigo_pedido} foi concluído.', 'Olá, Maria. O reembolso de R$ 160,00 do pedido #48213 foi concluído.'],
       ['Cupons do kit', 'após comprar kit', 'Seus cupons do kit {kit}', 'Olá, {nome}! Aqui estão os cupons do kit {kit}. Cada cupom vale 1 ingresso: {cupons}.', 'Olá, Maria! Aqui estão os cupons do Kit Expressar 2026: 5 de 100% e 10 de 20%. Cada cupom vale 1 ingresso.'],
       ['Desconto do kit definido', 'ao definir desconto', 'Seu cupom do kit {kit} tem desconto', 'Olá, {nome}! O desconto dos cupons do kit {kit} foi definido: {desconto}.', 'Olá, Maria! O desconto dos cupons do Kit Expressar 2026 · 2º lote foi definido: 20%.'],
-      ['Cortesia', 'ao emitir cortesia', 'Você foi convidado para {evento}', 'Olá, {nome}! Você ganhou uma cortesia para {evento}, em {data}. Seu ingresso: {link_ingresso}.', 'Olá, João! Você ganhou uma cortesia para Festival Expressar 2026, em Dom 20/12/2026 às 16:30.'],
+      ['Cupom de cortesia', 'ao emitir cupom de cortesia', 'Você ganhou um ingresso para {evento}', 'Olá, {nome}! Você ganhou 1 ingresso Inteira para {evento}. Entre com este e-mail e use o cupom {cupom} na compra (R$ 0,00, qualquer sessão, uso único): {link_compra}.', 'Olá, João! Você ganhou 1 ingresso Inteira para Festival Expressar 2026. Entre com este e-mail e use o cupom CORT-7K2P na compra (R$ 0,00, qualquer sessão, uso único).'],
       ['Convite da equipe', 'ao convidar', 'Convite para a equipe da {produtora}', 'Olá, {nome}! Você foi convidado para a equipe da {produtora} com o perfil {perfil}. Aceite em até 7 dias: {link_convite}.', 'Olá, Eva! Você foi convidado para a equipe da Expressar com o perfil Portaria.']
     ];
     const t = TPL[s.tpl];
@@ -396,7 +395,7 @@ class Component extends DCLogic {
       ['03/12 11:20', 'Bruno', 'Preço', 'Ingresso do espetáculo — Inteira · 1º lote', 'R$ 75,00 → R$ 80,00', 'Preço'],
       ['02/12 18:03', 'Carla', 'Reembolso', 'Pedido #48190', 'aprovado · Pix R$ 80,00', 'Financeiro'],
       ['02/12 16:40', 'Ana', 'Equipe', 'Eva Martins', 'convidada · Portaria', 'Equipe'],
-      ['02/12 10:15', 'Bruno', 'Cortesia', 'João Pires (Passo Certo Artigos de Dança)', 'emitida · Sáb 19/12', 'Evento'],
+      ['02/12 10:15', 'Bruno', 'Cupom de cortesia', 'CORT-7K2P · João Pires (Passo Certo Artigos de Dança)', 'emitido e enviado por e-mail', 'Evento'],
       ['01/12 21:05', 'Carla', 'Exportação', 'Participantes · Festival Expressar 2026', 'CSV com dados pessoais', 'Dados'],
       ['01/12 09:30', 'Ana', 'Parâmetro', 'Tempo de reserva', '15 min → 5 min', 'Conta']
     ];
@@ -439,7 +438,7 @@ class Component extends DCLogic {
       taxaOpts: ['Não cobrar', 'R$ por ingresso', '% por ingresso'].map(o => ({ label: o, style: pill(s.taxa === o), pick: () => this.setState({ taxa: o }) })),
       taxaValShow: show(s.taxa !== 'Não cobrar'), taxaValLabel: s.taxa === '% por ingresso' ? 'Percentual sobre o preço do ingresso' : 'Valor por ingresso', taxaVal: s.taxa === '% por ingresso' ? '10%' : 'R$ 5,00',
       taxaMsg: s.taxa === 'Não cobrar' ? 'Sem taxa: nenhuma tela do comprador mostra a linha de taxa (padrão).' : 'A taxa aparece discriminada no resumo do pedido e é devolvida se o evento for cancelado. Cada evento pode mudar este padrão.',
-      params, paramSummary: 'Resumo: reserva de ' + s.reserva + ' · até ' + s.porPedido + ' ingressos por pedido · CPF: ' + s.porCpf.toLowerCase() + '. Taxa de conveniência fica em Produtora; meios de pagamento e parcelas, em Conta de recebimento. Vale para pedidos novos.',
+      params, paramSummary: 'Resumo: reserva de ' + s.reserva + ' · até ' + s.porPedido + ' ingressos por pedido · sem limite por CPF. Taxa de conveniência fica em Produtora; meios de pagamento e parcelas, em Conta de recebimento. Vale para pedidos novos.',
       pols: [
         { name: 'Termos de Uso', note: 'aceite obrigatório no checkout', ver: 'v3', date: '01/11/2026', use: 'todos os pedidos' },
         { name: 'Política de Privacidade', note: 'LGPD', ver: 'v2', date: '01/11/2026', use: 'todos os pedidos' },
