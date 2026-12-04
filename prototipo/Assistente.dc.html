@@ -413,15 +413,15 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <fieldset style="border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
             <legend style="font-weight: 600; padding: 0 4px">Vendas · cada uma abre e fecha separada (HU-181)</legend>
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px"><strong>Venda de kits</strong><span style="color: #5F6C88">Por data · 20/09/2026 10:00 a 20/10/2026 23:59</span></div>
-            <span style="font-size: 13px; color: #5F6C88; margin-top: -6px">Sugestão: abre 90 dias antes da 1ª sessão e fica 30 dias aberta. Exige ao menos 1 kit (Kits) e a conta de recebimento.</span>
+            <span style="font-size: 13px; color: #5F6C88; margin-top: -6px">Sugestão: abre 90 dias antes da 1ª sessão e fica 30 dias aberta. Só abre com ao menos 1 kit e a conta de recebimento.</span>
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px"><strong>Venda de ingressos</strong><span style="color: #5F6C88">{{ tktSaleTxt }}</span></div>
-            <span style="font-size: 13px; color: #5F6C88; margin-top: -6px">Sugestão: abre 30 a 40 dias antes da 1ª sessão e vai até o início de cada sessão. Só abre com ao menos 1 ingresso cadastrado.</span>
+            <span style="font-size: 13px; color: #5F6C88; margin-top: -6px">Sugestão: abre 30 a 40 dias antes da 1ª sessão e vai até o início de cada sessão. Só abre com ao menos 1 ingresso cadastrado e, se for pago, a conta de recebimento.</span>
             <span style="font-size: 13px; color: #5F6C88">Publicado com as vendas fechadas, o evento mostra "Vendas em breve" e a data da próxima abertura.</span>
           </fieldset>
         </div>
         <aside style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px; align-self: flex-start">
           <h2 style="margin: 0; font-size: 16px">Checklist</h2>
-          <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88">Para publicar e vender kits</span>
+          <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88">Para publicar</span>
           <sc-for list="{{ checks }}" as="c" hint-placeholder-count="5">
             <div style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">
               <span style="{{ c.style }}">{{ c.icon }} {{ c.label }}</span>
@@ -430,10 +430,20 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
               </sc-if>
             </div>
           </sc-for>
-          <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88; margin-top: 6px">Para abrir a venda de ingressos</span>
+          <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88; margin-top: 6px">Para abrir as vendas</span>
+          <span style="font-size: 13px; color: #5F6C88">Não bloqueiam a publicação. Cada venda só abre quando os itens dela estiverem prontos.</span>
           <div style="font-size: 14px; display: flex; flex-direction: column; gap: 4px">
-            <span style="{{ tktCheck.style }}">{{ tktCheck.icon }} Ao menos 1 ingresso</span>
-            <span style="font-size: 13px; color: #5F6C88; margin-left: 20px">Não bloqueia a publicação: o evento pode ser publicado e vender kits antes de o ingresso ser cadastrado.</span>
+            <span style="{{ bankCheck.style }}">{{ bankCheck.icon }} Conta de recebimento · kits e ingressos pagos</span>
+            <sc-if value="{{ bankCheck.pending }}" hint-placeholder-val="{{ false }}">
+              <a href="Configuracoes.dc.html" onClick="{{ setBank }}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; margin-left: 20px; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font-size: 13px; font-weight: 600; text-decoration: none">Abrir Configurações › Conta</a>
+            </sc-if>
+          </div>
+          <div style="font-size: 14px; display: flex; flex-direction: column; gap: 4px">
+            <span style="color: #B54708; font-weight: 500">! Ao menos 1 kit · venda de kits</span>
+            <a href="Kits.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; margin-left: 20px; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font-size: 13px; font-weight: 600; text-decoration: none">Criar kit (também depois de publicar)</a>
+          </div>
+          <div style="font-size: 14px; display: flex; flex-direction: column; gap: 4px">
+            <span style="{{ tktCheck.style }}">{{ tktCheck.icon }} Ao menos 1 ingresso · venda de ingressos</span>
             <sc-if value="{{ tktCheck.pending }}" hint-placeholder-val="{{ false }}">
               <button onClick="{{ go3 }}" style="align-self: flex-start; min-height: 36px; padding: 0 10px; margin-left: 20px; border: 0; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ir para Ingresso</button>
             </sc-if>
@@ -740,19 +750,19 @@ class Component extends DCLogic {
     const checks = [
       { label: 'Nome e categoria', ok: true },
       { label: 'Ao menos 1 imagem', ok: nImg > 0, action: 'Ir para Básico', fix: () => this.setState({ step: 1 }) },
-      { label: 'Sessões e local', ok: s.sessions.length > 0 && !hasDup, action: 'Corrigir sessões', fix: () => this.setState({ step: 2 }) },
-      { label: 'Conta de recebimento', ok: s.bank, action: 'Configurar agora', fix: () => this.setState({ bank: true }) }
+      { label: 'Sessões e local', ok: s.sessions.length > 0 && !hasDup, action: 'Corrigir sessões', fix: () => this.setState({ step: 2 }) }
     ].map(c => Object.assign({}, c, { pending: !c.ok, icon: c.ok ? '✓' : '✗', style: 'color:' + (c.ok ? '#047857' : '#B42318') + ';font-weight:500' }));
     const pend = checks.filter(c => c.pending).length;
     const ready = pend === 0;
     const tOk = hasT && !s.tickets.some(t => t.qtd > capMin);
+    const bankCheck = { pending: !s.bank, icon: s.bank ? '✓' : '!', style: 'color:' + (s.bank ? '#047857' : '#B54708') + ';font-weight:500' };
     const tktCheck = { pending: !tOk, icon: tOk ? '✓' : '!', style: 'color:' + (tOk ? '#047857' : '#B54708') + ';font-weight:500' };
 
     return {
       steps, s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4,
       notFirst: s.step > 1, notLast: s.step < 4,
       canPublish: s.step === 4 && ready, blocked: s.step === 4 && !ready,
-      blockedMsg: 'Resolva ' + pend + (pend === 1 ? ' item obrigatório' : ' itens obrigatórios') + ' para publicar e vender kits.',
+      blockedMsg: 'Resolva ' + pend + (pend === 1 ? ' item obrigatório' : ' itens obrigatórios') + ' para publicar.',
       next: () => this.setState({ step: Math.min(4, s.step + 1) }),
       back: () => this.setState({ step: Math.max(1, s.step - 1) }),
       go1: () => this.setState({ step: 1 }), go2: () => this.setState({ step: 2 }), go3: () => this.setState({ step: 3 }),
@@ -808,7 +818,7 @@ class Component extends DCLogic {
       ticketSummary: hasT ? s.tickets.map(t => t.nome).join(', ') + ' · ' + capMin + ' lugares por sessão · ' + s.sessions.length + (s.sessions.length === 1 ? ' sessão' : ' sessões') : 'Nenhum ingresso cadastrado',
       prevSess: s.sessions.map(se => ({ label: curta(se.data) + ' · ' + se.ini, livre: capOf(se) + ' lugares' })),
       prevSale: tOk ? 'Ingressos a partir de 10/11/2026 às 10:00 · Kits à venda de 20/09 a 20/10' : 'Vendas em breve · Kits à venda de 20/09 a 20/10',
-      priceRows, checks, tktCheck, tktSaleTxt: tOk ? 'Por data · 10/11/2026 10:00 até o início de cada sessão' : 'Fechada · aguardando o cadastro do ingresso',
+      priceRows, checks, tktCheck, bankCheck, setBank: () => this.setState({ bank: true }), tktSaleTxt: tOk ? 'Por data · 10/11/2026 10:00 até o início de cada sessão' : 'Fechada · aguardando o cadastro do ingresso',
       cupom: s.cupom, openCupom: () => this.setState({ cupom: true }), closeCupom: () => this.setState({ cupom: false }),
       saveCupom: () => this.setState({ cupom: false, coupon: s.code }),
       genCode: () => this.setState({ code: 'EXPR10-' + Math.random().toString(36).slice(2, 6).toUpperCase() }),

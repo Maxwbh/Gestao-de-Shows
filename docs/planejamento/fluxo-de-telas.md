@@ -33,6 +33,7 @@ flowchart TD
     E4 -->|"Agendar publicação"| E6b["T07 · Publicação agendada"]
     E6 -->|"Criar cupom"| C2
     E6 -->|"Ver evento"| E7["Painel do evento"]
+    E6 -->|"Criar kit"| K2["K02 · Novo kit"]
 
     E1 -.->|"salvamento automático (HU-141)"| D[("Rascunho")]
     E2 -.-> D
@@ -208,27 +209,33 @@ Regras gerais do assistente:
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│ ⓵ ✓ ── ⓶ ✓ ── ⓷ ✓ ── ⓸ Revisar e publicar                         │
+│ ⓵ ✓ ── ⓶ ✓ ── ⓷ ✓ ── ⓸ Revisar e publicar                        │
 ├──────────────────────────────────────────────────────────────────┤
-│ Resumo                                    Checklist (HU-143)     │
-│ ┌──────────────────────────────────────┐  Obrigatórios           │
-│ │ [capa · 4 imagens] Festival Expressar│  ✓ Nome e categoria     │
-│ │ 2 sessões: Sáb 19/12 e Dom 20/12     │  ✓ Ao menos 1 imagem    │
-│ │ 16:30 · UNIFEMM (600 lugares)        │  ✓ Sessões e local      │
-│ │ Inteira R$ 80,00 → R$ 72,00 (cupom)  │  ✓ Ao menos 1 ingresso  │
-│ │ Meia    R$ 40,00 (cupom não vale)    │  ✗ Conta de recebimento │
-│ │ [Editar básico] [Editar data]        │    → [Configurar agora] │
-│ │ [Editar ingressos]                   │  Recomendados           │
-│ └──────────────────────────────────────┘  ! Descrição curta      │
-│ Promoção (opcional)                       ! Imagem sem texto alt.│
-│ EXPR10-K7P2 · 10% · vale para Só Inteira   [Editar cupom]        │
+│ Resumo                            Checklist (HU-143)             │
+│ [capa · 4 imagens] Festival 2026  Para publicar e vender kits    │
+│ 2 sessões: Sáb 19/12 e Dom 20/12  ✓ Nome e categoria             │
+│ 16:30 · UNIFEMM (600 lugares)     ✓ Ao menos 1 imagem            │
+│ Inteira R$ 80,00 → R$ 72,00       ✓ Sessões e local              │
+│ Meia    R$ 40,00 (cupom não vale) ✗ Ao menos 1 kit → [Ir p/ Kits]│
+│ [Editar básico]                   ✗ Conta de recebimento         │
+│ [Editar data e local]               → [Configurar agora]         │
+│ [Editar ingressos]                Para abrir a venda de ingressos│
+│                                   ✓ Ao menos 1 ingresso          │
+│ Promoção (opcional)               Recomendados                   │
+│ EXPR10-K7P2 · 10% · Só Inteira    ! Descrição curta              │
+│ [Editar cupom]                    ! Imagem sem texto alt.        │
 │                                                                  │
 │ Publicação: (•) Agora  ( ) Agendar [__/__/____ __:__]            │
+│ Vendas (cada uma abre e fecha separada, HU-181)                  │
+│ Venda de kits: por data · 20/09/2026 10:00 a 20/10/2026 23:59    │
+│ Venda de ingressos: por data · 10/11/2026 10:00 até cada sessão  │
 ├──────────────────────────────────────────────────────────────────┤
-│ [← Voltar]           [Pré-visualizar]   [Publicar] (desabilitado)│
-│ "Resolva 1 item obrigatório para publicar."                      │
+│ [← Voltar]               [Pré-visualizar]   [Publicar evento]    │
+│ "A venda de kits só abre com 1 kit e a conta de recebimento."    │
 └──────────────────────────────────────────────────────────────────┘
 ```
+- Checklist em dois grupos (HU-012, HU-143). **Para publicar e vender kits:** nome e categoria, ao menos 1 imagem, sessões e local bloqueiam a publicação; ao menos 1 kit e a conta de recebimento bloqueiam a abertura da venda de kits. O botão `[Publicar evento]` só fica desabilitado por item que bloqueia a publicação. **Para abrir a venda de ingressos:** ao menos 1 ingresso; não bloqueia a publicação.
+- Venda de kits e venda de ingressos abrem e fecham separadas, por botão ou por data (HU-181). Sugestão do protótipo: kits abrem 90 dias antes da 1ª sessão e ficam 30 dias abertos; ingressos abrem 30 a 40 dias antes. Publicado com as vendas fechadas, o evento mostra "Vendas em breve" e a data da próxima abertura.
 - Itens pendentes levam diretamente à etapa ou ao cadastro correspondente; ao concluir, o usuário volta à revisão.
 - `[+ Criar cupom de lançamento]` abre o painel **Novo cupom** com o evento já selecionado: código, desconto e **Vale para: (•) Inteira e Meia ( ) Só Inteira ( ) Só Meia** (HU-130). O resumo mostra o exemplo ("Inteira R$ 80,00 → R$ 72,00 · Meia R$ 40,00 sem desconto"); ao salvar ou fechar, retorna à revisão.
 - O resumo e a prévia aplicam o desconto só no tipo escolhido.
@@ -246,13 +253,17 @@ Regras gerais do assistente:
 │ │                        ▬ ● ● ●                               │ │
 │ └──────────────────────────────────────────────────────────────┘ │
 │ Sáb 19/12/2026 às 16:30 ·         ┌ Ingressos ──────────────────┐│
-│ Dom 20/12/2026 às 16:30           │ Inteira R$ 80,00 → R$ 72,00 ││
-│ UNIFEMM — Auditório principal,    │ Meia    R$ 40,00            ││
-│ Sete Lagoas/MG                    │ Com o cupom EXPR10-K7P2     ││
-│ Espetáculo de fim de ano…         │ [Comprar] (desativado)      ││
+│ Dom 20/12/2026 às 16:30           │ Ingressos a partir de 10/11 ││
+│ UNIFEMM — Auditório principal,    │ 1. Sessão: (•) Sáb ( ) Dom  ││
+│ Sete Lagoas/MG                    │ 2. Inteira ou Meia          ││
+│ Espetáculo de fim de ano…         │ Inteira R$ 80,00 → R$ 72,00 ││
+│                                   │ Meia    R$ 40,00            ││
+│                                   │ Com o cupom EXPR10-K7P2     ││
+│                                   │ [Comprar] (desativado)      ││
 │                                   └─────────────────────────────┘│
 └──────────────────────────────────────────────────────────────────┘
 ```
+- O comprador escolhe a sessão antes de Inteira ou Meia, e o quadro mostra a situação das vendas (ex.: "Vendas em breve · Kits à venda de 20/09 a 20/10" sem ingresso cadastrado).
 - O carrossel usa as imagens na ordem do ⓵ Básico, com setas, pontos e troca automática opcional; o texto alternativo de cada imagem vai para o leitor de tela.
 
 ### T07 · Evento publicado
@@ -260,11 +271,11 @@ Regras gerais do assistente:
 ```
 ┌──────────────────────────────────────────────────────────────────┐
 │                   ✓ Seu evento está no ar!                       │
-│  gestaodeshows.com.br/e/show-banda-y-turne-2027  [Copiar link]   │
+│  gestaodeshows.com.br/e/festival-expressar-2026  [Copiar link]   │
 │  [WhatsApp] [Instagram] [QR Code]                                │
 │                                                                  │
 │  Próximos passos                                                 │
-│  [Criar cupom]   [Convidar equipe]   [Ir para o painel do evento]│
+│  [Criar cupom] [Criar kit] [Painel do evento] [Convidar equipe]  │
 └──────────────────────────────────────────────────────────────────┘
 ```
 - Se a publicação foi agendada: "Seu evento será publicado em DD/MM às HH:MM", com `[Cancelar agendamento]`.
@@ -450,12 +461,13 @@ flowchart TD
 ├──────────────────────────────────────────────┤
 │ Sobre · Local · Política · Produtor          │
 ├──────────────────────────────────────────────┤
-│ 2 ingressos · R$ 132,00          [Continuar] │
+│ 2 ingressos · R$ 108,00          [Continuar] │
 └──────────────────────────────────────────────┘
 ```
 - Situação do ingresso por texto (Disponível, Últimos ingressos, Esgotado), não só por cor.
 - `[Continuar]` vai direto à reserva: não há escolha de lugar.
 - Com link `?cupom=`, os preços já aparecem com desconto e a etiqueta do cupom.
+- O exemplo supõe taxa de conveniência de 10% configurada na produtora (S01). Sem taxa, o padrão da Expressar, a linha da taxa não aparece.
 
 ### B03 · Quantidade
 
@@ -466,7 +478,7 @@ flowchart TD
 
 ```
 ┌──────────────────────────────────────────────┐
-│ ⏱ Seus ingressos estão reservados por 14:32  │
+│ ⏱ Seus ingressos estão reservados por 04:32  │
 │ ① Participantes ── ② Pagamento               │
 ├──────────────────────────────────────────────┤
 │ Ingresso 1 · Inteira · 15/03 21:00           │
@@ -491,7 +503,7 @@ flowchart TD
 
 ```
 ┌──────────────────────────────────────────────┐
-│ ⏱ 12:05   ① Participantes ✓ ── ② Pagamento   │
+│ ⏱ 03:05   ① Participantes ✓ ── ② Pagamento   │
 ├──────────────────────────────────────────────┤
 │ Resumo                                       │
 │ Inteira                       R$  80,00      │
@@ -516,7 +528,7 @@ flowchart TD
 └──────────────────────────────────────────────┘
 ```
 - Cupom inválido, expirado ou esgotado: mensagem com o motivo e a compra segue sem desconto.
-- Cartão: dados tokenizados pelo gateway, 3DS e antifraude; recusa volta para esta tela com o motivo.
+- Cartão: o comprador escolhe as parcelas aqui e paga num link do C6 (HU-054); o cartão é digitado no site do banco e não passa pelo Gestão de Shows.
 - Parcelas do cartão: cada opção mostra parcela, acréscimo e total antes de pagar (CDC). Até o "sem juros até", o valor do pedido; acima, total = (pedido + tarifa) ÷ (1 − (taxa base + adicional × N)), com as taxas do contrato C6 em S02 (HU-007). Para um ingresso Inteira de R$ 80,00 com os padrões: "7x de R$ 13,02 · total R$ 91,12 (acréscimo de 13,90%)". O link do C6 sai sempre com `juros_por=loja` e parcelas fixas.
 - Pedido gratuito pula o pagamento e vai para a confirmação (HU-120).
 
@@ -537,7 +549,8 @@ flowchart TD
 │ [Ver em Meus ingressos]  [📅 Adicionar à agenda]│
 └──────────────────────────────────────────────┘
 ```
-- Um QR Code assinado por ingresso; Pix confirmado pelo retorno do gateway.
+- Um QR Code assinado por ingresso; Pix confirmado pelo aviso de pagamento da Cobranca-API.
+- `[Adicionar à carteira]` é da Release 3 (HU-064).
 - Se a emissão ou o e-mail falhar, o pedido fica "Confirmado — emissão pendente" e o sistema reprocessa (HU-122); o comprador vê os ingressos assim que emitidos.
 
 ### 3.2 Cupom na compra (HU-052 / HU-134)
@@ -555,7 +568,9 @@ flowchart LR
 
 ## 4. Kits de ingressos (EP14)
 
-Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K06 · Kits (comprador)", na faixa "Venda de kits".
+Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K06 · Kits (comprador)", na faixa "Venda de kits". A K07 é uma captura do quadro do comprador: compra com cupom de % e cartão parcelado.
+
+A venda de kits abre antes da venda de ingressos; cada uma abre e fecha separada, por botão ou por data (HU-181). Exemplo 2026: kits de 20/09 a 20/10; ingressos a partir de 10/11.
 
 Exemplo principal: **Kit Expressar** (definição do usuário, 03/12/2026): 5 ingressos gratuitos (cupons de 100%) + 10 cupons de X%, cada um para 1 ingresso do espetáculo; X definido no cadastro ou informado depois pelo administrador (K03, HU-162). Sem reserva de lugares: o público senta em qualquer lugar.
 
@@ -620,12 +635,13 @@ stateDiagram-v2
 
 | Tela | O que faz | HUs |
 |---|---|---|
-| K01 · Kits do evento | Lista de kits com vendidos, cupons usados, status, indicadores e cupons não usados por sessão (só informação) | HU-167 |
+| K01 · Kits do evento | Lista de kits com vendidos, cupons usados, status, indicadores e cupons não usados (só informação; cada cupom vale para qualquer sessão) | HU-167 |
 | K02 · Novo kit (painel lateral) | Cadastro livre de itens, com atalho opcional "Preencher com um exemplo" (o primeiro é o Kit Expressar), itens com quantidade, tipo de entrada permitido, tipo de desconto, validade e "desconto extra", resumo em texto | HU-160, HU-161 |
 | K03 · Definir desconto pendente | Alerta de desconto pendente (ex.: X% do Kit Expressar) e confirmação do valor, sem desconto retroativo | HU-162 |
 | K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra sem taxa de conveniência | HU-163, HU-168 |
 | K05 · Meus kits | Um cupom por ingresso, status, copiar link, usar agora, enviar e baixar lista | HU-164 |
 | K06 · Comprar com cupom | Tela de compra normal com o campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, aviso de desconto a definir, erros de cupom | HU-165 |
+| K07 · Compra com cartão parcelado | A mesma tela com cupom de % e cartão em 10x: parcela, acréscimo e total antes de pagar no link do C6 | HU-054, HU-165 |
 
 ### 4.4 O que mais seria necessário
 
@@ -634,7 +650,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 **Regras de negócio — antes do MVP**
 1. **Cupom de 100% não usado.** Se o titular de um kit com cupom de 100% (os 5 gratuitos do Kit Expressar) não comprar o ingresso com ele até o fim das vendas, o que acontece? Opções: perde o desconto, reembolso proporcional, ou o sistema faz a compra em nome do titular X dias antes do evento. Sugestão: compra automática em nome do titular 48 h antes.
 2. **Preço de referência do desconto.** O desconto percentual (ex.: o X% do Kit Expressar) incide sobre o lote vigente **no dia da compra**? Se o lote subir, o cupom vale mais. Sugestão: lote vigente na compra, como um cupom comum.
-3. **Meia-entrada.** O cupom de kit pode ser usado num ingresso de meia-entrada? O desconto acumula com a meia? Com cupom de 100%, o ingresso conta para a cota de 40% de meia (Lei 12.933/2013)?
+3. **Meia-entrada.** O cupom de kit pode ser usado num ingresso de meia-entrada? O desconto acumula com a meia? Com cupom de 100%, o ingresso conta para o máximo de Meias da sessão? Atualizado em 04/12/2026: cada item do kit pode ser preso a um tipo de entrada (HU-161), e o mínimo legal de 40% de meia virou só alerta (HU-032).
 4. **Arrependimento e reembolso (CDC art. 49).** Kit comprado online pode ser cancelado em 7 dias. Se parte dos cupons já foi usada, o reembolso é proporcional? E os ingressos já emitidos?
 5. **Evento cancelado ou adiado.** Cupons e ingressos de kit seguem a mesma regra dos ingressos avulsos?
 6. **Preço do Kit Expressar.** O protótipo usa R$ 400,00 (fictício). Confirmar o preço real e se algum kit pode ser distribuído de graça (aí vira cortesia, não venda).
@@ -648,7 +664,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 **Financeiro e fiscal**
 11. **Receita do kit no borderô.** Como o valor do kit entra no relatório de vendas, na conciliação e na base de impostos (ISS) e de direitos autorais (ECAD)? Sugestão: ratear o preço do kit entre os ingressos.
 12. **Nota fiscal / recibo** do kit para empresas que compram pacotes.
-13. **Parcelamento no cartão** para kits caros.
+13. ~~**Parcelamento no cartão** para kits caros.~~ Decidido: o kit é pago à vista, por Pix ou cartão em até 12x, como o ingresso (HU-163).
 
 **Comunicação**
 14. E-mails novos: compra do kit com os cupons, desconto definido (item a definir), lembrete de cupons não usados (7 dias e 1 dia antes do evento ou do fim da validade).
@@ -661,5 +677,5 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 
 1. Painel lateral (C02) ou página inteira no celular? Sugestão: tela cheia abaixo de 768 px.
 2. Formato do código gerado automaticamente (prefixo pelo nome do evento?).
-3. Publicação sem conta de recebimento para eventos **gratuitos**: confirmar que é permitida.
+3. ~~Publicação sem conta de recebimento para eventos **gratuitos**: confirmar que é permitida.~~ Atualizado em 04/12/2026: publicar não exige a conta; ela é exigida para abrir a venda de kits e, se houver ingresso pago, a de ingressos (HU-012).
 4. Validar os wireframes com 3 a 5 produtores antes do protótipo de alta fidelidade.
