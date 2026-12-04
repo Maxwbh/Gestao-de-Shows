@@ -314,7 +314,7 @@ E ele não aparece na vitrine pública
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- **Publicar não exige ingresso** (decisão do usuário, 04/12/2026): a venda de kits vem antes da venda de ingressos, então o evento pode ser publicado e vender kits sem ingresso cadastrado. Para publicar: nome e categoria, ao menos 1 imagem, local e ao menos 1 sessão válida. Para abrir a venda de kits: ao menos 1 kit e a conta de recebimento configurada e testada (HU-007). Para abrir a venda de ingressos: ao menos 1 ingresso ativo e, se houver ingresso pago, a conta de recebimento.
+- **Publicar não exige ingresso** (decisão do usuário, 04/12/2026): a venda de kits vem antes da venda de ingressos, então o evento pode ser publicado e vender kits sem ingresso cadastrado. Para publicar: nome e categoria, ao menos 1 imagem, local e ao menos 1 sessão válida. Para abrir a venda de kits: ao menos 1 kit e a conta de recebimento configurada e testada (HU-007). Para abrir a venda de ingressos: ao menos 1 ingresso ativo, nenhum kit com desconto a definir (HU-162) e, se houver ingresso pago, a conta de recebimento.
 - Publicar a página e abrir as vendas são controles separados (como no Odoo: publicar no site é um controle próprio). Publicado com as duas vendas fechadas, o evento mostra só as informações e "Vendas em breve" (ou a data da próxima abertura, se agendada, HU-181).
 - Opção de visibilidade: **público** (vitrine e busca) ou **privado** (acessível só por link).
 - Gera URL amigável (slug) única.
@@ -547,7 +547,7 @@ E ao abri-lo continuo da última etapa preenchida
 **Critérios de aceite**
 - Itens obrigatórios em dois grupos, com link direto para corrigir (usuário, 04/12/2026):
   - **Para publicar** (bloqueiam a publicação): nome e categoria, ao menos 1 imagem, sessões e local.
-  - **Para abrir as vendas** (não bloqueiam a publicação): conta de recebimento configurada e testada, ao menos 1 kit e ao menos 1 ingresso. Sem kit, a venda de kits fica fechada; sem ingresso, a venda de ingressos fica fechada (HU-012, HU-181).
+  - **Para abrir as vendas** (não bloqueiam a publicação): conta de recebimento configurada e testada, ao menos 1 kit, ao menos 1 ingresso e nenhum kit com desconto a definir. Sem kit, a venda de kits fica fechada; sem ingresso ou com desconto a definir, a venda de ingressos fica fechada (HU-012, HU-162, HU-181).
 - O checklist é calculado com os dados preenchidos e o servidor revalida tudo ao publicar e ao abrir cada venda.
 - Itens recomendados (ex.: "Adicione uma descrição com mais de 200 caracteres", "Configure a política de cancelamento") não bloqueiam a publicação.
 - O botão "Publicar" fica desabilitado enquanto houver item que bloqueia a publicação, com o motivo exibido.
@@ -949,6 +949,12 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 - A tela mostra a situação em texto: "Válido para a entrada", "Usado em DD/MM às HH:MM" ou "Cancelado". Ingresso cancelado não mostra o QR Code.
 - Com vários ingressos no pedido, o comprador passa de um para outro na mesma tela, com a indicação "1 de 3".
 - **Baixar PDF** fica disponível assim que o ingresso é emitido, antes do dia do evento, com a dica "Baixe o PDF para abrir sem internet". O PDF tem o mesmo conteúdo, para imprimir ou abrir sem conexão.
+- **Ingresso salvo no aparelho (sem internet)** (usuário, 04/12/2026): os dados da tela "Ingresso para entrada" (QR Code assinado, participante, evento, sessão, local, tipo, código curto e situação) ficam gravados localmente no celular do comprador, para abrir na portaria mesmo sem conexão.
+  - A gravação acontece quando o comprador abre "Meus ingressos" ou o ingresso com internet, depois da emissão; não é preciso fazer nada além disso.
+  - Sem conexão, "Meus ingressos" e "Ingresso para entrada" abrem com os ingressos salvos e a linha "Salvo neste aparelho · atualizado em DD/MM às HH:MM".
+  - A situação mostrada offline é a da última atualização. A validação vale na portaria, pelo QR assinado (HU-070): ingresso cancelado ou já usado depois da gravação é recusado na leitura.
+  - Ao voltar a conexão, a tela atualiza a situação e os dados salvos. Ao sair da conta (Sair), os ingressos salvos no aparelho são apagados.
+  - Ingresso nunca aberto naquele aparelho com internet não está salvo: o e-mail e "Meus ingressos" recomendam abrir o ingresso antes de ir ao evento.
 - O **Comprovante de pagamento** é separado do ingresso e não serve para entrar.
 
 ### HU-057 — Pagamento via boleto · M · SY
@@ -1003,7 +1009,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 - **Situação, sempre em texto:**
   - **Aguardando pagamento:** prazo do Pix ou do link e botão "Pagar agora". Ainda não há QR Code.
   - **Emitindo ingresso:** pagamento confirmado, ingresso sendo gerado; "você não precisa fazer nada" (HU-122).
-  - **Disponível:** botões **Abrir ingresso** (HU-056) e **Baixar PDF**.
+  - **Disponível:** botões **Abrir ingresso** (HU-056) e **Baixar PDF**. Ingresso aberto com internet fica salvo no aparelho e abre sem conexão, com "Salvo neste aparelho" (HU-056).
   - **Usado** (data e hora da entrada) e **Cancelado** (sem QR Code).
 - Se o e-mail falhar, o ingresso continua aqui e no PDF, com o aviso "Não conseguimos enviar o e-mail. Seu ingresso está aqui."
 - **Termos da interface:** **Ingresso para entrada** é a tela com o QR Code; **Comprovante de pagamento** é o registro financeiro do pedido (itens, descontos, total pago, meio de pagamento), aberto por um link no pedido.
@@ -1641,7 +1647,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 
 > **Conceito.** Um **kit** é um pacote vendido **ao público, na página do evento**, que dá direito a **vários cupons de desconto** com regras próprias. Ao confirmar a venda do kit, o sistema gera **um cupom individual por ingresso**. Não existe troca de cupom por ingresso: o ingresso é sempre **comprado** na tela de compra normal (sessão, tipo Inteira ou Meia, quantidade) e o comprador **inclui o cupom** no campo de cupom, um cupom por ingresso. O cupom de kit vale só na Inteira. O desconto pode ser de qualquer valor (R$) ou percentual, inclusive 100% (o pedido sai por R$ 0,00, mas continua sendo uma compra).
 
-> **Exemplo principal: Kit Expressar** (definição do usuário, 03/12/2026). **5 ingressos gratuitos** (5 cupons de 100%) **+ 10 cupons de X%**, cada um para **1 ingresso Inteira** do espetáculo, em qualquer sessão do evento. **X é definido no cadastro** ou fica **a definir** e o administrador informa depois (HU-162). Cada cupom é individual e de uso único; o ingresso é comprado na tela de compra com o cupom (o de 100% sai por R$ 0,00). Sem reserva de lugares (o público senta em qualquer lugar) e sem taxa de conveniência.
+> **Exemplo principal: Kit Expressar** (definição do usuário, 03/12/2026). **5 ingressos gratuitos** (5 cupons de 100%) **+ 10 cupons de X%**, cada um para **1 ingresso Inteira** do espetáculo, em qualquer sessão do evento. **X é definido no cadastro** ou fica **a definir** e o administrador informa depois, antes de abrir a venda de ingressos (HU-162). Cada cupom é individual e de uso único; o ingresso é comprado na tela de compra com o cupom (o de 100% sai por R$ 0,00). Sem reserva de lugares (o público senta em qualquer lugar) e sem taxa de conveniência.
 
 > **Cadastro, não lista fixa.** O administrador cadastra **quantos kits quiser**, combinando livremente os elementos abaixo. O Kit Expressar e os 5 exemplos adicionais são **configurações que o cadastro precisa suportar** (e viram cenários de teste); não são os kits do sistema.
 
@@ -1666,7 +1672,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 | 1 | 5 ingressos + 1 desconto extra de 10% | Cupom de 100% nos 5; 10% no extra | Extra válido até a data X | Dois itens; desconto extra |
 | 2 | 5 ingressos | 10% em cada | De x a y | Percentual com período |
 | 3 | 3 ingressos | 5% em cada | A partir do dia z | Validade que começa no futuro |
-| 4 | 3 ingressos | **A definir** pelo administrador; sem definição, a compra sai sem desconto | Até o dia X | Desconto pendente (HU-162) |
+| 4 | 3 ingressos | **A definir** pelo administrador; a venda de ingressos só abre depois da definição | Até o dia X | Desconto pendente (HU-162) |
 | 5 | 2 Inteira | Cupom de 100% | Sem prazo | Cupom de 100% recusado na Meia |
 
 > Os exemplos vêm da lista inicial do negócio (nela havia dois "Kit 3"; o segundo virou o Exemplo 4). Em 04/12/2026, com o cupom de kit só na Inteira, o antigo Exemplo 5 (2 Inteira + 3 Meia) foi removido. O antigo Exemplo 6, que prendia o item a um setor do mapa, virou o Exemplo 5, preso à Inteira.
@@ -1675,7 +1681,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 1. Kits são vendidos **ao público**, na página do evento.
 2. Um item pode ser um **desconto extra**: cupom adicional para comprar mais ingressos (ex.: o 10% do Exemplo 1), não desconto no preço do kit.
 3. Item com **cupom de 100%** (ex.: os 5 gratuitos do Kit Expressar; Exemplos 1 e 5): a compra do ingresso com o cupom sai por R$ 0,00.
-4. Desconto "a definir" não informado: o cupom pode ser usado e a **compra sai sem desconto**.
+4. Desconto "a definir" não informado: a **venda de ingressos do evento não abre** até o administrador definir o valor (usuário, 04/12/2026; substitui a regra anterior de compra sem desconto).
 5. **Sem taxa de conveniência** na venda do kit e na compra de ingressos com cupom de kit.
 
 **Decisões do usuário (04/12/2026)**
@@ -1746,7 +1752,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 - Tipos de desconto: **Percentual (até 100%)**, **Valor fixo (R$) por ingresso** e **A definir** (HU-162). Cupom de 100% faz o pedido sair por R$ 0,00, mas continua sendo uma compra.
 - Um item pode ser marcado como **desconto extra** (ex.: o 10% do Exemplo 1): gera cupom adicional para comprar mais ingressos, fora da quantidade de ingressos do kit.
 - Tipos de validade: **até a data X**, **de x a y**, **a partir da data z** e **sem prazo** (até o fim das vendas do evento).
-- Cupom não usado no fim da validade ou das vendas expira, sem reembolso nem crédito, inclusive o de 100% (usuário, 04/12/2026). Exceção: cupom com desconto a definir cuja data-limite passou (HU-162).
+- Cupom não usado no fim da validade ou das vendas expira, sem reembolso nem crédito, inclusive o de 100% (usuário, 04/12/2026).
 - Validações: data final depois da inicial; nenhuma validade depois do fim do evento.
 - O formulário separa **período de venda do kit** e **período de uso dos cupons** ("Até o fim da venda de ingressos" ou início e fim). Datas invertidas deixam os campos em vermelho com a mensagem ao lado, mantêm a composição preenchida e desativam "Revisar e salvar" com a lista "Para salvar, corrija:".
 - O Kit Expressar (nos dois estados de X) e os 5 exemplos adicionais passam pelo mesmo esquema de teste:
@@ -1762,18 +1768,18 @@ Exemplos:
 | Expressar (gratuito)    | 5 Inteira + 10 Inteira | 100% / 20%       | sem prazo         | 15     | 15/11    | Inteira  | R$ 0,00 (cupom de 100%)                         |
 | Expressar (Meia)        | 5 Inteira + 10 Inteira | 100% / 20%       | sem prazo         | 15     | 15/11    | Meia     | recusado: Cupom não disponível para esta compra |
 | Expressar (X=20%)       | 5 Inteira + 10 Inteira | 100% / 20%       | sem prazo         | 15     | 15/11    | Inteira  | 20% de desconto (Inteira R$ 80,00 → R$ 64,00)   |
-| Expressar (X a definir) | 5 Inteira + 10 Inteira | 100% / a definir | sem prazo         | 15     | 15/11    | Inteira  | aviso e compra sem desconto                     |
+| Expressar (X a definir) | 5 Inteira + 10 Inteira | 100% / a definir | sem prazo         | 15     | 15/11    | Inteira  | recusado: venda de ingressos não aberta         |
 | 1                       | 5 Inteira + 1 extra    | 100% / 10%       | extra até 01/12   | 6      | 15/11    | Inteira  | R$ 0,00 (cupom de 100%)                         |
 | 2                       | 5 Inteira              | 10%              | 10/11 a 30/11     | 5      | 01/12    | Inteira  | recusado: fora do período                       |
 | 3                       | 3 Inteira              | 5%               | a partir de 01/12 | 3      | 20/11    | Inteira  | recusado: válido a partir de 01/12              |
-| 4                       | 3 Inteira              | a definir        | até 10/12         | 3      | 01/12    | Inteira  | aviso e compra sem desconto                     |
+| 4                       | 3 Inteira              | a definir        | até 10/12         | 3      | 01/12    | Inteira  | recusado: venda de ingressos não aberta         |
 | 5                       | 2 Inteira              | 100%             | sem prazo         | 2      | 15/11    | Meia     | recusado: Cupom não disponível para esta compra |
 ```
 - Desconto percentual calculado sobre o preço do ingresso no momento da compra (lote vigente) (usuário, 04/12/2026).
 - Um kit novo, diferente dos exemplos (ex.: 4 ingressos Inteira com R$ 20,00 de desconto até 30/11), também é aceito.
 
 ### HU-162 — Desconto a definir · M · NV
-**Como** administrador, **quero** vender um kit com o desconto ainda **a definir**, **para** informar o valor depois e só então liberá-lo.
+**Como** administrador, **quero** vender um kit com o desconto ainda **a definir**, **para** informar o valor depois, antes de abrir a venda de ingressos.
 
 Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informado no cadastro.
 
@@ -1795,14 +1801,14 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 **Critérios de aceite**
 - O item com desconto "a definir" gera os cupons normalmente, com status **"Desconto a definir"** (ex.: os 10 cupons de X% do Kit Expressar; os 5 de 100% ficam "Disponível").
-- Enquanto o valor não for informado, o cupom **pode ser usado, mas a compra sai sem desconto**. Antes de confirmar, o comprador vê o aviso "O desconto deste cupom ainda não foi definido. Se comprar agora, o ingresso sai sem desconto" e pode escolher esperar.
-- O painel do kit mostra o alerta "Desconto pendente" com a data-limite de uso (dia X) e quantos cupons estão aguardando.
+- **Enquanto algum kit do evento tiver desconto a definir, a venda de ingressos não abre** (usuário, 04/12/2026). Vale para a abertura manual e para a agendada (HU-181): o botão "Abrir venda" de ingressos fica desativado com o motivo ("Não pode abrir: Kit Expressar 2026 · 2º lote com desconto a definir — defina em Kits") e, na data agendada, a venda não abre e o painel avisa o administrador.
+- O prazo para definir o desconto é a abertura da venda de ingressos. Como a venda só abre com todos os descontos definidos, nenhuma compra usa cupom com desconto a definir: não há compra sem desconto nem desconto retroativo.
+- O painel do kit mostra o alerta "Desconto pendente" com a data agendada da venda de ingressos e quantos cupons estão aguardando.
 - Ao informar o desconto (ex.: X = 20%), todos os cupons do item passam a "Disponível" com o valor definido, o titular do kit é avisado por e-mail e a alteração fica na auditoria (HU-113).
-- Lembrete automático ao administrador 7 dias e 1 dia antes da data-limite se o valor ainda não estiver definido.
-- Se a data-limite passar sem definição, os cupons não usados podem ser usados sem desconto até o fim das vendas do evento (decisão do negócio).
-- Cupom usado sem desconto não recebe desconto retroativo se o valor for definido depois.
+- Lembrete automático ao administrador 7 dias e 1 dia antes da abertura agendada da venda de ingressos se o valor ainda não estiver definido.
+- Definido o último desconto pendente, a abertura agendada volta a valer. Se a data agendada já passou, a confirmação oferece "Abrir a venda de ingressos agora".
 - O desconto definido não pode ser alterado depois que algum cupom do item foi usado.
-- O diálogo "Definir desconto" (K03) mostra o prazo e os dias que faltam, quantos cupons mudam (só os do item a definir), a prévia na Inteira (ex.: R$ 80,00 → R$ 64,00), o que **não muda** (compras já concluídas, cupons de 100%, outros lotes, Meia) e opções rápidas (10, 15, 20, 25%) ou outro valor de 1 a 100%. O diálogo abre **sem valor** escolhido; a prévia e o botão de confirmar só aparecem depois da escolha (usuário, 04/12/2026).
+- O diálogo "Definir desconto" (K03) mostra o prazo (abertura da venda de ingressos, ex.: "A venda de ingressos (agendada para 10/11 às 10:00) só abre depois que este desconto for definido") e os dias que faltam, quantos cupons mudam (só os do item a definir), a prévia na Inteira (ex.: R$ 80,00 → R$ 64,00), o que **não muda** (cupons de 100%, outros lotes, Meia) e opções rápidas (10, 15, 20, 25%) ou outro valor de 1 a 100%. O diálogo abre **sem valor** escolhido; a prévia e o botão de confirmar só aparecem depois da escolha (usuário, 04/12/2026).
 
 ### HU-163 — Vender ou emitir o kit · M · NV
 **Como** administrador, **quero** vender o kit ao público pelo checkout, **para** que o comprador receba os cupons logo após o pagamento.
@@ -1845,7 +1851,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 - No mesmo ingresso, o cupom de kit **não acumula** com outro cupom, e o pedido não mistura cupom de kit com cupom promocional. Ao tentar, o comprador vê "Cupom não disponível para esta compra". Vários cupons de kit no mesmo pedido são aceitos, um por ingresso.
 - Cupom não usado até o fim das vendas expira (status Expirado), sem reembolso nem crédito, inclusive o de 100% (usuário, 04/12/2026).
 - Em "Meus kits", os cupons **Disponíveis** ficam em destaque, no topo, com **Usar cupom** como ação principal; usados, expirados e cancelados ficam abaixo. "Usar cupom" abre a compra normal com o código preenchido. Se a venda de ingressos ainda estiver fechada, o botão dá lugar a "A venda de ingressos abre em DD/MM às HH:MM", quando a data é conhecida (matriz de UX do comprador, 04/12/2026). O titular também pode enviar os cupons a outras pessoas. Quem recebe o cupom precisa ter a própria conta de comprador para usar (HU-001).
-- Em "Meus kits" o titular vê cada cupom com status (Disponível, Desconto a definir, Usado — por quem e quando, Expirado), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
+- Em "Meus kits" o titular vê cada cupom com status (Disponível, Desconto a definir — só antes da abertura da venda de ingressos, Usado — por quem e quando, Expirado), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
 - **Cupom vazado ou com problema:** o comprador não cancela nem troca cupom. "Meus kits" mostra "Problema com um cupom? Fale com a organização", com o contato da produtora. O administrador resolve: cancela o cupom não usado e emite outro para o titular, com registro na auditoria (HU-113) (usuário, 04/12/2026).
 - O código usa o prefixo definido no cadastro do kit (ex.: `EXPR26-G4T7K`), sem permitir adivinhar outros códigos.
 
@@ -1866,8 +1872,6 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 <a href="../assets/telas/K06-varios-cupons.png"><img src="../assets/telas/K06-varios-cupons.png" alt="K06 · Vários cupons de kit no mesmo pedido" width="720"></a>
 
 <a href="../assets/telas/K06-esgotado.png"><img src="../assets/telas/K06-esgotado.png" alt="K06 · Sábado esgotado, sugestão de domingo" width="720"></a>
-
-<a href="../assets/telas/K06-a-definir.png"><img src="../assets/telas/K06-a-definir.png" alt="K06 · Cupom com desconto a definir" width="720"></a>
 
 <a href="../assets/telas/K06-confirmado.png"><img src="../assets/telas/K06-confirmado.png" alt="K06 · Ingressos confirmados" width="720"></a>
 
@@ -1928,7 +1932,6 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - A tela de compra mostra a disponibilidade de cada sessão e, no resumo, Inteira, desconto aplicado e total (matriz de UX do comprador, 04/12/2026).
 - **Total R$ 0,00:** o botão é **Confirmar ingresso** e não há tela de pagamento; o comprador vai direto ao ingresso pronto (HU-120, HU-060).
 - **Sessão esgotada:** a sessão aparece como "Esgotada" e a tela sugere a outra sessão, se tiver lugares (ex.: "Domingo 20/12 tem 235 lugares"). O cupom continua Disponível.
-- **Desconto a definir:** antes de confirmar, a tela mostra o preço sem desconto e o aviso da HU-162.
 - Quem usa o cupom pode ser o titular do kit ou qualquer pessoa que recebeu o código; o cupom fica vinculado à conta de quem comprou o ingresso.
 - O cupom vale para **1 ingresso Inteira** do espetáculo, em qualquer lugar. Para mais ingressos, um cupom por ingresso, no mesmo pedido ("+ Adicionar outro cupom") ou em compras separadas (usuário, 04/12/2026).
 - O desconto percentual incide sobre o **preço do ingresso no momento da compra** (lote vigente) (usuário, 04/12/2026).
@@ -1937,7 +1940,6 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - O participante do ingresso comprado com cupom pode ser diferente do titular do kit.
 - O cupom vale para qualquer sessão do evento (HU-015): com mais de uma sessão, quem compra escolhe a sessão na tela de compra.
 - Ingresso comprado com cupom de kit **não tem taxa de conveniência**, qualquer que seja o desconto.
-- Cupom com desconto a definir (ex.: X% do Kit Expressar ainda não informado): compra sem desconto, com o aviso da HU-162.
 - Sem reserva de lugar: o titular compra junto com o público e senta em qualquer lugar.
 
 ### HU-167 — Painel de kits · M · NV
@@ -1969,7 +1971,7 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - Por kit: vendidos, valor pago, cupons gerados, usados, disponíveis, com desconto a definir e expirados, e desconto total concedido. Kit com mais de um item mostra o uso por item (ex.: Kit Expressar: cupons de 100% usados e cupons de X% usados).
 - Filtro por titular e exportação CSV.
 - Filtros por evento e por situação (Todas, À venda, Venda fechada, Desconto pendente), com contagem; os filtros se mantêm ao abrir e fechar o cadastro. Cada linha mostra o selo da venda ("À venda" ou "Venda fechada"), o selo "Desconto pendente" quando houver (os dois podem aparecer juntos, usuário 04/12/2026), e o botão "Abrir venda"/"Fechar venda". Os totais acompanham o filtro.
-- Destaque para kits com **desconto a definir** e prazo próximo (HU-162), com quantos cupons aguardam (ex.: Kit Expressar com X a definir).
+- Destaque para kits com **desconto a definir** (HU-162), com quantos cupons aguardam e o aviso de que a venda de ingressos não abre enquanto houver pendência (ex.: Kit Expressar com X a definir).
 
 ### HU-168 — Kits na página do evento · M · NV
 **Como** comprador, **quero** ver os kits públicos na página do evento, **para** comprar um pacote para meu grupo.
@@ -1987,7 +1989,7 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 
 **Critérios de aceite**
 - Seção "Kits e pacotes" com composição, preço, economia em relação aos ingressos avulsos e validade dos cupons.
-- O cartão do kit mostra o **preço total**, a **quantidade de cupons por desconto** (Kit Expressar: "5 cupons de 100% + 10 cupons de 20%"; com o percentual a definir, "10 cupons com desconto a definir até DD/MM") e a **janela de uso** dos cupons (da abertura da venda de ingressos até o fim das vendas) (matriz de UX do comprador, 04/12/2026).
+- O cartão do kit mostra o **preço total**, a **quantidade de cupons por desconto** (Kit Expressar: "5 cupons de 100% + 10 cupons de 20%"; com o percentual a definir, "10 cupons com desconto a definir antes da abertura da venda de ingressos") e a **janela de uso** dos cupons (da abertura da venda de ingressos até o fim das vendas) (matriz de UX do comprador, 04/12/2026).
 - Desde o início fica claro que **comprar o kit libera cupons, não ingressos**: "O kit não reserva lugar. Você usa cada cupom para comprar 1 ingresso Inteira na sessão que escolher." O ingresso com QR Code só existe depois da compra para uma sessão (HU-165).
 - Kit esgotado ou fora do período de venda aparece como tal, por texto.
 - O comprador pode comprar **mais de um kit no mesmo pedido**, até o estoque do lote; recebe os cupons de cada kit (ex.: 2 Kits Expressar = 30 cupons) (usuário, 04/12/2026).
@@ -2024,8 +2026,8 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - Cada abertura e cada fechamento, manual ou automático, fica registrado na auditoria (HU-113) com quem fez e a hora.
 - Qualquer pessoa com o link compra o kit; não há validação de matrícula de aluno.
 - O painel do evento (E01) mostra três cartões separados: **Página do evento** (publicada, data e link), **Venda de kits** e **Venda de ingressos** (aberta/fechada, modo, datas e botão Abrir/Fechar venda). O estado não depende só de cor: cada cartão tem o selo **Agendada**, **Aberta** ou **Fechada** e uma linha em texto com a data (ex.: "Fechada · abre em 10/11 às 10:00 (agendada)"). Agendada = fechada agora e abre sozinha na data. O botão "Abrir só a venda de kits" abre os kits sem mexer nos ingressos.
-- Quando uma venda não pode abrir, o cartão mostra "Não pode abrir: …" com o motivo (ex.: "conta de recebimento não testada", "nenhum ingresso cadastrado"), o link para corrigir e o botão de abrir desativado.
-- Abrir a venda de kits exige ao menos 1 kit e a conta de recebimento testada; abrir a venda de ingressos exige ao menos 1 ingresso ativo e, se houver ingresso pago, a conta de recebimento (HU-012).
+- Quando uma venda não pode abrir, o cartão mostra "Não pode abrir: …" com o motivo (ex.: "conta de recebimento não testada", "nenhum ingresso cadastrado", "Kit Expressar 2026 · 2º lote com desconto a definir"), o link para corrigir e o botão de abrir desativado.
+- Abrir a venda de kits exige ao menos 1 kit e a conta de recebimento testada; abrir a venda de ingressos exige ao menos 1 ingresso ativo, nenhum kit com desconto a definir (HU-162) e, se houver ingresso pago, a conta de recebimento (HU-012). Na data agendada, se faltar algum requisito, a venda não abre e o painel avisa o administrador; abre quando o requisito for resolvido (usuário, 04/12/2026).
 
 ```gherkin
 Cenário: Fechar a venda de kits manualmente dentro do período agendado

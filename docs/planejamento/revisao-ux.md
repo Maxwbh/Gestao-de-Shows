@@ -20,6 +20,8 @@ Situação em 04/12/2026. Os achados vêm da leitura das HUs, dos fluxos e do c�
 - Cupom de kit vale só na Inteira; com outro cupom ou na Meia, a mensagem é "Cupom não disponível para esta compra" (HU-164, HU-165).
 - Não há troca de cupom por ingresso: o ingresso é sempre comprado, com o cupom na tela de compra.
 - Mudança depois de vendas mostra aviso; capacidade menor que os ingressos comprados mostra aviso importante (HU-015).
+- Kit com desconto a definir bloqueia a venda de ingressos; o comprador nunca vê cupom a definir na compra (HU-162).
+- "Ingresso para entrada" fica salvo no aparelho e abre sem internet (HU-056).
 - Cortesia é feita via cupom de 100% ou via kit emitido sem cobrança (HU-035).
 
 ## Componentes reutilizáveis em Django
@@ -37,7 +39,7 @@ Primeiras versões com templates Django, HTML semântico, tokens da M&S e HTMX o
 ## Próximos testes com usuários
 
 1. Produtor cria evento, corrige uma pendência pelo checklist e retoma o rascunho.
-2. Administrador cadastra o Kit Expressar com X a definir e depois define o desconto.
+2. Administrador cadastra o Kit Expressar com X a definir, vê a venda de ingressos bloqueada e define o desconto para liberá-la.
 3. Comprador compra o kit e, depois, um ingresso com o cupom.
 4. Portaria testa ingresso válido, meia-entrada e QR já usado.
 
