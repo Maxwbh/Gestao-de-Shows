@@ -68,8 +68,8 @@ input{font:inherit;font-size:15px;color:#0B1533}
           <li class="card" style="padding: 12px 14px; font-size: 14px; line-height: 1.45"><strong style="display: block; color: #1D4ED8; font-size: 13px">2 · Use os cupons na compra</strong>A partir de 10/11 às 10:00, cada uso vale 1 ingresso Inteira na sessão que você escolher, em uma ou várias compras.</li>
           <li class="card" style="padding: 12px 14px; font-size: 14px; line-height: 1.45"><strong style="display: block; color: #1D4ED8; font-size: 13px">3 · Receba o ingresso</strong>Com a compra confirmada, o Ingresso para entrada (QR Code) aparece em Meus ingressos.</li>
         </ol>
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
-          <sc-for list="{{ kits }}" as="k" hint-placeholder-count="2">
+        <div style="display: grid; grid-template-columns: minmax(0, 560px); gap: 16px">
+          <sc-for list="{{ kits }}" as="k" hint-placeholder-count="1">
             <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 10px">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
                 <strong style="font-size: 17px">{{ k.name }}</strong>
@@ -101,7 +101,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
               <div>
                 <h1 style="margin: 0 0 4px; font-size: 30px">Meus kits</h1>
-                <span style="font-size: 15px; color: #5F6C88">Kit Expressar 2026 · 1º lote · pedido #47177 · pago em 02/10/2026 · 2 cupons · 15 usos</span>
+                <span style="font-size: 15px; color: #5F6C88">Kit Expressar 2026 · pedido #47177 · pago em 02/10/2026 · 2 cupons · 15 usos</span>
               </div>
               <div style="display: flex; flex-wrap: wrap; gap: 8px"><button class="b2">Enviar cupons por e-mail</button><button class="b2">Baixar lista (PDF)</button></div>
             </div>
@@ -425,13 +425,13 @@ class Component extends DCLogic {
     const kitOpen = s.kitSale === 'open';
     const KITS = [
       // 1 cupom por item do kit, com N usos; cada uso = 1 ingresso Inteira
-      { name: 'Kit Expressar 2026 · 1º lote', price: 400, stock: 37, comp: '2 cupons: 100% para 5 ingressos + 20% para 10 ingressos', compQ: (q) => q + ' de 100% com 5 usos' + (q > 1 ? ' cada' : '') + ' + ' + q + ' de 20% com 10 usos' + (q > 1 ? ' cada' : ''), detail: '5 ingressos Inteira gratuitos e 20% de desconto em mais 10 ingressos Inteira.' },
-      { name: 'Kit Expressar 2026 · 2º lote', price: 400, stock: 60, tbd: true, comp: '2 cupons: 100% para 5 ingressos + desconto a definir para 10 ingressos', compQ: (q) => q + ' de 100% com 5 usos' + (q > 1 ? ' cada' : '') + ' + ' + q + ' com desconto a definir, 10 usos' + (q > 1 ? ' cada' : ''), detail: 'O % do cupom de 10 usos é definido antes da abertura da venda de ingressos (10/11 às 10:00); avisamos você por e-mail.' }
+      // um kit só; o X% do cupom de 10 usos foi definido pelo ADM em 05/11 (20%), antes da abertura da venda de ingressos
+      { name: 'Kit Expressar 2026', price: 400, stock: 41, tbd: true, comp: '2 cupons: 100% para 5 ingressos + desconto a definir para 10 ingressos', compQ: (q) => q + ' de 100% com 5 usos' + (q > 1 ? ' cada' : '') + ' + ' + q + ' com desconto a definir, 10 usos' + (q > 1 ? ' cada' : ''), detail: '5 ingressos Inteira gratuitos. O % do cupom de 10 usos é definido antes da abertura da venda de ingressos (10/11 às 10:00); avisamos você por e-mail.' }
     ];
-    // hoje (04/12, venda de kits encerrada): o X do 2º lote já foi definido em 05/11 (20%)
-    if (!kitOpen) Object.assign(KITS[1], { tbd: false, comp: '2 cupons: 100% para 5 ingressos + 20% para 10 ingressos', compQ: (q) => q + ' de 100% com 5 usos' + (q > 1 ? ' cada' : '') + ' + ' + q + ' de 20% com 10 usos' + (q > 1 ? ' cada' : ''), detail: 'Desconto do cupom de 10 usos definido em 05/11/2026: 20%, antes da abertura da venda de ingressos.' });
+    // hoje (04/12, venda de kits encerrada): o X já foi definido em 05/11 (20%)
+    if (!kitOpen) Object.assign(KITS[0], { tbd: false, comp: '2 cupons: 100% para 5 ingressos + 20% para 10 ingressos', compQ: (q) => q + ' de 100% com 5 usos' + (q > 1 ? ' cada' : '') + ' + ' + q + ' de 20% com 10 usos' + (q > 1 ? ' cada' : ''), detail: '5 ingressos Inteira gratuitos e 20% de desconto em mais 10 ingressos Inteira (desconto definido em 05/11/2026, antes da abertura da venda de ingressos).' });
     const kits = KITS.map((k, i) => ({ ...k, priceTxt: money(k.price),
-      tag: !kitOpen ? 'Venda encerrada' : k.tbd ? 'Desconto a definir' : 'À venda',
+      tag: !kitOpen ? 'Venda encerrada' : k.tbd ? 'À venda · desconto a definir' : 'À venda',
       tagStyle: !kitOpen ? badge('#F4F7FC', '#5F6C88') : k.tbd ? badge('#FFF4E0', '#6B3E00') : badge('#E5F5EC', '#047857'),
       stockTxt: kitOpen ? 'Restam ' + k.stock + ' kits · 2 cupons por kit (15 usos)' : 'Venda de kits: 20/09 a 20/10/2026',
       btn: kitOpen ? 'Comprar kit' : 'Venda de kits encerrada em 20/10',
@@ -475,7 +475,7 @@ class Component extends DCLogic {
     const KITC = {};
     CPN.forEach(c => { KITC[c.code] = c.fin ? { err: 'Este cupom foi finalizado pela organização e não aceita novos usos. O titular recebeu um novo código.' } : { pct: c.pct, total: c.total, left: c.total - usedN(c) }; });
     KITC['EXPR26-V4N7C'] = { pct: 100, total: 5, left: 1 }; // código recebido de uma amiga: 1 uso restante (disputa pelo último uso)
-    KITC['EXPR26-L2-P8Q3'] = { pct: 20, total: 10, left: 10 }; // 2º lote: X definido em 05/11 (20%), antes da abertura da venda de ingressos
+    KITC['EXPR26-P8Q3L'] = { pct: 20, total: 10, left: 10 }; // cupom de 20% de outro titular: X definido em 05/11, antes da abertura da venda de ingressos
     KITC['EXPR26-H2K9P'] = { pct: 100, total: 5, left: 0 }; // cupom de outro comprador, já sem usos
     KITC['F25-B7W3K'] = { err: 'Este cupom é do Festival Expressar 2025 (realizado em 13/12/2025) e não vale para o Festival Expressar 2026.' };
     const it0 = (t, code, who) => ({ t, code: code || '', cf: !!code, name: who ? who[0] : '', email: who ? who[1] : '' });

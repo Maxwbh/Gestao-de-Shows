@@ -1812,6 +1812,8 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 
 <a href="../assets/telas/K02-revisao.png"><img src="../assets/telas/K02-revisao.png" alt="K02 · Revisão antes de salvar" width="720"></a>
 
+<a href="../assets/telas/K02-editar.png"><img src="../assets/telas/K02-editar.png" alt="K02 · Editar kit com vendas: preço, cupons, usos e desconto travados" width="720"></a>
+
 <!-- /telas -->
 
 <!-- telas-adm -->
@@ -2312,7 +2314,7 @@ Cenário: Regerar cupom vazado
 
 **Critérios de aceite**
 - Modelos de exemplo: confirmação do pedido com ingresso, aguardando pagamento, Pix expirado, boleto emitido, lembrete antes do evento, evento adiado, evento cancelado, reembolso concluído, cupons do kit, desconto de kit definido, lembrete de usos restantes do kit (7 e 1 dia antes do fim das vendas, HU-164), cortesia, convite da equipe.
-- Variáveis entre chaves, com lista de apoio na tela: `{nome}`, `{evento}`, `{data}`, `{local}`, `{link_ingresso}`, `{codigo_pedido}`, `{cupons}`, `{linha_digitavel}`.
+- Variáveis entre chaves, com lista de apoio na tela: `{nome}`, `{evento}`, `{data}`, `{local}`, `{link_ingresso}`, `{codigo_pedido}`, `{cupons}`, `{cupons_restantes}`, `{fim_vendas}`, `{linha_digitavel}`.
 - Pré-visualização com dados de exemplo e "Enviar teste para mim".
 - Modelos de sistema podem ser editados, mas não excluídos; "Restaurar texto padrão".
 - Log de envio por destinatário (HU-091).
