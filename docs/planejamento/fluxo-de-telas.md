@@ -7,6 +7,12 @@ Legenda dos wireframes: `[Botão]`, `( ) opção`, `[x] marcado`, `[____]` campo
 
 ---
 
+## Navegação
+
+- **Organizador** — [Criar evento](#1-criação-de-evento), [Criar cupom](#2-criação-de-cupom) e [Configurar kits](#43-telas).
+- **Comprador** — [Comprar ingressos](#3-visão-do-comprador), [Aplicar cupom](#32-cupom-na-compra-hu-052--hu-134) e [Comprar um kit](#4-kits-de-ingressos).
+- **Equipe de produto** — [Pontos em aberto](#5-pontos-em-aberto-para-ux) [Validação com produtores](#6-validação-dos-wireframes-com-produtores) e [critérios de aceite das HUs](historias/README.md).
+
 ## 1. Criação de evento
 
 ### 1.1 Fluxo
@@ -388,37 +394,28 @@ Jornada de compra do participante, do link ou da vitrine até o ingresso com QR 
 
 ### 3.1 Fluxo
 
+A compra acontece na mesma tela, com **Ingressos → Participantes → Pagamento**, total visível e ação **Voltar**. A seleção pode começar pela vitrine, por um link do evento ou por **Usar cupom** em **Meus kits**.
+
 ```mermaid
 flowchart TD
-    V["B01 · Vitrine / busca"] -->|"Abrir evento"| P["B02 · Página do evento"]
-    LNK["Link compartilhado<br/>(com ou sem ?cupom=)"] --> P
-    P -->|"Sessão e quantidade<br/>Inteira ou Meia"| R["Reserva temporária<br/>5 min, configurável (HU-050)"]
-    P -->|"Comprar kit (HU-163)"| KT["K04 · Kit escolhido"]
-    R --> LOGIN{"Logado como<br/>comprador?"}
-    KT --> LOGIN
-    LOGIN -->|Não| ACC["Entrar ou criar conta<br/>(HU-001, HU-002)"]
-    ACC --> LOGIN
-    LOGIN -->|"Sim · ingresso"| D["B05 · Dados dos participantes<br/>+ perguntas do evento"]
-    LOGIN -->|"Sim · kit"| PK["Pagamento do kit<br/>meios aceitos para kits · sem taxa"]
-    PK -->|"pagamento confirmado"| MK["K05 · Meus kits<br/>cupons gerados (HU-164)"]
-    MK -->|"Usar cupom: tela de compra<br/>com o cupom (HU-165)"| P
-    D --> PAY["B06 · Pagamento<br/>cupom · taxa · meios aceitos para ingressos"]
-    PAY -->|"Pix confirmado / cartão aprovado<br/>/ pedido gratuito"| OK["B07 · Pedido confirmado<br/>ingressos com QR Code"]
-    PAY -->|"Cartão recusado"| PAY
-    R -.->|"Tempo esgotado"| EXP["Aviso: ingressos liberados<br/>[Escolher novamente]"]
-    EXP --> P
-    D -->|"total R$ 0,00 (cupom de 100%)<br/>Confirmar ingresso"| OK
-    OK --> MY["B08 · Meus ingressos (HU-060)<br/>Aguardando pagamento · Emitindo · Disponível"]
-    OK --> MAIL["E-mail para cada participante"]
-    MY -->|"Abrir ingresso"| ING["B09 · Ingresso para entrada<br/>QR Code · 1 de 3 · Baixar PDF (HU-056)"]
-    ING --> PORT["Portaria lê o QR (HU-070)"]
+    E["B02 · Página do evento"] --> I["B03 · Ingressos"]
+    I -->|"Continuar ou aplicar cupom"| L{"Comprador conectado?"}
+    L -->|Não| A["B04 · Entrar ou criar conta"]
+    A -->|"Recuperar carrinho e código"| I
+    L -->|Sim| V{"Qual ação?"}
+    V -->|"Aplicar cupom"| I
+    V -->|Continuar| R["Reservar ingressos"]
+    R --> D["B05 · Participantes"]
+    D --> P["B06 · Pagamento"]
+    P -->|"Pagamento confirmado ou pedido gratuito confirmado"| C["B07 · Pedido confirmado"]
+    P -->|"Pagamento pendente"| M["B08 · Meus ingressos"]
+    C --> M
+    M -->|"Ingresso disponível"| Q["B09 · Ingresso para entrada"]
 ```
-- **Comprar o kit libera cupons; o ingresso com QR Code só existe depois da compra para uma sessão** (matriz de UX do comprador, 04/12/2026).
-- O comprador entra no site pela lista de eventos (B01). Logado, vê só Eventos · Meus kits · Meus ingressos; perfil e Sair ficam no menu da conta ([HU-040](historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)).
-- **Ingresso para entrada** (B09) é a tela com o QR Code; **Comprovante de pagamento** é o registro financeiro do pedido, aberto em Meus ingressos.
-- Comprar kit ou ingresso exige estar logado como comprador ([HU-001](historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)). Não há compra como convidado. Os dados do titular vêm da conta.
-- Caminho do kit: comprar o kit → Meus kits → comprar o ingresso Inteira com o cupom, quando a venda de ingressos abrir ([HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)).
-- Os meios de pagamento do kit e do ingresso são configurados separados em S02 ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)).
+
+- A reserva começa ao continuar com a conta conectada, após validar a disponibilidade ([HU-050](historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md)). O prazo padrão é de 5 minutos e pode ser configurado.
+- A compra do kit libera cupons em **Meus kits**. Para receber um ingresso, o comprador escolhe uma sessão e confirma o pedido de ingresso. Veja o [fluxo do kit](#41-fluxo-do-processo-de-ponta-a-ponta).
+- Para quem está conectado, o menu do comprador mostra **Eventos**, **Meus kits** e **Meus ingressos**. Perfil e **Sair** ficam no menu da conta ([HU-040](historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)).
 
 ### B01 · Vitrine e busca (HU-040, HU-041)
 
@@ -448,13 +445,13 @@ flowchart TD
 ```
 ┌──────────────────────────────────────────────┐
 │ [capa]  Show Banda Y — Turnê 2027            │
-│ Sáb, 15/03/2027 · 21:00 · Arena Centro, BH   │
+│ Seg, 15/03/2027 · 21:00 · Arena Centro, BH   │
 │ [📅 Adicionar à agenda] [↗ Compartilhar]     │
 ├──────────────────────────────────────────────┤
-│ Sessão: [Sáb 15/03 · 21:00 ▾]                │
+│ Sessão: [Seg 15/03 · 21:00 ▾]                │
 │ Ingresso do espetáculo · lugar livre         │
-│ Inteira                  R$ 80,00  [− 0 +]   │
-│ Meia-entrada             R$ 40,00  [− 0 +]   │
+│ Inteira                  R$ 80,00  [− 1 +]   │
+│ Meia-entrada             R$ 40,00  [− 1 +]   │
 │   + taxa de conveniência de 10%              │
 │ Cupom aplicado: VIP20 (−20%)      [Remover]  │
 ├──────────────────────────────────────────────┤
@@ -464,21 +461,28 @@ flowchart TD
 └──────────────────────────────────────────────┘
 ```
 - Situação do ingresso por texto (Disponível, Últimos ingressos, Esgotado), não só por cor.
-- `[Continuar]` vai direto à reserva: não há escolha de lugar.
-- Com link `?cupom=`, os preços já aparecem com desconto e a etiqueta do cupom.
+- **Continuar** valida a disponibilidade e inicia a reserva quando o comprador está conectado. Para o visitante, abre **Entrar ou criar conta**.
+- Um link com `?cupom=` preenche o código. O desconto aparece após a validação na conta do comprador.
 - O exemplo supõe taxa de conveniência de 10% configurada na produtora (S01). Sem taxa, o padrão da Expressar, a linha da taxa não aparece.
 
-### B03 · Quantidade
+### B03 · Ingressos
 
 - É a própria lista de ingressos da **B02** com os seletores `[− n +]`.
 - Respeita mín./máx. por pedido (sem limite por CPF); ao esgotar a capacidade da sessão, o ingresso mostra "Esgotado" e oferece a lista de espera (Release 3).
+
+### B04 · Entrar ou criar conta (HU-001, HU-002)
+
+| Situação | O que acontece após entrar |
+|---|---|
+| O visitante escolheu **Continuar** | Retoma o carrinho e valida a disponibilidade para iniciar a reserva. |
+| O visitante tentou aplicar um cupom | Retoma o carrinho com o código preenchido para validação. A reserva começa quando o comprador continua. |
 
 ### B05 · Dados dos participantes (HU-051, HU-016)
 
 ```
 ┌──────────────────────────────────────────────┐
 │ ⏱ Seus ingressos estão reservados por 04:32  │
-│ ① Participantes ── ② Pagamento               │
+│ ① Ingressos ✓ · ② Participantes · ③ Pagamento               │
 ├──────────────────────────────────────────────┤
 │ Ingresso 1 · Inteira · 15/03 21:00           │
 │ [x] Usar meus dados                          │
@@ -492,7 +496,7 @@ flowchart TD
 │ ⚠ Meia-entrada: leve o documento que comprove│
 │   o direito no dia do evento.                │
 ├──────────────────────────────────────────────┤
-│                               [Continuar →]  │
+│ [Voltar]  Total R$ 108,00  [Ir para pagamento]  │
 └──────────────────────────────────────────────┘
 ```
 - O comprador chega aqui logado ([HU-001](historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)): entrou com e-mail e senha ou login social, ou criou a conta. `[x] Usar meus dados` preenche com os dados da conta.
@@ -502,7 +506,7 @@ flowchart TD
 
 ```
 ┌──────────────────────────────────────────────┐
-│ ⏱ 03:05   ① Participantes ✓ ── ② Pagamento   │
+│ ⏱ 03:05   ① Ingressos ✓ · ② Participantes ✓ · ③ Pagamento   │
 ├──────────────────────────────────────────────┤
 │ Resumo                                       │
 │ Inteira                       R$  80,00      │
@@ -512,16 +516,16 @@ flowchart TD
 │ Total                         R$ 108,00      │
 │ [Tenho um cupom]                             │
 ├──────────────────────────────────────────────┤
-│ (•) Pix — confirmação na hora                │
+│ (•) Pix — confirmação após o pagamento                │
 │ ( ) Cartão de crédito — até 12x              │
 │     Parcelas: [ 7x de R$ 17,55 ▾]            │
-│     7x de R$ 17,55 · total R$ 122,87         │
+│     7 parcelas de cerca de R$ 17,55 · total R$ 122,87         │
 │     (acréscimo de 13,77%)                    │
 │     1x–6x sem juros (ex.: 3x de R$ 36,00)    │
 │     7x–12x com acréscimo (12x: R$ 132,57)    │
 │     [Pagar no site do banco (C6)]            │
 │                                              │
-│ [Gerar Pix]                                  │
+│ [Voltar]                       [Gerar Pix]                                  │
 │  ▢▢▢ QR Code   [Copiar código Pix]           │
 │  Aguardando pagamento… expira com a reserva  │
 └──────────────────────────────────────────────┘
@@ -532,7 +536,7 @@ flowchart TD
 - Só aparecem os meios de pagamento aceitos para ingressos (S02, [HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)).
 - Cartão: o comprador escolhe as parcelas aqui e paga num link do C6 ([HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md)); o cartão é digitado no site do banco e não passa pelo Gestão de Shows.
 - Parcelas do cartão: cada opção mostra parcela, acréscimo e total antes de pagar (CDC). Até o "sem juros até", o valor do pedido; acima, total = (pedido + tarifa) ÷ (1 − (taxa base + adicional × N)), com as taxas do contrato C6 em S02 ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)). Para um ingresso Inteira de R$ 80,00 com os padrões: "7x de R$ 13,02 · total R$ 91,12 (acréscimo de 13,90%)". O link do C6 sai sempre com `juros_por=loja` e parcelas fixas.
-- Pedido gratuito pula o pagamento e vai para a confirmação ([HU-120](historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)).
+- Com total de R$ 0,00, a etapa final exibe o resumo e o botão **Confirmar ingresso**. A confirmação dispensa a escolha de um meio de pagamento ([HU-120](historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)).
 
 ### B07 · Pedido confirmado (HU-056, HU-120 a HU-122)
 
@@ -553,19 +557,32 @@ flowchart TD
 ```
 - Um QR Code assinado por ingresso; Pix confirmado pelo aviso de pagamento da Cobranca-API.
 - `[Adicionar à carteira]` é da Release 3 ([HU-064](historias/EP07-area-do-participante/HU-064-ingresso-na-carteira-digital.md)).
-- Se a emissão ou o e-mail falhar, o pedido fica "Confirmado — emissão pendente" e o sistema reprocessa ([HU-122](historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md)); o comprador vê os ingressos assim que emitidos.
+- Se a emissão ainda estiver em andamento ou precisar ser reprocessada, **Meus ingressos** mostra **Emitindo ingresso**. Se o envio por e-mail falhar depois da emissão, o ingresso continua disponível na conta ([HU-122](historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md)).
+
+### B08 · Meus ingressos (HU-060)
+
+| Estado | O que o comprador vê e pode fazer |
+|---|---|
+| **Aguardando pagamento** | Vê a situação do pedido e as instruções do meio escolhido. |
+| **Emitindo ingresso** | Vê que o pedido está confirmado e aguarda a emissão. |
+| **Disponível** | Pode abrir o ingresso para entrada, baixar o PDF ou consultar o comprovante de pagamento, quando houver. |
+
+### B09 · Ingresso para entrada (HU-056)
+
+No celular, a tela destaca o QR Code, o participante, a sessão, o horário de abertura dos portões e o tipo de ingresso. Em pedidos com mais de um ingresso, indica a posição, como **1 de 3**. O ingresso salvo no aparelho pode ser aberto sem internet. Para um ingresso cancelado, a tela mostra a situação sem exibir o QR Code.
 
 ### 3.2 Cupom na compra (HU-052 / HU-134)
 
-```mermaid
-flowchart LR
-    L["Link com ?cupom=CÓDIGO"] --> P["Página do evento<br/>preços com desconto +<br/>etiqueta 'Cupom aplicado'"]
-    P --> K["Checkout<br/>cupom já preenchido<br/>[Remover]"]
-    P2["Página do evento<br/>(sem link)"] --> K2["Checkout<br/>[Tenho um cupom]"]
-    K2 -->|válido| K
-    K2 -->|"inválido / expirado / esgotado"| M["Mensagem com o motivo<br/>e compra segue sem desconto"]
-    K2 -->|"cupom de kit na Meia<br/>ou com outro cupom"| M2["Cupom não disponível<br/>para esta compra"]
-```
+| Situação | Resposta da tela |
+|---|---|
+| Link com cupom | Preserva o código ao entrar na conta e atualiza o total depois de validá-lo. |
+| Código informado manualmente | **Tenho um cupom** abre o campo para informar o código. O resumo mostra o desconto aplicado e permite remover o cupom. |
+| Código inválido, vencido ou esgotado | Mostra o motivo e o total atualizado. O comprador decide se quer continuar. |
+| Cupom de kit com vários usos | Aplica um uso por ingresso Inteira elegível. O mesmo pedido pode usar um código várias vezes ou combinar códigos de kit conforme o saldo. |
+| Cupom de kit na Meia ou combinado com cupom promocional | Mostra **Cupom não disponível para esta compra**. |
+| Último uso confirmado em outro pedido | Informa a indisponibilidade, mantém o ingresso no carrinho e permite revisar o novo total antes de pagar. |
+
+Veja as [decisões da jornada do comprador](revisao-comprador.md) e o [comparativo com Sympla, Eventbrite e Odoo Eventos](../../README.md#referências-para-o-checkout).
 
 ---
 
@@ -598,14 +615,17 @@ flowchart TD
   subgraph PART["Quem recebe o cupom"]
     B5 --> C1["K06 · Tela de compra (logado): sessão, Inteira e quantidade<br/>e inclui o cupom (o link já preenche)"]
     C1 --> C2{"Cupom válido?"}
-    C2 -->|"usado, expirado, fora do período ou outro evento"| C3["Mensagem clara · compra bloqueada"]
+    C2 -->|"usado, expirado, fora do período ou outro evento"| C3["Informar o motivo e revisar o carrinho"]
     C2 -->|"na Meia ou com outro cupom"| C3b["Cupom não disponível para esta compra"]
+    C3 --> C1
+    C3b --> C1
     C2 -->|"sim"| C4{"Tipo de desconto"}
     C4 -->|"100% (5 gratuitos do Kit Expressar)"| C5["Compra por R$ 0,00"]
     C4 -->|"percentual ou valor (R$)"| C6["Compra com desconto"]
     C5 --> C10["Dados do participante"]
     C6 --> C10
-    C10 --> C11["Ingresso emitido · cupom Usado · QR Code"]
+    C10 --> C12["Confirmar pedido gratuito ou aguardar pagamento"]
+    C12 --> C11["Emitir ingresso e registrar o uso do cupom"]
   end
   A6 -.->|"desconto definido libera a venda de ingressos"| C1
   C11 --> D1["Check-in normal"]
@@ -658,7 +678,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 
 **Segurança e controle**
 8. ~~**Limite por CPF.**~~ Decidido em 04/12/2026: sem limite por CPF ([HU-112](historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)).
-9. ~~**Cupom vazado.**~~ Decidido em 04/12/2026: o comprador não cancela cupom; fala com a organização, e o administrador cancela o cupom não usado e emite outro para o titular ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)).
+9. ~~**Cupom vazado.**~~ Decidido em 04/12/2026: o comprador não cancela cupom; fala com a organização, e o administrador regera o código, finaliza o anterior e emite outro com os usos restantes ([HU-183](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md)).
 10. **Papéis.** Quem pode definir um desconto pendente e estornar kits: só o administrador ou também o financeiro? Registrar na auditoria ([HU-113](historias/EP12-administracao-do-sistema-e-lgpd/HU-113-trilha-de-auditoria.md)).
 
 **Financeiro e fiscal**
@@ -678,4 +698,19 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 1. Painel lateral (C02) ou página inteira no celular? Sugestão: tela cheia abaixo de 768 px.
 2. Formato do código gerado automaticamente (prefixo pelo nome do evento?).
 3. ~~Publicação sem conta de recebimento para eventos **gratuitos**: confirmar que é permitida.~~ Decidido em 04/12/2026: publicar não exige a conta; ela é exigida para abrir a venda de kits e, se houver ingresso pago, a de ingressos ([HU-012](historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md)).
-4. Validar os wireframes com 3 a 5 produtores antes do protótipo de alta fidelidade.
+## 6. Validação dos wireframes com produtores
+
+**Situação:** sessões pendentes. Realizar a rodada com **3 a 5 produtores** antes de avançar para o protótipo de alta fidelidade.
+
+Convidar pessoas que organizam eventos e operam a venda de ingressos. Incluir, se possível, alguém da Expressar com experiência na venda antecipada de kits. Reservar cerca de **30 minutos por pessoa**, em sessões individuais. Usar um festival e dados fictícios. Pedir que a pessoa pense em voz alta e apresentar as tarefas sem indicar qual botão usar.
+
+| Tarefa apresentada ao produtor | O que observar |
+|---|---|
+| Prepare um festival com duas sessões, capacidade por sessão, Inteira e Meia. Deixe a publicação agendada. | Se encontra o assistente, identifica onde configurar a capacidade e entende quando o evento ficará visível. |
+| Crie um cupom promocional de 20% válido apenas para Inteira e encontre o link para compartilhar. | Se configura a elegibilidade, confere o desconto e encontra o link. |
+| Configure um kit com cinco usos de 100% e dez usos de 20%. Faça a venda do kit começar antes da venda dos ingressos. | Se diferencia a quantidade de usos de cada cupom, as datas de venda e o efeito da compra do kit. |
+| No celular, abra o link de um cupom de 100% como visitante e simule a compra de uma Inteira. | Se entende a entrada na conta, a retomada do carrinho, o total de R$ 0,00 e onde encontrar o QR Code. |
+
+Para cada tarefa, registrar **concluiu sozinho**, **concluiu com ajuda** ou **não concluiu**. Anotar a tela, a ação esperada, o que aconteceu e o impacto. Quando o wireframe for estático, o facilitador pode trocar de tela após a ação indicada pelo participante, sem sugerir a próxima ação. A simulação do checkout com produtores serve para avaliar a clareza do fluxo e pode orientar uma rodada posterior com compradores.
+
+**Critério proposto para avançar:** realizar as sessões, consolidar os achados, corrigir os bloqueios que impeçam a publicação, a configuração de cupons e kits ou a confirmação do pedido, e repetir as tarefas afetadas nos wireframes revisados. Registrar as melhorias menores para a próxima versão.
