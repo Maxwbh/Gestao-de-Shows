@@ -43,6 +43,11 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
         <button onClick="{{ openNew }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">+ Criar kit</button>
       </div>
 
+      <div role="group" aria-label="Ver cenário (protótipo)" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 10px; font-size: 12px; color: #5F6C88">Ver cenário<sc-for list="{{ cenarios }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button></sc-for></div>
+      <sc-if value="{{ cenTxt }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 10px 14px; margin-bottom: 16px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5">{{ cenTxt }}</div>
+      </sc-if>
+
       <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
         <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; margin-bottom: 16px; border-radius: 8px; background: #E5F5EC; border: 1px solid #A7DDBF; color: #065F46; font-size: 14px">
           <span><strong>✓ </strong>{{ toast }}</span>
@@ -212,9 +217,9 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
                 </sc-for>
               </div>
               <sc-if value="{{ hasTbd }}" hint-placeholder-val="{{ false }}">
-                <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C">
-                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #6B3E00">Prazo para definir o X% *<input value="{{ fPrazo }}" onInput="{{ setPrazo }}" placeholder="dd/mm/aaaa" style="{{ prazoStyle }}"></label>
-                  <span style="flex: 1; min-width: 240px; font-size: 13px; color: #6B3E00">{{ tbdNote }}</span>
+                <div style="{{ tbdBox }}">
+                  <strong>{{ tbdPrazo }}</strong>
+                  <span>{{ tbdNote }}</span>
                 </div>
               </sc-if>
             </section>
@@ -267,7 +272,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
                 </div>
               </sc-for>
             </dl>
-            <sc-if value="{{ hasTbd }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #B54708">! Desconto a definir: até ser informado, o cupom pode ser usado, mas a compra sai sem desconto.</span></sc-if>
+            <sc-if value="{{ hasTbd }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #B54708">! Desconto a definir: a venda de ingressos só abre depois que o desconto for definido.</span></sc-if>
             <sc-if value="{{ cannotReview }}" hint-placeholder-val="{{ false }}">
               <div role="status" style="padding: 10px 12px; border-radius: 8px; background: #FEF3F2; border: 1px solid #FDA29B; color: #7A271A; font-size: 13px">
                 <strong style="display: block; margin-bottom: 2px">Para salvar, corrija:</strong>
@@ -322,6 +327,9 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
           <h2 style="margin: 0; font-size: 20px">Definir desconto · {{ defName }}</h2>
           <span style="display: block; margin-top: 4px; font-size: 14px; color: #6B3E00; font-weight: 600">{{ defPrazo }}</span>
         </div>
+        <sc-if value="{{ defAviso }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="padding: 10px 12px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5"><strong>! </strong>{{ defAviso }}</div>
+        </sc-if>
         <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px">
           <sc-for list="{{ defOpts }}" as="o" hint-placeholder-count="4">
             <button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.label }}</button>
@@ -394,37 +402,44 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+// kits da demonstração. def = desconto "a definir" já definido pelo ADM (valor e data); vale a partir dessa data
+function kitRows() {
+  return [
+    { id: 'k1', evt: 'e26', name: 'Kit Expressar 2026', price: 400, cap: 150, sold: 120, open: false,
+      lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'pct', val: 20 }], used: [452, 168],
+      saleIni: '20/09/2026', saleFim: '20/10/2026', useMode: 'fim', useIni: '', useFim: '', note: 'X definido no cadastro' },
+    { id: 'k2', evt: 'e26', name: 'Kit Expressar 2026 · 2º lote', price: 400, cap: 50, sold: 31, open: false,
+      lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'tbd', val: 0 }], used: [89, 0], def: { val: 20, on: '05/11/2026' },
+      saleIni: '20/09/2026', saleFim: '20/10/2026', useMode: 'fim', useIni: '', useFim: '', note: '' }
+  ];
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = {
       // lista (K01): filtros ficam no estado e não mudam ao abrir/fechar o formulário
-      fEvt: 'all', fSit: 'all', toast: '', toastId: '', seq: 3,
+      // cenário (protótipo): hoje = 04/12, venda de ingressos aberta; nov01 = 01/11, antes da abertura (agendada 10/11 10:00)
+      cen: 'hoje', fEvt: 'all', fSit: 'all', toast: '', toastId: '', seq: 3,
       // formulário (K02): drawer = formulário aberto; sem fromList = aberto pelo painel do evento (evento preenchido)
       drawer: false, fromList: false, evt: 'e26', review: false,
       fName: 'Kit Expressar 2026 · 3º lote', fPrice: '400,00', fCap: '50',
       lines: [{ qty: '5', type: 'pct', val: '100' }, { qty: '10', type: 'pct', val: '20' }],
-      fSaleIni: '20/09/2026', fSaleFim: '20/10/2026', useMode: 'fim', fUseIni: '10/11/2026', fUseFim: '20/12/2026', fPrazo: '10/12/2026',
+      fSaleIni: '20/09/2026', fSaleFim: '20/10/2026', useMode: 'fim', fUseIni: '10/11/2026', fUseFim: '20/12/2026',
       // diálogo Definir desconto (K03)
       defOpen: false, defKit: 'k2', defPick: '',
       // diálogo Emitir sem cobrança: sempre para uma conta de comprador existente
       giftOpen: false, giftKit: 'k1', giftEmail: '', giftSearched: false, giftMotivo: '',
-      rows: [
-        { id: 'k1', evt: 'e26', name: 'Kit Expressar 2026', price: 400, cap: 150, sold: 120, open: false,
-          lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'pct', val: 20 }], used: [452, 168],
-          saleIni: '20/09/2026', saleFim: '20/10/2026', useMode: 'fim', useIni: '', useFim: '', prazo: '', note: 'X definido no cadastro' },
-        { id: 'k2', evt: 'e26', name: 'Kit Expressar 2026 · 2º lote', price: 400, cap: 50, sold: 31, open: false,
-          lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'tbd', val: 0 }], used: [89, 0],
-          saleIni: '20/09/2026', saleFim: '20/10/2026', useMode: 'fim', useIni: '', useFim: '', prazo: '10/12/2026', note: '' }
-      ]
+      rows: kitRows()
     };
   }
   renderVals() {
     const s = this.state;
-    const TODAY = Date.UTC(2026, 11, 4);
+    const nov = s.cen === 'nov01';
+    const TODAY = nov ? Date.UTC(2026, 10, 1) : Date.UTC(2026, 11, 4);
+    const todayStr = nov ? '01/11/2026' : '04/12/2026';
     const EVTS = {
-      e26: { name: 'Festival Expressar 2026', when: 'Sáb 19/12 e Dom 20/12/2026 · 16:30', place: 'UNIFEMM — Auditório principal', sessions: 'Sáb 19/12/2026 · 16:30 e Dom 20/12/2026 · 16:30', inteira: 80, tktOpen: '10/11/2026', pub: true, status: 'Publicado · venda de ingressos aberta desde 10/11/2026 · Inteira R$ 80,00' },
-      e27: { name: 'Festival Expressar 2027', when: 'Sem data', place: 'UNIFEMM — Auditório principal', sessions: 'sessões ainda não cadastradas', inteira: null, tktOpen: '', pub: false, status: 'Rascunho · etapa 2 de 4 · ingresso ainda não cadastrado' }
+      e26: { name: 'Festival Expressar 2026', when: 'Sáb 19/12 e Dom 20/12/2026 · 16:30', place: 'UNIFEMM — Auditório principal', sessions: 'Sáb 19/12/2026 · 16:30 e Dom 20/12/2026 · 16:30', inteira: 80, tktOpen: '10/11/2026', tktAt: '10/11 às 10:00', tktIsOpen: !nov, pub: true, status: nov ? 'Publicado · venda de ingressos agendada para 10/11 às 10:00 · Inteira R$ 80,00' : 'Publicado · venda de ingressos aberta desde 10/11/2026 · Inteira R$ 80,00' },
+      e27: { name: 'Festival Expressar 2027', when: 'Sem data', place: 'UNIFEMM — Auditório principal', sessions: 'sessões ainda não cadastradas', inteira: null, tktOpen: '', tktAt: '', tktIsOpen: false, pub: false, status: 'Rascunho · etapa 2 de 4 · ingresso ainda não cadastrado' }
     };
     const txt = e => typeof e === 'string' || typeof e === 'number' ? String(e) : e && e.target ? String(e.target.value) : '';
     const int = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -447,13 +462,23 @@ class Component extends DCLogic {
     const pendOf = r => r.lines.some(l => l.type === 'tbd');
     const tbdQty = r => r.lines.reduce((a, l) => a + (l.type === 'tbd' ? l.qty : 0), 0);
     const daysTo = d => { const t = parseD(d); return t == null ? null : Math.round((t - TODAY) / 86400000); };
-    const prazoTxt = d => { const n = daysTo(d); return d.slice(0, 5) + (n == null ? '' : n > 1 ? ' (faltam ' + n + ' dias)' : n === 1 ? ' (falta 1 dia)' : n === 0 ? ' (hoje)' : ' (prazo vencido)'); };
+    // regra: com desconto a definir, a venda de ingressos do evento não abre (manual ou agendada); prazo = abertura da venda de ingressos
+    const prazoOf = evt => 'até a abertura da venda de ingressos (' + (EVTS[evt].tktAt || 'ainda sem data') + ')';
+    const blockTxt = evt => EVTS[evt].tktAt ? 'A venda de ingressos (agendada para ' + EVTS[evt].tktAt + ') só abre depois que este desconto for definido.' : 'A venda de ingressos só abre depois que este desconto for definido.';
+    const defOn = r => !!(r.def && parseD(r.def.on) != null && parseD(r.def.on) <= TODAY);
+    const eff = r => { const d = defOn(r); return { ...r,
+      lines: d ? r.lines.map(l => l.type === 'tbd' ? { qty: l.qty, type: 'pct', val: r.def.val } : l) : r.lines,
+      used: nov ? r.used.map(() => 0) : r.used, note: d ? 'X definido pelo ADM em ' + r.def.on.slice(0, 5) : r.note }; };
+    const R = s.rows.map(eff);
+    const CEN = { hoje: ['Hoje (04/12)', ''], nov01: ['Antes da abertura da venda de ingressos (01/11)', 'Cenário de 01/11/2026: venda de kits encerrada em 20/10, venda de ingressos agendada para 10/11 às 10:00 e o 2º lote com desconto a definir. Nenhum cupom foi usado ainda.'] };
+    const cenarios = Object.keys(CEN).map(k => ({ label: CEN[k][0], on: s.cen === k ? 'true' : 'false', pick: () => this.setState({ cen: k, rows: kitRows(), defOpen: false, toast: '' }),
+      style: 'min-height:32px;padding:0 10px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer;border:1px solid ' + (s.cen === k ? '#1D4ED8' : '#DDE5F2') + ';background:' + (s.cen === k ? '#E6EDFA' : '#FFFFFF') + ';color:' + (s.cen === k ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (s.cen === k ? '600' : '500') }));
 
     // ---------- K01: lista ----------
     const SIT = { open: 'À venda', closed: 'Venda fechada', pend: 'Desconto pendente' };
     const matchEvt = r => s.fEvt === 'all' || r.evt === s.fEvt;
     const matchSit = r => s.fSit === 'all' || (s.fSit === 'open' ? r.open : s.fSit === 'closed' ? !r.open : pendOf(r));
-    const evtRows = s.rows.filter(matchEvt);
+    const evtRows = R.filter(matchEvt);
     const openDef = id => this.setState({ defOpen: true, defKit: id, defPick: '' });
     const viewRows = evtRows.filter(matchSit).map(r => {
       const E = EVTS[r.evt]; const per = r.lines.reduce((a, l) => a + l.qty, 0);
@@ -469,7 +494,7 @@ class Component extends DCLogic {
         badge: r.open ? badge('#E5F5EC', '#047857') : badge('#F4F7FC', '#5F6C88'),
         statusHint: r.open ? 'aparece na página do evento' : (parseD(r.saleFim) != null && parseD(r.saleFim) < TODAY ? 'período terminou em ' + r.saleFim.slice(0, 5) : 'abra pela lista ou pelo painel'),
         pend: pendOf(r), pendBadge: badge('#FFF4E0', '#6B3E00'),
-        pendHint: 'até ' + prazoTxt(r.prazo) + ' · ' + int(r.sold * tq) + ' cupons',
+        pendHint: (EVTS[r.evt].tktAt ? 'até ' + EVTS[r.evt].tktAt.slice(0, 5) : 'até abrir os ingressos') + ' · ' + int(r.sold * tq) + ' cupons',
         openDef: () => openDef(r.id),
         gift: () => this.setState({ giftOpen: true, giftKit: r.id, giftEmail: '', giftSearched: false, giftMotivo: '' }),
         toggleLabel: r.open ? 'Fechar venda' : 'Abrir venda',
@@ -509,7 +534,7 @@ class Component extends DCLogic {
     ];
     const foot = 'Cupons de kit não usados (' + evtLabel + '; cada um vale 1 ingresso Inteira, em qualquer sessão; não vale na Meia): ' + (order.length ? order.map(k => int(groups[k].total - groups[k].used) + (groups[k].tbd ? ' com X% a definir' : ' de ' + k)).join(' · ') : 'nenhum') + '. Total ' + int(cTotal - cUsed) + ' de ' + int(cTotal) + '. O cupom só dá desconto na compra: não há lugar marcado e o público senta em qualquer lugar. Cupons não usados até o fim das vendas expiram, sem reembolso nem crédito. Reembolso de kit: só do kit inteiro e só se nenhum cupom foi usado. Valores de exemplo.';
     const pendList = evtRows.filter(pendOf).map(r => ({ name: r.name, open: () => openDef(r.id),
-      text: int(r.sold * tbdQty(r)) + ' cupons com X% a definir (' + tbdQty(r) + ' por kit, ' + r.sold + ' kits). Os outros cupons do kit já valem. Até o desconto ser informado, a compra com esses cupons sai sem desconto · prazo para definir: ' + prazoTxt(r.prazo) + '.' }));
+      text: int(r.sold * tbdQty(r)) + ' cupons com X% a definir (' + tbdQty(r) + ' por kit, ' + r.sold + ' kits). Os outros cupons do kit já valem. ' + blockTxt(r.evt) }));
     const toastRow = s.rows.find(r => r.id === s.toastId);
     // contas de comprador da demonstração (o CPF vem da conta, mascarado)
     const ACCOUNTS = { 'maria.silva@email.com': { nome: 'Maria Silva', cpf: '***.***.789-**' }, 'ana.souza@email.com': { nome: 'Ana Souza', cpf: '***.***.412-**' } };
@@ -527,7 +552,7 @@ class Component extends DCLogic {
     const TYPES = [['pct', '%'], ['fix', 'R$'], ['tbd', 'A definir']];
     const lines = s.lines.map((l, i) => {
       const P = L[i]; const err = lineErr[i];
-      const hint = err ? '! Linha ' + (i + 1) + ': ' + err : longTxt(P) + ' — ' + (P.type === 'tbd' ? 'o ADM informa o % depois; até lá a compra sai sem desconto' : inteira ? 'Inteira ' + brl(inteira) + ' → paga ' + brl(inteira - perTicket(P, inteira)) + (P.type === 'fix' && P.val > inteira ? ' (desconto limitado ao preço da Inteira)' : '') : 'prévia em R$ quando o ingresso do evento for cadastrado');
+      const hint = err ? '! Linha ' + (i + 1) + ': ' + err : longTxt(P) + ' — ' + (P.type === 'tbd' ? 'o ADM define o % ' + (E ? prazoOf(s.evt) : 'antes da abertura da venda de ingressos') : inteira ? 'Inteira ' + brl(inteira) + ' → paga ' + brl(inteira - perTicket(P, inteira)) + (P.type === 'fix' && P.val > inteira ? ' (desconto limitado ao preço da Inteira)' : '') : 'prévia em R$ quando o ingresso do evento for cadastrado');
       return {
         qty: l.qty, val: l.type === 'tbd' ? '' : l.val, valOff: l.type === 'tbd',
         valLabel: l.type === 'fix' ? 'Valor (R$)' : 'Valor (%)', valPh: l.type === 'tbd' ? 'a definir' : l.type === 'fix' ? 'Ex.: 70,00' : 'Ex.: 20',
@@ -551,7 +576,7 @@ class Component extends DCLogic {
     const useErr = s.useMode !== 'datas' ? '' : uI == null || uF == null ? 'Informe início e fim do uso no formato dd/mm/aaaa.' : uF < uI ? 'Datas invertidas: o fim do uso (' + s.fUseFim + ') é antes do início (' + s.fUseIni + ').' : '';
     const saleShow = saleErr && (s.fSaleIni || s.fSaleFim) ? saleErr : '';
     const useShow = useErr && (s.fUseIni || s.fUseFim) ? useErr : '';
-    const prazoBad = hasTbd && parseD(s.fPrazo) == null;
+    const tbdBlocked = !!(hasTbd && E && E.tktIsOpen);
     const dupName = !!(E && !nameBad && s.rows.some(r => r.evt === s.evt && r.name.toLowerCase() === String(s.fName).trim().toLowerCase()));
     const reasons = [];
     if (!E) reasons.push('Escolha o evento do kit');
@@ -561,7 +586,7 @@ class Component extends DCLogic {
     if (capBad) reasons.push('Informe quantos kits ficam à venda');
     if (!L.length) reasons.push('Adicione pelo menos uma linha de cupons');
     lineErr.forEach((e, i) => { if (e) reasons.push('Composição, linha ' + (i + 1) + ': ' + e.toLowerCase()); });
-    if (prazoBad) reasons.push('Informe o prazo para definir o X% (dd/mm/aaaa)');
+    if (tbdBlocked) reasons.push('Desconto a definir: a venda de ingressos deste evento já está aberta; informe o %');
     if (saleErr) reasons.push('Período de venda do kit: ' + (sF != null && sI != null ? 'fim antes do início' : 'datas incompletas'));
     if (useErr) reasons.push('Período de uso dos cupons: ' + (uF != null && uI != null ? 'fim antes do início' : 'datas incompletas'));
     const cannotReview = reasons.length > 0;
@@ -574,7 +599,7 @@ class Component extends DCLogic {
       h: 'Inteira ' + brl(inteira) + ': ' + L.filter(l => l.type !== 'tbd').map(l => l.qty + ' × ' + brl(perTicket(l, inteira))).join(' + ') + (tbdN ? ' · cada 10% de X soma ' + brl(tbdN * inteira * 0.1) : '') };
     const saleTxt = saleErr ? 'Corrija as datas' : range(s.fSaleIni, s.fSaleFim);
     const useSum = s.useMode === 'fim' ? 'Até o fim da venda de ingressos' : useErr ? 'Corrija as datas' : 'De ' + range(s.fUseIni, s.fUseFim);
-    const useHint = E && E.tktOpen ? 'O cupom é usado na compra do ingresso; a venda de ingressos abre em ' + E.tktOpen + '.' : 'O cupom é usado na compra do ingresso; a venda de ingressos deste evento ainda não tem data.';
+    const useHint = E && E.tktOpen ? 'O cupom é usado na compra do ingresso; a venda de ingressos ' + (E.tktIsOpen ? 'está aberta desde ' : 'abre em ') + E.tktOpen + '.' : 'O cupom é usado na compra do ingresso; a venda de ingressos deste evento ainda não tem data.';
     const sumItems = [
       { k: 'Preço do kit', v: priceBad ? '—' : brl(priceN), h: priceBad || capBad ? '' : int(capN) + ' kits à venda · até ' + brl(priceN * capN) + ' se todos venderem' },
       { k: 'Composição', v: compTxt, h: valid && !capBad ? int(capN * per) + ' cupons se os ' + int(capN) + ' kits venderem' : '' },
@@ -592,30 +617,31 @@ class Component extends DCLogic {
       { k: discItem.k, v: discItem.v, h: discItem.h },
       { k: 'Janela de venda do kit', v: saleTxt, h: 'Pagamento à vista, pelos meios configurados para a venda de kits (Configurações).' },
       { k: 'Uso dos cupons', v: useSum, h: useHint },
-      { k: 'Desconto a definir', v: hasTbd ? tbdN + ' cupons por kit com X% · prazo ' + s.fPrazo : 'Nenhum', h: hasTbd ? 'Até o ADM informar o %, a compra com esses cupons sai sem desconto.' : 'Todos os descontos já estão definidos.' }
+      { k: 'Desconto a definir', v: hasTbd ? tbdN + ' cupons por kit com X% · prazo: ' + prazoOf(s.evt) : 'Nenhum', h: hasTbd ? 'A venda de ingressos só abre depois que o ADM definir o %.' : 'Todos os descontos já estão definidos.' }
     ] : [];
     const save = (open) => {
       if (cannotReview || (open && !evtOpenOk)) return;
       const id = 'k' + s.seq;
       const row = { id, evt: s.evt, name: String(s.fName).trim(), price: priceN, cap: capN, sold: 0, open: !!open, lines: L.map(l => ({ ...l })), used: L.map(() => 0),
-        saleIni: s.fSaleIni, saleFim: s.fSaleFim, useMode: s.useMode, useIni: s.fUseIni, useFim: s.fUseFim, prazo: hasTbd ? s.fPrazo : '', note: '' };
+        saleIni: s.fSaleIni, saleFim: s.fSaleFim, useMode: s.useMode, useIni: s.fUseIni, useFim: s.fUseFim, note: '' };
       this.setState({ rows: s.rows.concat([row]), seq: s.seq + 1, drawer: false, review: false, toastId: id,
-        toast: 'Kit "' + row.name + '" salvo no ' + E.name + ' · ' + (open ? 'À venda: a venda foi aberta agora e o kit aparece na página do evento.' : 'Venda fechada: abra quando quiser pela lista (Abrir venda) ou pelo painel do evento.') + (hasTbd ? ' Desconto pendente: defina o X% até ' + s.fPrazo.slice(0, 5) + '.' : '') });
+        toast: 'Kit "' + row.name + '" salvo no ' + E.name + ' · ' + (open ? 'À venda: a venda foi aberta agora e o kit aparece na página do evento.' : 'Venda fechada: abra quando quiser pela lista (Abrir venda) ou pelo painel do evento.') + (hasTbd ? ' Desconto pendente: defina o X% ' + prazoOf(s.evt) + '; até lá a venda de ingressos não abre.' : '') });
     };
-    const blank = { fName: '', fPrice: '', fCap: '', lines: [{ qty: '1', type: 'pct', val: '' }], fSaleIni: '', fSaleFim: '', useMode: 'fim', fUseIni: '', fUseFim: '', fPrazo: '' };
+    const blank = { fName: '', fPrice: '', fCap: '', lines: [{ qty: '1', type: 'pct', val: '' }], fSaleIni: '', fSaleFim: '', useMode: 'fim', fUseIni: '', fUseFim: '' };
     const EX = [['4 × R$ 70', [['4', 'fix', '70,00']]], ['2 × 100%', [['2', 'pct', '100']]], ['5 × 10%', [['5', 'pct', '10']]], ['2 × R$ 70 + 2 × R$ 50', [['2', 'fix', '70,00'], ['2', 'fix', '50,00']]]];
     const kitsOf = id => { const n = s.rows.filter(r => r.evt === id).length; return n ? n + (n > 1 ? ' kits cadastrados' : ' kit cadastrado') : 'Nenhum kit cadastrado'; };
 
     // ---------- K03: definir desconto ----------
-    const dr = s.rows.find(r => r.id === s.defKit) || s.rows[0];
+    const dr = R.find(r => r.id === s.defKit) || R[0];
     const dE = EVTS[dr.evt]; const dIn = dE.inteira || 0;
     const dq = tbdQty(dr); const dX = num(s.defPick);
     const defBad = !(dX > 0 && dX <= 100) || !pendOf(dr);
     const dDisc = defBad ? 0 : dIn * dX / 100;
     const usedTbd = dr.lines.reduce((a, l, i) => a + (l.type === 'tbd' ? dr.used[i] : 0), 0);
-    const others = s.rows.filter(r => r.evt === dr.evt && r.id !== dr.id);
+    const others = R.filter(r => r.evt === dr.evt && r.id !== dr.id);
+    const otherPend = others.filter(pendOf);
     const defKeeps = [
-      { t: 'Compras já concluídas: continuam como estão. ' + (usedTbd ? usedTbd + ' compras com cupom de X% saíram sem desconto e não são recalculadas (nem cobrança, nem devolução de diferença).' : 'Nenhum cupom de X% foi usado ainda; se houvesse compra concluída sem desconto, ela não seria recalculada.') }
+      { t: 'Nenhuma compra usou cupom de X%: com desconto a definir, a venda de ingressos não abre.' }
     ].concat(dr.lines.filter(l => l.type !== 'tbd').map(l => { const i = dr.lines.indexOf(l); return { t: 'Cupons de ' + short(l) + ' deste kit: ' + int(dr.sold * l.qty) + ' (' + int(dr.used[i]) + ' usados) continuam com ' + short(l) + '.' }; }))
       .concat(others.map(r => ({ t: r.name + ': ' + (r.sold ? r.lines.map(l => int(r.sold * l.qty) + ' cupons ' + (l.type === 'tbd' ? 'com X% a definir' : 'de ' + short(l))).join(' + ') : 'nenhum kit vendido') + ' — não muda.' })))
       .concat([{ t: 'Cupom de kit continua valendo só na Inteira, em qualquer sessão; na Meia não vale.' }]);
@@ -623,7 +649,8 @@ class Component extends DCLogic {
     const defGets = defBad ? [{ t: defEmpty ? 'Escolha o desconto para ver quem recebe.' : 'Escolha um % de 1 a 100.' }] : [
       { t: int(dr.sold * dq - usedTbd) + ' cupons de X% não usados do ' + dr.name + ' (' + dq + ' por kit × ' + dr.sold + ' kits vendidos) passam a valer ' + pctTxt(dX) + ' em 1 ingresso Inteira, qualquer sessão.' },
       { t: dr.cap - dr.sold > 0 ? 'Os ' + (dr.cap - dr.sold) + ' kits ainda não vendidos deste lote já saem com ' + pctTxt(dX) + ' se a venda reabrir.' : 'Todos os kits deste lote foram vendidos.' },
-      { t: 'Os ' + dr.sold + ' titulares do kit recebem e-mail com o novo desconto. Depois do primeiro uso com desconto, o valor não pode mais mudar.' }
+      { t: 'Os ' + dr.sold + ' titulares do kit recebem e-mail com o novo desconto. Depois do primeiro uso com desconto, o valor não pode mais mudar.' },
+      { t: otherPend.length ? 'A venda de ingressos continua bloqueada: ainda falta definir o desconto de ' + otherPend.map(r => r.name).join(', ') + '.' : 'A venda de ingressos do ' + dE.name + ' fica liberada' + (dE.tktAt && !dE.tktIsOpen ? ' e abre na data agendada (' + dE.tktAt + ').' : '.') }
     ];
 
     return {
@@ -632,7 +659,7 @@ class Component extends DCLogic {
       emptyText: evtRows.length ? 'Nenhum kit "' + SIT[s.fSit] + '" em ' + evtLabel + '.' : 'Nenhum kit cadastrado em ' + evtLabel + '. Use "+ Criar kit".',
       evtFilters, sitFilters, filtered, clearFilters,
       filterNote: 'Mostrando ' + viewRows.length + ' de ' + s.rows.length + ' kits',
-      pendList, stats, statsCaption: 'Números ' + (s.fEvt === 'all' ? 'de ' : 'do ') + evtLabel, foot,
+      cenarios, cenTxt: CEN[s.cen][1], pendList, stats, statsCaption: 'Números ' + (s.fEvt === 'all' ? 'de ' : 'do ') + evtLabel, foot,
       toast: s.toast, toastHidden: !!(toastRow && !(matchEvt(toastRow) && matchSit(toastRow))),
       closeToast: () => this.setState({ toast: '' }),
       // Emitir sem cobrança
@@ -659,14 +686,15 @@ class Component extends DCLogic {
       evtOrigin: E ? (s.fromList ? 'Evento escolhido na lista de kits · ' : 'Aberto pelo painel do evento: evento já preenchido · ') + E.status : '',
       canSwap: !!(s.fromList && E), swapEvt: () => this.setState({ evt: '', review: false }),
       evtChoices: Object.keys(EVTS).map(id => ({ name: EVTS[id].name, when: EVTS[id].when, place: EVTS[id].place, status: EVTS[id].status, kits: kitsOf(id), pick: () => this.setState({ evt: id }) })),
-      fName: s.fName, fPrice: s.fPrice, fCap: s.fCap, fPrazo: s.fPrazo,
+      fName: s.fName, fPrice: s.fPrice, fCap: s.fCap,
       nameStyle: formErrBorder(dupName), priceStyle: formErrBorder(false), capStyle: formErrBorder(false),
-      prazoStyle: inp(prazoBad) + ';width:150px',
-      setName: e => this.setState({ fName: txt(e) }), setPrice: e => this.setState({ fPrice: txt(e) }), setCap: e => this.setState({ fCap: txt(e) }), setPrazo: e => this.setState({ fPrazo: txt(e) }),
+      tbdBox: 'display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:8px;font-size:13px;line-height:1.5;' + (tbdBlocked ? 'background:#FEF3F2;border:1px solid #FDA29B;color:#7A271A' : 'background:#FFF4E0;border:1px solid #F3D19C;color:#6B3E00'),
+      tbdPrazo: tbdBlocked ? 'Não pode ficar a definir' : 'Prazo para definir o X%: ' + (E ? prazoOf(s.evt) : 'até a abertura da venda de ingressos'),
+      setName: e => this.setState({ fName: txt(e) }), setPrice: e => this.setState({ fPrice: txt(e) }), setCap: e => this.setState({ fCap: txt(e) }),
       lines, noLines: !s.lines.length, hasTbd,
-      tbdNote: tbdN + ' cupons por kit com X% a definir. Você informa o % depois, em "Definir desconto" na lista; até lá a compra com esses cupons sai sem desconto.',
+      tbdNote: tbdBlocked ? 'A venda de ingressos do ' + E.name + ' já está aberta: com ela aberta, nenhum cupom pode ficar com desconto a definir. Informe o % na linha.' : tbdN + ' cupons por kit com X% a definir. Você define o % depois, em "Definir desconto" na lista. Enquanto houver desconto a definir, a venda de ingressos do evento não abre (nem manual, nem na data agendada).',
       addLine: () => this.setState({ lines: s.lines.concat([{ qty: '1', type: 'pct', val: '' }]) }),
-      useModel: () => this.setState({ lines: [{ qty: '5', type: 'pct', val: '100' }, { qty: '10', type: 'tbd', val: '' }], fName: s.fName || 'Kit Expressar', fPrice: s.fPrice || '400,00', fPrazo: s.fPrazo || '10/12/2026' }),
+      useModel: () => this.setState({ lines: [{ qty: '5', type: 'pct', val: '100' }, { qty: '10', type: 'tbd', val: '' }], fName: s.fName || 'Kit Expressar', fPrice: s.fPrice || '400,00' }),
       examples: EX.map(([label, ls]) => ({ label, pick: () => this.setState({ lines: ls.map(([qty, type, val]) => ({ qty, type, val })) }) })),
       fSaleIni: s.fSaleIni, fSaleFim: s.fSaleFim, fUseIni: s.fUseIni, fUseFim: s.fUseFim,
       setSaleIni: e => this.setState({ fSaleIni: txt(e) }), setSaleFim: e => this.setState({ fSaleFim: txt(e) }),
@@ -688,7 +716,8 @@ class Component extends DCLogic {
       close: () => this.setState({ drawer: false, review: false }),
       // definir desconto
       defOpen: s.defOpen, defName: dr.name, defPick: s.defPick,
-      defPrazo: pendOf(dr) ? 'Prazo para definir: ' + dr.prazo + ' · ' + (daysTo(dr.prazo) > 0 ? 'faltam ' + daysTo(dr.prazo) + ' dias' : 'prazo vencido') : 'Desconto já definido',
+      defPrazo: pendOf(dr) ? 'Prazo: ' + prazoOf(dr.evt) + (daysTo(dE.tktOpen) > 0 ? ' · faltam ' + daysTo(dE.tktOpen) + ' dias' : '') : 'Desconto já definido',
+      defAviso: pendOf(dr) ? blockTxt(dr.evt) : '',
       defOpts: ['10', '15', '20', '25'].map(v => ({ label: v + '%', on: s.defPick === v, style: pill(s.defPick === v) + ';min-width:72px', pick: () => this.setState({ defPick: v }) })),
       setDefPick: e => this.setState({ defPick: txt(e).replace(/[^\d,]/g, '') }),
       defInputStyle: inp(defBad && !defEmpty) + ';width:110px',
@@ -704,8 +733,8 @@ class Component extends DCLogic {
       confirmDef: () => {
         if (defBad) return;
         this.setState({ defOpen: false, toastId: dr.id,
-          rows: s.rows.map(r => r.id === dr.id ? { ...r, prazo: '', note: 'X definido pelo ADM em 04/12', lines: r.lines.map(l => l.type === 'tbd' ? { qty: l.qty, type: 'pct', val: dX } : l) } : r),
-          toast: 'Desconto do "' + dr.name + '" definido: ' + pctTxt(dX) + ' em ' + int(dr.sold * dq - usedTbd) + ' cupons; ' + dr.sold + ' titulares avisados por e-mail.' + (others.length ? ' ' + others.map(r => '"' + r.name + '"').join(', ') + (others.length > 1 ? ' não mudaram.' : ' não mudou.') : '') });
+          rows: s.rows.map(r => r.id === dr.id ? { ...r, def: { val: dX, on: todayStr } } : r),
+          toast: 'Desconto do "' + dr.name + '" definido: ' + pctTxt(dX) + ' em ' + int(dr.sold * dq - usedTbd) + ' cupons; ' + dr.sold + ' titulares avisados por e-mail.' + (others.length ? ' ' + others.map(r => '"' + r.name + '"').join(', ') + (others.length > 1 ? ' não mudaram.' : ' não mudou.') : '') + (otherPend.length ? ' A venda de ingressos continua bloqueada por outro desconto a definir.' : ' Venda de ingressos liberada' + (dE.tktAt && !dE.tktIsOpen ? ': abre em ' + dE.tktAt + ' (agendada).' : '.')) });
       }
     };
   }
