@@ -13,7 +13,7 @@ Construir o sistema próprio de **uma única produtora**, que cubra o ciclo comp
 3. **Operar** o dia do evento (check-in por QR Code, credenciamento, controle de lotação).
 4. **Fechar** o evento (financeiro, conciliação, relatórios, pós-evento).
 
-> **Decisão (02/12/2026):** o sistema atende **uma única produtora**, com cerca de 2 eventos por ano e 400 pessoas por evento. O dinheiro das vendas cai **direto na conta bancária da produtora**, pela [Cobranca-API](https://github.com/Maxwbh/cobranca-api). Não há cadastro de várias produtoras, aprovação de organizações nem repasse.
+> **Decisão (02/12/2026):** o sistema atende **uma única produtora**, com 2 eventos de 2 sessões e cerca de 400 ingressos vendidos por sessão (porte atualizado pelo usuário em 04/12/2026). O dinheiro das vendas cai **direto na conta bancária da produtora**, pela [Cobranca-API](https://github.com/Maxwbh/cobranca-api). Não há cadastro de várias produtoras, aprovação de organizações nem repasse.
 
 ## 2.1 Cliente foco: Escola de Dança Expressar
 
@@ -36,11 +36,12 @@ timeline
 | Ponto | Decisão do cliente | Onde está |
 |---|---|---|
 | O que vem no kit | **Kit Expressar** (definição de 03/12/2026): **5 ingressos gratuitos** (cupons de 100%) **+ 10 cupons de X%**; cada cupom vale 1 ingresso do espetáculo, em qualquer sessão. X é definido no cadastro ou informado depois pelo administrador. O cadastro aceita outros kits, com cupons de qualquer valor (R$) ou percentual. Não há troca de cupom por ingresso: o ingresso é comprado na tela de compra com o cupom | HU-160, HU-161, HU-162, HU-165 |
-| Quem compra o kit | Qualquer pessoa com o link; sem validação de matrícula | HU-163, HU-168 |
-| Pagamento do kit | À vista: Pix ou cartão em até 12x, como o ingresso | HU-053, HU-054, HU-163 |
-| Compra com o cupom | O titular do kit compra com o cupom **junto com o público**, quando a venda de ingressos abre. Não há reserva de lugares: o público senta em qualquer lugar | HU-165, HU-181 |
+| Quem compra o kit | Qualquer pessoa com o link e conta de comprador; sem validação de matrícula. Kit e ingresso só se compram logado (04/12/2026) | HU-001, HU-163, HU-168 |
+| Pagamento do kit | À vista, pelos meios que o administrador aceita para kits, separados dos meios aceitos para ingressos (Pix, cartão em até 12x, boleto) | HU-007, HU-163 |
+| Compra com o cupom | O titular do kit compra com o cupom **junto com o público**, quando a venda de ingressos abre. Não há reserva de lugares: o público senta em qualquer lugar. O cupom de kit vale só na Inteira e não acumula com cupom comum ("Cupom não disponível para esta compra"). Cupom não usado até o fim das vendas expira (04/12/2026) | HU-164, HU-165, HU-181 |
 | Calendário | **Não é fixo.** O administrador abre e fecha a venda de kits e a venda de ingressos separadamente, manualmente ou por data. A venda de kits vem antes. Padrão comum (editável): kits abrem cerca de 90 dias antes e ficam uns 30 dias abertos; ingressos abrem 30 a 40 dias antes. Exemplo 2026: kits de 20/09 a 20/10; ingressos a partir de 10/11 às 10:00 | HU-181, HU-147 |
-| Caixa | O dinheiro dos kits financia a produção antes da venda de ingressos | HU-182 |
+| Caixa | O dinheiro dos kits financia a produção antes da venda de ingressos. O caixa mostra o valor pago; taxas do banco vêm do extrato, fora do produto (04/12/2026) | HU-182 |
+| Reembolso do kit | Só se nenhum cupom foi usado; sem reembolso parcial (04/12/2026) | HU-082 |
 | Sessões | O festival pode ter mais de uma sessão | HU-015 |
 
 **Respostas da Expressar (03/12/2026)**
@@ -90,7 +91,7 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [
 
 ## 6. Requisitos legais e não funcionais relevantes
 
-- **Meia-entrada** — Lei 12.933/2013 e Decreto 8.537/2015 (cota mínima de 40% dos ingressos disponíveis para meia-entrada; comprovação na entrada). No sistema, a meia é configurável por evento e ingresso (tipos aceitos, regra de preço, máximo por sessão); abaixo de 40% o sistema só alerta (HU-032, HU-171).
+- **Meia-entrada** — Lei 12.933/2013 e Decreto 8.537/2015 (cota mínima de 40% dos ingressos disponíveis para meia-entrada; comprovação na entrada). No sistema, a meia é configurável por evento e ingresso (tipos aceitos, regra de preço, máximo por sessão, que começa vazio, sem limite); abaixo de 40% o sistema só alerta (HU-032, HU-171).
 - **Direito de arrependimento** — CDC, art. 49 (7 dias para compras fora do estabelecimento; regras de prazo em relação à data do evento a definir com o jurídico).
 - **LGPD** — consentimento, finalidade, direito de acesso/exclusão de dados do participante.
 - **Segurança de pagamento** — não armazenar dados de cartão: o cartão é digitado no link de pagamento do banco (C6), fora do Gestão de Shows; as credenciais do banco ficam na Cobranca-API, e o sistema guarda só o token.

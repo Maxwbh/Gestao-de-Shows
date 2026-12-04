@@ -10,12 +10,12 @@ Proposta inicial de releases, para validação com o time e os stakeholders.
 
 Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer o check-in.
 
-**Cliente foco: Escola de Dança Expressar (decisão de 03/12/2026).** O MVP precisa rodar o festival de fim de ano da escola: a venda de kits e a venda de ingressos abrem e fecham separadamente, manualmente ou por data (HU-181, HU-147). A venda de kits vem antes: o padrão comum (editável) é abrir os kits cerca de 90 dias antes, por uns 30 dias, com o dinheiro pagando a produção (HU-182), e abrir os ingressos 30 a 40 dias antes, quando os titulares de kit compram os ingressos com os cupons, junto com o público. Publicar o evento não exige ingresso cadastrado (HU-012, HU-143). O festival tem mais de uma sessão (HU-015). Na jornada do comprador, a **compra do kit** vem primeiro, porque é a primeira coisa que a escola vende; a compra de ingressos, com ou sem cupom de kit, vem depois. Detalhes em [visão do produto](visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
+**Cliente foco: Escola de Dança Expressar (decisão de 03/12/2026).** O MVP precisa rodar o festival de fim de ano da escola: a venda de kits e a venda de ingressos abrem e fecham separadamente, manualmente ou por data (HU-181, HU-147). A venda de kits vem antes: o padrão comum (editável) é abrir os kits cerca de 90 dias antes, por uns 30 dias, com o dinheiro pagando a produção (HU-182), e abrir os ingressos 30 a 40 dias antes, quando os titulares de kit compram os ingressos com os cupons, junto com o público. Publicar o evento não exige ingresso cadastrado (HU-012, HU-143). O festival tem 2 sessões, com cerca de 400 ingressos vendidos por sessão (HU-015). Comprar kit ou ingresso exige conta de comprador (HU-001); não há compra como convidado. O carrossel de imagens (HU-145) entrou no MVP em 04/12/2026. Na jornada do comprador, a **compra do kit** vem primeiro, porque é a primeira coisa que a escola vende; a compra de ingressos, com ou sem cupom de kit, vem depois. Detalhes em [visão do produto](visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
 
 | Épico | HUs |
 |---|---|
 | EP01 Contas e Permissões | HU-001, HU-002, HU-003, HU-004, HU-005, HU-007 |
-| EP02 Eventos | HU-010, HU-011, HU-012, HU-015, HU-016, HU-017, HU-018, HU-140, HU-141, HU-142, HU-143, HU-144, HU-147 |
+| EP02 Eventos | HU-010, HU-011, HU-012, HU-015, HU-016, HU-017, HU-018, HU-140, HU-141, HU-142, HU-143, HU-144, HU-145, HU-147 |
 | EP03 Local do evento | HU-020 |
 | EP04 Ingressos | HU-030, HU-031, HU-032, HU-035 |
 | EP05 Vitrine | HU-040, HU-041, HU-042 |
@@ -36,13 +36,13 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 
 ## Release 2 — Operação profissional
 
-HU-006, HU-145, HU-146, HU-133, HU-136, HU-137, HU-013, HU-014, HU-019, HU-033, HU-034, HU-036, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-115, HU-174
+HU-006, HU-146, HU-133, HU-136, HU-137, HU-013, HU-014, HU-019, HU-033, HU-034, HU-036, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-115, HU-174
 
 ## Release 3 — Mapa e diferenciais
 
 **Release 3: mapa do espaço, setores e lugares numerados** — material na branch `release-3-mapa-setores` (HUs, protótipo e wireframes).
 
-HU-038, HU-039, HU-045, HU-059, HU-064, HU-065, HU-076, HU-086, HU-095, HU-096, HU-104, HU-116
+HU-038, HU-039, HU-045, HU-064, HU-065, HU-076, HU-086, HU-095, HU-096, HU-104, HU-116
 
 ## Decisões em aberto
 
@@ -51,6 +51,6 @@ HU-038, HU-039, HU-045, HU-059, HU-064, HU-065, HU-076, HU-086, HU-095, HU-096, 
 3. ~~Cobrar ou não taxa de conveniência do comprador.~~ Decidido: configurável na produtora; a Expressar não cobra (padrão).
 4. Política de cancelamento (prazo mínimo antes do evento) — validar com jurídico.
 5. Check-in: PWA web ou app nativo.
-6. Testar no sandbox do C6 o link com parcelas fixas e `juros_por=loja`; o líquido do cartão ainda não volta pela API.
-7. Destino dos cupons de 100% não usados até o fim das vendas.
-8. Alterações depois de vendas: troca de local e redução de capacidade.
+6. Testar no sandbox do C6 o link com parcelas fixas e `juros_por=loja`.
+7. ~~Destino dos cupons de 100% não usados até o fim das vendas.~~ Decidido em 04/12/2026: expiram, sem reembolso nem crédito (HU-164).
+8. ~~Alterações depois de vendas: troca de local e redução de capacidade.~~ Decidido em 04/12/2026: o sistema mostra aviso (importante, se a capacidade ficar abaixo dos ingressos comprados) e o administrador trata fora do sistema (HU-015).

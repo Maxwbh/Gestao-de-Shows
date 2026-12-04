@@ -38,18 +38,19 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 | Conta e credenciais (HU-007) | `POST /credenciais`: client ID, client secret e certificado (.crt + .key ou .pfx + senha) enviados **uma vez**; volta um token opaco `bapi_…` e os metadados do certificado (CN/CNPJ, validade, ambiente) | **Banco único** para Pix, cartão e boleto. Cada chamada leva o banco e os dados da conta (C6: agência, conta, convênio, carteira; chave Pix). O Gestão de Shows guarda só o token |
 | Pix do pedido (HU-053) | `POST /pix` (cobrança imediata com QR dinâmico) e consulta por `txid` | No banco único (C6, Sicoob, Inter ou Itaú), caminho On |
 | Boleto (HU-057) | Boleto registrado no caminho On | No banco único. O ingresso fica reservado até a compensação (HU-057) |
+| Meios por venda (HU-007) | — | Meios aceitos separados para kits e ingressos; mesmo banco e credencial |
 | Cartão (HU-054) | `POST /checkout`: **link de pagamento hospedado no banco** (crédito/débito, `parcelas`, `parcelas_fixas`, `juros_por`, Pix no mesmo link) | Hoje só no **C6**. O cartão é digitado no site do banco. O comprador escolhe as parcelas na tela de compra; o link sai sempre com `juros_por` = loja e `parcelas_fixas`. Acima do "sem juros até", o valor do link já inclui o acréscimo calculado pelo Gestão de Shows com as taxas do contrato C6 configuradas em S02 (HU-007) |
 | Confirmação (HU-056) | Webhook do banco → Cobranca-API → **evento assinado (HMAC)**, com fila de reenvio | Gravar a chave do evento para nunca confirmar duas vezes |
 | Não cobrar duas vezes | Cabeçalho `Idempotency-Key` | Usar o número do pedido |
 | Reembolso Pix (HU-063) | Devolução Pix (`PUT /pix/recebidos/{e2eid}/devolucao/{id}`) | |
-| Conciliação (EP09) | `GET /conciliacao/recebiveis` e `/transacoes` | |
+| Conciliação (EP09) | `GET /conciliacao/recebiveis` e `/transacoes` | Confere pedido × pagamento (valor pago e situação); taxas ficam fora do produto |
 | Uma única produtora | Um `tenant_id` fixo + o token `bapi_…` da credencial | Dinheiro direto na conta da produtora |
 
 **Pontos de atenção**
 1. **Link de cartão × reserva do ingresso:** o link vale 7 dias e a reserva, minutos. Ao expirar a reserva, cancelar o link (`DELETE /checkout/{id}`); pagamento que chegar depois vai para tratamento financeiro.
 2. **Estorno de cartão:** não existe rota na Cobranca-API (só devolução de Pix e cancelamento do link). Necessário para o arrependimento em 7 dias e para evento cancelado.
 3. **Cartão depende do C6:** com o banco único em outro banco, só Pix e boleto.
-4. **Juros do cartão:** decisão do usuário (03/12/2026): o ADM informa as taxas do contrato C6 (taxa base %, adicional por parcela %, tarifa por venda R$ com opção de repasse) e o sistema calcula o acréscimo na venda: total(N) = (pedido + tarifa) ÷ (1 − (base + adicional × N)). O link sai sempre com `juros_por=loja` (BY_SELLER) e parcelas fixas; não usamos `emissor`, cuja taxa não é publicada nem volta pela API. Na conciliação, o líquido do C6 deve bater com total × (1 − taxa) − tarifa; diferença gera alerta no Financeiro (o líquido ainda não volta pela Cobranca-API). A testar no sandbox do C6: `parcelas_fixas` + `juros_por=loja`.
+4. **Juros do cartão:** decisão do usuário (03/12/2026): o ADM informa as taxas do contrato C6 (taxa base %, adicional por parcela %, tarifa por venda R$ com opção de repasse) e o sistema calcula o acréscimo na venda: total(N) = (pedido + tarifa) ÷ (1 − (base + adicional × N)). O link sai sempre com `juros_por=loja` (BY_SELLER) e parcelas fixas; não usamos `emissor`, cuja taxa não é publicada nem volta pela API. O produto registra o valor pago; taxas e líquido do banco vêm do extrato do banco, fora do produto (usuário, 04/12/2026). A testar no sandbox do C6: `parcelas_fixas` + `juros_por=loja`.
 
 ## 4. Regras técnicas do núcleo
 

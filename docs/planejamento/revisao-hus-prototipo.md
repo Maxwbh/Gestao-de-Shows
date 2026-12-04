@@ -191,6 +191,8 @@ flowchart TD
 5. "Meus ingressos" e o cancelamento não têm tela; só "Meus kits" existe.
 6. Cupom comum e cupom de kit não acumulam (HU-164), mas o checkout não diz o que acontece se a pessoa tentar usar os dois (C14).
 
+> Atualizado em 04/12/2026: achado 2 decidido: o titular do kit compra logado, e os dados vêm da conta (HU-163). Achado 3 decidido: comprar kit ou ingresso exige conta de comprador; a HU-059 (convidado) saiu do produto (HU-001). Achado 6 decidido: a mensagem é "Cupom não disponível para esta compra", também para cupom de kit na Meia (HU-164, HU-165). O fluxo 3.1 do [fluxo de telas](fluxo-de-telas.md) passou a ter login antes do pagamento e o caminho do kit.
+
 ## 5. Inconsistências e correções propostas
 
 | # | Onde | Problema | Correção proposta |
@@ -208,6 +210,8 @@ flowchart TD
 | C13 | Protótipo (local com 2.000 lugares) | Porte real é ~400 pessoas | Ajustar os números de exemplo para ~400 (opcional) |
 | C14 | B06 | Cupom comum + cupom de kit | Mensagem: "O cupom de kit não acumula com outros cupons" e manter só o de kit |
 | C15 | Fluxo 4.1 | Sem os caminhos de kit | Substituir pelo fluxo da seção 4 |
+
+> Atualizado em 04/12/2026: C4 decidida ao contrário da proposta: conta obrigatória para comprar kit e ingresso; a HU-059 saiu do produto. C9 resolvida: os dados do titular vêm da conta. C14 decidida: "Cupom não disponível para esta compra", e o cupom de kit não é aplicado. C13: o porte real é 2 eventos de 2 sessões, com cerca de 400 ingressos vendidos por sessão; o exemplo do UNIFEMM (600 lugares por sessão) continua.
 
 > Atualizado em 04/12/2026: C6 e C12 foram retiradas desta tabela; tratavam só do mapa e da HU-166 (Release 3).
 
@@ -234,3 +238,5 @@ flowchart TD
 2. Tempo de reserva: 15 min configurável (C3)?
 3. Check-in offline fica para a Release 2 (C11)?
 4. Incluir "Setor Norte" no mapa de exemplo e ajustar o porte para ~400 pessoas (C6, C13)?
+
+> Atualizado em 04/12/2026: a decisão 1 foi tomada: não há checkout como convidado; comprar exige conta de comprador (HU-001).

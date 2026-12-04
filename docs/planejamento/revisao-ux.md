@@ -15,6 +15,8 @@
 | P1 | Cupons e kits · HU-130, HU-134, HU-160 a HU-168, HU-181 | O cupom rápido e os kits têm fluxos próprios. Os controles devem comunicar efeitos diferentes para evitar aplicação indevida. | **Prévia de desconto + cartão de resgate.** Cupom promocional exibe elegibilidade e total previsto. Cupom de kit exibe direito, período de resgate e eventual complemento. Confirmação oferece “Copiar código” com feedback e link quando disponível conforme HU-134. |
 | P1 | Ações sensíveis · HU-017, HU-018, HU-082, HU-177 | Confirmações genéricas do protótipo deixam de indicar quais registros e compradores serão afetados. | **Diálogo contextual.** Exibir entidade, consequência e motivo quando exigido. Usar verbos específicos como “Inativar local” e “Cancelar evento”. Ao cancelar o diálogo, devolver o foco ao botão de origem. |
 
+> Atualizado em 04/12/2026: alterações depois de vendas (local, capacidade, data) mostram aviso ao salvar; se a capacidade ficar menor que os ingressos comprados, o aviso é importante e diz quantos excedem. O administrador trata os casos fora do sistema (HU-015). Cupom de kit com outro cupom ou na Meia mostra "Cupom não disponível para esta compra" (HU-164).
+
 ## Componentes reutilizáveis em Django
 
 | Componente | Uso inicial |

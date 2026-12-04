@@ -157,7 +157,7 @@ Regras gerais do assistente:
 │ ┌ Ingressos do evento (1) ─────────────────── [+ Novo ingresso] ┐│
 │ │ Ingresso do espetáculo  Visível        [Editar][Duplicar][🗑] ││
 │ │ Inteira R$ 80,00 · Meia R$ 40,00                              ││
-│ │ 600 por sessão · até 240 meias · Lote único · até 6 por pedido││
+│ │ 600 por sessão · meias sem limite · Lote único · até 6/pedido ││
 │ └───────────────────────────────────────────────────────────────┘│
 │ ┌ Novo ingresso ──────────── Preenchido pelo modelo Inteira+Meia┐│
 │ │ Nome * [Ingresso do espetáculo]   Preço da inteira * [80,00]  ││
@@ -166,8 +166,8 @@ Regras gerais do assistente:
 │ │ │ Tipos: [✓ Estudante][✓ Idoso 60+][✓ PCD e acomp.][✓ ID    │ ││
 │ │ │        Jovem][+ Professor da rede pública]                │ ││
 │ │ │ Regra: [50% da inteira (padrão)] [Valor fixo]             │ ││
-│ │ │ Preço da meia [40,00]   Meias por sessão [−][240][+]      │ ││
-│ │ │ ✓ 240 de 600 por sessão (40%)  /  ! abaixo de 40%: alerta │ ││
+│ │ │ Preço da meia [40,00]   Máx. de meias/sessão [____]       │ ││
+│ │ │ Vazio = sem limite · ! abaixo de 40%: só alerta           │ ││
 │ │ └───────────────────────────────────────────────────────────┘ ││
 │ │ Quantidade por sessão * [600] (máx. 600)  Limite por pedido [6]││
 │ │ Período de vendas: [Segue a abertura da venda] [Datas próprias]││
@@ -177,8 +177,8 @@ Regras gerais do assistente:
 │ └───────────────────────────────────────────────────────────────┘│
 │ Resumo por sessão                                                │
 │ Sessão          Capacidade   Ingressos à venda   Meias (máx.)    │
-│ Sáb 19/12 16:30    600             600               240         │
-│ Dom 20/12 16:30    600             600               240         │
+│ Sáb 19/12 16:30    600             600               sem limite  │
+│ Dom 20/12 16:30    600             600               sem limite  │
 │                                                                  │
 │ Taxa de conveniência: (•) Não cobrar (padrão)  ( ) Cobrar        │
 ├──────────────────────────────────────────────────────────────────┤
@@ -186,7 +186,7 @@ Regras gerais do assistente:
 └──────────────────────────────────────────────────────────────────┘
 ```
 - Os modelos **preenchem o formulário** do ingresso (HU-144); nada é salvo até `[Salvar ingresso]`. `[Editar]` abre o mesmo formulário com o ingresso salvo; `[Excluir]` só enquanto não houver vendas.
-- Meia-entrada configurável no ingresso (HU-032, HU-171): liga/desliga, tipos aceitos, regra de preço e meias por sessão; abaixo de 40% mostra alerta, sem bloquear.
+- Meia-entrada configurável no ingresso (HU-032, HU-171): liga/desliga, tipos aceitos, regra de preço e máximo de meias por sessão. O máximo começa vazio (sem limite); abaixo de 40% mostra só um alerta, sem bloquear.
 - Quantidade por sessão não passa da capacidade da sessão (erro no campo). Período de vendas segue a abertura da venda de ingressos (HU-181) ou datas próprias.
 - Não há campo de setor: Inteira e Meia consomem a mesma capacidade da sessão, e o público senta em qualquer lugar.
 - PCD e cadeirantes ficam fora do sistema no MVP: a equipe acomoda quem precisa na entrada.
@@ -408,11 +408,16 @@ flowchart TD
     V["B01 · Vitrine / busca"] -->|"Abrir evento"| P["B02 · Página do evento"]
     LNK["Link compartilhado<br/>(com ou sem ?cupom=)"] --> P
     P -->|"Sessão e quantidade<br/>Inteira ou Meia"| R["Reserva temporária<br/>5 min, configurável (HU-050)"]
-    R --> LOGIN{"Logado?"}
-    LOGIN -->|Não| ACC["Entrar / criar conta<br/>ou continuar como convidado"]
-    ACC --> D
-    LOGIN -->|Sim| D["B05 · Dados dos participantes<br/>+ perguntas do evento"]
-    D --> PAY["B06 · Pagamento<br/>cupom · taxa · Pix ou cartão"]
+    P -->|"Comprar kit (HU-163)"| KT["K04 · Kit escolhido"]
+    R --> LOGIN{"Logado como<br/>comprador?"}
+    KT --> LOGIN
+    LOGIN -->|Não| ACC["Entrar ou criar conta<br/>(HU-001, HU-002)"]
+    ACC --> LOGIN
+    LOGIN -->|"Sim · ingresso"| D["B05 · Dados dos participantes<br/>+ perguntas do evento"]
+    LOGIN -->|"Sim · kit"| PK["Pagamento do kit<br/>meios aceitos para kits · sem taxa"]
+    PK -->|"pagamento confirmado"| MK["K05 · Meus kits<br/>cupons gerados (HU-164)"]
+    MK -->|"Usar cupom: tela de compra<br/>com o cupom (HU-165)"| P
+    D --> PAY["B06 · Pagamento<br/>cupom · taxa · meios aceitos para ingressos"]
     PAY -->|"Pix confirmado / cartão aprovado<br/>/ pedido gratuito"| OK["B07 · Pedido confirmado<br/>ingressos com QR Code"]
     PAY -->|"Cartão recusado"| PAY
     R -.->|"Tempo esgotado"| EXP["Aviso: ingressos liberados<br/>[Escolher novamente]"]
@@ -420,6 +425,9 @@ flowchart TD
     OK --> MY["Meus ingressos (HU-060)"]
     OK --> MAIL["E-mail para cada participante"]
 ```
+- Comprar kit ou ingresso exige estar logado como comprador (HU-001). Não há compra como convidado. Os dados do titular vêm da conta.
+- Caminho do kit: comprar o kit → Meus kits → comprar o ingresso Inteira com o cupom, quando a venda de ingressos abrir (HU-181).
+- Os meios de pagamento do kit e do ingresso são configurados separados em S02 (HU-007).
 
 ### B01 · Vitrine e busca (HU-040, HU-041)
 
@@ -496,7 +504,7 @@ flowchart TD
 │                               [Continuar →]  │
 └──────────────────────────────────────────────┘
 ```
-- Sem login: e-mail e senha, login social ou "continuar como convidado" (conta criada pelo e-mail, Release 3).
+- O comprador chega aqui logado (HU-001): entrou com e-mail e senha ou login social, ou criou a conta. `[x] Usar meus dados` preenche com os dados da conta.
 - CPF e e-mail validados por participante; cada participante recebe o próprio ingresso.
 
 ### B06 · Pagamento (HU-052 a HU-055)
@@ -528,6 +536,8 @@ flowchart TD
 └──────────────────────────────────────────────┘
 ```
 - Cupom inválido, expirado ou esgotado: mensagem com o motivo e a compra segue sem desconto.
+- Cupom de kit com outro cupom, ou na Meia: "Cupom não disponível para esta compra"; o cupom de kit não é aplicado (HU-164, HU-165).
+- Só aparecem os meios de pagamento aceitos para ingressos (S02, HU-007).
 - Cartão: o comprador escolhe as parcelas aqui e paga num link do C6 (HU-054); o cartão é digitado no site do banco e não passa pelo Gestão de Shows.
 - Parcelas do cartão: cada opção mostra parcela, acréscimo e total antes de pagar (CDC). Até o "sem juros até", o valor do pedido; acima, total = (pedido + tarifa) ÷ (1 − (taxa base + adicional × N)), com as taxas do contrato C6 em S02 (HU-007). Para um ingresso Inteira de R$ 80,00 com os padrões: "7x de R$ 13,02 · total R$ 91,12 (acréscimo de 13,90%)". O link do C6 sai sempre com `juros_por=loja` e parcelas fixas.
 - Pedido gratuito pula o pagamento e vai para a confirmação (HU-120).
@@ -562,6 +572,7 @@ flowchart LR
     P2["Página do evento<br/>(sem link)"] --> K2["Checkout<br/>[Tenho um cupom]"]
     K2 -->|válido| K
     K2 -->|"inválido / expirado / esgotado"| M["Mensagem com o motivo<br/>e compra segue sem desconto"]
+    K2 -->|"cupom de kit na Meia<br/>ou com outro cupom"| M2["Cupom não disponível<br/>para esta compra"]
 ```
 
 ---
@@ -585,16 +596,18 @@ flowchart TD
   end
   subgraph CMP["Comprador do kit"]
     A5 --> B1["K04 · Kits e pacotes na página do evento"]
-    B1 --> B2["Checkout do kit · Pix ou cartão · sem taxa"]
+    B1 --> B0["Login do comprador (HU-001)"]
+    B0 --> B2["Checkout do kit · meios aceitos para kits · sem taxa"]
     B2 --> B3{"Pagamento confirmado?"}
     B3 -->|"não / expirou"| B9["Kit não vendido"]
     B3 -->|"sim"| B4["Cupons individuais gerados · 1 por ingresso"]
     B4 --> B5["K05 · Meus kits: copiar link, enviar por e-mail ou WhatsApp"]
   end
   subgraph PART["Quem recebe o cupom"]
-    B5 --> C1["K06 · Tela de compra: sessão, Inteira ou Meia e quantidade<br/>e inclui o cupom (o link já preenche)"]
+    B5 --> C1["K06 · Tela de compra (logado): sessão, Inteira e quantidade<br/>e inclui o cupom (o link já preenche)"]
     C1 --> C2{"Cupom válido?"}
     C2 -->|"usado, expirado, fora do período ou outro evento"| C3["Mensagem clara · compra bloqueada"]
+    C2 -->|"na Meia ou com outro cupom"| C3b["Cupom não disponível para esta compra"]
     C2 -->|"sim"| C4{"Tipo de desconto"}
     C4 -->|"100% (5 gratuitos do Kit Expressar)"| C5["Compra por R$ 0,00"]
     C4 -->|"percentual ou valor (R$)"| C6["Compra com desconto"]
@@ -623,7 +636,7 @@ stateDiagram-v2
   Disponivel --> EmUso: pedido aberto
   EmUso --> Disponivel: pedido não pago ou expirado
   EmUso --> Usado: pedido confirmado
-  Disponivel --> Expirado: fim da validade
+  Disponivel --> Expirado: fim da validade ou das vendas (não usado)
   Disponivel --> Cancelado: kit estornado
   DescontoADefinir --> Cancelado: kit estornado
   Usado --> [*]
@@ -636,9 +649,9 @@ stateDiagram-v2
 | Tela | O que faz | HUs |
 |---|---|---|
 | K01 · Kits do evento | Lista de kits com vendidos, cupons usados, status, indicadores e cupons não usados (só informação; cada cupom vale para qualquer sessão) | HU-167 |
-| K02 · Novo kit (painel lateral) | Cadastro livre de itens, com atalho opcional "Preencher com um exemplo" (o primeiro é o Kit Expressar), itens com quantidade, tipo de entrada permitido, tipo de desconto, validade e "desconto extra", resumo em texto | HU-160, HU-161 |
+| K02 · Novo kit (painel lateral) | Cadastro livre de itens, com atalho opcional "Preencher com um exemplo" (o primeiro é o Kit Expressar), itens com quantidade, tipo de desconto, validade e "desconto extra" (cupom só na Inteira), resumo em texto | HU-160, HU-161 |
 | K03 · Definir desconto pendente | Alerta de desconto pendente (ex.: X% do Kit Expressar) e confirmação do valor, sem desconto retroativo | HU-162 |
-| K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra sem taxa de conveniência | HU-163, HU-168 |
+| K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra logado e sem taxa de conveniência | HU-163, HU-168 |
 | K05 · Meus kits | Um cupom por ingresso, status, copiar link, usar agora, enviar e baixar lista | HU-164 |
 | K06 · Comprar com cupom | Tela de compra normal com o campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, aviso de desconto a definir, erros de cupom | HU-165 |
 | K07 · Compra com cartão parcelado | A mesma tela com cupom de % e cartão em 10x: parcela, acréscimo e total antes de pagar no link do C6 | HU-054, HU-165 |
@@ -648,10 +661,10 @@ stateDiagram-v2
 Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra de negócio ou dinheiro e precisam de decisão antes de construir.
 
 **Regras de negócio — antes do MVP**
-1. **Cupom de 100% não usado.** Se o titular de um kit com cupom de 100% (os 5 gratuitos do Kit Expressar) não comprar o ingresso com ele até o fim das vendas, o que acontece? Opções: perde o desconto, reembolso proporcional, ou o sistema faz a compra em nome do titular X dias antes do evento. Sugestão: compra automática em nome do titular 48 h antes.
+1. **Cupom de 100% não usado.** Se o titular de um kit com cupom de 100% (os 5 gratuitos do Kit Expressar) não comprar o ingresso com ele até o fim das vendas, o que acontece? Opções: perde o desconto, reembolso proporcional, ou o sistema faz a compra em nome do titular X dias antes do evento. Sugestão: compra automática em nome do titular 48 h antes. Atualizado em 04/12/2026: decidido; o cupom expira, sem reembolso nem crédito (HU-164).
 2. **Preço de referência do desconto.** O desconto percentual (ex.: o X% do Kit Expressar) incide sobre o lote vigente **no dia da compra**? Se o lote subir, o cupom vale mais. Sugestão: lote vigente na compra, como um cupom comum.
-3. **Meia-entrada.** O cupom de kit pode ser usado num ingresso de meia-entrada? O desconto acumula com a meia? Com cupom de 100%, o ingresso conta para o máximo de Meias da sessão? Atualizado em 04/12/2026: cada item do kit pode ser preso a um tipo de entrada (HU-161), e o mínimo legal de 40% de meia virou só alerta (HU-032).
-4. **Arrependimento e reembolso (CDC art. 49).** Kit comprado online pode ser cancelado em 7 dias. Se parte dos cupons já foi usada, o reembolso é proporcional? E os ingressos já emitidos?
+3. **Meia-entrada.** O cupom de kit pode ser usado num ingresso de meia-entrada? O desconto acumula com a meia? Com cupom de 100%, o ingresso conta para o máximo de Meias da sessão? Atualizado em 04/12/2026: o cupom de kit vale só na Inteira; na Meia, "Cupom não disponível para esta compra" (HU-164). O máximo de Meias começa vazio e o 40% é só alerta (HU-032). Continua em aberto se um cupom de 100% conta no limite de Meias.
+4. **Arrependimento e reembolso (CDC art. 49).** Kit comprado online pode ser cancelado em 7 dias. Se parte dos cupons já foi usada, o reembolso é proporcional? E os ingressos já emitidos? Atualizado em 04/12/2026: decidido; reembolso do kit inteiro só se nenhum cupom foi usado, sem reembolso parcial (HU-082).
 5. **Evento cancelado ou adiado.** Cupons e ingressos de kit seguem a mesma regra dos ingressos avulsos?
 6. **Preço do Kit Expressar.** O protótipo usa R$ 400,00 (fictício). Confirmar o preço real e se algum kit pode ser distribuído de graça (aí vira cortesia, não venda).
 7. **Cupom de desconto extra (ex.: 10% do Exemplo 1).** Vale para 1 ingresso ou para o pedido inteiro? No protótipo: 1 ingresso.
@@ -669,7 +682,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 **Comunicação**
 14. E-mails novos: compra do kit com os cupons, desconto definido (item a definir), lembrete de cupons não usados (7 dias e 1 dia antes do evento ou do fim da validade).
 
-**HUs sugeridas a partir disto:** destino dos cupons de 100% não usados (item 1), reembolso proporcional de kit (item 4), limite de kits por CPF (item 8), cancelar e reemitir cupom (item 9), lembretes de cupons não usados (item 14).
+**HUs sugeridas a partir disto:** limite de kits por CPF (item 8), cancelar e reemitir cupom (item 9), lembretes de cupons não usados (item 14).
 
 ---
 
