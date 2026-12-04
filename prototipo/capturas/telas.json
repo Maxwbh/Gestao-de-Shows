@@ -57,5 +57,11 @@
   ["Main.dc.html", "T01-falha", [], {"state": {"falha": true}}],
   ["PainelEvento.dc.html", "E01-lancamento", [], {"state": {"tab": "e1", "cenario": "lanc"}}],
   ["PainelEvento.dc.html", "E01-so-kits", ["Abrir só a venda de kits"], {"state": {"tab": "e1", "cenario": "lanc"}}],
-  ["PainelEvento.dc.html", "E01-bloqueio", [], {"state": {"tab": "e1", "cenario": "pend"}}]
+  ["PainelEvento.dc.html", "E01-bloqueio", [], {"state": {"tab": "e1", "cenario": "pend"}}],
+  ["Kits.dc.html", "K01-filtro", [], {"state": {"fEvt": "e26", "fSit": "pend"}}],
+  ["Kits.dc.html", "K01-salvo", ["Revisar e salvar", "Salvar kit"], {"state": {"drawer": true, "fEvt": "e26", "fSit": "closed"}}],
+  ["Kits.dc.html", "K02-evento", ["+ Criar kit"], {}],
+  ["Kits.dc.html", "K02-modelo", ["+ Criar kit", "css=button:has-text('Festival Expressar 2026')", "Usar modelo Expressar"], {}],
+  ["Kits.dc.html", "K02-datas-invertidas", [], {"state": {"drawer": true, "fSaleIni": "20/10/2026", "fSaleFim": "20/09/2026"}}],
+  ["Kits.dc.html", "K02-revisao", [], {"state": {"drawer": true, "review": true}}]
 ]
