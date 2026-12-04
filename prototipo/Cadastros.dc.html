@@ -121,15 +121,6 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <button onClick="{{ toggleConf }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ confSw.track }}"><span style="{{ confSw.knob }}"></span></span>Portaria confere o documento (alerta no check-in)</button>
         </div></div>
 
-        <div style="{{ f.parc }}"><div style="display: flex; flex-direction: column; gap: 12px">
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Nome *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: Passo Certo Artigos de Dança" value="{{ form.name }}"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">CNPJ ou CPF<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="00.000.000/0000-00"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Contato<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Nome da pessoa"></label>
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">E-mail *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="contato@empresa.com"></label>
-          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Tipo<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ parcType }}" as="p" hint-placeholder-count="3"><button onClick="{{ p.pick }}" style="{{ p.style }}">{{ p.label }}</button></sc-for></div></div>
-          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">Usado nos cupons de cortesia e no relatório por parceiro (cupons emitidos e usados).</div>
-        </div></div>
-
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: auto"><button onClick="{{ close }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Cancelar</button><button onClick="{{ save }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar</button></div>
       </div>
     </div>
@@ -153,7 +144,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { sec: 'loc', drawer: false, edit: -1, stF: 'Ativos', err: '', toast: '', found: true,
-      accs: ['Rampa', 'Banheiro adaptado'], color: 0, accArea: false, rule: '50% da inteira', cota: true, conf: true, ptype: 'Apoio', addr: '', foto: false, 
+      accs: ['Rampa', 'Banheiro adaptado'], color: 0, accArea: false, rule: '50% da inteira', cota: true, conf: true, addr: '', foto: false, 
       data: {
         loc: [
           { c0: 'UNIFEMM — Auditório principal', note: 'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG', det: { cep: '35701-242', rua: 'Av. Marechal Castelo Branco', num: '2765', comp: 'Auditório principal', bairro: 'Santo Antônio', cidade: 'Sete Lagoas/MG', obs: 'Portões abrem 45 min antes. Estacionamento do campus.', foto: true }, cells: ['600', 'Rampa · Banheiro adaptado', '3 (1 publicado)'], used: 3, on: true },
@@ -165,21 +156,15 @@ class Component extends DCLogic {
           { c0: 'Meia-entrada idoso', note: 'Documento oficial com foto (60 anos ou mais)', cells: ['50% da inteira', 'Sim', 'Confere'], used: 2, on: true },
           { c0: 'Meia ID Jovem', note: 'Identidade Jovem válida', cells: ['50% da inteira', 'Sim', 'Confere'], used: 0, on: true },
           { c0: 'Promocional', note: 'Ex.: primeiros 50 ingressos', cells: ['Valor fixo', '—', '—'], used: 1, on: true }
-        ],
-        parc: [
-          { c0: 'Passo Certo Artigos de Dança', note: 'contato@passocerto.com.br · Juliana', cells: ['Apoio', '8 emitidos · 5 usados', '2 eventos'], used: 2, on: true },
-          { c0: 'Rádio Lagoa FM', note: 'promo@radiolagoa.fm', cells: ['Mídia', '4 emitidos · 3 usados', '1 evento'], used: 1, on: true },
-          { c0: 'Foto Arte Estúdio', note: 'ola@fotoarte.com.br', cells: ['Apoio', '—', '0'], used: 0, on: true }
         ]
       } };
   }
   renderVals() {
     const s = this.state;
-    const SECS = [['loc', 'Locais', 'A01'], ['tipo', 'Tipos de entrada', 'A02'], ['parc', 'Parceiros', 'A03'], ['cli', 'Clientes e pedidos', 'A04']];
+    const SECS = [['loc', 'Locais', 'A01'], ['tipo', 'Tipos de entrada', 'A02'], ['cli', 'Clientes e pedidos', 'A04']];
     const CUR = {
       loc: { title: 'Locais', sub: 'Nome, endereço, capacidade do alvará, acessibilidade e foto. Sem lugar marcado: o público senta em qualquer lugar, até a capacidade de cada sessão.', add: 'Novo local', cols: ['Local', 'Capacidade', 'Acessibilidade', 'Eventos'] },
       tipo: { title: 'Tipos de entrada', sub: 'Inteira, meias-entradas e promocionais, com regra de preço e documentos exigidos.', add: 'Novo tipo', cols: ['Tipo', 'Preço', 'Cota de meia', 'Portaria'] },
-      parc: { title: 'Parceiros', sub: 'Associe um parceiro ao cupom de cortesia para ver o relatório por parceiro.', add: 'Novo parceiro', cols: ['Parceiro', 'Tipo', 'Cupons de cortesia', 'Eventos'] },
       cli: { title: '', sub: '', add: '', cols: [] }
     }[s.sec];
     const say = (t) => this.setState({ toast: t, err: '' });
@@ -209,7 +194,7 @@ class Component extends DCLogic {
       err: s.err, errShow: show(!!s.err),
       drawer: s.drawer, drawerTitle: editing ? 'Editar · ' + editing.c0 : CUR.add,
       openNew: () => this.setState({ drawer: true, edit: -1, addr: '', foto: false }), close: () => this.setState({ drawer: false }),
-      f: { loc: show(s.sec === 'loc'), tipo: show(s.sec === 'tipo'), parc: show(s.sec === 'parc') },
+      f: { loc: show(s.sec === 'loc'), tipo: show(s.sec === 'tipo') },
       form: { name: editing ? editing.c0 : '', cep: det.cep || (s.addr ? '35701-242' : ''), num: det.num || '', addr: det.rua || s.addr, comp: det.comp || '', bairro: det.bairro || (s.addr ? 'Santo Antônio' : ''), cidade: det.cidade || (s.addr ? 'Sete Lagoas/MG' : ''), obs: det.obs || '', cap: editing ? editing.cells[0] : '',
         fotoStyle: 'flex:none;width:96px;height:64px;border-radius:6px;' + (temFoto ? 'background:linear-gradient(135deg,#1E3A8A,#0891B2)' : 'background:#FFFFFF;border:1px solid #DDE5F2'),
         fotoTxt: temFoto ? 'foto-local.jpg · aparece na página do evento' : 'JPG, PNG ou WebP, até 5 MB. Opcional.', fotoBtn: temFoto ? 'Trocar foto' : 'Escolher foto', grp: editing && s.sec === 'tipo' ? 'estudantes' : '', docs: editing && s.sec === 'tipo' ? editing.note : '' },
@@ -218,11 +203,10 @@ class Component extends DCLogic {
       priceRule: mk('rule', ['100% da inteira', '50% da inteira', 'Valor fixo', 'Gratuito']),
       toggleCota: () => this.setState({ cota: !s.cota }), cotaSw: sw(s.cota),
       toggleConf: () => this.setState({ conf: !s.conf }), confSw: sw(s.conf),
-      parcType: mk('ptype', ['Apoio', 'Mídia', 'Outro']),
       save: () => {
         if (s.sec === 'cli') return;
         if (editing) return this.setState({ drawer: false, toast: '"' + editing.c0 + '" atualizado. Vale para eventos futuros; eventos publicados mantêm o nome da época da venda.' });
-        const novo = { loc: { c0: 'Novo local', note: s.addr || 'Endereço a completar', cells: ['—', s.accs.join(' · ') || '—', '0'], used: 0, on: true }, tipo: { c0: 'Novo tipo', note: '', cells: [s.rule, s.cota ? 'Sim' : '—', s.conf ? 'Confere' : '—'], used: 0, on: true }, parc: { c0: 'Novo parceiro', note: '', cells: [s.ptype, '—', '0'], used: 0, on: true } }[s.sec];
+        const novo = { loc: { c0: 'Novo local', note: s.addr || 'Endereço a completar', cells: ['—', s.accs.join(' · ') || '—', '0'], used: 0, on: true }, tipo: { c0: 'Novo tipo', note: '', cells: [s.rule, s.cota ? 'Sim' : '—', s.conf ? 'Confere' : '—'], used: 0, on: true } }[s.sec];
         this.setState({ drawer: false, data: { ...s.data, [s.sec]: [novo].concat(list) }, toast: 'Cadastro salvo e registrado na auditoria.' });
       },
       cliRes: show(s.found), search: () => this.setState({ found: true }),
