@@ -78,7 +78,7 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [
 | **Comprador / Participante** | Pessoa que compra e usa o ingresso | Encontrar o show, comprar rápido e entrar sem fila |
 | **Família do aluno (titular do kit)** | Aluno da escola ou responsável que compra o kit meses antes e depois compra os ingressos da família com os cupons | Garantir os ingressos cedo e comprá-los com os cupons quando a venda abrir |
 | **Produtor (Organizador)** | Dono do evento | Vender mais, controlar receita e operação |
-| **Colaborador do Produtor** | Equipe (financeiro, marketing, portaria) | Executar sua função com permissão restrita |
+| **Colaborador do Produtor** | Equipe (financeiro, portaria) | Executar sua função com permissão restrita |
 | **Operador de Portaria** | Faz check-in no dia | Validar ingressos de forma rápida e segura, inclusive offline |
 | **Promoter / Afiliado** | Divulga e vende com link próprio | Acompanhar vendas e comissões |
 | **Administrador do sistema** | Pessoa da produtora que configura o sistema | Configurar conta de recebimento, usuários e regras; garantir conformidade |

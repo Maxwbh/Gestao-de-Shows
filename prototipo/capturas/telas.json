@@ -78,6 +78,7 @@
   ["Portaria.dc.html", "P01-sem-conexao", ["Sem conexão"], {"fit": true}],
   ["Portaria.dc.html", "P01-consultando", ["Conexão caiu no envio"], {"fit": true}],
   ["Portaria.dc.html", "P01-ja-confirmada", ["Conexão caiu no envio", "Resultado recebido"], {"fit": true}],
+  ["Portaria.dc.html", "P01-mesmo-leitor", ["Válido", "Próximo", "Válido"], {"fit": true}],
   ["Portaria.dc.html", "P01-revogado", ["Válido"], {"state": {"rev": {"eva": true, "rui": false, "davi": true}, "revAt": {"eva": "16:13:50 por Bruno", "davi": "15:40 por Bruno"}}, "fit": true}],
   ["Portaria.dc.html", "P02", ["Meia-entrada"], {"fit": true}],
   ["Portaria.dc.html", "P03", [], {"state": {"tab": "man"}, "fit": true}],

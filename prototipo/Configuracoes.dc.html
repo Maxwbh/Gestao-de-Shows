@@ -335,7 +335,6 @@ class Component extends DCLogic {
         { name: 'Ana Ribeiro', email: 'ana@expressar.com.br', role: 'Administrador', events: 'Todos', last: 'agora', st: 'on' },
         { name: 'Bruno Costa', email: 'bruno@expressar.com.br', role: 'Produtor', events: 'Todos', last: 'hoje 09:12', st: 'on' },
         { name: 'Carla Souza', email: 'carla@expressar.com.br', role: 'Financeiro', events: 'Todos', last: 'ontem', st: 'on' },
-        { name: 'Diego Lima', email: 'diego@agencia.com', role: 'Marketing', events: 'Festival Expressar 2026', last: '28/11', st: 'on' },
         { name: 'Eva Martins', email: 'eva@gmail.com', role: 'Portaria', events: 'Festival Expressar 2026', last: '—', st: 'inv' },
         { name: 'Fábio Reis', email: 'fabio@gmail.com', role: 'Portaria', events: 'Festival Expressar 2025', last: '10/08', st: 'off' }
       ], polOpen: false, polName: '', audF: 'Todas' };
@@ -386,9 +385,9 @@ class Component extends DCLogic {
         if (u.st === 'on' && u.role === 'Administrador') return this.setState({ lastAdmin: true });
         this.setState({ lastAdmin: false, team: s.team.map((x, j) => j === i ? { ...x, st: x.st === 'on' ? 'off' : 'on' } : x), toast: (u.st === 'on' ? 'Acesso de ' + u.name + ' suspenso na hora.' : u.name + ' reativado.') + ' Registrado na auditoria.' });
       } }));
-    const ROLES = ['Administrador', 'Produtor', 'Financeiro', 'Marketing', 'Portaria'];
-    const HINT = { Administrador: 'Tudo, inclusive conta de recebimento e equipe.', Produtor: 'Eventos, cadastros, cupons, kits, participantes e check-in.', Financeiro: 'Financeiro, reembolsos, conciliação e relatórios. Não edita evento.', Marketing: 'Cupons e kits; relatórios de vendas sem dados pessoais. Não vê dados bancários.', Portaria: 'Só o check-in dos eventos escolhidos, pelo celular. Acesso termina 24 h depois do evento.' };
-    const M = [['Configurações, conta de recebimento, equipe', '✓----'], ['Cadastros (locais, tipos de entrada…)', '✓✓---'], ['Criar, publicar, adiar e cancelar evento', '✓✓---'], ['Cupons e kits', '✓✓-✓-'], ['Participantes e cortesias', '✓✓vv-'], ['Financeiro, reembolsos, conciliação', '✓v✓--'], ['Relatórios com dados pessoais', '✓✓✓--'], ['Check-in', '✓✓--✓'], ['Auditoria', '✓-v--']];
+    const ROLES = ['Administrador', 'Produtor', 'Financeiro', 'Portaria'];
+    const HINT = { Administrador: 'Tudo, inclusive conta de recebimento e equipe.', Produtor: 'Eventos, cadastros, cupons, kits, participantes e check-in.', Financeiro: 'Financeiro, reembolsos, conciliação e relatórios. Não edita evento.', Portaria: 'Só o check-in dos eventos escolhidos, pelo celular. Acesso termina 24 h depois do evento.' };
+    const M = [['Configurações, conta de recebimento, equipe', '✓---'], ['Cadastros (locais, tipos de entrada…)', '✓✓--'], ['Criar, publicar, adiar e cancelar evento', '✓✓--'], ['Cupons e kits', '✓✓--'], ['Participantes e cortesias', '✓✓v-'], ['Financeiro, reembolsos, conciliação', '✓v✓-'], ['Relatórios com dados pessoais', '✓✓✓-'], ['Check-in', '✓✓-✓'], ['Auditoria', '✓-v-']];
     const cell = (c) => c === '✓' ? { v: '✓', style: 'color:#047857;font-weight:700' } : c === 'v' ? { v: 'ver', style: badge('neu') } : { v: '—', style: 'color:#CBD5E1' };
     const AUD = [
       ['03/12 14:52', 'Ana', 'Conta de recebimento', 'Teste de conexão', 'não testada → conectada', 'Conta'],
