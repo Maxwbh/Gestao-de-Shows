@@ -4,6 +4,8 @@
   ["Assistente.dc.html", "T03", [], {"state": {"step": 2, "newLocal": true}, "fit": true}],
   ["Assistente.dc.html", "T04", ["Inteira + Meia"], {"state": {"step": 3, "tickets": []}, "fit": true}],
   ["Assistente.dc.html", "T04-lista", [], {"state": {"step": 3}, "fit": true}],
+  ["Assistente.dc.html", "T04-lotes", [], {"state": {"step": 3, "lotes": true}, "fit": true}],
+  ["Assistente.dc.html", "T03-publicado", [], {"state": {"step": 2, "pub": true, "local": "sede"}, "fit": true}],
   ["Assistente.dc.html", "T05", [], {"state": {"step": 4, "coupon": "EXPR10-K7P2", "vale": "inteira"}, "fit": true}],
   ["Assistente.dc.html", "T05-sem-ingresso", [], {"state": {"step": 4, "tickets": []}, "fit": true}],
   ["Assistente.dc.html", "T05-cupom", [], {"state": {"step": 4, "cupom": true, "vale": "inteira"}, "fit": true}],
