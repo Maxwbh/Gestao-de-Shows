@@ -1,0 +1,25 @@
+# HU-168 — Kits na página do evento · M · NV
+
+[Índice das HUs](../README.md) · [EP14 — Kits de ingressos e cupons de kit](README.md)
+
+**Como** comprador, **quero** ver os kits públicos na página do evento, **para** comprar um pacote para meu grupo.
+
+<!-- telas -->
+**Tela no protótipo:** K04 Kits na página do evento
+
+<a href="../../../assets/telas/K04.png"><img src="../../../assets/telas/K04.png" alt="K04 · Kits na página do evento" width="720"></a>
+
+<a href="../../../assets/telas/K04-quantidade.png"><img src="../../../assets/telas/K04-quantidade.png" alt="K04 · Dois kits no mesmo pedido" width="720"></a>
+
+<a href="../../../assets/telas/K04-encerrada.png"><img src="../../../assets/telas/K04-encerrada.png" alt="K04 · Venda de kits encerrada" width="720"></a>
+
+<!-- /telas -->
+
+**Critérios de aceite**
+- Seção "Kits e pacotes" com composição, preço, economia em relação aos ingressos avulsos e validade dos cupons.
+- O cartão do kit mostra o **preço total**, os **cupons com os usos** (Kit Expressar: "2 cupons: 100% para 5 ingressos + 20% para 10 ingressos"; com o percentual a definir, "desconto a definir antes da abertura da venda de ingressos") e a **janela de uso** dos cupons (da abertura da venda de ingressos até o fim das vendas) (matriz de UX do comprador, 04/12/2026).
+- Desde o início fica claro que **comprar o kit libera cupons, não ingressos**: "O kit não reserva lugar. Cada uso do cupom compra 1 ingresso Inteira na sessão que você escolher." O ingresso com QR Code só existe depois da compra para uma sessão ([HU-165](HU-165-aplicar-cupons-de-kit-na-compra.md)).
+- Kit esgotado ou fora do período de venda aparece como tal, por texto.
+- O comprador pode comprar **mais de um kit no mesmo pedido**, até o estoque do kit; recebe os cupons de cada kit (ex.: 2 Kits Expressar = 4 cupons, 2 de 100% com 5 usos e 2 de 20% com 10 usos) (usuário, 04/12/2026).
+- "Comprar kit" leva ao login quando o comprador não está logado e volta ao mesmo kit depois de entrar ([HU-001](../EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md), [HU-002](../EP01-contas-e-permissoes/HU-002-login-e-recuperacao-de-senha.md)).
+- Antes de pagar, o comprador vê o resumo do kit: cupons que vai receber (ex.: 100% com 5 usos + 20% com 10 usos), que cada uso vale 1 Inteira em qualquer sessão, a partir de quando os cupons podem ser usados (abertura da venda de ingressos), o preço sem taxa e a regra de reembolso (só se nenhum cupom for usado).

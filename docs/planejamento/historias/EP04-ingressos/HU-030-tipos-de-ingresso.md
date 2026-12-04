@@ -1,0 +1,21 @@
+# HU-030 — Tipos de ingresso · M · SY/OD
+
+[Índice das HUs](../README.md) · [EP04 — Ingressos](README.md)
+
+**Como** produtor, **quero** criar os ingressos do evento a partir dos **tipos de entrada** ([HU-171](../EP15-cadastros-da-administracao/HU-171-tipos-de-entrada-e-regras-de-meia-entrada.md): inteira, meia…), com preço, quantidade, mín./máx. por pedido e período de venda, **para** oferecer as opções certas.
+
+> MVP (03/12/2026): cada sessão tem **1 ingresso do espetáculo**, sem setor e sem lugar marcado (o público senta em qualquer lugar), vendido como **Inteira** ou **Meia-entrada** (ex.: R$ 80,00 e R$ 40,00). Todos os tipos consomem a capacidade da sessão.
+
+<!-- telas -->
+**Tela no protótipo:** T04-lista Ingressos do evento (lista)
+
+<a href="../../../assets/telas/T04-lista.png"><img src="../../../assets/telas/T04-lista.png" alt="T04-lista · Ingressos do evento (lista)" width="720"></a>
+
+<!-- /telas -->
+
+**Critérios de aceite**
+- Ingresso pode ser pago ou gratuito.
+- No assistente (T04) há uma **lista de ingressos** e o botão `+ Novo ingresso`, que abre o formulário em linha: nome\*, descrição curta, **preço da inteira\***, meia-entrada ([HU-032](HU-032-meia-entrada.md)), **quantidade por sessão\*** (não passa da capacidade da sessão), limite por pedido (padrão 6), período de vendas (segue a abertura da venda de ingressos, [HU-181](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md), ou datas próprias), e visível/oculto. Não há lotes (HU-031 removida, 04/12/2026).
+- Cada ingresso da lista pode ser editado, duplicado ou excluído (só enquanto não houver vendas). Um resumo por sessão mostra capacidade, ingressos à venda e meias.
+- Fora do período de venda, o ingresso aparece como "Em breve" ou "Vendas encerradas".
+- Ao esgotar, exibe "Esgotado".

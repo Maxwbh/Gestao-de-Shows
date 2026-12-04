@@ -1,0 +1,33 @@
+# HU-050 — Reserva temporária no carrinho · M · SY/NV
+
+[Índice das HUs](../README.md) · [EP06 — Carrinho, Checkout e Pagamento](README.md)
+
+**Como** comprador, **quero** que os ingressos escolhidos fiquem reservados por um tempo durante o checkout, **para** não perdê-los enquanto pago.
+
+<!-- telas -->
+**Tela no protótipo:** S03 Regras de venda
+
+<a href="../../../assets/telas/S03.png"><img src="../../../assets/telas/S03.png" alt="S03 · Regras de venda" width="720"></a>
+
+<a href="../../../assets/telas/K06-participantes.png"><img src="../../../assets/telas/K06-participantes.png" alt="K06 · Lugares reservados com contador" width="720"></a>
+
+<!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S03 Regras de venda
+
+<a href="../../../assets/telas/adm/S03.png"><img src="../../../assets/telas/adm/S03.png" alt="S03 · Regras de venda (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
+**Critérios de aceite**
+```gherkin
+Dado que selecionei 2 ingressos disponíveis
+Quando inicio o checkout
+Então os 2 ingressos ficam reservados por 5 minutos (configurável nas regras de venda, HU-112)
+E vejo um contador regressivo
+E se o tempo expirar os ingressos voltam ao estoque e sou informado
+```
+- Controle de concorrência: nunca vender acima da capacidade (sem overbooking).
+- O checkout começa quando o comprador **logado** sai da etapa Ingressos ("Continuar com N ingressos", [HU-165](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)). O carrinho do visitante e o carrinho gravado não reservam lugar; o resumo avisa "Os lugares só ficam reservados ao continuar, por 5 min" (usuário, 04/12/2026).
+- Ao voltar a um carrinho gravado, a disponibilidade e os preços são conferidos de novo; ingresso que esgotou é indicado antes de continuar.

@@ -1,0 +1,34 @@
+# HU-140 — Assistente de criação em etapas · M · SY
+
+[Índice das HUs](../README.md) · [EP02 — Gestão de Eventos](README.md)
+
+**Como** produtor, **quero** criar o evento por um assistente com poucas etapas, **para** não me perder em um formulário longo.
+
+<!-- telas -->
+**Tela no protótipo:** T02 Assistente ⓵ Básico · T03 Assistente ⓶ Data e local · T04 Assistente ⓷ Ingressos · T05 Assistente ⓸ Revisar e publicar
+
+<a href="../../../assets/telas/T02.png"><img src="../../../assets/telas/T02.png" alt="T02 · Assistente ⓵ Básico" width="720"></a>
+
+<a href="../../../assets/telas/T03.png"><img src="../../../assets/telas/T03.png" alt="T03 · Assistente ⓶ Data e local" width="720"></a>
+
+<a href="../../../assets/telas/T04.png"><img src="../../../assets/telas/T04.png" alt="T04 · Assistente ⓷ Ingressos" width="720"></a>
+
+<a href="../../../assets/telas/T05.png"><img src="../../../assets/telas/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
+
+<!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): T01 Meus eventos
+
+<a href="../../../assets/telas/adm/T01.png"><img src="../../../assets/telas/adm/T01.png" alt="T01 · Meus eventos (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
+**Critérios de aceite**
+- Etapas: **1. Básico** (nome, categoria, imagens do carrossel) → **2. Data e local** (local escolhido ou cadastrado ali mesmo, com capacidade; várias sessões) → **3. Ingresso** (lista e formulário do ingresso do espetáculo, Inteira e Meia, em qualquer lugar; resumo por sessão) → **4. Revisar e publicar** (resumo, checklist, cupom opcional com "Vale para").
+- Barra de progresso mostrando a etapa atual; é possível voltar sem perder dados.
+- Apenas os campos essenciais aparecem por padrão; os avançados (classificação, perguntas, política, visibilidade) ficam em "Mais opções", com valores padrão sensatos.
+- Validação acontece no campo, ao sair dele, com mensagem que diz como corrigir.
+- O botão “Criar evento” abre o assistente diretamente na lista de eventos. É possível selecionar um local já cadastrado ou incluir nome e endereço no próprio fluxo.
+- A etapa Ingressos oferece a criação do primeiro ingresso sem sair do assistente ([HU-144](HU-144-criacao-rapida-de-ingressos.md)). A etapa de revisão oferece o atalho opcional “Criar cupom” ([HU-130](../EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md)) e retorna à revisão após salvar ou fechar o formulário.
+- Se a publicação exigir ajustes, o produtor volta diretamente à etapa correspondente pelo checklist ([HU-143](HU-143-checklist-de-publicacao.md)). Na edição posterior, as abas usam as mesmas seções do assistente.

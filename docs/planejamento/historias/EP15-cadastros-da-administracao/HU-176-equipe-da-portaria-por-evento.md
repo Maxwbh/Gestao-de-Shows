@@ -1,0 +1,37 @@
+# HU-176 — Equipe da portaria por evento · M · NV
+
+[Índice das HUs](../README.md) · [EP15 — Cadastros da administração](README.md)
+
+**Como** produtor, **quero** escolher quem trabalha na portaria de cada evento e entregar o acesso pelo celular, **para** que o check-in funcione no dia sem configurar nada na hora.
+
+<!-- telas -->
+**Tela no protótipo:** E06 Equipe da portaria
+
+<a href="../../../assets/telas/E06.png"><img src="../../../assets/telas/E06.png" alt="E06 · Equipe da portaria" width="720"></a>
+
+<a href="../../../assets/telas/P04.png"><img src="../../../assets/telas/P04.png" alt="P04 · Confirmar sessão" width="720"></a>
+
+<a href="../../../assets/telas/P06.png"><img src="../../../assets/telas/P06.png" alt="P06 · Equipe: ativos, revogados e validade" width="720"></a>
+
+<a href="../../../assets/telas/P08.png"><img src="../../../assets/telas/P08.png" alt="P08 · Testar leitor (modo de teste)" width="720"></a>
+
+<!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): E06 Equipe da portaria · P01 Check-in
+
+<a href="../../../assets/telas/adm/E06.png"><img src="../../../assets/telas/adm/E06.png" alt="E06 · Equipe da portaria (administracao.html)" width="720"></a>
+
+<a href="../../../assets/telas/adm/P01.png"><img src="../../../assets/telas/adm/P01.png" alt="P01 · Check-in (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
+**Critérios de aceite**
+- No evento: lista de usuários com perfil Portaria ([HU-005](../EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)) e, se houver, o portão de cada um (portões: Release 2).
+- Acesso pelo link do evento + login do usuário; um QR na tela facilita abrir no celular.
+- Teste do leitor antes do evento com um ingresso de teste que não conta presença.
+- O acesso da Portaria ao evento termina 24 h depois do fim do evento.
+- Um operador revogado perde acesso ao evento na próxima requisição, inclusive com a tela aberta.
+- **Equipe:** o responsável vê evento, sessão, operadores ativos e revogados e a validade de cada acesso (revisão da portaria, 04/12/2026).
+- **Testar leitor (modo de teste):** faixa "Modo de teste · não conta presença" sempre visível; simula ingresso válido, já utilizado, de outra sessão e de Meia. O teste não altera presença, Ocorrências reais nem relatórios.
+- **Ocorrências:** recusas e falhas por sessão, com hora, código do ingresso, motivo, operador e origem. Desfazer entrada fica para a Release 2 ([HU-077](../EP08-check-in-e-credenciamento/HU-077-desfazer-check-in.md)).

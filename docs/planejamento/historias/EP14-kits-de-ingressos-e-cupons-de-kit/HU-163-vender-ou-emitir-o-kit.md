@@ -1,0 +1,25 @@
+# HU-163 — Vender ou emitir o kit · M · NV
+
+[Índice das HUs](../README.md) · [EP14 — Kits de ingressos e cupons de kit](README.md)
+
+**Como** administrador, **quero** vender o kit ao público pelo checkout, **para** que o comprador receba os cupons logo após o pagamento.
+
+<!-- telas -->
+**Tela no protótipo:** K04 Kits na página do evento
+
+<a href="../../../assets/telas/K04.png"><img src="../../../assets/telas/K04.png" alt="K04 · Kits na página do evento" width="720"></a>
+
+<a href="../../../assets/telas/K04-aguardando.png"><img src="../../../assets/telas/K04-aguardando.png" alt="K04 · Kit aguardando pagamento" width="720"></a>
+
+<a href="../../../assets/telas/K04-confirmado.png"><img src="../../../assets/telas/K04-confirmado.png" alt="K04 · Kit pago: Ver meus cupons" width="720"></a>
+
+<!-- /telas -->
+
+**Critérios de aceite**
+- O kit aparece na página do evento em "Kits e pacotes"; o comprador paga o preço do kit pelo checkout normal, com os meios aceitos para kits ([HU-007](../EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md), [HU-053](../EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md)/054/057), **sem taxa de conveniência**. Os cupons são gerados quando o pagamento é confirmado.
+- O comprador precisa estar logado ([HU-001](../EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)); os dados do titular (nome, CPF, e-mail) vêm da conta.
+- O administrador também pode emitir um kit sem cobrança para a conta de um comprador (cortesia via kit, [HU-035](../EP04-ingressos/HU-035-cortesias.md)).
+- A reserva do kit segue o tempo de reserva do carrinho ([HU-050](../EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md)): enquanto o pagamento não é confirmado, o kit fica separado do estoque do kit; se a reserva expirar, volta ao estoque e o Pix ou link de cartão é cancelado.
+- Com o pagamento pendente, o pedido do kit aparece como **Aguardando pagamento**, com o prazo do Pix ou do link. Confirmado, a tela oferece **Ver meus cupons**, que abre "Meus kits" ([HU-164](HU-164-cupons-do-kit.md)) (matriz de UX do comprador, 04/12/2026).
+- O titular do kit recebe um e-mail com os cupons e o acesso à área "Meus kits".
+- Kit cancelado/estornado invalida os usos restantes dos seus cupons; ingressos já comprados com cupom seguem a política de cancelamento ([HU-063](../EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md)). O comprador só pede reembolso do kit se nenhum uso foi feito ([HU-082](../EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)).
