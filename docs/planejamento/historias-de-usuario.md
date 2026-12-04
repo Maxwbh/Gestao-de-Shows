@@ -11,7 +11,7 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | EP01 | Contas e Permissões | HU-001 a HU-007 |
 | EP02 | Gestão de Eventos | HU-010 a HU-019, HU-140 a HU-147 (facilidade de criação) |
 | EP03 | Local do evento | HU-020 (mapa, setores e lugares numerados: Release 3, branch `release-3-mapa-setores`) |
-| EP04 | Ingressos e Lotes | HU-030 a HU-039 |
+| EP04 | Ingressos | HU-030 a HU-039 (HU-031 removida) |
 | EP05 | Vitrine e Descoberta | HU-040 a HU-045 |
 | EP06 | Carrinho, Checkout e Pagamento | HU-050 a HU-058 |
 | EP07 | Área do Participante | HU-060 a HU-066 |
@@ -352,8 +352,8 @@ E ele não aparece na vitrine pública
 <!-- /telas -->
 
 **Critérios de aceite**
-- **Cada sessão só muda data e hora; o resto é igual** (usuário, 04/12/2026): capacidade por sessão, ingresso, preços, Meia e lotes são do evento e valem para todas as sessões. O estoque é independente: cada sessão vende até a capacidade.
-- **Limites combinados** (referência: Odoo 20, "Múltiplos horários"): a capacidade da sessão é o limite geral; o máximo de Meias (HU-032) e as quantidades por lote valem dentro dele. A venda para no primeiro limite atingido. O máximo de Meias não reserva lugares para a Meia.
+- **Cada sessão só muda data e hora; o resto é igual** (usuário, 04/12/2026): capacidade por sessão, ingresso, preços e Meia são do evento e valem para todas as sessões. O estoque é independente: cada sessão vende até a capacidade.
+- **Limites combinados** (referência: Odoo 20, "Múltiplos horários"): a capacidade da sessão é o limite geral; o máximo de Meias (HU-032) vale dentro dele. A venda para no primeiro limite atingido. O máximo de Meias não reserva lugares para a Meia.
 - O comprador escolhe primeiro a sessão, com a disponibilidade de cada uma, e depois Inteira ou Meia (como no Odoo).
 - No assistente (T03), cada sessão tem **data\***, **horário de início\***, horário de término (opcional) e abertura dos portões (opcional). A **capacidade por sessão\*** é um campo único do evento (padrão: capacidade do local; não pode passar dela). Botões: `+ Adicionar sessão`, `Duplicar` e `Remover` (some quando há uma só sessão).
 - Validação no campo: a data precisa estar no futuro e não pode haver duas sessões com a mesma data e horário de início.
@@ -564,8 +564,8 @@ E ao abri-lo continuo da última etapa preenchida
 - O botão "Publicar" fica desabilitado enquanto houver item que bloqueia a publicação, com o motivo exibido.
 - Cada pendência diz o que falta em texto (ex.: "Nome do evento: falta preencher", "Sessões: Sessão 2 acima da capacidade do local") e tem um botão de correção ("Corrigir em Básico", "Corrigir em Data e local"). O botão abre a etapa com o campo marcado em vermelho e a mensagem de erro, e mostra a faixa "Corrigindo a partir da revisão" com o botão `Voltar à revisão`, que volta direto ao ⓸ sem passar pelas etapas do meio (matriz de UX, 04/12/2026).
 
-### HU-144 — Criação rápida de ingressos e lotes · M · SY/NV
-**Como** produtor, **quero** gerar ingressos e lotes com poucos cliques, **para** não configurar cada um manualmente.
+### HU-144 — Criação rápida de ingressos · M · SY/NV
+**Como** produtor, **quero** gerar ingressos com poucos cliques, **para** não configurar cada um manualmente.
 
 <!-- telas -->
 **Tela no protótipo:** T04 Assistente ⓷ Ingressos
@@ -577,10 +577,9 @@ E ao abri-lo continuo da última etapa preenchida
 <!-- /telas -->
 
 **Critérios de aceite**
-- Modelos prontos: "Gratuito", "Inteira + Meia", "Só inteira" e "Lotes progressivos". O modelo **preenche o formulário do ingresso** (HU-030); o produtor revisa e clica em `Salvar ingresso`.
+- Modelos prontos: "Gratuito", "Inteira + Meia", "Só inteira". O modelo **preenche o formulário do ingresso** (HU-030); o produtor revisa e clica em `Salvar ingresso`.
 - Num ingresso pago, a meia-entrada vem ligada por padrão (50% da inteira; máximo de Meias vazio, sem limite — ver HU-032).
-- Gerador de lotes (usuário, 04/12/2026): informo nº de lotes, quantidade por lote, preço inicial, aumento entre lotes (% ou R$), arredondamento, virada (ao esgotar, por data ou o que vier primeiro) e se substitui ou acrescenta aos lotes existentes. O sistema mostra a prévia calculada; ao confirmar, preenche os lotes no formulário.
-- O gerador bloqueia a confirmação se a soma dos lotes passar da capacidade da sessão.
+- **Não existe lote** (usuário, 04/12/2026): não há gerador de lotes nem virada de preço; cada ingresso tem um preço só.
 - Ingressos podem ser reordenados por arrastar e soltar e duplicados.
 
 ### HU-145 — Imagens do evento (carrossel) e capa · M · NV
@@ -659,7 +658,7 @@ E ao abri-lo continuo da última etapa preenchida
 
 ---
 
-## EP04 — Ingressos e Lotes
+## EP04 — Ingressos
 
 ### HU-030 — Tipos de ingresso · M · SY/OD
 **Como** produtor, **quero** criar os ingressos do evento a partir dos **tipos de entrada** (HU-171: inteira, meia…), com preço, quantidade, mín./máx. por pedido e período de venda, **para** oferecer as opções certas.
@@ -675,23 +674,13 @@ E ao abri-lo continuo da última etapa preenchida
 
 **Critérios de aceite**
 - Ingresso pode ser pago ou gratuito.
-- No assistente (T04) há uma **lista de ingressos** e o botão `+ Novo ingresso`, que abre o formulário em linha: nome\*, descrição curta, **preço da inteira\***, meia-entrada (HU-032), **quantidade por sessão\*** (não passa da capacidade da sessão), limite por pedido (padrão 6), período de vendas (segue a abertura da venda de ingressos, HU-181, ou datas próprias), lotes (lote único ou vários, HU-031) e visível/oculto.
+- No assistente (T04) há uma **lista de ingressos** e o botão `+ Novo ingresso`, que abre o formulário em linha: nome\*, descrição curta, **preço da inteira\***, meia-entrada (HU-032), **quantidade por sessão\*** (não passa da capacidade da sessão), limite por pedido (padrão 6), período de vendas (segue a abertura da venda de ingressos, HU-181, ou datas próprias), e visível/oculto. Não há lotes (HU-031 removida, 04/12/2026).
 - Cada ingresso da lista pode ser editado, duplicado ou excluído (só enquanto não houver vendas). Um resumo por sessão mostra capacidade, ingressos à venda e meias.
 - Fora do período de venda, o ingresso aparece como "Em breve" ou "Vendas encerradas".
 - Ao esgotar, exibe "Esgotado".
 
-### HU-031 — Lotes com virada automática · M · SY
-**Como** produtor, **quero** configurar lotes (1º, 2º, 3º…) com preço, quantidade e data limite, **para** aumentar o preço conforme a demanda.
-
-**Critérios de aceite**
-```gherkin
-Dado um ingresso com 1º lote de 100 unidades até 30/11 e 2º lote a partir daí
-Quando a 100ª unidade do 1º lote é vendida OU chega 30/11 (o que ocorrer primeiro)
-Então o 2º lote é ativado automaticamente
-E o produtor recebe notificação da virada
-```
-- Produtor pode virar lote manualmente.
-- Unidades de pedidos expirados retornam ao lote em que foram reservadas, se ele ainda estiver ativo.
+### ~~HU-031 — Lotes com virada automática~~ · removida
+Removida em 04/12/2026 (usuário: "não existe lotes nem de KIT e nem de Ingressos"): cada ingresso tem um preço só (Inteira e, se houver, Meia) e a quantidade é a capacidade da sessão. O administrador pode mudar o preço, com registro na auditoria (HU-103).
 
 ### HU-032 — Meia-entrada · M · NV
 **Como** produtor, **quero** criar ingressos de meia-entrada vinculados ao ingresso inteiro, **para** cumprir a Lei 12.933/2013.
@@ -1441,7 +1430,7 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 **Critérios de aceite**
 - Limites opcionais: total de usos, usos por CPF, quantidade mínima e máxima de ingressos no pedido, período de validade (início e fim).
-- Restrição opcional a tipos de ingresso e lotes específicos.
+- Restrição opcional a tipos de ingresso específicos.
 - Opção de cupom válido para **vários eventos** da produtora.
 - Um pedido aceita apenas um cupom (regra padrão, configurável pelo admin). Cupom de kit nunca acumula com cupom comum (HU-164).
 - Usos de pedidos expirados ou cancelados são devolvidos ao saldo do cupom.
@@ -1552,7 +1541,6 @@ E pode remover o cupom no checkout
 **Critérios de aceite**
 - Indicadores: ingressos vendidos / capacidade, valor pago (pagos − reembolsos), pedidos aguardando pagamento, cortesias, check-ins (no dia do evento).
 - Vendas por dia (gráfico) e ocupação por sessão (vendidos e disponíveis da capacidade). Os cupons de kit não usados aparecem só como informação.
-- Lote atual de cada ingresso e quanto falta para a virada.
 - Atalhos: editar evento, cupons, kits, participantes, cortesias, adiar/cancelar, portaria.
 - Atualiza sozinho a cada minuto.
 
@@ -1677,8 +1665,8 @@ Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Registra: data/hora, usuário, ação, objeto (evento, lote, cupom, kit, conta de recebimento, usuário…), valor antes e depois, IP.
-- Ações obrigatórias: mudança de preço ou lote, publicação, adiamento e cancelamento, cortesias, reembolsos, check-in desfeito, conta de recebimento, parâmetros de venda, perfis e equipe, exportação de dados pessoais.
+- Registra: data/hora, usuário, ação, objeto (evento, ingresso, cupom, kit, conta de recebimento, usuário…), valor antes e depois, IP.
+- Ações obrigatórias: mudança de preço, publicação, adiamento e cancelamento, cortesias, reembolsos, check-in desfeito, conta de recebimento, parâmetros de venda, perfis e equipe, exportação de dados pessoais.
 - Ninguém edita nem apaga registros; tela com filtros por período, usuário, ação e evento; exportação CSV.
 - Guardado por pelo menos 5 anos.
 
@@ -1829,8 +1817,8 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 - O kit tem um ou mais **itens**. Cada item gera um cupom e define os usos (quantidade ou ilimitado, cada uso = 1 Inteira), a regra de desconto e a validade (HU-161). O cupom vale só na Inteira.
 - Não há quantidade fixa de kits nem modelos obrigatórios: qualquer combinação dos elementos configuráveis é aceita, desde que passe nas validações.
 - O cadastro precisa montar o **Kit Expressar** (item 100% com 5 usos + item X% com 10 usos, com X informado ou a definir) e os 5 exemplos adicionais.
-- **Kit não tem lote** (usuário, 04/12/2026): cada kit tem um preço e uma quantidade disponível. Para vender em outra condição (ex.: outro preço), o administrador cria **outro kit**.
-- **Editar kit com vendas** (usuário, 04/12/2026): só os dados de venda — descrição, quantidade disponível (nunca abaixo do já vendido) e período de venda. Preço, itens, usos, desconto e validade ficam travados, com o aviso "Kit com vendas: preço, cupons, usos e desconto não mudam. Para outra condição, crie um novo kit." Os cupons já gerados mantêm a regra. A exceção é definir o desconto a definir (HU-162). Toda edição vai para a auditoria (HU-103).
+- **Não existe lote, nem de kit nem de ingresso** (usuário, 04/12/2026): cada kit tem um preço e uma quantidade disponível. Para vender em outra condição (ex.: outro preço), o administrador cria **outro kit**.
+- **Editar kit com vendas** (usuário, 04/12/2026): só os dados de venda — descrição, quantidade disponível (nunca abaixo do já vendido) e período de venda. Preço, itens, usos, desconto e validade (período de uso dos cupons) ficam travados, com o aviso "Kit com vendas: preço, cupons, usos e desconto não mudam. Para outra condição, crie um novo kit." Os cupons já gerados mantêm a regra. A exceção é definir o desconto a definir (HU-162). Toda edição vai para a auditoria (HU-103).
 - Botão opcional "Preencher com um exemplo" carrega uma configuração para o administrador ajustar; a primeira opção é "Kit Expressar (5 gratuitos + 10 com X%)".
 - Resumo em linguagem natural antes de salvar (ex.: "2 cupons por kit: 100% com 5 usos + 20% com 10 usos; cada uso vale 1 Inteira, em qualquer sessão" ou "… + desconto a definir com 10 usos").
 - Kit pode ser duplicado e pausado; kit com vendas não pode ter itens removidos.
@@ -1887,7 +1875,7 @@ Exemplos:
 | 4                       | 3 usos              | a definir        | até 10/12         | 1      | 3               | 01/12    | Inteira  | recusado: venda de ingressos não aberta         |
 | 5                       | 2 usos              | 100%             | sem prazo         | 1      | 2               | 15/11    | Meia     | recusado: Cupom não disponível para esta compra |
 ```
-- Desconto percentual calculado sobre o preço do ingresso no momento da compra (lote vigente) (usuário, 04/12/2026).
+- Desconto percentual calculado sobre o preço do ingresso no momento da compra (usuário, 04/12/2026).
 - Um kit novo, diferente dos exemplos (ex.: 4 ingressos Inteira com R$ 20,00 de desconto até 30/11), também é aceito.
 
 ### HU-162 — Desconto a definir · M · NV
@@ -1921,7 +1909,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 - Lembrete automático ao administrador 7 dias e 1 dia antes da abertura agendada da venda de ingressos se o valor ainda não estiver definido.
 - Definido o último desconto pendente, a abertura agendada volta a valer. Se a data agendada já passou, a confirmação oferece "Abrir a venda de ingressos agora".
 - O desconto definido não pode ser alterado depois que algum cupom do item foi usado.
-- O diálogo "Definir desconto" (K03) mostra o prazo (abertura da venda de ingressos, ex.: "A venda de ingressos (agendada para 10/11 às 10:00) só abre depois que este desconto for definido") e os dias que faltam, quantos cupons e usos mudam (só os do item a definir), a prévia na Inteira (ex.: R$ 80,00 → R$ 64,00), o que **não muda** (cupons de 100%, outros lotes, Meia) e opções rápidas (10, 15, 20, 25%) ou outro valor de 1 a 100%. O diálogo abre **sem valor** escolhido; a prévia e o botão de confirmar só aparecem depois da escolha (usuário, 04/12/2026).
+- O diálogo "Definir desconto" (K03) mostra o prazo (abertura da venda de ingressos, ex.: "A venda de ingressos (agendada para 10/11 às 10:00) só abre depois que este desconto for definido") e os dias que faltam, quantos cupons e usos mudam (só os do item a definir), a prévia na Inteira (ex.: R$ 80,00 → R$ 64,00), o que **não muda** (cupons de 100%, outros kits, Meia) e opções rápidas (10, 15, 20, 25%) ou outro valor de 1 a 100%. O diálogo abre **sem valor** escolhido; a prévia e o botão de confirmar só aparecem depois da escolha (usuário, 04/12/2026).
 
 ### HU-163 — Vender ou emitir o kit · M · NV
 **Como** administrador, **quero** vender o kit ao público pelo checkout, **para** que o comprador receba os cupons logo após o pagamento.
@@ -2074,7 +2062,7 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - **Sessão esgotada:** a sessão aparece como "Esgotada" e a tela sugere a outra sessão, se tiver lugares (ex.: "Domingo 20/12 tem 235 lugares"). O cupom continua Disponível.
 - Quem usa o cupom pode ser o titular do kit ou qualquer pessoa que recebeu o código; o cupom fica vinculado à conta de quem comprou o ingresso.
 - Cada uso do cupom vale **1 ingresso Inteira** do espetáculo, em qualquer lugar. O mesmo código entra em vários ingressos do pedido até o saldo, e o resumo mostra quantos usos restam (ex.: "usa 1 de 3 restantes"). Sem saldo: "Este cupom não tem mais usos (5 de 5 usados)" (usuário, 04/12/2026).
-- O desconto percentual incide sobre o **preço do ingresso no momento da compra** (lote vigente) (usuário, 04/12/2026).
+- O desconto percentual incide sobre o **preço do ingresso no momento da compra** (usuário, 04/12/2026).
 - Mensagens claras para cupom sem usos restantes, expirado, fora do período ou de outro evento.
 - Pedido não pago ou expirado devolve o cupom ao status "Disponível".
 - O participante do ingresso comprado com cupom pode ser diferente do titular do kit.

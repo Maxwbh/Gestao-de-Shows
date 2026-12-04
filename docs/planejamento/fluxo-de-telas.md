@@ -20,8 +20,6 @@ flowchart TD
     E2 -->|Próximo| E3["T04 · ⓷ Ingresso"]
     E3 -->|"Modelo ou + Novo ingresso"| E3b["T04 · Formulário do ingresso (em linha)"]
     E3b -->|"Salvar ingresso"| E3
-    E3b -->|"Vários lotes"| E3a["T04a · Gerador de lotes (modal)"]
-    E3a -->|Confirmar| E3b
     E3 -->|Próximo| E4["T05 · ⓸ Revisar e publicar"]
     E4 -->|"Pré-visualizar"| E5["T06 · Pré-visualização"]
     E5 -->|Fechar| E4
@@ -152,12 +150,12 @@ Regras gerais do assistente:
 │ ⓵ ✓ ── ⓶ ✓ ── ⓷ Ingresso ─── ⓸ Revisar                           │
 ├──────────────────────────────────────────────────────────────────┤
 │ Comece por um modelo (preenche o formulário):                    │
-│ [Gratuito] [Inteira + Meia] [Só inteira] [Lotes progressivos]    │
+│ [Gratuito] [Inteira + Meia] [Só inteira]                         │
 │                                                                  │
 │ ┌ Ingressos do evento (1) ─────────────────── [+ Novo ingresso] ┐│
 │ │ Ingresso do espetáculo  Visível        [Editar][Duplicar][🗑] ││
 │ │ Inteira R$ 80,00 · Meia R$ 40,00                              ││
-│ │ 600 por sessão · meias sem limite · Lote único · até 6/pedido ││
+│ │ 600 por sessão · meias sem limite · até 6/pedido              ││
 │ └───────────────────────────────────────────────────────────────┘│
 │ ┌ Novo ingresso ──────────── Preenchido pelo modelo Inteira+Meia┐│
 │ │ Nome * [Ingresso do espetáculo]   Preço da inteira * [80,00]  ││
@@ -171,7 +169,6 @@ Regras gerais do assistente:
 │ │ └───────────────────────────────────────────────────────────┘ ││
 │ │ Quantidade por sessão * [600] (máx. 600)  Limite por pedido [6]││
 │ │ Período de vendas: [Segue a abertura da venda] [Datas próprias]││
-│ │ Lotes: [Lote único] [Vários lotes]                            ││
 │ │ Visibilidade: [Visível na página] [Oculto (só com link)]      ││
 │ │                                  [Cancelar] [Salvar ingresso] ││
 │ └───────────────────────────────────────────────────────────────┘│
@@ -188,29 +185,9 @@ Regras gerais do assistente:
 - Os modelos **preenchem o formulário** do ingresso (HU-144); nada é salvo até `[Salvar ingresso]`. `[Editar]` abre o mesmo formulário com o ingresso salvo; `[Excluir]` só enquanto não houver vendas.
 - Meia-entrada configurável no ingresso (HU-032, HU-171): liga/desliga, tipos aceitos, regra de preço e máximo de meias por sessão. O máximo começa vazio (sem limite); abaixo de 40% mostra só um alerta, sem bloquear.
 - Quantidade por sessão não passa da capacidade da sessão (erro no campo). Período de vendas segue a abertura da venda de ingressos (HU-181) ou datas próprias.
+- Não existe lote (usuário, 04/12/2026): cada ingresso tem um preço só, sem virada.
 - Não há campo de setor: Inteira e Meia consomem a mesma capacidade da sessão, e o público senta em qualquer lugar.
 - PCD e cadeirantes ficam fora do sistema no MVP: a equipe acomoda quem precisa na entrada.
-
-**T04a · Gerador de lotes (modal, HU-144)**, aberto por `[Lotes progressivos]` ou `[Vários lotes]`; ao confirmar, preenche os lotes no formulário:
-```
-┌ Gerar lotes ─────────────────────────────────────────────┐
-│ Nº de lotes [3]  Qtd. por lote [200]                     │
-│ Preço inicial [R$ 80,00]  Aumento [20] (•) %  ( ) R$     │
-│ [✓ Arredondar para o real]                               │
-│ Virada: (•) Ao esgotar  ( ) Por data                     │
-│         ( ) O que vier primeiro                          │
-│ Prévia (calculada com os valores acima):                 │
-│   Lote  Inteira    Meia      Qtd.  Virada                │
-│   1º    R$  80,00  R$ 40,00  200   ao esgotar            │
-│   2º    R$  96,00  R$ 48,00  200   ao esgotar            │
-│   3º    R$ 115,00  R$ 57,50  200   até o fim das vendas  │
-│ Total dos lotes: 600 de 600 lugares por sessão           │
-│ Lotes atuais: (•) Substituir ( ) Acrescentar depois      │
-│                              [Cancelar] [Criar 3 lotes]  │
-└──────────────────────────────────────────────────────────┘
-```
-- A prévia é calculada com os parâmetros; a Meia segue a regra do ingresso. "Substituir ou acrescentar" só aparece quando o ingresso já tem lotes.
-- Se a soma dos lotes passar da capacidade da sessão, o modal mostra o erro e não cria os lotes. Se sobrar capacidade, avisa que esses lugares ficam fora dos lotes.
 
 ### T05 · ⓸ Revisar e publicar
 
@@ -476,8 +453,8 @@ flowchart TD
 ├──────────────────────────────────────────────┤
 │ Sessão: [Sáb 15/03 · 21:00 ▾]                │
 │ Ingresso do espetáculo · lugar livre         │
-│ Inteira        1º lote   R$ 80,00  [− 0 +]   │
-│ Meia-entrada   1º lote   R$ 40,00  [− 0 +]   │
+│ Inteira                  R$ 80,00  [− 0 +]   │
+│ Meia-entrada             R$ 40,00  [− 0 +]   │
 │   + taxa de conveniência de 10%              │
 │ Cupom aplicado: VIP20 (−20%)      [Remover]  │
 ├──────────────────────────────────────────────┤
@@ -672,7 +649,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 
 **Regras de negócio — antes do MVP**
 1. ~~**Cupom de 100% não usado.**~~ Decidido em 04/12/2026: cupom não usado até o fim das vendas expira, sem reembolso nem crédito (HU-164).
-2. ~~**Preço de referência do desconto.**~~ Decidido em 04/12/2026: o desconto percentual incide sobre o preço do ingresso no momento da compra (lote vigente) (HU-161, HU-165).
+2. ~~**Preço de referência do desconto.**~~ Decidido em 04/12/2026: o desconto percentual incide sobre o preço do ingresso no momento da compra (HU-161, HU-165). Não existe lote (04/12/2026).
 3. ~~**Meia-entrada.**~~ Decidido em 04/12/2026: o cupom de kit vale só na Inteira; na Meia, "Cupom não disponível para esta compra" (HU-164, HU-165). Por isso, o cupom de kit não afeta o máximo de Meias.
 4. ~~**Arrependimento e reembolso (CDC art. 49).**~~ Decidido em 04/12/2026: o kit só é reembolsado inteiro e só se nenhum uso dos cupons foi feito; não há reembolso parcial (HU-082).
 5. ~~**Evento cancelado ou adiado.**~~ Decidido: no cancelamento, o kit só é reembolsado se nenhum uso dos cupons foi feito (HU-018, HU-082); ingressos comprados com cupom seguem a regra dos ingressos. No adiamento, ingressos e cupons de kit continuam válidos para a nova data (HU-017).

@@ -33,7 +33,7 @@ Revisão de 04/12/2026 das [HUs](historias-de-usuario.md) do EP14 e relacionadas
 ## Decidido (usuário, 04/12/2026)
 
 1. **Editar kit depois de vendas:** só dados de venda — descrição, quantidade disponível e período de venda. Preço, itens, usos e desconto ficam travados; para outra condição, cria-se um novo kit (HU-160).
-2. **Lotes de kit:** não existe lote de kit. O protótipo passa a ter um só "Kit Expressar 2026" (HU-160).
+2. **Lotes de kit:** não existe lote, nem de kit nem de ingresso. O protótipo passa a ter um só "Kit Expressar 2026" (HU-160).
 3. **Quem regera cupom:** Administrador e Produtor (HU-183).
 4. **Lembrete de usos restantes:** e-mail ao titular 7 dias e 1 dia antes do fim das vendas, com códigos e usos restantes (HU-164, modelo na HU-173).
 

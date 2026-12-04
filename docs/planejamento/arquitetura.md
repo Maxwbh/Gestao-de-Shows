@@ -56,7 +56,7 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 
 | Tema | Regra | Django |
 |---|---|---|
-| Estoque da sessão | Baixa condicional atômica da capacidade da sessão (ingresso sem lugar marcado). O máximo de Meias e os lotes são limites dentro da capacidade da sessão e não reservam lugares | `F()` + filtro em `transaction.atomic` |
+| Estoque da sessão | Baixa condicional atômica da capacidade da sessão (ingresso sem lugar marcado). O máximo de Meias é um limite dentro da capacidade da sessão e não reservam lugares | `F()` + filtro em `transaction.atomic` |
 | Reserva no checkout | Expira em 5 min (configurável) e devolve o saldo | Worker assíncrono |
 | Compra com cupom de kit | Um cupom dá desconto em uma compra de um ingresso, uma única vez | Constraint única |
 | Eventos de pagamento | Chave única por evento recebido | Tabela + constraint |

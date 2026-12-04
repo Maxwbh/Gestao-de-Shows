@@ -9,7 +9,7 @@ Produtores de shows de pequeno e médio porte dependem de plataformas de terceir
 Construir o sistema próprio de **uma única produtora**, que cubra o ciclo completo de um show:
 
 1. **Planejar** o evento (datas, local, capacidade, equipe).
-2. **Vender** ingressos online (lotes, meia-entrada, cupons e kits) com checkout simples.
+2. **Vender** ingressos online (meia-entrada, cupons e kits) com checkout simples.
 3. **Operar** o dia do evento (check-in por QR Code, credenciamento, controle de lotação).
 4. **Fechar** o evento (financeiro, conciliação, relatórios, pós-evento).
 
@@ -85,7 +85,7 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [
 
 ## 5. Escopo
 
-**Dentro do escopo (MVP + evoluções):** eventos presenciais (shows), ingressos pagos e gratuitos, lotes, meia-entrada, cupons, kits de cupons, checkout com Pix, cartão e boleto, ingresso digital com QR Code, check-in, painel do produtor, financeiro básico, comunicação por e-mail.
+**Dentro do escopo (MVP + evoluções):** eventos presenciais (shows), ingressos pagos e gratuitos, meia-entrada, cupons, kits de cupons, checkout com Pix, cartão e boleto, ingresso digital com QR Code, check-in, painel do produtor, financeiro básico, comunicação por e-mail.
 
 **Fora do escopo inicial:** várias produtoras na mesma instalação (marketplace) e repasse financeiro, eventos online com transmissão, revenda/mercado secundário, ingressos tokenizados, app nativo do comprador (web responsivo no MVP).
 
@@ -108,7 +108,6 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [
 | Tipo de ingresso | Categoria vendável (Inteira, Meia). No MVP, 1 ingresso do espetáculo por sessão, sem lugar marcado |
 | Kit | Pacote de cupons de desconto do evento, vendido antes da venda de ingressos |
 | Cupom de kit | Cupom gerado pela venda do kit, um por item, com quantidade de usos ou ilimitado; cada uso dá desconto (R$ ou %, até 100%) em 1 ingresso Inteira, em qualquer sessão; quem tiver o código usa com a própria conta; usos restantes expiram no fim das vendas |
-| Lote | Faixa de preço/quantidade/período de um tipo de ingresso |
 | Pedido | Compra feita por um comprador, contendo um ou mais ingressos |
 | Participante | Titular de um ingresso |
 | Check-in | Validação do ingresso na entrada |

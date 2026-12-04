@@ -13,7 +13,7 @@ Caso Expressar: sessões em 19 e 20/12/2026, UNIFEMM com 600 lugares por sessão
 | T01 · HU-011, 141 | Criar evento, continuar rascunho e abrir painel eram a mesma ação | **Feito.** "Meus eventos" separa "Criar evento", "Continuar rascunho" (com etapa e "Salvo às …") e "Abrir painel" |
 | T02/T03 · HU-010, 015, 140, 143 | O checklist considerava nome, categoria e sessões sempre válidos | **Feito.** O checklist é calculado com os dados; cada pendência diz o que falta e abre a etapa com o campo marcado. "Voltar à revisão" volta direto ao ⓸ |
 | T03 · HU-015, 020 | Capacidade da sessão sem limite do local | **Feito.** Capacidade por sessão é um campo único do evento; acima do local fica em vermelho com o limite e o checklist aponta o campo |
-| T04 · HU-030, 031, 032, 144 | "Adicionar ingresso" e "Gerar lotes" não usavam os parâmetros | **Feito.** Modelos preenchem o formulário; a Meia segue a regra cadastrada; o gerador de lotes calcula a prévia, pergunta se substitui ou acrescenta e bloqueia acima da capacidade |
+| T04 · HU-030, 032, 144 | "Adicionar ingresso" não usava os parâmetros | **Feito.** Modelos preenchem o formulário; a Meia segue a regra cadastrada. O gerador de lotes saiu: não existe lote (04/12/2026) |
 | T05 · HU-007, 012, 143 | Conta de recebimento exigida para qualquer ingresso | **Feito.** Checklist em dois grupos: "Para publicar" (bloqueia) e "Para abrir as vendas" (não bloqueia) |
 | T05/E01 · HU-012, 147, 181 | Publicação e vendas misturadas | **Feito.** Três estados separados (página, kits, ingressos) com Agendada, Aberta ou Fechada, data em texto e motivo do bloqueio; "Abrir só a venda de kits" |
 | T02–T05 · HU-141 | Falha de salvamento ignorada | **Feito no protótipo** (aviso "Falha ao salvar" com "Tentar novamente"). **Implementação:** salvar por ID do evento no servidor e tratar edição concorrente |
@@ -31,7 +31,7 @@ Caso Expressar: sessões em 19 e 20/12/2026, UNIFEMM com 600 lugares por sessão
 - Kit com desconto a definir bloqueia a abertura da venda de ingressos, manual ou agendada, até o administrador definir o desconto (HU-162, HU-181). O prazo é sempre a abertura da venda de ingressos; com ela aberta, não se cria kit "a definir"; definido depois da data agendada, a confirmação oferece "Abrir a venda de ingressos agora".
 - Fechamento manual tem prioridade sobre o agendamento. "Abrir venda" manual vale mesmo depois do fim do período; só é bloqueado com evento em rascunho.
 - Cadastro de local completo (HU-020), inclusive fuso horário.
-- Cada sessão só muda data e hora; capacidade por sessão, ingresso, preços, Meia e lotes são do evento e valem para todas (HU-015). O estoque é independente por sessão.
+- Cada sessão só muda data e hora; capacidade por sessão, ingresso, preços e Meia são do evento e valem para todas (HU-015). O estoque é independente por sessão.
 
 ## Pendente
 
@@ -40,7 +40,7 @@ Nenhum ponto de produto em aberto no cadastro de evento. Restam só os itens mar
 ## Regras a testar na implementação
 
 1. **Duas sessões independentes.** Vender uma Inteira e uma Meia na primeira sessão reduz duas unidades só nela; a segunda conserva a capacidade.
-2. **Capacidade compartilhada.** Máximo de Meias e lotes operam dentro do estoque da sessão. Duas tentativas pela última unidade confirmam no máximo uma reserva.
+2. **Capacidade compartilhada.** O máximo de Meias opera dentro do estoque da sessão (não existe lote, 04/12/2026). Duas tentativas pela última unidade confirmam no máximo uma reserva.
 3. **Capacidade do local.** Local de 600 lugares recusa sessão com 601 e mantém o formulário. Trocar por local menor aponta as sessões que excedem.
 4. **Rascunho e retomada.** Dois rascunhos mantêm dados e etapa próprios. Falha de gravação nunca mostra "Salvo".
 5. **Checklist e permissões.** Se a conta de recebimento mudar depois da revisão, o servidor revalida ao publicar. Perfil sem permissão recebe recusa e nada muda.
