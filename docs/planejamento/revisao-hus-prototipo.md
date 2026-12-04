@@ -4,7 +4,7 @@ Situação em 04/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../
 
 ## 1. Resumo
 
-- **Administrador e portaria:** todas as HUs do MVP têm tela no protótipo (assistente T01–T07, painel E01–E06, kits K01–K03, cupons C01–C04, cadastros A01–A04, configurações S01–S08, financeiro F01–F03, relatórios R01, portaria P01–P03).
+- **Administrador e portaria:** todas as HUs do MVP têm tela no protótipo (assistente T01–T07, painel E01–E06, kits K01–K03, cupons C01–C04, cadastros A01, A02 e A04, configurações S01–S08, financeiro F01–F03, relatórios R01, portaria P01–P03).
 - **Comprador:** kits e compra com cupom têm protótipo (K04–K07). Vitrine, página do evento, checkout, "Meus ingressos" e login estão só em wireframe (B01–B07 no fluxo de telas).
 - **Inconsistências da revisão anterior (C1 a C15):** todas fechadas, resolvidas, decididas ou retiradas.
 
@@ -89,7 +89,7 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 |  | HU-173 Modelos de e-mail | S05 |
 |  | HU-175 Clientes e pedidos | A04 |
 |  | HU-176 Equipe da portaria por evento | E06 |
-|  | HU-177 Regras gerais dos cadastros | A01–A04 (regras comuns) |
+|  | HU-177 Regras gerais dos cadastros | A01, A02 e A04 (regras comuns) |
 |  | HU-179 Manter categorias de evento | A07 (só em administracao.html) |
 |  | HU-180 Acompanhar solicitações de privacidade | S08 |
 
