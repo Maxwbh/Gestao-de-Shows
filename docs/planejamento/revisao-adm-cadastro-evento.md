@@ -20,7 +20,7 @@ Caso Expressar: sessões em 19 e 20/12/2026, UNIFEMM com 600 lugares por sessão
 | T05 · HU-007 | O link "Configurar agora" marca a conta como pronta sem ler o estado real | **Limitação do protótipo.** Na implementação, ler o estado real da conta e revalidar no servidor ao publicar e ao abrir cada venda |
 | T05/C02 · HU-130, 134 | Cupom da revisão usava código fixo | **Implementação:** vincular ao evento atual, validar código e desconto e listar o cupom salvo na revisão |
 | T06 · HU-142 | Prévia sem sessões, estado das vendas e celular | **Feito.** Sessões com disponibilidade, "Vendas em breve" e alternância Computador/Celular |
-| E05 · HU-017, 018 | Adiar uma sessão × cancelar o evento | **Feito.** O diálogo mostra o que é afetado; kit só é reembolsado se nenhum cupom foi usado |
+| E05 · HU-017, 018 | Adiar uma sessão × cancelar o evento | **Feito.** O diálogo mostra o que é afetado; kit só é reembolsado se nenhum uso dos cupons foi feito |
 
 ## Não alterar (decisões do usuário)
 
@@ -59,4 +59,4 @@ Comparação de 04/12/2026 com a documentação oficial do Odoo 20 (sem instânc
 | Comprador escolhe o horário antes do ingresso | Prévia e compra mostram as sessões com disponibilidade antes de Inteira/Meia (HU-142) |
 | Publicar no site é um controle próprio | Painel (E01) com três estados: página, venda de kits e venda de ingressos (HU-181) |
 
-O Odoo não tem kit vendido antes com cupons individuais; essa regra é própria (EP14, HU-181).
+O Odoo não tem kit vendido antes com cupons de vários usos; essa regra é própria (EP14, HU-181).
