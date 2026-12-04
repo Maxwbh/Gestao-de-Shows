@@ -1,0 +1,33 @@
+# HU-020 — Cadastro de locais · M · SY
+
+[Índice das HUs](../README.md) · [EP03 — Local do evento](README.md)
+
+**Como** produtor, **quero** cadastrar locais reutilizáveis, **para** não redigitar a cada evento.
+
+<!-- telas -->
+**Tela no protótipo:** A01 Locais · T03 Assistente ⓶ Data e local
+
+<a href="../../../assets/telas/A01.png"><img src="../../../assets/telas/A01.png" alt="A01 · Locais" width="720"></a>
+
+<a href="../../../assets/telas/A01-editar.png"><img src="../../../assets/telas/A01-editar.png" alt="A01 · Cadastro completo do local" width="720"></a>
+
+<a href="../../../assets/telas/T03.png"><img src="../../../assets/telas/T03.png" alt="T03 · Assistente ⓶ Data e local" width="720"></a>
+
+<!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): A01 Locais
+
+<a href="../../../assets/telas/adm/A01.png"><img src="../../../assets/telas/adm/A01.png" alt="A01 · Locais (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
+**Critérios de aceite**
+- **Cadastro completo** (usuário, 04/12/2026). Campos: nome\*, CEP\* (preenche endereço), endereço, número, complemento, bairro, cidade/UF, fuso horário (padrão America/Sao_Paulo), capacidade máxima\* (alvará), acessibilidade (rampa, banheiro adaptado), estacionamento, observações para o comprador e foto.
+- O local não tem mapa nem setores. A capacidade de cada sessão do evento não passa da capacidade máxima do local.
+- O local também pode ser cadastrado **pelo assistente** (T03, `+ Cadastrar novo local`, em linha): nome\*, endereço\*, cidade/UF\* e **capacidade\*** (número inteiro positivo). Ao salvar, o local entra em Cadastros › Locais e fica escolhido para o evento; os demais campos podem ser completados depois em A01.
+- Mudar o local depois não muda eventos já criados.
+- Trocar o local de um evento com vendas, ou usar um local com capacidade menor, mostra o aviso de alterações depois de vendas ([HU-015](../EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)).
+- Mapa de localização (geolocalização) na página do evento.
+- Local em uso por evento não é excluído, só inativado ([HU-177](../EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md)).
+- A lista permite buscar por nome e cidade. Ao salvar, validar endereço, fuso e capacidade inteira positiva. Ao inativá-lo, manter os eventos vinculados consultáveis.

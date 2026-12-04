@@ -92,7 +92,7 @@ O protótipo cobre a administração (eventos, cupons, kits, cadastros, configur
 | Documento | Conteúdo |
 |---|---|
 | [Visão do produto](docs/planejamento/visao-do-produto.md) | Visão, personas, escopo e glossário |
-| [Histórias de usuário](docs/planejamento/historias-de-usuario.md) | Épicos e HUs com critérios de aceite; mapa da administração (menu × telas × HUs) |
+| [Histórias de usuário](docs/planejamento/historias/README.md) | Índice dos épicos e das HUs (um arquivo por HU, com critérios de aceite); mapa da administração (menu × telas × HUs) |
 | [Roadmap](docs/planejamento/roadmap.md) | Priorização (MoSCoW) e releases |
 | [Fluxo de telas](docs/planejamento/fluxo-de-telas.md) | Wireframes da criação de evento, cupom, compra e kits |
 | [Administração](docs/planejamento/administracao.md) | Fluxos administrativos, cadastros e matriz de cobertura do protótipo |

@@ -1,0 +1,111 @@
+# HU-165 — Aplicar cupons de kit na compra de ingressos · M · NV
+
+[Índice das HUs](../README.md) · [EP14 — Kits de ingressos e cupons de kit](README.md)
+
+**Como** comprador que recebeu um cupom de kit, **quero** incluí-lo na tela de compra ao comprar meu ingresso, **para** ter o desconto do kit.
+
+<!-- telas -->
+**Tela no protótipo:** K06 Compra de ingressos
+
+<a href="../../../assets/telas/K06.png"><img src="../../../assets/telas/K06.png" alt="K06 · Comprar com cupom do kit" width="720"></a>
+
+<a href="../../../assets/telas/K07-meia.png"><img src="../../../assets/telas/K07-meia.png" alt="K07 · Cupom de kit na Meia: Cupom não disponível para esta compra" width="720"></a>
+
+<a href="../../../assets/telas/K07-deslogado.png"><img src="../../../assets/telas/K07-deslogado.png" alt="K07 · Cupom do link guardado no carrinho até entrar" width="720"></a>
+
+<a href="../../../assets/telas/K06-gratuito.png"><img src="../../../assets/telas/K06-gratuito.png" alt="K06 · Total R$ 0,00: Confirmar ingresso" width="720"></a>
+
+<a href="../../../assets/telas/K06-varios-cupons.png"><img src="../../../assets/telas/K06-varios-cupons.png" alt="K06 · 3 Inteiras com o mesmo cupom de 100%; total R$ 0,00" width="720"></a>
+
+<a href="../../../assets/telas/K06-esgotado.png"><img src="../../../assets/telas/K06-esgotado.png" alt="K06 · Sábado esgotado, sugestão de domingo" width="720"></a>
+
+<a href="../../../assets/telas/K06-confirmado.png"><img src="../../../assets/telas/K06-confirmado.png" alt="K06 · Compra confirmada: Ver meus ingressos" width="720"></a>
+
+<a href="../../../assets/telas/K06-visitante.png"><img src="../../../assets/telas/K06-visitante.png" alt="K06 · Carrinho do visitante: cupom e continuar pedem login" width="720"></a>
+
+<a href="../../../assets/telas/K06-cinco.png"><img src="../../../assets/telas/K06-cinco.png" alt="K06 · 5 ingressos com 2 cupons: 100% em 3 Inteiras, 20% em 1 e 1 sem cupom; total R$ 144,00" width="720"></a>
+
+<a href="../../../assets/telas/K06-sem-usos.png"><img src="../../../assets/telas/K06-sem-usos.png" alt="K06 · Cupom de kit sem usos restantes" width="720"></a>
+
+<a href="../../../assets/telas/K06-ultimo-uso.png"><img src="../../../assets/telas/K06-ultimo-uso.png" alt="K06 · Último uso usado em outro pedido: nada cobrado, ingresso sem o cupom" width="720"></a>
+
+<!-- /telas -->
+
+**Critérios de aceite**
+```gherkin
+Cenário: Comprar cinco ingressos em um único pedido com quatro cupons
+Dada a sessão de domingo disponível e a Inteira a R$ 80,00, sem taxa de conveniência
+Quando o comprador seleciona cinco Inteiras na tela Compra
+E aplica o cupom de 100% em três ingressos e o cupom de 20% em um, deixando o quinto ingresso sem cupom
+Então o resumo mostra subtotal de R$ 400,00, desconto de R$ 256,00 e total de R$ 144,00
+E o pagamento é feito uma única vez pelo saldo do pedido
+E, após confirmar o pagamento, são emitidos cinco ingressos e são gastos 3 usos do cupom de 100% e 1 uso do cupom de 20%
+
+Cenário: Comprar ingresso com cupom de valor
+Dado a venda de ingressos aberta e a Inteira a R$ 80,00
+E um cupom de kit de R$ 70,00, ainda não usado
+Quando a compradora escolhe na tela de compra a sessão e 1 Inteira
+E inclui o código do cupom no campo "Cupom"
+Então o resumo mostra R$ 80,00 − R$ 70,00 = R$ 10,00, sem taxa de conveniência
+E ao confirmar o pagamento o cupom passa a "Usado", vinculado ao pedido e ao participante
+
+Cenário: Comprar ingresso com cupom gratuito do Kit Expressar
+Dado um cupom de 100% do Kit Expressar, ainda não usado
+Quando o comprador escolhe 1 Inteira (R$ 80,00) de domingo na tela de compra e inclui o cupom
+Então o pedido sai por R$ 0,00 e o botão é "Confirmar ingresso", sem etapa de pagamento
+E o ingresso de domingo aparece "Disponível" em Meus ingressos, com "Abrir ingresso"
+
+Cenário: Link do cupom antes da abertura da venda de ingressos
+Dado a venda de ingressos agendada para 10/11 às 10:00
+Quando o titular abre o link do cupom em 25/10
+Então a tela mostra "A venda de ingressos abre em 10/11 às 10:00"
+E o cupom continua Disponível
+
+Cenário: Link do cupom sem estar logado
+Dado um comprador não logado com o link do cupom EXPR26-G4T7K
+Quando ele entra na conta
+Então volta à tela de compra com o cupom EXPR26-G4T7K preenchido
+
+Cenário: Sessão esgotada
+Dado o sábado 19/12 esgotado e o domingo 20/12 com 235 lugares
+Quando o comprador abre a compra com um cupom de kit
+Então o sábado aparece "Esgotado" e a tela sugere o domingo
+E o cupom continua Disponível
+
+Cenário: Cupom de kit na Meia
+Dado um cupom do Kit Expressar, ainda não usado
+Quando o comprador escolhe 1 Meia na tela de compra e inclui o cupom
+Então a tela mostra "Cupom não disponível para esta compra"
+E o cupom continua "Disponível"
+
+Cenário: Cupom de kit com cupom comum
+Dado o cupom comum "EXPR10-K7P2" aplicado na tela de compra
+Quando o comprador inclui também um cupom do Kit Expressar
+Então a tela mostra "Cupom não disponível para esta compra"
+E o cupom de kit não é aplicado
+
+Cenário: Comprar ingresso com cupom de X% do Kit Expressar
+Dado um cupom de 20% do Kit Expressar, ainda não usado
+Quando a compradora escolhe 1 Inteira (R$ 80,00) na tela de compra e inclui o cupom
+Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
+```
+- A tela **Compra** atende pedidos com ou sem cupons. Cada ingresso pode receber um cupom elegível distinto ou permanecer sem cupom no mesmo pedido. O link do cupom abre essa tela com o código já preenchido.
+- **Compra em 3 etapas** (usuário, 04/12/2026), com o total visível em todas e **Voltar** para editar o pedido:
+  1. **Ingressos:** sessão com disponibilidade, tipo e quantidade, "Tenho um cupom" em cada Inteira e resumo com subtotal, desconto, taxa e total; o desconto aparece no resumo assim que o cupom é aplicado. Botão "Continuar com N ingressos".
+  2. **Participantes:** nome e e-mail de cada ingresso ([HU-051](../EP06-carrinho-checkout-e-pagamento/HU-051-dados-dos-participantes.md)), com "Usar meus dados" no primeiro e o aviso "Enviaremos cada ingresso para o e-mail do participante". Botão "Ir para pagamento".
+  3. **Pagamento:** Pix ou cartão, conforme os meios aceitos ([HU-053](../EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md), [HU-054](../EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md)), com o total visível. Total R$ 0,00: sem meio de pagamento; o botão é **Confirmar ingresso** ([HU-120](../EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)).
+- Confirmado o pagamento, a tela muda para **Compra confirmada** com **Ver meus ingressos** ([HU-060](../EP07-area-do-participante/HU-060-meus-ingressos.md)).
+- **Login e carrinho** (usuário, 04/12/2026): o visitante pode escolher a sessão e adicionar ingressos ao carrinho sem entrar. Para **aplicar cupom** ou **continuar** para os participantes e o pagamento, precisa entrar ou criar a conta ([HU-001](../EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)) e volta à Compra com o carrinho como estava. O carrinho fica gravado na conta e é encontrado ao voltar. O carrinho do visitante não reserva lugar; a reserva começa quando o comprador logado continua da etapa 1 ([HU-050](../EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md)).
+- Quem abre o link do cupom sem estar logado entra ou cria a conta e volta à Compra com o cupom preenchido.
+- A tela de compra mostra a disponibilidade de cada sessão e, no resumo, Inteira, desconto aplicado e total (matriz de UX do comprador, 04/12/2026).
+- **Total R$ 0,00:** a etapa de pagamento só mostra o resumo e o botão **Confirmar ingresso**, sem meio de pagamento; o comprador vai direto ao ingresso pronto ([HU-120](../EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md), [HU-060](../EP07-area-do-participante/HU-060-meus-ingressos.md)).
+- **Sessão esgotada:** a sessão aparece como "Esgotada" e a tela sugere a outra sessão, se tiver lugares (ex.: "Domingo 20/12 tem 235 lugares"). O cupom continua Disponível.
+- Quem usa o cupom pode ser o titular do kit ou qualquer pessoa que recebeu o código; o cupom fica vinculado à conta de quem comprou o ingresso.
+- Cada uso do cupom vale **1 ingresso Inteira** do espetáculo, em qualquer lugar. O mesmo código entra em vários ingressos do pedido até o saldo, e o resumo mostra quantos usos restam (ex.: "usa 1 de 3 restantes"). Sem saldo: "Este cupom não tem mais usos (5 de 5 usados)" (usuário, 04/12/2026).
+- O desconto percentual incide sobre o **preço do ingresso no momento da compra** (usuário, 04/12/2026).
+- Mensagens claras para cupom sem usos restantes, expirado, fora do período ou de outro evento.
+- Pedido não pago ou expirado devolve o cupom ao status "Disponível".
+- O participante do ingresso comprado com cupom pode ser diferente do titular do kit.
+- O cupom vale para qualquer sessão do evento ([HU-015](../EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)): com mais de uma sessão, quem compra escolhe a sessão na tela de compra.
+- Ingresso comprado com cupom de kit **não tem taxa de conveniência**, qualquer que seja o desconto.
+- Sem reserva de lugar: o titular compra junto com o público e senta em qualquer lugar.

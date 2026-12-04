@@ -10,7 +10,7 @@
 | Banco | PostgreSQL | Fonte de verdade para estoque, pedidos, cupons de kit e check-in |
 | Interface | Templates Django + HTMX | Painel, vitrine e checkout responsivos com a identidade M&S do Brasil |
 | API | Django REST Framework com contrato OpenAPI | Check-in móvel e recebimento de eventos de pagamento |
-| Tarefas | Worker assíncrono e Redis | Emissão, e-mail, lembretes, limpeza de reservas e abertura e fechamento das vendas por data (HU-147, HU-181). A escolha entre Celery e Django-Q permanece aberta |
+| Tarefas | Worker assíncrono e Redis | Emissão, e-mail, lembretes, limpeza de reservas e abertura e fechamento das vendas por data ([HU-147](historias/EP02-gestao-de-eventos/HU-147-agendar-publicacao-e-abertura-de-vendas.md), [HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)). A escolha entre Celery e Django-Q permanece aberta |
 | Entrega | Docker Compose e GitHub Actions | Ambientes reproduzíveis e verificações automatizadas |
 
 ## 2. Fluxo de dados
@@ -35,14 +35,14 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 
 | Necessidade | Recurso da Cobranca-API | Observação |
 |---|---|---|
-| Conta e credenciais (HU-007) | `POST /credenciais`: client ID, client secret e certificado (.crt + .key ou .pfx + senha) enviados **uma vez**; volta um token opaco `bapi_…` e os metadados do certificado (CN/CNPJ, validade, ambiente) | **Banco único** para Pix, cartão e boleto. Cada chamada leva o banco e os dados da conta (C6: agência, conta, convênio, carteira; chave Pix). O Gestão de Shows guarda só o token |
-| Pix do pedido (HU-053) | `POST /pix` (cobrança imediata com QR dinâmico) e consulta por `txid` | No banco único (C6, Sicoob, Inter ou Itaú), caminho On |
-| Boleto (HU-057) | Boleto registrado no caminho On | No banco único. O ingresso fica reservado até a compensação (HU-057) |
-| Meios por venda (HU-007) | — | Meios aceitos separados para kits e ingressos; mesmo banco e credencial |
-| Cartão (HU-054) | `POST /checkout`: **link de pagamento hospedado no banco** (crédito/débito, `parcelas`, `parcelas_fixas`, `juros_por`, Pix no mesmo link) | Hoje só no **C6**. O cartão é digitado no site do banco. O comprador escolhe as parcelas na tela de compra; o link sai sempre com `juros_por` = loja e `parcelas_fixas`. Acima do "sem juros até", o valor do link já inclui o acréscimo calculado pelo Gestão de Shows com as taxas do contrato C6 configuradas em S02 (HU-007) |
-| Confirmação (HU-056) | Webhook do banco → Cobranca-API → **evento assinado (HMAC)**, com fila de reenvio | Gravar a chave do evento para nunca confirmar duas vezes |
+| Conta e credenciais ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)) | `POST /credenciais`: client ID, client secret e certificado (.crt + .key ou .pfx + senha) enviados **uma vez**; volta um token opaco `bapi_…` e os metadados do certificado (CN/CNPJ, validade, ambiente) | **Banco único** para Pix, cartão e boleto. Cada chamada leva o banco e os dados da conta (C6: agência, conta, convênio, carteira; chave Pix). O Gestão de Shows guarda só o token |
+| Pix do pedido ([HU-053](historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md)) | `POST /pix` (cobrança imediata com QR dinâmico) e consulta por `txid` | No banco único (C6, Sicoob, Inter ou Itaú), caminho On |
+| Boleto ([HU-057](historias/EP06-carrinho-checkout-e-pagamento/HU-057-pagamento-via-boleto.md)) | Boleto registrado no caminho On | No banco único. O ingresso fica reservado até a compensação ([HU-057](historias/EP06-carrinho-checkout-e-pagamento/HU-057-pagamento-via-boleto.md)) |
+| Meios por venda ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)) | — | Meios aceitos separados para kits e ingressos; mesmo banco e credencial |
+| Cartão ([HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md)) | `POST /checkout`: **link de pagamento hospedado no banco** (crédito/débito, `parcelas`, `parcelas_fixas`, `juros_por`, Pix no mesmo link) | Hoje só no **C6**. O cartão é digitado no site do banco. O comprador escolhe as parcelas na tela de compra; o link sai sempre com `juros_por` = loja e `parcelas_fixas`. Acima do "sem juros até", o valor do link já inclui o acréscimo calculado pelo Gestão de Shows com as taxas do contrato C6 configuradas em S02 ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)) |
+| Confirmação ([HU-056](historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md)) | Webhook do banco → Cobranca-API → **evento assinado (HMAC)**, com fila de reenvio | Gravar a chave do evento para nunca confirmar duas vezes |
 | Não cobrar duas vezes | Cabeçalho `Idempotency-Key` | Usar o número do pedido |
-| Reembolso Pix (HU-063) | Devolução Pix (`PUT /pix/recebidos/{e2eid}/devolucao/{id}`) | |
+| Reembolso Pix ([HU-063](historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md)) | Devolução Pix (`PUT /pix/recebidos/{e2eid}/devolucao/{id}`) | |
 | Conciliação (EP09) | `GET /conciliacao/recebiveis` e `/transacoes` | Confere pedido × pagamento (valor pago e situação); taxas ficam fora do produto |
 | Uma única produtora | Um `tenant_id` fixo + o token `bapi_…` da credencial | Dinheiro direto na conta da produtora |
 
@@ -64,10 +64,10 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 | Valores e datas | Decimal/centavos; datas com fuso | `Decimal`, `DateTimeField` com fuso |
 | LGPD | CPF e telefone protegidos; auditoria | Campo cifrado + auditoria |
 
-A API verifica no servidor a validade da reserva antes de confirmar a venda. O worker faz a limpeza de reservas vencidas. Pagamentos confirmados após a liberação seguem a fila de tratamento financeiro (HU-121).
+A API verifica no servidor a validade da reserva antes de confirmar a venda. O worker faz a limpeza de reservas vencidas. Pagamentos confirmados após a liberação seguem a fila de tratamento financeiro ([HU-121](historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)).
 
 ## 5. Execução
 
-A primeira jornada e as releases estão no [roadmap](roadmap.md). O check-in do MVP funciona online. O comportamento offline da portaria está na Release 2 (HU-072). A tela "Ingresso para entrada" do comprador funciona offline já no MVP (HU-056): a vitrine é um PWA com service worker e grava os ingressos emitidos no aparelho (IndexedDB), apagados ao sair da conta. A reserva padrão de 5 minutos é configurável (HU-050 e HU-112). O boleto segue a janela própria da HU-057.
+A primeira jornada e as releases estão no [roadmap](roadmap.md). O check-in do MVP funciona online. O comportamento offline da portaria está na Release 2 ([HU-072](historias/EP08-check-in-e-credenciamento/HU-072-check-in-offline.md)). A tela "Ingresso para entrada" do comprador funciona offline já no MVP ([HU-056](historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md)): a vitrine é um PWA com service worker e grava os ingressos emitidos no aparelho (IndexedDB), apagados ao sair da conta. A reserva padrão de 5 minutos é configurável ([HU-050](historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) e [HU-112](historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)). O boleto segue a janela própria da [HU-057](historias/EP06-carrinho-checkout-e-pagamento/HU-057-pagamento-via-boleto.md).
 
 Permanecem em aberto a hospedagem da aplicação e da Cobranca-API, o worker (Celery ou Django-Q), o convênio C6 (banco único recomendado, por ser o único com cartão), o teste de parcelas fixas com `juros_por=loja` no sandbox do C6, a conferência das taxas reais do contrato C6 da produtora (inclusive a tarifa do Pix) e o fluxo de estorno do cartão. O esforço de Django está na [estimativa](estimativa.md).

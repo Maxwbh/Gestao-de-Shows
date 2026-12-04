@@ -1,0 +1,38 @@
+# HU-035 — Cortesias · M · SY/OD
+
+[Índice das HUs](../README.md) · [EP04 — Ingressos](README.md)
+
+**Como** produtor, **quero** dar cortesias a convidados, **para** convidar pessoas sem cobrar.
+
+> Decisão do usuário (04/12/2026): **cortesia é feita via cupom ou via kit**. Não existe um ingresso de cortesia separado.
+
+<!-- telas -->
+**Tela no protótipo:** E03 Cortesias
+
+<a href="../../../assets/telas/E03.png"><img src="../../../assets/telas/E03.png" alt="E03 · Cortesias" width="720"></a>
+
+<a href="../../../assets/telas/E03-kit.png"><img src="../../../assets/telas/E03-kit.png" alt="E03 · Cortesia via kit sem cobrança" width="720"></a>
+
+<a href="../../../assets/telas/C01-cortesia.png"><img src="../../../assets/telas/C01-cortesia.png" alt="C01 · Cupons de cortesia na lista de Cupons" width="720"></a>
+
+<a href="../../../assets/telas/K01-emitir.png"><img src="../../../assets/telas/K01-emitir.png" alt="K01 · Emitir kit sem cobrança para a conta do comprador" width="720"></a>
+
+<a href="../../../assets/telas/K01-emitir-sem-conta.png"><img src="../../../assets/telas/K01-emitir-sem-conta.png" alt="K01 · E-mail sem conta de comprador" width="720"></a>
+
+<!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): E03 Cortesias
+
+<a href="../../../assets/telas/adm/E03.png"><img src="../../../assets/telas/adm/E03.png" alt="E03 · Cortesias (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
+**Critérios de aceite**
+- **Via cupom:** a cortesia é um cupom de 100%, de uso único e nominal (nome, e-mail), na Inteira, válido em qualquer sessão. O convidado recebe o cupom por e-mail, entra com a conta de comprador ([HU-001](../EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)) e compra o ingresso por R$ 0,00 na tela de compra normal. O cupom de cortesia aparece também na lista de Cupons (C01), com o tipo "Cortesia", onde pode ser pausado ou cancelado. Todos os cupons de cortesia do evento aparecem, inclusive os já usados (usuário, 04/12/2026).
+- Situação do cupom de cortesia: **Enviado** (aguardando a compra do convidado), **Usado**, **Pausado**, **Cancelado** ou **Expirado** (usuário, 04/12/2026).
+- **Via kit:** o administrador emite um kit sem cobrança (R$ 0,00) para a **conta de comprador** do titular, buscada pelo e-mail; sem conta, não emite e pede que a pessoa crie a conta no site (usuário, 04/12/2026). O kit emitido usa 1 kit do estoque do kit, **conta como kit vendido** (venda é venda, independente do preço; entra com R$ 0,00 no valor pago) e fica na auditoria (usuário, 04/12/2026). Os cupons seguem as regras do kit ([HU-160](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) a [HU-165](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)).
+- A cortesia não reserva lugar: o ingresso só ocupa a capacidade da sessão quando o convidado compra com o cupom.
+- Não há limite separado de cortesias; o limite é a quantidade de cupons emitidos.
+- O cupom de cortesia pode ser cancelado enquanto não for usado. Cupom não usado até o fim das vendas expira.
+- Relatório e lista de participantes marcam a origem "Cortesia" (cupom de cortesia ou kit emitido sem cobrança); não gera receita.

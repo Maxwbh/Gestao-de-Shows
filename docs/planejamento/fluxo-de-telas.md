@@ -1,6 +1,6 @@
 # Fluxo de Telas — Criação de Evento, Cupom, Compra e Kits
 
-Wireframes de baixa fidelidade para orientar UX e desenvolvimento. Cobrem as HUs **HU-140 a HU-147** (criação de evento), **HU-130 a HU-137** (cupons), a jornada de compra do comprador (HU-040 a HU-060) e os kits (EP14).
+Wireframes de baixa fidelidade para orientar UX e desenvolvimento. Cobrem as HUs **[HU-140](historias/EP02-gestao-de-eventos/HU-140-assistente-de-criacao-em-etapas.md) a [HU-147](historias/EP02-gestao-de-eventos/HU-147-agendar-publicacao-e-abertura-de-vendas.md)** (criação de evento), **[HU-130](historias/EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md) a [HU-137](historias/EP10-marketing-e-comunicacao/HU-137-desempenho-do-cupom.md)** (cupons), a jornada de compra do comprador ([HU-040](historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md) a [HU-060](historias/EP07-area-do-participante/HU-060-meus-ingressos.md)) e os kits (EP14).
 No MVP cada sessão tem **1 ingresso do espetáculo** (Inteira ou Meia), sem setor e sem lugar marcado: o público senta em qualquer lugar. Mapa do espaço, setores e lugares numerados ficam para a Release 3; o material está na branch `release-3-mapa-setores`.
 Protótipo navegável: https://claude.ai/artifact/D22ZqddA3Fducb6osScVBQ (privado; compartilhar pelo menu Share).
 Legenda dos wireframes: `[Botão]`, `( ) opção`, `[x] marcado`, `[____]` campo, `▾` lista suspensa, `⓵` etapa.
@@ -43,9 +43,9 @@ flowchart TD
 Regras gerais do assistente:
 - Barra de etapas sempre visível; clicar em uma etapa já visitada leva até ela.
 - "Salvo às HH:MM" no topo após cada salvamento automático.
-- `[Pré-visualizar]` disponível em todas as etapas (HU-142).
+- `[Pré-visualizar]` disponível em todas as etapas ([HU-142](historias/EP02-gestao-de-eventos/HU-142-pre-visualizacao-da-pagina-do-evento.md)).
 - "Mais opções" recolhido por padrão em todas as etapas.
-- No celular (≥ 360 px), as etapas viram uma coluna e os botões ficam fixos no rodapé (HU-146).
+- No celular (≥ 360 px), as etapas viram uma coluna e os botões ficam fixos no rodapé ([HU-146](historias/EP02-gestao-de-eventos/HU-146-criacao-de-evento-pelo-celular.md)).
 
 ### T01 · Lista de eventos
 
@@ -104,7 +104,7 @@ Regras gerais do assistente:
 │                            [Pré-visualizar]        [Próximo →]   │
 └──────────────────────────────────────────────────────────────────┘
 ```
-- Imagens do carrossel (HU-145): até 10, JPG/PNG/WebP até 5 MB cada, mínimo 1200×600. Reordenar por arrastar ou ↑ ↓; a 1ª é a **capa** (vitrine e compartilhamento); `[Definir como capa]` leva a imagem para a 1ª posição; cada imagem tem texto alternativo.
+- Imagens do carrossel ([HU-145](historias/EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md)): até 10, JPG/PNG/WebP até 5 MB cada, mínimo 1200×600. Reordenar por arrastar ou ↑ ↓; a 1ª é a **capa** (vitrine e compartilhamento); `[Definir como capa]` leva a imagem para a 1ª posição; cada imagem tem texto alternativo.
 - Imagem sem texto alternativo mostra aviso no campo e vira item recomendado no checklist.
 - Só o **nome** é obrigatório para criar o rascunho; categoria e ao menos 1 imagem são cobradas no checklist.
 
@@ -139,8 +139,8 @@ Regras gerais do assistente:
 │ [← Voltar]                 [Pré-visualizar]        [Próximo →]   │
 └──────────────────────────────────────────────────────────────────┘
 ```
-- **Novo local (em linha, HU-020):** nome*, endereço*, cidade/UF*, capacidade* → `[Salvar local]` grava em Cadastros › Locais e deixa o local escolhido.
-- Sessões (HU-015): data* e início* obrigatórios; término e abertura dos portões opcionais; capacidade da sessão vem do local e não pode passar dela. `[Duplicar]` copia a sessão logo abaixo; `[Remover]` some quando só há uma sessão.
+- **Novo local (em linha, [HU-020](historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md)):** nome*, endereço*, cidade/UF*, capacidade* → `[Salvar local]` grava em Cadastros › Locais e deixa o local escolhido.
+- Sessões ([HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)): data* e início* obrigatórios; término e abertura dos portões opcionais; capacidade da sessão vem do local e não pode passar dela. `[Duplicar]` copia a sessão logo abaixo; `[Remover]` some quando só há uma sessão.
 - Erros no campo: "A data precisa estar no futuro"; "Mesma data e horário da Sessão 1"; "Capacidade maior que a do local (600)".
 
 ### T04 · ⓷ Ingresso
@@ -182,9 +182,9 @@ Regras gerais do assistente:
 │ [← Voltar]                 [Pré-visualizar]        [Próximo →]   │
 └──────────────────────────────────────────────────────────────────┘
 ```
-- Os modelos **preenchem o formulário** do ingresso (HU-144); nada é salvo até `[Salvar ingresso]`. `[Editar]` abre o mesmo formulário com o ingresso salvo; `[Excluir]` só enquanto não houver vendas.
-- Meia-entrada configurável no ingresso (HU-032, HU-171): liga/desliga, tipos aceitos, regra de preço e máximo de meias por sessão. O máximo começa vazio (sem limite); abaixo de 40% mostra só um alerta, sem bloquear.
-- Quantidade por sessão não passa da capacidade da sessão (erro no campo). Período de vendas segue a abertura da venda de ingressos (HU-181) ou datas próprias.
+- Os modelos **preenchem o formulário** do ingresso ([HU-144](historias/EP02-gestao-de-eventos/HU-144-criacao-rapida-de-ingressos.md)); nada é salvo até `[Salvar ingresso]`. `[Editar]` abre o mesmo formulário com o ingresso salvo; `[Excluir]` só enquanto não houver vendas.
+- Meia-entrada configurável no ingresso ([HU-032](historias/EP04-ingressos/HU-032-meia-entrada.md), [HU-171](historias/EP15-cadastros-da-administracao/HU-171-tipos-de-entrada-e-regras-de-meia-entrada.md)): liga/desliga, tipos aceitos, regra de preço e máximo de meias por sessão. O máximo começa vazio (sem limite); abaixo de 40% mostra só um alerta, sem bloquear.
+- Quantidade por sessão não passa da capacidade da sessão (erro no campo). Período de vendas segue a abertura da venda de ingressos ([HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)) ou datas próprias.
 - Não existe lote (usuário, 04/12/2026): cada ingresso tem um preço só, sem virada.
 - Não há campo de setor: Inteira e Meia consomem a mesma capacidade da sessão, e o público senta em qualquer lugar.
 - PCD e cadeirantes ficam fora do sistema no MVP: a equipe acomoda quem precisa na entrada.
@@ -219,10 +219,10 @@ Regras gerais do assistente:
 │ "A venda de kits só abre com 1 kit e a conta de recebimento."    │
 └──────────────────────────────────────────────────────────────────┘
 ```
-- Checklist em dois grupos (HU-012, HU-143), como no protótipo. **Para publicar:** nome e categoria, ao menos 1 imagem, sessões e local; só estes itens desabilitam `[Publicar evento]`. **Para abrir as vendas** (não bloqueiam a publicação): conta de recebimento (venda de kits e venda de ingressos pagos), ao menos 1 kit (venda de kits) e ao menos 1 ingresso (venda de ingressos).
-- Venda de kits e venda de ingressos abrem e fecham separadas, por botão ou por data (HU-181). Sugestão do protótipo: kits abrem 90 dias antes da 1ª sessão e ficam 30 dias abertos; ingressos abrem 30 a 40 dias antes. Publicado com as vendas fechadas, o evento mostra "Vendas em breve" e a data da próxima abertura.
+- Checklist em dois grupos ([HU-012](historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md), [HU-143](historias/EP02-gestao-de-eventos/HU-143-checklist-de-publicacao.md)), como no protótipo. **Para publicar:** nome e categoria, ao menos 1 imagem, sessões e local; só estes itens desabilitam `[Publicar evento]`. **Para abrir as vendas** (não bloqueiam a publicação): conta de recebimento (venda de kits e venda de ingressos pagos), ao menos 1 kit (venda de kits) e ao menos 1 ingresso (venda de ingressos).
+- Venda de kits e venda de ingressos abrem e fecham separadas, por botão ou por data ([HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)). Sugestão do protótipo: kits abrem 90 dias antes da 1ª sessão e ficam 30 dias abertos; ingressos abrem 30 a 40 dias antes. Publicado com as vendas fechadas, o evento mostra "Vendas em breve" e a data da próxima abertura.
 - Itens pendentes levam diretamente à etapa ou ao cadastro correspondente; ao concluir, o usuário volta à revisão.
-- `[+ Criar cupom de lançamento]` abre o painel **Novo cupom** com o evento já selecionado: código, desconto e **Vale para: (•) Inteira e Meia ( ) Só Inteira ( ) Só Meia** (HU-130). O resumo mostra o exemplo ("Inteira R$ 80,00 → R$ 72,00 · Meia R$ 40,00 sem desconto"); ao salvar ou fechar, retorna à revisão.
+- `[+ Criar cupom de lançamento]` abre o painel **Novo cupom** com o evento já selecionado: código, desconto e **Vale para: (•) Inteira e Meia ( ) Só Inteira ( ) Só Meia** ([HU-130](historias/EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md)). O resumo mostra o exemplo ("Inteira R$ 80,00 → R$ 72,00 · Meia R$ 40,00 sem desconto"); ao salvar ou fechar, retorna à revisão.
 - O resumo e a prévia aplicam o desconto só no tipo escolhido.
 
 ### T06 · Pré-visualização (HU-142)
@@ -384,7 +384,7 @@ flowchart TD
 
 ## 3. Visão do comprador
 
-Jornada de compra do participante, do link ou da vitrine até o ingresso com QR Code. Cobre HU-040 a HU-042, HU-050 a HU-056, HU-060 e HU-120 a HU-122. Tudo em web responsivo, pensado primeiro para o celular.
+Jornada de compra do participante, do link ou da vitrine até o ingresso com QR Code. Cobre [HU-040](historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md) a [HU-042](historias/EP05-vitrine-e-descoberta/HU-042-pagina-do-evento.md), [HU-050](historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) a [HU-056](historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md), [HU-060](historias/EP07-area-do-participante/HU-060-meus-ingressos.md) e [HU-120](historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md) a [HU-122](historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md). Tudo em web responsivo, pensado primeiro para o celular.
 
 ### 3.1 Fluxo
 
@@ -414,11 +414,11 @@ flowchart TD
     ING --> PORT["Portaria lê o QR (HU-070)"]
 ```
 - **Comprar o kit libera cupons; o ingresso com QR Code só existe depois da compra para uma sessão** (matriz de UX do comprador, 04/12/2026).
-- O comprador entra no site pela lista de eventos (B01). Logado, vê só Eventos · Meus kits · Meus ingressos; perfil e Sair ficam no menu da conta (HU-040).
+- O comprador entra no site pela lista de eventos (B01). Logado, vê só Eventos · Meus kits · Meus ingressos; perfil e Sair ficam no menu da conta ([HU-040](historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)).
 - **Ingresso para entrada** (B09) é a tela com o QR Code; **Comprovante de pagamento** é o registro financeiro do pedido, aberto em Meus ingressos.
-- Comprar kit ou ingresso exige estar logado como comprador (HU-001). Não há compra como convidado. Os dados do titular vêm da conta.
-- Caminho do kit: comprar o kit → Meus kits → comprar o ingresso Inteira com o cupom, quando a venda de ingressos abrir (HU-181).
-- Os meios de pagamento do kit e do ingresso são configurados separados em S02 (HU-007).
+- Comprar kit ou ingresso exige estar logado como comprador ([HU-001](historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)). Não há compra como convidado. Os dados do titular vêm da conta.
+- Caminho do kit: comprar o kit → Meus kits → comprar o ingresso Inteira com o cupom, quando a venda de ingressos abrir ([HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)).
+- Os meios de pagamento do kit e do ingresso são configurados separados em S02 ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)).
 
 ### B01 · Vitrine e busca (HU-040, HU-041)
 
@@ -495,8 +495,8 @@ flowchart TD
 │                               [Continuar →]  │
 └──────────────────────────────────────────────┘
 ```
-- O comprador chega aqui logado (HU-001): entrou com e-mail e senha ou login social, ou criou a conta. `[x] Usar meus dados` preenche com os dados da conta.
-- Por ingresso: nome e e-mail do participante; o CPF fica vinculado ao do comprador e não é pedido (HU-051). Cada participante recebe o próprio ingresso.
+- O comprador chega aqui logado ([HU-001](historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)): entrou com e-mail e senha ou login social, ou criou a conta. `[x] Usar meus dados` preenche com os dados da conta.
+- Por ingresso: nome e e-mail do participante; o CPF fica vinculado ao do comprador e não é pedido ([HU-051](historias/EP06-carrinho-checkout-e-pagamento/HU-051-dados-dos-participantes.md)). Cada participante recebe o próprio ingresso.
 
 ### B06 · Pagamento (HU-052 a HU-055)
 
@@ -528,11 +528,11 @@ flowchart TD
 ```
 - Como na B02, o exemplo supõe taxa de conveniência de 10%. Sem taxa (padrão da Expressar), a linha não aparece.
 - Cupom inválido, expirado ou esgotado: mensagem com o motivo e a compra segue sem desconto.
-- Cupom de kit com outro cupom, ou na Meia: "Cupom não disponível para esta compra"; o cupom de kit não é aplicado (HU-164, HU-165).
-- Só aparecem os meios de pagamento aceitos para ingressos (S02, HU-007).
-- Cartão: o comprador escolhe as parcelas aqui e paga num link do C6 (HU-054); o cartão é digitado no site do banco e não passa pelo Gestão de Shows.
-- Parcelas do cartão: cada opção mostra parcela, acréscimo e total antes de pagar (CDC). Até o "sem juros até", o valor do pedido; acima, total = (pedido + tarifa) ÷ (1 − (taxa base + adicional × N)), com as taxas do contrato C6 em S02 (HU-007). Para um ingresso Inteira de R$ 80,00 com os padrões: "7x de R$ 13,02 · total R$ 91,12 (acréscimo de 13,90%)". O link do C6 sai sempre com `juros_por=loja` e parcelas fixas.
-- Pedido gratuito pula o pagamento e vai para a confirmação (HU-120).
+- Cupom de kit com outro cupom, ou na Meia: "Cupom não disponível para esta compra"; o cupom de kit não é aplicado ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)).
+- Só aparecem os meios de pagamento aceitos para ingressos (S02, [HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)).
+- Cartão: o comprador escolhe as parcelas aqui e paga num link do C6 ([HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md)); o cartão é digitado no site do banco e não passa pelo Gestão de Shows.
+- Parcelas do cartão: cada opção mostra parcela, acréscimo e total antes de pagar (CDC). Até o "sem juros até", o valor do pedido; acima, total = (pedido + tarifa) ÷ (1 − (taxa base + adicional × N)), com as taxas do contrato C6 em S02 ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)). Para um ingresso Inteira de R$ 80,00 com os padrões: "7x de R$ 13,02 · total R$ 91,12 (acréscimo de 13,90%)". O link do C6 sai sempre com `juros_por=loja` e parcelas fixas.
+- Pedido gratuito pula o pagamento e vai para a confirmação ([HU-120](historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)).
 
 ### B07 · Pedido confirmado (HU-056, HU-120 a HU-122)
 
@@ -552,8 +552,8 @@ flowchart TD
 └──────────────────────────────────────────────┘
 ```
 - Um QR Code assinado por ingresso; Pix confirmado pelo aviso de pagamento da Cobranca-API.
-- `[Adicionar à carteira]` é da Release 3 (HU-064).
-- Se a emissão ou o e-mail falhar, o pedido fica "Confirmado — emissão pendente" e o sistema reprocessa (HU-122); o comprador vê os ingressos assim que emitidos.
+- `[Adicionar à carteira]` é da Release 3 ([HU-064](historias/EP07-area-do-participante/HU-064-ingresso-na-carteira-digital.md)).
+- Se a emissão ou o e-mail falhar, o pedido fica "Confirmado — emissão pendente" e o sistema reprocessa ([HU-122](historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md)); o comprador vê os ingressos assim que emitidos.
 
 ### 3.2 Cupom na compra (HU-052 / HU-134)
 
@@ -573,9 +573,9 @@ flowchart LR
 
 Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K07 · Kits (comprador)", na faixa "Venda de kits". A K07 é uma variação da tela Compra com desconto percentual e cartão em 10x. A opção **5 ingressos** na K06 simula cinco Inteiras de R$ 80,00 no mesmo pedido, com o cupom de 100% em três ingressos, o de 20% em um e um ingresso sem cupom: subtotal R$ 400,00, descontos R$ 256,00, total R$ 144,00, sem taxa de conveniência no exemplo. As capturas `K07-meia` (cupom de kit na Meia) e `K07-deslogado` (comprador sem login) mostram outros estados da mesma tela.
 
-A venda de kits abre antes da venda de ingressos; cada uma abre e fecha separada, por botão ou por data (HU-181). Exemplo 2026: kits de 20/09 a 20/10; ingressos a partir de 10/11.
+A venda de kits abre antes da venda de ingressos; cada uma abre e fecha separada, por botão ou por data ([HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)). Exemplo 2026: kits de 20/09 a 20/10; ingressos a partir de 10/11.
 
-Exemplo principal: **Kit Expressar** (definição do usuário, 03/12/2026): cada kit gera 2 cupons, um de 100% com 5 usos e um de X% com 10 usos; cada uso vale 1 ingresso Inteira do espetáculo (usuário, 04/12/2026); X definido no cadastro ou informado depois pelo administrador (K03, HU-162). Enquanto houver desconto a definir, a venda de ingressos não abre (usuário, 04/12/2026). Sem reserva de lugares: o público senta em qualquer lugar.
+Exemplo principal: **Kit Expressar** (definição do usuário, 03/12/2026): cada kit gera 2 cupons, um de 100% com 5 usos e um de X% com 10 usos; cada uso vale 1 ingresso Inteira do espetáculo (usuário, 04/12/2026); X definido no cadastro ou informado depois pelo administrador (K03, [HU-162](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md)). Enquanto houver desconto a definir, a venda de ingressos não abre (usuário, 04/12/2026). Sem reserva de lugares: o público senta em qualquer lugar.
 
 ### 4.1 Fluxo do processo de ponta a ponta
 
@@ -635,41 +635,41 @@ stateDiagram-v2
 
 | Tela | O que faz | HUs |
 |---|---|---|
-| K01 · Kits do evento | Lista de kits com vendidos, usos gastos e restantes, status e indicadores (só informação; cada cupom vale para qualquer sessão) | HU-167 |
-| K02 · Novo kit (painel lateral) | Cadastro livre de itens, com atalho opcional "Preencher com um exemplo" (o primeiro é o Kit Expressar), itens com quantidade, tipo de desconto, validade e "desconto extra" (cupom só na Inteira), resumo em texto | HU-160, HU-161 |
-| K03 · Definir desconto pendente | Alerta de desconto pendente (ex.: X% do Kit Expressar) e confirmação do valor; a venda de ingressos só abre depois da definição | HU-162 |
-| K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra logado e sem taxa de conveniência | HU-163, HU-168 |
-| K05 · Meus kits | Um cupom por item do kit com o saldo de usos ("2 de 5 usados · restam 3"), quem usou, copiar código ou link, usar, enviar | HU-164 |
-| K06 · Compra de ingressos | Compra em 3 etapas (Ingressos → Participantes → Pagamento) com total visível e Voltar; o visitante monta o carrinho, e cupom ou continuar pedem login (carrinho gravado, sem reserva até continuar); campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, erros de cupom (não há cupom a definir: a venda de ingressos só abre com os descontos definidos) | HU-165 |
-| K07 · Compra com cartão parcelado | A mesma tela com cupom de % e cartão em 10x: parcela, acréscimo e total antes de pagar no link do C6 | HU-054, HU-165 |
+| K01 · Kits do evento | Lista de kits com vendidos, usos gastos e restantes, status e indicadores (só informação; cada cupom vale para qualquer sessão) | [HU-167](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-167-painel-de-kits.md) |
+| K02 · Novo kit (painel lateral) | Cadastro livre de itens, com atalho opcional "Preencher com um exemplo" (o primeiro é o Kit Expressar), itens com quantidade, tipo de desconto, validade e "desconto extra" (cupom só na Inteira), resumo em texto | [HU-160](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md), [HU-161](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-161-regras-de-desconto-e-validade-por-item.md) |
+| K03 · Definir desconto pendente | Alerta de desconto pendente (ex.: X% do Kit Expressar) e confirmação do valor; a venda de ingressos só abre depois da definição | [HU-162](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md) |
+| K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra logado e sem taxa de conveniência | [HU-163](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md), [HU-168](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md) |
+| K05 · Meus kits | Um cupom por item do kit com o saldo de usos ("2 de 5 usados · restam 3"), quem usou, copiar código ou link, usar, enviar | [HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
+| K06 · Compra de ingressos | Compra em 3 etapas (Ingressos → Participantes → Pagamento) com total visível e Voltar; o visitante monta o carrinho, e cupom ou continuar pedem login (carrinho gravado, sem reserva até continuar); campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, erros de cupom (não há cupom a definir: a venda de ingressos só abre com os descontos definidos) | [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) |
+| K07 · Compra com cartão parcelado | A mesma tela com cupom de % e cartão em 10x: parcela, acréscimo e total antes de pagar no link do C6 | [HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) |
 
 ### 4.4 O que mais seria necessário
 
 Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra de negócio ou dinheiro e precisam de decisão antes de construir.
 
 **Regras de negócio — antes do MVP**
-1. ~~**Cupom de 100% não usado.**~~ Decidido em 04/12/2026: cupom não usado até o fim das vendas expira, sem reembolso nem crédito (HU-164).
-2. ~~**Preço de referência do desconto.**~~ Decidido em 04/12/2026: o desconto percentual incide sobre o preço do ingresso no momento da compra (HU-161, HU-165). Não existe lote (04/12/2026).
-3. ~~**Meia-entrada.**~~ Decidido em 04/12/2026: o cupom de kit vale só na Inteira; na Meia, "Cupom não disponível para esta compra" (HU-164, HU-165). Por isso, o cupom de kit não afeta o máximo de Meias.
-4. ~~**Arrependimento e reembolso (CDC art. 49).**~~ Decidido em 04/12/2026: o kit só é reembolsado inteiro e só se nenhum uso dos cupons foi feito; não há reembolso parcial (HU-082).
-5. ~~**Evento cancelado ou adiado.**~~ Decidido: no cancelamento, o kit só é reembolsado se nenhum uso dos cupons foi feito (HU-018, HU-082); ingressos comprados com cupom seguem a regra dos ingressos. No adiamento, ingressos e cupons de kit continuam válidos para a nova data (HU-017).
-6. **Preço do Kit Expressar.** O protótipo usa R$ 400,00 (fictício); confirmar o preço real. ~~Kit de graça~~ decidido em 04/12/2026: cortesia é feita via cupom ou via kit emitido sem cobrança (HU-035, HU-163).
-7. ~~**Cupom de desconto extra (ex.: 10% do Exemplo 1).**~~ Decidido em 04/12/2026: o kit gera um cupom por item com quantidade de usos ou ilimitado; o 10% do Exemplo 1 é ilimitado e vale em várias compras, cada uso para 1 Inteira (HU-164, HU-165).
+1. ~~**Cupom de 100% não usado.**~~ Decidido em 04/12/2026: cupom não usado até o fim das vendas expira, sem reembolso nem crédito ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)).
+2. ~~**Preço de referência do desconto.**~~ Decidido em 04/12/2026: o desconto percentual incide sobre o preço do ingresso no momento da compra ([HU-161](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-161-regras-de-desconto-e-validade-por-item.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)). Não existe lote (04/12/2026).
+3. ~~**Meia-entrada.**~~ Decidido em 04/12/2026: o cupom de kit vale só na Inteira; na Meia, "Cupom não disponível para esta compra" ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)). Por isso, o cupom de kit não afeta o máximo de Meias.
+4. ~~**Arrependimento e reembolso (CDC art. 49).**~~ Decidido em 04/12/2026: o kit só é reembolsado inteiro e só se nenhum uso dos cupons foi feito; não há reembolso parcial ([HU-082](historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)).
+5. ~~**Evento cancelado ou adiado.**~~ Decidido: no cancelamento, o kit só é reembolsado se nenhum uso dos cupons foi feito ([HU-018](historias/EP02-gestao-de-eventos/HU-018-cancelar-evento.md), [HU-082](historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)); ingressos comprados com cupom seguem a regra dos ingressos. No adiamento, ingressos e cupons de kit continuam válidos para a nova data ([HU-017](historias/EP02-gestao-de-eventos/HU-017-adiar-evento.md)).
+6. **Preço do Kit Expressar.** O protótipo usa R$ 400,00 (fictício); confirmar o preço real. ~~Kit de graça~~ decidido em 04/12/2026: cortesia é feita via cupom ou via kit emitido sem cobrança ([HU-035](historias/EP04-ingressos/HU-035-cortesias.md), [HU-163](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md)).
+7. ~~**Cupom de desconto extra (ex.: 10% do Exemplo 1).**~~ Decidido em 04/12/2026: o kit gera um cupom por item com quantidade de usos ou ilimitado; o 10% do Exemplo 1 é ilimitado e vale em várias compras, cada uso para 1 Inteira ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)).
 
 **Segurança e controle**
-8. ~~**Limite por CPF.**~~ Decidido em 04/12/2026: sem limite por CPF (HU-112).
-9. ~~**Cupom vazado.**~~ Decidido em 04/12/2026: o comprador não cancela cupom; fala com a organização, e o administrador cancela o cupom não usado e emite outro para o titular (HU-164).
-10. **Papéis.** Quem pode definir um desconto pendente e estornar kits: só o administrador ou também o financeiro? Registrar na auditoria (HU-113).
+8. ~~**Limite por CPF.**~~ Decidido em 04/12/2026: sem limite por CPF ([HU-112](historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)).
+9. ~~**Cupom vazado.**~~ Decidido em 04/12/2026: o comprador não cancela cupom; fala com a organização, e o administrador cancela o cupom não usado e emite outro para o titular ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)).
+10. **Papéis.** Quem pode definir um desconto pendente e estornar kits: só o administrador ou também o financeiro? Registrar na auditoria ([HU-113](historias/EP12-administracao-do-sistema-e-lgpd/HU-113-trilha-de-auditoria.md)).
 
 **Financeiro e fiscal**
 11. **Receita do kit no borderô.** Como o valor do kit entra no relatório de vendas, na conciliação e na base de impostos (ISS) e de direitos autorais (ECAD)? Sugestão: ratear o preço do kit entre os ingressos.
 12. **Nota fiscal / recibo** do kit para empresas que compram pacotes.
-13. ~~**Parcelamento no cartão** para kits caros.~~ Decidido: o kit é pago pelos meios aceitos para kits em S02 (Pix, cartão em até 12x, boleto), configurados separadamente dos meios do ingresso (HU-007, HU-163).
+13. ~~**Parcelamento no cartão** para kits caros.~~ Decidido: o kit é pago pelos meios aceitos para kits em S02 (Pix, cartão em até 12x, boleto), configurados separadamente dos meios do ingresso ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md), [HU-163](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md)).
 
 **Comunicação**
-14. E-mails novos: compra do kit com os cupons, desconto definido (item a definir), lembrete de usos restantes (7 dias e 1 dia antes do fim das vendas; decidido, HU-164).
+14. E-mails novos: compra do kit com os cupons, desconto definido (item a definir), lembrete de usos restantes (7 dias e 1 dia antes do fim das vendas; decidido, [HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)).
 
-**HUs sugeridas a partir disto:** lembretes de cupons não usados (item 14) — incluído na HU-164 (04/12/2026).
+**HUs sugeridas a partir disto:** lembretes de cupons não usados (item 14) — incluído na [HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) (04/12/2026).
 
 ---
 
@@ -677,5 +677,5 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 
 1. Painel lateral (C02) ou página inteira no celular? Sugestão: tela cheia abaixo de 768 px.
 2. Formato do código gerado automaticamente (prefixo pelo nome do evento?).
-3. ~~Publicação sem conta de recebimento para eventos **gratuitos**: confirmar que é permitida.~~ Decidido em 04/12/2026: publicar não exige a conta; ela é exigida para abrir a venda de kits e, se houver ingresso pago, a de ingressos (HU-012).
+3. ~~Publicação sem conta de recebimento para eventos **gratuitos**: confirmar que é permitida.~~ Decidido em 04/12/2026: publicar não exige a conta; ela é exigida para abrir a venda de kits e, se houver ingresso pago, a de ingressos ([HU-012](historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md)).
 4. Validar os wireframes com 3 a 5 produtores antes do protótipo de alta fidelidade.
