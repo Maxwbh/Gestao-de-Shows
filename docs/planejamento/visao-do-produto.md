@@ -9,7 +9,7 @@ Produtores de shows de pequeno e médio porte dependem de plataformas de terceir
 Construir o sistema próprio de **uma única produtora**, que cubra o ciclo completo de um show:
 
 1. **Planejar** o evento (datas, local, capacidade, equipe).
-2. **Vender** ingressos online (lotes, meia-entrada, cupons, combos) com checkout simples.
+2. **Vender** ingressos online (lotes, meia-entrada, cupons e kits) com checkout simples.
 3. **Operar** o dia do evento (check-in por QR Code, credenciamento, controle de lotação).
 4. **Fechar** o evento (financeiro, conciliação, relatórios, pós-evento).
 
@@ -105,7 +105,7 @@ O módulo de Eventos do Odoo 20 é uma referência funcional. A stack está em [
 |---|---|
 | Evento | Show com uma ou mais sessões (datas/horários) |
 | Sessão | Ocorrência específica do evento em data/hora/local |
-| Tipo de ingresso | Categoria vendável (Inteira, Meia, Combo). No MVP, 1 ingresso do espetáculo por sessão, sem lugar marcado |
+| Tipo de ingresso | Categoria vendável (Inteira, Meia). No MVP, 1 ingresso do espetáculo por sessão, sem lugar marcado |
 | Kit | Pacote de cupons de desconto do evento, vendido antes da venda de ingressos |
 | Cupom de kit | Cupom individual de uso único gerado pela venda do kit; dá desconto (R$ ou %, até 100%) na compra de 1 ingresso Inteira, em qualquer sessão; expira no fim das vendas se não for usado |
 | Lote | Faixa de preço/quantidade/período de um tipo de ingresso |

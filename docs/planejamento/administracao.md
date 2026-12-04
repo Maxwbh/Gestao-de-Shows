@@ -66,7 +66,7 @@ flowchart TD
 | T01 | Eventos · Meus eventos | HU-010, HU-011, HU-012, HU-140 | Evento, Sessões, Local, Estágio |
 | E01 | Eventos · Painel do evento | HU-100, HU-167 | Evento, Sessão, Vendidos, Disponíveis |
 | E02 | Eventos · Participantes | HU-101 | Participante, Ingresso, Status |
-| E03 | Eventos · Cortesias | HU-035, HU-174 | Destinatário, E-mail, Sessão, Quantidade |
+| E03 | Eventos · Cortesias | HU-035, HU-174 | Cupom de cortesia (100%, uso único): Destinatário, E-mail, Parceiro (opcional), Quantidade · ou emitir kit sem cobrança |
 | E04 | Eventos · Perguntas de inscrição | HU-016 | Pergunta, Escopo, Obrigatória |
 | E05 | Eventos · Adiar ou cancelar | HU-017, HU-018 | Evento, Nova data, Motivo |
 | E06 | Eventos · Equipe da portaria | HU-176 | Operador, Evento, Acesso |

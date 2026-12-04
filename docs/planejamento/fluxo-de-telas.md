@@ -488,7 +488,7 @@ flowchart TD
 ### B03 · Quantidade
 
 - É a própria lista de ingressos da **B02** com os seletores `[− n +]`.
-- Respeita mín./máx. por pedido e limite por CPF; ao esgotar a capacidade da sessão, o ingresso mostra "Esgotado" e oferece a lista de espera (Release 3).
+- Respeita mín./máx. por pedido (sem limite por CPF); ao esgotar a capacidade da sessão, o ingresso mostra "Esgotado" e oferece a lista de espera (Release 3).
 
 ### B05 · Dados dos participantes (HU-051, HU-016)
 
@@ -675,11 +675,11 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 3. ~~**Meia-entrada.**~~ Decidido em 04/12/2026: o cupom de kit vale só na Inteira; na Meia, "Cupom não disponível para esta compra" (HU-164, HU-165). Por isso, o cupom de kit não afeta o máximo de Meias.
 4. ~~**Arrependimento e reembolso (CDC art. 49).**~~ Decidido em 04/12/2026: o kit só é reembolsado inteiro e só se nenhum cupom foi usado; não há reembolso parcial (HU-082).
 5. ~~**Evento cancelado ou adiado.**~~ Decidido: no cancelamento, o kit só é reembolsado se nenhum cupom foi usado (HU-018, HU-082); ingressos comprados com cupom seguem a regra dos ingressos. No adiamento, ingressos e cupons de kit continuam válidos para a nova data (HU-017).
-6. **Preço do Kit Expressar.** O protótipo usa R$ 400,00 (fictício). Confirmar o preço real e se algum kit pode ser distribuído de graça (aí vira cortesia, não venda).
+6. **Preço do Kit Expressar.** O protótipo usa R$ 400,00 (fictício); confirmar o preço real. ~~Kit de graça~~ decidido em 04/12/2026: cortesia é feita via cupom ou via kit emitido sem cobrança (HU-035, HU-163).
 7. ~~**Cupom de desconto extra (ex.: 10% do Exemplo 1).**~~ Decidido: como todo cupom de kit, vale para 1 ingresso Inteira, uma única vez (HU-165).
 
 **Segurança e controle**
-8. **Limite de kits por CPF** e antifraude, para evitar revenda por cambistas.
+8. ~~**Limite por CPF.**~~ Decidido em 04/12/2026: sem limite por CPF (HU-112).
 9. **Cupom vazado.** O titular pode cancelar um cupom não usado e gerar outro? Hoje o cupom é "ao portador".
 10. **Papéis.** Quem pode definir um desconto pendente e estornar kits: só o administrador ou também o financeiro? Registrar na auditoria (HU-113).
 
@@ -691,7 +691,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 **Comunicação**
 14. E-mails novos: compra do kit com os cupons, desconto definido (item a definir), lembrete de cupons não usados (7 dias e 1 dia antes do evento ou do fim da validade).
 
-**HUs sugeridas a partir disto:** limite de kits por CPF (item 8), cancelar e reemitir cupom (item 9), lembretes de cupons não usados (item 14).
+**HUs sugeridas a partir disto:** cancelar e reemitir cupom (item 9), lembretes de cupons não usados (item 14).
 
 ---
 
