@@ -475,11 +475,9 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
 // kits da demonstração. def = desconto "a definir" já definido pelo ADM (valor e data); vale a partir dessa data
 function kitRows() {
   return [
-    { id: 'k1', evt: 'e26', name: 'Kit Expressar 2026', price: 400, cap: 150, sold: 120, open: false,
-      lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'pct', val: 20 }], used: [452, 168],
-      saleIni: '20/09/2026', saleFim: '20/10/2026', useMode: 'fim', useIni: '', useFim: '', note: 'X definido no cadastro' },
-    { id: 'k2', evt: 'e26', name: 'Kit Expressar 2026 · 2º lote', price: 400, cap: 50, sold: 31, open: false,
-      lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'tbd', val: 0 }], used: [89, 0], def: { val: 20, on: '05/11/2026' },
+    // um kit só (não há lote de kit). free = emitidos sem cobrança (entram em sold, não no valor pago)
+    { id: 'k1', evt: 'e26', name: 'Kit Expressar 2026', desc: '5 ingressos Inteira gratuitos e desconto em mais 10 ingressos Inteira, em qualquer sessão.', price: 400, cap: 180, sold: 151, free: 0, open: false,
+      lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'tbd', val: 0 }], used: [541, 168], def: { val: 20, on: '05/11/2026' },
       saleIni: '20/09/2026', saleFim: '20/10/2026', useMode: 'fim', useIni: '', useFim: '', note: '' }
   ];
 }
@@ -491,12 +489,13 @@ class Component extends DCLogic {
       // cenário (protótipo): hoje = 04/12, venda de ingressos aberta; nov01 = 01/11, antes da abertura (agendada 10/11 10:00)
       cen: 'hoje', fEvt: 'all', fSit: 'all', toast: '', toastId: '', seq: 3,
       // formulário (K02): drawer = formulário aberto; sem fromList = aberto pelo painel do evento (evento preenchido)
-      drawer: false, fromList: false, evt: 'e26', review: false,
-      fName: 'Kit Expressar 2026 · 3º lote', fPrice: '400,00', fCap: '50',
-      lines: [{ qty: '5', type: 'pct', val: '100' }, { qty: '10', type: 'pct', val: '20' }],
+      // editId = kit existente em edição (K02-editar); com vendas, só dados de venda mudam
+      drawer: false, fromList: false, evt: 'e26', review: false, editId: '',
+      fName: 'Kit Família 2026', fDesc: '', fPrice: '250,00', fCap: '40',
+      lines: [{ qty: '2', type: 'pct', val: '100' }, { qty: '6', type: 'pct', val: '20' }],
       fSaleIni: '20/09/2026', fSaleFim: '20/10/2026', useMode: 'fim', fUseIni: '10/11/2026', fUseFim: '20/12/2026',
       // diálogo Definir desconto (K03)
-      defOpen: false, defKit: 'k2', defPick: '',
+      defOpen: false, defKit: 'k1', defPick: '',
       // diálogo Emitir sem cobrança: sempre para uma conta de comprador existente
       giftOpen: false, giftKit: 'k1', giftEmail: '', giftSearched: false, giftMotivo: '',
       // K08 · buscar cupom de kit; regerar (HU-183): regOpen = diálogo, regDone = já regerado
@@ -549,7 +548,7 @@ class Component extends DCLogic {
       lines: d ? r.lines.map(l => l.type === 'tbd' ? { ...l, type: 'pct', val: r.def.val } : l) : r.lines,
       used: nov ? r.used.map(() => 0) : r.used, note: d ? 'X definido pelo ADM em ' + r.def.on.slice(0, 5) : r.note }; };
     const R = s.rows.map(eff);
-    const CEN = { hoje: ['Hoje (04/12)', ''], nov01: ['Antes da abertura da venda de ingressos (01/11)', 'Cenário de 01/11/2026: venda de kits encerrada em 20/10, venda de ingressos agendada para 10/11 às 10:00 e o 2º lote com desconto a definir. Nenhum uso de cupom ainda.'] };
+    const CEN = { hoje: ['Hoje (04/12)', ''], nov01: ['Antes da abertura da venda de ingressos (01/11)', 'Cenário de 01/11/2026: venda de kits encerrada em 20/10, venda de ingressos agendada para 10/11 às 10:00 e o Kit Expressar 2026 com o X% ainda a definir (definido em 05/11: 20%). Nenhum uso de cupom ainda.'] };
     const cenarios = Object.keys(CEN).map(k => ({ label: CEN[k][0], on: s.cen === k ? 'true' : 'false', pick: () => this.setState({ cen: k, rows: kitRows(), defOpen: false, toast: '' }),
       style: 'min-height:32px;padding:0 10px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer;border:1px solid ' + (s.cen === k ? '#1D4ED8' : '#DDE5F2') + ';background:' + (s.cen === k ? '#E6EDFA' : '#FFFFFF') + ';color:' + (s.cen === k ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (s.cen === k ? '600' : '500') }));
 
@@ -566,7 +565,7 @@ class Component extends DCLogic {
         name: r.name, evtName: E.name,
         comp: compOf(r.lines),
         valid: 'Venda do kit: ' + range(r.saleIni, r.saleFim) + ' · usos: Inteira, qualquer sessão, ' + useTxt(r) + (r.note ? ' · ' + r.note : ''),
-        priceTxt: brl(r.price), soldTxt: r.sold + ' / ' + r.cap,
+        priceTxt: brl(r.price), soldTxt: r.sold + ' / ' + r.cap + (r.free ? ' · ' + r.free + ' sem cobrança' : ''),
         usedTxt: int(usedTot) + ' / ' + intU(usesAll) + ' usos',
         usedHint: r.sold ? int(r.sold * r.lines.length) + ' cupons · ' + r.lines.map((l, i) => short(l) + ': ' + int(r.used[i]) + ' / ' + intU(totU(l, r.sold))).join(' · ') : 'nenhum kit vendido',
         status: r.open ? SIT.open : SIT.closed,
@@ -575,6 +574,9 @@ class Component extends DCLogic {
         pend: pendOf(r), pendBadge: badge('#FFF4E0', '#6B3E00'),
         pendHint: (EVTS[r.evt].tktAt ? 'até ' + EVTS[r.evt].tktAt.slice(0, 5) : 'até abrir os ingressos') + ' · ' + int(r.sold * tbdCup(r)) + ' cupons · ' + intU(tbdUses(r, r.sold)) + ' usos',
         openDef: () => openDef(r.id),
+        edit: () => this.setState({ drawer: true, fromList: true, editId: r.id, evt: r.evt, review: false, toast: '', fName: r.name, fDesc: r.desc || '', fPrice: brl(r.price).slice(3), fCap: String(r.cap),
+          lines: r.lines.map(l => ({ qty: l.unl ? '' : String(l.qty), unl: !!l.unl, type: l.type, val: l.type === 'tbd' ? '' : l.type === 'fix' ? brl(l.val).slice(3) : String(l.val) })),
+          fSaleIni: r.saleIni, fSaleFim: r.saleFim, useMode: r.useMode, fUseIni: r.useIni, fUseFim: r.useFim }),
         gift: () => this.setState({ giftOpen: true, giftKit: r.id, giftEmail: '', giftSearched: false, giftMotivo: '' }),
         toggleLabel: r.open ? 'Fechar venda' : 'Abrir venda',
         toggle: () => {
@@ -592,8 +594,9 @@ class Component extends DCLogic {
     // números do evento filtrado (fecham com as linhas)
     const sold = evtRows.reduce((a, r) => a + r.sold, 0);
     const cap = evtRows.reduce((a, r) => a + r.cap, 0);
-    const paid = evtRows.reduce((a, r) => a + r.sold * r.price, 0);
-    const priceGroups = {}; evtRows.forEach(r => { if (r.sold) priceGroups[r.price] = (priceGroups[r.price] || 0) + r.sold; });
+    const freeN = evtRows.reduce((a, r) => a + (r.free || 0), 0);
+    const paid = evtRows.reduce((a, r) => a + (r.sold - (r.free || 0)) * r.price, 0);
+    const priceGroups = {}; evtRows.forEach(r => { if (r.sold - (r.free || 0)) priceGroups[r.price] = (priceGroups[r.price] || 0) + r.sold - (r.free || 0); });
     const groups = {}; const order = [];
     evtRows.forEach(r => r.lines.forEach((l, i) => {
       const k = short(l); if (!groups[k]) { groups[k] = { total: 0, used: 0, unit: perTicket(l, EVTS[r.evt].inteira || 0), tbd: l.type === 'tbd' }; order.push(k); }
@@ -607,8 +610,8 @@ class Component extends DCLogic {
     const disc = discGroups.reduce((a, k) => a + groups[k].used * groups[k].unit, 0);
     const evtLabel = s.fEvt === 'all' ? 'todos os eventos' : EVTS[s.fEvt].name;
     const stats = [
-      { label: 'Kits vendidos', value: int(sold), hint: 'de ' + int(cap) + ' à venda' + (evtRows.length > 1 ? ' (' + evtRows.map(r => r.cap).join(' + ') + ')' : '') },
-      { label: 'Valor pago de kits', value: brl0(paid), hint: (Object.keys(priceGroups).map(p => priceGroups[p] + ' × ' + brl(+p)).join(' + ') || 'nenhum kit vendido') + ' · sem reembolsos · taxas do banco: ver extrato' },
+      { label: 'Kits vendidos', value: int(sold), hint: 'de ' + int(cap) + ' à venda' + (evtRows.length > 1 ? ' (' + evtRows.map(r => r.cap).join(' + ') + ')' : '') + (freeN ? ' · inclui ' + freeN + ' sem cobrança' : '') },
+      { label: 'Valor pago de kits', value: brl0(paid), hint: (Object.keys(priceGroups).map(p => priceGroups[p] + ' × ' + brl(+p)).join(' + ') || 'nenhum kit vendido') + (freeN ? ' + ' + freeN + ' sem cobrança (R$ 0,00)' : '') + ' · sem reembolsos · taxas do banco: ver extrato' },
       { label: 'Usos de cupom', value: int(cUsed) + ' / ' + intU(cTotal), hint: intU(cTotal - cUsed) + ' restantes' + (tbdOpen ? ' (' + intU(tbdOpen) + ' aguardam o X%)' : '') + ' · ' + int(nCup) + ' cupons' },
       { label: 'Desconto concedido', value: brl0(disc), hint: cUsed ? 'em ' + int(cUsed) + ' Inteiras com cupom · ' + discGroups.map(k => k + ': ' + int(groups[k].used) + ' × ' + brl0(groups[k].unit) + ' = ' + brl0(groups[k].used * groups[k].unit)).join(' · ') : 'nenhum uso de cupom' }
     ];
@@ -739,7 +742,7 @@ class Component extends DCLogic {
     const defEmpty = !String(s.defPick || '').trim();
     const defGets = defBad ? [{ t: defEmpty ? 'Escolha o desconto para ver quem recebe.' : 'Escolha um % de 1 a 100.' }] : [
       { t: int(dr.sold * dc) + ' cupons de X% do ' + dr.name + ' (' + dc + ' por kit × ' + dr.sold + ' kits vendidos · ' + dLeftTxt + ' restantes) passam a valer ' + pctTxt(dX) + ' em cada uso: 1 ingresso Inteira, qualquer sessão.' },
-      { t: dr.cap - dr.sold > 0 ? 'Os ' + (dr.cap - dr.sold) + ' kits ainda não vendidos deste lote já saem com ' + pctTxt(dX) + ' se a venda reabrir.' : 'Todos os kits deste lote foram vendidos.' },
+      { t: dr.cap - dr.sold > 0 ? 'Os ' + (dr.cap - dr.sold) + ' kits ainda não vendidos já saem com ' + pctTxt(dX) + ' se a venda reabrir.' : 'Todos os kits à venda foram vendidos.' },
       { t: 'Os ' + dr.sold + ' titulares do kit recebem e-mail com o novo desconto. Depois do primeiro uso com desconto, o valor não pode mais mudar.' },
       { t: otherPend.length ? 'A venda de ingressos continua bloqueada: ainda falta definir o desconto de ' + otherPend.map(r => r.name).join(', ') + '.' : 'A venda de ingressos do ' + dE.name + ' fica liberada' + (dE.tktAt && !dE.tktIsOpen ? ' e abre na data agendada (' + dE.tktAt + ').' : '.') }
     ];
@@ -806,13 +809,13 @@ class Component extends DCLogic {
       giftFound: !!gAcc, giftMissing: s.giftSearched && !gAcc && !!s.giftEmail.trim(),
       giftHolder: gAcc ? gAcc.nome : '', giftCpf: gAcc ? gAcc.cpf : '',
       giftEmailStyle: inp(s.giftSearched && !gAcc && !!s.giftEmail.trim(), false),
-      giftStock: gr ? (gLeft > 0 ? 'Usa 1 dos ' + gr.cap + ' kits do lote (' + gr.sold + ' já vendidos ou emitidos; restam ' + (gLeft - 1) + ' depois desta emissão). Os cupons do kit (1 por item, com os usos de cada um) vão para a conta e valem como os de um kit vendido. Fica registrado na auditoria.' : 'Lote esgotado: os ' + gr.cap + ' kits já foram vendidos ou emitidos.') : '',
+      giftStock: gr ? (gLeft > 0 ? 'Usa 1 dos ' + gr.cap + ' kits à venda (' + gr.sold + ' já vendidos ou emitidos; restam ' + (gLeft - 1) + ' depois desta emissão). Conta em Kits vendidos, não no valor pago. Os cupons do kit (1 por item, com os usos de cada um) vão para a conta e valem como os de um kit vendido. Fica registrado na auditoria.' : 'Kit esgotado: os ' + gr.cap + ' kits já foram vendidos ou emitidos.') : '',
       giftBad: !gAcc || gLeft <= 0, giftBtnStyle: primary(!gAcc || gLeft <= 0),
       closeGift: () => this.setState({ giftOpen: false }),
       confirmGift: () => {
         if (!gAcc || gLeft <= 0) return;
-        this.setState({ giftOpen: false, toastId: gr.id, rows: s.rows.map(x => x.id === gr.id ? { ...x, sold: x.sold + 1 } : x),
-          toast: '"' + gr.name + '" emitido sem cobrança para ' + gAcc.nome + ' (R$ 0,00). Os cupons já estão na conta ' + s.giftEmail.trim() + '. Usou 1 dos ' + gr.cap + ' kits do lote. Registrado na auditoria' + (s.giftMotivo.trim() ? ' com o motivo "' + s.giftMotivo.trim() + '"' : '') + '.' });
+        this.setState({ giftOpen: false, toastId: gr.id, rows: s.rows.map(x => x.id === gr.id ? { ...x, sold: x.sold + 1, free: (x.free || 0) + 1 } : x),
+          toast: '"' + gr.name + '" emitido sem cobrança para ' + gAcc.nome + ' (R$ 0,00). Os cupons já estão na conta ' + s.giftEmail.trim() + '. Usou 1 dos ' + gr.cap + ' kits à venda. Registrado na auditoria' + (s.giftMotivo.trim() ? ' com o motivo "' + s.giftMotivo.trim() + '"' : '') + '.' });
       },
       openNew: () => this.setState({ drawer: true, fromList: true, evt: '', review: false, toast: '', ...blank }),
       // formulário
@@ -860,7 +863,7 @@ class Component extends DCLogic {
       defInputStyle: inp(defBad && !defEmpty) + ';width:110px',
       defErr: !defEmpty && !(dX > 0 && dX <= 100) ? 'Informe um % de 1 a 100.' : '',
       defCount: int(dr.sold * dc) + ' cupons',
-      defCountHint: dc + (dc > 1 ? ' cupons' : ' cupom') + ' de X% por kit × ' + dr.sold + ' kits vendidos · ' + dUsesPer + ' cada = ' + dLeftTxt + ' · só deste kit/lote',
+      defCountHint: dc + (dc > 1 ? ' cupons' : ' cupom') + ' de X% por kit × ' + dr.sold + ' kits vendidos · ' + dUsesPer + ' cada = ' + dLeftTxt + ' · só deste kit',
       defPreview: defBad ? '—' : brl(dIn - dDisc),
       defPreviewHint: defEmpty ? 'Escolha o desconto para ver a prévia.' : defBad ? '' : 'Inteira ' + brl(dIn) + ' − ' + pctTxt(dX) + ' (' + brl(dDisc) + ')' + (dUnl ? '' : ' · até ' + brl(dLeft * dDisc) + ' de desconto se todos os usos forem feitos'),
       defGets, defKeeps, defBad,
