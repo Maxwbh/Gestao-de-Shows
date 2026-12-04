@@ -26,12 +26,11 @@
 > **Boleto (decidido):** os lugares ficam reservados até o vencimento (1 dia útil) mais a compensação (até 3 dias úteis), e o boleto só é aceito até 7 dias antes do evento (HU-057).
 >
 > **Revalidação da administração (03/12/2026).** Reli as HUs e as telas lado a lado e corrigi:
-> - **Porte do exemplo:** Arena Centro com 450 lugares em todas as telas e HUs (VIP 140, Central 170, Lateral 80, Setor Norte 40, PCD 20), com a cota PCD recalculada para 9 lugares. Os números de 2.000 e 400 lugares saíram (C13 resolvida).
 > - **Eventos de exemplo coerentes:** Show Banda Y publicado (275/450), Festival de Verão 2027 em rascunho e Festival de Verão 2026 realizado.
 > - **Termos antigos:** "Pista/Camarote" e "taxa de serviço" foram trocados nas HUs, nos wireframes do administrador e no glossário.
 > - **Lacunas preenchidas:**
 >   - modelos de e-mail "Boleto emitido" e "Desconto do kit definido";
->   - complemento e observações no cadastro do local;
+>   - complemento e observações no cadastro do local.
 >
 > **Atualizado em 03/12/2026 — cupons de kit:** não existe resgate nem troca de cupom por ingresso. O ingresso é sempre comprado na tela de compra, com o cupom do kit incluído (qualquer valor em R$ ou %, inclusive 100%, ou a definir). Reserva de lugares para kits só existe em setor de lugares numerados; em área livre (todo o Festival Expressar) não há reserva. As menções a "resgate" e "reservado para kits" abaixo são registro da revisão anterior (HU-160 a HU-166).
 >
@@ -40,10 +39,11 @@
 > **Atualizado em 04/12/2026:**
 > - **Telas:** os cadastros são A01–A04 (A05 e A06 saíram; A07 Categorias existe só em `administracao.html`). As categorias de evento vêm da HU-179, porque a HU-170 foi excluída. A maior parte dos itens do administrador e da portaria marcados ✗ na seção 2 ganhou tela (S01–S08, E01–E06, F01–F03, R01, P01–P03); os achados 1 a 5 da seção 3 estão resolvidos. O lado do comprador continua só em wireframe, exceto kits e compra com cupom (K04–K07).
 > - **Assistente:** 4 etapas (Básico, Data e local, Ingresso, Revisar e publicar), sem etapa de mapa. A ordem de construção vigente é (1) evento, (2) cupons, (3) kits.
-> - **Publicação:** não exige ingresso. O checklist tem dois grupos: "Para publicar e vender kits" e "Para abrir a venda de ingressos" (HU-012, HU-143). A venda de kits vem antes da venda de ingressos (HU-181).
+> - **Publicação:** não exige ingresso. O checklist tem dois grupos: "Para publicar" (nome e categoria, imagem, sessões e local; bloqueia a publicação) e "Para abrir as vendas" (conta de recebimento, ao menos 1 kit, ao menos 1 ingresso; não bloqueia a publicação) (HU-012, HU-143). A venda de kits vem antes da venda de ingressos (HU-181).
 > - **Cartão:** o máximo de parcelas (1–12) e o "sem juros até" (0–12) são configuráveis em S02; o padrão do protótipo é até 12x, sem juros até 6x.
-> - **Inconsistências:** C1, C3, C5, C7, C8, C11 e C13 resolvidas. C2: B02 e B06 agora dizem que a taxa só aparece quando configurada. C10: B07 marca "Adicionar à carteira" como Release 3. Continuam abertas C4, C9, C14 e C15.
-> - **Decisões da seção 7:** a 2 foi decidida (5 min, configurável) e a 3 também (offline na Release 2). A 4 perdeu o objeto: o exemplo passou a ser o UNIFEMM, 600 lugares por sessão, sem setores. A 1 continua aberta.
+> - **Comprador:** comprar kit ou ingresso exige conta de comprador; a HU-059 (convidado) saiu do produto (HU-001).
+> - **Inconsistências da seção 5:** todas fechadas. Resolvidas: C1, C2 (B02 e B06 dizem que a taxa só aparece quando configurada), C3, C5, C7, C8, C10 (B07 marca "Adicionar à carteira" como Release 3), C11, C13 e C15 (o fluxo 3.1 do fluxo de telas tem o caminho do kit). Decididas: C4, C9 e C14 (nota da seção 5). Retiradas: C6 e C12.
+> - **Decisões da seção 7:** todas fechadas. A 1: não há checkout como convidado. A 2: reserva de 5 min, configurável. A 3: check-in offline na Release 2. A 4 perdeu o objeto: o exemplo passou a ser o UNIFEMM, 600 lugares por sessão, sem setores.
 
 Revisão de 03/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../prototipo/README.md) e o [fluxo de telas](fluxo-de-telas.md), com os fluxos do administrador e do comprador revisados.
 
@@ -211,9 +211,7 @@ flowchart TD
 | C14 | B06 | Cupom comum + cupom de kit | Mensagem: "O cupom de kit não acumula com outros cupons" e manter só o de kit |
 | C15 | Fluxo 4.1 | Sem os caminhos de kit | Substituir pelo fluxo da seção 4 |
 
-> Atualizado em 04/12/2026: C4 decidida ao contrário da proposta: conta obrigatória para comprar kit e ingresso; a HU-059 saiu do produto. C9 resolvida: os dados do titular vêm da conta. C14 decidida: "Cupom não disponível para esta compra", e o cupom de kit não é aplicado. C13: o porte real é 2 eventos de 2 sessões, com cerca de 400 ingressos vendidos por sessão; o exemplo do UNIFEMM (600 lugares por sessão) continua.
-
-> Atualizado em 04/12/2026: C6 e C12 foram retiradas desta tabela; tratavam só do mapa e da HU-166 (Release 3).
+> Atualizado em 04/12/2026: C4 decidida ao contrário da proposta: conta obrigatória para comprar kit e ingresso; a HU-059 saiu do produto. C9 resolvida: os dados do titular vêm da conta. C14 decidida: "Cupom não disponível para esta compra", e o cupom de kit não é aplicado. C13: o porte real é 2 eventos de 2 sessões, com cerca de 400 ingressos vendidos por sessão; o exemplo do UNIFEMM (600 lugares por sessão) continua. C6 e C12 foram retiradas desta tabela; tratavam só do mapa e da HU-166 (Release 3).
 
 ## 6. Telas que faltam no protótipo (ordem sugerida)
 
@@ -239,4 +237,4 @@ flowchart TD
 3. Check-in offline fica para a Release 2 (C11)?
 4. Incluir "Setor Norte" no mapa de exemplo e ajustar o porte para ~400 pessoas (C6, C13)?
 
-> Atualizado em 04/12/2026: a decisão 1 foi tomada: não há checkout como convidado; comprar exige conta de comprador (HU-001).
+> Atualizado em 04/12/2026: as quatro decisões estão fechadas (ver nota no início).
