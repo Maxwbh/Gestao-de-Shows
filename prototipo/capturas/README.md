@@ -17,7 +17,7 @@ node prototipo/capturas/capturar.js prototipo/capturas/telas.json /tmp/telas
 python3 prototipo/capturas/otimizar.py /tmp/telas docs/assets/telas
 ```
 
-Para a demonstração da administração (`administracao.html`, 27 telas e o formulário de novo cadastro), as imagens ficam em `docs/assets/telas/adm/`:
+Para a demonstração da administração (`administracao.html`, 26 telas e o formulário de novo cadastro), as imagens ficam em `docs/assets/telas/adm/`:
 
 ```bash
 node prototipo/capturas/capturar-administracao.js /tmp/telas-adm

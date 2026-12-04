@@ -28,11 +28,11 @@ Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o có
 | `Main.dc.html` | T01 · Meus eventos | 1 |
 | `Assistente.dc.html` | T02–T06 · Assistente de criação em 4 etapas (Básico com carrossel de imagens, Data e local com sessões, Ingresso com formulário completo, Revisar e publicar com checklist em dois grupos, vendas e cupom com "Vale para") e prévia | 1 |
 | `Publicado.dc.html` | T07 · Evento publicado | 1 |
-| `Cupons.dc.html` | C01–C04 · Cupons | 2 |
-| `Kits.dc.html` | K01–K03 · Kits (administrador) | 4 |
+| `Cupons.dc.html` | C01–C04 · Cupons (lista com filtro por tipo: promocionais e cortesias emitidas no painel do evento; captura extra `C01-cortesia`) | 2 |
+| `Kits.dc.html` | K01–K03 · Kits (administrador; emitir sem cobrança para a conta de um comprador, capturas `K01-emitir` e `K01-emitir-sem-conta`) | 4 |
 | `KitsComprador.dc.html` | K04–K07 · Kits (comprador): kits na página do evento, Meus kits, compra de ingresso com cupom (K07: cupom de % e cartão em 10x; capturas extras `K07-meia` e `K07-deslogado`: cupom de kit na Meia e comprador sem login) | 4 |
 | `Configuracoes.dc.html` | S01–S08 · Produtora e taxa de conveniência, conta de recebimento (banco único para Pix, cartão até 12x e boleto; meios aceitos separados para kits e ingressos), regras de venda, políticas, modelos de e-mail, equipe, perfis, auditoria e LGPD | Administração |
-| `Cadastros.dc.html` | A01–A04 · Locais (nome, endereço e capacidade), tipos de entrada, parceiros, clientes e pedidos | Administração |
+| `Cadastros.dc.html` | A01, A02, A04 · Locais (nome, endereço e capacidade), tipos de entrada, clientes e pedidos | Administração |
 | `Financeiro.dc.html` | F01–F03 · Recebimentos e resultado, reembolsos, conciliação | Administração |
 | `PainelEvento.dc.html` | E01–E06 · Visão geral, participantes, cortesias, perguntas, adiar/cancelar, equipe da portaria | Operação |
 | `Relatorios.dc.html` | R01 · Catálogo de relatórios e prévia de check-in | Operação |

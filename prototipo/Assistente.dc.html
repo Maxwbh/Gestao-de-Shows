@@ -902,9 +902,9 @@ class Component extends DCLogic {
         set({ locais: s.locais.some(l => l.id === 'novo') ? s.locais : s.locais.concat([novo]), local: 'novo', newLocal: false });
       },
       locNome: loc.nome, locCap: String(loc.cap), locCidade: loc.cidade,
-      locInfo: 'Cada sessão vende até ' + capEvt + ' lugares, com estoque próprio. Não há lugar marcado: o público senta em qualquer lugar.',
+      locInfo: 'Cada sessão vende até ' + capEvt + ' lugares. Não há lugar marcado: o público senta em qualquer lugar.',
       capEvt: String(capEvt), capOverEvt, capAria: capOverEvt ? 'true' : 'false',
-      capHint: 'Padrão: capacidade do local (' + loc.cap + ' lugares em ' + loc.nome + '). Não pode passar dela. Vale igual para cada sessão; cada sessão tem o próprio estoque.',
+      capHint: 'Padrão: capacidade do local (' + loc.cap + ' lugares). Não pode passar dela. Vale igual para cada sessão, com estoque próprio.',
       capOverMsg: 'Capacidade por sessão ' + capEvt + ' acima da capacidade do local (' + loc.cap + ' lugares). Reduza para até ' + loc.cap + '.',
       capInput: 'min-height:48px;padding:0 14px;border-radius:6px;border:' + (capOverEvt ? '2px solid #B42318;background:#FFF8F8' : '1px solid #CBD5E1'),
       capBox: 'display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:8px;border:' + (capOverEvt ? '2px solid #B42318;background:#FFF8F8' : '1px solid #DDE5F2'),

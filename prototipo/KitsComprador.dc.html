@@ -181,6 +181,9 @@ input{font:inherit;font-size:15px;color:#0B1533}
               <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; border-top: 1px solid #DDE5F2; padding-top: 10px"><span>Total</span><span>{{ bPrice }}</span></div>
             <div style="display: flex; gap: 8px"><sc-for list="{{ kitPayOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
             <span style="font-size: 12px; color: #5F6C88">{{ kitPayNote }}</span>
+            <sc-if value="{{ logged }}" hint-placeholder-val="{{ true }}">
+              <div style="padding: 10px 12px; border-radius: 8px; background: #F4F7FC; font-size: 13px; line-height: 1.5"><strong>Dados da sua conta:</strong> Carlos Lima, CPF ***.***.555-** · carlos.lima@exemplo.com</div>
+            </sc-if>
             <sc-if value="{{ notLogged }}" hint-placeholder-val="{{ false }}">
               <div role="status" style="padding: 12px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5; display: flex; flex-direction: column; gap: 8px"><strong>Entre ou crie sua conta para comprar.</strong><span>A compra de kits e de ingressos exige conta de comprador: nome, CPF e e-mail do titular vêm da conta.</span><span style="display: flex; gap: 8px"><button onClick="{{ login }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Entrar</button><button onClick="{{ login }}" style="min-height: 40px; padding: 0 12px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Criar conta</button></span></div>
             </sc-if>
@@ -286,7 +289,7 @@ class Component extends DCLogic {
       kitPayOpts: MEIOS.kit.map(([k, l]) => ({ label: l, style: pill(s.kitPay === k) + ';flex:1;min-height:44px', pick: () => this.setState({ kitPay: k }) })),
       kitPayNote: 'Aceitos na venda de kits: ' + meioTxt('kit') + ' (Configurações).',
       logged: s.logged, notLogged: !s.logged, login: () => this.setState({ logged: true }), logout: () => this.setState({ logged: false }),
-      holder: s.logged ? 'Carlos Lima · CPF ***.333.555-** · carlos.lima@exemplo.com' : 'Entre para preencher com os dados da sua conta',
+      holder: s.logged ? 'Carlos Lima · CPF ***.***.555-** · carlos.lima@exemplo.com' : 'Entre para preencher com os dados da sua conta',
       goMine: () => this.setState({ buy: null, paid: false, tab: 'mine' }),
       cases: Object.keys(CASES).map(k => ({ label: CASES[k].label, style: pill(s.rcase === k), pick: () => this.setState({ rcase: k, rtype: CASES[k].meia ? 'meia' : 'int' }) })),
       rcode: c.code, rError: !ok, rMsg: kitMeia ? 'Cupom não disponível para esta compra. O cupom de kit vale só no ingresso Inteira; a Meia sai pelo preço normal e o cupom continua disponível.' : c.err || '', rOk: ok, rInfo: c.info || '',

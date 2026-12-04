@@ -360,6 +360,35 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
       </div>
     </div>
   </sc-if>
+  <sc-if value="{{ giftOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 48px 24px">
+      <div role="dialog" aria-label="Emitir kit sem cobrança" style="width: 100%; max-width: 520px; background: #FFFFFF; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div>
+          <h2 style="margin: 0; font-size: 20px">Emitir sem cobrança · {{ giftName }}</h2>
+          <span style="display: block; margin-top: 4px; font-size: 14px; color: #5F6C88">O kit vai para a conta de um comprador. Valor R$ 0,00.</span>
+        </div>
+        <div style="display: flex; align-items: flex-end; gap: 8px">
+          <label style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">E-mail da conta do comprador *<input value="{{ giftEmail }}" onInput="{{ setGiftEmail }}" type="email" placeholder="email@exemplo.com" style="{{ giftEmailStyle }}"></label>
+          <button onClick="{{ giftSearch }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Buscar</button>
+        </div>
+        <sc-if value="{{ giftFound }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 12px 14px; border-radius: 8px; background: #E5F5EC; border: 1px solid #A7DDBF; color: #065F46; font-size: 14px; line-height: 1.5"><strong>✓ {{ giftHolder }}</strong><span style="display: block">CPF {{ giftCpf }} · dados da conta</span></div>
+        </sc-if>
+        <sc-if value="{{ giftMissing }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="padding: 12px 14px; border-radius: 8px; background: #FFF8F8; border: 1px solid #F3B8B2; color: #B42318; font-size: 14px; font-weight: 500; line-height: 1.5">✗ Não há conta de comprador com este e-mail. Peça para a pessoa criar a conta no site.</div>
+        </sc-if>
+        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 10px">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Quantidade<input value="1" disabled style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #F4F7FC; color: #5F6C88; box-sizing: border-box; width: 100%"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Motivo (opcional)<input value="{{ giftMotivo }}" onInput="{{ setGiftMotivo }}" placeholder="Ex.: apoio ao festival" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; box-sizing: border-box; width: 100%"></label>
+        </div>
+        <div style="padding: 10px 12px; border-radius: 8px; background: #F4F7FC; font-size: 13px; line-height: 1.5">{{ giftStock }}</div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button onClick="{{ closeGift }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+          <button onClick="{{ confirmGift }}" disabled="{{ giftBad }}" style="{{ giftBtnStyle }}">Emitir kit · R$ 0,00</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
   <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; border-top: 1px solid #DDE5F2; background: #FFFFFF; font-size: 13px; color: #5F6C88"><span style="display: flex; align-items: center; gap: 10px"><strong style="color: #0D1B4B">Gestão de Shows</strong><span>um projeto</span><span style="padding: 10px; margin: -10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144.10 40.54" height="28" style="height:28px;width:auto;display:block" focusable="false" role="img" aria-label="M&amp;S do Brasil"><g transform="scale(0.8445) translate(-4,-8)"><path fill-rule="evenodd" d="M26.59 55.41 L26.89 55.66 L27.23 55.85 L27.61 55.96 L28 56 L28.39 55.96 L28.77 55.85 L29.11 55.66 L29.41 55.41 L38.59 46.24 L35.76 43.41 L28 51.17 L8.83 32 L28 12.83 L47.17 32 L41.41 37.76 L44.24 40.59 L51.41 33.41 L51.66 33.11 L51.85 32.77 L51.96 32.39 L52 32 L51.96 31.61 L51.85 31.23 L51.66 30.89 L51.41 30.59 L29.41 8.59 L29.11 8.34 L28.77 8.15 L28.39 8.04 L28 8 L27.61 8.04 L27.23 8.15 L26.89 8.34 L26.59 8.59 L4.59 30.59 L4.34 30.89 L4.15 31.23 L4.04 31.61 L4 32 L4.04 32.39 L4.15 32.77 L4.34 33.11 L4.59 33.41 Z" fill="#0D1B4B"/><path fill-rule="evenodd" d="M50.59 55.41 L50.89 55.66 L51.23 55.85 L51.61 55.96 L52 56 L52.39 55.96 L52.77 55.85 L53.11 55.66 L53.41 55.41 L75.41 33.41 L75.66 33.11 L75.85 32.77 L75.96 32.39 L76 32 L75.96 31.61 L75.85 31.23 L75.66 30.89 L75.41 30.59 L53.41 8.59 L53.11 8.34 L52.77 8.15 L52.39 8.04 L52 8 L51.61 8.04 L51.23 8.15 L50.89 8.34 L50.59 8.59 L41.41 17.76 L44.24 20.59 L52 12.83 L71.17 32 L52 51.17 L32.83 32 L38.59 26.24 L35.76 23.41 L28.59 30.59 L28.34 30.89 L28.15 31.23 L28.04 31.61 L28 32 L28.04 32.39 L28.15 32.77 L28.34 33.11 L28.59 33.41 Z" fill="#0891B2"/></g><g transform="translate(70.80,0)"><g transform="translate(0,24.74)"><path d="M2.06 0H6.38V-12.62C6.38 -14.28 6.29 -16.85 6.24 -19.29C7.11 -16.62 7.94 -14.06 8.45 -12.62L13.2 0H16.78L21.5 -12.62C22.03 -14.13 22.88 -16.85 23.76 -19.64C23.69 -17.1 23.61 -14.36 23.61 -12.62V0H27.92V-24.74H21.58L16.85 -11.74C16.4 -10.36 15.61 -7.89 15.02 -5.96C14.44 -7.89 13.65 -10.36 13.18 -11.74L8.37 -24.74H2.06Z" fill="#0D1B4B"/><path transform="translate(29.98)" d="M9.16 0.35C11.49 0.35 13.86 -0.43 15.52 -1.83L17.12 0H21.73L18.11 -4.25C19.57 -6.21 20.25 -8.77 20.25 -11.57H16.58C16.58 -10.03 16.19 -8.57 15.51 -7.3L10.94 -12.67L12.55 -13.83C14.73 -15.42 15.84 -17.32 15.84 -19.44C15.84 -22.63 13.33 -25.02 9.58 -25.02C5.71 -25.02 3.1 -22.5 3.1 -18.99C3.1 -17 3.97 -15.42 5.73 -13.2C2.32 -10.74 1.05 -9.13 1.05 -6.57C1.05 -2.56 4.25 0.35 9.16 0.35ZM13.18 -4.52C12.04 -3.64 10.69 -3.12 9.35 -3.12C7.02 -3.12 5.21 -4.73 5.21 -6.72C5.21 -8.04 5.98 -9.01 7.54 -10.18L7.99 -10.51ZM8.75 -15.27C7.45 -16.88 6.91 -17.83 6.91 -18.91C6.91 -20.5 8.05 -21.55 9.58 -21.55C11.14 -21.55 12.19 -20.49 12.19 -19.22C12.19 -18.29 11.65 -17.3 10.41 -16.42Z" fill="#0891B2"/><path transform="translate(51.55)" d="M11.01 0.4C16.87 0.4 20.54 -2.52 20.54 -7.14C20.54 -10.77 18.23 -12.92 13.1 -14.06L10.59 -14.64C7.37 -15.39 6.09 -16.32 6.09 -17.98C6.09 -20 8.04 -21.42 10.77 -21.42C13.66 -21.42 15.56 -19.84 15.74 -17.23H19.91C19.76 -22.15 16.32 -25.13 10.79 -25.13C5.33 -25.13 1.69 -22.18 1.69 -17.76C1.69 -14.29 3.97 -12.12 8.92 -10.99L11.57 -10.39C14.88 -9.63 16.17 -8.62 16.17 -6.87C16.17 -4.7 14.13 -3.3 11.04 -3.3C7.6 -3.3 5.54 -5.08 5.51 -8.07H1.21C1.21 -2.77 4.88 0.4 11.01 0.4Z" fill="#0D1B4B"/></g><path transform="translate(0.80,40.54)" d="M3.35 0C5.68 0 7.05 -1.44 7.05 -3.83C7.05 -6.2 5.68 -7.64 3.4 -7.64H0.77V0ZM2.14 -1.18V-6.45H3.32C4.89 -6.45 5.7 -5.58 5.7 -3.83C5.7 -2.07 4.89 -1.18 3.29 -1.18ZM13.67 0.1C15.67 0.1 17.18 -1.35 17.18 -3.81C17.18 -6.29 15.67 -7.74 13.67 -7.74C11.67 -7.74 10.16 -6.29 10.16 -3.81C10.16 -1.35 11.67 0.1 13.67 0.1ZM13.67 -1.12C12.42 -1.12 11.54 -2.08 11.54 -3.81C11.54 -5.56 12.42 -6.52 13.67 -6.52C14.92 -6.52 15.8 -5.57 15.8 -3.81C15.8 -2.07 14.92 -1.12 13.67 -1.12ZM25.22 0H28.3C30.05 0 30.91 -0.89 30.91 -2.08C30.91 -3.24 30.09 -3.91 29.28 -3.95V-4.03C30.02 -4.2 30.61 -4.73 30.61 -5.66C30.61 -6.79 29.8 -7.64 28.14 -7.64H25.22ZM26.59 -1.14V-3.39H28.13C28.99 -3.39 29.52 -2.87 29.52 -2.18C29.52 -1.58 29.1 -1.14 28.09 -1.14ZM26.59 -4.38V-6.5H28C28.82 -6.5 29.24 -6.07 29.24 -5.48C29.24 -4.8 28.69 -4.38 27.97 -4.38ZM34.2 0H35.56V-2.8H36.99L38.49 0H40.03L38.37 -3.04C39.27 -3.39 39.74 -4.16 39.74 -5.19C39.74 -6.65 38.81 -7.64 37.05 -7.64H34.2ZM35.56 -3.94V-6.49H36.84C37.88 -6.49 38.34 -6.01 38.34 -5.19C38.34 -4.38 37.88 -3.94 36.85 -3.94ZM42.58 0H44.08L44.71 -1.89H47.56L48.21 0H49.72L46.99 -7.64H45.25ZM45.07 -2.99 45.39 -3.97C45.6 -4.65 45.84 -5.51 46.11 -6.57C46.39 -5.52 46.63 -4.67 46.86 -3.97L47.19 -2.99ZM55.47 0.12C57.29 0.12 58.36 -0.8 58.36 -2.14C58.36 -3.48 57.25 -4.07 56.12 -4.34L55.4 -4.52C54.78 -4.68 54.1 -4.93 54.1 -5.57C54.1 -6.15 54.62 -6.58 55.48 -6.58C56.31 -6.58 56.86 -6.2 56.93 -5.55H58.26C58.22 -6.82 57.14 -7.74 55.51 -7.74C53.91 -7.74 52.72 -6.84 52.72 -5.49C52.72 -4.41 53.47 -3.77 54.75 -3.44L55.61 -3.21C56.44 -3 56.99 -2.75 56.99 -2.15C56.99 -1.5 56.36 -1.05 55.46 -1.05C54.6 -1.05 53.92 -1.44 53.85 -2.25H52.51C52.57 -0.74 53.69 0.12 55.47 0.12ZM63.04 -7.64H61.67V0H63.04ZM66.63 0H71.37V-1.15H68V-7.64H66.63Z" fill="#0D1B4B"/></g></svg>
 </span></span><span>Protótipo · identidade M&amp;S v0.7 (aprovada)</span></footer>
 </div>
@@ -378,6 +407,8 @@ class Component extends DCLogic {
       fSaleIni: '20/09/2026', fSaleFim: '20/10/2026', useMode: 'fim', fUseIni: '10/11/2026', fUseFim: '20/12/2026', fPrazo: '10/12/2026',
       // diálogo Definir desconto (K03)
       defOpen: false, defKit: 'k2', defPick: '',
+      // diálogo Emitir sem cobrança: sempre para uma conta de comprador existente
+      giftOpen: false, giftKit: 'k1', giftEmail: '', giftSearched: false, giftMotivo: '',
       rows: [
         { id: 'k1', evt: 'e26', name: 'Kit Expressar 2026', price: 400, cap: 150, sold: 120, open: false,
           lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'pct', val: 20 }], used: [452, 168],
@@ -440,7 +471,7 @@ class Component extends DCLogic {
         pend: pendOf(r), pendBadge: badge('#FFF4E0', '#6B3E00'),
         pendHint: 'até ' + prazoTxt(r.prazo) + ' · ' + int(r.sold * tq) + ' cupons',
         openDef: () => openDef(r.id),
-        gift: () => this.setState({ toastId: r.id, toast: 'Cortesia por kit (HU-163): informe nome e e-mail do titular; ele recebe os cupons do "' + r.name + '" por e-mail e compra os ingressos como qualquer titular. Valor R$ 0,00, fora do caixa dos kits.' }),
+        gift: () => this.setState({ giftOpen: true, giftKit: r.id, giftEmail: '', giftSearched: false, giftMotivo: '' }),
         toggleLabel: r.open ? 'Fechar venda' : 'Abrir venda',
         toggle: () => {
           if (!r.open && !EVTS[r.evt].pub) return this.setState({ toast: 'Venda do "' + r.name + '" continua fechada: publique o ' + EVTS[r.evt].name + ' antes de abrir a venda de kits.', toastId: r.id });
@@ -480,6 +511,11 @@ class Component extends DCLogic {
     const pendList = evtRows.filter(pendOf).map(r => ({ name: r.name, open: () => openDef(r.id),
       text: int(r.sold * tbdQty(r)) + ' cupons com X% a definir (' + tbdQty(r) + ' por kit, ' + r.sold + ' kits). Os outros cupons do kit já valem. Até o desconto ser informado, a compra com esses cupons sai sem desconto · prazo para definir: ' + prazoTxt(r.prazo) + '.' }));
     const toastRow = s.rows.find(r => r.id === s.toastId);
+    // contas de comprador da demonstração (o CPF vem da conta, mascarado)
+    const ACCOUNTS = { 'maria.silva@email.com': { nome: 'Maria Silva', cpf: '***.***.789-**' }, 'ana.souza@email.com': { nome: 'Ana Souza', cpf: '***.***.412-**' } };
+    const gr = s.rows.find(r => r.id === s.giftKit);
+    const gAcc = s.giftSearched ? ACCOUNTS[s.giftEmail.trim().toLowerCase()] : null;
+    const gLeft = gr ? gr.cap - gr.sold : 0;
 
     // ---------- K02: formulário ----------
     const E = EVTS[s.evt] || null;
@@ -599,6 +635,21 @@ class Component extends DCLogic {
       pendList, stats, statsCaption: 'Números ' + (s.fEvt === 'all' ? 'de ' : 'do ') + evtLabel, foot,
       toast: s.toast, toastHidden: !!(toastRow && !(matchEvt(toastRow) && matchSit(toastRow))),
       closeToast: () => this.setState({ toast: '' }),
+      // Emitir sem cobrança
+      giftOpen: s.giftOpen && !!gr, giftName: gr ? gr.name : '', giftEmail: s.giftEmail, giftMotivo: s.giftMotivo,
+      setGiftEmail: e => this.setState({ giftEmail: txt(e), giftSearched: false }), setGiftMotivo: e => this.setState({ giftMotivo: txt(e) }),
+      giftSearch: () => this.setState({ giftSearched: true }),
+      giftFound: !!gAcc, giftMissing: s.giftSearched && !gAcc && !!s.giftEmail.trim(),
+      giftHolder: gAcc ? gAcc.nome : '', giftCpf: gAcc ? gAcc.cpf : '',
+      giftEmailStyle: inp(s.giftSearched && !gAcc && !!s.giftEmail.trim(), false),
+      giftStock: gr ? (gLeft > 0 ? 'Usa 1 dos ' + gr.cap + ' kits do lote (' + gr.sold + ' já vendidos ou emitidos; restam ' + (gLeft - 1) + ' depois desta emissão). Os cupons vão para a conta e valem como os de um kit vendido. Fica registrado na auditoria.' : 'Lote esgotado: os ' + gr.cap + ' kits já foram vendidos ou emitidos.') : '',
+      giftBad: !gAcc || gLeft <= 0, giftBtnStyle: primary(!gAcc || gLeft <= 0),
+      closeGift: () => this.setState({ giftOpen: false }),
+      confirmGift: () => {
+        if (!gAcc || gLeft <= 0) return;
+        this.setState({ giftOpen: false, toastId: gr.id, rows: s.rows.map(x => x.id === gr.id ? { ...x, sold: x.sold + 1 } : x),
+          toast: '"' + gr.name + '" emitido sem cobrança para ' + gAcc.nome + ' (R$ 0,00). Os cupons já estão na conta ' + s.giftEmail.trim() + '. Usou 1 dos ' + gr.cap + ' kits do lote. Registrado na auditoria' + (s.giftMotivo.trim() ? ' com o motivo "' + s.giftMotivo.trim() + '"' : '') + '.' });
+      },
       openNew: () => this.setState({ drawer: true, fromList: true, evt: '', review: false, toast: '', ...blank }),
       // formulário
       drawer: s.drawer, needEvt, hasEvt: !!E, showForm: !!(s.drawer && E && !s.review), showReview: !!(s.drawer && E && s.review),
