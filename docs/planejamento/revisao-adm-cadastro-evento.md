@@ -12,7 +12,7 @@ Caso Expressar: sessões em 19 e 20/12/2026, UNIFEMM com 600 lugares por sessão
 |---|---|---|
 | T01 · HU-011, 141 | Criar evento, continuar rascunho e abrir painel eram a mesma ação | **Feito.** "Meus eventos" separa "Criar evento", "Continuar rascunho" (com etapa e "Salvo às …") e "Abrir painel" |
 | T02/T03 · HU-010, 015, 140, 143 | O checklist considerava nome, categoria e sessões sempre válidos | **Feito.** O checklist é calculado com os dados; cada pendência diz o que falta e abre a etapa com o campo marcado. "Voltar à revisão" volta direto ao ⓸ |
-| T03 · HU-015, 020 | Capacidade da sessão sem limite do local | **Feito.** A sessão acima da capacidade do local fica em vermelho com o limite e o checklist aponta a sessão |
+| T03 · HU-015, 020 | Capacidade da sessão sem limite do local | **Feito.** Capacidade por sessão é um campo único do evento; acima do local fica em vermelho com o limite e o checklist aponta o campo |
 | T04 · HU-030, 031, 032, 144 | "Adicionar ingresso" e "Gerar lotes" não usavam os parâmetros | **Feito.** Modelos preenchem o formulário; a Meia segue a regra cadastrada; o gerador de lotes calcula a prévia, pergunta se substitui ou acrescenta e bloqueia acima da capacidade |
 | T05 · HU-007, 012, 143 | Conta de recebimento exigida para qualquer ingresso | **Feito.** Checklist em dois grupos: "Para publicar" (bloqueia) e "Para abrir as vendas" (não bloqueia) |
 | T05/E01 · HU-012, 147, 181 | Publicação e vendas misturadas | **Feito.** Três estados separados (página, kits, ingressos) com Agendada, Aberta ou Fechada, data em texto e motivo do bloqueio; "Abrir só a venda de kits" |
@@ -30,10 +30,11 @@ Caso Expressar: sessões em 19 e 20/12/2026, UNIFEMM com 600 lugares por sessão
 - Mudança depois de vendas (local, capacidade, data) mostra aviso; capacidade menor que os ingressos comprados mostra aviso importante. O administrador trata fora do sistema.
 - Fechamento manual tem prioridade sobre o agendamento. "Abrir venda" manual vale mesmo depois do fim do período; só é bloqueado com evento em rascunho.
 - Cadastro de local completo (HU-020), inclusive fuso horário.
+- Cada sessão só muda data e hora; capacidade por sessão, ingresso, preços, Meia e lotes são do evento e valem para todas (HU-015). O estoque é independente por sessão.
 
 ## Pendente
 
-- **Configuração por sessão:** definir o que é comum ao evento (preço, modalidades, lotes) e o que pode mudar numa sessão. Hoje a HU-015 exige só estoque independente.
+Nenhum ponto de produto em aberto no cadastro de evento. Restam só os itens marcados como **Implementação** acima.
 
 ## Regras a testar na implementação
 

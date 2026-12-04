@@ -72,7 +72,7 @@ Detalhes em [arquitetura.md](docs/planejamento/arquitetura.md).
 - [x] Protótipo navegável da administração (12 quadros no canvas; 27 telas na demonstração `administracao.html`)
 - [x] Identidade visual M&S v0.7 aprovada
 - [ ] **Release 1 — MVP:** vender e validar ingressos (administração primeiro, depois comprador e check-in)
-- [ ] **Release 2 — Operação profissional:** transferência de ingresso, fila virtual, conciliação com o banco, parceiros
+- [ ] **Release 2 — Operação profissional:** transferência de ingresso, fila virtual, conciliação com o banco
 - [ ] **Release 3 — Mapa e diferenciais:** mapa do espaço, setores e lugares numerados (material na branch `release-3-mapa-setores`), lista de espera e outros extras
 
 Lista completa das HUs por release em [roadmap.md](docs/planejamento/roadmap.md).

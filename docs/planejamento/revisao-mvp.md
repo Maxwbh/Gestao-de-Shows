@@ -14,7 +14,7 @@ Situação em 04/12/2026: 117 histórias de usuário nesta branch. A construçã
 | P0 | HU-053, 056, 120 a 122 | Pedido, pagamento, emissão e entrega separados. Pix pendente mostra tempo e status. Pagamento confirmado depois da reserva expirar vai para tratamento financeiro. Falha de e-mail não impede baixar o ingresso | **Implementação** (wireframe B05–B07) |
 | P0 | HU-017, 018, 082, 163 a 165 | Kit só é reembolsado inteiro e se nenhum cupom foi usado, inclusive no cancelamento do evento. Cupom não usado expira no fim das vendas, sem reembolso nem crédito | **Decidido**; telas E05 e F02 |
 | P0 | HU-032, 052, 171 | Meia configurável por evento; máximo de Meias começa vazio; abaixo de 40% só alerta. Cupom de kit não vale na Meia | **Decidido**; validação jurídica antes de automatizar |
-| P1 | HU-001, 051, 066, 114 | Comprar exige conta de comprador. Documentar a finalidade do CPF por fluxo e as permissões de acesso | **Decidido** (sem convidado); finalidade do CPF pendente |
+| P1 | HU-001, 051, 066, 114 | Comprar exige conta de comprador. O CPF fica na conta e vem dela em toda compra; nenhuma tela de compra pede CPF digitado | **Decidido** |
 | P1 | HU-005, 070, 071, 074, 113 | Perfis separados (administrador, produtor, financeiro, portaria). Check-in recusa QR de outra sessão, cancelado ou já usado e registra operador e hora. Duas leituras simultâneas geram uma entrada | **Feito no protótipo** (S07, P01–P03); concorrência na implementação |
 
 ## Processo operacional
