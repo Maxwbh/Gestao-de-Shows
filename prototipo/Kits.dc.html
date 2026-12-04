@@ -325,7 +325,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
           <sc-for list="{{ defOpts }}" as="o" hint-placeholder-count="4">
             <button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.label }}</button>
           </sc-for>
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Outro (%)<input value="{{ defPick }}" onInput="{{ setDefPick }}" inputmode="numeric" style="{{ defInputStyle }}"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Outro (%)<input value="{{ defPick }}" onInput="{{ setDefPick }}" inputmode="numeric" placeholder="%" style="{{ defInputStyle }}"></label>
         </div>
         <sc-if value="{{ defErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 600; color: #B42318">! {{ defErr }}</span></sc-if>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
@@ -376,13 +376,13 @@ class Component extends DCLogic {
       lines: [{ qty: '5', type: 'pct', val: '100' }, { qty: '10', type: 'pct', val: '20' }],
       fSaleIni: '20/09/2026', fSaleFim: '20/10/2026', useMode: 'fim', fUseIni: '10/11/2026', fUseFim: '20/12/2026', fPrazo: '10/12/2026',
       // diálogo Definir desconto (K03)
-      defOpen: false, defKit: 'k2', defPick: '20',
+      defOpen: false, defKit: 'k2', defPick: '',
       rows: [
         { id: 'k1', evt: 'e26', name: 'Kit Expressar 2026', price: 400, cap: 150, sold: 120, open: false,
           lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'pct', val: 20 }], used: [452, 168],
           saleIni: '20/09/2026', saleFim: '20/10/2026', useMode: 'fim', useIni: '', useFim: '', prazo: '', note: 'X definido no cadastro' },
         { id: 'k2', evt: 'e26', name: 'Kit Expressar 2026 · 2º lote', price: 400, cap: 50, sold: 31, open: false,
-          lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'tbd', val: 0 }], used: [98, 0],
+          lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'tbd', val: 0 }], used: [89, 0],
           saleIni: '20/09/2026', saleFim: '20/10/2026', useMode: 'fim', useIni: '', useFim: '', prazo: '10/12/2026', note: '' }
       ]
     };
@@ -422,7 +422,7 @@ class Component extends DCLogic {
     const matchEvt = r => s.fEvt === 'all' || r.evt === s.fEvt;
     const matchSit = r => s.fSit === 'all' || (s.fSit === 'open' ? r.open : s.fSit === 'closed' ? !r.open : pendOf(r));
     const evtRows = s.rows.filter(matchEvt);
-    const openDef = id => this.setState({ defOpen: true, defKit: id, defPick: '20' });
+    const openDef = id => this.setState({ defOpen: true, defKit: id, defPick: '' });
     const viewRows = evtRows.filter(matchSit).map(r => {
       const E = EVTS[r.evt]; const per = r.lines.reduce((a, l) => a + l.qty, 0);
       const usedTot = r.used.reduce((a, b) => a + b, 0); const tq = tbdQty(r);
@@ -581,7 +581,8 @@ class Component extends DCLogic {
     ].concat(dr.lines.filter(l => l.type !== 'tbd').map(l => { const i = dr.lines.indexOf(l); return { t: 'Cupons de ' + short(l) + ' deste kit: ' + int(dr.sold * l.qty) + ' (' + int(dr.used[i]) + ' usados) continuam com ' + short(l) + '.' }; }))
       .concat(others.map(r => ({ t: r.name + ': ' + (r.sold ? r.lines.map(l => int(r.sold * l.qty) + ' cupons ' + (l.type === 'tbd' ? 'com X% a definir' : 'de ' + short(l))).join(' + ') : 'nenhum kit vendido') + ' — não muda.' })))
       .concat([{ t: 'Cupom de kit continua valendo só na Inteira, em qualquer sessão; na Meia não vale.' }]);
-    const defGets = defBad ? [{ t: 'Escolha um % de 1 a 100.' }] : [
+    const defEmpty = !String(s.defPick || '').trim();
+    const defGets = defBad ? [{ t: defEmpty ? 'Escolha o desconto para ver quem recebe.' : 'Escolha um % de 1 a 100.' }] : [
       { t: int(dr.sold * dq - usedTbd) + ' cupons de X% não usados do ' + dr.name + ' (' + dq + ' por kit × ' + dr.sold + ' kits vendidos) passam a valer ' + pctTxt(dX) + ' em 1 ingresso Inteira, qualquer sessão.' },
       { t: dr.cap - dr.sold > 0 ? 'Os ' + (dr.cap - dr.sold) + ' kits ainda não vendidos deste lote já saem com ' + pctTxt(dX) + ' se a venda reabrir.' : 'Todos os kits deste lote foram vendidos.' },
       { t: 'Os ' + dr.sold + ' titulares do kit recebem e-mail com o novo desconto. Depois do primeiro uso com desconto, o valor não pode mais mudar.' }
@@ -637,14 +638,14 @@ class Component extends DCLogic {
       defPrazo: pendOf(dr) ? 'Prazo para definir: ' + dr.prazo + ' · ' + (daysTo(dr.prazo) > 0 ? 'faltam ' + daysTo(dr.prazo) + ' dias' : 'prazo vencido') : 'Desconto já definido',
       defOpts: ['10', '15', '20', '25'].map(v => ({ label: v + '%', on: s.defPick === v, style: pill(s.defPick === v) + ';min-width:72px', pick: () => this.setState({ defPick: v }) })),
       setDefPick: e => this.setState({ defPick: txt(e).replace(/[^\d,]/g, '') }),
-      defInputStyle: inp(defBad) + ';width:110px',
-      defErr: !(dX > 0 && dX <= 100) ? 'Informe um % de 1 a 100.' : '',
+      defInputStyle: inp(defBad && !defEmpty) + ';width:110px',
+      defErr: !defEmpty && !(dX > 0 && dX <= 100) ? 'Informe um % de 1 a 100.' : '',
       defCount: int(dr.sold * dq - usedTbd) + ' cupons',
       defCountHint: dq + ' cupons de X% por kit × ' + dr.sold + ' kits vendidos · só deste kit/lote',
       defPreview: defBad ? '—' : brl(dIn - dDisc),
-      defPreviewHint: defBad ? '' : 'Inteira ' + brl(dIn) + ' − ' + pctTxt(dX) + ' (' + brl(dDisc) + ') · até ' + brl((dr.sold * dq - usedTbd) * dDisc) + ' de desconto se todos forem usados',
+      defPreviewHint: defEmpty ? 'Escolha o desconto para ver a prévia.' : defBad ? '' : 'Inteira ' + brl(dIn) + ' − ' + pctTxt(dX) + ' (' + brl(dDisc) + ') · até ' + brl((dr.sold * dq - usedTbd) * dDisc) + ' de desconto se todos forem usados',
       defGets, defKeeps, defBad,
-      defBtn: defBad ? 'Confirmar' : 'Confirmar ' + pctTxt(dX) + ' para ' + int(dr.sold * dq - usedTbd) + ' cupons',
+      defBtn: defBad ? 'Confirmar desconto' : 'Confirmar ' + pctTxt(dX) + ' para ' + int(dr.sold * dq - usedTbd) + ' cupons',
       defBtnStyle: primary(defBad).replace('min-height:48px', 'min-height:44px'),
       closeDef: () => this.setState({ defOpen: false }),
       confirmDef: () => {

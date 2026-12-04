@@ -58,7 +58,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
       <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button role="tab" onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
     </div>
     <div style="{{ cancelBanner }}; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; color: #8A1C14; font-size: 14px; line-height: 1.5; margin-bottom: 16px"><strong>Evento cancelado em 03/12/2026 15:10.</strong> Vendas, kits e cupons bloqueados. Reembolsos: Pix 215 concluídos · 3 em processamento · cartão 42 "fazer no banco" · 1 falhou <a href="Financeiro.dc.html">ver na fila de reembolsos</a>.</div>
-    <div style="{{ adiarBanner }}; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5; margin-bottom: 16px"><strong>Evento adiado: sessões em Sáb 09/01 e Dom 10/01/2027 às 16:30.</strong> 789 participantes e 151 titulares de kits avisados pelo modelo "Evento adiado". Prazo para pedir reembolso: até 02/01/2027.</div>
+    <div style="{{ adiarBanner }}; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5; margin-bottom: 16px"><strong>Evento adiado: sessões em Sáb 09/01 e Dom 10/01/2027 às 16:30.</strong> 777 participantes e 151 titulares de kits avisados pelo modelo "Evento adiado". Prazo para pedir reembolso: até 02/01/2027.</div>
 
     <section aria-labelledby="pv-titulo" style="margin-bottom: 16px">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px">
@@ -128,24 +128,35 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><strong>{{ p.n }}</strong><span style="display: block; font-size: 12px; color: #5F6C88">CPF {{ p.cpf }}</span></td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ p.set }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ p.t }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><span style="{{ p.ob }}">{{ p.o }}</span></td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; font-family: 'JetBrains Mono', monospace; font-size: 13px">{{ p.ped }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ p.q }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><span style="{{ p.sb }}">{{ p.s }}</span></td>
           <td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; text-align: right; white-space: nowrap"><button onClick="{{ p.resend }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Reenviar</button> <button onClick="{{ p.more }}" style="min-height: 36px; padding: 0 6px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ver pedido</button></td></tr></sc-for></tbody></table>
       </div>
-      <p style="font-size: 13px; color: #5F6C88; margin: 10px 0 0">789 participantes nas duas sessões (777 ingressos e 12 cortesias) · mostrando 8. CPF mascarado; exportação com dados pessoais só para perfis autorizados e registrada na auditoria.</p>
+      <p style="font-size: 13px; color: #5F6C88; margin: 10px 0 0">777 participantes nas duas sessões (777 ingressos, 9 deles comprados com cupom de cortesia) · mostrando 8. CPF mascarado; exportação com dados pessoais só para perfis autorizados e registrada na auditoria.</p>
     </div>
 
-    <!-- E02b Cortesias -->
+    <!-- E02b Cortesias: por cupom de 100% ou por kit sem cobrança -->
     <div style="{{ v.e5 }}">
       <div style="display: grid; grid-template-columns: 380px 1fr; gap: 16px">
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
-          <h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700; margin: 0">Emitir cortesia</h2>
-          <div style="display: flex; gap: 6px"><sc-for list="{{ cMode }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.pick }}" style="{{ m.style }}; flex: 1">{{ m.label }}</button></sc-for></div>
-          <div style="{{ cOne }}"><div style="display: flex; flex-direction: column; gap: 10px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Nome *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Nome do convidado"></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">E-mail *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="email@exemplo.com"></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">CPF<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Opcional"></label></div></div>
-          <div style="{{ cLot }}"><div style="display: flex; flex-direction: column; gap: 10px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Parceiro *<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>Passo Certo Artigos de Dança</option><option>Rádio Lagoa FM</option></select></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Quantidade *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="10"></label><span style="font-size: 13px; color: #5F6C88">O parceiro recebe um e-mail com os ingressos e distribui os nomes depois.</span></div></div>
-          <span style="font-size: 13px; color: #5F6C88">{{ cHint }}</span>
-          <button onClick="{{ emit }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Emitir e enviar</button>
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">Emitir cortesia</h2>
+          <div style="display: flex; gap: 6px"><sc-for list="{{ cMode }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="{{ m.style }}; flex: 1">{{ m.label }}</button></sc-for></div>
+          <div style="{{ cOne }}"><div style="display: flex; flex-direction: column; gap: 10px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Nome do convidado *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Nome completo"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">E-mail *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="email@exemplo.com"><span style="font-weight: 400; font-size: 12px">O cupom só vale na conta com este e-mail.</span></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Parceiro<select onChange="{{ setParc }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>Nenhum</option><option>Passo Certo Artigos de Dança</option><option>Rádio Lagoa FM</option></select></label>
+            <div style="padding: 10px 12px; border-radius: 8px; background: #F4F7FC; font-size: 13px; line-height: 1.5"><strong>Cupom de 100% · uso único · nominal</strong><br>1 ingresso Inteira por R$ 0,00, em qualquer sessão. O convidado recebe o link por e-mail, entra na conta e compra. O lugar só é ocupado na compra.</div>
+            <button onClick="{{ emit }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Gerar cupom e enviar</button>
+          </div></div>
+          <div style="{{ cKit }}"><div style="display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 14px; line-height: 1.5">Para dar um kit inteiro, emita o kit sem cobrança para um titular. Ele recebe os cupons do kit e compra os ingressos como qualquer titular.</span>
+            <a href="Kits.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Emitir kit sem cobrança</a>
+            <span style="font-size: 12px; color: #5F6C88">Abre Kits › Vender ou emitir o kit (HU-163).</span>
+          </div></div>
         </div>
         <div>
-          <div style="display: flex; gap: 12px; margin-bottom: 12px"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px; flex: 1"><span style="font-size: 13px; color: #5F6C88">Cortesias usadas</span><strong style="display: block; font-family: Inter, Arial, sans-serif; font-size: 24px; font-weight: 700; margin-top: 4px">{{ cCount }} / 30</strong><span style="font-size: 13px; color: #5F6C88; font-size: 12px">limite do evento</span></div><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px; flex: 1"><span style="font-size: 13px; color: #5F6C88">Receita</span><strong style="display: block; font-family: Inter, Arial, sans-serif; font-size: 24px; font-weight: 700; margin-top: 4px">R$ 0</strong><span style="font-size: 13px; color: #5F6C88; font-size: 12px">consomem lugares da sessão</span></div></div>
-          <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto"><table style="width: 100%; border-collapse: collapse; font-size: 14px"><thead><tr><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Convidado</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Sessão</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Parceiro</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Situação</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px"></th></tr></thead>
-          <tbody><sc-for list="{{ corts }}" as="c" hint-placeholder-count="5"><tr><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ c.n }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ c.s }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ c.p }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><span style="{{ c.b }}">{{ c.st }}</span></td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; text-align: right"><button onClick="{{ c.cancel }}" style="{{ c.cStyle }}">Cancelar</button></td></tr></sc-for></tbody></table></div>
+          <div style="display: flex; gap: 12px; margin-bottom: 12px">
+            <sc-for list="{{ cKpis }}" as="k" hint-placeholder-count="3"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px; flex: 1"><span style="font-size: 13px; color: #5F6C88">{{ k.label }}</span><strong style="display: block; font-size: 24px; font-weight: 700; margin-top: 4px">{{ k.value }}</strong><span style="font-size: 12px; color: #5F6C88">{{ k.hint }}</span></div></sc-for>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto"><table style="width: 100%; border-collapse: collapse; font-size: 14px"><thead><tr><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Convidado</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Cupom</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Parceiro</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Compra</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Situação</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px"></th></tr></thead>
+          <tbody><sc-for list="{{ corts }}" as="c" hint-placeholder-count="6"><tr><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><strong>{{ c.n }}</strong><span style="display: block; font-size: 12px; color: #5F6C88">{{ c.e }}</span></td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; font-family: 'JetBrains Mono', monospace; font-size: 13px">{{ c.code }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ c.p }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ c.s }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><span style="{{ c.b }}">{{ c.st }}</span></td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; text-align: right; white-space: nowrap"><button onClick="{{ c.resend }}" style="{{ c.rStyle }}">Reenviar</button> <button onClick="{{ c.cancel }}" style="{{ c.cStyle }}">Cancelar</button></td></tr></sc-for></tbody></table></div>
+          <p style="font-size: 13px; color: #5F6C88; margin: 10px 0 0">{{ cNote }}</p>
         </div>
       </div>
     </div>
@@ -190,7 +201,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Motivo (vai no e-mail) *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="Ajuste no calendário do auditório"></label>
         <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Prazo para pedir reembolso<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>30 dias após o aviso (política do evento)</option><option>15 dias</option><option>Até a nova data</option></select></label>
         <button onClick="{{ toggleExt }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ extSw.track }}"><span style="{{ extSw.knob }}"></span></span>Estender validades de cupons e kits que vencem antes da nova data</button>
-        <div style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">Serão avisados <strong>789 participantes</strong> das duas sessões (Sáb 412 · Dom 365 · 12 cortesias) e <strong>151 titulares de kits</strong>. Cada ingresso passa para a nova data da sua sessão; cupons de kit continuam válidos.</div>
+        <div style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">Serão avisados <strong>777 participantes</strong> das duas sessões (Sáb 412 · Dom 365) e <strong>151 titulares de kits</strong>. Cada ingresso passa para a nova data da sua sessão; cupons de kit continuam válidos.</div>
         <div style="display: flex; justify-content: flex-end; gap: 10px"><button onClick="{{ closeM }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Voltar</button><button onClick="{{ doAdiar }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Adiar e avisar</button></div>
       </div>
     </div>
@@ -204,7 +215,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <li>Vendas, kits e cupons bloqueados na hora; reservas em andamento liberadas.</li>
           <li><strong>261 pedidos pagos</strong> (ingressos e compras com cupom de kit, das duas sessões) reembolsados por inteiro: 219 por Pix (automático) e 42 por cartão (pela fila de reembolsos).</li>
           <li>Kits: só são reembolsados os que não tiveram nenhum cupom usado. Kit com cupom usado não é reembolsado.</li>
-          <li>789 participantes e 151 titulares de kits avisados pelo modelo "Evento cancelado".</li>
+          <li>777 participantes e 151 titulares de kits avisados pelo modelo "Evento cancelado". Cupons de cortesia não usados são cancelados.</li>
           <li>Não dá para desfazer.</li>
         </ul>
         <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Para confirmar, digite o nome do evento<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Festival Expressar 2026 — Além da Terra do Nunca"></label>
@@ -231,8 +242,9 @@ const showf = (on) => on ? 'display:flex' : 'display:none';
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { tab: 'e1', menu: false, adiar: false, cancel: false, ext: true, typed: false, st: 'pub', ses: 'ambas', pF: 'Todos', cMode: 'one', cCount: 12, toast: '', cenario: 'atual', kitMan: false, tktMan: false,
-      corts: [['João Pires', 'Sáb 19/12', 'Passo Certo Artigos de Dança', 'env'], ['Lia Mota', 'Dom 20/12', '—', 'env'], ['Rádio Lagoa (10)', 'Dom 20/12', 'Rádio Lagoa FM', 'env'], ['Marcos Dias', 'Sáb 19/12', '—', 'canc']],
+    this.state = { tab: 'e1', menu: false, adiar: false, cancel: false, ext: true, typed: false, st: 'pub', ses: 'ambas', pF: 'Todos', cMode: 'one', cParc: 'Nenhum', cSeq: 0, toast: '', cenario: 'atual', kitMan: false, tktMan: false,
+      // cupons de cortesia: nome, e-mail, código, parceiro, compra, situação (env = enviado, uso = usado, canc = cancelado)
+      corts: [['João Pires', 'joao.pires@exemplo.com', 'CORT-7K2P', 'Passo Certo Artigos de Dança', 'Sáb 19/12 · #48262', 'uso'], ['Lia Mota', 'lia.mota@exemplo.com', 'CORT-3M9A', '—', 'Dom 20/12 · #48270', 'uso'], ['Ana Prado', 'ana.prado@exemplo.com', 'CORT-Q4T8', 'Rádio Lagoa FM', 'Dom 20/12 · #48275', 'uso'], ['Bruno Teles', 'bruno.teles@exemplo.com', 'CORT-H6W1', 'Passo Certo Artigos de Dança', '—', 'env'], ['Carla Nunes', 'carla.nunes@exemplo.com', 'CORT-Z8R5', 'Rádio Lagoa FM', '—', 'env'], ['Marcos Dias', 'marcos.dias@exemplo.com', 'CORT-B2N7', '—', '—', 'canc']],
       qs: [['Nome do(a) aluno(a) e turma', 'Texto · por pedido · para a escola saber de qual aluno(a) é a família', true, true], ['Precisa de apoio de acessibilidade?', 'Texto · por participante', false, true], ['Como soube do festival?', 'Múltipla escolha · por pedido', false, false]],
       gate: [['Eva Martins', 'eva@gmail.com', 'Entrada principal', 'ok'], ['Bruno Costa', 'Coordenação', 'Entrada principal', 'no']] };
   }
@@ -256,7 +268,7 @@ class Component extends DCLogic {
       ['Ana Souza', '***.222.444-**', 'Sáb 19/12', 'Meia estudante', 'Venda', '#48236', 'Bia Souza · Jazz Juvenil', 'Pago'],
       ['Pedro Lima', '***.987.654-**', 'Dom 20/12', 'Inteira', 'Venda', '#48250', 'Theo Lima · Hip Hop Kids', 'Aguardando'],
       ['Carlos Lima', '***.333.555-**', 'Dom 20/12', 'Inteira · cupom de kit 20% (paga R$ 64,00)', 'Kit Expressar 2026', '#47177', 'Davi Lima · Ballet Infantil', 'Pago'],
-      ['João Pires', '***.444.666-**', 'Sáb 19/12', 'Cortesia', 'Cortesia', '—', '—', 'Pago'],
+      ['João Pires', '***.444.666-**', 'Sáb 19/12', 'Inteira · cupom de cortesia (R$ 0,00)', 'Cortesia', '#48262', '—', 'Pago'],
       ['Rita Gomes', '***.555.777-**', 'Dom 20/12', 'Meia idoso', 'Venda', '#48199', 'Clara Gomes · Ballet Adulto', 'Pago'],
       ['Luís Prado', '***.666.888-**', 'Sáb 19/12', 'Inteira', 'Venda', '#48001', '—', 'Cancelado']
     ];
@@ -265,10 +277,15 @@ class Component extends DCLogic {
     const parts = PARTS.filter(p => s.pF === 'Todos' || (s.pF === 'Aguardando' ? p[7] === 'Aguardando' : s.pF === 'Kit' ? p[4].startsWith('Kit') : p[4] === s.pF))
       .map(p => ({ n: p[0], cpf: p[1], set: p[2], t: p[3], o: p[4], ob: badge(p[4] === 'Venda' ? 'neu' : p[4] === 'Cortesia' ? 'inf' : 'blue'), ped: p[5], q: p[6], s: p[7], sb: badge(stB[p[7]]),
         resend: () => say('Ingresso de ' + p[0] + ' reenviado.'), more: () => say('Abre a ficha do pedido ' + p[5] + ' (Cadastros › Clientes e pedidos).') }));
-    const CST = { env: ['Enviada', 'inf'], pres: ['Presente', 'ok'], canc: ['Cancelada', 'neu'] };
-    const corts = s.corts.map((c, i) => ({ n: c[0], s: c[1], p: c[2], st: CST[c[3]][0], b: badge(CST[c[3]][1]),
-      cStyle: c[3] === 'env' ? 'min-height:36px;padding:0 6px;border:0;background:none;color:#B42318;font:inherit;font-size:13px;font-weight:600;cursor:pointer' : 'display:none',
-      cancel: () => this.setState({ corts: s.corts.map((x, j) => j === i ? [x[0], x[1], x[2], 'canc'] : x), cCount: s.cCount - 1, toast: 'Cortesia cancelada; o lugar voltou para a venda.' }) }));
+    const CST = { env: ['Enviado', 'inf'], uso: ['Usado', 'ok'], canc: ['Cancelado', 'neu'] };
+    const linkBtn = (on, cor) => on ? 'min-height:36px;padding:0 6px;border:0;background:none;color:' + cor + ';font:inherit;font-size:13px;font-weight:600;cursor:pointer' : 'display:none';
+    const corts = s.corts.map((c, i) => ({ n: c[0], e: c[1], code: c[2], p: c[3], s: c[4], st: CST[c[5]][0], b: badge(CST[c[5]][1]),
+      rStyle: linkBtn(c[5] === 'env', '#1D4ED8'), cStyle: linkBtn(c[5] === 'env', '#B42318'),
+      resend: () => say('Cupom ' + c[2] + ' reenviado para ' + c[1] + '.'),
+      cancel: () => this.setState({ corts: s.corts.map((x, j) => j === i ? x.slice(0, 5).concat(['canc']) : x), toast: 'Cupom ' + c[2] + ' cancelado. Não havia lugar ocupado: o ingresso não tinha sido comprado.' }) }));
+    // 6 cupons de cortesia anteriores fora da lista: todos usados (compras de R$ 0, Inteira, já contadas nos 777 vendidos)
+    const cnt = k => s.corts.filter(c => c[5] === k).length;
+    const cUsed = cnt('uso') + 6, cSent = cnt('env'), cCanc = cnt('canc'), cTot = s.corts.length + 6;
     const cancelled = s.st === 'canc', adiado = s.st === 'adiado';
     // Página e vendas (HU-012, HU-147, HU-181): cada parte é Agendada, Aberta ou Fechada, com modo, datas e motivo de bloqueio
     const C = s.cenario;
@@ -333,25 +350,30 @@ class Component extends DCLogic {
         { label: 'Ingressos vendidos', value: sold + ' / ' + (both ? '1.200' : '600'), hint: (sold / cap * 100).toFixed(1).replace('.', ',') + '% · +' + B[13] + ' hoje' },
         { label: 'Valor pago', value: 'R$ 73.834', hint: 'evento todo: ingressos + kits, pagos − reembolsos · taxas do banco: ver extrato' },
         { label: 'Aguardando pagamento', value: String(pickS(4, 3)), hint: 'Pix com reserva ativa' },
-        { label: 'Cupons de kit não usados', value: '1.547', hint: 'sem lugar reservado · 205 de 100% · 1.032 de 20% · 310 com X% a definir · 718 de 2.265 usados, valem para as 2 sessões' },
-        { label: 'Cortesias', value: s.cCount + ' / 30', hint: 'não geram receita' }
+        { label: 'Cupons de kit não usados', value: '1.556', hint: 'sem lugar reservado · 214 de 100% · 1.032 de 20% · 310 com X% a definir · 709 de 2.265 usados, valem para as 2 sessões' },
+        { label: 'Cupons de cortesia', value: cUsed + ' usados', hint: 'de ' + cTot + ' emitidos · ' + cSent + ' aguardando compra · compras de R$ 0, já contadas nos vendidos' }
       ],
       bars: B.map((n, i) => ({ n, d: dl(i), style: 'width:100%;border-radius:4px 4px 0 0;background:' + (i === bPeak ? '#1E3A8A' : '#1D4ED8') + ';height:' + Math.round(n / bMax * 120) + 'px' })),
       barsLabel: 'Vendas diárias (' + sesName + ') entre ' + Math.min(...B) + ' e ' + bMax + ' ingressos, pico em ' + dl(bPeak),
       occ: OCC.map(([n, t, sd]) => { return { name: n, txt: sd + ' vendidos · ' + (t - sd) + ' disponíveis de ' + t,
         s1: 'background:#1D4ED8;width:' + pct(sd, t), s2: 'display:none', s3: 'display:none' }; }),
-      occNote: both ? 'Disponível no total: 423 de 1.200 (1.200 − 777 vendidos). Os 1.547 cupons de kit não usados não bloqueiam lugares: não há lugar marcado, e quem tem cupom compra o ingresso e senta em qualquer lugar, como o público.' : 'Nesta sessão: ' + (600 - sold) + ' de 600 disponíveis. Cupons de kit dão desconto na compra e não reservam lugar; valem para qualquer sessão.',
+      occNote: both ? 'Disponível no total: 423 de 1.200 (1.200 − 777 vendidos). Os 1.556 cupons de kit não usados não bloqueiam lugares: não há lugar marcado, e quem tem cupom compra o ingresso e senta em qualquer lugar, como o público.' : 'Nesta sessão: ' + (600 - sold) + ' de 600 disponíveis. Cupons de kit dão desconto na compra e não reservam lugar; valem para qualquer sessão.',
       lots: [
-        ['Ingresso do espetáculo — Inteira', 'R$ 80,00', 21, 18, 'lote único · sem cupom de kit; compras com cupom de kit à parte', 379, 339],
+        ['Ingresso do espetáculo — Inteira', 'R$ 80,00', 21, 18, 'lote único · sem cupom; à parte, com cupom de kit', 374, 335, 5, 4],
         ['Ingresso do espetáculo — Meia-entrada', 'R$ 40,00', 12, 8, 'acompanha a inteira']
-      ].map(([n, p, a, b, next, ka, kb]) => ({ n, lot: '1º lote (único)', p, sold: String(pickS(a, b)), next: ka ? next + ': ' + pickS(ka, kb) + ' (cupom de 100% ou 20%)' : next })),
+      ].map(([n, p, a, b, next, ka, kb, ca, cb]) => ({ n, lot: '1º lote (único)', p, sold: String(pickS(a, b)), next: ka ? next + ': ' + pickS(ka, kb) + ' (100% ou 20%) e com cupom de cortesia: ' + pickS(ca, cb) + ' (R$ 0)' : next })),
       pF: PF.map(f => ({ label: f, style: pill(s.pF === f), pick: () => this.setState({ pF: f }) })), parts,
-      exportP: () => say('CSV gerado com 789 participantes das duas sessões. Exportação registrada na auditoria (LGPD).'),
-      cMode: [['one', 'Individual'], ['lot', 'Em lote (parceiro)']].map(([k, l]) => ({ label: l, style: pill(s.cMode === k), pick: () => this.setState({ cMode: k }) })),
-      cOne: show(s.cMode === 'one'), cLot: show(s.cMode === 'lot'),
-      cHint: 'Sem lugar marcado: consome 1 lugar da sessão de ' + sesLbl + (both ? ' (troque a sessão no topo da página).' : '.'),
-      cCount: s.cCount, corts,
-      emit: () => { const n = s.cMode === 'lot' ? 10 : 1; if (s.cCount + n > 30) return say('Limite de 30 cortesias do evento atingido.'); this.setState({ cCount: s.cCount + n, corts: [[s.cMode === 'lot' ? 'Passo Certo Artigos de Dança (10)' : 'Novo convidado', sesLbl, s.cMode === 'lot' ? 'Passo Certo Artigos de Dança' : '—', 'env']].concat(s.corts), toast: 'Cortesia emitida e enviada por e-mail. Registrada na auditoria.' }); },
+      exportP: () => say('CSV gerado com 777 participantes das duas sessões. Exportação registrada na auditoria (LGPD).'),
+      cMode: [['one', 'Cupom de cortesia'], ['kit', 'Kit sem cobrança']].map(([k, l]) => ({ label: l, on: s.cMode === k ? 'true' : 'false', style: pill(s.cMode === k), pick: () => this.setState({ cMode: k }) })),
+      cOne: show(s.cMode === 'one'), cKit: show(s.cMode === 'kit'),
+      setParc: (v, e) => this.setState({ cParc: e && e.target ? e.target.value : String(v) }),
+      cKpis: [
+        { label: 'Cupons de cortesia', value: String(cTot), hint: 'emitidos neste evento · sem limite' },
+        { label: 'Usados', value: String(cUsed), hint: 'ingressos Inteira de R$ 0, já contados nos vendidos' },
+        { label: 'Aguardando compra', value: String(cSent), hint: cCanc + ' cancelado' + (cCanc === 1 ? '' : 's') + ' · não ocupam lugar' }
+      ],
+      corts, cNote: 'Mostrando ' + s.corts.length + ' de ' + cTot + ' cupons. Cupom de cortesia não tem custo nem receita; o relatório por parceiro mostra emitidos e usados.',
+      emit: () => { const code = 'CORT-' + ['N4X6', 'P7D3', 'W5K9'][s.cSeq % 3]; this.setState({ cSeq: s.cSeq + 1, corts: [['Novo convidado', 'convidado@exemplo.com', code, s.cParc === 'Nenhum' ? '—' : s.cParc, '—', 'env']].concat(s.corts), toast: 'Cupom ' + code + ' (100%, uso único) enviado por e-mail ao convidado. Registrado na auditoria.' }); },
       qs: s.qs.map((q, i) => ({ t: q[0], d: q[1], req: q[2] ? 'Obrigatória' : 'Opcional', b1: badge(q[2] ? 'blue' : 'neu'), st: q[3] ? 'Ativa' : 'Desativada', b2: badge(q[3] ? 'ok' : 'neu'), tl: q[3] ? 'Desativar' : 'Ativar',
         toggle: () => this.setState({ qs: s.qs.map((x, j) => j === i ? [x[0], x[1], x[2], !x[3]] : x) }) })),
       addQ: () => this.setState({ qs: s.qs.concat([['Nova pergunta', 'Texto · por participante', false, true]]) }),
