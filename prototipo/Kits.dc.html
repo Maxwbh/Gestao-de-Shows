@@ -121,6 +121,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
                       <button onClick="{{ r.openDef }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #B54708; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Definir desconto</button>
                       <span style="font-size: 12px; color: #6B3E00; white-space: nowrap">{{ r.pendHint }}</span>
                     </sc-if>
+                    <button onClick="{{ r.edit }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Editar</button>
                     <button onClick="{{ r.toggle }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">{{ r.toggleLabel }}</button>
                     <button onClick="{{ r.gift }}" style="min-height: 36px; padding: 0 4px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Emitir sem cobrança</button>
                   </span>
@@ -140,7 +141,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
     <sc-if value="{{ cupView }}" hint-placeholder-val="{{ false }}">
       <button onClick="{{ closeCup }}" style="min-height: 40px; padding: 0; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">← Kits de ingressos</button>
       <h1 style="margin: 6px 0 4px; font-family: Inter, Arial, sans-serif; font-size: 30px">Buscar cupom de kit</h1>
-      <p style="margin: 0 0 16px; font-size: 14px; color: #5F6C88; max-width: 760px">Veja titular, usos e situação de um cupom. Se o código vazou, use <strong>Regerar</strong>: o código antigo deixa de aceitar usos e o titular recebe um novo com os usos restantes.</p>
+      <p style="margin: 0 0 16px; font-size: 14px; color: #5F6C88; max-width: 760px">Veja titular, usos e situação de um cupom. Se o código vazou, use <strong>Regerar</strong>: o código antigo deixa de aceitar usos e o titular recebe um novo com os usos restantes. Administrador ou Produtor pode regerar.</p>
       <sc-if value="{{ regToast }}" hint-placeholder-val="{{ false }}">
         <div role="status" style="padding: 12px 16px; margin-bottom: 16px; border-radius: 8px; background: #E5F5EC; border: 1px solid #A7DDBF; color: #065F46; font-size: 14px; line-height: 1.5"><strong>✓ Registrado na auditoria. </strong>{{ regToast }}</div>
       </sc-if>
@@ -218,13 +219,17 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
       <sc-if value="{{ showForm }}" hint-placeholder-val="{{ true }}">
         <div style="display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start">
           <div style="display: flex; flex-direction: column; gap: 16px">
+            <sc-if value="{{ lockSale }}" hint-placeholder-val="{{ false }}">
+              <div role="note" style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5"><strong style="display: block">! Kit com vendas: preço, cupons, usos e desconto não mudam. Para outra condição, crie um novo kit.</strong>{{ lockNote }}</div>
+            </sc-if>
             <section aria-labelledby="k-dados" style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px 20px">
               <h2 id="k-dados" style="margin: 0 0 12px; font-size: 18px">Dados do kit</h2>
               <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; font-size: 13px; font-weight: 600; color: #5F6C88">
                 <label style="display: flex; flex-direction: column; gap: 4px">Nome do kit *<input value="{{ fName }}" onInput="{{ setName }}" placeholder="Ex.: Kit Expressar 2026" style="{{ nameStyle }}"></label>
-                <label style="display: flex; flex-direction: column; gap: 4px">Preço do kit (R$) *<input value="{{ fPrice }}" onInput="{{ setPrice }}" inputmode="decimal" placeholder="Ex.: 400,00" style="{{ priceStyle }}"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px">Preço do kit (R$) *<input value="{{ fPrice }}" onInput="{{ setPrice }}" disabled="{{ priceOff }}" inputmode="decimal" placeholder="Ex.: 400,00" style="{{ priceStyle }}"></label>
                 <label style="display: flex; flex-direction: column; gap: 4px">Kits à venda *<input value="{{ fCap }}" onInput="{{ setCap }}" inputmode="numeric" placeholder="Ex.: 150" style="{{ capStyle }}"></label>
               </div>
+              <label style="display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13px; font-weight: 600; color: #5F6C88">Descrição (aparece na página do evento)<input value="{{ fDesc }}" onInput="{{ setDesc }}" placeholder="Ex.: 5 ingressos gratuitos e 20% em mais 10" style="{{ descStyle }}"></label>
             </section>
 
             <section aria-labelledby="k-comp" style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
@@ -233,23 +238,23 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
                   <h2 id="k-comp" style="margin: 0; font-size: 18px">Composição</h2>
                   <span style="font-size: 13px; color: #5F6C88">Cada linha é 1 cupom por kit vendido, com os usos da linha; cada uso vale 1 ingresso Inteira, em qualquer sessão.</span>
                 </div>
-                <button onClick="{{ useModel }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #1D4ED8; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Usar modelo Expressar (100% × 5 usos + X% × 10 usos)</button>
+                <sc-if value="{{ canEditComp }}" hint-placeholder-val="{{ true }}"><button onClick="{{ useModel }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #1D4ED8; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Usar modelo Expressar (100% × 5 usos + X% × 10 usos)</button></sc-if>
               </div>
               <sc-for list="{{ lines }}" as="ln" hint-placeholder-count="2">
                 <div style="{{ ln.box }}">
                   <div style="display: grid; grid-template-columns: 176px minmax(0, 1fr) 132px 44px; gap: 10px; align-items: end; font-size: 13px; font-weight: 600; color: #5F6C88">
                     <div style="display: flex; flex-direction: column; gap: 4px"><span>Usos do cupom</span>
-                      <div style="display: flex; gap: 6px"><input value="{{ ln.qty }}" onInput="{{ ln.setQty }}" disabled="{{ ln.qtyOff }}" placeholder="{{ ln.qtyPh }}" inputmode="numeric" aria-label="{{ ln.qtyAria }}" style="{{ ln.qtyStyle }}"><button onClick="{{ ln.toggleUnl }}" aria-pressed="{{ ln.unlOn }}" style="{{ ln.unlStyle }}">Ilimitado</button></div>
+                      <div style="display: flex; gap: 6px"><input value="{{ ln.qty }}" onInput="{{ ln.setQty }}" disabled="{{ ln.qtyOff }}" placeholder="{{ ln.qtyPh }}" inputmode="numeric" aria-label="{{ ln.qtyAria }}" style="{{ ln.qtyStyle }}"><button onClick="{{ ln.toggleUnl }}" disabled="{{ ln.lockOff }}" aria-pressed="{{ ln.unlOn }}" style="{{ ln.unlStyle }}">Ilimitado</button></div>
                     </div>
                     <div style="display: flex; flex-direction: column; gap: 4px"><span>Tipo de desconto</span>
                       <div style="display: flex; flex-wrap: wrap; gap: 6px">
                         <sc-for list="{{ ln.types }}" as="t" hint-placeholder-count="3">
-                          <button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }}</button>
+                          <button onClick="{{ t.pick }}" disabled="{{ t.off }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }}</button>
                         </sc-for>
                       </div>
                     </div>
                     <label style="display: flex; flex-direction: column; gap: 4px">{{ ln.valLabel }}<input value="{{ ln.val }}" onInput="{{ ln.setVal }}" disabled="{{ ln.valOff }}" placeholder="{{ ln.valPh }}" inputmode="decimal" style="{{ ln.valStyle }}"></label>
-                    <button onClick="{{ ln.remove }}" aria-label="{{ ln.removeAria }}" style="width: 44px; height: 44px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+                    <button onClick="{{ ln.remove }}" disabled="{{ ln.lockOff }}" aria-label="{{ ln.removeAria }}" style="{{ ln.removeStyle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
                   </div>
                   <span style="{{ ln.hintStyle }}">{{ ln.hint }}</span>
                 </div>
@@ -257,13 +262,13 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
               <sc-if value="{{ noLines }}" hint-placeholder-val="{{ false }}">
                 <div style="padding: 14px; border: 1px dashed #F04438; border-radius: 8px; color: #B42318; font-size: 14px">Adicione pelo menos um cupom.</div>
               </sc-if>
-              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+              <sc-if value="{{ canEditComp }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
                 <button onClick="{{ addLine }}" style="min-height: 40px; padding: 0 14px; border: 1px dashed #1D4ED8; border-radius: 8px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Adicionar cupom</button>
                 <span style="font-size: 12px; color: #5F6C88">Outros exemplos:</span>
                 <sc-for list="{{ examples }}" as="x" hint-placeholder-count="4">
                   <button onClick="{{ x.pick }}" style="min-height: 40px; padding: 0 8px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline">{{ x.label }}</button>
                 </sc-for>
-              </div>
+              </div></sc-if>
               <sc-if value="{{ hasTbd }}" hint-placeholder-val="{{ false }}">
                 <div style="{{ tbdBox }}">
                   <strong>{{ tbdPrazo }}</strong>
@@ -289,13 +294,13 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
                   <span style="display: block; font-size: 12px; color: #5F6C88; margin-bottom: 8px">{{ useHelp }}</span>
                   <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px">
                     <sc-for list="{{ useModes }}" as="u" hint-placeholder-count="2">
-                      <button onClick="{{ u.pick }}" aria-pressed="{{ u.on }}" style="{{ u.style }}">{{ u.label }}</button>
+                      <button onClick="{{ u.pick }}" disabled="{{ u.off }}" aria-pressed="{{ u.on }}" style="{{ u.style }}">{{ u.label }}</button>
                     </sc-for>
                   </div>
                   <sc-if value="{{ useDates }}" hint-placeholder-val="{{ false }}">
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; font-weight: 600; color: #5F6C88">
-                      <label style="display: flex; flex-direction: column; gap: 4px">Início *<input value="{{ fUseIni }}" onInput="{{ setUseIni }}" placeholder="dd/mm/aaaa" aria-invalid="{{ useBad }}" style="{{ useStyle }}"></label>
-                      <label style="display: flex; flex-direction: column; gap: 4px">Fim *<input value="{{ fUseFim }}" onInput="{{ setUseFim }}" placeholder="dd/mm/aaaa" aria-invalid="{{ useBad }}" style="{{ useStyle }}"></label>
+                      <label style="display: flex; flex-direction: column; gap: 4px">Início *<input value="{{ fUseIni }}" onInput="{{ setUseIni }}" disabled="{{ useOff }}" placeholder="dd/mm/aaaa" aria-invalid="{{ useBad }}" style="{{ useStyle }}"></label>
+                      <label style="display: flex; flex-direction: column; gap: 4px">Fim *<input value="{{ fUseFim }}" onInput="{{ setUseFim }}" disabled="{{ useOff }}" placeholder="dd/mm/aaaa" aria-invalid="{{ useBad }}" style="{{ useStyle }}"></label>
                     </div>
                   </sc-if>
                   <sc-if value="{{ useErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display: block; margin-top: 6px; font-size: 13px; font-weight: 600; color: #B42318">! {{ useErr }}</span></sc-if>
@@ -328,7 +333,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
                 <span style="display: block; margin-top: 4px; color: #5F6C88">A composição e os outros campos continuam preenchidos.</span>
               </div>
             </sc-if>
-            <button onClick="{{ goReview }}" disabled="{{ cannotReview }}" style="{{ reviewBtnStyle }}">Revisar e salvar</button>
+            <button onClick="{{ goReview }}" disabled="{{ cannotReview }}" style="{{ reviewBtnStyle }}">{{ reviewLbl }}</button>
             <button onClick="{{ close }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
           </aside>
         </div>
@@ -627,6 +632,10 @@ class Component extends DCLogic {
 
     // ---------- K02: formulário ----------
     const E = EVTS[s.evt] || null;
+    // edição de kit existente: com vendas, só nome, descrição, kits à venda e período de venda mudam
+    const editRow = s.editId ? s.rows.find(r => r.id === s.editId) : null;
+    const lock = !!(editRow && editRow.sold > 0);
+    const offS = off => off ? ';cursor:not-allowed;opacity:0.55' : '';
     const needEvt = !!(s.drawer && !E);
     const L = s.lines.map(l => ({ qty: l.unl ? null : num(l.qty), unl: !!l.unl, type: l.type, val: l.type === 'tbd' ? 0 : num(l.val) }));
     const qtyOk = l => l.unl || (Number.isInteger(l.qty) && l.qty >= 1);
@@ -638,17 +647,18 @@ class Component extends DCLogic {
       const P = L[i]; const err = lineErr[i];
       const hint = err ? '! Cupom ' + (i + 1) + ': ' + err : 'Cupom ' + (i + 1) + ': ' + cupTxt(P) + (P.unl ? ' (vale em quantas Inteiras o comprador quiser, até o fim das vendas)' : '') + ' — ' + (P.type === 'tbd' ? 'o ADM define o % ' + (E ? prazoOf(s.evt) : 'antes da abertura da venda de ingressos') : inteira ? 'Inteira ' + brl(inteira) + ' → paga ' + brl(inteira - perTicket(P, inteira)) + ' por uso' + (P.type === 'fix' && P.val > inteira ? ' (desconto limitado ao preço da Inteira)' : '') : 'prévia em R$ quando o ingresso do evento for cadastrado');
       return {
-        qty: l.unl ? '' : l.qty, qtyOff: !!l.unl, qtyPh: l.unl ? '∞' : 'Ex.: 5', unlOn: l.unl ? 'true' : 'false',
-        unlStyle: pill(!!l.unl), toggleUnl: () => upd(i, { unl: !l.unl, qty: l.unl && !l.qty ? '1' : l.qty }),
-        val: l.type === 'tbd' ? '' : l.val, valOff: l.type === 'tbd',
+        lockOff: lock, qty: l.unl ? '' : l.qty, qtyOff: !!l.unl || lock, qtyPh: l.unl ? '∞' : 'Ex.: 5', unlOn: l.unl ? 'true' : 'false',
+        unlStyle: pill(!!l.unl) + offS(lock), toggleUnl: () => lock ? null : upd(i, { unl: !l.unl, qty: l.unl && !l.qty ? '1' : l.qty }),
+        val: l.type === 'tbd' ? '' : l.val, valOff: l.type === 'tbd' || lock,
         valLabel: l.type === 'fix' ? 'Valor (R$)' : 'Valor (%)', valPh: l.type === 'tbd' ? 'a definir' : l.type === 'fix' ? 'Ex.: 70,00' : 'Ex.: 20',
         qtyAria: 'Usos do cupom ' + (i + 1), removeAria: 'Remover cupom ' + (i + 1),
-        qtyStyle: inp(err && !qtyOk(P), !!l.unl) + ';width:64px', valStyle: inp(err && qtyOk(P), l.type === 'tbd'),
+        qtyStyle: inp(err && !qtyOk(P), !!l.unl || lock) + ';width:64px', valStyle: inp(err && qtyOk(P), l.type === 'tbd' || lock),
         box: 'border:1px solid ' + (err ? '#FDA29B' : l.type === 'tbd' ? '#F3D19C' : '#DDE5F2') + ';border-radius:8px;padding:12px;background:' + (err ? '#FFFBFA' : l.type === 'tbd' ? '#FFFCF5' : '#FFFFFF'),
         hint, hintStyle: 'display:block;margin-top:8px;font-size:13px;' + (err ? 'color:#B42318;font-weight:600' : 'color:#5F6C88'),
         setQty: e => upd(i, { qty: txt(e) }), setVal: e => upd(i, { val: txt(e) }),
-        types: TYPES.map(([id, label]) => ({ label, on: l.type === id, style: pill(l.type === id), pick: () => upd(i, { type: id, val: id === l.type ? l.val : id === 'tbd' ? '' : id === 'pct' ? (num(l.val) > 0 && num(l.val) <= 100 ? l.val : '') : l.val }) })),
-        remove: () => this.setState({ lines: s.lines.filter((_, j) => j !== i) })
+        types: TYPES.map(([id, label]) => ({ label, off: lock, on: l.type === id, style: pill(l.type === id) + offS(lock), pick: () => lock ? null : upd(i, { type: id, val: id === l.type ? l.val : id === 'tbd' ? '' : id === 'pct' ? (num(l.val) > 0 && num(l.val) <= 100 ? l.val : '') : l.val }) })),
+        removeStyle: 'width:44px;height:44px;border:1px solid #CBD5E1;border-radius:8px;background:#FFFFFF;cursor:pointer' + offS(lock),
+        remove: () => lock ? null : this.setState({ lines: s.lines.filter((_, j) => j !== i) })
       };
     });
     const per = L.length;
@@ -664,14 +674,16 @@ class Component extends DCLogic {
     const useErr = s.useMode !== 'datas' ? '' : uI == null || uF == null ? 'Informe início e fim do uso no formato dd/mm/aaaa.' : uF < uI ? 'Datas invertidas: o fim do uso (' + s.fUseFim + ') é antes do início (' + s.fUseIni + ').' : '';
     const saleShow = saleErr && (s.fSaleIni || s.fSaleFim) ? saleErr : '';
     const useShow = useErr && (s.fUseIni || s.fUseFim) ? useErr : '';
-    const tbdBlocked = !!(hasTbd && E && E.tktIsOpen);
-    const dupName = !!(E && !nameBad && s.rows.some(r => r.evt === s.evt && r.name.toLowerCase() === String(s.fName).trim().toLowerCase()));
+    const tbdBlocked = !!(hasTbd && E && E.tktIsOpen && !lock);
+    const capLow = !!(editRow && !capBad && capN < editRow.sold);
+    const dupName = !!(E && !nameBad && s.rows.some(r => r.id !== s.editId && r.evt === s.evt && r.name.toLowerCase() === String(s.fName).trim().toLowerCase()));
     const reasons = [];
     if (!E) reasons.push('Escolha o evento do kit');
     if (nameBad) reasons.push('Informe o nome do kit');
     else if (dupName) reasons.push('Já existe um kit com este nome neste evento');
     if (priceBad) reasons.push('Informe o preço do kit');
     if (capBad) reasons.push('Informe quantos kits ficam à venda');
+    else if (capLow) reasons.push('Kits à venda: no mínimo ' + editRow.sold + ' (já vendidos)');
     if (!L.length) reasons.push('Adicione pelo menos um cupom');
     lineErr.forEach((e, i) => { if (e) reasons.push('Composição, cupom ' + (i + 1) + ': ' + e.toLowerCase()); });
     if (tbdBlocked) reasons.push('Desconto a definir: a venda de ingressos deste evento já está aberta; informe o %');
@@ -713,12 +725,19 @@ class Component extends DCLogic {
     const save = (open) => {
       if (cannotReview || (open && !evtOpenOk)) return;
       const id = 'k' + s.seq;
-      const row = { id, evt: s.evt, name: String(s.fName).trim(), price: priceN, cap: capN, sold: 0, open: !!open, lines: L.map(l => ({ ...l })), used: L.map(() => 0),
+      const row = { id, evt: s.evt, name: String(s.fName).trim(), desc: String(s.fDesc || '').trim(), price: priceN, cap: capN, sold: 0, free: 0, open: !!open, lines: L.map(l => ({ ...l })), used: L.map(() => 0),
         saleIni: s.fSaleIni, saleFim: s.fSaleFim, useMode: s.useMode, useIni: s.fUseIni, useFim: s.fUseFim, note: '' };
       this.setState({ rows: s.rows.concat([row]), seq: s.seq + 1, drawer: false, review: false, toastId: id,
         toast: 'Kit "' + row.name + '" salvo no ' + E.name + ' · ' + (open ? 'À venda: a venda foi aberta agora e o kit aparece na página do evento.' : 'Venda fechada: abra quando quiser pela lista (Abrir venda) ou pelo painel do evento.') + (hasTbd ? ' Desconto pendente: defina o X% ' + prazoOf(s.evt) + '; até lá a venda de ingressos não abre.' : '') });
     };
-    const blank = { fName: '', fPrice: '', fCap: '', lines: [{ qty: '1', unl: false, type: 'pct', val: '' }], fSaleIni: '', fSaleFim: '', useMode: 'fim', fUseIni: '', fUseFim: '' };
+    const saveEdit = () => {
+      if (cannotReview || !editRow) return;
+      const patch = { name: String(s.fName).trim(), desc: String(s.fDesc || '').trim(), cap: capN, saleIni: s.fSaleIni, saleFim: s.fSaleFim };
+      if (!lock) Object.assign(patch, { price: priceN, lines: L.map(l => ({ ...l })), used: L.map(() => 0), useMode: s.useMode, useIni: s.fUseIni, useFim: s.fUseFim });
+      this.setState({ rows: s.rows.map(r => r.id === editRow.id ? { ...r, ...patch } : r), drawer: false, review: false, editId: '', toastId: editRow.id,
+        toast: '"' + patch.name + '": alterações salvas' + (lock ? ' (nome, descrição, ' + capN + ' kits à venda e venda de ' + range(s.fSaleIni, s.fSaleFim) + '). Preço, cupons, usos e desconto continuam os mesmos.' : '.') + ' Registrado na auditoria.' });
+    };
+    const blank = { editId: '', fName: '', fDesc: '', fPrice: '', fCap: '', lines: [{ qty: '1', unl: false, type: 'pct', val: '' }], fSaleIni: '', fSaleFim: '', useMode: 'fim', fUseIni: '', fUseFim: '' };
     const EX = [['100% × 5 + 10% ilimitado', [['5', 'pct', '100'], ['', 'pct', '10', true]]], ['R$ 70 × 4 usos', [['4', 'fix', '70,00']]], ['100% × 2 usos', [['2', 'pct', '100']]], ['R$ 70 × 2 + R$ 50 × 2', [['2', 'fix', '70,00'], ['2', 'fix', '50,00']]]];
     const kitsOf = id => { const n = s.rows.filter(r => r.evt === id).length; return n ? n + (n > 1 ? ' kits cadastrados' : ' kit cadastrado') : 'Nenhum kit cadastrado'; };
 
@@ -820,17 +839,21 @@ class Component extends DCLogic {
       openNew: () => this.setState({ drawer: true, fromList: true, evt: '', review: false, toast: '', ...blank }),
       // formulário
       drawer: s.drawer, needEvt, hasEvt: !!E, showForm: !!(s.drawer && E && !s.review), showReview: !!(s.drawer && E && s.review),
-      formTitle: s.review ? 'Revisar novo kit' : 'Novo kit',
+      formTitle: editRow ? 'Editar kit' : s.review ? 'Revisar novo kit' : 'Novo kit',
+      lockSale: lock, canEditComp: !lock, priceOff: lock,
+      lockNote: lock ? editRow.sold + ' kits vendidos. Pode mudar: nome, descrição, kits à venda (mínimo ' + editRow.sold + ') e período de venda.' : '',
+      fDesc: s.fDesc, setDesc: e => this.setState({ fDesc: txt(e) }), descStyle: inp(false),
+      reviewLbl: editRow ? 'Salvar alterações' : 'Revisar e salvar',
       backNote: filtered ? 'filtros mantidos: ' + [s.fEvt !== 'all' ? EVTS[s.fEvt].name : '', s.fSit !== 'all' ? SIT[s.fSit] : ''].filter(Boolean).join(' · ') : 'voltar à lista',
       evtName: E ? E.name : '', evtWhen: E ? E.when : '', evtPlace: E ? E.place : '',
       evtOrigin: E ? (s.fromList ? 'Evento escolhido na lista de kits · ' : 'Aberto pelo painel do evento: evento já preenchido · ') + E.status : '',
-      canSwap: !!(s.fromList && E), swapEvt: () => this.setState({ evt: '', review: false }),
+      canSwap: !!(s.fromList && E && !editRow), swapEvt: () => this.setState({ evt: '', review: false }),
       evtChoices: Object.keys(EVTS).map(id => ({ name: EVTS[id].name, when: EVTS[id].when, place: EVTS[id].place, status: EVTS[id].status, kits: kitsOf(id), pick: () => this.setState({ evt: id }) })),
       fName: s.fName, fPrice: s.fPrice, fCap: s.fCap,
-      nameStyle: formErrBorder(dupName), priceStyle: formErrBorder(false), capStyle: formErrBorder(false),
+      nameStyle: formErrBorder(dupName), priceStyle: inp(false, lock), capStyle: formErrBorder(capLow),
       tbdBox: 'display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:8px;font-size:13px;line-height:1.5;' + (tbdBlocked ? 'background:#FEF3F2;border:1px solid #FDA29B;color:#7A271A' : 'background:#FFF4E0;border:1px solid #F3D19C;color:#6B3E00'),
       tbdPrazo: tbdBlocked ? 'Não pode ficar a definir' : 'Prazo para definir o X%: ' + (E ? prazoOf(s.evt) : 'até a abertura da venda de ingressos'),
-      setName: e => this.setState({ fName: txt(e) }), setPrice: e => this.setState({ fPrice: txt(e) }), setCap: e => this.setState({ fCap: txt(e) }),
+      setName: e => this.setState({ fName: txt(e) }), setPrice: e => lock ? null : this.setState({ fPrice: txt(e) }), setCap: e => this.setState({ fCap: txt(e) }),
       lines, noLines: !s.lines.length, hasTbd,
       tbdNote: tbdBlocked ? 'A venda de ingressos do ' + E.name + ' já está aberta: com ela aberta, nenhum cupom pode ficar com desconto a definir. Informe o % no cupom.' : tbdC + (tbdC > 1 ? ' cupons' : ' cupom') + ' por kit com X% a definir (' + tbdUsesTxt + '). Você define o % depois, em "Definir desconto" na lista. Enquanto houver desconto a definir, a venda de ingressos do evento não abre (nem manual, nem na data agendada).',
       addLine: () => this.setState({ lines: s.lines.concat([{ qty: '1', unl: false, type: 'pct', val: '' }]) }),
@@ -840,20 +863,20 @@ class Component extends DCLogic {
       setSaleIni: e => this.setState({ fSaleIni: txt(e) }), setSaleFim: e => this.setState({ fSaleFim: txt(e) }),
       setUseIni: e => this.setState({ fUseIni: txt(e) }), setUseFim: e => this.setState({ fUseFim: txt(e) }),
       // datas vazias: motivo só no resumo; erro junto ao campo quando há algo digitado (ex.: datas invertidas)
-      saleErr: saleShow, useErr: useShow, saleBad: !!saleShow, useBad: !!useShow, saleStyle: inp(!!saleShow), useStyle: inp(!!useShow),
+      saleErr: saleShow, useErr: useShow, saleBad: !!saleShow, useBad: !!useShow, saleStyle: inp(!!saleShow), useStyle: inp(!!useShow, lock), useOff: lock,
       useHelp: 'Quando o cupom pode ser usado na compra do ingresso. Independe do período de venda do kit.',
-      useModes: [['fim', 'Até o fim da venda de ingressos'], ['datas', 'Definir início e fim']].map(([id, label]) => ({ label, on: s.useMode === id, style: pill(s.useMode === id), pick: () => this.setState({ useMode: id }) })),
+      useModes: [['fim', 'Até o fim da venda de ingressos'], ['datas', 'Definir início e fim']].map(([id, label]) => ({ label, off: lock, on: s.useMode === id, style: pill(s.useMode === id) + offS(lock), pick: () => lock ? null : this.setState({ useMode: id }) })),
       useDates: s.useMode === 'datas',
       sumCoupons: 'Gera ' + per + (per === 1 ? ' cupom por kit' : ' cupons por kit'),
       sumCouponsHint: (valid ? compTxt + ' · ' : '') + 'cada uso vale 1 ingresso Inteira, em qualquer sessão',
       sumItems, reasons: reasons.map(t => ({ t })), cannotReview,
-      reviewBtnStyle: primary(cannotReview), goReview: () => { if (!cannotReview) this.setState({ review: true }); },
+      reviewBtnStyle: primary(cannotReview), goReview: () => { if (cannotReview) return; if (editRow) saveEdit(); else this.setState({ review: true }); },
       revItems, backEdit: () => this.setState({ review: false }),
       saveClosed: () => save(false), saveOpen: () => save(true), cannotOpen: !evtOpenOk,
       openBtnStyle: primary(!evtOpenOk),
       openNote: evtOpenOk ? 'O kit aparece na página do evento e pode ser comprado agora (conta de recebimento configurada).' : 'Indisponível: o ' + (E ? E.name : 'evento') + ' ainda é rascunho. Publique o evento para abrir a venda de kits; por enquanto use "Salvar kit".',
       openNoteStyle: 'font-size:13px;color:' + (evtOpenOk ? '#5F6C88' : '#B42318'),
-      close: () => this.setState({ drawer: false, review: false }),
+      close: () => this.setState({ drawer: false, review: false, editId: '' }),
       // definir desconto
       defOpen: s.defOpen, defName: dr.name, defPick: s.defPick,
       defPrazo: pendOf(dr) ? 'Prazo: ' + prazoOf(dr.evt) + (daysTo(dE.tktOpen) > 0 ? ' · faltam ' + daysTo(dE.tktOpen) + ' dias' : '') : 'Desconto já definido',

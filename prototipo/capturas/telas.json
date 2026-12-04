@@ -110,6 +110,7 @@
   ["Kits.dc.html", "K02-modelo", ["+ Criar kit", "css=button:has-text('Festival Expressar 2026')", "Usar modelo Expressar"], {"state": {"cen": "nov01"}}],
   ["Kits.dc.html", "K02-datas-invertidas", [], {"state": {"drawer": true, "fSaleIni": "20/10/2026", "fSaleFim": "20/09/2026"}}],
   ["Kits.dc.html", "K02-revisao", [], {"state": {"drawer": true, "review": true}}],
+  ["Kits.dc.html", "K02-editar", ["Editar"], {}],
   ["Kits.dc.html", "K02-ilimitado", [], {"state": {"drawer": true, "lines": [{"qty": "5", "type": "pct", "val": "100"}, {"qty": "", "unl": true, "type": "pct", "val": "10"}]}}],
   ["Kits.dc.html", "K08", [], {"state": {"cupView": true, "cupCode": "EXPR26-A3F8L", "cupSearched": true}}],
   ["Kits.dc.html", "K08-regerar", [], {"state": {"cupView": true, "cupCode": "EXPR26-A3F8L", "cupSearched": true, "regOpen": true, "regMotivo": "Código divulgado em grupo de WhatsApp"}}],
