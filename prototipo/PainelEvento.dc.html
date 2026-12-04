@@ -291,14 +291,14 @@ class Component extends DCLogic {
     const C = s.cenario;
     const CEN = {
       atual: ['Hoje (04/12)', ''],
-      lanc: ['Lançamento (15/09)', 'Cenário de 15/09/2026, logo depois de publicar: página no ar e as duas vendas fechadas; o 2º lote do kit ainda tem desconto a definir (foi definido em 05/11: 20%). Só estes três cartões mudam; os números abaixo são os de hoje.'],
+      lanc: ['Lançamento (15/09)', 'Cenário de 15/09/2026, logo depois de publicar: página no ar e as duas vendas fechadas; o Kit Expressar 2026 ainda tem o X% a definir (foi definido em 05/11: 20%). Só estes três cartões mudam; os números abaixo são os de hoje.'],
       pend: ['Antes de publicar', 'Cenário de 10/09/2026: publicação agendada, conta de recebimento ainda não testada e nenhum ingresso cadastrado. Só estes três cartões mudam; os números abaixo são os de hoje.']
     };
     const cenarios = Object.keys(CEN).map(k => ({ label: CEN[k][0], on: s.cenario === k ? 'true' : 'false', pick: () => this.setState({ cenario: k, kitMan: false, tktMan: false, toast: '' }),
       style: 'min-height:32px;padding:0 10px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer;border:1px solid ' + (s.cenario === k ? '#1D4ED8' : '#DDE5F2') + ';background:' + (s.cenario === k ? '#E6EDFA' : '#FFFFFF') + ';color:' + (s.cenario === k ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (s.cenario === k ? '600' : '500') }));
     const EST = { agendada: ['Agendada', 'inf'], aberta: ['Aberta', 'ok'], fechada: ['Fechada', 'neu'], publicada: ['Publicada', 'ok'], cancelada: ['Cancelada', 'err'] };
     const btn = (primario, travada) => 'align-self:flex-start;min-height:40px;padding:0 14px;border-radius:6px;font:inherit;font-size:13px;font-weight:600;' + (travada ? 'border:1px solid #DDE5F2;background:#F4F7FC;color:#8B97B1;cursor:not-allowed' : primario ? 'border:0;background:#1D4ED8;color:#FFFFFF;cursor:pointer' : 'border:1px solid #CBD5E1;background:#FFFFFF;color:#0B1533;cursor:pointer');
-    const TKT_LANC = 'Agendada · abre em 10/11 às 10:00 se o desconto do 2º lote estiver definido';
+    const TKT_LANC = 'Agendada · abre em 10/11 às 10:00 se o desconto do kit estiver definido';
     let pagina, kits, tkts;
     if (C === 'pend') {
       pagina = { st: 'agendada', linha: 'Fechada · publica em 15/09 às 09:00 (agendada)', modo: 'Modo: por data', detalhe: 'Checklist "Para publicar" completo: nome e categoria, imagem, sessões e local. Publicar não exige ingresso cadastrado.' };
@@ -309,12 +309,12 @@ class Component extends DCLogic {
     } else if (C === 'lanc') {
       pagina = { st: 'publicada', linha: 'Aberta ao público · publicada hoje (15/09) às 09:00', modo: 'Modo: manual (publicada pelo ADM)', detalhe: s.kitMan ? 'A página mostra "Comprar kit" e "Ingressos em breve".' : 'Com as duas vendas fechadas, a página mostra "Vendas em breve".' };
       kits = s.kitMan
-        ? { st: 'aberta', linha: 'Aberta · desde hoje (15/09) às 14:20', modo: 'Modo: aberta manualmente · fecha por data em 20/10 às 23:59', detalhe: '2 kits à venda (Kit Expressar 2026 e 2º lote) · conta de recebimento C6 testada.', acaoLabel: 'Fechar venda de kits',
+        ? { st: 'aberta', linha: 'Aberta · desde hoje (15/09) às 14:20', modo: 'Modo: aberta manualmente · fecha por data em 20/10 às 23:59', detalhe: '1 kit à venda (Kit Expressar 2026, 180 kits) · conta de recebimento C6 testada.', acaoLabel: 'Fechar venda de kits',
             acao: () => this.setState({ kitMan: false, toast: 'Venda de kits fechada. Volta a valer a abertura agendada para 20/09 às 10:00.' }) }
-        : { st: 'agendada', linha: 'Fechada · abre em 20/09 às 10:00 (agendada)', modo: 'Modo: por data (20/09 10:00 → 20/10 23:59)', detalhe: '2 kits prontos (Kit Expressar 2026 e 2º lote) · conta de recebimento C6 testada.', acaoLabel: 'Abrir só a venda de kits', primario: true,
-            acao: () => this.setState({ kitMan: true, toast: 'Venda de kits aberta. A venda de ingressos continua fechada: abre em 10/11 às 10:00 (agendada) se o desconto do 2º lote estiver definido.' }) };
+        : { st: 'agendada', linha: 'Fechada · abre em 20/09 às 10:00 (agendada)', modo: 'Modo: por data (20/09 10:00 → 20/10 23:59)', detalhe: '1 kit pronto (Kit Expressar 2026, 180 kits) · conta de recebimento C6 testada.', acaoLabel: 'Abrir só a venda de kits', primario: true,
+            acao: () => this.setState({ kitMan: true, toast: 'Venda de kits aberta. A venda de ingressos continua fechada: abre em 10/11 às 10:00 (agendada) se o desconto do kit estiver definido.' }) };
       tkts = { st: 'agendada', linha: TKT_LANC, modo: 'Modo: por data (10/11 10:00 → início de cada sessão)', detalhe: 'Inteira R$ 80,00 e Meia R$ 40,00 cadastradas nas 2 sessões. Abrir a venda de kits não abre esta venda. Se na data ainda houver desconto a definir, a venda não abre e este painel avisa.',
-        bloqueio: 'Kit Expressar 2026 · 2º lote com desconto a definir', corrige: 'defina em Kits', corrigeHref: 'Kits.dc.html', acaoLabel: 'Abrir venda de ingressos', travada: true };
+        bloqueio: 'Kit Expressar 2026 com desconto a definir', corrige: 'defina em Kits', corrigeHref: 'Kits.dc.html', acaoLabel: 'Abrir venda de ingressos', travada: true };
     } else {
       pagina = { st: 'publicada', linha: 'Aberta ao público · desde 15/09/2026 às 09:00', modo: 'Modo: manual (publicada pelo ADM)', detalhe: 'Visibilidade pública · expressar.gestaodeshows.com.br/festival-2026' };
       kits = s.kitMan
