@@ -1095,9 +1095,12 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 ```
 - Ingresso de outro evento/sessão ou cancelado é recusado com motivo (ex.: "Ingresso de outra sessão: Dom 20/12"); a recusa não muda a presença de nenhuma sessão e fica em Ocorrências.
 - **Sessão sempre visível:** ao abrir o check-in, o operador confirma a sessão de trabalho; evento, sessão e local ficam no topo de todas as telas. Trocar de sessão exige nova seleção explícita (revisão da portaria, 04/12/2026).
-- **Dois aparelhos, mesmo ingresso:** leituras simultâneas geram uma única entrada; a segunda mostra "Já utilizado" com a hora, o operador e a origem (QR ou busca) da primeira.
+- **Um ingresso = uma pessoa = uma entrada** (usuário, 04/12/2026). A entrada é registrada pelo par **ingresso + leitor** (aparelho identificado e operador logado):
+  - Duas leituras ao mesmo tempo em leitores diferentes: o servidor aceita só a primeira, de forma atômica. O outro leitor mostra "Já utilizado · entrada às HH:MM:SS no Leitor 2 (Eva)" e não libera a entrada.
+  - Nova leitura no mesmo leitor que registrou (ex.: repetição depois de falha de conexão): mostra "Entrada já confirmada neste leitor às HH:MM:SS" e não conta de novo.
+  - QR e busca manual seguem a mesma regra; a busca registra o leitor de onde foi feita.
 - **Falha de conexão:** se a validação não responde, a tela mostra "Sem conexão · entrada não confirmada" e orienta não liberar a entrada. Se a conexão cair durante o envio, o aparelho consulta o resultado ("Consultando o resultado…") antes de permitir nova tentativa.
-- Cada entrada registra operador, aparelho, hora e origem (QR ou busca manual).
+- Cada entrada registra ingresso, leitor (aparelho), operador, hora e origem (QR ou busca manual).
 - Operador com acesso revogado é bloqueado na próxima leitura, mesmo com a tela aberta: "Seu acesso foi revogado. Fale com o responsável." (HU-176).
 
 ### HU-071 — Check-in manual · M · SY
