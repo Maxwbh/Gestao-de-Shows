@@ -11,7 +11,7 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | EP01 | Contas e Permissões | HU-001 a HU-007 |
 | EP02 | Gestão de Eventos | HU-010 a HU-019, HU-140 a HU-147 (facilidade de criação) |
 | EP03 | Local do evento | HU-020 (mapa, setores e lugares numerados: Release 3, branch `release-3-mapa-setores`) |
-| EP04 | Ingressos, Lotes e Combos | HU-030 a HU-039 |
+| EP04 | Ingressos e Lotes | HU-030 a HU-039 |
 | EP05 | Vitrine e Descoberta | HU-040 a HU-045 |
 | EP06 | Carrinho, Checkout e Pagamento | HU-050 a HU-058 |
 | EP07 | Área do Participante | HU-060 a HU-066 |
@@ -635,8 +635,8 @@ E ao abri-lo continuo da última etapa preenchida
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Campos: nome*, CEP* (preenche endereço), número, complemento, cidade/UF, capacidade máxima* (alvará), acessibilidade (rampa, banheiro adaptado), estacionamento, observações para o comprador, foto.
-- O local não tem mapa nem setores: só nome, endereço e capacidade. A capacidade de cada sessão do evento não passa da capacidade máxima do local.
+- **Cadastro completo** (usuário, 04/12/2026). Campos: nome\*, CEP\* (preenche endereço), endereço, número, complemento, bairro, cidade/UF, fuso horário (padrão America/Sao_Paulo), capacidade máxima\* (alvará), acessibilidade (rampa, banheiro adaptado), estacionamento, observações para o comprador e foto.
+- O local não tem mapa nem setores. A capacidade de cada sessão do evento não passa da capacidade máxima do local.
 - O local também pode ser cadastrado **pelo assistente** (T03, `+ Cadastrar novo local`, em linha): nome\*, endereço\*, cidade/UF\* e **capacidade\*** (número inteiro positivo). Ao salvar, o local entra em Cadastros › Locais e fica escolhido para o evento; os demais campos podem ser completados depois em A01.
 - Mudar o local depois não muda eventos já criados.
 - Trocar o local de um evento com vendas, ou usar um local com capacidade menor, mostra o aviso de alterações depois de vendas (HU-015).
@@ -646,7 +646,7 @@ E ao abri-lo continuo da última etapa preenchida
 
 ---
 
-## EP04 — Ingressos, Lotes e Combos
+## EP04 — Ingressos e Lotes
 
 ### HU-030 — Tipos de ingresso · M · SY/OD
 **Como** produtor, **quero** criar os ingressos do evento a partir dos **tipos de entrada** (HU-171: inteira, meia…), com preço, quantidade, mín./máx. por pedido e período de venda, **para** oferecer as opções certas.
@@ -705,19 +705,13 @@ E o produtor recebe notificação da virada
 - Os grupos com direito e os documentos aceitos vêm do cadastro de tipos de entrada (HU-171) e aparecem na página do evento.
 - No check-in o operador é alertado a conferir o documento (HU-074).
 
-### HU-033 — Ingresso combo (ingresso + produto) · S · OD
-**Como** produtor, **quero** criar ingressos combo que incluam produtos adicionais (ex.: ingresso + kit lanche, ingresso + camiseta), **para** aumentar o ticket médio.
-
-**Critérios de aceite**
-- O combo exibe a composição e o preço total.
-- Cada componente tem natureza fiscal própria (serviço/produto) para fins de tributação e relatório.
-- O check-in indica quais itens o participante tem direito a retirar.
-
 ### HU-034 — Ingresso oculto / com código · S · SY
 **Como** produtor, **quero** criar ingressos visíveis apenas com código ou link específico, **para** vendas exclusivas (fã-clube, pré-venda de clientes).
 
 ### HU-035 — Cortesias · M · SY/OD
-**Como** produtor, **quero** emitir ingressos de cortesia nominais, **para** convidados e parceiros.
+**Como** produtor, **quero** dar cortesias a convidados e parceiros, **para** convidar pessoas sem cobrar.
+
+> Decisão do usuário (04/12/2026): **cortesia é feita via cupom ou via kit**. Não existe um ingresso de cortesia separado.
 
 <!-- telas -->
 **Tela no protótipo:** E03 Cortesias
@@ -734,14 +728,12 @@ E o produtor recebe notificação da virada
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Emissão individual (nome, e-mail, CPF opcional) ou em lote para um parceiro (HU-174), escolhendo a sessão.
-- Cortesia consome a capacidade da sessão, mas não gera receita; o convidado senta em qualquer lugar.
-- Limite de cortesias por evento configurável; a tela mostra usadas / limite.
-- Envio por e-mail ao convidado; pode ser cancelada enquanto não tiver check-in.
-- Relatório separado e marcação "Cortesia" na lista de participantes e no check-in.
-
-### HU-036 — Limite de compra por CPF · S · NV
-**Como** produtor, **quero** limitar a quantidade de ingressos por CPF, **para** reduzir ação de cambistas.
+- **Via cupom:** a cortesia é um cupom de 100%, de uso único e nominal (nome, e-mail), na Inteira, válido em qualquer sessão. O convidado recebe o cupom por e-mail, entra com a conta de comprador (HU-001) e compra o ingresso por R$ 0,00 na tela de compra normal. Pode ser associada a um parceiro (HU-174) e emitida em lote para ele.
+- **Via kit:** o administrador emite um kit sem cobrança para um titular (HU-163); os cupons do kit seguem as regras do kit (HU-160 a HU-165).
+- A cortesia não reserva lugar: o ingresso só ocupa a capacidade da sessão quando o convidado compra com o cupom.
+- Não há limite separado de cortesias; o limite é a quantidade de cupons emitidos.
+- O cupom de cortesia pode ser cancelado enquanto não for usado. Cupom não usado até o fim das vendas expira.
+- Relatório e lista de participantes marcam a origem "Cortesia" (cupom de cortesia ou kit emitido sem cobrança); não gera receita.
 
 ### HU-037 — Ingresso nominal obrigatório · S · SY
 **Como** produtor, **quero** exigir nome e CPF de cada participante, **para** controle de acesso e segurança.
@@ -1037,8 +1029,10 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 - Download prévio da lista de ingressos do evento.
 - Na sincronização, conflitos (mesmo ingresso em dois dispositivos) são sinalizados.
 
-### HU-074 — Alerta de meia-entrada e itens de combo · M · NV/OD
-**Como** operador, **quero** ser alertado quando o ingresso for meia-entrada ou combo, **para** conferir documento ou entregar itens.
+### HU-074 — Alerta de meia-entrada · M · NV/OD
+**Como** operador, **quero** ser alertado quando o ingresso for meia-entrada, **para** conferir o documento.
+
+> Sem combo (usuário, 04/12/2026): o produto não vende ingresso + produto, então não há itens a entregar na portaria.
 
 <!-- telas -->
 **Tela no protótipo:** P02 Portaria: alerta de meia-entrada
@@ -1471,7 +1465,7 @@ Removida em 02/12/2026: os eventos são todos da própria produtora; despublicar
 
 **Critérios de aceite**
 - **Tempo de reserva do carrinho: padrão 5 min**, configurável (5, 10, 15 ou 30 min). A cobrança Pix expira junto com a reserva e o link de cartão é cancelado quando ela expira. Boleto segue a HU-057.
-- Limite padrão de ingressos por pedido (padrão 6) e por CPF por evento (opcional).
+- Limite padrão de ingressos por pedido (padrão 6). Não há limite por CPF (usuário, 04/12/2026).
 - Prazo padrão de reembolso por arrependimento: 7 dias da compra (CDC art. 49), não pode ser menor.
 - Taxa de conveniência fica no cadastro da produtora (HU-003); meios de pagamento e parcelas, na conta de recebimento (HU-007).
 - O evento herda os padrões; o produtor pode mudar no evento o que estiver marcado como "pode mudar no evento".
@@ -1569,7 +1563,6 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 ## EP14 — Kits de ingressos e cupons de kit
 
 > **Conceito.** Um **kit** é um pacote vendido **ao público, na página do evento**, que dá direito a **vários cupons de desconto** com regras próprias. Ao confirmar a venda do kit, o sistema gera **um cupom individual por ingresso**. Não existe troca de cupom por ingresso: o ingresso é sempre **comprado** na tela de compra normal (sessão, tipo Inteira ou Meia, quantidade) e o comprador **inclui o cupom** no campo de cupom, um cupom por ingresso. O cupom de kit vale só na Inteira. O desconto pode ser de qualquer valor (R$) ou percentual, inclusive 100% (o pedido sai por R$ 0,00, mas continua sendo uma compra).
-> Diferente do combo (HU-033), que junta ingresso + produto numa única compra.
 
 > **Exemplo principal: Kit Expressar** (definição do usuário, 03/12/2026). **5 ingressos gratuitos** (5 cupons de 100%) **+ 10 cupons de X%**, cada um para **1 ingresso Inteira** do espetáculo, em qualquer sessão do evento. **X é definido no cadastro** ou fica **a definir** e o administrador informa depois (HU-162). Cada cupom é individual e de uso único; o ingresso é comprado na tela de compra com o cupom (o de 100% sai por R$ 0,00). Sem reserva de lugares (o público senta em qualquer lugar) e sem taxa de conveniência.
 
@@ -1729,7 +1722,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 - Se a data-limite passar sem definição, os cupons não usados podem ser usados sem desconto até o fim das vendas do evento (decisão do negócio).
 - Cupom usado sem desconto não recebe desconto retroativo se o valor for definido depois.
 - O desconto definido não pode ser alterado depois que algum cupom do item foi usado.
-- O diálogo "Definir desconto" (K03) mostra o prazo e os dias que faltam, quantos cupons mudam (só os do item a definir), a prévia na Inteira (ex.: R$ 80,00 → R$ 64,00), o que **não muda** (compras já concluídas, cupons de 100%, outros lotes, Meia) e opções rápidas (10, 15, 20, 25%) ou outro valor de 1 a 100%.
+- O diálogo "Definir desconto" (K03) mostra o prazo e os dias que faltam, quantos cupons mudam (só os do item a definir), a prévia na Inteira (ex.: R$ 80,00 → R$ 64,00), o que **não muda** (compras já concluídas, cupons de 100%, outros lotes, Meia) e opções rápidas (10, 15, 20, 25%) ou outro valor de 1 a 100%. O diálogo abre **sem valor** escolhido; a prévia e o botão de confirmar só aparecem depois da escolha (usuário, 04/12/2026).
 
 ### HU-163 — Vender ou emitir o kit · M · NV
 **Como** administrador, **quero** vender o kit ao público pelo checkout, **para** que o comprador receba os cupons logo após o pagamento.
@@ -1851,7 +1844,7 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 **Critérios de aceite**
 - Por kit: vendidos, valor pago, cupons gerados, usados, disponíveis, com desconto a definir e expirados, e desconto total concedido. Kit com mais de um item mostra o uso por item (ex.: Kit Expressar: cupons de 100% usados e cupons de X% usados).
 - Filtro por titular e exportação CSV.
-- Filtros por evento e por situação (Todas, À venda, Venda fechada, Desconto pendente), com contagem; os filtros se mantêm ao abrir e fechar o cadastro. Cada linha mostra o selo da venda ("À venda" ou "Venda fechada"), o selo "Desconto pendente" quando houver, e o botão "Abrir venda"/"Fechar venda". Os totais acompanham o filtro.
+- Filtros por evento e por situação (Todas, À venda, Venda fechada, Desconto pendente), com contagem; os filtros se mantêm ao abrir e fechar o cadastro. Cada linha mostra o selo da venda ("À venda" ou "Venda fechada"), o selo "Desconto pendente" quando houver (os dois podem aparecer juntos, usuário 04/12/2026), e o botão "Abrir venda"/"Fechar venda". Os totais acompanham o filtro.
 - Destaque para kits com **desconto a definir** e prazo próximo (HU-162), com quantos cupons aguardam (ex.: Kit Expressar com X a definir).
 
 ### HU-168 — Kits na página do evento · M · NV
@@ -1889,6 +1882,7 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
   - **Manual:** botões "Abrir venda" e "Fechar venda", que valem na hora.
   - **Por data:** início e fim (data e hora). A venda abre e fecha sozinha nesses horários (HU-147).
 - O administrador pode trocar de modo a qualquer momento. Um "Fechar venda" manual vale mesmo dentro do período agendado, até alguém abrir de novo ou mudar o modo.
+- "Abrir venda" manual é permitido mesmo depois do fim do período agendado; só é bloqueado quando o evento ainda é rascunho (usuário, 04/12/2026).
 - As duas vendas podem estar abertas ao mesmo tempo, só uma ou nenhuma. O sistema não obriga os kits a abrirem antes dos ingressos.
 - A **compra de ingressos com cupom de kit** segue a janela da venda de ingressos: é a mesma tela de compra. Com ela fechada, o link do cupom mostra quando a venda de ingressos abre (se houver data) ou "A venda de ingressos ainda não foi aberta". O titular do kit compra junto com o público.
 - A página do evento mostra o estado de cada venda: "Kits à venda", "Ingressos a partir de DD/MM às HH:MM", "Vendas encerradas". Com as duas vendas fechadas e sem data, o evento publicado mostra só as informações e "Vendas em breve".
@@ -2012,7 +2006,7 @@ Cenário: Abrir a venda de ingressos manualmente
 - O preview valida variáveis do tipo de mensagem e identifica as desconhecidas. O envio de teste vai ao endereço do usuário autenticado e não altera os envios programados.
 
 ### HU-174 — Parceiros · S · NV
-**Como** produtor, **quero** cadastrar parceiros (nome, CNPJ/CPF, contato, e-mail), **para** emitir cortesias em lote e ver o relatório por parceiro.
+**Como** produtor, **quero** cadastrar parceiros (nome, CNPJ/CPF, contato, e-mail), **para** emitir cupons de cortesia em lote e ver o relatório por parceiro.
 
 <!-- telas -->
 **Tela no protótipo:** A03 Parceiros
@@ -2031,8 +2025,8 @@ Cenário: Abrir a venda de ingressos manualmente
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Usado na emissão de cortesias (HU-035) e opcionalmente no cupom (HU-136).
-- Relatório por parceiro: cortesias e cupons usados.
+- Usado nos cupons de cortesia (HU-035) e opcionalmente no cupom promocional (HU-136). Prioridade S mantida: a cortesia funciona sem parceiro (usuário, 04/12/2026).
+- Relatório por parceiro: cupons de cortesia e cupons promocionais emitidos e usados.
 - Tipos: Apoio, Mídia e Outro. Não há tipo "Patrocinador" nem vínculo com kits (usuário, 04/12/2026).
 - Buscar por nome e documento autorizado. Inativação retira o parceiro de novas associações. Os vínculos de cortesia e cupom continuam na ficha histórica.
 
