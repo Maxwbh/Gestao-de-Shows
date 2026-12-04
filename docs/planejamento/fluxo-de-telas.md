@@ -686,7 +686,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 
 **Segurança e controle**
 8. ~~**Limite por CPF.**~~ Decidido em 04/12/2026: sem limite por CPF (HU-112).
-9. **Cupom vazado.** O titular pode cancelar um cupom não usado e gerar outro? Hoje o cupom é "ao portador".
+9. ~~**Cupom vazado.**~~ Decidido em 04/12/2026: o comprador não cancela cupom; fala com a organização, e o administrador cancela o cupom não usado e emite outro para o titular (HU-164).
 10. **Papéis.** Quem pode definir um desconto pendente e estornar kits: só o administrador ou também o financeiro? Registrar na auditoria (HU-113).
 
 **Financeiro e fiscal**
@@ -697,7 +697,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 **Comunicação**
 14. E-mails novos: compra do kit com os cupons, desconto definido (item a definir), lembrete de cupons não usados (7 dias e 1 dia antes do evento ou do fim da validade).
 
-**HUs sugeridas a partir disto:** cancelar e reemitir cupom (item 9), lembretes de cupons não usados (item 14).
+**HUs sugeridas a partir disto:** lembretes de cupons não usados (item 14).
 
 ---
 
