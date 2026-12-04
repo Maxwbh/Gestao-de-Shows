@@ -437,7 +437,7 @@ flowchart TD
     ING --> PORT["Portaria lê o QR (HU-070)"]
 ```
 - **Comprar o kit libera cupons; o ingresso com QR Code só existe depois da compra para uma sessão** (matriz de UX do comprador, 04/12/2026).
-- O comprador entra no site pela lista de eventos (B01). Logado, vê poucos menus: Eventos · Meus ingressos · Meus kits · Minha conta (HU-040).
+- O comprador entra no site pela lista de eventos (B01). Logado, vê só Eventos · Meus kits · Meus ingressos; perfil e Sair ficam no menu da conta (HU-040).
 - **Ingresso para entrada** (B09) é a tela com o QR Code; **Comprovante de pagamento** é o registro financeiro do pedido, aberto em Meus ingressos.
 - Comprar kit ou ingresso exige estar logado como comprador (HU-001). Não há compra como convidado. Os dados do titular vêm da conta.
 - Caminho do kit: comprar o kit → Meus kits → comprar o ingresso Inteira com o cupom, quando a venda de ingressos abrir (HU-181).

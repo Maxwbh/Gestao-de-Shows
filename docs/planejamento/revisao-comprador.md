@@ -30,7 +30,7 @@ Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe dep
 
 | Etapa | O que o comprador espera | Aplicado nas HUs |
 |---|---|---|
-| 0 · Entrar no site | Ver a lista de eventos | HU-040: vitrine com o estado das vendas; logado, poucos menus (Eventos · Meus ingressos · Meus kits · Minha conta) |
+| 0 · Entrar no site | Ver a lista de eventos | HU-040: vitrine com o estado das vendas; logado, Eventos · Meus kits · Meus ingressos; perfil e Sair no menu da conta |
 | 1 · Comprar o kit | "Quero saber o que recebo, quanto custa e quando posso usar." | HU-168: preço, cupons por desconto, janela de uso, "o kit não reserva lugar". HU-163: Aguardando pagamento e "Ver meus cupons" |
 | 2 · Encontrar e usar um cupom | "Quero saber qual código ainda posso usar e ir direto à compra." | HU-164: cupons disponíveis em destaque e "Usar cupom"; venda fechada mostra a abertura. HU-165: login preserva o código |
 | 3 · Escolher a sessão e confirmar | "Quero escolher sábado ou domingo e conferir quanto vou pagar." | HU-165: disponibilidade por sessão, resumo, R$ 0,00 com "Confirmar ingresso" sem pagamento, sessão esgotada sugere a outra, desconto a definir mostra o preço cheio |
