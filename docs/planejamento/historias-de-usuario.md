@@ -1937,11 +1937,11 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 - **Cupom vazado ou com problema:** o comprador não cancela nem troca cupom. "Meus kits" mostra "Problema com um cupom? Fale com a organização", com o contato da produtora. O administrador resolve: cancela o cupom não usado e emite outro para o titular, com registro na auditoria (HU-113) (usuário, 04/12/2026).
 - O código usa o prefixo definido no cadastro do kit (ex.: `EXPR26-G4T7K`), sem permitir adivinhar outros códigos.
 
-### HU-165 — Comprar ingresso com cupom de kit · M · NV
+### HU-165 — Aplicar cupons de kit na compra de ingressos · M · NV
 **Como** comprador que recebeu um cupom de kit, **quero** incluí-lo na tela de compra ao comprar meu ingresso, **para** ter o desconto do kit.
 
 <!-- telas -->
-**Tela no protótipo:** K06 Comprar com cupom do kit
+**Tela no protótipo:** K06 Compra de ingressos
 
 <a href="../assets/telas/K06.png"><img src="../assets/telas/K06.png" alt="K06 · Comprar com cupom do kit" width="720"></a>
 
@@ -1961,6 +1961,14 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 **Critérios de aceite**
 ```gherkin
+Cenário: Comprar cinco ingressos em um único pedido com quatro cupons
+Dada a sessão de domingo disponível e a Inteira a R$ 80,00, sem taxa de conveniência
+Quando o comprador seleciona cinco Inteiras na tela Compra
+E aplica três cupons distintos de 100% e um de 20%, deixando o quinto ingresso sem cupom
+Então o resumo mostra subtotal de R$ 400,00, desconto de R$ 256,00 e total de R$ 144,00
+E o pagamento é feito uma única vez pelo saldo do pedido
+E, após confirmar o pagamento, são emitidos cinco ingressos e somente os quatro cupons aplicados são marcados como usados
+
 Cenário: Comprar ingresso com cupom de valor
 Dado a venda de ingressos aberta e a Inteira a R$ 80,00
 E um cupom de kit de R$ 70,00, ainda não usado
@@ -2009,7 +2017,7 @@ Dado um cupom de 20% do Kit Expressar, ainda não usado
 Quando a compradora escolhe 1 Inteira (R$ 80,00) na tela de compra e inclui o cupom
 Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 ```
-- Não existe tela de resgate: o link do cupom abre a tela de compra normal com o cupom já preenchido.
+- A tela **Compra** atende pedidos com ou sem cupons. Cada ingresso pode receber um cupom elegível distinto ou permanecer sem cupom no mesmo pedido. O link do cupom abre essa tela com o código já preenchido.
 - O comprador precisa estar logado (HU-001). Quem abre o link do cupom sem estar logado entra ou cria a conta e volta à tela de compra com o cupom preenchido.
 - A tela de compra mostra a disponibilidade de cada sessão e, no resumo, Inteira, desconto aplicado e total (matriz de UX do comprador, 04/12/2026).
 - **Total R$ 0,00:** o botão é **Confirmar ingresso** e não há tela de pagamento; o comprador vai direto ao ingresso pronto (HU-120, HU-060).
