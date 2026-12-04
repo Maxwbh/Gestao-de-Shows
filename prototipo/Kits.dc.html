@@ -220,16 +220,16 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
         <div style="display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start">
           <div style="display: flex; flex-direction: column; gap: 16px">
             <sc-if value="{{ lockSale }}" hint-placeholder-val="{{ false }}">
-              <div role="note" style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5"><strong style="display: block">! Kit com vendas: preço, cupons, usos e desconto não mudam. Para outra condição, crie um novo kit.</strong>{{ lockNote }}</div>
+              <div role="note" style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5"><strong style="display: block">! Kit com vendas: só o nome muda. Preço, quantidade, descrição, período de venda, cupons, usos e desconto ficam como estão. Para outra condição, crie um novo kit.</strong>{{ lockNote }}</div>
             </sc-if>
             <section aria-labelledby="k-dados" style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px 20px">
               <h2 id="k-dados" style="margin: 0 0 12px; font-size: 18px">Dados do kit</h2>
               <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; font-size: 13px; font-weight: 600; color: #5F6C88">
                 <label style="display: flex; flex-direction: column; gap: 4px">Nome do kit *<input value="{{ fName }}" onInput="{{ setName }}" placeholder="Ex.: Kit Expressar 2026" style="{{ nameStyle }}"></label>
                 <label style="display: flex; flex-direction: column; gap: 4px">Preço do kit (R$) *<input value="{{ fPrice }}" onInput="{{ setPrice }}" disabled="{{ priceOff }}" inputmode="decimal" placeholder="Ex.: 400,00" style="{{ priceStyle }}"></label>
-                <label style="display: flex; flex-direction: column; gap: 4px">Kits à venda *<input value="{{ fCap }}" onInput="{{ setCap }}" inputmode="numeric" placeholder="Ex.: 150" style="{{ capStyle }}"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px">Kits à venda *<input value="{{ fCap }}" onInput="{{ setCap }}" disabled="{{ priceOff }}" inputmode="numeric" placeholder="Ex.: 150" style="{{ capStyle }}"></label>
               </div>
-              <label style="display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13px; font-weight: 600; color: #5F6C88">Descrição (aparece na página do evento)<input value="{{ fDesc }}" onInput="{{ setDesc }}" placeholder="Ex.: 5 ingressos gratuitos e 20% em mais 10" style="{{ descStyle }}"></label>
+              <label style="display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13px; font-weight: 600; color: #5F6C88">Descrição (aparece na página do evento)<input value="{{ fDesc }}" onInput="{{ setDesc }}" disabled="{{ priceOff }}" placeholder="Ex.: 5 ingressos gratuitos e 20% em mais 10" style="{{ descStyle }}"></label>
             </section>
 
             <section aria-labelledby="k-comp" style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
@@ -284,8 +284,8 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
                   <legend style="padding: 0 4px; font-size: 14px; font-weight: 700">Período de venda do kit</legend>
                   <span style="display: block; font-size: 12px; color: #5F6C88; margin-bottom: 8px">Quando o kit pode ser comprado na página do evento.</span>
                   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; font-weight: 600; color: #5F6C88">
-                    <label style="display: flex; flex-direction: column; gap: 4px">Início *<input value="{{ fSaleIni }}" onInput="{{ setSaleIni }}" placeholder="dd/mm/aaaa" aria-invalid="{{ saleBad }}" style="{{ saleStyle }}"></label>
-                    <label style="display: flex; flex-direction: column; gap: 4px">Fim *<input value="{{ fSaleFim }}" onInput="{{ setSaleFim }}" placeholder="dd/mm/aaaa" aria-invalid="{{ saleBad }}" style="{{ saleStyle }}"></label>
+                    <label style="display: flex; flex-direction: column; gap: 4px">Início *<input value="{{ fSaleIni }}" onInput="{{ setSaleIni }}" disabled="{{ priceOff }}" placeholder="dd/mm/aaaa" aria-invalid="{{ saleBad }}" style="{{ saleStyle }}"></label>
+                    <label style="display: flex; flex-direction: column; gap: 4px">Fim *<input value="{{ fSaleFim }}" onInput="{{ setSaleFim }}" disabled="{{ priceOff }}" placeholder="dd/mm/aaaa" aria-invalid="{{ saleBad }}" style="{{ saleStyle }}"></label>
                   </div>
                   <sc-if value="{{ saleErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display: block; margin-top: 6px; font-size: 13px; font-weight: 600; color: #B42318">! {{ saleErr }}</span></sc-if>
                 </fieldset>
@@ -732,10 +732,10 @@ class Component extends DCLogic {
     };
     const saveEdit = () => {
       if (cannotReview || !editRow) return;
-      const patch = { name: String(s.fName).trim(), desc: String(s.fDesc || '').trim(), cap: capN, saleIni: s.fSaleIni, saleFim: s.fSaleFim };
-      if (!lock) Object.assign(patch, { price: priceN, lines: L.map(l => ({ ...l })), used: L.map(() => 0), useMode: s.useMode, useIni: s.fUseIni, useFim: s.fUseFim });
+      const patch = { name: String(s.fName).trim() };
+      if (!lock) Object.assign(patch, { desc: String(s.fDesc || '').trim(), cap: capN, saleIni: s.fSaleIni, saleFim: s.fSaleFim, price: priceN, lines: L.map(l => ({ ...l })), used: L.map(() => 0), useMode: s.useMode, useIni: s.fUseIni, useFim: s.fUseFim });
       this.setState({ rows: s.rows.map(r => r.id === editRow.id ? { ...r, ...patch } : r), drawer: false, review: false, editId: '', toastId: editRow.id,
-        toast: '"' + patch.name + '": alterações salvas' + (lock ? ' (nome, descrição, ' + capN + ' kits à venda e venda de ' + range(s.fSaleIni, s.fSaleFim) + '). Preço, cupons, usos e desconto continuam os mesmos.' : '.') + ' Registrado na auditoria.' });
+        toast: '"' + patch.name + '": alterações salvas' + (lock ? ' (só o nome). O resto do kit continua o mesmo.' : '.') + ' Registrado na auditoria.' });
     };
     const blank = { editId: '', fName: '', fDesc: '', fPrice: '', fCap: '', lines: [{ qty: '1', unl: false, type: 'pct', val: '' }], fSaleIni: '', fSaleFim: '', useMode: 'fim', fUseIni: '', fUseFim: '' };
     const EX = [['100% × 5 + 10% ilimitado', [['5', 'pct', '100'], ['', 'pct', '10', true]]], ['R$ 70 × 4 usos', [['4', 'fix', '70,00']]], ['100% × 2 usos', [['2', 'pct', '100']]], ['R$ 70 × 2 + R$ 50 × 2', [['2', 'fix', '70,00'], ['2', 'fix', '50,00']]]];
@@ -841,8 +841,8 @@ class Component extends DCLogic {
       drawer: s.drawer, needEvt, hasEvt: !!E, showForm: !!(s.drawer && E && !s.review), showReview: !!(s.drawer && E && s.review),
       formTitle: editRow ? 'Editar kit' : s.review ? 'Revisar novo kit' : 'Novo kit',
       lockSale: lock, canEditComp: !lock, priceOff: lock,
-      lockNote: lock ? editRow.sold + ' kits vendidos. Pode mudar: nome, descrição, kits à venda (mínimo ' + editRow.sold + ') e período de venda.' : '',
-      fDesc: s.fDesc, setDesc: e => this.setState({ fDesc: txt(e) }), descStyle: inp(false),
+      lockNote: lock ? editRow.sold + ' kits vendidos. Abrir e fechar a venda continua pela lista de kits.' : '',
+      fDesc: s.fDesc, setDesc: e => this.setState({ fDesc: txt(e) }), descStyle: inp(false, lock),
       reviewLbl: editRow ? 'Salvar alterações' : 'Revisar e salvar',
       backNote: filtered ? 'filtros mantidos: ' + [s.fEvt !== 'all' ? EVTS[s.fEvt].name : '', s.fSit !== 'all' ? SIT[s.fSit] : ''].filter(Boolean).join(' · ') : 'voltar à lista',
       evtName: E ? E.name : '', evtWhen: E ? E.when : '', evtPlace: E ? E.place : '',
@@ -850,7 +850,7 @@ class Component extends DCLogic {
       canSwap: !!(s.fromList && E && !editRow), swapEvt: () => this.setState({ evt: '', review: false }),
       evtChoices: Object.keys(EVTS).map(id => ({ name: EVTS[id].name, when: EVTS[id].when, place: EVTS[id].place, status: EVTS[id].status, kits: kitsOf(id), pick: () => this.setState({ evt: id }) })),
       fName: s.fName, fPrice: s.fPrice, fCap: s.fCap,
-      nameStyle: formErrBorder(dupName), priceStyle: inp(false, lock), capStyle: formErrBorder(capLow),
+      nameStyle: formErrBorder(dupName), priceStyle: inp(false, lock), capStyle: lock ? inp(false, true) : formErrBorder(capLow),
       tbdBox: 'display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:8px;font-size:13px;line-height:1.5;' + (tbdBlocked ? 'background:#FEF3F2;border:1px solid #FDA29B;color:#7A271A' : 'background:#FFF4E0;border:1px solid #F3D19C;color:#6B3E00'),
       tbdPrazo: tbdBlocked ? 'Não pode ficar a definir' : 'Prazo para definir o X%: ' + (E ? prazoOf(s.evt) : 'até a abertura da venda de ingressos'),
       setName: e => this.setState({ fName: txt(e) }), setPrice: e => lock ? null : this.setState({ fPrice: txt(e) }), setCap: e => this.setState({ fCap: txt(e) }),
@@ -863,7 +863,7 @@ class Component extends DCLogic {
       setSaleIni: e => this.setState({ fSaleIni: txt(e) }), setSaleFim: e => this.setState({ fSaleFim: txt(e) }),
       setUseIni: e => this.setState({ fUseIni: txt(e) }), setUseFim: e => this.setState({ fUseFim: txt(e) }),
       // datas vazias: motivo só no resumo; erro junto ao campo quando há algo digitado (ex.: datas invertidas)
-      saleErr: saleShow, useErr: useShow, saleBad: !!saleShow, useBad: !!useShow, saleStyle: inp(!!saleShow), useStyle: inp(!!useShow, lock), useOff: lock,
+      saleErr: saleShow, useErr: useShow, saleBad: !!saleShow, useBad: !!useShow, saleStyle: inp(!!saleShow, lock), useStyle: inp(!!useShow, lock), useOff: lock,
       useHelp: 'Quando o cupom pode ser usado na compra do ingresso. Independe do período de venda do kit.',
       useModes: [['fim', 'Até o fim da venda de ingressos'], ['datas', 'Definir início e fim']].map(([id, label]) => ({ label, off: lock, on: s.useMode === id, style: pill(s.useMode === id) + offS(lock), pick: () => lock ? null : this.setState({ useMode: id }) })),
       useDates: s.useMode === 'datas',

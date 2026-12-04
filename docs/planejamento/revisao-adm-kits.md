@@ -32,7 +32,7 @@ Revisão de 04/12/2026 das [HUs](historias-de-usuario.md) do EP14 e relacionadas
 
 ## Decidido (usuário, 04/12/2026)
 
-1. **Editar kit depois de vendas:** só dados de venda — descrição, quantidade disponível e período de venda. Preço, itens, usos e desconto ficam travados; para outra condição, cria-se um novo kit (HU-160).
+1. **Editar kit depois de vendas:** só o nome muda. Preço, quantidade, descrição, período de venda, itens, usos, desconto e período de uso dos cupons ficam travados; para outra condição, cria-se um novo kit (HU-160).
 2. **Lotes de kit:** não existe lote, nem de kit nem de ingresso. O protótipo passa a ter um só "Kit Expressar 2026" (HU-160).
 3. **Quem regera cupom:** Administrador e Produtor (HU-183).
 4. **Lembrete de usos restantes:** e-mail ao titular 7 dias e 1 dia antes do fim das vendas, com códigos e usos restantes (HU-164, modelo na HU-173).
@@ -43,5 +43,5 @@ Revisão de 04/12/2026 das [HUs](historias-de-usuario.md) do EP14 e relacionadas
 2. Emitir um kit sem cobrança e conferir: vendidos +1, valor pago sem mudança, cupons na conta do comprador.
 3. Buscar um cupom com 2 de 5 usos, regerar com motivo e conferir o antigo Finalizado, o novo com 3 usos e a auditoria.
 4. Reembolsar um kit sem uso (aceito) e um com 1 uso (recusado).
-5. Com o kit vendido, editar: descrição e quantidade mudam; preço, usos e desconto aparecem travados com o aviso.
+5. Com o kit vendido, editar: só o nome muda; os outros campos aparecem travados com o aviso.
 6. Entrar como Produtor e regerar um cupom; entrar como Financeiro e não ver o botão.
