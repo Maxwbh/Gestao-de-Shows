@@ -60,6 +60,18 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
     <div style="{{ cancelBanner }}; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; color: #8A1C14; font-size: 14px; line-height: 1.5; margin-bottom: 16px"><strong>Evento cancelado em 03/12/2026 15:10.</strong> Vendas, kits e cupons bloqueados. Reembolsos: Pix 215 concluídos · 3 em processamento · cartão 42 "fazer no banco" · 1 falhou <a href="Financeiro.dc.html">ver na fila de reembolsos</a>.</div>
     <div style="{{ adiarBanner }}; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5; margin-bottom: 16px"><strong>Evento adiado: sessões em Sáb 09/01 e Dom 10/01/2027 às 16:30.</strong> 789 participantes e 151 titulares de kits avisados pelo modelo "Evento adiado". Prazo para pedir reembolso: até 02/01/2027.</div>
 
+    <section aria-label="Página e vendas" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px">
+      <sc-for list="{{ vendas }}" as="w" hint-placeholder-count="3">
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><strong style="font-size: 14px">{{ w.titulo }}</strong><span style="{{ w.badge }}">{{ w.estado }}</span></div>
+          <span style="font-size: 13px; color: #5F6C88; line-height: 1.45">{{ w.detalhe }}</span>
+          <sc-if value="{{ w.temAcao }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ w.acao }}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ w.acaoLabel }}</button>
+          </sc-if>
+        </div>
+      </sc-for>
+    </section>
+
     <!-- E01 Visão geral -->
     <div style="{{ v.e1 }}">
       <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px">
@@ -193,7 +205,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
 </span></span><span>Protótipo · identidade M&amp;S v0.7 (aprovada)</span></footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1140}}'>
 
 const pill = (on) => 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
 const badge = (k) => 'display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;' + ({ ok: 'background:#E5F5EC;color:#047857', warn: 'background:#FFF4E0;color:#6B3E00', err: 'background:#FDECEA;color:#B42318', neu: 'background:#F4F7FC;color:#5F6C88', inf: 'background:#E6F3FA;color:#0369A1', blue: 'background:#E6EDFA;color:#1E3A8A' })[k];
@@ -206,7 +218,7 @@ const showf = (on) => on ? 'display:flex' : 'display:none';
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { tab: 'e1', menu: false, adiar: false, cancel: false, ext: true, typed: false, st: 'pub', ses: 'ambas', pF: 'Todos', cMode: 'one', cCount: 12, toast: '',
+    this.state = { tab: 'e1', menu: false, adiar: false, cancel: false, ext: true, typed: false, st: 'pub', ses: 'ambas', pF: 'Todos', cMode: 'one', cCount: 12, toast: '', kitOpen: false, tktOpen: true,
       corts: [['João Pires', 'Sáb 19/12', 'Passo Certo Artigos de Dança', 'env'], ['Lia Mota', 'Dom 20/12', '—', 'env'], ['Rádio Lagoa (10)', 'Dom 20/12', 'Rádio Lagoa FM', 'env'], ['Marcos Dias', 'Sáb 19/12', '—', 'canc']],
       qs: [['Nome do(a) aluno(a) e turma', 'Texto · por pedido · para a escola saber de qual aluno(a) é a família', true, true], ['Precisa de apoio de acessibilidade?', 'Texto · por participante', false, true], ['Como soube do festival?', 'Múltipla escolha · por pedido', false, false]],
       gate: [['Eva Martins', 'eva@gmail.com', 'Entrada principal', 'ok'], ['Bruno Costa', 'Coordenação', 'Entrada principal', 'no']] };
@@ -246,7 +258,17 @@ class Component extends DCLogic {
       cancel: () => this.setState({ corts: s.corts.map((x, j) => j === i ? [x[0], x[1], x[2], 'canc'] : x), cCount: s.cCount - 1, toast: 'Cortesia cancelada; o lugar voltou para a venda.' }) }));
     const cancelled = s.st === 'canc', adiado = s.st === 'adiado';
     return {
-      evStatus: cancelled ? 'Cancelado' : adiado ? 'Adiado · vendas abertas' : 'Publicado · vendas abertas', evBadge: badge(cancelled ? 'err' : adiado ? 'warn' : 'ok'),
+      evStatus: cancelled ? 'Cancelado' : adiado ? 'Adiado' : 'Publicado', evBadge: badge(cancelled ? 'err' : adiado ? 'warn' : 'ok'),
+      vendas: [
+        { titulo: 'Página do evento', estado: cancelled ? 'Cancelada' : 'Publicada', badge: badge(cancelled ? 'err' : 'ok'),
+          detalhe: 'Publicada em 15/09/2026 · visibilidade pública · expressar.gestaodeshows.com.br/festival-2026', temAcao: false },
+        { titulo: 'Venda de kits', estado: s.kitOpen && !cancelled ? 'Aberta' : 'Fechada', badge: badge(s.kitOpen && !cancelled ? 'ok' : 'warn'),
+          detalhe: (s.kitOpen ? 'Aberta manualmente agora. ' : 'Por data: 20/09 a 20/10/2026 (encerrada). ') + '151 kits vendidos; os cupons continuam valendo com a venda fechada.',
+          temAcao: !cancelled, acaoLabel: s.kitOpen ? 'Fechar venda' : 'Abrir venda', acao: () => this.setState({ kitOpen: !s.kitOpen, toast: s.kitOpen ? 'Venda de kits fechada.' : 'Venda de kits aberta.' }) },
+        { titulo: 'Venda de ingressos', estado: s.tktOpen && !cancelled ? 'Aberta' : 'Fechada', badge: badge(s.tktOpen && !cancelled ? 'ok' : 'warn'),
+          detalhe: s.tktOpen ? 'Por data: desde 10/11/2026 10:00 até o início de cada sessão. Compra com ou sem cupom de kit.' : 'Fechada manualmente. A página mostra "Vendas em breve"; cupons de kit aguardam a reabertura.',
+          temAcao: !cancelled, acaoLabel: s.tktOpen ? 'Fechar venda' : 'Abrir venda', acao: () => this.setState({ tktOpen: !s.tktOpen, toast: s.tktOpen ? 'Venda de ingressos fechada.' : 'Venda de ingressos aberta.' }) }
+      ],
       evDate: adiado ? 'Sáb 09/01 e Dom 10/01/2027 · 16:30 (adiado de 19 e 20/12)' : 'Sáb 19/12 e Dom 20/12/2026 · 16:30',
       sesP: [['sab', 'Sáb 19/12 · 412/600'], ['dom', 'Dom 20/12 · 365/600'], ['ambas', 'As duas · 777/1.200']].map(([k, l]) => ({ label: l, style: pill(s.ses === k), pick: () => this.setState({ ses: k }) })), sesName,
       cancelBanner: show(cancelled), adiarBanner: show(adiado),
