@@ -493,6 +493,8 @@ Cenário: Reduzir a capacidade abaixo dos ingressos comprados
 
 <a href="../assets/telas/T02.png"><img src="../assets/telas/T02.png" alt="T02 · Assistente ⓵ Básico" width="720"></a>
 
+<a href="../assets/telas/T01-falha.png"><img src="../assets/telas/T01-falha.png" alt="T01 · Rascunhos com etapa, último salvamento e falha ao salvar" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
@@ -504,7 +506,7 @@ E ao abri-lo continuo da última etapa preenchida
 ```
 - Salva a cada alteração (com debounce de alguns segundos) e exibe "Salvo às HH:MM".
 - Se o salvamento falhar, mostra "Não foi possível salvar" com o botão `Tentar novamente` e mantém o que foi digitado na tela.
-- A lista "Meus eventos" mostra os rascunhos com a etapa em que pararam, a hora do último salvamento e o botão `Continuar rascunho`. Pode haver mais de um rascunho ao mesmo tempo.
+- A lista "Meus eventos" (T01) mostra os rascunhos com a etapa em que pararam, a hora do último salvamento e o botão `Continuar rascunho`. Pode haver mais de um rascunho ao mesmo tempo.
 
 ### HU-142 — Pré-visualização da página do evento · M · SY
 **Como** produtor, **quero** ver a página do evento exatamente como o comprador verá (desktop e celular), **para** conferir antes de publicar.
@@ -1852,6 +1854,17 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 
 > Origem: processo da Escola de Dança Expressar (cliente foco, 03/12/2026). Normalmente a venda de kits abre cerca de 90 dias antes do espetáculo e dura cerca de 30 dias; depois abre a venda de ingressos, 30 a 40 dias antes (usuário, 04/12/2026). **O calendário não é fixo**: o administrador decide (decisão de 03/12/2026). Como a venda de kits vem antes, o ingresso não precisa estar cadastrado para publicar o evento e vender kits.
 
+<!-- telas -->
+**Tela no protótipo:** E01 Painel do evento · Página e vendas
+
+<a href="../assets/telas/E01-lancamento.png"><img src="../assets/telas/E01-lancamento.png" alt="E01 · Lançamento: página publicada, vendas agendadas" width="720"></a>
+
+<a href="../assets/telas/E01-so-kits.png"><img src="../assets/telas/E01-so-kits.png" alt="E01 · Abrir só a venda de kits" width="720"></a>
+
+<a href="../assets/telas/E01-bloqueio.png"><img src="../assets/telas/E01-bloqueio.png" alt="E01 · Antes de publicar: motivos que impedem abrir as vendas" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - O evento tem dois controles independentes: **Venda de kits** e **Venda de ingressos**. Cada um tem dois modos:
   - **Manual:** botões "Abrir venda" e "Fechar venda", que valem na hora.
@@ -1864,7 +1877,8 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - Quando a venda de ingressos abre pela primeira vez, cada titular de kit com cupom não usado recebe um e-mail com o link de "Meus kits" (HU-164).
 - Cada abertura e cada fechamento, manual ou automático, fica registrado na auditoria (HU-113) com quem fez e a hora.
 - Qualquer pessoa com o link compra o kit; não há validação de matrícula de aluno.
-- O painel do evento (E01) mostra três cartões separados: **Página do evento** (publicada, data e link), **Venda de kits** e **Venda de ingressos** (aberta/fechada, modo, datas e botão Abrir/Fechar venda). O estado não depende só de cor: o texto diz "Aberta" ou "Fechada".
+- O painel do evento (E01) mostra três cartões separados: **Página do evento** (publicada, data e link), **Venda de kits** e **Venda de ingressos** (aberta/fechada, modo, datas e botão Abrir/Fechar venda). O estado não depende só de cor: cada cartão tem o selo **Agendada**, **Aberta** ou **Fechada** e uma linha em texto com a data (ex.: "Fechada · abre em 10/11 às 10:00 (agendada)"). Agendada = fechada agora e abre sozinha na data. O botão "Abrir só a venda de kits" abre os kits sem mexer nos ingressos.
+- Quando uma venda não pode abrir, o cartão mostra "Não pode abrir: …" com o motivo (ex.: "conta de recebimento não testada", "nenhum ingresso cadastrado"), o link para corrigir e o botão de abrir desativado.
 - Abrir a venda de kits exige ao menos 1 kit e a conta de recebimento testada; abrir a venda de ingressos exige ao menos 1 ingresso ativo e, se houver ingresso pago, a conta de recebimento (HU-012).
 
 ```gherkin
