@@ -761,6 +761,11 @@ E o produtor recebe notificação da virada
 ### HU-040 — Página inicial / vitrine · M · SY
 **Como** visitante, **quero** ver eventos em destaque, próximos e por categoria, **para** descobrir shows.
 
+- A página inicial do comprador abre em **Eventos**, com a lista pública disponível antes do login. Selecionar um evento abre sua página com sessões, ingressos e kits conforme a disponibilidade das vendas.
+- O cabeçalho para visitantes oferece **Eventos** e **Entrar**. Depois do login, a navegação principal oferece **Eventos**, **Meus kits** e **Meus ingressos**. Perfil e **Sair** ficam no menu da conta. A área do comprador usa essa navegação também no celular.
+- Ao entrar a partir de uma compra, retornar ao fluxo iniciado, mantendo o evento, a oferta e o cupom quando aplicável. Ao entrar pela vitrine, retornar à lista de eventos.
+
+
 ### HU-041 — Busca e filtros · M · SY
 **Como** visitante, **quero** buscar por nome/artista e filtrar por cidade, data, categoria e preço, **para** encontrar o evento desejado.
 
