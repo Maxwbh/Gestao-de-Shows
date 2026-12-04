@@ -646,7 +646,7 @@ stateDiagram-v2
   Esgotado --> Disponivel: pedido cancelado devolve usos
   Disponivel --> Expirado: fim da validade ou das vendas (usos restantes)
   Disponivel --> Cancelado: kit estornado
-  Disponivel --> Finalizado: administrador regera o código vazado (novo código com os usos restantes, HU-183)
+  Disponivel --> Finalizado: administrador ou produtor regera o código vazado (novo código com os usos restantes, HU-183)
   Finalizado --> [*]
   DescontoADefinir --> Cancelado: kit estornado
   Esgotado --> [*]
@@ -690,9 +690,9 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 13. ~~**Parcelamento no cartão** para kits caros.~~ Decidido: o kit é pago pelos meios aceitos para kits em S02 (Pix, cartão em até 12x, boleto), configurados separadamente dos meios do ingresso (HU-007, HU-163).
 
 **Comunicação**
-14. E-mails novos: compra do kit com os cupons, desconto definido (item a definir), lembrete de usos restantes (7 dias e 1 dia antes do evento ou do fim da validade).
+14. E-mails novos: compra do kit com os cupons, desconto definido (item a definir), lembrete de usos restantes (7 dias e 1 dia antes do fim das vendas; decidido, HU-164).
 
-**HUs sugeridas a partir disto:** lembretes de cupons não usados (item 14).
+**HUs sugeridas a partir disto:** lembretes de cupons não usados (item 14) — incluído na HU-164 (04/12/2026).
 
 ---
 
