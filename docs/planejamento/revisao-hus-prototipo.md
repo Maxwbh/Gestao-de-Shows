@@ -5,7 +5,7 @@ Situação em 04/12/2026 das HUs do MVP (Release 1) contra o [protótipo](../../
 ## 1. Resumo
 
 - **Administrador e portaria:** todas as HUs do MVP têm tela no protótipo (assistente T01–T07, painel E01–E06, kits K01–K03, cupons C01–C04, cadastros A01, A02 e A04, configurações S01–S08, financeiro F01–F03, relatórios R01, portaria P01–P03).
-- **Comprador:** kits e compra com cupom têm protótipo (K04–K07). Vitrine, página do evento, checkout, "Meus ingressos" e login estão só em wireframe (B01–B07 no fluxo de telas).
+- **Comprador:** eventos (B01), kits e compra com cupom (K04–K07), Meus ingressos (B08) e Ingresso para entrada (B09) têm protótipo. Login, página do evento completa e checkout pago estão só em wireframe (fluxo de telas).
 - **Inconsistências da revisão anterior (C1 a C15):** todas fechadas, resolvidas, decididas ou retiradas.
 
 ## 2. Matriz HU × tela (MVP)
@@ -39,7 +39,7 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 |  | HU-031 Lotes com virada automática | T04 (lotes no formulário do ingresso) |
 |  | HU-032 Meia-entrada | A02 |
 |  | HU-035 Cortesias | E03 |
-| EP05 | HU-040 Página inicial / vitrine | W · B01 |
+| EP05 | HU-040 Página inicial / vitrine | B01 |
 |  | HU-041 Busca e filtros | W · B01 |
 |  | HU-042 Página do evento | W · B02 · prévia T06 |
 | EP06 | HU-050 Reserva temporária no carrinho | S03 |
@@ -48,9 +48,9 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 |  | HU-053 Pagamento via PIX | S02 |
 |  | HU-054 Pagamento com cartão de crédito | S02 · K07 |
 |  | HU-055 Taxa de conveniência (opcional) | S01 |
-|  | HU-056 Confirmação do pedido e envio do ingresso | W · B07 |
+|  | HU-056 Confirmação do pedido e envio do ingresso | B09 · K06-confirmado |
 |  | HU-057 Pagamento via boleto | S02 |
-| EP07 | HU-060 Meus ingressos | W |
+| EP07 | HU-060 Meus ingressos | B08 |
 |  | HU-063 Solicitar cancelamento/reembolso | W |
 |  | HU-066 Exportar/excluir meus dados | S08 (pedido do titular) |
 | EP08 | HU-070 Check-in por QR Code | P01 |
@@ -71,9 +71,9 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 | EP12 | HU-112 Regras de venda | S03 |
 |  | HU-113 Trilha de auditoria | S08 |
 |  | HU-114 Gestão de consentimentos (LGPD) | S08 |
-| EP13 | HU-120 Confirmar pedido gratuito | K06 (pedido de R$ 0,00) |
+| EP13 | HU-120 Confirmar pedido gratuito | K06-gratuito |
 |  | HU-121 Confirmar pagamentos de forma consistente | W · B07 |
-|  | HU-122 Recuperar falhas de emissão e entrega | W |
+|  | HU-122 Recuperar falhas de emissão e entrega | B08 (e-mail com falha, Emitindo ingresso) |
 | EP14 | HU-160 Cadastrar kit | K02 |
 |  | HU-161 Regras de desconto e validade por item do kit | K02 |
 |  | HU-162 Desconto a definir | K03 |
@@ -97,10 +97,9 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 
 Lado do comprador, nesta ordem:
 1. Cadastro de comprador e login (HU-001, HU-002).
-2. Página do evento completa: sessões com disponibilidade, Inteira e Meia, kits (HU-042, HU-168).
-3. Checkout: participantes, cupom, Pix e cartão, confirmação (HU-050 a HU-056, HU-120 a HU-122).
-4. Meus ingressos e cancelamento (HU-060, HU-063).
-5. Vitrine e busca (HU-040, HU-041).
+2. Página do evento completa: descrição, local, sessões e kits juntos (HU-042, HU-168).
+3. Checkout pago sem cupom: Pix e cartão para ingresso avulso (HU-050 a HU-055).
+4. Cancelamento e reembolso pelo comprador (HU-063).
 
 ## 4. Não alterar (decisões do usuário)
 
