@@ -722,6 +722,12 @@ E o produtor recebe notificação da virada
 
 <a href="../assets/telas/E03-kit.png"><img src="../assets/telas/E03-kit.png" alt="E03 · Cortesia via kit sem cobrança" width="720"></a>
 
+<a href="../assets/telas/C01-cortesia.png"><img src="../assets/telas/C01-cortesia.png" alt="C01 · Cupons de cortesia na lista de Cupons" width="720"></a>
+
+<a href="../assets/telas/K01-emitir.png"><img src="../assets/telas/K01-emitir.png" alt="K01 · Emitir kit sem cobrança para a conta do comprador" width="720"></a>
+
+<a href="../assets/telas/K01-emitir-sem-conta.png"><img src="../assets/telas/K01-emitir-sem-conta.png" alt="K01 · E-mail sem conta de comprador" width="720"></a>
+
 <!-- /telas -->
 
 <!-- telas-adm -->

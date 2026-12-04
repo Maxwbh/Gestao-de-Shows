@@ -47,22 +47,31 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
       <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Evento
         <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Todos</option><option>Festival Expressar 2026</option><option>Festival Expressar 2025</option><option>Festival Expressar 2027</option></select></label>
       <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Status
-        <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Todos</option><option>Ativo</option><option>Pausado</option><option>Esgotado</option><option>Inativo</option></select></label>
+        <select style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Todos</option><option>Ativo</option><option>Pausado</option><option>Esgotado</option><option>Usado</option><option>Cancelado</option><option>Inativo</option></select></label>
+      <div role="group" aria-label="Tipo" style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Tipo
+        <div style="display: flex; gap: 6px"><sc-for list="{{ tipos }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.label }}</button></sc-for></div></div>
     </div>
+    <sc-if value="{{ showCortNote }}" hint-placeholder-val="{{ true }}">
+      <p style="margin: 0 0 12px; padding: 12px 14px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font-size: 14px; line-height: 1.5">{{ cortNote }}</p>
+    </sc-if>
+    <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="margin: 0 0 12px; padding: 12px 14px; border-radius: 8px; background: #0D1B4B; color: #FFFFFF; font-size: 14px">{{ toast }}</div>
+    </sc-if>
 
     <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
-      <table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px">
+      <table style="width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px">
         <thead><tr style="text-align: left; color: #5F6C88; background: #F4F7FC">
-          <th style="padding: 14px 16px; font-weight: 600">Código</th><th style="padding: 14px 16px; font-weight: 600">Evento</th><th style="padding: 14px 16px; font-weight: 600">Desconto</th><th style="padding: 14px 16px; font-weight: 600">Usos</th><th style="padding: 14px 16px; font-weight: 600">Status</th><th style="padding: 14px 16px; font-weight: 600"><span style="position: absolute; left: -9999px">Ações</span></th></tr></thead>
+          <th style="padding: 14px 16px; font-weight: 600">Código</th><th style="padding: 14px 16px; font-weight: 600">Tipo</th><th style="padding: 14px 16px; font-weight: 600">Evento</th><th style="padding: 14px 16px; font-weight: 600">Desconto</th><th style="padding: 14px 16px; font-weight: 600">Usos</th><th style="padding: 14px 16px; font-weight: 600">Status</th><th style="padding: 14px 16px; font-weight: 600"><span style="position: absolute; left: -9999px">Ações</span></th></tr></thead>
         <tbody>
           <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
             <tr style="border-top: 1px solid #DDE5F2">
-              <td style="padding: 14px 16px; font-weight: 600; font-family: 'JetBrains Mono', ui-monospace, monospace">{{ r.code }}</td>
+              <td style="padding: 14px 16px"><span style="display: block; font-weight: 600; font-family: 'JetBrains Mono', ui-monospace, monospace">{{ r.code }}</span><span style="display: block; font-size: 12px; color: #5F6C88">{{ r.note }}</span></td>
+              <td style="padding: 14px 16px"><span style="{{ r.tipoBadge }}">{{ r.tipo }}</span></td>
               <td style="padding: 14px 16px">{{ r.event }}</td>
               <td style="padding: 14px 16px">{{ r.disc }}</td>
               <td style="padding: 14px 16px">{{ r.uses }}</td>
               <td style="padding: 14px 16px"><span style="{{ r.badge }}">{{ r.status }}</span></td>
-              <td style="padding: 8px 16px; text-align: right"><button onClick="{{ r.toggle }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ r.toggleLabel }}</button></td>
+              <td style="padding: 8px 16px; text-align: right; white-space: nowrap"><button onClick="{{ r.toggle }}" style="{{ r.tStyle }}">{{ r.toggleLabel }}</button> <button onClick="{{ r.cancel }}" style="{{ r.cStyle }}">Cancelar</button></td>
             </tr>
           </sc-for>
         </tbody>
@@ -152,7 +161,11 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = {
-      drawer: false, done: false, more: false, dup: false, type: 'pct', code: 'EXPR10-K7P2', copied: '',
+      drawer: false, done: false, more: false, dup: false, type: 'pct', code: 'EXPR10-K7P2', copied: '', tipo: 'Todos', toast: '',
+      // cortesias emitidas em Eventos › Painel › Cortesias (E03): 100%, uso único, nominal; st: uso = usado, env = aguardando compra, canc = cancelado
+      corts: [
+        { code: 'CORT-7K2P', nome: 'João Pires', st: 'uso' }, { code: 'CORT-3M9A', nome: 'Lia Mota', st: 'uso' }, { code: 'CORT-Q4T8', nome: 'Ana Prado', st: 'uso' },
+        { code: 'CORT-H6W1', nome: 'Bruno Teles', st: 'env', active: true }, { code: 'CORT-Z8R5', nome: 'Carla Nunes', st: 'env', active: true }, { code: 'CORT-B2N7', nome: 'Marcos Dias', st: 'canc' }],
       rows: [
         { code: 'EXPRESSAR10', event: 'Festival Expressar 2026', disc: '10%', uses: '8 / 100', active: true },
         { code: 'FAMILIA20', event: 'Festival Expressar 2026', disc: 'R$ 20,00', uses: '3 / ∞', active: true },
@@ -171,15 +184,36 @@ class Component extends DCLogic {
     const cur = TYPES.find(t => t.id === s.type);
     const pill = (on) => 'min-height:44px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
     const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:' + bg + ';color:' + fg;
-    const rows = s.rows.map((r, i) => {
+    const BTN = on => on ? 'min-height:40px;padding:0 12px;border:1px solid #CBD5E1;border-radius:8px;background:#FFFFFF;font:inherit;font-size:13px;font-weight:600;cursor:pointer' : 'display:none';
+    const BTN_C = on => on ? 'min-height:40px;padding:0 8px;border:0;background:none;color:#B42318;font:inherit;font-size:13px;font-weight:600;cursor:pointer' : 'display:none';
+    const TIPO = { Promocional: badge('#E6EDFA', '#1E3A8A'), Cortesia: badge('#F3E8FF', '#6B21A8') };
+    const promo = s.rows.map((r, i) => {
       const status = r.ended ? 'Inativo (evento realizado)' : r.soldOut ? 'Esgotado' : r.active ? 'Ativo' : 'Pausado';
-      return { ...r, status,
+      return { ...r, status, tipo: 'Promocional', tipoBadge: TIPO.Promocional, note: '',
         badge: r.soldOut ? badge('#FDE7DA', '#8A3A0E') : r.active ? badge('#E5F5EC', '#047857') : badge('#F4F7FC', '#5F6C88'),
-        toggleLabel: r.ended ? 'Encerrado' : r.active ? 'Pausar' : 'Reativar',
+        toggleLabel: r.ended ? 'Encerrado' : r.active ? 'Pausar' : 'Reativar', tStyle: BTN(true), cStyle: BTN_C(false), cancel: () => null,
         toggle: () => r.ended ? null : this.setState({ rows: s.rows.map((x, j) => j === i ? { ...x, active: !x.active } : x) }) };
     });
+    const setCort = (i, patch, toast) => this.setState({ corts: s.corts.map((x, j) => j === i ? { ...x, ...patch } : x), toast });
+    const cort = s.corts.map((c, i) => {
+      const wait = c.st === 'env';
+      const status = c.st === 'uso' ? 'Usado' : c.st === 'canc' ? 'Cancelado' : c.active ? 'Enviado' : 'Pausado';
+      return { code: c.code, note: c.nome + ' · nominal', tipo: 'Cortesia', tipoBadge: TIPO.Cortesia, event: 'Festival Expressar 2026', disc: '100% · 1 Inteira', uses: (c.st === 'uso' ? '1' : '0') + ' / 1', status,
+        badge: c.st === 'uso' ? badge('#E5F5EC', '#047857') : wait && c.active ? badge('#E6EDFA', '#1E3A8A') : badge('#F4F7FC', '#5F6C88'),
+        toggleLabel: c.active ? 'Pausar' : 'Reativar', tStyle: BTN(wait), cStyle: BTN_C(wait),
+        toggle: () => setCort(i, { active: !c.active }, 'Cupom ' + c.code + (c.active ? ' pausado: não pode ser usado até reativar.' : ' reativado.') + ' Registrado na auditoria.'),
+        cancel: () => setCort(i, { st: 'canc', active: false }, 'Cupom ' + c.code + ' cancelado. Não havia lugar ocupado: o ingresso não tinha sido comprado. Registrado na auditoria.') };
+    });
+    const rows = (s.tipo === 'Cortesia' ? [] : promo).concat(s.tipo === 'Promocional' ? [] : cort);
+    const cnt = k => s.corts.filter(c => c.st === k).length;
+    // 6 cortesias anteriores, todas usadas, ficam fora da lista (como em E03)
+    const cTot = s.corts.length + 6, cUsed = cnt('uso') + 6;
     return {
       rows,
+      tipos: ['Todos', 'Promocional', 'Cortesia'].map(t => ({ label: t, on: s.tipo === t ? 'true' : 'false', style: pill(s.tipo === t) + ';padding:0 14px', pick: () => this.setState({ tipo: t, toast: '' }) })),
+      showCortNote: s.tipo !== 'Promocional',
+      cortNote: 'Cortesias do Festival Expressar 2026: ' + cTot + ' emitidas · ' + cUsed + ' usadas · ' + cnt('env') + ' aguardando compra · ' + cnt('canc') + (cnt('canc') === 1 ? ' cancelada' : ' canceladas') + '. Mostrando ' + s.corts.length + ' (as outras 6 já foram usadas). Para emitir, use Eventos › Painel › Cortesias.',
+      toast: s.toast, toastOn: !!s.toast,
       drawer: s.drawer, form: s.drawer && !s.done, done: s.done,
       drawerTitle: s.done ? 'Cupom criado' : 'Novo cupom',
       openNew: () => this.setState({ drawer: true, done: false, dup: false, copied: '' }),
