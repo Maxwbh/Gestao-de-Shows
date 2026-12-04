@@ -1743,6 +1743,10 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 <a href="../assets/telas/K06.png"><img src="../assets/telas/K06.png" alt="K06 · Comprar com cupom do kit" width="720"></a>
 
+<a href="../assets/telas/K07-meia.png"><img src="../assets/telas/K07-meia.png" alt="K07 · Cupom de kit na Meia: Cupom não disponível para esta compra" width="720"></a>
+
+<a href="../assets/telas/K07-deslogado.png"><img src="../assets/telas/K07-deslogado.png" alt="K07 · Comprador sem login: Entre ou crie sua conta para comprar" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
