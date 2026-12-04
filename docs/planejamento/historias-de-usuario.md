@@ -431,7 +431,7 @@ Cenário: Reduzir a capacidade abaixo dos ingressos comprados
 
 **Critérios de aceite**
 - Vendas, kits e cupons bloqueados imediatamente; reservas em andamento são liberadas e as cobranças em aberto canceladas na Cobranca-API.
-- Reembolso integral de todos os pedidos pagos, incluindo kits e a taxa de conveniência, se tiver sido cobrada: Pix devolvido pela Cobranca-API; cartão pela fila de reembolsos (HU-082).
+- Reembolso integral de todos os pedidos de ingresso pagos, incluindo a taxa de conveniência, se tiver sido cobrada. Kit: reembolso só se nenhum cupom foi usado, como na HU-082 (decisão de 04/12/2026). Devolução: Pix devolvido pela Cobranca-API; cartão pela fila de reembolsos (HU-082).
 - Participantes e titulares de kits notificados pelo modelo "Evento cancelado" (HU-173).
 - Exige perfil Administrador ou Produtor e confirmação com digitação do nome do evento; fica na auditoria.
 - Acompanhamento: pedidos reembolsados, pendentes e com falha, com reprocessamento.
@@ -1574,17 +1574,16 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 | 2 | 5 ingressos | 10% em cada | De x a y | Percentual com período |
 | 3 | 3 ingressos | 5% em cada | A partir do dia z | Validade que começa no futuro |
 | 4 | 3 ingressos | **A definir** pelo administrador; sem definição, a compra sai sem desconto | Até o dia X | Desconto pendente (HU-162) |
-| 5 | 2 Inteira + 3 Meia | Cupom de 100% | Sem prazo | Itens presos a tipos de entrada diferentes |
-| 6 | 2 Inteira | Cupom de 100% | Sem prazo | Um item preso a um tipo de entrada |
+| 5 | 2 Inteira | Cupom de 100% | Sem prazo | Um item preso a um tipo de entrada |
 
-> Os Exemplos 1 a 6 vêm da lista inicial do negócio (nela havia dois "Kit 3"; o segundo virou o Exemplo 4). Os Exemplos 5 e 6 prendiam itens a setores do mapa; sem setores no MVP, prendem a tipos de entrada.
+> Os Exemplos 1 a 5 vêm da lista inicial do negócio (nela havia dois "Kit 3"; o segundo virou o Exemplo 4). O Exemplo 5 prendia o item a um setor do mapa; sem setores no MVP, prende ao tipo de entrada Inteira.
 
-> **Atualizado em 04/12/2026:** o cupom de kit vale só na Inteira. Os cupons de Meia do Exemplo 5 passam a ser recusados com "Cupom não disponível para esta compra".
+> **Atualizado em 04/12/2026:** o cupom de kit vale só na Inteira. O antigo Exemplo 5 (2 Inteira + 3 Meia) foi removido; o antigo Exemplo 6 virou o Exemplo 5.
 
 **Decisões do negócio (02/12/2026)**
 1. Kits são vendidos **ao público**, na página do evento.
 2. Um item pode ser um **desconto extra** (ex.: o 10% do Exemplo 1) (cupom adicional para comprar mais ingressos), não desconto no preço do kit.
-3. Item com **cupom de 100%** (ex.: os 5 gratuitos do Kit Expressar; Exemplos 1, 5 e 6): a compra do ingresso com o cupom sai por R$ 0,00.
+3. Item com **cupom de 100%** (ex.: os 5 gratuitos do Kit Expressar; Exemplos 1 e 5): a compra do ingresso com o cupom sai por R$ 0,00.
 4. Desconto "a definir" não informado: o cupom pode ser usado e a **compra sai sem desconto**.
 5. **Sem taxa de conveniência** na venda do kit e na compra de ingressos com cupom de kit.
 
