@@ -47,5 +47,7 @@
   ["Relatorios.dc.html", "R01", [], {}],
   ["Portaria.dc.html", "P01", [], {"state": {"res": "ok"}}],
   ["Portaria.dc.html", "P02", [], {"state": {"res": "meia"}}],
-  ["Portaria.dc.html", "P03", [], {"state": {"tab": "man"}}]
+  ["Portaria.dc.html", "P03", [], {"state": {"tab": "man"}}],
+  ["KitsComprador.dc.html", "K07-meia", [], {"state": {"tab": "redeem", "rcase": "meiak", "rtype": "meia", "sess": "dom"}}],
+  ["KitsComprador.dc.html", "K07-deslogado", [], {"state": {"tab": "redeem", "logged": false, "sess": "sab"}}]
 ]
