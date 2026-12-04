@@ -30,13 +30,13 @@ O desenvolvimento começa pelo **administrador do evento**, nesta ordem. A visã
 
 | Passo | O que o administrador faz | HUs |
 |---|---|---|
-| 0. Configurar a produtora (uma vez) | Dados da produtora e taxa de conveniência, conta de recebimento testada com meios de pagamento e parcelas, regras de venda, equipe e perfis, cadastros base (locais, tipos de entrada, políticas, modelos de e-mail) | HU-003, HU-004, HU-005, HU-007, HU-020, HU-112, HU-171 a HU-173, HU-177 |
-| 1. Criar o evento | Assistente em 4 etapas, com o ingresso do espetáculo (Inteira e Meia, em qualquer lugar) e a capacidade por sessão; rascunho automático, pré-visualização, checklist e publicação | HU-010, HU-011, HU-012, HU-016, HU-140 a HU-144 |
+| 0. Configurar a produtora (uma vez) | Dados da produtora e taxa de conveniência, conta de recebimento testada com meios de pagamento e parcelas, regras de venda, equipe e perfis, cadastros base (locais, categorias, tipos de entrada, políticas, modelos de e-mail) | HU-003, HU-004, HU-005, HU-007, HU-020, HU-112, HU-171 a HU-173, HU-177, HU-179 |
+| 1. Criar o evento | Assistente em 4 etapas, com o ingresso do espetáculo (Inteira e Meia, em qualquer lugar) e a capacidade por sessão; várias sessões, rascunho automático, pré-visualização, checklist e publicação | HU-010, HU-011, HU-012, HU-015, HU-016, HU-140 a HU-144, HU-147 |
 | 2. Criar os cupons | Cupom rápido, tipos de desconto, regras de uso, link com cupom e gestão | HU-090, HU-130 a HU-132, HU-134, HU-135 |
-| 3. Venda de kits | Kits com vários ingressos e descontos, gerando cupons individuais usados depois na compra do ingresso | HU-160 a HU-165, HU-167, HU-168 |
+| 3. Venda de kits | Kits com vários cupons de desconto, gerando cupons individuais usados depois na compra do ingresso; abertura e fechamento das vendas; caixa dos kits | HU-160 a HU-165, HU-167, HU-168, HU-181, HU-182 |
 
 Observações da ordem:
-- O passo 0 é feito uma vez na instalação. Sem a conta de recebimento testada (HU-007), o evento pode ser criado, mas não publicado com ingressos pagos (HU-012, HU-143).
+- O passo 0 é feito uma vez na instalação. Sem a conta de recebimento testada (HU-007), o evento pode ser criado e publicado, mas a venda de kits e a venda de ingressos pagos não abrem (HU-012, HU-143).
 - Os kits (passo 3) dependem dos passos 1 e 2: geram cupons, e cada cupom vale 1 ingresso do espetáculo, em qualquer lugar.
 - Mapa do espaço, setores e lugares numerados ficam para a Release 3; o material está na branch `release-3-mapa-setores`.
 
@@ -48,7 +48,7 @@ Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits �
 |---|---|---|---|
 | Eventos | Meus eventos (estágios) | HU-011 | T01 |
 | | Assistente de criação, prévia, checklist, publicação | HU-010, 012, 140 a 144 | T02–T05, T07 |
-| | Painel do evento: visão geral | HU-100, 167 | E01 |
+| | Painel do evento: visão geral e estado das vendas | HU-100, 167, 181 | E01 |
 | | Participantes | HU-101 | E02 |
 | | Cortesias | HU-035 | E03 |
 | | Perguntas de inscrição | HU-016 | E04 |
@@ -58,6 +58,7 @@ Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits �
 | Kits | Kits do evento selecionado | HU-160 a 162, 167 | K01–K03 |
 | Cadastros | Locais (nome, endereço, capacidade) | HU-020 | A01 |
 | | Tipos de entrada e meia-entrada | HU-171, 032 | A02 |
+| | Categorias de evento | HU-179 | A07 |
 | | Parceiros e patrocinadores | HU-174 | A03 |
 | | Clientes e pedidos | HU-175 | A04 |
 | Financeiro | Recebimentos e resultado por evento | HU-080, 081 | F01 |
@@ -146,7 +147,7 @@ Regras que valem para todos os cadastros estão na HU-177.
 - **Credenciais da conexão:** client ID*, client secret* e certificado da aplicação: arquivo .crt + .key, ou .pfx + senha; ambiente Sandbox ou Produção. As credenciais vão **uma única vez** para a Cobranca-API (`POST /credenciais`), que devolve um token opaco `bapi_…`; o Gestão de Shows guarda **só o token**. Client secret, chave e certificado **nunca** ficam no banco de dados do Gestão de Shows.
 - **Certificado:** a tela mostra os metadados que a Cobranca-API devolve (CN/CNPJ, validade, dias restantes, ambiente), por exemplo "Conectado · token guardado · certificado válido até 15/11/2027". Faltando 30 dias para vencer, o administrador e o e-mail de contato são avisados; certificado vencido deixa a situação "Com erro".
 - **Meios de pagamento aceitos:** Pix, Cartão de crédito e Boleto, cada um ligado ou desligado; pelo menos um ativo. O checkout só mostra os ativos. Todos usam o mesmo banco e a mesma credencial.
-- **Pix:** cobrança Pix dinâmica no banco único, com a chave Pix da conta; o banco avisa o pagamento na hora (HU-056). O QR expira junto com a reserva (HU-112).
+- **Pix:** cobrança Pix dinâmica no banco único, com a chave Pix da conta; o banco avisa o pagamento na hora (HU-121). O QR expira junto com a reserva (HU-112).
 - **Cartão de crédito:** só por **link de pagamento do C6** (checkout hospedado); o cartão não passa pelo Gestão de Shows. **Parcelas no máximo** de **1 a 12** (padrão 12) e **sem juros até** de **0 a 12**, nunca acima do máximo (padrão 6). 0 = todas as parcelas com acréscimo pago pelo comprador; igual ao máximo = todas sem juros, taxa do C6 absorvida pela produtora. A tela mostra a grade 1x a 12x com "sem juros", "com acréscimo" ou "—".
 - **Boleto:** registrado pela API do banco único, com o convênio e a carteira da conta (sem escolha de banco própria); vencimento (padrão 1 dia útil) e aceitar até X dias antes do evento (padrão 7). Ver HU-057.
 - **Quem paga (usuário, 03/12/2026):** sem juros, a produtora paga a taxa; com juros, o cliente paga. Exemplo do usuário, ingresso de R$ 100,00 (taxas ilustrativas): **6x sem juros** → o cliente paga 6 × R$ 16,67 (R$ 100,00) e a produtora recebe cerca de R$ 90,00 (desconta a taxa do C6); **10x com juros** → o cliente paga 10 × R$ 12,00 (R$ 120,00) e a produtora recebe R$ 100,00. O acréscimo é calculado para a produtora receber o valor cheio do pedido.
@@ -164,9 +165,9 @@ Quando o administrador clica em "Testar conexão"
 Então o sistema cria uma cobrança Pix de teste de R$ 0,01 pela Cobranca-API e a cancela em seguida
 E a situação passa a "Conectada" com data e hora do teste
 
-Dado a situação "Com erro" ou "Não configurada"
-Quando alguém tenta publicar um evento com ingressos pagos
-Então a publicação é bloqueada com o link "Configurar conta de recebimento"
+Dado a conta de recebimento em situação diferente de "Conectada"
+Quando alguém tenta abrir a venda de kits ou a venda de ingressos pagos
+Então a abertura é bloqueada com o link "Configurar conta de recebimento"
 ```
 - Só o perfil Administrador vê e altera a conta; toda alteração exige a senha de novo e fica na auditoria (HU-113).
 - Se a Cobranca-API avisar falha de credencial, a situação passa a "Com erro" e o e-mail de contato é avisado.
@@ -348,9 +349,8 @@ Esquema do Cenário: Sessões do evento no assistente
     | 19/12/2026 | 16:30  | 600        | sessão válida                               |
     | 20/12/2026 | 16:30  |            | sessão válida com 600 (capacidade do local) |
     | 19/12/2026 | 16:30  | 600        | erro: mesma data e horário da Sessão 1      |
-    | 20/12/2026 | 16:30  | 700        | erro: capacidade maior que a do local (600) |
+    | 20/12/2026 | 20:00  | 700        | erro: capacidade maior que a do local (600) |
 ```
-- O comprador escolhe a sessão antes de escolher os ingressos.
 - Cada sessão tem o mesmo ingresso do espetáculo (Inteira e Meia, em qualquer lugar) e capacidade própria (ex.: 600 no UNIFEMM); vender numa sessão não afeta a outra.
 - O kit é **do evento** (decisão da Expressar, 03/12/2026): o cupom vale para qualquer sessão, e o comprador escolhe a sessão na tela de compra, onde inclui o cupom.
 - Não há reserva de lugares para kits. O painel informa quando os cupons ainda não usados passam da capacidade livre de uma das sessões, só como informação.
@@ -517,11 +517,11 @@ E ao abri-lo continuo da última etapa preenchida
 
 **Critérios de aceite**
 - Itens obrigatórios em dois grupos, com link direto para corrigir:
-  - **Para publicar e vender kits** (bloqueiam a publicação): nome e categoria, ao menos 1 imagem, sessões e local, conta de recebimento.
+  - **Para publicar e vender kits:** nome e categoria, ao menos 1 imagem, sessões e local (bloqueiam a publicação); ao menos 1 kit e conta de recebimento configurada e testada (bloqueiam a abertura da venda de kits, HU-012).
   - **Para abrir a venda de ingressos** (não bloqueiam a publicação): ao menos 1 ingresso. Enquanto faltar, a venda de ingressos fica fechada.
 - O checklist é calculado com os dados preenchidos e o servidor revalida tudo ao publicar e ao abrir cada venda.
 - Itens recomendados (ex.: "Adicione uma descrição com mais de 200 caracteres", "Configure a política de cancelamento") não bloqueiam a publicação.
-- O botão "Publicar" fica desabilitado enquanto houver item obrigatório pendente, com o motivo exibido.
+- O botão "Publicar" fica desabilitado enquanto houver item que bloqueia a publicação, com o motivo exibido.
 
 ### HU-144 — Criação rápida de ingressos e lotes · M · SY/NV
 **Como** produtor, **quero** gerar ingressos e lotes com poucos cliques, **para** não configurar cada um manualmente.
@@ -810,10 +810,10 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Cobrança Pix dinâmica pela API do banco único da conta de recebimento (caminho On), com a chave Pix da conta (HU-007); a confirmação chega sozinha pelo webhook (HU-056). Não há Pix com QR estático.
+- Cobrança Pix dinâmica pela API do banco único da conta de recebimento (caminho On), com a chave Pix da conta (HU-007); a confirmação chega sozinha pelo aviso de pagamento da Cobranca-API (HU-121). Não há Pix com QR estático.
 - QR Code expira junto com a reserva.
 - **Taxa do Pix (pesquisado em 03/12/2026):** no C6 o Pix é gratuito para conta PJ, inclusive no link de pagamento (recebimento na hora); a tarifa de R$ 0,35 por operação vale só para cartão. Fontes: [Link de Pagamento C6](https://www.c6bank.com.br/link-de-pagamento), [Pix gratuito para PJ](https://www.c6bank.com.br/blog/cliente-pj-do-c6-bank-tem-pix-gratuito-e-ilimitado). Conferir na tabela de tarifas do contrato da produtora; se houver tarifa, ela fica com a produtora (sem acréscimo ao comprador).
-- Confirmação via webhook do gateway; ingresso emitido automaticamente.
+- Ingresso emitido automaticamente após a confirmação (HU-056).
 
 ### HU-054 — Pagamento com cartão de crédito · M · SY
 **Como** comprador, **quero** pagar com cartão em até 12x, **para** caber no meu orçamento.
@@ -835,8 +835,7 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Só aparece se o cartão estiver ativo na conta de recebimento (HU-007), o que exige o C6 Bank (caminho On, link de pagamento).
-- Só existe com o banco único da conta de recebimento no **C6 Bank** (cartão só por link do C6).
+- Só aparece se o cartão estiver ativo na conta de recebimento (HU-007), o que exige o banco único no **C6 Bank** (cartão só por link de pagamento do C6).
 - O comprador escolhe as parcelas no checkout, de 1x até o máximo configurado (1 a 12), vendo quais são sem juros (até o "sem juros até", de 0 a 12; padrão 1x a 6x) e quais têm acréscimo (padrão 7x a 12x). Com "sem juros até" 0, todas têm acréscimo.
 - Antes de pagar, para cada N o comprador vê o valor da parcela, o acréscimo e o total (CDC): "6× de R$ 13,33 sem juros" ou "7× de R$ 13,02 · total R$ 91,12 (acréscimo de 13,90%)" para um pedido de R$ 80,00, calculado com as taxas do contrato (HU-007). O botão de pagar mostra o total com acréscimo.
 - O pagamento é feito no **link do banco (C6)** gerado pela Cobranca-API, sempre com `juros_por` = `loja` e `parcelas_fixas` = N escolhido; acima do "sem juros até", o valor do link já inclui o acréscimo calculado. Por isso a parcela é escolhida antes, na tela de compra (ver HU-007). O comprador volta ao site por uma página de retorno.
@@ -1052,7 +1051,7 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 
 **Critérios de aceite**
 - Receita bruta (ingressos e kits separados), descontos (cupons e kits), taxa de conveniência (se houver), reembolsos, tarifas do banco e valor líquido.
-- Por meio de pagamento (Pix, cartão) e por tipo de ingresso (Inteira, Meia, cupom de kit, cortesia).
+- Por meio de pagamento (Pix, cartão, boleto) e por tipo de ingresso (Inteira, Meia, cupom de kit, cortesia).
 - Filtro por período; exportação CSV.
 
 ### HU-081 — Recebimentos na conta da produtora · M · NV
@@ -1630,9 +1629,9 @@ E uma compra de 1 ingresso "<ingresso>" em "<data_uso>", com o cupom incluído n
 
 Exemplos:
 | exemplo                 | itens                    | desconto         | validade          | cupons | data_uso | ingresso | resultado                                     |
-| Expressar (gratuito)    | 5 qualquer + 10 qualquer | 100% / 20%       | sem prazo         | 15     | 01/11    | Meia     | R$ 0,00 (cupom de 100%)                       |
-| Expressar (X=20%)       | 5 qualquer + 10 qualquer | 100% / 20%       | sem prazo         | 15     | 01/11    | Inteira  | 20% de desconto (Inteira R$ 80,00 → R$ 64,00) |
-| Expressar (X a definir) | 5 qualquer + 10 qualquer | 100% / a definir | sem prazo         | 15     | 01/11    | Inteira  | aviso e compra sem desconto                   |
+| Expressar (gratuito)    | 5 qualquer + 10 qualquer | 100% / 20%       | sem prazo         | 15     | 15/11    | Meia     | R$ 0,00 (cupom de 100%)                       |
+| Expressar (X=20%)       | 5 qualquer + 10 qualquer | 100% / 20%       | sem prazo         | 15     | 15/11    | Inteira  | 20% de desconto (Inteira R$ 80,00 → R$ 64,00) |
+| Expressar (X a definir) | 5 qualquer + 10 qualquer | 100% / a definir | sem prazo         | 15     | 15/11    | Inteira  | aviso e compra sem desconto                   |
 | 1                       | 5 qualquer + 1 extra     | 100% / 10%       | extra até 01/03   | 6      | 15/02    | Inteira  | R$ 0,00 (cupom de 100%)                       |
 | 2                       | 5 qualquer               | 10%              | 01/02 a 28/02     | 5      | 01/03    | Inteira  | recusado: fora do período                     |
 | 3                       | 3 qualquer               | 5%               | a partir de 10/03 | 3      | 05/03    | Inteira  | recusado: válido a partir de 10/03            |
@@ -1701,7 +1700,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 - **Um cupom por ingresso**: código único (o Kit Expressar gera 15: 5 de 100% e 10 de X%), de **uso único** e válido para **uma** compra de **um** ingresso (o cupom é individual para a compra).
 - Cada cupom carrega a regra do item: tipo de entrada permitido, desconto e validade.
 - Cupons de kit **não acumulam** com outro cupom na mesma compra.
-- Em "Meus kits" o titular vê cada cupom com status (Disponível, Aguardando desconto, Usado — por quem e quando, Expirado), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
+- Em "Meus kits" o titular vê cada cupom com status (Disponível, Desconto a definir, Usado — por quem e quando, Expirado), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
 - O código usa o prefixo definido no cadastro do kit (ex.: `EXPR26-G4T7K`), sem permitir adivinhar outros códigos.
 
 ### HU-165 — Comprar ingresso com cupom de kit · M · NV
@@ -1736,7 +1735,7 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 ```
 - Não existe tela de resgate: o link do cupom abre a tela de compra normal com o cupom já preenchido.
 - O cupom vale para **1 ingresso** do espetáculo, em qualquer lugar, do tipo de entrada permitido (se o item for preso a um); para mais ingressos, um cupom por ingresso.
-- Mensagens claras para cupom usado, expirado, fora do período, aguardando desconto ou de outro evento.
+- Mensagens claras para cupom usado, expirado, fora do período ou de outro evento.
 - Pedido não pago ou expirado devolve o cupom ao status "Disponível".
 - O participante do ingresso comprado com cupom pode ser diferente do titular do kit.
 - O cupom vale para qualquer sessão do evento (HU-015): com mais de uma sessão, o titular escolhe a sessão na tela de compra.
@@ -1766,7 +1765,7 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Por kit: vendidos/emitidos, receita, cupons gerados, usados, disponíveis, aguardando desconto e expirados, e desconto total concedido. Kit com mais de um item mostra o uso por item (ex.: Kit Expressar: cupons de 100% usados e cupons de X% usados).
+- Por kit: vendidos/emitidos, receita, cupons gerados, usados, disponíveis, com desconto a definir e expirados, e desconto total concedido. Kit com mais de um item mostra o uso por item (ex.: Kit Expressar: cupons de 100% usados e cupons de X% usados).
 - Filtro por titular e exportação CSV.
 - Destaque para kits com **desconto a definir** e prazo próximo (HU-162), com quantos cupons aguardam (ex.: Kit Expressar com X a definir).
 
@@ -1802,28 +1801,28 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - Cada abertura e cada fechamento, manual ou automático, fica registrado na auditoria (HU-113) com quem fez e a hora.
 - Qualquer pessoa com o link compra o kit; não há validação de matrícula de aluno.
 - O painel do evento (E01) mostra três cartões separados: **Página do evento** (publicada, data e link), **Venda de kits** e **Venda de ingressos** (aberta/fechada, modo, datas e botão Abrir/Fechar venda). O estado não depende só de cor: o texto diz "Aberta" ou "Fechada".
-- Abrir a venda de ingressos exige ao menos 1 ingresso ativo (HU-012).
+- Abrir a venda de kits exige ao menos 1 kit e a conta de recebimento testada; abrir a venda de ingressos exige ao menos 1 ingresso ativo e, se houver ingresso pago, a conta de recebimento (HU-012).
 
 ```gherkin
 Cenário: Fechar a venda de kits manualmente dentro do período agendado
-  Dado a venda de kits por data de 20/08 a 20/12
+  Dado a venda de kits por data de 20/09 a 20/10
   Quando o administrador clica em "Fechar venda" em 10/10
   Então a página do evento deixa de vender kits
   E os cupons já vendidos continuam válidos
   E a auditoria registra o fechamento manual
 
 Cenário: Cupom de kit antes de a venda de ingressos abrir
-  Dado a venda de ingressos agendada para 20/10 às 10:00
-  E um cupom de kit de R$ 70,00 comprado em 25/08
-  Quando o titular abre o link do cupom em 01/10
-  Então a página informa "A venda de ingressos abre em 20/10 às 10:00; use o cupom na tela de compra"
+  Dado a venda de ingressos agendada para 10/11 às 10:00
+  E um cupom de kit de R$ 70,00 comprado em 25/09
+  Quando o titular abre o link do cupom em 01/11
+  Então a página informa "A venda de ingressos abre em 10/11 às 10:00; use o cupom na tela de compra"
   E nenhuma compra é feita
 
 Cenário: Abrir a venda de ingressos manualmente
   Dado a venda de ingressos no modo manual e fechada
   Quando o administrador clica em "Abrir venda"
   Então a compra de ingressos, com ou sem cupom de kit, fica disponível na hora
-  E cada titular de kit com cupom não usado recebe o e-mail "Os ingressos já podem ser escolhidos"
+  E cada titular de kit com cupom não usado recebe o e-mail "A venda de ingressos abriu: use seus cupons na tela de compra", com o link de "Meus kits"
 ```
 
 ### HU-182 — Caixa antecipado dos kits · M · NV
