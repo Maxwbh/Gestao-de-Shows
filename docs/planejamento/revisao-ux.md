@@ -2,6 +2,8 @@
 
 > Atualizado em 03/12/2026: mapa, setores e lugares numerados saíram do MVP (1 ingresso, em qualquer lugar). A linha "Assentos e mapa" foi retirada; o material está na branch `release-3-mapa-setores`.
 
+> Atualizado em 04/12/2026: não existe resgate de cupom de kit. O cupom de kit dá desconto (R$ ou %, até 100%) na compra de 1 ingresso, na tela de compra normal, sem complemento nem período de resgate. As menções a "cartão de resgate", "período de resgate" e "resgate" abaixo valem para o cupom de kit nessa compra. No percurso 3, o comprador escolhe a sessão e Inteira ou Meia, não o lugar.
+
 ## Prioridades por jornada
 
 | Prioridade | Jornada e HUs | Observação no material atual | Componente recomendado e critério de aceite |

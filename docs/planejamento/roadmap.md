@@ -10,7 +10,7 @@ Proposta inicial de releases, para validação com o time e os stakeholders.
 
 Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer o check-in.
 
-**Cliente foco: Escola de Dança Expressar (decisão de 03/12/2026).** O MVP precisa rodar o festival de fim de ano da escola: a venda de kits e a venda de ingressos abrem e fecham separadamente, manualmente ou por data (HU-181, HU-147). O normal é kits 90 a 120 dias antes, com o dinheiro pagando a produção (HU-182), e ingressos cerca de 60 dias antes, quando os titulares de kit compram os ingressos com os cupons, junto com o público. O festival tem mais de uma sessão (HU-015). Na jornada do comprador, a **compra do kit** vem primeiro, porque é a primeira coisa que a escola vende; a compra de ingressos, com ou sem cupom de kit, vem depois. Detalhes em [visão do produto](visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
+**Cliente foco: Escola de Dança Expressar (decisão de 03/12/2026).** O MVP precisa rodar o festival de fim de ano da escola: a venda de kits e a venda de ingressos abrem e fecham separadamente, manualmente ou por data (HU-181, HU-147). A venda de kits vem antes: o padrão comum (editável) é abrir os kits cerca de 90 dias antes, por uns 30 dias, com o dinheiro pagando a produção (HU-182), e abrir os ingressos 30 a 40 dias antes, quando os titulares de kit compram os ingressos com os cupons, junto com o público. Publicar o evento não exige ingresso cadastrado (HU-012, HU-143). O festival tem mais de uma sessão (HU-015). Na jornada do comprador, a **compra do kit** vem primeiro, porque é a primeira coisa que a escola vende; a compra de ingressos, com ou sem cupom de kit, vem depois. Detalhes em [visão do produto](visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
 
 | Épico | HUs |
 |---|---|
@@ -30,13 +30,13 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP13 Confirmação, emissão e entrega | HU-120, HU-121, HU-122 |
 | EP14 Kits de ingressos | HU-160, HU-161, HU-162, HU-163, HU-164, HU-165, HU-167, HU-168, HU-181, HU-182 |
 
-**Primeira entrega de ponta a ponta:** criar um show pelo assistente (HU-140), configurar o ingresso (Inteira e, se o evento tiver, Meia) e um lote (HU-144), criar um cupom na revisão (HU-130) e publicar. Pelo link do evento, aplicar o cupom no checkout (HU-052), confirmar pedido gratuito ou pagamento Pix, emitir o QR Code e validar a entrada. Testar disputa pela última unidade, confirmação repetida e reprocessamento de entrega antes do piloto.
+**Primeira entrega de ponta a ponta:** criar um show pelo assistente (HU-140), configurar o ingresso (Inteira e, se o evento tiver, Meia) e um lote (HU-144), criar um cupom na revisão (HU-130), publicar e abrir a venda de ingressos (HU-181). Pelo link do evento, aplicar o cupom no checkout (HU-052), confirmar pedido gratuito ou pagamento Pix, emitir o QR Code e validar a entrada. Testar disputa pela última unidade, confirmação repetida e reprocessamento de entrega antes do piloto.
 
 **Ingresso no MVP (decisão de 03/12/2026):** cada sessão tem **1 ingresso do espetáculo**, sem setor e sem lugar marcado; o público senta **em qualquer lugar**. Preços Inteira e Meia-entrada; a meia é configurável por evento: tipos, regra de preço e quantidade (HU-032, HU-171) e capacidade por sessão (ex.: 600 no UNIFEMM). PCD e cadeirantes ficam fora do sistema: a equipe acomoda quem precisa na entrada. Testar a disputa pela última unidade da sessão.
 
 ## Release 2 — Operação profissional
 
-HU-006, HU-145, HU-146, HU-133, HU-136, HU-137, HU-013, HU-014, HU-019, HU-033, HU-034, HU-036, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-174
+HU-006, HU-145, HU-146, HU-133, HU-136, HU-137, HU-013, HU-014, HU-019, HU-033, HU-034, HU-036, HU-037, HU-043, HU-044, HU-058, HU-061, HU-062, HU-072, HU-075, HU-077, HU-083, HU-084, HU-085, HU-092, HU-093, HU-094, HU-102, HU-103, HU-115, HU-174
 
 ## Release 3 — Mapa e diferenciais
 
@@ -47,7 +47,10 @@ HU-038, HU-039, HU-045, HU-059, HU-064, HU-065, HU-076, HU-086, HU-095, HU-096, 
 ## Decisões em aberto
 
 1. Escolher a hospedagem da aplicação e da Cobranca-API.
-2. Confirmar banco do Pix, convênio C6 e fluxo de estorno do cartão. Os pagamentos usam Cobranca-API e são recebidos diretamente pela produtora.
-3. Cobrar ou não taxa de conveniência do comprador (não há repasse).
+2. Confirmar o banco único (C6 recomendado, por ser o único com cartão), o convênio, as taxas reais do contrato C6 e o fluxo de estorno do cartão. Os pagamentos usam a Cobranca-API e são recebidos diretamente pela produtora.
+3. ~~Cobrar ou não taxa de conveniência do comprador.~~ Decidido: configurável na produtora; a Expressar não cobra (padrão).
 4. Política de cancelamento (prazo mínimo antes do evento) — validar com jurídico.
 5. Check-in: PWA web ou app nativo.
+6. Testar no sandbox do C6 o link com parcelas fixas e `juros_por=loja`; o líquido do cartão ainda não volta pela API.
+7. Destino dos cupons de 100% não usados até o fim das vendas.
+8. Alterações depois de vendas: troca de local e redução de capacidade.
