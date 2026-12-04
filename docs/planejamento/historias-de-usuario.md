@@ -84,6 +84,13 @@ Regras que valem para todos os cadastros estão na HU-177.
 ### HU-001 — Cadastro de comprador · M · SY
 **Como** comprador, **quero** criar uma conta com e-mail/senha ou login social (Google), **para** comprar ingressos e acessá-los depois.
 
+<!-- telas -->
+**Tela no protótipo:** K06 Compra de ingressos
+
+<a href="../assets/telas/K06-visitante.png"><img src="../assets/telas/K06-visitante.png" alt="K06 · Carrinho do visitante: cupom e continuar pedem login" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Campos obrigatórios: nome, e-mail, CPF, celular, senha (mín. 8 caracteres).
 - CPF validado (dígito verificador) e único na plataforma.
@@ -823,6 +830,8 @@ E o produtor recebe notificação da virada
 
 <a href="../assets/telas/S03.png"><img src="../assets/telas/S03.png" alt="S03 · Regras de venda" width="720"></a>
 
+<a href="../assets/telas/K06-participantes.png"><img src="../assets/telas/K06-participantes.png" alt="K06 · Lugares reservados com contador" width="720"></a>
+
 <!-- /telas -->
 
 <!-- telas-adm -->
@@ -847,6 +856,13 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 ### HU-051 — Dados dos participantes · M · SY/OD
 **Como** comprador, **quero** informar os dados de cada participante e responder às perguntas do evento, **para** emitir ingressos nominais.
 
+<!-- telas -->
+**Tela no protótipo:** K06 Compra de ingressos
+
+<a href="../assets/telas/K06-participantes.png"><img src="../assets/telas/K06-participantes.png" alt="K06 · Etapa 2: nome e e-mail de cada ingresso" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - O comprador está logado (HU-001). Opção "usar meus dados" para o primeiro ingresso, com os dados da conta.
 - Para cada ingresso, pedir **nome e e-mail** do participante. O CPF não é pedido: o ingresso fica vinculado ao CPF do comprador (HU-001) (usuário, 04/12/2026).
@@ -867,6 +883,10 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 **Tela no protótipo:** S02 Conta de recebimento
 
 <a href="../assets/telas/S02.png"><img src="../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
+
+<a href="../assets/telas/K06-pagamento.png"><img src="../assets/telas/K06-pagamento.png" alt="K06 · Etapa 3: pagamento com Pix" width="720"></a>
+
+<a href="../assets/telas/K06-pix.png"><img src="../assets/telas/K06-pix.png" alt="K06 · Aguardando pagamento: QR Code e vencimento" width="720"></a>
 
 <!-- /telas -->
 
@@ -1951,7 +1971,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 <a href="../assets/telas/K07-meia.png"><img src="../assets/telas/K07-meia.png" alt="K07 · Cupom de kit na Meia: Cupom não disponível para esta compra" width="720"></a>
 
-<a href="../assets/telas/K07-deslogado.png"><img src="../assets/telas/K07-deslogado.png" alt="K07 · Comprador sem login: Entre ou crie sua conta para comprar" width="720"></a>
+<a href="../assets/telas/K07-deslogado.png"><img src="../assets/telas/K07-deslogado.png" alt="K07 · Cupom do link guardado no carrinho até entrar" width="720"></a>
 
 <a href="../assets/telas/K06-gratuito.png"><img src="../assets/telas/K06-gratuito.png" alt="K06 · Total R$ 0,00: Confirmar ingresso" width="720"></a>
 
@@ -1959,7 +1979,11 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 <a href="../assets/telas/K06-esgotado.png"><img src="../assets/telas/K06-esgotado.png" alt="K06 · Sábado esgotado, sugestão de domingo" width="720"></a>
 
-<a href="../assets/telas/K06-confirmado.png"><img src="../assets/telas/K06-confirmado.png" alt="K06 · Ingressos confirmados" width="720"></a>
+<a href="../assets/telas/K06-confirmado.png"><img src="../assets/telas/K06-confirmado.png" alt="K06 · Compra confirmada: Ver meus ingressos" width="720"></a>
+
+<a href="../assets/telas/K06-visitante.png"><img src="../assets/telas/K06-visitante.png" alt="K06 · Carrinho do visitante: cupom e continuar pedem login" width="720"></a>
+
+<a href="../assets/telas/K06-cinco.png"><img src="../assets/telas/K06-cinco.png" alt="K06 · 5 ingressos · 4 cupons: total R$ 144,00" width="720"></a>
 
 <!-- /telas -->
 
