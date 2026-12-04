@@ -33,15 +33,15 @@ Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe dep
 | 0 · Entrar no site | Ver a lista de eventos | HU-040: vitrine com o estado das vendas; logado, Eventos · Meus kits · Meus ingressos; perfil e Sair no menu da conta |
 | 1 · Comprar o kit | "Quero saber o que recebo, quanto custa e quando posso usar." | HU-168: preço, cupons por desconto, janela de uso, "o kit não reserva lugar". HU-163: Aguardando pagamento e "Ver meus cupons" |
 | 2 · Encontrar e usar um cupom | "Quero saber qual código ainda posso usar e ir direto à compra." | HU-164: cupons disponíveis em destaque e "Usar cupom"; venda fechada mostra a abertura. HU-165: login preserva o código |
-| 3 · Escolher a sessão e confirmar | "Quero escolher sábado ou domingo e conferir quanto vou pagar." | HU-165: disponibilidade por sessão, resumo, R$ 0,00 com "Confirmar ingresso" sem pagamento, sessão esgotada sugere a outra, desconto a definir mostra o preço cheio |
+| 3 · Escolher a sessão e confirmar | "Quero escolher sábado ou domingo e conferir quanto vou pagar." | HU-165: disponibilidade por sessão, resumo, R$ 0,00 com "Confirmar ingresso" sem pagamento, sessão esgotada sugere a outra, sem cupom a definir: a venda de ingressos só abre com os descontos definidos |
 | 4 · Ver os ingressos | "Quero saber se meu ingresso já está pronto e para qual sessão." | HU-060: próximos primeiro; Aguardando pagamento, Emitindo ingresso, Disponível; PDF mesmo com falha do e-mail |
-| 5 · Abrir o ingresso na entrada | "Quero mostrar o QR Code rapidamente no celular." | HU-056: Ingresso para entrada com QR em destaque, "1 de 3" e "Baixar PDF" antes do dia |
+| 5 · Abrir o ingresso na entrada | "Quero mostrar o QR Code rapidamente no celular." | HU-056: Ingresso para entrada com QR em destaque, "1 de 3" e "Baixar PDF" antes do dia; dados salvos no aparelho para abrir sem internet |
 
 **Termos da interface:** "Ingresso para entrada" é a tela com o QR Code; "Comprovante de pagamento" é o registro financeiro do pedido.
 
 ## Teste da jornada no celular
 
-1. Comprar o Kit Expressar, usar um cupom de 100% para domingo, localizar o ingresso de domingo em Meus ingressos e abrir o QR Code.
+1. Comprar o Kit Expressar, usar um cupom de 100% para domingo, localizar o ingresso de domingo em Meus ingressos e abrir o QR Code. Repetir em modo avião: o ingresso abre com "Salvo neste aparelho".
 2. Repetir com pagamento pendente (Pix aguardando) e com falha no envio do e-mail.
 3. Abrir o link do cupom antes da abertura das vendas, sem estar logado e com o sábado esgotado (HU-165).
 4. Ler o QR na portaria (P01) para fechar o percurso. A homologação funcional fica para a implementação.
@@ -53,6 +53,8 @@ Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe dep
 3. **Vários kits:** o comprador pode comprar mais de um kit no mesmo pedido (HU-168).
 4. **Preço de referência:** o desconto percentual incide sobre o preço do ingresso no momento da compra (HU-161, HU-165).
 5. **Cupom vazado:** o comprador não cancela cupom; fala com a organização, e o administrador cancela e emite outro (HU-164).
+6. **Desconto a definir:** enquanto algum kit do evento tiver desconto a definir, a venda de ingressos não abre; o administrador define o desconto (K03) para liberar. Na compra nunca aparece cupom a definir (HU-162, HU-181).
+7. **Ingresso sem internet:** a tela "Ingresso para entrada" grava os dados no aparelho e abre offline na portaria (HU-056).
 
 ## Para decidir
 
