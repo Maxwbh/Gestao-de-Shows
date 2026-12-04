@@ -70,4 +70,4 @@ A API verifica no servidor a validade da reserva antes de confirmar a venda. O w
 
 A primeira jornada e as releases estão no [roadmap](roadmap.md). O check-in do MVP funciona online. O comportamento offline está na Release 2 (HU-072). A reserva padrão de 5 minutos é configurável (HU-050 e HU-112). O boleto segue a janela própria da HU-057.
 
-Permanecem em aberto a hospedagem da aplicação e da Cobranca-API, o convênio C6 (banco único recomendado, por ser o único com cartão), o teste de parcelas fixas com `juros_por=loja` no sandbox do C6, a conferência das taxas reais do contrato C6 da produtora e o fluxo de estorno do cartão. O esforço de Django está na [estimativa](estimativa.md).
+Permanecem em aberto a hospedagem da aplicação e da Cobranca-API, o worker (Celery ou Django-Q), o convênio C6 (banco único recomendado, por ser o único com cartão), o teste de parcelas fixas com `juros_por=loja` no sandbox do C6, a conferência das taxas reais do contrato C6 da produtora (inclusive a tarifa do Pix) e o fluxo de estorno do cartão. O esforço de Django está na [estimativa](estimativa.md).
