@@ -762,8 +762,10 @@ E o produtor recebe notificação da virada
 **Como** visitante, **quero** ver eventos em destaque, próximos e por categoria, **para** descobrir shows.
 
 **Critérios de aceite** (usuário, 04/12/2026)
-- O comprador entra no site e vê a **lista dos eventos** publicados, os próximos primeiro, com imagem de capa, nome, datas das sessões, local e o estado das vendas em texto ("Kits à venda", "Ingressos à venda", "Em breve").
-- **Menu do site do comprador:** deslogado, "Eventos" e "Entrar"; logado, poucos menus: **Eventos · Meus ingressos · Meus kits · Minha conta** (com "Sair"). O comprador não vê nenhuma tela da administração.
+- A página inicial do comprador abre em **Eventos**, com a lista pública disponível antes do login. Selecionar um evento abre sua página com sessões, ingressos e kits conforme a disponibilidade das vendas.
+- A lista mostra os eventos publicados, os próximos primeiro, com imagem de capa, nome, datas das sessões, local e o estado das vendas em texto ("Kits à venda", "Ingressos à venda", "Em breve").
+- O cabeçalho para visitantes oferece **Eventos** e **Entrar**. Depois do login, a navegação principal oferece **Eventos**, **Meus kits** e **Meus ingressos**. Perfil e **Sair** ficam no menu da conta. A área do comprador usa essa navegação também no celular. O comprador não vê nenhuma tela da administração.
+- Ao entrar a partir de uma compra, retornar ao fluxo iniciado, mantendo o evento, a oferta e o cupom quando aplicável. Ao entrar pela vitrine, retornar à lista de eventos.
 
 ### HU-041 — Busca e filtros · M · SY
 **Como** visitante, **quero** buscar por nome/artista e filtrar por cidade, data, categoria e preço, **para** encontrar o evento desejado.
