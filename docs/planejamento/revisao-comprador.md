@@ -22,7 +22,29 @@ Revisão de 04/12/2026 das [HUs](historias-de-usuario.md) e do [fluxo de telas](
 | HU-164 | Não dizia que o titular pode usar os próprios cupons, nem que quem recebe precisa de conta | Botão "Usar agora"; quem recebe usa com a própria conta |
 | HU-165 | "O titular escolhe a sessão", mas quem compra pode ser outra pessoa; link do cupom sem login não descrito | Quem compra escolhe a sessão; link sem login passa pelo login e volta com o cupom |
 | HU-060 | Sem critérios de aceite | Abas Meus ingressos e Meus kits; situação de cada ingresso; "Abrir ingresso", PDF e cancelamento |
-| HU-056 | Sem descrição do comprovante de entrada | Tela para o celular com QR grande, participante, sessão, portões, tipo, código curto e situação em texto; ingresso cancelado sem QR |
+| HU-056 | Sem descrição da tela de entrada | "Ingresso para entrada": tela para o celular com QR grande, participante, sessão, portões, tipo, código curto e situação em texto; ingresso cancelado sem QR |
+
+## Matriz de UX do comprador (04/12/2026)
+
+Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe depois que a compra para uma sessão é confirmada.**
+
+| Etapa | O que o comprador espera | Aplicado nas HUs |
+|---|---|---|
+| 0 · Entrar no site | Ver a lista de eventos | HU-040: vitrine com o estado das vendas; logado, poucos menus (Eventos · Meus ingressos · Meus kits · Minha conta) |
+| 1 · Comprar o kit | "Quero saber o que recebo, quanto custa e quando posso usar." | HU-168: preço, cupons por desconto, janela de uso, "o kit não reserva lugar". HU-163: Aguardando pagamento e "Ver meus cupons" |
+| 2 · Encontrar e usar um cupom | "Quero saber qual código ainda posso usar e ir direto à compra." | HU-164: cupons disponíveis em destaque e "Usar cupom"; venda fechada mostra a abertura. HU-165: login preserva o código |
+| 3 · Escolher a sessão e confirmar | "Quero escolher sábado ou domingo e conferir quanto vou pagar." | HU-165: disponibilidade por sessão, resumo, R$ 0,00 com "Confirmar ingresso" sem pagamento, sessão esgotada sugere a outra, desconto a definir mostra o preço cheio |
+| 4 · Ver os ingressos | "Quero saber se meu ingresso já está pronto e para qual sessão." | HU-060: próximos primeiro; Aguardando pagamento, Emitindo ingresso, Disponível; PDF mesmo com falha do e-mail |
+| 5 · Abrir o ingresso na entrada | "Quero mostrar o QR Code rapidamente no celular." | HU-056: Ingresso para entrada com QR em destaque, "1 de 3" e "Baixar PDF" antes do dia |
+
+**Termos da interface:** "Ingresso para entrada" é a tela com o QR Code; "Comprovante de pagamento" é o registro financeiro do pedido.
+
+## Teste da jornada no celular
+
+1. Comprar o Kit Expressar, usar um cupom de 100% para domingo, localizar o ingresso de domingo em Meus ingressos e abrir o QR Code.
+2. Repetir com pagamento pendente (Pix aguardando) e com falha no envio do e-mail.
+3. Abrir o link do cupom antes da abertura das vendas, sem estar logado e com o sábado esgotado (HU-165).
+4. Ler o QR na portaria (P01) para fechar o percurso. A homologação funcional fica para a implementação.
 
 ## Para decidir
 
