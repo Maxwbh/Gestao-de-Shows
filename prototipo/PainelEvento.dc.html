@@ -285,9 +285,9 @@ class Component extends DCLogic {
     let pagina, kits, tkts;
     if (C === 'pend') {
       pagina = { st: 'agendada', linha: 'Fechada · publica em 15/09 às 09:00 (agendada)', modo: 'Modo: por data', detalhe: 'Checklist "Para publicar" completo: nome e categoria, imagem, sessões e local. Publicar não exige ingresso cadastrado.' };
-      kits = { st: 'fechada', linha: 'Fechada · abertura marcada para 20/09 às 10:00 não vai acontecer', modo: 'Modo: por data (20/09 10:00 → 20/10 23:59)', detalhe: '1 kit cadastrado (Kit Expressar 2026).',
+      kits = { st: 'fechada', linha: 'Fechada · abertura agendada para 20/09 às 10:00 bloqueada', modo: 'Modo: por data (20/09 10:00 → 20/10 23:59)', detalhe: '1 kit cadastrado (Kit Expressar 2026).',
         bloqueio: 'conta de recebimento não testada', corrige: 'Testar em Configurações', corrigeHref: 'Configuracoes.dc.html', acaoLabel: 'Abrir venda de kits', travada: true };
-      tkts = { st: 'fechada', linha: 'Fechada · abertura marcada para 10/11 às 10:00 não vai acontecer', modo: 'Modo: por data (10/11 10:00 → início de cada sessão)', detalhe: 'A página mostra "Vendas em breve".',
+      tkts = { st: 'fechada', linha: 'Fechada · abertura agendada para 10/11 às 10:00 bloqueada', modo: 'Modo: por data (10/11 10:00 → início de cada sessão)', detalhe: 'A página mostra "Vendas em breve".',
         bloqueio: 'nenhum ingresso cadastrado', corrige: 'Cadastrar ingresso', corrigeHref: 'Assistente.dc.html', acaoLabel: 'Abrir venda de ingressos', travada: true };
     } else if (C === 'lanc') {
       pagina = { st: 'publicada', linha: 'Aberta ao público · publicada hoje (15/09) às 09:00', modo: 'Modo: manual (publicada pelo ADM)', detalhe: s.kitMan ? 'A página mostra "Comprar kit" e "Ingressos em breve".' : 'Com as duas vendas fechadas, a página mostra "Vendas em breve".' };

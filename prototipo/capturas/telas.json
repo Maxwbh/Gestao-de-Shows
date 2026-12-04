@@ -53,5 +53,9 @@
   ["Assistente.dc.html", "T05-pendente", [], {"state": {"step": 4, "cat": "", "imgs": []}, "fit": true}],
   ["Assistente.dc.html", "T02-corrigir", [], {"state": {"step": 1, "cat": "", "fix": true, "imgFail": true}, "fit": true}],
   ["Assistente.dc.html", "T03-erro", [], {"state": {"step": 2, "sessions": [{"data": "Sáb 19/12/2026", "ini": "16:30", "fim": "18:30", "port": "15:45", "cap": null}, {"data": "Dom 20/12/2026", "ini": "16:30", "fim": "18:30", "port": "15:45", "cap": 650}]}, "fit": true}],
-  ["Assistente.dc.html", "T06-celular", [], {"state": {"step": 4, "preview": true, "prevMobile": true}, "fit": true}]
+  ["Assistente.dc.html", "T06-celular", [], {"state": {"step": 4, "preview": true, "prevMobile": true}, "fit": true}],
+  ["Main.dc.html", "T01-falha", [], {"state": {"falha": true}}],
+  ["PainelEvento.dc.html", "E01-lancamento", [], {"state": {"tab": "e1", "cenario": "lanc"}}],
+  ["PainelEvento.dc.html", "E01-so-kits", ["Abrir só a venda de kits"], {"state": {"tab": "e1", "cenario": "lanc"}}],
+  ["PainelEvento.dc.html", "E01-bloqueio", [], {"state": {"tab": "e1", "cenario": "pend"}}]
 ]
