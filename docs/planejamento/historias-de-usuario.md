@@ -1952,6 +1952,8 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 <a href="../assets/telas/K05-antes-abertura.png"><img src="../assets/telas/K05-antes-abertura.png" alt="K05 · Antes da abertura da venda de ingressos" width="720"></a>
 
+<a href="../assets/telas/K05-regerado.png"><img src="../assets/telas/K05-regerado.png" alt="K05 · Código antigo Finalizado e novo código com 3 usos" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
@@ -1991,6 +1993,8 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 <a href="../assets/telas/K06-cinco.png"><img src="../assets/telas/K06-cinco.png" alt="K06 · 5 ingressos com 2 cupons: 100% em 3 Inteiras, 20% em 1 e 1 sem cupom; total R$ 144,00" width="720"></a>
 
 <a href="../assets/telas/K06-sem-usos.png"><img src="../assets/telas/K06-sem-usos.png" alt="K06 · Cupom de kit sem usos restantes" width="720"></a>
+
+<a href="../assets/telas/K06-ultimo-uso.png"><img src="../assets/telas/K06-ultimo-uso.png" alt="K06 · Último uso usado em outro pedido: nada cobrado, ingresso sem o cupom" width="720"></a>
 
 <!-- /telas -->
 
@@ -2187,11 +2191,24 @@ Cenário: Abrir a venda de ingressos manualmente
 
 > Decisão do usuário (04/12/2026): "O administrador busca o cupom vazado, clica em Regerar, informa o motivo; o novo cupom é gerado com os usos faltantes e o antigo é Finalizado."
 
+<!-- telas -->
+**Tela no protótipo:** K08 Buscar cupom e Regerar
+
+<a href="../assets/telas/K08.png"><img src="../assets/telas/K08.png" alt="K08 · Buscar cupom de kit: usos, titular e Regerar" width="720"></a>
+
+<a href="../assets/telas/K08-regerar.png"><img src="../assets/telas/K08-regerar.png" alt="K08 · Regerar cupom: consequências e motivo obrigatório" width="720"></a>
+
+<a href="../assets/telas/K08-regerado.png"><img src="../assets/telas/K08-regerado.png" alt="K08 · Código antigo Finalizado e novo com os usos restantes" width="720"></a>
+
+<a href="../assets/telas/K05-regerado.png"><img src="../assets/telas/K05-regerado.png" alt="K05 · Meus kits depois da regeração" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - **Buscar cupom** (Kits): pelo código, mostra kit, titular (nome e e-mail mascarado), desconto, usos ("2 de 5 usados · restam 3"), situação e a lista de usos (data, quem usou, sessão e pedido).
 - **Regerar** abre um diálogo com o efeito: o código antigo fica **Finalizado** e não aceita novos usos; os usos já feitos e os ingressos emitidos continuam válidos; um código novo, com os usos restantes, vai para a conta do titular, que recebe e-mail.
 - **Motivo** obrigatório; sem ele, o botão "Regerar cupom" fica desativado.
-- Pedido aguardando pagamento com o código antigo: se for pago, o uso vale; se expirar, o uso volta para o código novo.
+- Uso em pedido aguardando pagamento já conta como usado (fica reservado). Com o código antigo: se o pedido for pago, o uso vale; se expirar, o uso volta para o código novo.
 - O código antigo mostra "Finalizado · substituído por <novo código> em DD/MM por <administrador>"; em "Meus kits" (HU-164) o titular vê o antigo como Finalizado e o novo como Disponível.
 - Só cupom com usos restantes pode ser regerado; Esgotado, Expirado, Cancelado e Finalizado não mostram o botão.
 - A regeração fica na auditoria (HU-113) com quem fez, a hora, o motivo, o código antigo e o novo.
