@@ -13,7 +13,7 @@ flowchart TD
   P["Produtora e conta de recebimento"] --> L["Cadastrar local (nome, endereço, capacidade)"]
   L --> E["Criar evento e sessões"]
   T["Tipos de entrada e categorias de evento"] --> E
-  E --> I["Configurar o ingresso (Inteira e Meia), lotes e cupons"]
+  E --> I["Configurar o ingresso (Inteira e Meia) e cupons"]
   E --> R{"Checklist: para publicar"}
   R -->|Pendência| X["Abrir cadastro de origem"]
   X --> R

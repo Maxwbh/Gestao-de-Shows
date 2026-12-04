@@ -28,14 +28,14 @@ Plataformas de ingresso genéricas cobram taxa por ingresso, seguram o dinheiro 
 
 | | Recurso | Resumo |
 |---|---|---|
-| 🎫 | **Eventos e lotes** | Assistente de criação em 4 etapas, carrossel de imagens, várias sessões, meia-entrada configurável, lotes por data ou quantidade, publicação com link próprio |
+| 🎫 | **Eventos e ingressos** | Assistente de criação em 4 etapas, carrossel de imagens, várias sessões, meia-entrada configurável, publicação com link próprio |
 | 🎟️ | **Ingresso único** | 1 ingresso do espetáculo por sessão, Inteira ou Meia, lugar livre; capacidade por sessão. Mapa, setores e lugares numerados ficam para a Release 3 (branch `release-3-mapa-setores`) |
 | 💳 | **Pagamento direto** | Pix, cartão em até 12x e boleto num banco único (C6, Sicoob, Inter ou Itaú; cartão só no C6); o administrador escolhe os meios aceitos para kits e para ingressos, o máximo de parcelas e o "sem juros até" (padrão: 6x) |
 | ⏱️ | **Reserva segura** | Ingresso reservado por 5 min (configurável); boleto segura o ingresso até a compensação |
-| 🎁 | **Kits e cupons** | Kits vendidos antes dos ingressos, que geram cupons de desconto (R$ ou %, até 100%) usados na compra do ingresso Inteira; cupons de desconto com limites de uso, por tipo de ingresso, lote ou vários eventos |
+| 🎁 | **Kits e cupons** | Kits vendidos antes dos ingressos, que geram cupons de desconto (R$ ou %, até 100%) usados na compra do ingresso Inteira; cupons de desconto com limites de uso, por tipo de ingresso ou vários eventos |
 | 💲 | **Taxa de conveniência** | Definida na produtora: não cobrar (padrão), valor fixo (R$) ou percentual (%) |
 | 📱 | **Check-in** | QR Code por ingresso, equipe da portaria por evento, validação contra uso repetido |
-| 📊 | **Financeiro e relatórios** | Painel do evento, valor pago (pagos − reembolsos), vendas por tipo (Inteira, Meia, cupom de kit, cortesia), lote e meio de pagamento |
+| 📊 | **Financeiro e relatórios** | Painel do evento, valor pago (pagos − reembolsos), vendas por tipo (Inteira, Meia, cupom de kit, cortesia) e meio de pagamento |
 | 🔒 | **LGPD** | Consentimento de marketing separado dos termos, exportação de dados só para perfis autorizados e trilha de auditoria |
 
 ## Arquitetura

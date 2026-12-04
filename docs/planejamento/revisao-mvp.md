@@ -21,7 +21,7 @@ Situação em 04/12/2026: 117 histórias de usuário nesta branch. A construçã
 
 | Ordem | Fluxo | Resultado verificável |
 |---|---|---|
-| 1 · Administrador | Rascunho → data e local → ingresso e lote → cupom opcional → prévia e checklist → publicar | Criar um show e uma promoção sem sair do assistente |
+| 1 · Administrador | Rascunho → data e local → ingresso → cupom opcional → prévia e checklist → publicar | Criar um show e uma promoção sem sair do assistente |
 | 2 · Cupons | Cupom rápido, link com cupom, regras de uso | Cupom aplicado pelo link, validado no servidor |
 | 3 · Kits | Cadastrar kit → abrir venda de kits → comprar e pagar o kit → gerar cupons → comprar ingresso com cupom → check-in | O kit é vendido antes dos ingressos e o cupom dá desconto na compra normal |
 | 4 · Comprador e portaria | Página pública → sessão e quantidade → reserva → login → total e cupom → Pix ou cartão → emissão → check-in | Venda ponta a ponta com disputa pela última unidade, confirmação repetida e falha de e-mail |
