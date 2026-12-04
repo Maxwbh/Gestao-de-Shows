@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestão de Shows · M&amp;S do Brasil</title>
+<link rel="icon" href="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNi4wMCAxNi4wMCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkZhdmljb24gTSZhbXA7UyBkbyBCcmFzaWwiPjxyZWN0IHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiMwRDFCNEIiLz48cGF0aCBkPSJNNiAzLjUgTDEuNSA4IEw2IDEyLjUgTDcuNjQ2IDEwLjg1NCBMNS4xNDYgOC4zNTQgTDUuMDY3IDguMjUgTDUuMDE3IDguMTI5IEw1IDggTDUuMDE3IDcuODcxIEw1LjA2NyA3Ljc1IEw1LjE0NiA3LjY0NiBMNy42NDYgNS4xNDYgWiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik01LjUgOCBMMTAgMy41IEwxNC41IDggTDEwIDEyLjUgWiIgZmlsbD0iIzA2QjZENCIvPjwvc3ZnPgo=">
+<style>
+/* M&S do Brasil — tokens v0.7 (proposta em validação). Gerado por scripts/gerar_kit.py. */
+:root {
+  /* Identidade */
+  --ms-marinho: #0D1B4B;
+  --ms-azul: #1D4ED8;
+  --ms-ciano: #06B6D4;
+  --ms-ciano-escuro: #0891B2;
+
+  /* Neutros */
+  --ms-tinta: #0B1533;
+  --ms-texto: #35425E;
+  --ms-apoio: #5F6C88;
+  --ms-linha: #DDE5F2;
+  --ms-nevoa: #F4F7FC;
+  --ms-branco: #FFFFFF;
+
+  /* Funcionais: interface, nunca no logotipo */
+  --ms-acao: #1D4ED8;
+  --ms-acao-hover: #1E40AF;
+  --ms-acao-pressionado: #1E3A8A;
+  --ms-foco: #1D4ED8;
+  --ms-informacao: #0369A1;
+  --ms-sucesso: #047857;
+  --ms-alerta: #B54708;
+  --ms-erro: #B42318;
+  --ms-desabilitado: #5F6C88;
+
+  /* Tipografia */
+  --ms-font-display: "Inter Display", "Inter", "Arial", sans-serif;
+  --ms-font-texto: "Inter", "Calibri", "Arial", sans-serif;
+  --ms-font-codigo: "JetBrains Mono", "Consolas", monospace;
+}
+
+*{box-sizing:border-box}body{margin:0;background:var(--ms-nevoa);color:var(--ms-tinta);font:16px/1.5 var(--ms-font-texto)}
+header{background:var(--ms-marinho);color:white}header div,main{max-width:1024px;margin:auto;padding:18px 24px}header div{display:flex;align-items:center;justify-content:space-between;gap:22px}header img{height:34px;width:auto;margin:12px}
+h1,h2{font-family:var(--ms-font-display);line-height:1.15;margin:0 0 14px}h1{font-size:2.1rem}p{margin:0 0 16px}.muted{color:var(--ms-apoio)}
+nav,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button{font:inherit;font-weight:bold;border:1px solid var(--ms-linha);border-radius:8px;background:white;color:var(--ms-marinho);padding:10px 14px;cursor:pointer}button.primary,button[aria-current=step]{background:var(--ms-acao);color:white}button.primary:hover{background:var(--ms-acao-hover)}:focus-visible{outline:3px solid var(--ms-foco);outline-offset:3px}button:disabled{color:var(--ms-desabilitado);cursor:default}
+.layout{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}.card,dialog{background:white;border:1px solid var(--ms-linha);border-radius:12px;padding:24px;min-width:0}.accent{border-top:4px solid var(--ms-ciano)}dialog{width:min(490px,94vw)}dialog::backdrop{background:#0b153388}
+label{display:grid;gap:5px;margin:12px 0;font-weight:bold}input,select,textarea{font:inherit;border:1px solid var(--ms-apoio);border-radius:7px;padding:9px;width:100%;min-width:0}summary{cursor:pointer}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.callout{background:var(--ms-nevoa);padding:12px;overflow-wrap:anywhere}.error{color:var(--ms-erro)}.actions{margin-bottom:0}footer{padding:18px 0;color:var(--ms-apoio)}[hidden]{display:none!important}
+fieldset{border:1px solid var(--ms-linha);border-radius:8px;padding:12px 16px;margin:12px 0}legend{font-weight:bold}.check{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:normal}.check input{width:auto}.checks{display:flex;flex-wrap:wrap;gap:4px 18px}
+.imglist,.sessions{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.imglist li,.session{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--ms-linha);border-radius:8px;padding:8px}.imglist img{width:96px;height:54px;object-fit:cover;border-radius:6px}.imglist input{flex:1 1 200px}.session label{margin:0;flex:1 1 130px}.session .error{flex-basis:100%;margin:0}
+.carousel{position:relative}.carousel img{width:100%;max-height:220px;object-fit:cover;border-radius:8px;display:block}.carousel .nav{position:absolute;top:50%;transform:translateY(-50%)}.carousel .prev{left:8px}.carousel .next{right:8px}
+@media(max-width:650px){.layout,.pair{grid-template-columns:1fr}header div,main{padding:14px}header img{height:28px}.card{padding:16px}}
+</style>
+<header><div><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDQuMTAgNDAuNTQiIHdpZHRoPSI5MTAiIGhlaWdodD0iMjU2IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik0mYW1wO1MgZG8gQnJhc2lsIj48ZyB0cmFuc2Zvcm09InNjYWxlKDAuODQ0NSkgdHJhbnNsYXRlKC00LC04KSI+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjYuNTkgNTUuNDEgTDI2Ljg5IDU1LjY2IEwyNy4yMyA1NS44NSBMMjcuNjEgNTUuOTYgTDI4IDU2IEwyOC4zOSA1NS45NiBMMjguNzcgNTUuODUgTDI5LjExIDU1LjY2IEwyOS40MSA1NS40MSBMMzguNTkgNDYuMjQgTDM1Ljc2IDQzLjQxIEwyOCA1MS4xNyBMOC44MyAzMiBMMjggMTIuODMgTDQ3LjE3IDMyIEw0MS40MSAzNy43NiBMNDQuMjQgNDAuNTkgTDUxLjQxIDMzLjQxIEw1MS42NiAzMy4xMSBMNTEuODUgMzIuNzcgTDUxLjk2IDMyLjM5IEw1MiAzMiBMNTEuOTYgMzEuNjEgTDUxLjg1IDMxLjIzIEw1MS42NiAzMC44OSBMNTEuNDEgMzAuNTkgTDI5LjQxIDguNTkgTDI5LjExIDguMzQgTDI4Ljc3IDguMTUgTDI4LjM5IDguMDQgTDI4IDggTDI3LjYxIDguMDQgTDI3LjIzIDguMTUgTDI2Ljg5IDguMzQgTDI2LjU5IDguNTkgTDQuNTkgMzAuNTkgTDQuMzQgMzAuODkgTDQuMTUgMzEuMjMgTDQuMDQgMzEuNjEgTDQgMzIgTDQuMDQgMzIuMzkgTDQuMTUgMzIuNzcgTDQuMzQgMzMuMTEgTDQuNTkgMzMuNDEgWiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTUwLjU5IDU1LjQxIEw1MC44OSA1NS42NiBMNTEuMjMgNTUuODUgTDUxLjYxIDU1Ljk2IEw1MiA1NiBMNTIuMzkgNTUuOTYgTDUyLjc3IDU1Ljg1IEw1My4xMSA1NS42NiBMNTMuNDEgNTUuNDEgTDc1LjQxIDMzLjQxIEw3NS42NiAzMy4xMSBMNzUuODUgMzIuNzcgTDc1Ljk2IDMyLjM5IEw3NiAzMiBMNzUuOTYgMzEuNjEgTDc1Ljg1IDMxLjIzIEw3NS42NiAzMC44OSBMNzUuNDEgMzAuNTkgTDUzLjQxIDguNTkgTDUzLjExIDguMzQgTDUyLjc3IDguMTUgTDUyLjM5IDguMDQgTDUyIDggTDUxLjYxIDguMDQgTDUxLjIzIDguMTUgTDUwLjg5IDguMzQgTDUwLjU5IDguNTkgTDQxLjQxIDE3Ljc2IEw0NC4yNCAyMC41OSBMNTIgMTIuODMgTDcxLjE3IDMyIEw1MiA1MS4xNyBMMzIuODMgMzIgTDM4LjU5IDI2LjI0IEwzNS43NiAyMy40MSBMMjguNTkgMzAuNTkgTDI4LjM0IDMwLjg5IEwyOC4xNSAzMS4yMyBMMjguMDQgMzEuNjEgTDI4IDMyIEwyOC4wNCAzMi4zOSBMMjguMTUgMzIuNzcgTDI4LjM0IDMzLjExIEwyOC41OSAzMy40MSBaIiBmaWxsPSIjMDZCNkQ0Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwLjgwLDApIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDI0Ljc0KSI+PHBhdGggZD0iTTIuMDYgMEg2LjM4Vi0xMi42MkM2LjM4IC0xNC4yOCA2LjI5IC0xNi44NSA2LjI0IC0xOS4yOUM3LjExIC0xNi42MiA3Ljk0IC0xNC4wNiA4LjQ1IC0xMi42MkwxMy4yIDBIMTYuNzhMMjEuNSAtMTIuNjJDMjIuMDMgLTE0LjEzIDIyLjg4IC0xNi44NSAyMy43NiAtMTkuNjRDMjMuNjkgLTE3LjEgMjMuNjEgLTE0LjM2IDIzLjYxIC0xMi42MlYwSDI3LjkyVi0yNC43NEgyMS41OEwxNi44NSAtMTEuNzRDMTYuNCAtMTAuMzYgMTUuNjEgLTcuODkgMTUuMDIgLTUuOTZDMTQuNDQgLTcuODkgMTMuNjUgLTEwLjM2IDEzLjE4IC0xMS43NEw4LjM3IC0yNC43NEgyLjA2WiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI5Ljk4KSIgZD0iTTkuMTYgMC4zNUMxMS40OSAwLjM1IDEzLjg2IC0wLjQzIDE1LjUyIC0xLjgzTDE3LjEyIDBIMjEuNzNMMTguMTEgLTQuMjVDMTkuNTcgLTYuMjEgMjAuMjUgLTguNzcgMjAuMjUgLTExLjU3SDE2LjU4QzE2LjU4IC0xMC4wMyAxNi4xOSAtOC41NyAxNS41MSAtNy4zTDEwLjk0IC0xMi42N0wxMi41NSAtMTMuODNDMTQuNzMgLTE1LjQyIDE1Ljg0IC0xNy4zMiAxNS44NCAtMTkuNDRDMTUuODQgLTIyLjYzIDEzLjMzIC0yNS4wMiA5LjU4IC0yNS4wMkM1LjcxIC0yNS4wMiAzLjEgLTIyLjUgMy4xIC0xOC45OUMzLjEgLTE3IDMuOTcgLTE1LjQyIDUuNzMgLTEzLjJDMi4zMiAtMTAuNzQgMS4wNSAtOS4xMyAxLjA1IC02LjU3QzEuMDUgLTIuNTYgNC4yNSAwLjM1IDkuMTYgMC4zNVpNMTMuMTggLTQuNTJDMTIuMDQgLTMuNjQgMTAuNjkgLTMuMTIgOS4zNSAtMy4xMkM3LjAyIC0zLjEyIDUuMjEgLTQuNzMgNS4yMSAtNi43MkM1LjIxIC04LjA0IDUuOTggLTkuMDEgNy41NCAtMTAuMThMNy45OSAtMTAuNTFaTTguNzUgLTE1LjI3QzcuNDUgLTE2Ljg4IDYuOTEgLTE3LjgzIDYuOTEgLTE4LjkxQzYuOTEgLTIwLjUgOC4wNSAtMjEuNTUgOS41OCAtMjEuNTVDMTEuMTQgLTIxLjU1IDEyLjE5IC0yMC40OSAxMi4xOSAtMTkuMjJDMTIuMTkgLTE4LjI5IDExLjY1IC0xNy4zIDEwLjQxIC0xNi40MloiIGZpbGw9IiMwNkI2RDQiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MS41NSkiIGQ9Ik0xMS4wMSAwLjRDMTYuODcgMC40IDIwLjU0IC0yLjUyIDIwLjU0IC03LjE0QzIwLjU0IC0xMC43NyAxOC4yMyAtMTIuOTIgMTMuMSAtMTQuMDZMMTAuNTkgLTE0LjY0QzcuMzcgLTE1LjM5IDYuMDkgLTE2LjMyIDYuMDkgLTE3Ljk4QzYuMDkgLTIwIDguMDQgLTIxLjQyIDEwLjc3IC0yMS40MkMxMy42NiAtMjEuNDIgMTUuNTYgLTE5Ljg0IDE1Ljc0IC0xNy4yM0gxOS45MUMxOS43NiAtMjIuMTUgMTYuMzIgLTI1LjEzIDEwLjc5IC0yNS4xM0M1LjMzIC0yNS4xMyAxLjY5IC0yMi4xOCAxLjY5IC0xNy43NkMxLjY5IC0xNC4yOSAzLjk3IC0xMi4xMiA4LjkyIC0xMC45OUwxMS41NyAtMTAuMzlDMTQuODggLTkuNjMgMTYuMTcgLTguNjIgMTYuMTcgLTYuODdDMTYuMTcgLTQuNyAxNC4xMyAtMy4zIDExLjA0IC0zLjNDNy42IC0zLjMgNS41NCAtNS4wOCA1LjUxIC04LjA3SDEuMjFDMS4yMSAtMi43NyA0Ljg4IDAuNCAxMS4wMSAwLjRaIiBmaWxsPSIjRkZGRkZGIi8+PC9nPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODAsNDAuNTQpIiBkPSJNMy4zNSAwQzUuNjggMCA3LjA1IC0xLjQ0IDcuMDUgLTMuODNDNy4wNSAtNi4yIDUuNjggLTcuNjQgMy40IC03LjY0SDAuNzdWMFpNMi4xNCAtMS4xOFYtNi40NUgzLjMyQzQuODkgLTYuNDUgNS43IC01LjU4IDUuNyAtMy44M0M1LjcgLTIuMDcgNC44OSAtMS4xOCAzLjI5IC0xLjE4Wk0xMy42NyAwLjFDMTUuNjcgMC4xIDE3LjE4IC0xLjM1IDE3LjE4IC0zLjgxQzE3LjE4IC02LjI5IDE1LjY3IC03Ljc0IDEzLjY3IC03Ljc0QzExLjY3IC03Ljc0IDEwLjE2IC02LjI5IDEwLjE2IC0zLjgxQzEwLjE2IC0xLjM1IDExLjY3IDAuMSAxMy42NyAwLjFaTTEzLjY3IC0xLjEyQzEyLjQyIC0xLjEyIDExLjU0IC0yLjA4IDExLjU0IC0zLjgxQzExLjU0IC01LjU2IDEyLjQyIC02LjUyIDEzLjY3IC02LjUyQzE0LjkyIC02LjUyIDE1LjggLTUuNTcgMTUuOCAtMy44MUMxNS44IC0yLjA3IDE0LjkyIC0xLjEyIDEzLjY3IC0xLjEyWk0yNS4yMiAwSDI4LjNDMzAuMDUgMCAzMC45MSAtMC44OSAzMC45MSAtMi4wOEMzMC45MSAtMy4yNCAzMC4wOSAtMy45MSAyOS4yOCAtMy45NVYtNC4wM0MzMC4wMiAtNC4yIDMwLjYxIC00LjczIDMwLjYxIC01LjY2QzMwLjYxIC02Ljc5IDI5LjggLTcuNjQgMjguMTQgLTcuNjRIMjUuMjJaTTI2LjU5IC0xLjE0Vi0zLjM5SDI4LjEzQzI4Ljk5IC0zLjM5IDI5LjUyIC0yLjg3IDI5LjUyIC0yLjE4QzI5LjUyIC0xLjU4IDI5LjEgLTEuMTQgMjguMDkgLTEuMTRaTTI2LjU5IC00LjM4Vi02LjVIMjhDMjguODIgLTYuNSAyOS4yNCAtNi4wNyAyOS4yNCAtNS40OEMyOS4yNCAtNC44IDI4LjY5IC00LjM4IDI3Ljk3IC00LjM4Wk0zNC4yIDBIMzUuNTZWLTIuOEgzNi45OUwzOC40OSAwSDQwLjAzTDM4LjM3IC0zLjA0QzM5LjI3IC0zLjM5IDM5Ljc0IC00LjE2IDM5Ljc0IC01LjE5QzM5Ljc0IC02LjY1IDM4LjgxIC03LjY0IDM3LjA1IC03LjY0SDM0LjJaTTM1LjU2IC0zLjk0Vi02LjQ5SDM2Ljg0QzM3Ljg4IC02LjQ5IDM4LjM0IC02LjAxIDM4LjM0IC01LjE5QzM4LjM0IC00LjM4IDM3Ljg4IC0zLjk0IDM2Ljg1IC0zLjk0Wk00Mi41OCAwSDQ0LjA4TDQ0LjcxIC0xLjg5SDQ3LjU2TDQ4LjIxIDBINDkuNzJMNDYuOTkgLTcuNjRINDUuMjVaTTQ1LjA3IC0yLjk5IDQ1LjM5IC0zLjk3QzQ1LjYgLTQuNjUgNDUuODQgLTUuNTEgNDYuMTEgLTYuNTdDNDYuMzkgLTUuNTIgNDYuNjMgLTQuNjcgNDYuODYgLTMuOTdMNDcuMTkgLTIuOTlaTTU1LjQ3IDAuMTJDNTcuMjkgMC4xMiA1OC4zNiAtMC44IDU4LjM2IC0yLjE0QzU4LjM2IC0zLjQ4IDU3LjI1IC00LjA3IDU2LjEyIC00LjM0TDU1LjQgLTQuNTJDNTQuNzggLTQuNjggNTQuMSAtNC45MyA1NC4xIC01LjU3QzU0LjEgLTYuMTUgNTQuNjIgLTYuNTggNTUuNDggLTYuNThDNTYuMzEgLTYuNTggNTYuODYgLTYuMiA1Ni45MyAtNS41NUg1OC4yNkM1OC4yMiAtNi44MiA1Ny4xNCAtNy43NCA1NS41MSAtNy43NEM1My45MSAtNy43NCA1Mi43MiAtNi44NCA1Mi43MiAtNS40OUM1Mi43MiAtNC40MSA1My40NyAtMy43NyA1NC43NSAtMy40NEw1NS42MSAtMy4yMUM1Ni40NCAtMyA1Ni45OSAtMi43NSA1Ni45OSAtMi4xNUM1Ni45OSAtMS41IDU2LjM2IC0xLjA1IDU1LjQ2IC0xLjA1QzU0LjYgLTEuMDUgNTMuOTIgLTEuNDQgNTMuODUgLTIuMjVINTIuNTFDNTIuNTcgLTAuNzQgNTMuNjkgMC4xMiA1NS40NyAwLjEyWk02My4wNCAtNy42NEg2MS42N1YwSDYzLjA0Wk02Ni42MyAwSDcxLjM3Vi0xLjE1SDY4Vi03LjY0SDY2LjYzWiIgZmlsbD0iI0ZGRkZGRiIvPjwvZz48L3N2Zz4K" alt="M&amp;S do Brasil"><strong>Gestão de Shows</strong></div></header>
+<main>
+<p class="muted">Protótipo do produtor</p><h1 id="heading">Criar evento</h1>
+<nav id="steps" aria-label="Etapas"></nav>
+<div class="layout"><article class="card">
+<form class="screen" id="basics"><h2>Dados básicos</h2>
+<label>Nome do evento<input id="eventName" required placeholder="Festival Expressar 2026"></label>
+<label>Categoria<select id="category"><option>Show</option><option>Festival</option><option>Espetáculo</option><option>Dança</option></select></label>
+<label>Descrição<textarea id="description" rows="3"></textarea></label>
+<label>Imagens do evento (carrossel, até 10)<input id="cover" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<p class="muted">JPG, PNG ou WebP até 5 MB cada, mínimo 1200×600. A 1ª imagem é a capa e a imagem de compartilhamento.</p>
+<ol id="imageList" class="imglist" aria-label="Imagens do carrossel"></ol>
+<div class="actions"><button type="button" id="sample">Preencher exemplo</button><button class="primary">Continuar</button></div></form>
+<form class="screen" id="location" hidden><h2>Data e local</h2>
+<label>Fuso horário<select id="zone"><option>Brasília (UTC−03)</option><option>Manaus (UTC−04)</option><option>Rio Branco (UTC−05)</option></select></label>
+<label>Local<input id="venue" required></label><label>Endereço<input id="address" required></label>
+<label>Capacidade do local (lugares)<input id="venueCapacity" type="number" required min="1" step="1" value="600"></label>
+<h3>Sessões</h3>
+<div id="sessionList"></div>
+<div class="actions"><button type="button" id="addSession">+ Adicionar sessão</button></div>
+<p class="muted">Cada sessão só muda a data e o horário: data e início obrigatórios; término e abertura dos portões opcionais. O resto vale igual para todas.</p>
+<label>Capacidade por sessão<input id="sessionCapacity" type="number" required min="1" step="1" placeholder="Padrão: capacidade do local"></label>
+<p class="muted">Vale igual para cada sessão e não passa da capacidade do local. Cada sessão tem o próprio estoque.</p><p class="error" id="sessionCapacityError" role="alert"></p>
+<div class="actions"><button type="button" data-back>Voltar</button><button class="primary">Continuar</button></div></form>
+<form class="screen" id="inventory" hidden><h2>Ingresso</h2>
+<p class="muted">Um ingresso para o espetáculo, sem lugar marcado: o público senta em qualquer lugar. Vale igual para todas as sessões.</p>
+<div class="pair"><label>Nome do ingresso<input id="ticket" required value="Ingresso do espetáculo"></label><label>Inteira em R$<input id="price" type="number" required min="0" step=".01" value="80"></label></div>
+<label>Descrição curta<input id="ticketDesc" value="Acesso a uma sessão, em qualquer lugar da plateia"></label>
+<fieldset><legend>Meia-entrada</legend>
+<label class="check"><input id="hasHalf" type="checkbox" checked> Este ingresso tem meia-entrada</label>
+<div id="halfBox">
+<p class="muted">Tipos de meia aceitos</p>
+<div class="checks"><label class="check"><input id="halfStudent" type="checkbox" checked> Estudante</label><label class="check"><input id="halfSenior" type="checkbox" checked> Idoso (60+)</label><label class="check"><input id="halfPcd" type="checkbox" checked> PCD e acompanhante</label><label class="check"><input id="halfYouth" type="checkbox" checked> ID Jovem</label></div>
+<div class="pair"><label>Regra de preço<select id="halfRule"><option value="half">50% da inteira (padrão)</option><option value="fixed">Valor fixo</option></select></label><label>Meia em R$<input id="halfPrice" type="number" min="0" step=".01" value="40"></label></div>
+<label>Máximo de meias por sessão (opcional)<input id="halfQty" type="number" min="0" step="1" value="" placeholder="Sem limite"></label>
+<p id="halfInfo" class="callout" aria-live="polite"></p>
+</div></fieldset>
+<div class="pair"><label>Quantidade por sessão<input id="capacity" type="number" required min="1" step="1" value="600"></label><label>Limite por pedido<input id="orderLimit" type="number" min="1" step="1" value="6"></label></div>
+<div class="pair"><label>Período de vendas<select id="salesPeriod"><option value="event">Segue a abertura da venda de ingressos</option><option value="own">Datas próprias</option></select></label><label>Visibilidade<select id="visibility"><option>Visível na página</option><option>Oculto (só com link)</option></select></label></div>
+<div class="actions"><button type="button" data-back>Voltar</button><button class="primary">Revisar evento</button></div></form>
+<section class="screen" hidden><h2>Revisar evento</h2><div id="checklist"></div><div class="actions"><button type="button" data-back>Voltar</button><button type="button" data-coupon>Criar cupom</button><button type="button" id="preview">Pré-visualizar</button><button type="button" class="primary" id="publish">Simular publicação</button></div></section>
+<section class="screen" hidden><h2>Painel do evento</h2><p>Evento publicado na simulação.</p><div id="coupons"></div><div class="actions"><button type="button" data-coupon>Criar cupom</button><button id="buyer" class="primary">Testar página do comprador</button><button id="edit">Voltar à revisão</button></div></section>
+</article><aside class="card accent"><h2>Resumo do evento</h2><p id="eventSummary"></p><p id="ticketSummary" class="muted"></p><p id="couponSummary" class="callout"></p></aside></div>
+<footer>Um projeto M&amp;S do Brasil</footer>
+</main>
+<dialog id="couponDialog" aria-labelledby="couponTitle"><h2 id="couponTitle">Criar cupom</h2><p id="couponEvent" class="muted"></p>
+<form id="couponForm">
+<label>Código<input id="code" pattern="[A-Za-z0-9_\-]+" required placeholder="EXPRESSAR10"></label><button type="button" id="generate">Gerar código</button>
+<label>Vale para<select id="appliesTo"><option value="both">Inteira e Meia</option><option value="full">Só Inteira</option><option value="half">Só Meia</option></select></label>
+<div class="pair"><label>Tipo<select id="discountType"><option value="percent">Percentual</option><option value="fixed">Valor por ingresso</option></select></label><label>Desconto<input id="discount" required type="number" min=".01" max="100" step=".01" value="10"></label></div>
+<details><summary>Mais opções</summary><label>Válido até<input id="expiry" type="date"></label><label>Limite de usos<input id="limit" type="number" min="1" step="1" placeholder="Sem limite"></label></details><p class="error" id="couponError" role="alert"></p>
+<div class="actions"><button type="button" id="cancel">Fechar</button><button class="primary">Salvar cupom</button></div></form></dialog>
+<dialog id="buyerDialog" aria-labelledby="buyerTitle"><h2 id="buyerTitle"></h2><div id="buyerContent"></div><form method="dialog" class="actions"><button>Voltar</button></form></dialog>
+<script>
+const byId = id => document.getElementById(id);
+const screens = [...document.querySelectorAll('.screen')];
+const forms = screens.slice(0, 3);
+const labels = ['Dados básicos', 'Data e local', 'Ingresso', 'Revisão'];
+const draftFields = forms.flatMap(form => [...form.querySelectorAll('input:not([type=file]), select, textarea')]).filter(field => field.id);
+const key = 'msbr-gestao-de-shows-demo-v10-capacidade-unica';
+let draft = {};
+try { draft = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch {}
+const coupons = Array.isArray(draft.coupons) ? draft.coupons : [];
+draftFields.forEach(field => {
+  const saved = draft.values?.[field.id];
+  if (saved == null) return;
+  if (field.type === 'checkbox') field.checked = !!saved; else field.value = saved;
+});
+const sessions = Array.isArray(draft.sessions) && draft.sessions.length ? draft.sessions : [
+  { date: '2026-12-19', start: '16:30', end: '18:30', gates: '15:45' },
+  { date: '2026-12-20', start: '16:30', end: '18:30', gates: '15:45' }];
+let images = []; let current = 0;
+let stage = 0;
+const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const title = () => byId('eventName').value.trim() || 'Evento em rascunho';
+const value = id => byId(id).value;
+function save() {
+  try {
+    const values = Object.fromEntries(draftFields.map(field => [field.id, field.type === 'checkbox' ? field.checked : field.value]));
+    localStorage.setItem(key, JSON.stringify({ stage, coupons, values, sessions }));
+  } catch {}
+}
+const venueCap = () => Number(value('venueCapacity')) || 0;
+const sessionCap = () => Number(value('sessionCapacity')) || venueCap();
+const dateLabel = iso => iso ? new Date(iso + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) : 'sem data';
+function renderSessions() {
+  const list = byId('sessionList');
+  list.replaceChildren(...sessions.map((session, index) => {
+    const row = document.createElement('div');
+    row.className = 'session';
+    const strong = document.createElement('strong');
+    strong.textContent = 'Sessão ' + (index + 1);
+    strong.style.flexBasis = '100%';
+    row.append(strong);
+    [['date', 'Data', 'date', true], ['start', 'Início', 'time', true], ['end', 'Término', 'time'], ['gates', 'Portões', 'time']].forEach(([prop, text, type, required]) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = type; input.value = session[prop] || ''; input.required = !!required; input.dataset.session = index; input.dataset.prop = prop;
+      input.oninput = () => { session[prop] = input.value; validateSessions(); render(); save(); };
+      label.append(text, input);
+      row.append(label);
+    });
+    const duplicate = document.createElement('button');
+    duplicate.type = 'button'; duplicate.textContent = 'Duplicar';
+    duplicate.onclick = () => { sessions.splice(index + 1, 0, { ...session }); renderSessions(); render(); save(); };
+    const remove = document.createElement('button');
+    remove.type = 'button'; remove.textContent = 'Remover'; remove.disabled = sessions.length === 1;
+    remove.onclick = () => { sessions.splice(index, 1); renderSessions(); render(); save(); };
+    const error = document.createElement('p');
+    error.className = 'error'; error.setAttribute('role', 'alert');
+    row.append(duplicate, remove, error);
+    return row;
+  }));
+  validateSessions();
+}
+function validateSessions() {
+  const today = new Date().toISOString().slice(0, 10);
+  [...byId('sessionList').children].forEach((row, index) => {
+    const session = sessions[index];
+    const first = sessions.findIndex(other => other.date === session.date && other.start === session.start);
+    const message = session.date && session.date <= today ? 'A data precisa estar no futuro.'
+      : first !== index ? 'Mesma data e horário da Sessão ' + (first + 1) + '.' : '';
+    row.querySelector('[data-prop=date]').setCustomValidity(message);
+    row.querySelector('.error').textContent = message;
+  });
+  const capField = byId('sessionCapacity');
+  if (!capField.value && venueCap()) capField.value = String(venueCap());
+  const capMessage = sessionCap() > venueCap() ? 'Capacidade por sessão acima da capacidade do local (' + venueCap() + ' lugares).' : '';
+  capField.setCustomValidity(capMessage);
+  byId('sessionCapacityError').textContent = capMessage;
+}
+function validateDates() {
+  validateSessions();
+  const minCap = sessionCap();
+  const qty = Number(value('capacity')), halfSet = value('halfQty') !== '', halfQty = Number(value('halfQty')), hasHalf = byId('hasHalf').checked;
+  byId('halfBox').hidden = !hasHalf;
+  byId('halfPrice').readOnly = value('halfRule') === 'half';
+  if (value('halfRule') === 'half') byId('halfPrice').value = (Number(value('price')) / 2).toFixed(2);
+  byId('capacity').max = String(minCap);
+  byId('capacity').setCustomValidity(qty > minCap ? 'A quantidade passa a capacidade da sessão (' + minCap + ').' : '');
+  const minHalf = Math.ceil(qty * 0.4);
+  byId('halfInfo').textContent = hasHalf ? (!halfSet ? 'Sem limite de meias: valem dentro da quantidade da sessão. O mínimo legal de 40% (Lei 12.933/2013) é só um alerta.' : halfQty < minHalf ? 'Atenção: meias abaixo de 40% (Lei 12.933/2013). O recomendado é no mínimo ' + minHalf + ' por sessão; o alerta não impede salvar.' : 'Até ' + halfQty + ' meias de ' + qty + ' por sessão (' + Math.round(halfQty / Math.max(1, qty) * 100) + '%).') : '';
+}
+const appliesLabel = { both: 'Inteira e Meia', full: 'Só Inteira', half: 'Só Meia' };
+function render() {
+  validateDates();
+  byId('eventSummary').textContent = [title(), images.length + (images.length === 1 ? ' imagem' : ' imagens'), sessions.map(session => dateLabel(session.date) + ' ' + (session.start || '')).join(' e '), value('venue') && value('venue') + ' · ' + sessionCap() + ' lugares por sessão'].filter(Boolean).join(' · ');
+  byId('ticketSummary').textContent = [value('ticket'), 'Inteira ' + currency.format(Number(value('price'))), byId('hasHalf').checked ? 'Meia ' + currency.format(Number(value('halfPrice'))) + (value('halfQty') !== '' ? ' (até ' + value('halfQty') + ')' : ' (sem limite)') : 'sem meia', value('capacity') + ' por sessão', 'até ' + value('orderLimit') + ' por pedido'].join(' · ');
+  byId('couponSummary').textContent = coupons.length ? 'Cupons · ' + coupons.map(coupon => coupon.code + ' (' + appliesLabel[coupon.appliesTo || 'both'] + ')').join(', ') : 'Nenhum cupom cadastrado.';
+  byId('coupons').textContent = byId('couponSummary').textContent;
+  const valid = forms.map(form => form.checkValidity());
+  byId('publish').disabled = valid.includes(false);
+  byId('checklist').replaceChildren(...valid.map((complete, index) => {
+    const line = document.createElement('p');
+    line.className = 'callout';
+    line.textContent = labels[index] + (complete ? ' · Concluído' : ' · Pendente ');
+    if (!complete) {
+      const button = document.createElement('button');
+      button.textContent = 'Corrigir';
+      button.onclick = () => show(index);
+      line.append(button);
+    }
+    return line;
+  }));
+}
+function show(index) {
+  stage = index;
+  screens.forEach((screen, position) => screen.hidden = position !== index);
+  byId('steps').hidden = index === 4;
+  byId('heading').textContent = index === 4 ? title() : 'Criar evento';
+  [...byId('steps').children].forEach((button, position) => {
+    if (position === index) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+  });
+  render();
+  save();
+}
+labels.forEach((label, index) => {
+  const button = document.createElement('button');
+  button.textContent = (index + 1) + '. ' + label;
+  button.onclick = () => show(index);
+  byId('steps').append(button);
+});
+forms.forEach((form, index) => {
+  form.onsubmit = event => { event.preventDefault(); show(index + 1); };
+  form.oninput = () => { render(); save(); };
+});
+document.querySelectorAll('[data-back]').forEach(button => button.onclick = () => show(stage - 1));
+byId('sample').onclick = () => {
+  const example = { eventName:'Festival Expressar 2026 — Além da Terra do Nunca', category:'Dança', description:'Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.', venue:'UNIFEMM — Auditório principal', address:'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG', venueCapacity:'600', sessionCapacity:'600' };
+  Object.entries(example).forEach(([id, content]) => byId(id).value = content);
+  sessions.splice(0, sessions.length, { date: '2026-12-19', start: '16:30', end: '18:30', gates: '15:45' }, { date: '2026-12-20', start: '16:30', end: '18:30', gates: '15:45' });
+  renderSessions();
+  render();
+  save();
+};
+byId('publish').onclick = () => show(4);
+byId('edit').onclick = () => show(3);
+document.querySelectorAll('[data-coupon]').forEach(button => button.onclick = () => {
+  byId('couponForm').reset();
+  byId('discount').max = '100';
+  byId('couponError').textContent = '';
+  byId('couponEvent').textContent = title();
+  byId('couponDialog').querySelector('details').open = false;
+  byId('couponDialog').showModal();
+});
+byId('generate').onclick = () => byId('code').value = 'EXPR10-' + crypto.getRandomValues(new Uint16Array(1))[0].toString(36).toUpperCase();
+byId('discountType').onchange = () => {
+  if (value('discountType') === 'percent') byId('discount').max = '100';
+  else byId('discount').removeAttribute('max');
+};
+byId('cancel').onclick = () => byId('couponDialog').close();
+byId('couponForm').onsubmit = event => {
+  event.preventDefault();
+  const code = value('code').toUpperCase();
+  if (coupons.some(coupon => coupon.code === code)) {
+    byId('couponError').textContent = 'Código já cadastrado. Escolha ou gere outro.';
+    return;
+  }
+  coupons.push({code, appliesTo:value('appliesTo'), type:value('discountType'), amount:Number(value('discount')), expiry:value('expiry'), limit:value('limit')});
+  render();
+  save();
+  byId('couponDialog').close();
+};
+byId('addSession').onclick = () => {
+  const last = sessions[sessions.length - 1] || {};
+  const next = last.date ? new Date(new Date(last.date + 'T12:00').getTime() + 864e5).toISOString().slice(0, 10) : '';
+  sessions.push({ ...last, date: next });
+  renderSessions(); render(); save();
+};
+function renderImages() {
+  byId('imageList').replaceChildren(...images.map((image, index) => {
+    const item = document.createElement('li');
+    const thumb = document.createElement('img');
+    thumb.src = image.url; thumb.alt = '';
+    const badge = document.createElement('strong');
+    badge.textContent = index === 0 ? 'Capa' : String(index + 1);
+    const alt = document.createElement('input');
+    alt.value = image.alt; alt.placeholder = 'Texto alternativo (descreva a imagem)'; alt.setAttribute('aria-label', 'Texto alternativo da imagem ' + (index + 1));
+    alt.oninput = () => image.alt = alt.value;
+    const button = (text, label, action, disabled) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', label); b.disabled = disabled; b.onclick = () => { action(); renderImages(); render(); }; return b; };
+    const swap = to => { [images[index], images[to]] = [images[to], images[index]]; };
+    item.append(thumb, badge, alt,
+      button('↑', 'Mover para cima', () => swap(index - 1), index === 0),
+      button('↓', 'Mover para baixo', () => swap(index + 1), index === images.length - 1),
+      button('Capa', 'Definir como capa', () => images.unshift(images.splice(index, 1)[0]), index === 0),
+      button('Excluir', 'Excluir imagem', () => { URL.revokeObjectURL(image.url); images.splice(index, 1); }, false));
+    return item;
+  }));
+}
+byId('cover').onchange = () => {
+  [...byId('cover').files].filter(file => file.size <= 5 * 1024 * 1024).slice(0, 10 - images.length)
+    .forEach(file => images.push({ url: URL.createObjectURL(file), alt: '' }));
+  byId('cover').value = '';
+  renderImages(); render();
+};
+function preview(buyer) {
+  byId('buyerTitle').textContent = title();
+  const content = byId('buyerContent');
+  content.replaceChildren();
+  if (images.length) {
+    current = 0;
+    const carousel = document.createElement('div');
+    carousel.className = 'carousel';
+    carousel.setAttribute('aria-roledescription', 'carrossel');
+    const image = document.createElement('img');
+    const status = document.createElement('p');
+    status.className = 'muted'; status.setAttribute('aria-live', 'polite');
+    const showImage = () => { image.src = images[current].url; image.alt = images[current].alt || 'Imagem ' + (current + 1) + ' do evento'; status.textContent = 'Imagem ' + (current + 1) + ' de ' + images.length; };
+    const arrow = (text, label, delta, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nav ' + cls; b.textContent = text; b.setAttribute('aria-label', label); b.onclick = () => { current = (current + delta + images.length) % images.length; showImage(); }; return b; };
+    carousel.append(image);
+    if (images.length > 1) carousel.append(arrow('‹', 'Imagem anterior', -1, 'prev'), arrow('›', 'Próxima imagem', 1, 'next'));
+    showImage();
+    content.append(carousel, status);
+  }
+  const details = document.createElement('p');
+  details.textContent = [sessions.map(session => dateLabel(session.date) + ' às ' + (session.start || '')).join(' · '), value('venue'), value('address'), value('description')].filter(Boolean).join(' · ');
+  const total = document.createElement('p');
+  total.className = 'callout';
+  total.setAttribute('aria-live', 'polite');
+  const price = Number(value('price')), halfPrice = Number(value('halfPrice'));
+  const setTotal = coupon => {
+    const applies = kind => coupon && ((coupon.appliesTo || 'both') === 'both' || coupon.appliesTo === kind);
+    const net = (base, kind) => Math.max(0, base - (applies(kind) ? (coupon.type === 'percent' ? base * coupon.amount / 100 : coupon.amount) : 0));
+    total.textContent = value('ticket') + ' · Inteira ' + currency.format(net(price, 'full')) + (byId('hasHalf').checked ? ' · Meia ' + currency.format(net(halfPrice, 'half')) : '') + (coupon ? ' · Cupom ' + coupon.code + ' (vale para ' + appliesLabel[coupon.appliesTo || 'both'] + ')' : '');
+  };
+  setTotal();
+  content.append(details);
+  if (buyer) {
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    label.textContent = 'Cupom da simulação';
+    select.add(new Option('Sem cupom', ''));
+    coupons.filter(coupon => !coupon.expiry || new Date(coupon.expiry + 'T23:59:59') >= new Date()).forEach(coupon => select.add(new Option(coupon.code, coupon.code)));
+    select.onchange = () => setTotal(coupons.find(coupon => coupon.code === select.value));
+    label.append(select);
+    content.append(label);
+  }
+  content.append(total);
+  byId('buyerDialog').showModal();
+}
+byId('preview').onclick = () => preview(false);
+byId('buyer').onclick = () => preview(true);
+renderSessions();
+show(Number.isInteger(draft.stage) && draft.stage >= 0 && draft.stage <= 4 ? draft.stage : 0);
+</script>
+</html>

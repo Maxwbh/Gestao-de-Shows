@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cadastros</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+h1{font-weight:800;letter-spacing:-0.01em}
+:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+body{margin:0;background:#F4F7FC}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B1533; background: #F4F7FC; min-height: 1000px; position: relative">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; background: #FFFFFF; border-bottom: 1px solid #DDE5F2">
+    <a href="Main.dc.html" style="color: #0D1B4B; text-decoration: none; font-weight: 800; font-size: 20px; letter-spacing: -0.01em">Gestão de Shows</a>
+    <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
+      <a href="Main.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Eventos</a>
+      <a href="Cupons.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Cupons</a>
+      <a href="Kits.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Kits</a>
+      <a href="Cadastros.dc.html" aria-current="page" style="padding: 10px 14px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font-weight: 600; font-size: 14px; text-decoration: none">Cadastros</a>
+      <a href="Financeiro.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Financeiro</a>
+      <a href="Relatorios.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Relatórios</a>
+      <a href="Configuracoes.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Configurações</a>
+    </nav>
+    <span style="font-size: 14px; color: #5F6C88">Expressar · Ana (Administrador)</span>
+  </header>
+
+  <main style="max-width: 1240px; margin: 0 auto; padding: 28px 32px; display: flex; gap: 24px; align-items: flex-start">
+    <nav aria-label="Cadastros" style="flex: 0 0 230px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88; padding: 6px 12px">Cadastros</span>
+      <sc-for list="{{ secs }}" as="m" hint-placeholder-count="5">
+        <button onClick="{{ m.go }}" style="{{ m.style }}"><span>{{ m.label }}</span><span style="font-size: 12px; color: #5F6C88; font-weight: 500">{{ m.code }}</span></button>
+      </sc-for>
+      <div style="margin-top: 10px; padding: 10px 12px; border-top: 1px solid #DDE5F2; font-size: 12px; color: #5F6C88; line-height: 1.5">Registro em uso não é excluído, só inativado (HU-177).</div>
+    </nav>
+
+    <section style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+      <div style="{{ listShow }}">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px">
+          <div><h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">{{ cur.title }}</h1><p style="font-size: 14px; color: #5F6C88; margin: 4px 0 0">{{ cur.sub }}</p></div>
+          <button onClick="{{ openNew }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ {{ cur.add }}</button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px">
+          <input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; max-width: 320px" placeholder="Buscar por nome">
+          <sc-for list="{{ stF }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.label }}</button></sc-for>
+        </div>
+        <div style="{{ errShow }}; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; color: #8A1C14; font-size: 14px; line-height: 1.5; margin-bottom: 12px">{{ err }}</div>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 820px"><thead><tr><sc-for list="{{ cur.cols }}" as="c" hint-placeholder-count="5"><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">{{ c }}</th></sc-for><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Situação</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px"></th></tr></thead>
+          <tbody><sc-for list="{{ rows }}" as="r" hint-placeholder-count="5"><tr style="{{ r.rowStyle }}">
+            <td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600"><span style="{{ r.dot }}"></span>{{ r.c0 }}</span><span style="display: block; font-size: 12px; color: #5F6C88">{{ r.note }}</span></td>
+            <sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="4"><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ x }}</td></sc-for>
+            <td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><span style="{{ r.badge }}">{{ r.st }}</span></td>
+            <td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; text-align: right; white-space: nowrap"><button onClick="{{ r.edit }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Editar</button> <button onClick="{{ r.toggle }}" style="min-height: 36px; padding: 0 6px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ r.toggleLabel }}</button> <button onClick="{{ r.del }}" style="min-height: 36px; padding: 0 6px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: #B42318">Excluir</button></td>
+          </tr></sc-for></tbody></table>
+        </div>
+      </div>
+
+      <!-- A05 Clientes e pedidos -->
+      <div style="{{ cliShow }}">
+        <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Clientes e pedidos</h1>
+        <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 14px">Para resolver chamados: reenviar ingresso, corrigir nome, abrir reembolso, atender pedidos da LGPD.</p>
+        <div style="display: flex; gap: 10px; margin-bottom: 14px"><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; max-width: 420px" value="maria.silva@email.com" aria-label="Buscar cliente"><button onClick="{{ search }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Buscar</button></div>
+        <span style="font-size: 13px; color: #5F6C88">Busca por nome, e-mail, CPF ou nº do pedido.</span>
+        <div style="{{ cliRes }}; margin-top: 12px">
+          <div style="display: grid; grid-template-columns: 300px 1fr; gap: 16px">
+            <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+              <strong style="font-size: 18px">Maria Silva</strong>
+              <span>maria.silva@email.com</span><span>(31) 98888-1234</span><span>CPF ***.456.789-**</span>
+              <span style="font-size: 13px; color: #5F6C88">Cliente desde 10/11/2025 · 3 pedidos</span>
+              <div style="border-top: 1px solid #DDE5F2; padding-top: 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600">Consentimentos</span><span>✓ Termos v3 · 02/12/2026</span><span>✓ Novidades por e-mail</span></div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px"><button onClick="{{ lgpdExport }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Exportar dados</button><button onClick="{{ lgpdAnon }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: #B42318">Anonimizar</button></div>
+            </div>
+            <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
+              <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px"><thead><tr><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Pedido</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Evento e itens</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Valor</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Situação</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px"></th></tr></thead>
+              <tbody><sc-for list="{{ orders }}" as="o" hint-placeholder-count="3"><tr><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; font-family: 'JetBrains Mono', monospace; font-size: 13px">{{ o.id }}<span style="display: block; font-family: Inter, sans-serif; font-size: 12px; color: #5F6C88">{{ o.date }}</span></td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ o.what }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; white-space: nowrap">{{ o.val }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><span style="{{ o.badge }}">{{ o.st }}</span></td>
+                <td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; text-align: right; white-space: nowrap"><button onClick="{{ o.resend }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Reenviar</button> <button onClick="{{ o.rename }}" style="min-height: 36px; padding: 0 6px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Corrigir nome</button> <button onClick="{{ o.refund }}" style="min-height: 36px; padding: 0 6px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Reembolso</button></td></tr></sc-for></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div role="status" style="{{ toastStyle }}">{{ toast }}</div>
+    </section>
+  </main>
+
+  <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(11,21,51,0.45); display: flex; justify-content: flex-end; z-index: 5">
+      <div role="dialog" aria-label="{{ cur.add }}" style="width: 100%; max-width: 560px; background: #FFFFFF; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; font-weight: 700">{{ drawerTitle }}</h2><button onClick="{{ close }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+
+        <div style="{{ f.loc }}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Nome *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: UNIFEMM — Auditório principal" value="{{ form.name }}"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">CEP *<span style="display: flex; gap: 6px"><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.cep }}" placeholder="00000-000"><button onClick="{{ cep }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Buscar</button></span><span style="font-weight: 400; font-size: 12px">Preenche endereço, bairro e cidade.</span></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Número<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.num }}" placeholder="Ex.: 2765"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Endereço<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.addr }}" placeholder="Preenchido pelo CEP"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Complemento<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.comp }}" placeholder="Ex.: Bloco A"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Bairro<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.bairro }}"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Cidade/UF<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.cidade }}"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Fuso horário<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>America/Sao_Paulo</option><option>America/Manaus</option><option>America/Cuiaba</option><option>America/Rio_Branco</option><option>America/Noronha</option></select></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Capacidade máxima (alvará) *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.cap }}" inputmode="numeric"><span style="font-weight: 400; font-size: 12px">Nenhuma sessão passa deste número.</span></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Estacionamento<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>Sim, gratuito</option><option>Sim, pago</option><option>Não</option></select></label>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Acessibilidade<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ acc }}" as="a" hint-placeholder-count="3"><button onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="{{ a.style }}">{{ a.label }}</button></sc-for></div></div>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Observações para o comprador<textarea style="padding: 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; min-height: 64px" placeholder="Ex.: portões abrem 45 min antes; entrada pela Av. Marechal Castelo Branco">{{ form.obs }}</textarea><span style="font-weight: 400; font-size: 12px">Aparece na página do evento e no e-mail do ingresso.</span></label>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; grid-column: 1 / -1">Foto do local<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px dashed #CBD5E1; border-radius: 8px; background: #F4F7FC; font-weight: 400"><div style="{{ form.fotoStyle }}" role="img" aria-label="Foto do local"></div><span style="font-size: 13px; color: #5F6C88; flex: 1">{{ form.fotoTxt }}</span><button onClick="{{ foto }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ form.fotoBtn }}</button></div></div>
+        </div></div>
+
+        <div style="{{ f.tipo }}"><div style="display: flex; flex-direction: column; gap: 12px">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Nome *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: Meia-entrada estudante" value="{{ form.name }}"></label>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Regra de preço *<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ priceRule }}" as="p" hint-placeholder-count="4"><button onClick="{{ p.pick }}" style="{{ p.style }}">{{ p.label }}</button></sc-for></div></div>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Grupo com direito<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ form.grp }}" placeholder="Ex.: estudantes"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Documentos aceitos (aparece na página do evento e no check-in)<textarea style="min-height: 120px; padding: 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; min-height: 80px">{{ form.docs }}</textarea></label>
+          <button onClick="{{ toggleCota }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ cotaSw.track }}"><span style="{{ cotaSw.knob }}"></span></span>Entra na cota de meia-entrada (40%, Lei 12.933/2013)</button>
+          <button onClick="{{ toggleConf }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ confSw.track }}"><span style="{{ confSw.knob }}"></span></span>Portaria confere o documento (alerta no check-in)</button>
+        </div></div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: auto"><button onClick="{{ close }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Cancelar</button><button onClick="{{ save }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; border-top: 1px solid #DDE5F2; background: #FFFFFF; font-size: 13px; color: #5F6C88"><span style="display: flex; align-items: center; gap: 10px"><strong style="color: #0D1B4B">Gestão de Shows</strong><span>um projeto</span><span style="padding: 10px; margin: -10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144.10 40.54" height="28" style="height:28px;width:auto;display:block" focusable="false" role="img" aria-label="M&amp;S do Brasil"><g transform="scale(0.8445) translate(-4,-8)"><path fill-rule="evenodd" d="M26.59 55.41 L26.89 55.66 L27.23 55.85 L27.61 55.96 L28 56 L28.39 55.96 L28.77 55.85 L29.11 55.66 L29.41 55.41 L38.59 46.24 L35.76 43.41 L28 51.17 L8.83 32 L28 12.83 L47.17 32 L41.41 37.76 L44.24 40.59 L51.41 33.41 L51.66 33.11 L51.85 32.77 L51.96 32.39 L52 32 L51.96 31.61 L51.85 31.23 L51.66 30.89 L51.41 30.59 L29.41 8.59 L29.11 8.34 L28.77 8.15 L28.39 8.04 L28 8 L27.61 8.04 L27.23 8.15 L26.89 8.34 L26.59 8.59 L4.59 30.59 L4.34 30.89 L4.15 31.23 L4.04 31.61 L4 32 L4.04 32.39 L4.15 32.77 L4.34 33.11 L4.59 33.41 Z" fill="#0D1B4B"/><path fill-rule="evenodd" d="M50.59 55.41 L50.89 55.66 L51.23 55.85 L51.61 55.96 L52 56 L52.39 55.96 L52.77 55.85 L53.11 55.66 L53.41 55.41 L75.41 33.41 L75.66 33.11 L75.85 32.77 L75.96 32.39 L76 32 L75.96 31.61 L75.85 31.23 L75.66 30.89 L75.41 30.59 L53.41 8.59 L53.11 8.34 L52.77 8.15 L52.39 8.04 L52 8 L51.61 8.04 L51.23 8.15 L50.89 8.34 L50.59 8.59 L41.41 17.76 L44.24 20.59 L52 12.83 L71.17 32 L52 51.17 L32.83 32 L38.59 26.24 L35.76 23.41 L28.59 30.59 L28.34 30.89 L28.15 31.23 L28.04 31.61 L28 32 L28.04 32.39 L28.15 32.77 L28.34 33.11 L28.59 33.41 Z" fill="#0891B2"/></g><g transform="translate(70.80,0)"><g transform="translate(0,24.74)"><path d="M2.06 0H6.38V-12.62C6.38 -14.28 6.29 -16.85 6.24 -19.29C7.11 -16.62 7.94 -14.06 8.45 -12.62L13.2 0H16.78L21.5 -12.62C22.03 -14.13 22.88 -16.85 23.76 -19.64C23.69 -17.1 23.61 -14.36 23.61 -12.62V0H27.92V-24.74H21.58L16.85 -11.74C16.4 -10.36 15.61 -7.89 15.02 -5.96C14.44 -7.89 13.65 -10.36 13.18 -11.74L8.37 -24.74H2.06Z" fill="#0D1B4B"/><path transform="translate(29.98)" d="M9.16 0.35C11.49 0.35 13.86 -0.43 15.52 -1.83L17.12 0H21.73L18.11 -4.25C19.57 -6.21 20.25 -8.77 20.25 -11.57H16.58C16.58 -10.03 16.19 -8.57 15.51 -7.3L10.94 -12.67L12.55 -13.83C14.73 -15.42 15.84 -17.32 15.84 -19.44C15.84 -22.63 13.33 -25.02 9.58 -25.02C5.71 -25.02 3.1 -22.5 3.1 -18.99C3.1 -17 3.97 -15.42 5.73 -13.2C2.32 -10.74 1.05 -9.13 1.05 -6.57C1.05 -2.56 4.25 0.35 9.16 0.35ZM13.18 -4.52C12.04 -3.64 10.69 -3.12 9.35 -3.12C7.02 -3.12 5.21 -4.73 5.21 -6.72C5.21 -8.04 5.98 -9.01 7.54 -10.18L7.99 -10.51ZM8.75 -15.27C7.45 -16.88 6.91 -17.83 6.91 -18.91C6.91 -20.5 8.05 -21.55 9.58 -21.55C11.14 -21.55 12.19 -20.49 12.19 -19.22C12.19 -18.29 11.65 -17.3 10.41 -16.42Z" fill="#0891B2"/><path transform="translate(51.55)" d="M11.01 0.4C16.87 0.4 20.54 -2.52 20.54 -7.14C20.54 -10.77 18.23 -12.92 13.1 -14.06L10.59 -14.64C7.37 -15.39 6.09 -16.32 6.09 -17.98C6.09 -20 8.04 -21.42 10.77 -21.42C13.66 -21.42 15.56 -19.84 15.74 -17.23H19.91C19.76 -22.15 16.32 -25.13 10.79 -25.13C5.33 -25.13 1.69 -22.18 1.69 -17.76C1.69 -14.29 3.97 -12.12 8.92 -10.99L11.57 -10.39C14.88 -9.63 16.17 -8.62 16.17 -6.87C16.17 -4.7 14.13 -3.3 11.04 -3.3C7.6 -3.3 5.54 -5.08 5.51 -8.07H1.21C1.21 -2.77 4.88 0.4 11.01 0.4Z" fill="#0D1B4B"/></g><path transform="translate(0.80,40.54)" d="M3.35 0C5.68 0 7.05 -1.44 7.05 -3.83C7.05 -6.2 5.68 -7.64 3.4 -7.64H0.77V0ZM2.14 -1.18V-6.45H3.32C4.89 -6.45 5.7 -5.58 5.7 -3.83C5.7 -2.07 4.89 -1.18 3.29 -1.18ZM13.67 0.1C15.67 0.1 17.18 -1.35 17.18 -3.81C17.18 -6.29 15.67 -7.74 13.67 -7.74C11.67 -7.74 10.16 -6.29 10.16 -3.81C10.16 -1.35 11.67 0.1 13.67 0.1ZM13.67 -1.12C12.42 -1.12 11.54 -2.08 11.54 -3.81C11.54 -5.56 12.42 -6.52 13.67 -6.52C14.92 -6.52 15.8 -5.57 15.8 -3.81C15.8 -2.07 14.92 -1.12 13.67 -1.12ZM25.22 0H28.3C30.05 0 30.91 -0.89 30.91 -2.08C30.91 -3.24 30.09 -3.91 29.28 -3.95V-4.03C30.02 -4.2 30.61 -4.73 30.61 -5.66C30.61 -6.79 29.8 -7.64 28.14 -7.64H25.22ZM26.59 -1.14V-3.39H28.13C28.99 -3.39 29.52 -2.87 29.52 -2.18C29.52 -1.58 29.1 -1.14 28.09 -1.14ZM26.59 -4.38V-6.5H28C28.82 -6.5 29.24 -6.07 29.24 -5.48C29.24 -4.8 28.69 -4.38 27.97 -4.38ZM34.2 0H35.56V-2.8H36.99L38.49 0H40.03L38.37 -3.04C39.27 -3.39 39.74 -4.16 39.74 -5.19C39.74 -6.65 38.81 -7.64 37.05 -7.64H34.2ZM35.56 -3.94V-6.49H36.84C37.88 -6.49 38.34 -6.01 38.34 -5.19C38.34 -4.38 37.88 -3.94 36.85 -3.94ZM42.58 0H44.08L44.71 -1.89H47.56L48.21 0H49.72L46.99 -7.64H45.25ZM45.07 -2.99 45.39 -3.97C45.6 -4.65 45.84 -5.51 46.11 -6.57C46.39 -5.52 46.63 -4.67 46.86 -3.97L47.19 -2.99ZM55.47 0.12C57.29 0.12 58.36 -0.8 58.36 -2.14C58.36 -3.48 57.25 -4.07 56.12 -4.34L55.4 -4.52C54.78 -4.68 54.1 -4.93 54.1 -5.57C54.1 -6.15 54.62 -6.58 55.48 -6.58C56.31 -6.58 56.86 -6.2 56.93 -5.55H58.26C58.22 -6.82 57.14 -7.74 55.51 -7.74C53.91 -7.74 52.72 -6.84 52.72 -5.49C52.72 -4.41 53.47 -3.77 54.75 -3.44L55.61 -3.21C56.44 -3 56.99 -2.75 56.99 -2.15C56.99 -1.5 56.36 -1.05 55.46 -1.05C54.6 -1.05 53.92 -1.44 53.85 -2.25H52.51C52.57 -0.74 53.69 0.12 55.47 0.12ZM63.04 -7.64H61.67V0H63.04ZM66.63 0H71.37V-1.15H68V-7.64H66.63Z" fill="#0D1B4B"/></g></svg>
+</span></span><span>Protótipo · identidade M&amp;S v0.7 (aprovada)</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+
+const pill = (on) => 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
+const badge = (k) => 'display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;' + ({ ok: 'background:#E5F5EC;color:#047857', warn: 'background:#FFF4E0;color:#6B3E00', err: 'background:#FDECEA;color:#B42318', neu: 'background:#F4F7FC;color:#5F6C88', inf: 'background:#E6F3FA;color:#0369A1', blue: 'background:#E6EDFA;color:#1E3A8A' })[k];
+const sideBtn = (on) => 'display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:8px;text-align:left;font:inherit;font-size:14px;cursor:pointer;background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
+const tabBtn = (on) => 'min-height:44px;padding:0 14px;border:0;border-bottom:3px solid ' + (on ? '#1D4ED8' : 'transparent') + ';background:none;font:inherit;font-size:14px;cursor:pointer;color:' + (on ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (on ? '700' : '500');
+const sw = (on) => ({ track: 'flex:none;width:44px;height:26px;border-radius:999px;position:relative;background:' + (on ? '#1D4ED8' : '#CBD5E1'), knob: 'position:absolute;top:3px;left:' + (on ? '21px' : '3px') + ';width:20px;height:20px;border-radius:50%;background:#FFFFFF' });
+const show = (on) => on ? 'display:block' : 'display:none';
+const showf = (on) => on ? 'display:flex' : 'display:none';
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { sec: 'loc', drawer: false, edit: -1, stF: 'Ativos', err: '', toast: '', found: true,
+      accs: ['Rampa', 'Banheiro adaptado'], color: 0, accArea: false, rule: '50% da inteira', cota: true, conf: true, addr: '', foto: false, 
+      data: {
+        loc: [
+          { c0: 'UNIFEMM — Auditório principal', note: 'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG', det: { cep: '35701-242', rua: 'Av. Marechal Castelo Branco', num: '2765', comp: 'Auditório principal', bairro: 'Santo Antônio', cidade: 'Sete Lagoas/MG', obs: 'Portões abrem 45 min antes. Estacionamento do campus.', foto: true }, cells: ['600', 'Rampa · Banheiro adaptado', '3 (1 publicado)'], used: 3, on: true },
+          { c0: 'Sede Expressar — Salão de apresentações', note: 'Rua das Acácias, 250 · Centro · Sete Lagoas/MG', det: { cep: '35700-000', rua: 'Rua das Acácias', num: '250', comp: '', bairro: 'Centro', cidade: 'Sete Lagoas/MG', obs: '', foto: false }, cells: ['150', 'Rampa', '0'], used: 0, on: true }
+        ],
+        tipo: [
+          { c0: 'Inteira', note: 'Sem documento', cells: ['100% da inteira', '—', '—'], used: 3, on: true },
+          { c0: 'Meia-entrada estudante', note: 'Carteira de Identificação Estudantil (CIE) válida', cells: ['50% da inteira', 'Sim', 'Confere'], used: 2, on: true },
+          { c0: 'Meia-entrada idoso', note: 'Documento oficial com foto (60 anos ou mais)', cells: ['50% da inteira', 'Sim', 'Confere'], used: 2, on: true },
+          { c0: 'Meia ID Jovem', note: 'Identidade Jovem válida', cells: ['50% da inteira', 'Sim', 'Confere'], used: 0, on: true },
+          { c0: 'Promocional', note: 'Ex.: primeiros 50 ingressos', cells: ['Valor fixo', '—', '—'], used: 1, on: true }
+        ]
+      } };
+  }
+  renderVals() {
+    const s = this.state;
+    const SECS = [['loc', 'Locais', 'A01'], ['tipo', 'Tipos de entrada', 'A02'], ['cli', 'Clientes e pedidos', 'A04']];
+    const CUR = {
+      loc: { title: 'Locais', sub: 'Nome, endereço, capacidade do alvará, acessibilidade e foto. Sem lugar marcado: o público senta em qualquer lugar, até a capacidade de cada sessão.', add: 'Novo local', cols: ['Local', 'Capacidade', 'Acessibilidade', 'Eventos'] },
+      tipo: { title: 'Tipos de entrada', sub: 'Inteira, meias-entradas e promocionais, com regra de preço e documentos exigidos.', add: 'Novo tipo', cols: ['Tipo', 'Preço', 'Cota de meia', 'Portaria'] },
+      cli: { title: '', sub: '', add: '', cols: [] }
+    }[s.sec];
+    const say = (t) => this.setState({ toast: t, err: '' });
+    const list = s.data[s.sec] || [];
+    const setRow = (i, patch) => this.setState({ data: { ...s.data, [s.sec]: list.map((x, j) => j === i ? { ...x, ...patch } : x) } });
+    const rows = list.map((r, i) => ({ ...r }))
+      .map((r, i) => ({ ...r, i }))
+      .filter(r => s.stF === 'Todos' || (s.stF === 'Ativos' ? r.on : !r.on))
+      .map(r => ({
+        c0: r.c0, note: r.note, cells: r.cells,
+        dot: r.color ? 'display:inline-block;width:14px;height:14px;border-radius:4px;background:' + r.color : 'display:none',
+        st: r.on ? 'Ativo' : 'Inativo', badge: badge(r.on ? 'ok' : 'neu'), rowStyle: r.on ? '' : 'opacity:0.7',
+        toggleLabel: r.on ? 'Inativar' : 'Reativar',
+        toggle: () => { setRow(r.i, { on: !r.on }); },
+        edit: () => this.setState({ drawer: true, edit: r.i, foto: false }),
+        del: () => r.used ? this.setState({ err: '"' + r.c0 + '" está em uso (' + r.cells[r.cells.length - 1] + ') e não pode ser excluído. Use "Inativar": some das novas escolhas e continua nos históricos.', toast: '' })
+                          : this.setState({ data: { ...s.data, [s.sec]: list.filter((_, j) => j !== r.i) }, toast: '"' + r.c0 + '" excluído. Registrado na auditoria.', err: '' })
+      }));
+    const editing = s.edit >= 0 && list[s.edit] ? list[s.edit] : null;
+    const det = editing && editing.det ? editing.det : {};
+    const temFoto = s.foto || !!det.foto;
+    const mk = (key, arr) => arr.map(o => ({ label: o, style: pill(s[key] === o), pick: () => this.setState({ [key]: o }) }));
+    return {
+      secs: SECS.map(([k, l, c]) => ({ label: l, code: c, style: sideBtn(s.sec === k), go: () => this.setState({ sec: k, err: '', toast: '', drawer: false, edit: -1 }) })),
+      cur: CUR, rows, listShow: show(s.sec !== 'cli'), cliShow: show(s.sec === 'cli'),
+      stF: ['Ativos', 'Inativos', 'Todos'].map(f => ({ label: f, style: pill(s.stF === f), pick: () => this.setState({ stF: f }) })),
+      err: s.err, errShow: show(!!s.err),
+      drawer: s.drawer, drawerTitle: editing ? 'Editar · ' + editing.c0 : CUR.add,
+      openNew: () => this.setState({ drawer: true, edit: -1, addr: '', foto: false }), close: () => this.setState({ drawer: false }),
+      f: { loc: show(s.sec === 'loc'), tipo: show(s.sec === 'tipo') },
+      form: { name: editing ? editing.c0 : '', cep: det.cep || (s.addr ? '35701-242' : ''), num: det.num || '', addr: det.rua || s.addr, comp: det.comp || '', bairro: det.bairro || (s.addr ? 'Santo Antônio' : ''), cidade: det.cidade || (s.addr ? 'Sete Lagoas/MG' : ''), obs: det.obs || '', cap: editing ? editing.cells[0] : '',
+        fotoStyle: 'flex:none;width:96px;height:64px;border-radius:6px;' + (temFoto ? 'background:linear-gradient(135deg,#1E3A8A,#0891B2)' : 'background:#FFFFFF;border:1px solid #DDE5F2'),
+        fotoTxt: temFoto ? 'foto-local.jpg · aparece na página do evento' : 'JPG, PNG ou WebP, até 5 MB. Opcional.', fotoBtn: temFoto ? 'Trocar foto' : 'Escolher foto', grp: editing && s.sec === 'tipo' ? 'estudantes' : '', docs: editing && s.sec === 'tipo' ? editing.note : '' },
+      cep: () => this.setState({ addr: 'Av. Marechal Castelo Branco' }), foto: () => this.setState({ foto: true }),
+      acc: ['Rampa', 'Banheiro adaptado', 'Elevador'].map(a => ({ label: a, on: s.accs.includes(a) ? 'true' : 'false', style: pill(s.accs.includes(a)), pick: () => this.setState({ accs: s.accs.includes(a) ? s.accs.filter(x => x !== a) : s.accs.concat([a]) }) })),
+      priceRule: mk('rule', ['100% da inteira', '50% da inteira', 'Valor fixo', 'Gratuito']),
+      toggleCota: () => this.setState({ cota: !s.cota }), cotaSw: sw(s.cota),
+      toggleConf: () => this.setState({ conf: !s.conf }), confSw: sw(s.conf),
+      save: () => {
+        if (s.sec === 'cli') return;
+        if (editing) return this.setState({ drawer: false, toast: '"' + editing.c0 + '" atualizado. Vale para eventos futuros; eventos publicados mantêm o nome da época da venda.' });
+        const novo = { loc: { c0: 'Novo local', note: s.addr || 'Endereço a completar', cells: ['—', s.accs.join(' · ') || '—', '0'], used: 0, on: true }, tipo: { c0: 'Novo tipo', note: '', cells: [s.rule, s.cota ? 'Sim' : '—', s.conf ? 'Confere' : '—'], used: 0, on: true } }[s.sec];
+        this.setState({ drawer: false, data: { ...s.data, [s.sec]: [novo].concat(list) }, toast: 'Cadastro salvo e registrado na auditoria.' });
+      },
+      cliRes: show(s.found), search: () => this.setState({ found: true }),
+      orders: [
+        { id: '#48213', date: '02/12/2026 · Pix', what: 'Festival Expressar 2026 · Sáb 19/12 16:30 · 2 Inteira', val: 'R$ 160,00', st: 'Pago', badge: badge('ok') },
+        { id: '#48102', date: '15/09/2026 · Pix', what: 'Festival Expressar 2026 · Kit Expressar 2026 (2 cupons: 100% × 5 usos + 20% × 10 usos, qualquer sessão, 3 usos feitos)', val: 'R$ 400,00', st: 'Pago', badge: badge('ok') },
+        { id: '#47011', date: '10/11/2025 · Cartão 3x', what: 'Festival Expressar 2025 · Sáb 13/12 · 1 Meia', val: 'R$ 35,00', st: 'Reembolsado', badge: badge('neu') }
+      ].map(o => ({ ...o, resend: () => say('Ingresso do pedido ' + o.id + ' reenviado para maria.silva@email.com.'), rename: () => say('Nome do participante pode ser corrigido até o check-in. Alteração vai para a auditoria.'), refund: () => say('Reembolso aberto para ' + o.id + ' na fila do Financeiro.') })),
+      lgpdExport: () => say('Arquivo com os dados de Maria Silva gerado. Exportação registrada na auditoria.'),
+      lgpdAnon: () => say('Anonimização exige confirmação: pedidos ficam para o fiscal, sem nome, e-mail e CPF.'),
+      toast: s.toast, toastStyle: s.toast ? 'padding:12px 14px;border-radius:8px;background:#0D1B4B;color:#FFFFFF;font-size:14px' : 'display:none'
+    };
+  }
+}
+</script>
+</body>
+</html>
