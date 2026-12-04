@@ -654,7 +654,7 @@ class Component extends DCLogic {
         { data: 'Sáb 19/12/2026', ini: '16:30', fim: '18:30', port: '15:45' },
         { data: 'Dom 20/12/2026', ini: '16:30', fim: '18:30', port: '15:45' }], cap: null,
       tickets: [clone(this.BASE)], form: null, modelo: 'inteiraMeia',
-      lotes: false, lg: { n: '3', qtd: '200', preco: '80', aum: '20', tipo: 'pct', arred: true, virada: 'esgotar', modo: 'subst' }, pub: false, vendidos: [412, 365], nome: 'Festival Expressar 2026 — Além da Terra do Nunca', cat: 'Dança', fix: false, imgFail: false, prevMobile: false, kitOk: false,
+      lotes: false, lg: { n: '3', qtd: '200', preco: '80', aum: '20', tipo: 'pct', arred: true, virada: 'esgotar', modo: 'subst' }, pub: false, vendidos: [412, 365], nome: 'Festival Expressar 2026 — Além da Terra do Nunca', cat: 'Dança', fix: false, imgFail: false, prevMobile: false, kitOk: false, kitTbd: '',
       cupom: false, preview: false, bank: false, coupon: null, code: 'EXPR10-K7P2', vale: 'ambas'
     };
   }
@@ -949,7 +949,8 @@ class Component extends DCLogic {
       prevSale: tOk ? 'Ingressos a partir de 10/11/2026 às 10:00 · Kits à venda de 20/09 a 20/10' : 'Vendas em breve · Kits à venda de 20/09 a 20/10',
       estados: (() => {
         const bKit = [!s.kitOk && 'nenhum kit cadastrado (crie em Kits)', !s.bank && 'conta de recebimento não testada'].filter(Boolean);
-        const bTkt = [!tOk && 'nenhum ingresso cadastrado', !s.bank && hasT && s.tickets.some(t => precoInteira(t) > 0) && 'conta de recebimento não testada'].filter(Boolean);
+        // kitTbd = nome do kit com desconto a definir: bloqueia a venda de ingressos até o desconto ser definido (K03)
+        const bTkt = [!tOk && 'nenhum ingresso cadastrado', !s.bank && hasT && s.tickets.some(t => precoInteira(t) > 0) && 'conta de recebimento não testada', s.kitOk && s.kitTbd && s.kitTbd + ' com desconto a definir — defina em Kits'].filter(Boolean);
         return [
           { t: 'Página do evento', estado: ready ? 'Publica agora' : 'Bloqueada', badge: BADGE(ready ? 'ok' : 'off'), det: ready ? 'Ao clicar em Publicar, a página fica no ar com as vendas no estado abaixo.' : 'Resolva os itens de "Para publicar".', temBloq: false, bloq: '' },
           { t: 'Venda de kits', estado: bKit.length ? 'Fechada' : 'Agendada', badge: BADGE(bKit.length ? 'off' : 'ag'), det: 'Por data: 20/09/2026 10:00 a 20/10/2026 23:59.', temBloq: bKit.length > 0, bloq: 'Não pode abrir: ' + bKit.join('; ') + '.' },
