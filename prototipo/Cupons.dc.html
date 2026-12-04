@@ -162,10 +162,11 @@ class Component extends DCLogic {
     super(p);
     this.state = {
       drawer: false, done: false, more: false, dup: false, type: 'pct', code: 'EXPR10-K7P2', copied: '', tipo: 'Todos', toast: '',
-      // cortesias emitidas em Eventos › Painel › Cortesias (E03): 100%, uso único, nominal; st: uso = usado, env = aguardando compra, canc = cancelado
+      // cortesias emitidas em Eventos › Painel › Cortesias (E03): 100%, uso único, nominal; st: uso = usado, env = enviado (aguardando a compra do convidado), canc = cancelado
       corts: [
         { code: 'CORT-7K2P', nome: 'João Pires', st: 'uso' }, { code: 'CORT-3M9A', nome: 'Lia Mota', st: 'uso' }, { code: 'CORT-Q4T8', nome: 'Ana Prado', st: 'uso' },
-        { code: 'CORT-H6W1', nome: 'Bruno Teles', st: 'env', active: true }, { code: 'CORT-Z8R5', nome: 'Carla Nunes', st: 'env', active: true }, { code: 'CORT-B2N7', nome: 'Marcos Dias', st: 'canc' }],
+        { code: 'CORT-H6W1', nome: 'Bruno Teles', st: 'env', active: true }, { code: 'CORT-Z8R5', nome: 'Carla Nunes', st: 'env', active: true }, { code: 'CORT-B2N7', nome: 'Marcos Dias', st: 'canc' },
+        { code: 'CORT-A1F4', nome: 'Rita Alves', st: 'uso' }, { code: 'CORT-C5J2', nome: 'Paulo Lima', st: 'uso' }, { code: 'CORT-D8L6', nome: 'Sônia Reis', st: 'uso' }, { code: 'CORT-E3M8', nome: 'Tiago Ramos', st: 'uso' }, { code: 'CORT-F9P1', nome: 'Vera Campos', st: 'uso' }, { code: 'CORT-G2S5', nome: 'Hugo Faria', st: 'uso' }],
       rows: [
         { code: 'EXPRESSAR10', event: 'Festival Expressar 2026', disc: '10%', uses: '8 / 100', active: true },
         { code: 'FAMILIA20', event: 'Festival Expressar 2026', disc: 'R$ 20,00', uses: '3 / ∞', active: true },
@@ -206,13 +207,12 @@ class Component extends DCLogic {
     });
     const rows = (s.tipo === 'Cortesia' ? [] : promo).concat(s.tipo === 'Promocional' ? [] : cort);
     const cnt = k => s.corts.filter(c => c.st === k).length;
-    // 6 cortesias anteriores, todas usadas, ficam fora da lista (como em E03)
-    const cTot = s.corts.length + 6, cUsed = cnt('uso') + 6;
+    const cTot = s.corts.length, cUsed = cnt('uso');
     return {
       rows,
       tipos: ['Todos', 'Promocional', 'Cortesia'].map(t => ({ label: t, on: s.tipo === t ? 'true' : 'false', style: pill(s.tipo === t) + ';padding:0 14px', pick: () => this.setState({ tipo: t, toast: '' }) })),
       showCortNote: s.tipo !== 'Promocional',
-      cortNote: 'Cortesias do Festival Expressar 2026: ' + cTot + ' emitidas · ' + cUsed + ' usadas · ' + cnt('env') + ' aguardando compra · ' + cnt('canc') + (cnt('canc') === 1 ? ' cancelada' : ' canceladas') + '. Mostrando ' + s.corts.length + ' (as outras 6 já foram usadas). Para emitir, use Eventos › Painel › Cortesias.',
+      cortNote: 'Cortesias do Festival Expressar 2026: ' + cTot + ' emitidas · ' + cUsed + ' usadas · ' + cnt('env') + ' enviadas · ' + cnt('canc') + (cnt('canc') === 1 ? ' cancelada' : ' canceladas') + '. Para emitir, use Eventos › Painel › Cortesias.',
       toast: s.toast, toastOn: !!s.toast,
       drawer: s.drawer, form: s.drawer && !s.done, done: s.done,
       drawerTitle: s.done ? 'Cupom criado' : 'Novo cupom',

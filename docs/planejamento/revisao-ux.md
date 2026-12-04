@@ -22,7 +22,7 @@ Situação em 04/12/2026. Os achados vêm da leitura das HUs, dos fluxos e do c�
 - Mudança depois de vendas mostra aviso; capacidade menor que os ingressos comprados mostra aviso importante (HU-015).
 - Kit com desconto a definir bloqueia a venda de ingressos; o comprador nunca vê cupom a definir na compra (HU-162).
 - "Ingresso para entrada" fica salvo no aparelho e abre sem internet (HU-056).
-- Cortesia é feita via cupom de 100% ou via kit emitido sem cobrança (HU-035).
+- Cortesia é feita via cupom de 100% ou via kit emitido sem cobrança (HU-035); kit sem cobrança conta como vendido; cupom de cortesia aparece como "Enviado" até a compra e todos ficam em Cupons.
 
 ## Componentes reutilizáveis em Django
 

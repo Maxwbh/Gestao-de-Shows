@@ -114,7 +114,7 @@ Lado do comprador, nesta ordem:
 | Local | Exemplo UNIFEMM, 600 lugares por sessão, sem setores; cadastro de local completo (HU-020) |
 | Porte | 2 eventos de 2 sessões, cerca de 400 ingressos vendidos por sessão |
 | Cupom de kit | Só na Inteira; com outro cupom ou na Meia: "Cupom não disponível para esta compra" (HU-164, HU-165) |
-| Cortesia | Via cupom de 100% (aparece também em Cupons) ou via kit sem cobrança para a conta do comprador; sem limite separado (HU-035) |
+| Cortesia | Via cupom de 100% (aparece também em Cupons) ou via kit sem cobrança para a conta do comprador, contado como kit vendido; situação "Enviado" até a compra; todos listados em Cupons; sem limite separado (HU-035) |
 | Limite por CPF | Não há (HU-112) |
 | Combo | Não há (HU-074 trata só da meia-entrada) |
 | Patrocinador e parceiros | Não há |
