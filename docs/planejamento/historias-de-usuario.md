@@ -312,7 +312,8 @@ E ele não aparece na vitrine pública
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Só publica se houver ao menos um tipo de ingresso ativo e, se houver ingresso pago, a conta de recebimento estiver configurada e testada (HU-007).
+- **Publicar não exige ingresso** (decisão do usuário, 04/12/2026): a venda de kits vem antes da venda de ingressos, então o evento pode ser publicado e vender kits sem ingresso cadastrado. Para publicar: nome e categoria, ao menos 1 imagem, local e ao menos 1 sessão válida. Para abrir a venda de kits: ao menos 1 kit e a conta de recebimento configurada e testada (HU-007). Para abrir a venda de ingressos: ao menos 1 ingresso ativo e, se houver ingresso pago, a conta de recebimento.
+- Publicar a página e abrir as vendas são controles separados (como no Odoo: publicar no site é um controle próprio). Publicado com as duas vendas fechadas, o evento mostra só as informações, "Vendas em breve" e a data da próxima abertura (HU-181).
 - Opção de visibilidade: **público** (vitrine e busca) ou **privado** (acessível só por link).
 - Gera URL amigável (slug) única.
 
@@ -332,6 +333,8 @@ E ele não aparece na vitrine pública
 
 **Critérios de aceite**
 - Cada sessão tem capacidade e ingressos próprios.
+- **Limites combinados** (referência: Odoo 20, "Múltiplos horários"): a capacidade da sessão é o limite geral; o máximo de Meias (HU-032) e as quantidades por lote valem dentro dele. A venda para no primeiro limite atingido. O máximo de Meias não reserva lugares para a Meia.
+- O comprador escolhe primeiro a sessão, com a disponibilidade de cada uma, e depois Inteira ou Meia (como no Odoo).
 - No assistente (T03), cada sessão tem **data\***, **horário de início\***, horário de término (opcional), abertura dos portões (opcional) e **capacidade da sessão\*** (padrão: capacidade do local; não pode passar dela). Botões: `+ Adicionar sessão`, `Duplicar` e `Remover` (some quando há uma só sessão).
 - Validação no campo: a data precisa estar no futuro e não pode haver duas sessões com a mesma data e horário de início.
 ```gherkin
@@ -498,6 +501,7 @@ E ao abri-lo continuo da última etapa preenchida
 - A prévia tem um aviso fixo "Pré-visualização — não publicado" e não permite compra.
 - O topo da página mostra o **carrossel** com as imagens na ordem definida no Básico (capa primeiro), com setas, pontos e troca automática opcional; os preços mostram o cupom de lançamento só no tipo em que ele vale (HU-130).
 - Link de prévia compartilhável com a equipe (só para usuários da organização).
+- A prévia mostra o estado das vendas ("Vendas em breve", "Kits à venda de … a …", "Ingressos a partir de …") e a lista de sessões com a disponibilidade, antes da escolha entre Inteira e Meia.
 
 ### HU-143 — Checklist de publicação · M · NV
 **Como** produtor, **quero** ver uma lista do que falta para publicar, **para** resolver tudo de uma vez.
@@ -507,10 +511,15 @@ E ao abri-lo continuo da última etapa preenchida
 
 <a href="../assets/telas/T05.png"><img src="../assets/telas/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
 
+<a href="../assets/telas/T05-sem-ingresso.png"><img src="../assets/telas/T05-sem-ingresso.png" alt="T05 · Checklist sem ingresso cadastrado (publica e vende kits)" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
-- Itens obrigatórios (ex.: "Adicione ao menos um ingresso", "Cadastre os dados bancários") com link direto para corrigir.
+- Itens obrigatórios em dois grupos, com link direto para corrigir:
+  - **Para publicar e vender kits** (bloqueiam a publicação): nome e categoria, ao menos 1 imagem, sessões e local, conta de recebimento.
+  - **Para abrir a venda de ingressos** (não bloqueiam a publicação): ao menos 1 ingresso. Enquanto faltar, a venda de ingressos fica fechada.
+- O checklist é calculado com os dados preenchidos e o servidor revalida tudo ao publicar e ao abrir cada venda.
 - Itens recomendados (ex.: "Adicione uma descrição com mais de 200 caracteres", "Configure a política de cancelamento") não bloqueiam a publicação.
 - O botão "Publicar" fica desabilitado enquanto houver item obrigatório pendente, com o motivo exibido.
 
@@ -562,6 +571,8 @@ E ao abri-lo continuo da última etapa preenchida
 - Evento pode ser publicado com vendas fechadas e contador "Vendas abrem em DD/MM às HH:MM".
 - Publicação e abertura acontecem automaticamente na hora agendada, com notificação ao produtor.
 - Promovida a **M** em 03/12/2026: a Expressar pode agendar a abertura e o fechamento da venda de kits e da venda de ingressos (HU-181).
+- Sugestão de datas no assistente (padrão da Expressar, 04/12/2026), editável: venda de kits abre 90 dias antes da 1ª sessão e fica 30 dias aberta; venda de ingressos abre 30 a 40 dias antes e vai até o início de cada sessão. Exemplo 2026: kits de 20/09 a 20/10; ingressos a partir de 10/11 às 10:00.
+- Um fechamento manual tem prioridade sobre o agendamento até alguém abrir de novo ou mudar o modo (HU-181). Se a data de abertura chegar antes de o evento ser publicado, a venda só abre quando o evento for publicado.
 
 ---
 
@@ -1776,7 +1787,7 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 ### HU-181 — Abrir e fechar a venda de kits e de ingressos · M · NV
 **Como** produtor, **quero** controlar separadamente quando a venda de kits e a venda de ingressos estão abertas, manualmente ou por data, **para** vender os kits primeiro e fazer caixa antes de contratar o espetáculo.
 
-> Origem: processo da Escola de Dança Expressar (cliente foco, 03/12/2026). Normalmente os kits abrem 90 a 120 dias antes e os ingressos cerca de 60 dias antes, mas **o calendário não é fixo**: o administrador decide (decisão de 03/12/2026).
+> Origem: processo da Escola de Dança Expressar (cliente foco, 03/12/2026). Normalmente a venda de kits abre cerca de 90 dias antes do espetáculo e dura cerca de 30 dias; depois abre a venda de ingressos, 30 a 40 dias antes (usuário, 04/12/2026). **O calendário não é fixo**: o administrador decide (decisão de 03/12/2026). Como a venda de kits vem antes, o ingresso não precisa estar cadastrado para publicar o evento e vender kits.
 
 **Critérios de aceite**
 - O evento tem dois controles independentes: **Venda de kits** e **Venda de ingressos**. Cada um tem dois modos:
@@ -1790,6 +1801,8 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - Quando a venda de ingressos abre pela primeira vez, cada titular de kit com cupom não usado recebe um e-mail com o link de "Meus kits" (HU-164).
 - Cada abertura e cada fechamento, manual ou automático, fica registrado na auditoria (HU-113) com quem fez e a hora.
 - Qualquer pessoa com o link compra o kit; não há validação de matrícula de aluno.
+- O painel do evento (E01) mostra três cartões separados: **Página do evento** (publicada, data e link), **Venda de kits** e **Venda de ingressos** (aberta/fechada, modo, datas e botão Abrir/Fechar venda). O estado não depende só de cor: o texto diz "Aberta" ou "Fechada".
+- Abrir a venda de ingressos exige ao menos 1 ingresso ativo (HU-012).
 
 ```gherkin
 Cenário: Fechar a venda de kits manualmente dentro do período agendado

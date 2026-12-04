@@ -45,9 +45,22 @@ O caso Expressar tem sessões em 19 e 20/12/2026. O MVP usa entrada livre, um in
 
 ## Pontos de produto para fechar
 
-- **Publicação informativa ou venda antecipada de kits.** HU-012 exige pelo menos um tipo de ingresso ativo. HU-181 admite vender kits primeiro. Definir se o ingresso precisa estar configurado com venda fechada ou se o evento pode ser publicado antes de configurar as modalidades. Essa decisão muda o checklist.
+- ~~**Publicação informativa ou venda antecipada de kits.**~~ **Decidido em 04/12/2026:** a venda de kits vem antes da venda de ingressos, então o ingresso não precisa estar configurado para publicar e vender kits. Calendário comum: kits abrem ~90 dias antes, por ~30 dias; ingressos abrem 30 a 40 dias antes. O checklist (HU-143) ficou em dois grupos: "Para publicar e vender kits" e "Para abrir a venda de ingressos"; HU-012, HU-147 e HU-181 atualizadas.
 - **Configuração por sessão.** Definir quais dados podem ser comuns (preço, modalidades, lotes) e quais podem ser substituídos em uma sessão. A HU-015 exige estoque independente.
 - **Alterações depois de vendas.** Definir se troca de local e diminuição de capacidade seguem o mesmo fluxo de adiamento e como tratar pedidos ativos. O protótipo deve mostrar impacto antes de confirmar.
 - **Agendamento.** Conectar a publicação programada da HU-147 com os estados independentes da HU-181, incluindo prioridade de fechamento manual e comportamento quando a data programada chega antes da publicação.
 
 A primeira validação deve percorrer T01 → T07 com o caso Expressar, reabrir o rascunho, bloquear uma configuração inválida e publicar com vendas fechadas. A implementação em Django deve usar o mesmo serviço de validação para montar o checklist e confirmar a publicação.
+
+## Referência: Odoo 20 (Eventos · Múltiplos horários)
+
+Comparação feita em 04/12/2026 com a documentação oficial do Odoo 20 (não executada em instância). Melhorias adotadas no protótipo:
+
+| Ideia do Odoo | Como ficou no Gestão de Shows |
+|---|---|
+| Um evento com vários horários (Multiple Slots) | Lista de sessões no assistente (T03), cada uma com capacidade própria (HU-015) |
+| Limite geral por horário + limite por tipo de ingresso, combinados | Capacidade da sessão é o limite geral; o máximo de Meias vale dentro dele e não reserva lugares (T04, HU-015/HU-032) |
+| Comprador escolhe o horário antes do ingresso | Prévia (T06) e compra mostram as sessões com a disponibilidade antes de Inteira/Meia (HU-142) |
+| Publicar no site é um controle próprio | Painel (E01) com três estados: Página do evento, Venda de kits e Venda de ingressos (HU-181) |
+
+O Odoo não tem o fluxo de kit vendido antes com cupons individuais; essa parte continua sendo regra própria (EP14 e HU-181).
