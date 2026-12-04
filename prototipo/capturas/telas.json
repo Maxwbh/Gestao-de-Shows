@@ -36,6 +36,7 @@
   ["KitsComprador.dc.html", "K06-gratuito", [], {"state": {"tab": "redeem", "rcase": "full", "sess": "dom", "step": "pay"}, "fit": true}],
   ["KitsComprador.dc.html", "K06-varios-cupons", [], {"state": {"tab": "redeem", "rcase": "multi", "sess": "dom"}, "fit": true}],
   ["KitsComprador.dc.html", "K06-cinco", [], {"state": {"tab": "redeem", "rcase": "mixed", "sess": "dom"}, "fit": true}],
+  ["KitsComprador.dc.html", "K06-sem-usos", [], {"state": {"tab": "redeem", "rcase": "usedc", "sess": "dom"}, "fit": true}],
   ["KitsComprador.dc.html", "K06-esgotado", [], {"state": {"tab": "redeem", "rcase": "full", "soldOut": true}, "fit": true}],
   ["KitsComprador.dc.html", "K07", [], {"state": {"tab": "redeem", "rcase": "pct", "sess": "sab", "qty": 2, "step": "pay", "pay": "card", "parc": 10}, "fit": true}],
   ["KitsComprador.dc.html", "K07-meia", [], {"state": {"tab": "redeem", "rcase": "meiak", "sess": "dom"}, "fit": true}],
@@ -108,5 +109,6 @@
   ["Kits.dc.html", "K02-evento", ["+ Criar kit"], {}],
   ["Kits.dc.html", "K02-modelo", ["+ Criar kit", "css=button:has-text('Festival Expressar 2026')", "Usar modelo Expressar"], {"state": {"cen": "nov01"}}],
   ["Kits.dc.html", "K02-datas-invertidas", [], {"state": {"drawer": true, "fSaleIni": "20/10/2026", "fSaleFim": "20/09/2026"}}],
-  ["Kits.dc.html", "K02-revisao", [], {"state": {"drawer": true, "review": true}}]
+  ["Kits.dc.html", "K02-revisao", [], {"state": {"drawer": true, "review": true}}],
+  ["Kits.dc.html", "K02-ilimitado", [], {"state": {"drawer": true, "lines": [{"qty": "5", "type": "pct", "val": "100"}, {"qty": "", "unl": true, "type": "pct", "val": "10"}]}}]
 ]
