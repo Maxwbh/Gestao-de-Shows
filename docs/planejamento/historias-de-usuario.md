@@ -751,7 +751,7 @@ E o produtor recebe notificação da virada
 **Critérios de aceite**
 - **Via cupom:** a cortesia é um cupom de 100%, de uso único e nominal (nome, e-mail), na Inteira, válido em qualquer sessão. O convidado recebe o cupom por e-mail, entra com a conta de comprador (HU-001) e compra o ingresso por R$ 0,00 na tela de compra normal. O cupom de cortesia aparece também na lista de Cupons (C01), com o tipo "Cortesia", onde pode ser pausado ou cancelado. Todos os cupons de cortesia do evento aparecem, inclusive os já usados (usuário, 04/12/2026).
 - Situação do cupom de cortesia: **Enviado** (aguardando a compra do convidado), **Usado**, **Pausado**, **Cancelado** ou **Expirado** (usuário, 04/12/2026).
-- **Via kit:** o administrador emite um kit sem cobrança (R$ 0,00) para a **conta de comprador** do titular, buscada pelo e-mail; sem conta, não emite e pede que a pessoa crie a conta no site (usuário, 04/12/2026). O kit emitido usa 1 kit do estoque do lote, **conta como kit vendido** (venda é venda, independente do preço; entra com R$ 0,00 no valor pago) e fica na auditoria (usuário, 04/12/2026). Os cupons seguem as regras do kit (HU-160 a HU-165).
+- **Via kit:** o administrador emite um kit sem cobrança (R$ 0,00) para a **conta de comprador** do titular, buscada pelo e-mail; sem conta, não emite e pede que a pessoa crie a conta no site (usuário, 04/12/2026). O kit emitido usa 1 kit do estoque do kit, **conta como kit vendido** (venda é venda, independente do preço; entra com R$ 0,00 no valor pago) e fica na auditoria (usuário, 04/12/2026). Os cupons seguem as regras do kit (HU-160 a HU-165).
 - A cortesia não reserva lugar: o ingresso só ocupa a capacidade da sessão quando o convidado compra com o cupom.
 - Não há limite separado de cortesias; o limite é a quantidade de cupons emitidos.
 - O cupom de cortesia pode ser cancelado enquanto não for usado. Cupom não usado até o fim das vendas expira.
@@ -1827,6 +1827,8 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 - O kit tem um ou mais **itens**. Cada item gera um cupom e define os usos (quantidade ou ilimitado, cada uso = 1 Inteira), a regra de desconto e a validade (HU-161). O cupom vale só na Inteira.
 - Não há quantidade fixa de kits nem modelos obrigatórios: qualquer combinação dos elementos configuráveis é aceita, desde que passe nas validações.
 - O cadastro precisa montar o **Kit Expressar** (item 100% com 5 usos + item X% com 10 usos, com X informado ou a definir) e os 5 exemplos adicionais.
+- **Kit não tem lote** (usuário, 04/12/2026): cada kit tem um preço e uma quantidade disponível. Para vender em outra condição (ex.: outro preço), o administrador cria **outro kit**.
+- **Editar kit com vendas** (usuário, 04/12/2026): só os dados de venda — descrição, quantidade disponível (nunca abaixo do já vendido) e período de venda. Preço, itens, usos, desconto e validade ficam travados, com o aviso "Kit com vendas: preço, cupons, usos e desconto não mudam. Para outra condição, crie um novo kit." Os cupons já gerados mantêm a regra. A exceção é definir o desconto a definir (HU-162). Toda edição vai para a auditoria (HU-103).
 - Botão opcional "Preencher com um exemplo" carrega uma configuração para o administrador ajustar; a primeira opção é "Kit Expressar (5 gratuitos + 10 com X%)".
 - Resumo em linguagem natural antes de salvar (ex.: "2 cupons por kit: 100% com 5 usos + 20% com 10 usos; cada uso vale 1 Inteira, em qualquer sessão" ou "… + desconto a definir com 10 usos").
 - Kit pode ser duplicado e pausado; kit com vendas não pode ter itens removidos.
@@ -1909,7 +1911,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 **Critérios de aceite**
 - O item com desconto "a definir" gera os cupons normalmente, com status **"Desconto a definir"** (ex.: o cupom de X% com 10 usos do Kit Expressar; o de 100% fica "Disponível").
-- **Enquanto algum kit do evento tiver desconto a definir, a venda de ingressos não abre** (usuário, 04/12/2026). Vale para a abertura manual e para a agendada (HU-181): o botão "Abrir venda" de ingressos fica desativado com o motivo ("Não pode abrir: Kit Expressar 2026 · 2º lote com desconto a definir — defina em Kits") e, na data agendada, a venda não abre e o painel avisa o administrador.
+- **Enquanto algum kit do evento tiver desconto a definir, a venda de ingressos não abre** (usuário, 04/12/2026). Vale para a abertura manual e para a agendada (HU-181): o botão "Abrir venda" de ingressos fica desativado com o motivo ("Não pode abrir: Kit Expressar 2026 com desconto a definir — defina em Kits") e, na data agendada, a venda não abre e o painel avisa o administrador.
 - O prazo para definir o desconto é sempre a abertura da venda de ingressos do evento; o cadastro do kit não tem data própria para isso (evento sem data de ingressos mostra "ainda sem data"). O bloqueio vale desde o cadastro: até a definição, a abertura manual também fica travada.
 - Com a venda de ingressos já aberta, o cadastro não aceita item com desconto "a definir": mostra "Desconto a definir: a venda de ingressos deste evento já está aberta; informe o %" (usuário, 04/12/2026). Como a venda só abre com todos os descontos definidos, nenhuma compra usa cupom com desconto a definir: não há compra sem desconto nem desconto retroativo.
 - O painel do kit mostra o alerta "Desconto pendente" com a data agendada da venda de ingressos e quantos cupons estão aguardando.
@@ -1937,7 +1939,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 - O kit aparece na página do evento em "Kits e pacotes"; o comprador paga o preço do kit pelo checkout normal, com os meios aceitos para kits (HU-007, HU-053/054/057), **sem taxa de conveniência**. Os cupons são gerados quando o pagamento é confirmado.
 - O comprador precisa estar logado (HU-001); os dados do titular (nome, CPF, e-mail) vêm da conta.
 - O administrador também pode emitir um kit sem cobrança para a conta de um comprador (cortesia via kit, HU-035).
-- A reserva do kit segue o tempo de reserva do carrinho (HU-050): enquanto o pagamento não é confirmado, o kit fica separado do estoque do lote; se a reserva expirar, volta ao estoque e o Pix ou link de cartão é cancelado.
+- A reserva do kit segue o tempo de reserva do carrinho (HU-050): enquanto o pagamento não é confirmado, o kit fica separado do estoque do kit; se a reserva expirar, volta ao estoque e o Pix ou link de cartão é cancelado.
 - Com o pagamento pendente, o pedido do kit aparece como **Aguardando pagamento**, com o prazo do Pix ou do link. Confirmado, a tela oferece **Ver meus cupons**, que abre "Meus kits" (HU-164) (matriz de UX do comprador, 04/12/2026).
 - O titular do kit recebe um e-mail com os cupons e o acesso à área "Meus kits".
 - Kit cancelado/estornado invalida os usos restantes dos seus cupons; ingressos já comprados com cupom seguem a política de cancelamento (HU-063). O comprador só pede reembolso do kit se nenhum uso foi feito (HU-082).
@@ -1966,6 +1968,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 - Em "Meus kits", os cupons **Disponíveis** ficam em destaque, no topo, com **Usar cupom** como ação principal; usados, expirados e cancelados ficam abaixo. "Usar cupom" abre a compra normal com o código preenchido. Se a venda de ingressos ainda estiver fechada, o botão dá lugar a "A venda de ingressos abre em DD/MM às HH:MM", quando a data é conhecida (matriz de UX do comprador, 04/12/2026). O titular também pode enviar o código a outras pessoas. Quem recebe precisa ter a própria conta de comprador para usar (HU-001).
 - Em "Meus kits" o titular vê cada cupom com o saldo de usos (ex.: "2 de 5 usados · restam 3"), a situação (Disponível, Desconto a definir — só antes da abertura da venda de ingressos, Esgotado, Expirado, Cancelado, Finalizado — substituído por outro código, HU-183) e a lista de usos (data, quem usou, sessão e pedido), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
 - **Cupom vazado ou com problema:** o comprador não cancela nem troca cupom. "Meus kits" mostra "Problema com um cupom? Fale com a organização", com o contato da produtora. O administrador resolve com **Regerar** (HU-183): o código antigo fica **Finalizado** e um novo código com os usos restantes vai para a conta do titular (usuário, 04/12/2026).
+- **Lembrete de usos restantes** (usuário, 04/12/2026): e-mail automático ao titular **7 dias e 1 dia antes do fim das vendas** de ingressos, com cada código Disponível, os usos restantes e o link de compra com o cupom aplicado. Não envia se não houver usos restantes. O modelo do e-mail fica em Configurações (HU-173).
 - O código usa o prefixo definido no cadastro do kit (ex.: `EXPR26-G4T7K`), sem permitir adivinhar outros códigos.
 
 ### HU-165 — Aplicar cupons de kit na compra de ingressos · M · NV
@@ -2129,7 +2132,7 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - O cartão do kit mostra o **preço total**, os **cupons com os usos** (Kit Expressar: "2 cupons: 100% para 5 ingressos + 20% para 10 ingressos"; com o percentual a definir, "desconto a definir antes da abertura da venda de ingressos") e a **janela de uso** dos cupons (da abertura da venda de ingressos até o fim das vendas) (matriz de UX do comprador, 04/12/2026).
 - Desde o início fica claro que **comprar o kit libera cupons, não ingressos**: "O kit não reserva lugar. Cada uso do cupom compra 1 ingresso Inteira na sessão que você escolher." O ingresso com QR Code só existe depois da compra para uma sessão (HU-165).
 - Kit esgotado ou fora do período de venda aparece como tal, por texto.
-- O comprador pode comprar **mais de um kit no mesmo pedido**, até o estoque do lote; recebe os cupons de cada kit (ex.: 2 Kits Expressar = 4 cupons, 2 de 100% com 5 usos e 2 de 20% com 10 usos) (usuário, 04/12/2026).
+- O comprador pode comprar **mais de um kit no mesmo pedido**, até o estoque do kit; recebe os cupons de cada kit (ex.: 2 Kits Expressar = 4 cupons, 2 de 100% com 5 usos e 2 de 20% com 10 usos) (usuário, 04/12/2026).
 - "Comprar kit" leva ao login quando o comprador não está logado e volta ao mesmo kit depois de entrar (HU-001, HU-002).
 - Antes de pagar, o comprador vê o resumo do kit: cupons que vai receber (ex.: 100% com 5 usos + 20% com 10 usos), que cada uso vale 1 Inteira em qualquer sessão, a partir de quando os cupons podem ser usados (abertura da venda de ingressos), o preço sem taxa e a regra de reembolso (só se nenhum cupom for usado).
 
@@ -2163,7 +2166,7 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - Cada abertura e cada fechamento, manual ou automático, fica registrado na auditoria (HU-113) com quem fez e a hora.
 - Qualquer pessoa com o link compra o kit; não há validação de matrícula de aluno.
 - O painel do evento (E01) mostra três cartões separados: **Página do evento** (publicada, data e link), **Venda de kits** e **Venda de ingressos** (aberta/fechada, modo, datas e botão Abrir/Fechar venda). O estado não depende só de cor: cada cartão tem o selo **Agendada**, **Aberta** ou **Fechada** e uma linha em texto com a data (ex.: "Fechada · abre em 10/11 às 10:00 (agendada)"). Agendada = fechada agora e abre sozinha na data. O botão "Abrir só a venda de kits" abre os kits sem mexer nos ingressos.
-- Quando uma venda não pode abrir, o cartão mostra "Não pode abrir: …" com o motivo (ex.: "conta de recebimento não testada", "nenhum ingresso cadastrado", "Kit Expressar 2026 · 2º lote com desconto a definir"), o link para corrigir e o botão de abrir desativado.
+- Quando uma venda não pode abrir, o cartão mostra "Não pode abrir: …" com o motivo (ex.: "conta de recebimento não testada", "nenhum ingresso cadastrado", "Kit Expressar 2026 com desconto a definir"), o link para corrigir e o botão de abrir desativado.
 - Abrir a venda de kits exige ao menos 1 kit e a conta de recebimento testada; abrir a venda de ingressos exige ao menos 1 ingresso ativo, nenhum kit com desconto a definir (HU-162) e, se houver ingresso pago, a conta de recebimento (HU-012). Na data agendada, se faltar algum requisito, a venda não abre e o painel avisa o administrador; abre quando o requisito for resolvido (usuário, 04/12/2026).
 
 ```gherkin
@@ -2189,7 +2192,7 @@ Cenário: Abrir a venda de ingressos manualmente
 ```
 
 ### HU-183 — Regerar cupom de kit vazado · M · NV
-**Como** administrador, **quero** substituir um cupom de kit que vazou por um código novo com os usos que faltam, **para** proteger o titular sem perder o saldo dele.
+**Como** administrador ou produtor, **quero** substituir um cupom de kit que vazou por um código novo com os usos que faltam, **para** proteger o titular sem perder o saldo dele.
 
 > Decisão do usuário (04/12/2026): "O administrador busca o cupom vazado, clica em Regerar, informa o motivo; o novo cupom é gerado com os usos faltantes e o antigo é Finalizado."
 
@@ -2207,11 +2210,12 @@ Cenário: Abrir a venda de ingressos manualmente
 <!-- /telas -->
 
 **Critérios de aceite**
+- **Quem regera:** Administrador e Produtor (HU-005) (usuário, 04/12/2026). Financeiro e Portaria não veem o botão.
 - **Buscar cupom** (Kits): pelo código, mostra kit, titular (nome e e-mail mascarado), desconto, usos ("2 de 5 usados · restam 3"), situação e a lista de usos (data, quem usou, sessão e pedido).
 - **Regerar** abre um diálogo com o efeito: o código antigo fica **Finalizado** e não aceita novos usos; os usos já feitos e os ingressos emitidos continuam válidos; um código novo, com os usos restantes, vai para a conta do titular, que recebe e-mail.
 - **Motivo** obrigatório; sem ele, o botão "Regerar cupom" fica desativado.
 - Uso em pedido aguardando pagamento já conta como usado (fica reservado). Com o código antigo: se o pedido for pago, o uso vale; se expirar, o uso volta para o código novo.
-- O código antigo mostra "Finalizado · substituído por <novo código> em DD/MM por <administrador>"; em "Meus kits" (HU-164) o titular vê o antigo como Finalizado e o novo como Disponível.
+- O código antigo mostra "Finalizado · substituído por <novo código> em DD/MM por <usuário>"; em "Meus kits" (HU-164) o titular vê o antigo como Finalizado e o novo como Disponível.
 - Só cupom com usos restantes pode ser regerado; Esgotado, Expirado, Cancelado e Finalizado não mostram o botão.
 - A regeração fica na auditoria (HU-113) com quem fez, a hora, o motivo, o código antigo e o novo.
 
@@ -2307,7 +2311,7 @@ Cenário: Regerar cupom vazado
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Modelos de exemplo: confirmação do pedido com ingresso, aguardando pagamento, Pix expirado, boleto emitido, lembrete antes do evento, evento adiado, evento cancelado, reembolso concluído, cupons do kit, desconto de kit definido, cortesia, convite da equipe.
+- Modelos de exemplo: confirmação do pedido com ingresso, aguardando pagamento, Pix expirado, boleto emitido, lembrete antes do evento, evento adiado, evento cancelado, reembolso concluído, cupons do kit, desconto de kit definido, lembrete de usos restantes do kit (7 e 1 dia antes do fim das vendas, HU-164), cortesia, convite da equipe.
 - Variáveis entre chaves, com lista de apoio na tela: `{nome}`, `{evento}`, `{data}`, `{local}`, `{link_ingresso}`, `{codigo_pedido}`, `{cupons}`, `{linha_digitavel}`.
 - Pré-visualização com dados de exemplo e "Enviar teste para mim".
 - Modelos de sistema podem ser editados, mas não excluídos; "Restaurar texto padrão".

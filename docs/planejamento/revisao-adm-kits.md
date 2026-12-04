@@ -30,12 +30,12 @@ Revisão de 04/12/2026 das [HUs](historias-de-usuario.md) do EP14 e relacionadas
 - Cupom vazado: Regerar com motivo; o antigo fica Finalizado e o novo leva os usos restantes (HU-183).
 - Sem taxa de conveniência no kit e nos ingressos com cupom de kit.
 
-## Para decidir
+## Decidido (usuário, 04/12/2026)
 
-1. **Editar kit depois de vendas.** Hoje só diz que itens não podem ser removidos. Quais campos podem mudar com kits vendidos (descrição, quantidade disponível, período de venda, preço, usos, desconto) e se a mudança vale só para as próximas vendas.
-2. **Lotes de kit.** O protótipo tem "Kit Expressar 2026" e "Kit Expressar 2026 · 2º lote" como kits separados. Confirmar se cada lote é um kit próprio (duplicado, com preço e estoque) e se o 2º lote abre sozinho quando o 1º esgota.
-3. **Quem regera cupom.** A HU-183 fala em administrador; pela HU-005, o Produtor também cuida de cupons e kits.
-4. **Lembrete de usos restantes.** O fluxo cita e-mail ao titular 7 dias e 1 dia antes do fim das vendas; nenhuma HU tem esse critério.
+1. **Editar kit depois de vendas:** só dados de venda — descrição, quantidade disponível e período de venda. Preço, itens, usos e desconto ficam travados; para outra condição, cria-se um novo kit (HU-160).
+2. **Lotes de kit:** não existe lote de kit. O protótipo passa a ter um só "Kit Expressar 2026" (HU-160).
+3. **Quem regera cupom:** Administrador e Produtor (HU-183).
+4. **Lembrete de usos restantes:** e-mail ao titular 7 dias e 1 dia antes do fim das vendas, com códigos e usos restantes (HU-164, modelo na HU-173).
 
 ## Testes do administrador
 
@@ -43,3 +43,5 @@ Revisão de 04/12/2026 das [HUs](historias-de-usuario.md) do EP14 e relacionadas
 2. Emitir um kit sem cobrança e conferir: vendidos +1, valor pago sem mudança, cupons na conta do comprador.
 3. Buscar um cupom com 2 de 5 usos, regerar com motivo e conferir o antigo Finalizado, o novo com 3 usos e a auditoria.
 4. Reembolsar um kit sem uso (aceito) e um com 1 uso (recusado).
+5. Com o kit vendido, editar: descrição e quantidade mudam; preço, usos e desconto aparecem travados com o aviso.
+6. Entrar como Produtor e regerar um cupom; entrar como Financeiro e não ver o botão.
