@@ -7,7 +7,7 @@ Revisão de 04/12/2026 das [HUs](historias-de-usuario.md) e do [fluxo de telas](
 | Passo | O que o comprador faz | HUs | Tela |
 |---|---|---|---|
 | 1 · Comprar o kit | Abre a página do evento, escolhe o kit, entra na conta, vê o resumo (cupons, quando valem, reembolso) e paga sem taxa | HU-042, 168, 163, 001, 002, 053, 054 | B01, K04 |
-| 2 · Receber os cupons | Recebe o e-mail e vê os 15 cupons em "Meus kits"; usa ou envia cada um | HU-164 | K05 |
+| 2 · Receber os cupons | Recebe o e-mail e vê os 2 cupons em "Meus kits" (100% com 5 usos e 20% com 10 usos); usa ou passa o código | HU-164 | K05 |
 | 3 · Comprar ingresso com cupom | Quando a venda de ingressos abre, toca "Usar agora" ou abre o link; escolhe a sessão e 1 Inteira; o cupom já vem preenchido | HU-165, 162, 181 | K06, K07 |
 | 4 · Ver os ingressos | Em "Meus ingressos", vê cada ingresso com sessão, participante e situação | HU-060, 122 | B08 |
 | 5 · Entrar no evento | Toca "Abrir ingresso" e mostra o QR Code na portaria | HU-056, 070, 071 | B09 |
@@ -48,7 +48,7 @@ Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe dep
 
 ## Decidido (04/12/2026)
 
-1. **Vários cupons de kit:** os dois jeitos valem: um pedido com vários ingressos Inteira, um cupom em cada, ou compras separadas. Cupom de kit não se mistura com cupom promocional (HU-164, HU-165).
+1. **Vários usos de cupom de kit:** os dois jeitos valem: um pedido com vários ingressos Inteira, cada um com um uso de cupom (o mesmo código ou códigos diferentes), ou compras separadas. Cupom de kit não se mistura com cupom promocional (HU-164, HU-165).
 2. **Participantes:** para cada ingresso, nome e e-mail; o CPF fica vinculado ao do comprador (HU-051).
 3. **Vários kits:** o comprador pode comprar mais de um kit no mesmo pedido (HU-168).
 4. **Preço de referência:** o desconto percentual incide sobre o preço do ingresso no momento da compra (HU-161, HU-165).
@@ -59,6 +59,8 @@ Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe dep
 
 9. **Compra em 3 etapas:** Ingressos → Participantes → Pagamento na mesma tela Compra, com total visível e Voltar; cupom opcional por ingresso; pedido de R$ 0,00 termina em "Confirmar ingresso" (HU-165).
 10. **Carrinho do visitante:** sem login, o visitante adiciona ingressos ao carrinho; aplicar cupom ou continuar exige login. O carrinho fica gravado e não reserva lugar até o comprador logado continuar (HU-001, HU-050).
+
+11. **Cupons do kit com usos:** um cupom por item do kit, com usos (Kit Expressar: 100% × 5 e 20% × 10); usos em várias compras, só na Inteira; qualquer pessoa com o código usa com a própria conta; outro comprador recebe outros códigos (HU-164, HU-165).
 
 ## Para decidir
 

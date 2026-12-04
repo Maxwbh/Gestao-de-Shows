@@ -70,7 +70,7 @@ flowchart TD
 | E05 | Eventos · Adiar ou cancelar | HU-017, HU-018 | Evento, Nova data, Motivo |
 | E06 | Eventos · Equipe da portaria | HU-176 | Operador, Evento, Acesso |
 | C01 | Cupons · Cupons promocionais | HU-090, HU-130, HU-132, HU-135 | Código, Evento, Tipo, Desconto, Limite |
-| K01 | Kits · Kits do evento | HU-160, HU-161, HU-162, HU-167 | Kit, Cada cupom vale, Cupons, Desconto por cupom (%, R$ ou a definir), Preço |
+| K01 | Kits · Kits do evento | HU-160, HU-161, HU-162, HU-167 | Kit, Cupons e usos por item, Desconto por cupom (%, R$ ou a definir), Preço |
 | F01 | Financeiro · Recebimentos (valor pago) | HU-080, HU-081 | Pedido, Meio, Valor pago, Situação |
 | F02 | Financeiro · Reembolsos | HU-082 | Pedido, Valor, Motivo, Status |
 | F03 | Financeiro · Conciliação | HU-083 | Referência, Valor do pedido, Valor pago no banco, Resultado |

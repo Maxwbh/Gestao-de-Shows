@@ -78,7 +78,7 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 |  | HU-161 Regras de desconto e validade por item do kit | K02 |
 |  | HU-162 Desconto a definir | K03 |
 |  | HU-163 Vender ou emitir o kit | K04 |
-|  | HU-164 Cupons individuais do kit | K05 |
+|  | HU-164 Cupons do kit | K05 |
 |  | HU-165 Comprar ingresso com cupom de kit | K06 |
 |  | HU-167 Painel de kits | K01 · E01 |
 |  | HU-168 Kits na página do evento | K04 |

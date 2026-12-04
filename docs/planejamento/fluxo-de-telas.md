@@ -594,11 +594,11 @@ flowchart LR
 
 ## 4. Kits de ingressos (EP14)
 
-Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K07 · Kits (comprador)", na faixa "Venda de kits". A K07 é uma variação da tela Compra com desconto percentual e cartão em 10x. A opção **5 ingressos · 4 cupons** na K06 simula cinco Inteiras de R$ 80,00 no mesmo pedido, com três cupons de 100%, um de 20% e um ingresso sem cupom: subtotal R$ 400,00, descontos R$ 256,00, total R$ 144,00, sem taxa de conveniência no exemplo. As capturas `K07-meia` (cupom de kit na Meia) e `K07-deslogado` (comprador sem login) mostram outros estados da mesma tela.
+Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K07 · Kits (comprador)", na faixa "Venda de kits". A K07 é uma variação da tela Compra com desconto percentual e cartão em 10x. A opção **5 ingressos** na K06 simula cinco Inteiras de R$ 80,00 no mesmo pedido, com o cupom de 100% em três ingressos, o de 20% em um e um ingresso sem cupom: subtotal R$ 400,00, descontos R$ 256,00, total R$ 144,00, sem taxa de conveniência no exemplo. As capturas `K07-meia` (cupom de kit na Meia) e `K07-deslogado` (comprador sem login) mostram outros estados da mesma tela.
 
 A venda de kits abre antes da venda de ingressos; cada uma abre e fecha separada, por botão ou por data (HU-181). Exemplo 2026: kits de 20/09 a 20/10; ingressos a partir de 10/11.
 
-Exemplo principal: **Kit Expressar** (definição do usuário, 03/12/2026): 5 ingressos gratuitos (cupons de 100%) + 10 cupons de X%, cada um para 1 ingresso do espetáculo; X definido no cadastro ou informado depois pelo administrador (K03, HU-162). Enquanto houver desconto a definir, a venda de ingressos não abre (usuário, 04/12/2026). Sem reserva de lugares: o público senta em qualquer lugar.
+Exemplo principal: **Kit Expressar** (definição do usuário, 03/12/2026): cada kit gera 2 cupons, um de 100% com 5 usos e um de X% com 10 usos; cada uso vale 1 ingresso Inteira do espetáculo (usuário, 04/12/2026); X definido no cadastro ou informado depois pelo administrador (K03, HU-162). Enquanto houver desconto a definir, a venda de ingressos não abre (usuário, 04/12/2026). Sem reserva de lugares: o público senta em qualquer lugar.
 
 ### 4.1 Fluxo do processo de ponta a ponta
 
@@ -615,7 +615,7 @@ flowchart TD
     B0 --> B2["Checkout do kit · meios aceitos para kits · sem taxa"]
     B2 --> B3{"Pagamento confirmado?"}
     B3 -->|"não / expirou"| B9["Kit não vendido"]
-    B3 -->|"sim"| B4["Cupons individuais gerados · 1 por ingresso"]
+    B3 -->|"sim"| B4["Cupons gerados · 1 por item do kit, com usos"]
     B4 --> B5["K05 · Meus kits: copiar link, enviar por e-mail ou WhatsApp"]
   end
   subgraph PART["Quem recebe o cupom"]
@@ -638,16 +638,16 @@ flowchart TD
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Disponivel: kit pago
+  [*] --> Disponivel: kit pago (N usos ou ilimitado)
   [*] --> DescontoADefinir: kit pago, item a definir
   DescontoADefinir --> Disponivel: administrador define o valor
-  Disponivel --> EmUso: pedido aberto
-  EmUso --> Disponivel: pedido não pago ou expirado
-  EmUso --> Usado: pedido confirmado
-  Disponivel --> Expirado: fim da validade ou das vendas (não usado)
-  Disponivel --> Cancelado: kit estornado
+  Disponivel --> Disponivel: pedido confirmado gasta usos (restam usos)
+  Disponivel --> Esgotado: pedido confirmado gasta o último uso
+  Esgotado --> Disponivel: pedido cancelado devolve usos
+  Disponivel --> Expirado: fim da validade ou das vendas (usos restantes)
+  Disponivel --> Cancelado: kit estornado ou código cancelado pelo administrador
   DescontoADefinir --> Cancelado: kit estornado
-  Usado --> [*]
+  Esgotado --> [*]
   Expirado --> [*]
   Cancelado --> [*]
 ```
@@ -656,11 +656,11 @@ stateDiagram-v2
 
 | Tela | O que faz | HUs |
 |---|---|---|
-| K01 · Kits do evento | Lista de kits com vendidos, cupons usados, status, indicadores e cupons não usados (só informação; cada cupom vale para qualquer sessão) | HU-167 |
+| K01 · Kits do evento | Lista de kits com vendidos, usos gastos e restantes, status e indicadores (só informação; cada cupom vale para qualquer sessão) | HU-167 |
 | K02 · Novo kit (painel lateral) | Cadastro livre de itens, com atalho opcional "Preencher com um exemplo" (o primeiro é o Kit Expressar), itens com quantidade, tipo de desconto, validade e "desconto extra" (cupom só na Inteira), resumo em texto | HU-160, HU-161 |
 | K03 · Definir desconto pendente | Alerta de desconto pendente (ex.: X% do Kit Expressar) e confirmação do valor; a venda de ingressos só abre depois da definição | HU-162 |
 | K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra logado e sem taxa de conveniência | HU-163, HU-168 |
-| K05 · Meus kits | Um cupom por ingresso, status, copiar link, usar agora, enviar e baixar lista | HU-164 |
+| K05 · Meus kits | Um cupom por item do kit com o saldo de usos ("2 de 5 usados · restam 3"), quem usou, copiar código ou link, usar, enviar | HU-164 |
 | K06 · Compra de ingressos | Compra em 3 etapas (Ingressos → Participantes → Pagamento) com total visível e Voltar; o visitante monta o carrinho, e cupom ou continuar pedem login (carrinho gravado, sem reserva até continuar); campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, erros de cupom (não há cupom a definir: a venda de ingressos só abre com os descontos definidos) | HU-165 |
 | K07 · Compra com cartão parcelado | A mesma tela com cupom de % e cartão em 10x: parcela, acréscimo e total antes de pagar no link do C6 | HU-054, HU-165 |
 
@@ -672,10 +672,10 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 1. ~~**Cupom de 100% não usado.**~~ Decidido em 04/12/2026: cupom não usado até o fim das vendas expira, sem reembolso nem crédito (HU-164).
 2. ~~**Preço de referência do desconto.**~~ Decidido em 04/12/2026: o desconto percentual incide sobre o preço do ingresso no momento da compra (lote vigente) (HU-161, HU-165).
 3. ~~**Meia-entrada.**~~ Decidido em 04/12/2026: o cupom de kit vale só na Inteira; na Meia, "Cupom não disponível para esta compra" (HU-164, HU-165). Por isso, o cupom de kit não afeta o máximo de Meias.
-4. ~~**Arrependimento e reembolso (CDC art. 49).**~~ Decidido em 04/12/2026: o kit só é reembolsado inteiro e só se nenhum cupom foi usado; não há reembolso parcial (HU-082).
-5. ~~**Evento cancelado ou adiado.**~~ Decidido: no cancelamento, o kit só é reembolsado se nenhum cupom foi usado (HU-018, HU-082); ingressos comprados com cupom seguem a regra dos ingressos. No adiamento, ingressos e cupons de kit continuam válidos para a nova data (HU-017).
+4. ~~**Arrependimento e reembolso (CDC art. 49).**~~ Decidido em 04/12/2026: o kit só é reembolsado inteiro e só se nenhum uso dos cupons foi feito; não há reembolso parcial (HU-082).
+5. ~~**Evento cancelado ou adiado.**~~ Decidido: no cancelamento, o kit só é reembolsado se nenhum uso dos cupons foi feito (HU-018, HU-082); ingressos comprados com cupom seguem a regra dos ingressos. No adiamento, ingressos e cupons de kit continuam válidos para a nova data (HU-017).
 6. **Preço do Kit Expressar.** O protótipo usa R$ 400,00 (fictício); confirmar o preço real. ~~Kit de graça~~ decidido em 04/12/2026: cortesia é feita via cupom ou via kit emitido sem cobrança (HU-035, HU-163).
-7. ~~**Cupom de desconto extra (ex.: 10% do Exemplo 1).**~~ Decidido: como todo cupom de kit, vale para 1 ingresso Inteira, uma única vez (HU-165).
+7. ~~**Cupom de desconto extra (ex.: 10% do Exemplo 1).**~~ Decidido em 04/12/2026: o kit gera um cupom por item com quantidade de usos ou ilimitado; o 10% do Exemplo 1 é ilimitado e vale em várias compras, cada uso para 1 Inteira (HU-164, HU-165).
 
 **Segurança e controle**
 8. ~~**Limite por CPF.**~~ Decidido em 04/12/2026: sem limite por CPF (HU-112).
@@ -688,7 +688,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 13. ~~**Parcelamento no cartão** para kits caros.~~ Decidido: o kit é pago pelos meios aceitos para kits em S02 (Pix, cartão em até 12x, boleto), configurados separadamente dos meios do ingresso (HU-007, HU-163).
 
 **Comunicação**
-14. E-mails novos: compra do kit com os cupons, desconto definido (item a definir), lembrete de cupons não usados (7 dias e 1 dia antes do evento ou do fim da validade).
+14. E-mails novos: compra do kit com os cupons, desconto definido (item a definir), lembrete de usos restantes (7 dias e 1 dia antes do evento ou do fim da validade).
 
 **HUs sugeridas a partir disto:** lembretes de cupons não usados (item 14).
 
