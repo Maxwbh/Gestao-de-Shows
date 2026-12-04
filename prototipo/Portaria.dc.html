@@ -296,7 +296,7 @@ class Component extends DCLogic {
       const k = judge(id, false);
       if (k === 'revoked') { this.setState({ res: 'revoked', pick: null }); return; }
       if (k === 'ok') { this.setState(reg(id, orig)); return; }
-      if (k === 'mine') { this.setState({ tick: s.tick + 1, log: logRow(now(), TK[id].n, 'mine', orig), res: 'mine', resId: id, resOrig: orig, resTest: false, pick: null, docOk: false }); return; }
+      if (k === 'mine') { this.setState(Object.assign(refuse(id, 'used', orig), { res: 'mine' })); return; }
       if (k === 'meia') { this.setState({ res: 'meia', resId: id, resOrig: orig, resTest: false, pick: null }); return; }
       this.setState(refuse(id, k, orig));
     };
@@ -323,7 +323,9 @@ class Component extends DCLogic {
         a2: () => { if (test) { this.setState({ res: 'ok' }); return; } if (s.rev.eva) { this.setState({ res: 'revoked' }); return; } this.setState(reg(id, s.resOrig)); } });
       else if (k === 'used') Object.assign(C, { icon: '✕', title: 'Já utilizado', sub: 'Entrada às ' + en.h + ' no ' + en.dev + ' (' + en.op + ')', bg: R, lines: [['Nome', tk.n], ['Sessão', sessT], ['Pedido', tk.ped], ['Origem da entrada', origL(en.orig)]],
         alert: id === 'renata' ? 'Leituras simultâneas em dois leitores: só a primeira vale. Não libere.' : 'Não libere: um ingresso vale uma entrada.', alertK: id === 'renata' ? 'inf' : 'warn' });
-      else if (k === 'mine') Object.assign(C, { icon: '✓', title: 'Entrada já confirmada', sub: 'Neste leitor às ' + en.h + '. Não conta de novo.', bg: G, lines: [['Nome', tk.n], ['Sessão', sessT], ['Tipo', tipo], ['Registro', en.dev + ' · ' + en.op + ' · ' + en.h + ' · ' + origL(en.orig)]] });
+      else if (k === 'mine') Object.assign(C, { icon: '✕', title: 'Já utilizado neste leitor', sub: 'Entrada às ' + en.h + ' no ' + en.dev + ' (' + en.op + ')', bg: R, lines: [['Nome', tk.n], ['Sessão', sessT], ['Pedido', tk.ped], ['Origem da entrada', origL(en.orig)]],
+        alert: 'Não libere: um ingresso vale uma entrada, mesmo lido de novo no mesmo leitor.', alertK: 'warn' });
+      else if (k === 'conf') Object.assign(C, { icon: '✓', title: 'Entrada confirmada', sub: tk.n, bg: G, lines: [['Sessão', sessT], ['Tipo', tipo], ['Registro', en.dev + ' · ' + en.op + ' · ' + en.h + ' · ' + origL(en.orig)], ['Resultado', 'consultado depois da queda da conexão']] });
       else if (k === 'outra') Object.assign(C, { icon: '✕', title: 'Recusado', sub: 'Ingresso de outra sessão: ' + SESS[tk.s].short, bg: R, lines: [['Nome', tk.n], ['Sessão do ingresso', sessT], ['Esta portaria', SESS[cur].label], ['Pedido', tk.ped]],
         alert: 'Oriente a voltar na sessão do ingresso. A presença das duas sessões não muda.', alertK: 'inf' });
       else if (k === 'canc') Object.assign(C, { icon: '✕', title: 'Recusado', sub: 'Pedido cancelado (reembolsado)', bg: R, lines: [['Nome', tk.n], ['Sessão', sessT], ['Pedido', tk.ped]] });
@@ -331,7 +333,7 @@ class Component extends DCLogic {
       else if (k === 'offline') Object.assign(C, { icon: '!', title: 'Sem conexão', sub: 'Entrada não confirmada', bg: '#344054', lines: [['Ingresso', tk.n + ' · ' + tk.ped], ['Sessão', sessT]],
         alert: 'Não libere a entrada. Tente de novo quando a conexão voltar; se persistir, chame o responsável.', a2l: 'Tentar de novo', a2: () => attempt('lucas', 'QR'), nextl: 'Voltar' });
       else if (k === 'consult') Object.assign(C, { icon: '…', title: 'Consultando o resultado…', sub: 'A conexão caiu durante o envio.', bg: '#1E3A8A', lines: [['Ingresso', tk.n + ' · ' + tk.ped], ['Sessão', sessT]],
-        alert: 'Não libere nem leia de novo até o resultado chegar.', a2l: 'Resultado recebido (protótipo)', a2: () => this.setState({ res: 'mine' }), nextl: 'Nova tentativa', nextOn: false });
+        alert: 'Não libere nem leia de novo até o resultado chegar.', a2l: 'Resultado recebido (protótipo)', a2: () => this.setState({ res: 'conf' }), nextl: 'Nova tentativa', nextOn: false });
       else Object.assign(C, { icon: '⊘', title: 'Acesso revogado', sub: 'Seu acesso foi revogado. Fale com o responsável.', bg: '#0B1533', lines: [['Evento', 'Festival Expressar 2026'], ['Revogado', 'hoje ' + (s.revAt.eva || '—')]], nextOn: false, nextl: '' });
       if (test) C.lines = C.lines.concat([['Modo de teste', 'não conta presença']]);
       return { icon: C.icon, title: C.title, sub: C.sub, box: 'padding:28px 18px;text-align:center;color:#FFFFFF;background:' + C.bg, lines: C.lines.map(([k2, v]) => ({ k: k2, v })),

@@ -217,17 +217,19 @@ Então a abertura é bloqueada com o link "Configurar conta de recebimento"
 **Critérios de aceite**
 - Perfis fixos no MVP (perfis personalizados ficam para depois):
 
-| Pode… | Administrador | Produtor | Financeiro | Marketing | Portaria |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Configurações, conta de recebimento, equipe | ✓ | | | | |
-| Cadastros (locais, tipos de entrada, políticas, modelos) | ✓ | ✓ | | | |
-| Criar, editar, publicar, adiar e cancelar evento | ✓ | ✓ | | | |
-| Cupons e kits | ✓ | ✓ | | ✓ | |
-| Participantes e cortesias | ✓ | ✓ | ver | ver | |
-| Financeiro, reembolsos e conciliação | ✓ | ver | ✓ | | |
-| Relatórios e exportação de dados pessoais | ✓ | ✓ | ✓ | só vendas, sem dados pessoais | |
-| Check-in | ✓ | ✓ | | | ✓ |
-| Auditoria | ✓ | | ver | | |
+| Pode… | Administrador | Produtor | Financeiro | Portaria |
+|---|:-:|:-:|:-:|:-:|
+| Configurações, conta de recebimento, equipe | ✓ | | | |
+| Cadastros (locais, tipos de entrada, políticas, modelos) | ✓ | ✓ | | |
+| Criar, editar, publicar, adiar e cancelar evento | ✓ | ✓ | | |
+| Cupons e kits | ✓ | ✓ | | |
+| Participantes e cortesias | ✓ | ✓ | ver | |
+| Financeiro, reembolsos e conciliação | ✓ | ver | ✓ | |
+| Relatórios e exportação de dados pessoais | ✓ | ✓ | ✓ | |
+| Check-in | ✓ | ✓ | | ✓ |
+| Auditoria | ✓ | | ver | |
+
+- O perfil **Marketing** sai do MVP (usuário, 04/12/2026): cupons e kits ficam com o Administrador e o Produtor. As HUs escritas "como marketing" valem para quem tem esses perfis; um perfil Marketing próprio fica para depois.
 
 - Qualquer perfil pode ser restrito a eventos específicos; Portaria vê só os eventos atribuídos e só o check-in.
 - **Responsável pela portaria:** é o Administrador ou o Produtor do evento; não há perfil próprio de supervisor no MVP (usuário, 04/12/2026). No check-in, o menu dele tem **Visão geral**, **Equipe**, **Ocorrências** e o atalho **Testar leitor**; o do operador (perfil Portaria) tem só **Ler QR** e **Buscar ingresso**.
@@ -1077,7 +1079,9 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 
 <a href="../assets/telas/P01-ja-usado.png"><img src="../assets/telas/P01-ja-usado.png" alt="P01-ja-usado · Mesmo ingresso em dois leitores" width="720"></a>
 
-<a href="../assets/telas/P01-ja-confirmada.png"><img src="../assets/telas/P01-ja-confirmada.png" alt="P01-ja-confirmada · Entrada já confirmada neste leitor" width="720"></a>
+<a href="../assets/telas/P01-mesmo-leitor.png"><img src="../assets/telas/P01-mesmo-leitor.png" alt="P01-mesmo-leitor · Já utilizado neste leitor" width="720"></a>
+
+<a href="../assets/telas/P01-ja-confirmada.png"><img src="../assets/telas/P01-ja-confirmada.png" alt="P01-ja-confirmada · Resultado consultado: entrada confirmada" width="720"></a>
 
 <a href="../assets/telas/P01-sem-conexao.png"><img src="../assets/telas/P01-sem-conexao.png" alt="P01-sem-conexao · Sem conexão · entrada não confirmada" width="720"></a>
 
@@ -1109,7 +1113,8 @@ Então vejo tela vermelha "Ingresso já utilizado" com data/hora e portão do pr
 - **Sessão sempre visível:** ao abrir o check-in, o operador confirma a sessão de trabalho; evento, sessão e local ficam no topo de todas as telas. Trocar de sessão exige nova seleção explícita (revisão da portaria, 04/12/2026).
 - **Um ingresso = uma pessoa = uma entrada** (usuário, 04/12/2026). A entrada é registrada pelo par **ingresso + leitor** (aparelho identificado e operador logado):
   - Duas leituras ao mesmo tempo em leitores diferentes: o servidor aceita só a primeira, de forma atômica. O outro leitor mostra "Já utilizado · entrada às HH:MM:SS no Leitor 2 (Eva)" e não libera a entrada.
-  - Nova leitura no mesmo leitor que registrou (ex.: repetição depois de falha de conexão): mostra "Entrada já confirmada neste leitor às HH:MM:SS" e não conta de novo.
+  - Nova leitura no mesmo leitor que registrou: tela vermelha "Já utilizado neste leitor · entrada às HH:MM:SS (Leitor 1 · Eva)", não libera, não conta de novo e vai para Ocorrências como "Já utilizado" (usuário, 04/12/2026). Uma cópia do QR é recusada da mesma forma.
+  - Depois de falha de conexão no envio, a consulta do resultado mostra "Entrada confirmada" (verde) se a entrada daquela leitura foi registrada; é o resultado pendente, não uma nova leitura.
   - QR e busca manual seguem a mesma regra; a busca registra o leitor de onde foi feita.
 - **Falha de conexão:** se a validação não responde, a tela mostra "Sem conexão · entrada não confirmada" e orienta não liberar a entrada. Se a conexão cair durante o envio, o aparelho consulta o resultado ("Consultando o resultado…") antes de permitir nova tentativa.
 - Cada entrada registra ingresso, leitor (aparelho), operador, hora e origem (QR ou busca manual).
