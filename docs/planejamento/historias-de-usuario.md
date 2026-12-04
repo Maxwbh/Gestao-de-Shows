@@ -1803,6 +1803,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 - Cupom não usado até o fim das vendas expira (status Expirado), sem reembolso nem crédito, inclusive o de 100% (usuário, 04/12/2026).
 - Em "Meus kits", os cupons **Disponíveis** ficam em destaque, no topo, com **Usar cupom** como ação principal; usados, expirados e cancelados ficam abaixo. "Usar cupom" abre a compra normal com o código preenchido. Se a venda de ingressos ainda estiver fechada, o botão dá lugar a "A venda de ingressos abre em DD/MM às HH:MM", quando a data é conhecida (matriz de UX do comprador, 04/12/2026). O titular também pode enviar os cupons a outras pessoas. Quem recebe o cupom precisa ter a própria conta de comprador para usar (HU-001).
 - Em "Meus kits" o titular vê cada cupom com status (Disponível, Desconto a definir, Usado — por quem e quando, Expirado), pode copiar o código ou o link de compra com o cupom aplicado (HU-134), enviar por e-mail/WhatsApp e baixar a lista em CSV/PDF.
+- **Cupom vazado ou com problema:** o comprador não cancela nem troca cupom. "Meus kits" mostra "Problema com um cupom? Fale com a organização", com o contato da produtora. O administrador resolve: cancela o cupom não usado e emite outro para o titular, com registro na auditoria (HU-113) (usuário, 04/12/2026).
 - O código usa o prefixo definido no cadastro do kit (ex.: `EXPR26-G4T7K`), sem permitir adivinhar outros códigos.
 
 ### HU-165 — Comprar ingresso com cupom de kit · M · NV
