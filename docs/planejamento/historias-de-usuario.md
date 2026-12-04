@@ -1624,6 +1624,12 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 
 <a href="../assets/telas/K02.png"><img src="../assets/telas/K02.png" alt="K02 · Novo kit" width="720"></a>
 
+<a href="../assets/telas/K02-evento.png"><img src="../assets/telas/K02-evento.png" alt="K02 · Escolher o evento ao criar kit pela lista" width="720"></a>
+
+<a href="../assets/telas/K02-modelo.png"><img src="../assets/telas/K02-modelo.png" alt="K02 · Modelo Expressar com X a definir" width="720"></a>
+
+<a href="../assets/telas/K02-revisao.png"><img src="../assets/telas/K02-revisao.png" alt="K02 · Revisão antes de salvar" width="720"></a>
+
 <!-- /telas -->
 
 <!-- telas-adm -->
@@ -1642,6 +1648,10 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 - Botão opcional "Preencher com um exemplo" carrega uma configuração para o administrador ajustar; a primeira opção é "Kit Expressar (5 gratuitos + 10 com X%)".
 - Resumo em linguagem natural antes de salvar (ex.: "5 cupons de 100% + 10 cupons de 20%, 1 ingresso cada, em qualquer sessão" ou "… + 10 cupons com desconto a definir").
 - Kit pode ser duplicado e pausado; kit com vendas não pode ter itens removidos.
+- **Evento selecionado** (matriz de UX, 04/12/2026): aberto pelo painel do evento, o cabeçalho já traz o evento (data, local, situação e preço da Inteira). Pelo "+ Criar kit" da lista, a primeira pergunta é "Para qual evento é este kit?", e o formulário só libera depois da escolha ("Trocar evento").
+- **Composição e resumo lado a lado:** formulário à esquerda; à direita o resumo recalculado a cada mudança (cupons por kit, preço, desconto máximo por kit com a Inteira do evento, período de venda e uso dos cupons). Cada linha da composição mostra a prévia (ex.: "Inteira R$ 80,00 → paga R$ 64,00") e tem botão para remover; botão "Usar modelo Expressar (5 × 100% + 10 × X%)".
+- Nome de kit repetido no mesmo evento é bloqueado.
+- **Revisão antes de salvar:** evento, sessões, preço, composição, desconto máximo, janelas de venda e de uso. Dois botões: `Salvar kit` (venda fechada) e `Salvar e abrir venda de kits`; este fica desativado, com o motivo, quando o evento ainda é rascunho.
 
 ### HU-161 — Regras de desconto e validade por item do kit · M · NV
 **Como** administrador, **quero** definir para cada item do kit o desconto e o período em que o cupom pode ser usado, **para** montar as condições combinadas com cada cliente.
@@ -1650,6 +1660,8 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 **Tela no protótipo:** K02 Novo kit
 
 <a href="../assets/telas/K02.png"><img src="../assets/telas/K02.png" alt="K02 · Novo kit" width="720"></a>
+
+<a href="../assets/telas/K02-datas-invertidas.png"><img src="../assets/telas/K02-datas-invertidas.png" alt="K02 · Datas invertidas: erro no campo e composição preservada" width="720"></a>
 
 <!-- /telas -->
 
@@ -1666,6 +1678,7 @@ Coberta pela consulta de clientes e pedidos (HU-175), que entrou no MVP.
 - Tipos de validade: **até a data X**, **de x a y**, **a partir da data z** e **sem prazo** (até o fim das vendas do evento).
 - Cupom não usado no fim da validade ou das vendas expira, sem reembolso nem crédito, inclusive o de 100% (usuário, 04/12/2026). Exceção: cupom com desconto a definir cuja data-limite passou (HU-162).
 - Validações: data final depois da inicial; nenhuma validade depois do fim do evento.
+- O formulário separa **período de venda do kit** e **período de uso dos cupons** ("Até o fim da venda de ingressos" ou início e fim). Datas invertidas deixam os campos em vermelho com a mensagem ao lado, mantêm a composição preenchida e desativam "Revisar e salvar" com a lista "Para salvar, corrija:".
 - O Kit Expressar (nos dois estados de X) e os 5 exemplos adicionais passam pelo mesmo esquema de teste:
 ```gherkin
 Esquema do Cenário: Configurações de kit suportadas pelo cadastro
@@ -1716,6 +1729,7 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 - Se a data-limite passar sem definição, os cupons não usados podem ser usados sem desconto até o fim das vendas do evento (decisão do negócio).
 - Cupom usado sem desconto não recebe desconto retroativo se o valor for definido depois.
 - O desconto definido não pode ser alterado depois que algum cupom do item foi usado.
+- O diálogo "Definir desconto" (K03) mostra o prazo e os dias que faltam, quantos cupons mudam (só os do item a definir), a prévia na Inteira (ex.: R$ 80,00 → R$ 64,00), o que **não muda** (compras já concluídas, cupons de 100%, outros lotes, Meia) e opções rápidas (10, 15, 20, 25%) ou outro valor de 1 a 100%.
 
 ### HU-163 — Vender ou emitir o kit · M · NV
 **Como** administrador, **quero** vender o kit ao público pelo checkout, **para** que o comprador receba os cupons logo após o pagamento.
@@ -1817,6 +1831,10 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 
 <a href="../assets/telas/K01.png"><img src="../assets/telas/K01.png" alt="K01 · Kits do evento" width="720"></a>
 
+<a href="../assets/telas/K01-filtro.png"><img src="../assets/telas/K01-filtro.png" alt="K01 · Filtro por evento e "Desconto pendente"" width="720"></a>
+
+<a href="../assets/telas/K01-salvo.png"><img src="../assets/telas/K01-salvo.png" alt="K01 · Kit salvo com venda fechada" width="720"></a>
+
 <a href="../assets/telas/E01.png"><img src="../assets/telas/E01.png" alt="E01 · Painel do evento: visão geral" width="720"></a>
 
 <!-- /telas -->
@@ -1833,6 +1851,7 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 **Critérios de aceite**
 - Por kit: vendidos, valor pago, cupons gerados, usados, disponíveis, com desconto a definir e expirados, e desconto total concedido. Kit com mais de um item mostra o uso por item (ex.: Kit Expressar: cupons de 100% usados e cupons de X% usados).
 - Filtro por titular e exportação CSV.
+- Filtros por evento e por situação (Todas, À venda, Venda fechada, Desconto pendente), com contagem; os filtros se mantêm ao abrir e fechar o cadastro. Cada linha mostra o selo da venda ("À venda" ou "Venda fechada"), o selo "Desconto pendente" quando houver, e o botão "Abrir venda"/"Fechar venda". Os totais acompanham o filtro.
 - Destaque para kits com **desconto a definir** e prazo próximo (HU-162), com quantos cupons aguardam (ex.: Kit Expressar com X a definir).
 
 ### HU-168 — Kits na página do evento · M · NV
