@@ -392,7 +392,7 @@ class Component extends DCLogic {
     const cell = (c) => c === '✓' ? { v: '✓', style: 'color:#047857;font-weight:700' } : c === 'v' ? { v: 'ver', style: badge('neu') } : { v: '—', style: 'color:#CBD5E1' };
     const AUD = [
       ['03/12 14:52', 'Ana', 'Conta de recebimento', 'Teste de conexão', 'não testada → conectada', 'Conta'],
-      ['03/12 11:20', 'Bruno', 'Preço', 'Ingresso do espetáculo — Inteira · 1º lote', 'R$ 75,00 → R$ 80,00', 'Preço'],
+      ['03/12 11:20', 'Bruno', 'Preço', 'Ingresso do espetáculo — Inteira', 'R$ 75,00 → R$ 80,00', 'Preço'],
       ['02/12 18:03', 'Carla', 'Reembolso', 'Pedido #48190', 'aprovado · Pix R$ 80,00', 'Financeiro'],
       ['02/12 16:40', 'Ana', 'Equipe', 'Eva Martins', 'convidada · Portaria', 'Equipe'],
       ['02/12 10:15', 'Bruno', 'Cupom de cortesia', 'CORT-7K2P · João Pires', 'emitido e enviado por e-mail', 'Evento'],
@@ -450,7 +450,7 @@ class Component extends DCLogic {
       pubPol: () => this.setState({ polOpen: false, toast: 'Nova versão publicada. Pedidos novos passam a registrar esta versão; os antigos guardam a anterior.' }),
       tpls: TPL.map((x, i) => ({ name: x[0], when: x[1], style: sideBtn(s.tpl === i), go: () => this.setState({ tpl: i }) })),
       tpl: { name: t[0], subject: t[2], text: t[3], preview: t[4], st: 'Modelo do sistema', badge: badge('neu') },
-      vars: ['{nome}', '{evento}', '{data}', '{local}', '{link_ingresso}', '{codigo_pedido}', '{cupons}'],
+      vars: ['{nome}', '{evento}', '{data}', '{local}', '{link_ingresso}', '{codigo_pedido}', '{cupons}', '{cupons_restantes}', '{fim_vendas}'],
       sendTest: () => say('Teste enviado para ana@expressar.com.br.'),
       team, lastAdminShow: show(s.lastAdmin),
       openInvite: () => this.setState({ invite: true }), closeInvite: () => this.setState({ invite: false }),

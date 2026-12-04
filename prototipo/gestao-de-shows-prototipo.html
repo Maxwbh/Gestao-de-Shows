@@ -88,8 +88,7 @@ fieldset{border:1px solid var(--ms-linha);border-radius:8px;padding:12px 16px;ma
 <p id="halfInfo" class="callout" aria-live="polite"></p>
 </div></fieldset>
 <div class="pair"><label>Quantidade por sessão<input id="capacity" type="number" required min="1" step="1" value="600"></label><label>Limite por pedido<input id="orderLimit" type="number" min="1" step="1" value="6"></label></div>
-<div class="pair"><label>Período de vendas<select id="salesPeriod"><option value="event">Segue a abertura da venda de ingressos</option><option value="own">Datas próprias</option></select></label><label>Lotes<select id="batch"><option>Lote único</option><option>3 lotes (R$ 80 · R$ 96 · R$ 115,20)</option></select></label></div>
-<label>Visibilidade<select id="visibility"><option>Visível na página</option><option>Oculto (só com link)</option></select></label>
+<div class="pair"><label>Período de vendas<select id="salesPeriod"><option value="event">Segue a abertura da venda de ingressos</option><option value="own">Datas próprias</option></select></label><label>Visibilidade<select id="visibility"><option>Visível na página</option><option>Oculto (só com link)</option></select></label></div>
 <div class="actions"><button type="button" data-back>Voltar</button><button class="primary">Revisar evento</button></div></form>
 <section class="screen" hidden><h2>Revisar evento</h2><div id="checklist"></div><div class="actions"><button type="button" data-back>Voltar</button><button type="button" data-coupon>Criar cupom</button><button type="button" id="preview">Pré-visualizar</button><button type="button" class="primary" id="publish">Simular publicação</button></div></section>
 <section class="screen" hidden><h2>Painel do evento</h2><p>Evento publicado na simulação.</p><div id="coupons"></div><div class="actions"><button type="button" data-coupon>Criar cupom</button><button id="buyer" class="primary">Testar página do comprador</button><button id="edit">Voltar à revisão</button></div></section>
@@ -198,7 +197,7 @@ const appliesLabel = { both: 'Inteira e Meia', full: 'Só Inteira', half: 'Só M
 function render() {
   validateDates();
   byId('eventSummary').textContent = [title(), images.length + (images.length === 1 ? ' imagem' : ' imagens'), sessions.map(session => dateLabel(session.date) + ' ' + (session.start || '')).join(' e '), value('venue') && value('venue') + ' · ' + sessionCap() + ' lugares por sessão'].filter(Boolean).join(' · ');
-  byId('ticketSummary').textContent = [value('ticket'), value('batch'), 'Inteira ' + currency.format(Number(value('price'))), byId('hasHalf').checked ? 'Meia ' + currency.format(Number(value('halfPrice'))) + (value('halfQty') !== '' ? ' (até ' + value('halfQty') + ')' : ' (sem limite)') : 'sem meia', value('capacity') + ' por sessão', 'até ' + value('orderLimit') + ' por pedido'].join(' · ');
+  byId('ticketSummary').textContent = [value('ticket'), 'Inteira ' + currency.format(Number(value('price'))), byId('hasHalf').checked ? 'Meia ' + currency.format(Number(value('halfPrice'))) + (value('halfQty') !== '' ? ' (até ' + value('halfQty') + ')' : ' (sem limite)') : 'sem meia', value('capacity') + ' por sessão', 'até ' + value('orderLimit') + ' por pedido'].join(' · ');
   byId('couponSummary').textContent = coupons.length ? 'Cupons · ' + coupons.map(coupon => coupon.code + ' (' + appliesLabel[coupon.appliesTo || 'both'] + ')').join(', ') : 'Nenhum cupom cadastrado.';
   byId('coupons').textContent = byId('couponSummary').textContent;
   const valid = forms.map(form => form.checkValidity());

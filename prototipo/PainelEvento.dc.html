@@ -109,8 +109,8 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         </div>
       </div>
       <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; margin-top: 16px; overflow-x: auto">
-        <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 820px"><thead><tr><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Ingresso</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Lote atual</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Preço</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Vendidos no lote</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Virada</th></tr></thead>
-        <tbody><sc-for list="{{ lots }}" as="l" hint-placeholder-count="2"><tr><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; font-weight: 600">{{ l.n }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ l.lot }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ l.p }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ l.sold }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; color: #5F6C88">{{ l.next }}</td></tr></sc-for></tbody></table>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 680px"><thead><tr><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Ingresso</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Preço</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Vendidos</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Observação</th></tr></thead>
+        <tbody><sc-for list="{{ precos }}" as="l" hint-placeholder-count="2"><tr><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; font-weight: 600">{{ l.n }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ l.p }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ l.sold }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; color: #5F6C88">{{ l.next }}</td></tr></sc-for></tbody></table>
       </div>
     </div>
 
@@ -359,10 +359,10 @@ class Component extends DCLogic {
       occ: OCC.map(([n, t, sd]) => { return { name: n, txt: sd + ' vendidos · ' + (t - sd) + ' disponíveis de ' + t,
         s1: 'background:#1D4ED8;width:' + pct(sd, t), s2: 'display:none', s3: 'display:none' }; }),
       occNote: both ? 'Disponível no total: 423 de 1.200 (1.200 − 777 vendidos). Os 1.556 usos restantes de cupons de kit não bloqueiam lugares: não há lugar marcado, e quem tem cupom compra o ingresso e senta em qualquer lugar, como o público.' : 'Nesta sessão: ' + (600 - sold) + ' de 600 disponíveis. Cupons de kit dão desconto na compra e não reservam lugar; valem para qualquer sessão.',
-      lots: [
-        ['Ingresso do espetáculo — Inteira', 'R$ 80,00', 21, 18, 'lote único · sem cupom de kit; à parte, com cupom de kit', 374, 335, 5, 4],
+      precos: [
+        ['Ingresso do espetáculo — Inteira', 'R$ 80,00', 21, 18, 'sem cupom de kit; à parte, com cupom de kit', 374, 335, 5, 4],
         ['Ingresso do espetáculo — Meia-entrada', 'R$ 40,00', 12, 8, 'acompanha a inteira']
-      ].map(([n, p, a, b, next, ka, kb, ca, cb]) => ({ n, lot: '1º lote (único)', p, sold: String(pickS(a, b)), next: ka ? next + ': ' + pickS(ka, kb) + ' (100% ou 20%) e com cupom de cortesia: ' + pickS(ca, cb) + ' (R$ 0)' : next })),
+      ].map(([n, p, a, b, next, ka, kb, ca, cb]) => ({ n, p, sold: String(pickS(a, b)), next: ka ? next + ': ' + pickS(ka, kb) + ' (100% ou 20%) e com cupom de cortesia: ' + pickS(ca, cb) + ' (R$ 0)' : next })),
       pF: PF.map(f => ({ label: f, style: pill(s.pF === f), pick: () => this.setState({ pF: f }) })), parts,
       exportP: () => say('CSV gerado com 777 participantes das duas sessões. Exportação registrada na auditoria (LGPD).'),
       cMode: [['one', 'Cupom de cortesia'], ['kit', 'Kit sem cobrança']].map(([k, l]) => ({ label: l, on: s.cMode === k ? 'true' : 'false', style: pill(s.cMode === k), pick: () => this.setState({ cMode: k }) })),
