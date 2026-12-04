@@ -31,12 +31,11 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 |  | HU-141 Salvamento automático de rascunho | T02 |
 |  | HU-142 Pré-visualização da página do evento | T06 |
 |  | HU-143 Checklist de publicação | T05 |
-|  | HU-144 Criação rápida de ingressos e lotes | T04 |
+|  | HU-144 Criação rápida de ingressos | T04 |
 |  | HU-145 Imagens do evento (carrossel) e capa | T02 |
 |  | HU-147 Agendar publicação e abertura de vendas | T05 · E01 (datas agendadas) |
 | EP03 | HU-020 Cadastro de locais | A01 · T03 |
 | EP04 | HU-030 Tipos de ingresso | T04-lista |
-|  | HU-031 Lotes com virada automática | T04 (lotes no formulário do ingresso) |
 |  | HU-032 Meia-entrada | A02 |
 |  | HU-035 Cortesias | E03 |
 | EP05 | HU-040 Página inicial / vitrine | B01 |

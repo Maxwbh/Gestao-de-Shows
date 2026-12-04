@@ -25,7 +25,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP01 Contas e Permissões | HU-001, HU-002, HU-003, HU-004, HU-005, HU-007 |
 | EP02 Eventos | HU-010, HU-011, HU-012, HU-015, HU-016, HU-017, HU-018, HU-140, HU-141, HU-142, HU-143, HU-144, HU-145, HU-147 |
 | EP03 Local do evento | HU-020 |
-| EP04 Ingressos | HU-030, HU-031, HU-032, HU-035 |
+| EP04 Ingressos | HU-030, HU-032, HU-035 |
 | EP05 Vitrine | HU-040, HU-041, HU-042 |
 | EP06 Checkout | HU-050, HU-051, HU-052, HU-053, HU-054, HU-055, HU-056, HU-057 |
 | EP07 Participante | HU-060, HU-063, HU-066 |
@@ -38,7 +38,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP14 Kits de ingressos | HU-160, HU-161, HU-162, HU-163, HU-164, HU-165, HU-167, HU-168, HU-181, HU-182, HU-183 |
 | EP15 Cadastros da administração | HU-171, HU-172, HU-173, HU-175, HU-176, HU-177, HU-179, HU-180 |
 
-**Primeira entrega de ponta a ponta:** criar um show pelo assistente (HU-140), configurar o ingresso (Inteira e, se o evento tiver, Meia) e um lote (HU-144), criar um cupom na revisão (HU-130), publicar e abrir a venda de ingressos (HU-181). Pelo link do evento, aplicar o cupom no checkout (HU-052), confirmar pedido gratuito ou pagamento Pix, emitir o QR Code e validar a entrada. Testar disputa pela última unidade, confirmação repetida e reprocessamento de entrega antes do piloto.
+**Primeira entrega de ponta a ponta:** criar um show pelo assistente (HU-140), configurar o ingresso (Inteira e, se o evento tiver, Meia) (HU-144), criar um cupom na revisão (HU-130), publicar e abrir a venda de ingressos (HU-181). Pelo link do evento, aplicar o cupom no checkout (HU-052), confirmar pedido gratuito ou pagamento Pix, emitir o QR Code e validar a entrada. Testar disputa pela última unidade, confirmação repetida e reprocessamento de entrega antes do piloto.
 
 **Ingresso no MVP (decisão de 03/12/2026):** cada sessão tem **1 ingresso do espetáculo**, sem setor e sem lugar marcado; o público senta **em qualquer lugar**. Preços Inteira e Meia-entrada; a meia é configurável por evento: tipos, regra de preço e máximo por sessão, que começa vazio (HU-032, HU-171). Capacidade por sessão (ex.: 600 no UNIFEMM). PCD e cadeirantes ficam fora do sistema: a equipe acomoda quem precisa na entrada.
 
