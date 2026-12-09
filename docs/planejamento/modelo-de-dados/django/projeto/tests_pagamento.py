@@ -15,6 +15,8 @@ from pagamentos.models import AvisoPagamento, Cobranca
 from pagamentos.servicos import FalhaTemporaria, RecusaDaApi, expirar_pedido, gerar_pix, processar_aviso
 from pedidos.models import Ingresso, Pedido
 from eventos.models import Sessao
+from kits.models import Kit
+from pedidos.models import ItemPedido
 
 from .tests import Base
 
@@ -204,3 +206,13 @@ class AvisoEPix(Cenario, TransactionTestCase):
         self.assertEqual(self.situacao(), "reservado")  # o worker expira e devolve o lugar
         self.assertTrue(expirar_pedido(self.pedido_.pk, self.agora))
         self.assertEqual(self.ocupados(), 0)
+
+    def test_pedido_de_kit_expirado_devolve_o_kit(self):
+        pedido = Base.pedido(self, tipo="kits", subtotal=Decimal("400"), total=Decimal("400"),
+                             reserva_expira_em=self.agora - timedelta(seconds=1))
+        ItemPedido.objects.create(pedido=pedido, tipo="kit", kit=self.kit, preco_unitario=Decimal("400"),
+                                  valor_final=Decimal("400"))
+        Kit.objects.filter(pk=self.kit.pk).update(ocupados=1)
+        self.assertTrue(expirar_pedido(pedido.pk, self.agora))
+        self.assertEqual(Kit.objects.get(pk=self.kit.pk).ocupados, 0)
+        self.assertFalse(expirar_pedido(pedido.pk, self.agora))  # segunda vez não devolve de novo
