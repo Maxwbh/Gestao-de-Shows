@@ -1,0 +1,13 @@
+from django.urls import path
+
+from . import views
+
+app_name = "eventos"
+
+urlpatterns = [
+    path("", views.lista, name="lista"),
+    path("novo/", views.basico, name="novo"),
+    path("<int:pk>/assistente/1/", views.basico, name="basico"),
+    path("<int:pk>/assistente/2/", views.data_e_local, name="data_e_local"),
+    path("<int:pk>/assistente/3/", views.ingresso, name="ingresso"),
+]

@@ -1,0 +1,11 @@
+{% extends "painel/assistente.html" %}
+{% block conteudo %}
+<div class="cartao">
+  <h1>Ingresso</h1>
+  <p>Esta etapa entra na próxima entrega do marco 1. O rascunho está salvo com o básico, as sessões e as capacidades.</p>
+</div>
+<div class="acoes">
+  <a class="botao-secundario" href="{% url 'eventos:data_e_local' evento.pk %}">← Voltar</a>
+  <a class="botao" href="{% url 'eventos:lista' %}">Ir para Meus eventos</a>
+</div>
+{% endblock %}

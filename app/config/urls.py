@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth
-from django.urls import path
+from django.urls import include, path
 
 from comum import views
 
@@ -11,5 +11,6 @@ urlpatterns = [
     path("saude/", views.saude, name="saude"),
     path("entrar/", auth.LoginView.as_view(), name="login"),
     path("sair/", auth.LogoutView.as_view(), name="logout"),
+    path("painel/eventos/", include("eventos.urls")),
     path("suporte/", admin.site.urls),
 ]

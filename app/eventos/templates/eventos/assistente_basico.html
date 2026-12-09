@@ -1,0 +1,31 @@
+{% extends "painel/assistente.html" %}
+{% block conteudo %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="cartao">
+    <h1>Sobre o evento</h1>
+    <p class="apoio">Só o nome é obrigatório para salvar o rascunho. Para publicar, o evento precisa de ao menos 1 imagem.</p>
+    <div class="campo">
+      <label for="nome">Nome do evento *</label>
+      <input id="nome" name="nome" value="{{ dados.nome }}" maxlength="160" required
+             {% if erros.nome %}aria-invalid="true" aria-describedby="nome-erro"{% endif %}>
+      {% if erros.nome %}<p class="erro" id="nome-erro">{{ erros.nome }}</p>{% endif %}
+    </div>
+    <div class="campo">
+      <label for="classificacao">Classificação etária</label>
+      <select id="classificacao" name="classificacao">
+        {% for valor, rotulo in classificacoes %}<option value="{{ valor }}" {% if valor == dados.classificacao %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="campo">
+      <label for="descricao">Descrição</label>
+      <textarea id="descricao" name="descricao" rows="4">{{ dados.descricao }}</textarea>
+    </div>
+    <p class="apoio">Categoria: Base. Imagens do carrossel: na próxima entrega.</p>
+  </div>
+  <div class="acoes">
+    <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
+    <button class="botao" name="acao" value="proximo">Próximo →</button>
+  </div>
+</form>
+{% endblock %}
