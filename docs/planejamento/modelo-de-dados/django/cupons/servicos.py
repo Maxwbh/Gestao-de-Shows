@@ -25,7 +25,30 @@ def calcular_desconto(tipo, valor, preco):
     raise CupomRecusado("Cupom não disponível para esta compra")
 
 
-def aplicar_cupom(cupom_id, item, usuario):
+def eh_inteira(tipo_entrada):
+    return (not tipo_entrada.eh_meia_entrada and tipo_entrada.regra_preco == "percentual"
+            and tipo_entrada.percentual_inteira == 100)
+
+
+def validar_para(cupom, item, usuario, agora):
+    """Regras que não dependem de disputa (HU-052, HU-132, HU-164). A tela usa
+    a mesma função no carrinho, só para mostrar o desconto previsto."""
+    if cupom.valido_de and agora < cupom.valido_de:
+        raise CupomRecusado("Cupom ainda não está válido")
+    if cupom.valido_ate and agora >= cupom.valido_ate:
+        raise CupomRecusado("Cupom expirado")
+    if not cupom.eventos.filter(pk=item.sessao.evento.pk).exists():
+        raise CupomRecusado("Cupom não vale para este evento")
+    inteira = eh_inteira(item.tipo_entrada)
+    if cupom.vale_para == Cupom.ValePara.SO_INTEIRA and not inteira:
+        raise CupomRecusado("Cupom não disponível para esta compra: vale só na Inteira")
+    if cupom.vale_para == Cupom.ValePara.SO_MEIA and not item.tipo_entrada.eh_meia_entrada:
+        raise CupomRecusado("Cupom não disponível para esta compra: vale só na Meia")
+    if cupom.tipos_ingresso.exists() and not cupom.tipos_ingresso.filter(pk=item.tipo_ingresso_id).exists():
+        raise CupomRecusado("Cupom não vale para este ingresso")
+
+
+def aplicar_cupom(cupom_id, item, usuario, agora):
     """Reserva 1 uso do cupom para ``item`` e devolve o UsoCupom.
 
     A linha do cupom fica bloqueada (SELECT … FOR UPDATE) até o commit: duas
@@ -35,9 +58,11 @@ def aplicar_cupom(cupom_id, item, usuario):
     """
     with transaction.atomic():
         cupom = Cupom.objects.select_for_update().get(pk=cupom_id)
-        evento = item.sessao.evento
-        if not cupom.eventos.filter(pk=evento.pk).exists():
-            raise CupomRecusado("Cupom não vale para este evento")
+        validar_para(cupom, item, usuario, agora)
+        # Usos por CPF: contados com a linha do cupom bloqueada (HU-132).
+        if cupom.usos_por_cpf and UsoCupom.objects.filter(cupom=cupom, usuario=usuario).exclude(
+                situacao="devolvido").count() >= cupom.usos_por_cpf:
+            raise CupomRecusado("Você já usou este cupom o máximo de vezes")
         if not Cupom.objects.reservar_uso(cupom.pk):
             raise CupomRecusado("Cupom esgotado ou indisponível")
         em_uso = dict(
