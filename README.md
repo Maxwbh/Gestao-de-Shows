@@ -148,8 +148,7 @@ O protótipo cobre a administração (eventos, cupons, kits, cadastros, configur
 | [Requisitos não funcionais](docs/planejamento/requisitos-nao-funcionais.md) | Carga, disponibilidade, backup, segurança, LGPD, acessibilidade e monitoramento (propostas para validar) |
 | [Modelo de dados](docs/planejamento/modelo-de-dados/README.md) | DER e modelos do banco (Django + PostgreSQL) das HUs do MVP, com o esquema SQL e as regras garantidas pelo banco |
 | [UML](docs/planejamento/uml/README.md) | Diagramas PlantUML do MVP: classes (geradas dos modelos), casos de uso, sequência, estados e atividades |
-| [Estimativa](docs/planejamento/estimativa.md) | Histórico: esforço do MVP em Django e comparação com APEX e Odoo, usada na escolha da stack |
-| [Estimativa revisada do MVP](docs/planejamento/estimativa-mvp.md) | Esforço das 75 HUs do MVP em Django, Odoo e APEX (09/12/2026), com entregas na ordem da escola (kits, ingressos, portaria) |
+| [Estimativa](docs/planejamento/estimativa.md) | Esforço do MVP em Django, Odoo e APEX: revisão de 09/12/2026 com o escopo atual e, no histórico, a estimativa original usada na escolha da stack |
 
 ## Identidade visual
 
