@@ -125,6 +125,10 @@ package "eventos" {
     privado
   }
   Evento ..> EventoVisibilidade
+  class EventoLocal {
+    {static} id : Long
+    capacidade : Integer
+  }
   class HistoricoStatusEvento {
     {static} id : Long
     de : HistoricoStatusEventoDe
@@ -253,6 +257,8 @@ VersaoTextoLegal "*" --> "0..1" Usuario : publicada_por
 Evento "*" --> "0..1" CategoriaEvento : categoria
 Evento "*" --> "0..1" Usuario : cancelado_por
 Evento "*" --> "1" Usuario : criado_por
+Evento "1" *-- "*" EventoLocal : evento
+EventoLocal "*" --> "1" Local : local
 Evento "1" *-- "*" HistoricoStatusEvento : evento
 HistoricoStatusEvento "*" --> "0..1" Usuario : usuario
 Evento "1" *-- "*" ImagemEvento : evento

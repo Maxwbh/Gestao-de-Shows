@@ -24,7 +24,7 @@
 
 **Critérios de aceite**
 - **Cadastro completo** (usuário, 04/12/2026). Campos: nome\*, CEP\* (preenche endereço), endereço, número, complemento, bairro, cidade/UF, fuso horário (padrão America/Sao_Paulo), capacidade máxima\* (alvará), acessibilidade (rampa, banheiro adaptado), estacionamento, observações para o comprador e foto.
-- O local não tem mapa nem setores. A capacidade de cada sessão do evento não passa da capacidade máxima do local.
+- O local não tem mapa nem setores. O local guarda a **capacidade máxima** (ex.: 600). Cada evento define a sua capacidade naquele local (ex.: 520), que não passa da capacidade máxima ([HU-015](../EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), usuário, 09/12/2026).
 - O local também pode ser cadastrado **pelo assistente** (T03, `+ Cadastrar novo local`, em linha): nome\*, endereço\*, cidade/UF\* e **capacidade\*** (número inteiro positivo). Ao salvar, o local entra em Cadastros › Locais e fica escolhido para o evento; os demais campos podem ser completados depois em A01.
 - Mudar o local depois não muda eventos já criados.
 - Trocar o local de um evento com vendas, ou usar um local com capacidade menor, mostra o aviso de alterações depois de vendas ([HU-015](../EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)).

@@ -20,7 +20,7 @@ class TipoIngresso(ModeloBase):
     nome = models.CharField(max_length=120)
     descricao = models.CharField(max_length=300, blank=True)
     preco_inteira = Dinheiro(help_text="0,00 = gratuito")
-    # Limite extra deste ingresso em cada sessão; vazio = até a capacidade do local da sessão.
+    # Limite extra deste ingresso em cada sessão; vazio = até a capacidade do evento no local da sessão (EventoLocal).
     quantidade_por_sessao = models.PositiveIntegerField(null=True, blank=True)
     limite_por_pedido = models.PositiveSmallIntegerField(default=6)
     # Vazio = segue a janela da venda de ingressos (HU-181).

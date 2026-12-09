@@ -33,8 +33,8 @@ class Evento(ModeloBase):
     categoria = models.ForeignKey("cadastros.CategoriaEvento", on_delete=models.PROTECT, null=True, blank=True)
     classificacao = models.CharField(max_length=2, choices=Classificacao.choices, default=Classificacao.LIVRE)
     fuso_horario = models.CharField(max_length=40, default="America/Sao_Paulo")
-    # Sem local nem capacidade no evento (usuário, 09/12/2026): o mesmo evento pode ter
-    # sessões em locais diferentes, e a capacidade existe só no Local (Sessao.local).
+    # O local fica na sessão e a capacidade do evento em cada local fica em EventoLocal
+    # (usuário, 09/12/2026): o mesmo evento pode ter sessões em locais diferentes.
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.RASCUNHO)
     visibilidade = models.CharField(max_length=10, choices=Visibilidade.choices, default=Visibilidade.PUBLICO)
     # Publicação agendada e efetiva (HU-012, HU-147).
@@ -58,24 +58,53 @@ class Evento(ModeloBase):
         indexes = [models.Index(fields=["status", "visibilidade"])]
 
 
+class EventoLocal(ModeloBase):
+    """Capacidade do evento num local (usuário, 09/12/2026; HU-015, HU-020).
+
+    O local tem a capacidade máxima (``Local.capacidade_maxima``, ex.: 600). O
+    evento, naquele local, tem a sua capacidade (ex.: 520), que vale igual para
+    todas as sessões do evento no local, mesmo em datas diferentes; cada sessão
+    tem estoque próprio. Padrão na tela = capacidade máxima do local.
+
+    ``capacidade <= Local.capacidade_maxima`` é regra da aplicação (entre
+    tabelas): o assistente e o checklist de publicação (HU-143) recusam valor
+    acima. Uma sessão só vende se houver EventoLocal para o seu evento e local.
+    """
+
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name="locais")
+    local = models.ForeignKey("cadastros.Local", on_delete=models.PROTECT, related_name="eventos")
+    capacidade = models.PositiveIntegerField()
+
+    class Meta:
+        verbose_name = "capacidade do evento no local"
+        verbose_name_plural = "capacidades do evento nos locais"
+        constraints = [
+            models.UniqueConstraint(fields=["evento", "local"], name="evento_local_unico"),
+            models.CheckConstraint(condition=Q(capacidade__gt=0), name="evento_local_capacidade_positiva"),
+        ]
+
+
 class SessaoQuerySet(models.QuerySet):
     def reservar_lugares(self, sessao_id, n):
         """Baixa atômica de ``n`` lugares na sessão (HU-050, arquitetura).
 
-        A capacidade é a do local da sessão (``Local.capacidade_maxima``); o evento
-        não tem capacidade. Um único UPDATE condicional:
+        A capacidade é a do evento no local da sessão (``EventoLocal.capacidade``),
+        não a capacidade máxima do local. Um único UPDATE condicional:
 
             UPDATE eventos_sessao SET ocupados = ocupados + n
             WHERE id = :sessao AND ativa
-              AND ocupados + n <= (SELECT capacidade_maxima FROM cadastros_local
-                                   WHERE id = eventos_sessao.local_id)
+              AND ocupados + n <= (SELECT capacidade FROM eventos_eventolocal
+                                   WHERE evento_id = eventos_sessao.evento_id
+                                     AND local_id = eventos_sessao.local_id)
+
+        Sem EventoLocal o subselect é NULL e nada é vendido.
 
         Devolve True se reservou; False se não há lugares (0 linhas). Rodar dentro
         de transaction.atomic, junto com a criação do pedido.
         """
-        from cadastros.models import Local
-
-        capacidade = Local.objects.filter(pk=models.OuterRef("local_id")).values("capacidade_maxima")
+        capacidade = EventoLocal.objects.filter(
+            evento_id=models.OuterRef("evento_id"), local_id=models.OuterRef("local_id")
+        ).values("capacidade")
         return self.filter(
             pk=sessao_id, ativa=True, ocupados__lte=models.Subquery(capacidade) - n
         ).update(ocupados=F("ocupados") + n) == 1
@@ -117,9 +146,10 @@ class Sessao(ModeloBase):
 
     ``ocupados`` é o contador do estoque da sessão: reservas vigentes + vendidos.
     Cada sessão tem o seu local; o mesmo evento pode ter sessões em locais
-    diferentes (usuário, 09/12/2026). A capacidade da sessão é a do local
-    (``Local.capacidade_maxima``): nem a sessão nem o evento guardam capacidade.
-    Mudar a capacidade do local vale para as sessões dele. A baixa é
+    diferentes (usuário, 09/12/2026). A capacidade da sessão é a do evento no
+    local (``EventoLocal.capacidade``, ex.: 520), limitada pela capacidade máxima
+    do local (ex.: 600). Mudar a capacidade do evento no local vale para todas as
+    sessões do evento ali. A baixa é
     condicional e atômica: ``Sessao.objects.reservar_lugares(id, n)``. Não há
     CheckConstraint contra a capacidade porque reduzir a capacidade abaixo do
     vendido é permitido, com aviso (HU-015).
