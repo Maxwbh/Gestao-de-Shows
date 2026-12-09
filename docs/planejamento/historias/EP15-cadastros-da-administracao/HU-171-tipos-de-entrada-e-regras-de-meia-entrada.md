@@ -11,6 +11,10 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): A instalação cria a Inteira e quatro meias de exemplo (estudante, idoso 60+ fora do máximo de meias, PCD e acompanhante, ID Jovem), editáveis. A tela de cadastro da administração ainda não está pronta.
+<!-- /app -->
+
 <!-- telas-adm -->
 **Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): A02 Tipos de entrada
 

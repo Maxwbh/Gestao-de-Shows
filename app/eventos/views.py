@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from django.contrib import messages
 from django.db.models import Max, Min, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 
 from cadastros.models import Local
@@ -38,7 +39,10 @@ def lista(request):
     for e in eventos:
         sessoes = sorted((s for el in e.locais.all() for s in el.sessoes.all()), key=lambda s: s.inicio)
         locais = sorted({el.local.nome for el in e.locais.all()})
-        linhas.append({"evento": e, "sessoes": sessoes, "locais": locais, "etapa": ETAPAS[min(e.etapa_assistente, 4) - 1]})
+        etapa = min(max(e.etapa_assistente, 1), 4)
+        rota = ["eventos:basico", "eventos:data_e_local", "eventos:ingresso", "eventos:revisar"][etapa - 1]
+        linhas.append({"evento": e, "sessoes": sessoes, "locais": locais, "etapa": ETAPAS[etapa - 1],
+                       "continuar": reverse(rota, args=[e.pk])})
     return render(request, "eventos/lista.html", {"linhas": linhas, "q": q, "menu": "eventos"})
 
 
@@ -222,6 +226,90 @@ def data_e_local(request, pk):
 
 @exige("eventos")
 def ingresso(request, pk):
-    """Etapa 3: entra na próxima entrega do marco 1 (HU-144)."""
+    """Etapa 3: ingressos do evento (T04; HU-030, 032, 144)."""
+    from ingressos import servicos as ing
+    from ingressos.models import TipoIngresso
+
     evento = _evento(request, pk)
-    return render(request, "eventos/assistente_em_breve.html", {"evento": evento, **_passos(3, evento)})
+    tipos = TipoIngresso.objects.filter(evento=evento)
+    form, editando, erros, modelo = None, None, {}, None
+    if request.method == "POST":
+        acao = request.POST.get("acao", "")
+        alvo = None
+        if "-" in acao and acao.rsplit("-", 1)[1].isdigit():
+            acao, alvo_pk = acao.rsplit("-", 1)
+            alvo = get_object_or_404(tipos, pk=int(alvo_pk))
+        if acao.startswith("modelo-"):
+            modelo = acao.removeprefix("modelo-")
+            if modelo in ing.MODELOS:
+                form = ing.formulario_do_modelo(evento, modelo)
+        elif acao == "novo":
+            form = ing.formulario_vazio(evento)
+        elif acao == "editar":
+            form, editando = ing.formulario_do_ingresso(alvo), alvo
+        elif acao == "duplicar":
+            ing.duplicar(alvo)
+            messages.success(request, f"Ingresso “{alvo.nome}” criado.")
+            return redirect("eventos:ingresso", pk=evento.pk)
+        elif acao == "excluir":
+            erro = ing.excluir(alvo)
+            (messages.error if erro else messages.success)(request, erro or "Ingresso excluído.")
+            return redirect("eventos:ingresso", pk=evento.pk)
+        elif acao in ("subir", "descer"):
+            ing.mover(alvo, -1 if acao == "subir" else 1)
+            return redirect("eventos:ingresso", pk=evento.pk)
+        elif acao == "salvar-ingresso":
+            editando = tipos.filter(pk=request.POST.get("editando") or None).first()
+            form = {
+                **{k: request.POST.get(k, "") for k in ing.formulario_vazio(evento)},
+                "tem_meia": bool(request.POST.get("tem_meia")),
+                "tipos_meia": request.POST.getlist("tipos_meia"),
+                "visivel": request.POST.get("visivel", "1") == "1",
+            }
+            leitura = ing.validar(evento, {**request.POST.dict(), "tipos_meia": form["tipos_meia"]})
+            erros = leitura.erros
+            if leitura.ok:
+                tipo = ing.salvar(evento, leitura, editando)
+                for aviso in leitura.avisos:
+                    messages.warning(request, aviso)
+                messages.success(request, f"Ingresso “{tipo.nome}” salvo.")
+                return redirect("eventos:ingresso", pk=evento.pk)
+        elif acao in ("proximo", "sair"):
+            if evento.etapa_assistente < 4:
+                evento.etapa_assistente = 4
+            evento.save()
+            if acao == "sair":
+                messages.success(request, "Rascunho salvo.")
+                return redirect("eventos:lista")
+            return redirect("eventos:revisar", pk=evento.pk)
+
+    linhas = []
+    for t in tipos.prefetch_related("tipos_entrada"):
+        meias = [te for te in t.tipos_entrada.all() if te.eh_meia_entrada]
+        linhas.append({
+            "tipo": t,
+            "preco": ing.dinheiro(t.preco_inteira),
+            "meia": ing.dinheiro(ing.preco_da_meia(t.preco_inteira, t.meia_regra, t.meia_percentual, t.meia_valor))
+            if t.tem_meia else None,
+            "n_meias": len(meias),
+            "vendas": ing.tem_vendas(t),
+        })
+    meia_previa = None
+    if form and form["tem_meia"]:
+        meia_previa = ing.dinheiro(ing.preco_da_meia(
+            ing.ler_dinheiro(form["preco_inteira"]), form["meia_regra"],
+            ing.ler_dinheiro(form["meia_percentual"]), ing.ler_dinheiro(form["meia_valor"]),
+        ))
+    return render(request, "eventos/assistente_ingresso.html", {
+        "evento": evento, "linhas": linhas, "form": form, "editando": editando, "erros": erros,
+        "modelo": ing.MODELOS.get(modelo), "modelos": ing.MODELOS.items(), "tipos_meia": ing.tipos_de_meia(),
+        "capacidade": ing.capacidade_maxima(evento), "resumo": ing.resumo_por_sessao(evento),
+        "meia_previa": meia_previa, **_passos(3, evento),
+    })
+
+
+@exige("eventos")
+def revisar(request, pk):
+    """Etapa 4: entra na próxima entrega do marco 1 (HU-143, HU-012)."""
+    evento = _evento(request, pk)
+    return render(request, "eventos/assistente_em_breve.html", {"evento": evento, **_passos(4, evento)})

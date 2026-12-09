@@ -114,6 +114,8 @@ A aplicação abre em `http://localhost:8000` (suporte em `/suporte/`, saúde em
 docker compose run --rm web python manage.py createsuperuser
 ```
 
+Para ver as telas com dados de exemplo (só em desenvolvimento, banco vazio), rode `python manage.py dados_demo` e entre com `ana@expressar.test` / `senha-demo-123`. O que já funciona, com os prints das telas, está em [O que já foi desenvolvido](docs/aplicacao/README.md).
+
 Sem Docker, na pasta `app/`, com Python 3.13 e PostgreSQL 16: `pip install -r requirements/dev.txt`, depois `python manage.py migrate` e `python manage.py runserver`. O CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda lint, migrações em dia, checagem de produção e os testes no PostgreSQL 16.
 
 ## Roadmap
@@ -146,6 +148,7 @@ O protótipo cobre a administração (eventos, cupons, kits, cadastros, configur
 | [Histórias de usuário](docs/planejamento/historias/README.md) | Índice dos épicos e das HUs (um arquivo por HU, com critérios de aceite); mapa da administração (menu × telas × HUs) |
 | [Roadmap](docs/planejamento/roadmap.md) | Priorização (MoSCoW) e releases |
 | [Plano de implementação](docs/planejamento/plano-de-implementacao.md) | Marcos do código da Release 1, estrutura de `app/` e decisões que travam o começo |
+| [O que já foi desenvolvido](docs/aplicacao/README.md) | Telas prontas na aplicação, com prints reais, rotas, testes e dados de exemplo |
 | [Fluxo de telas](docs/planejamento/fluxo-de-telas.md) | Wireframes da criação de evento, cupom, compra e kits |
 | [Administração](docs/planejamento/administracao.md) | Fluxos administrativos, cadastros e matriz de cobertura do protótipo |
 
@@ -191,9 +194,11 @@ Gestao-de-Shows/
 ├── app/                código Django: config/ e os 14 módulos (comum, contas, eventos, pedidos, …), testes em tests/
 ├── docs/
 │   ├── planejamento/   visão, HUs, roadmap, arquitetura, estimativa e revisões
+│   ├── aplicacao/      o que já foi desenvolvido e o script dos prints
 │   └── assets/
 │       ├── readme/     banner e paleta deste README
-│       └── telas/      imagens das telas do protótipo, usadas nas HUs
+│       ├── telas/      imagens das telas do protótipo, usadas nas HUs
+│       └── app/        prints das telas reais da aplicação
 ├── prototipo/          telas do protótipo e versões navegáveis (fluxo e administração)
 └── marca/              kit de marca M&S do Brasil v0.7
 docker-compose.yml      web, PostgreSQL, Redis, worker e beat
