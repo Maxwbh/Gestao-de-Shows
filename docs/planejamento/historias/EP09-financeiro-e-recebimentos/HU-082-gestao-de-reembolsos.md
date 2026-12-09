@@ -24,4 +24,4 @@
 - **Ingresso pago com cupom de kit** (usuário, 09/12/2026): o uso volta ao cupom se a venda de ingressos ainda estiver aberta; depois do fim das vendas, o uso não volta (os usos não gastos expiram, [HU-164](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)).
 - Pix devolvido pela Cobranca-API. **Cartão:** a Cobranca-API ainda não tem estorno; até existir, o reembolso de cartão é marcado como "Fazer no banco" e concluído manualmente com comprovante.
 - Recusa exige motivo, enviado ao comprador.
-- Kit: reembolso do kit inteiro só se nenhum uso dos cupons do kit foi feito (usuário, 04/12/2026). Com algum uso, não há reembolso, nem parcial.
+- Kit: reembolso do kit inteiro só se nenhum uso dos cupons do kit foi feito (usuário, 04/12/2026; mantido em 09/12/2026, também dentro dos 7 dias de arrependimento). Com algum uso, não há reembolso, nem parcial.
