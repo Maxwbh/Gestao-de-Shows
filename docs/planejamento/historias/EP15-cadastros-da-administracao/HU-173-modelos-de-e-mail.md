@@ -19,7 +19,7 @@
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Modelos de exemplo: confirmação do pedido com ingresso, aguardando pagamento, Pix expirado, boleto emitido, lembrete antes do evento, evento adiado, evento cancelado, reembolso concluído, cupons do kit, desconto de kit definido, lembrete de usos restantes do kit (7 e 1 dia antes do fim das vendas, [HU-164](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)), cortesia, convite da equipe.
+- Modelos de exemplo: confirmação do pedido com ingresso, aguardando pagamento, Pix expirado, boleto emitido (Release 2), lembrete antes do evento, evento adiado, evento cancelado, reembolso concluído, cupons do kit, desconto de kit definido, venda de ingressos aberta (titulares de kit, [HU-164](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)), lembrete de usos restantes do kit (7 e 1 dia antes do fim das vendas, [HU-164](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)), cortesia, convite da equipe.
 - Variáveis entre chaves, com lista de apoio na tela: `{nome}`, `{evento}`, `{data}`, `{local}`, `{link_ingresso}`, `{codigo_pedido}`, `{cupons}`, `{cupons_restantes}`, `{fim_vendas}`, `{linha_digitavel}`.
 - Pré-visualização com dados de exemplo e "Enviar teste para mim".
 - Modelos de sistema podem ser editados, mas não excluídos; "Restaurar texto padrão".
