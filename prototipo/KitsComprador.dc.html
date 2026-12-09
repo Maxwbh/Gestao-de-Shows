@@ -186,6 +186,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                     </div>
                   </sc-for>
                 </div>
+                <span style="display: block; margin-top: 8px; font-size: 13px; color: #5F6C88">Crianças até 2 anos não pagam e não precisam de ingresso (no colo do responsável).</span>
                 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin: 16px 0 6px"><strong style="font-size: 15px">Seus ingressos</strong><span style="font-size: 13px; color: #5F6C88">Cupom opcional · 1 uso por Inteira</span></div>
                 <div style="display: flex; flex-direction: column; gap: 6px">
                   <sc-for list="{{ items }}" as="it" hint-placeholder-count="2">
@@ -259,10 +260,18 @@ input{font:inherit;font-size:15px;color:#0B1533}
                         <span style="font-size: 13px; font-weight: 600; color: #5F6C88">Parcelas · {{ parcHint }}</span>
                         <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px"><sc-for list="{{ parcOpts }}" as="o" hint-placeholder-count="12"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
                         <span role="status" style="font-size: 14px; line-height: 1.5">{{ parcLine }}</span>
-                        <span style="font-size: 13px; color: #5F6C88; line-height: 1.5">Você paga num link do C6 com as parcelas escolhidas aqui.</span>
+                        <span style="font-size: 13px; color: #5F6C88; line-height: 1.5">Você paga num link do C6 com as parcelas escolhidas aqui. O link vale 15 minutos.</span>
                       </div>
                     </sc-if>
-                    <sc-if value="{{ payPixInfo }}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; line-height: 1.5">O QR Code aparece na próxima tela. Pague até {{ resEnd }}, quando termina a reserva.</span></sc-if>
+                    <sc-if value="{{ payPixInfo }}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; line-height: 1.5">O QR Code aparece na próxima tela. Depois de gerar o Pix, você tem 15 minutos para pagar.</span></sc-if>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ policyShow }}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid #DDE5F2; border-radius: 8px; background: #F9FAFB">
+                    <strong style="font-size: 14px">Política de cancelamento</strong>
+                    <span style="font-size: 13px; color: #5F6C88; line-height: 1.5">Reembolso em até 7 dias da compra e até 48 h antes da sessão, com a taxa de conveniência. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.)</span>
+                    <button onClick="{{ toggleAceite }}" role="checkbox" aria-checked="{{ aceiteAria }}" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: #0B1533; text-align: left; cursor: pointer"><span aria-hidden="true" style="{{ aceiteBox }}">{{ aceiteMark }}</span>Li e aceito a política de cancelamento do evento</button>
+                    <sc-if value="{{ aceiteErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 600; color: #B42318">Marque o aceite da política para continuar.</span></sc-if>
                   </div>
                 </sc-if>
                 <sc-if value="{{ payPix }}" hint-placeholder-val="{{ false }}">
@@ -272,7 +281,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                       <svg viewBox="-2 -2 29 29" width="170" height="170" shape-rendering="crispEdges" role="img" aria-label="QR Code do Pix (fictício)" style="flex-shrink: 0"><rect x="-2" y="-2" width="29" height="29" fill="#FFFFFF"></rect><path d="{{ tktQr }}" fill="#0B1533"></path></svg>
                       <div style="flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5">
                         <strong style="font-size: 22px">{{ sumTotal }}</strong>
-                        <span><strong>Vence às {{ resEnd }}</strong> (fim da reserva). Sem pagamento até lá, os lugares são liberados e nada é cobrado.</span>
+                        <span><strong>Pague em até 15 minutos (até as {{ pixEnd }}).</strong> Sem pagamento nesse prazo, o pedido é cancelado, os lugares são liberados e nada é cobrado.</span>
                         <button onClick="{{ copyTktPix }}" class="b1" style="align-self: flex-start">{{ tktPixLabel }}</button>
                       </div>
                     </div>
@@ -303,8 +312,8 @@ input{font:inherit;font-size:15px;color:#0B1533}
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700"><span>Total</span><span>{{ sumTotal }}</span></div>
             <sc-if value="{{ sumCard }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6C88; text-align: right">{{ sumCardLine }}</span></sc-if>
-            <sc-if value="{{ resInfo }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5F6C88; line-height: 1.5">Os lugares só ficam reservados ao continuar, por 5 min.</span></sc-if>
-            <sc-if value="{{ resOn }}" hint-placeholder-val="{{ false }}"><div role="timer" style="padding: 8px 10px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 13px; line-height: 1.45"><strong>Lugares reservados até {{ resEnd }}</strong> · faltam {{ resLeft }}</div></sc-if>
+            <sc-if value="{{ resInfo }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5F6C88; line-height: 1.5">Os lugares ficam reservados por 5 min ao continuar. Ao gerar o Pix ou o link do cartão, você tem 15 min para pagar.</span></sc-if>
+            <sc-if value="{{ resOn }}" hint-placeholder-val="{{ false }}"><div role="timer" style="padding: 8px 10px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 13px; line-height: 1.45"><strong>{{ resTitle }}</strong> · faltam {{ resLeft }}</div></sc-if>
             <sc-if value="{{ visitorBox }}" hint-placeholder-val="{{ false }}">
               <div role="status" style="padding: 12px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5"><strong>Seu carrinho fica gravado.</strong> Para usar cupom ou continuar, entre na sua conta; você volta para cá com os mesmos ingressos.</div>
             </sc-if>
@@ -371,7 +380,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <div style="display: flex; gap: 14px; align-items: center">
               <svg viewBox="-2 -2 29 29" width="150" height="150" shape-rendering="crispEdges" role="img" aria-label="QR Code do Pix (fictício)" style="flex-shrink: 0"><rect x="-2" y="-2" width="29" height="29" fill="#FFFFFF"></rect><path d="{{ pixQr }}" fill="#0B1533"></path></svg>
               <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5">
-                <span><strong>Pague em até 30 minutos (até as 14:30).</strong> Sem pagamento nesse prazo, o pedido é cancelado e nada é cobrado.</span>
+                <span><strong>Pague em até 15 minutos (até as 14:30).</strong> Sem pagamento nesse prazo, o pedido é cancelado e nada é cobrado.</span>
                 <button onClick="{{ copyPix }}" class="b2">{{ pixLabel }}</button>
               </div>
             </div>
@@ -403,7 +412,7 @@ class Component extends DCLogic {
     super(p);
     let tab = 'page';
     try { const h = (typeof location !== 'undefined' && location.hash || '').slice(1); if (['page', 'mine', 'redeem'].includes(h)) tab = h; } catch (e) {}
-    this.state = { tab, logged: true, acct: false, kitSale: 'open', tktSale: 'open', buy: null, buyStep: 'form', kitQty: 1, kitPay: 'pix', pixCopied: false, copied: '', showAll: false, rcase: 'full', code: null, qty: 1, items: null, step: 'ing', payStep: 'form', tried: false, used: [], sess: null, soldOut: false, pay: 'pix', parc: 1, done: null, regen: false, race: false };
+    this.state = { tab, logged: true, acct: false, kitSale: 'open', tktSale: 'open', buy: null, buyStep: 'form', kitQty: 1, kitPay: 'pix', pixCopied: false, copied: '', showAll: false, rcase: 'full', code: null, qty: 1, items: null, step: 'ing', payStep: 'form', tried: false, used: [], sess: null, soldOut: false, pay: 'pix', parc: 1, done: null, regen: false, race: false, aceite: false, aceiteErr: false };
   }
   renderVals() {
     const s = this.state;
@@ -564,7 +573,7 @@ class Component extends DCLogic {
     } else {
       canNext = true;
       nextLabel = totalV === 0 ? (plural ? 'Confirmar ingressos' : 'Confirmar ingresso') : card ? 'Pagar ' + money(payTotal) + ' em ' + pc.n + 'x' : 'Gerar Pix de ' + money(totalV);
-      next = () => { if (codes.some((c, i) => c === RACE_CODE && ev[i].disc > 0)) return this.setState({ race: true, items }); if (totalV > 0 && !card) return this.setState({ payStep: 'pix' }); finish(totalV === 0 ? 'free' : 'card'); };
+      next = () => { if (!s.aceite) return this.setState({ aceiteErr: true }); if (codes.some((c, i) => c === RACE_CODE && ev[i].disc > 0)) return this.setState({ race: true, items }); if (totalV > 0 && !card) return this.setState({ payStep: 'pix' }); finish(totalV === 0 ? 'free' : 'card'); };
     }
     const finish = (kind) => this.setState({ tab: 'done', step: 'ing', payStep: 'form', done: { kind, sess: s.sess, total: payTotal, lines: items.map((it, i) => (it.t === 'int' ? 'Inteira' : 'Meia') + ' · ' + it.name + ' · ' + it.email + (ev[i].disc ? ' · cupom ' + codes[i] + ' (− ' + money(ev[i].disc) + ')' : '')) }, used: s.used.concat(codes.filter((c, i) => c && ev[i].disc > 0)), items: null });
     const STEPS = [['ing', 'Ingressos'], ['part', 'Participantes'], ['pay', 'Pagamento']];
@@ -633,7 +642,10 @@ class Component extends DCLogic {
       sumLines: items.map((it, i) => ({ label: (it.t === 'int' ? 'Inteira' : 'Meia') + (step !== 'ing' && it.name ? ' · ' + it.name : ' · ingresso ' + (i + 1)) + (it.lost ? ' (sem cupom)' : ''), price: money(PRICE[it.t]), hasDisc: ev[i].disc > 0, discLabel: 'Cupom ' + codes[i] + ' (' + ev[i].pct + '%)', disc: '− ' + money(ev[i].disc) })),
       sumSub: money(base), sumDisc: discV ? '− ' + money(discV) : 'R$ 0,00', sumTotal: money(totalV),
       sumCard: step === 'pay' && card && pc.acr > 0, sumCardLine: 'No cartão em ' + pc.n + 'x: ' + money(pc.total),
-      resInfo: step === 'ing', resOn: step !== 'ing', resEnd: '14:35', resLeft: step === 'part' ? '4:12' : '3:05',
+      resInfo: step === 'ing', resOn: step !== 'ing', resEnd: '14:35', pixEnd: '14:47', resLeft: payPix ? '14:40' : step === 'part' ? '4:12' : '3:05',
+      resTitle: payPix ? 'Lugares garantidos até 14:47 (prazo do Pix)' : 'Lugares reservados até 14:35',
+      policyShow: step === 'pay' && !payPix && !raceOn, aceiteAria: s.aceite ? 'true' : 'false', aceiteMark: s.aceite ? '✓' : '', aceiteErr: !!s.aceiteErr && !s.aceite, toggleAceite: () => this.setState({ aceite: !s.aceite, aceiteErr: false }),
+      aceiteBox: 'display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex-shrink:0;border-radius:4px;font-size:15px;font-weight:700;border:2px solid ' + (s.aceite ? '#1D4ED8;background:#1D4ED8;color:#FFFFFF' : '#5F6C88;background:#FFFFFF;color:#FFFFFF'),
       visitorBox: step === 'ing' && !s.logged, cartSaved: step === 'ing' && s.logged,
       mainShow: !payPix && !raceOn, next, nextLabel,
       nextStyle: 'min-height:48px;border:0;border-radius:6px;font:inherit;font-size:15px;font-weight:600;' + (canNext ? 'background:#1D4ED8;color:#FFFFFF;cursor:pointer' : 'background:#F4F7FC;color:#5F6C88;cursor:not-allowed'),
