@@ -18,4 +18,5 @@
 - Aceite de Termos de Uso e Política de Privacidade registrado com data/hora.
 - **Compra só com conta (usuário, 04/12/2026):** para comprar kit ou ingresso, o comprador precisa estar logado. Não existe compra como convidado. Os dados do titular (nome, CPF, e-mail) vêm da conta.
 - **Carrinho do visitante** (usuário, 04/12/2026): sem login, o visitante navega e adiciona ingressos ao carrinho. O login é pedido ao aplicar cupom ou continuar a compra; depois de entrar, volta ao carrinho como estava. O carrinho fica gravado.
-- **Finalidade do CPF** (usuário, 04/12/2026): o CPF fica na conta do comprador e vem dela em toda compra (kit, ingresso, kit emitido sem cobrança, cupom de cortesia). Nenhuma tela de compra pede CPF digitado. A portaria e o atendimento buscam por ele, sempre mascarado na tela.
+- **Finalidade do CPF** (usuário, 04/12/2026): o CPF fica na conta do comprador e vem dela em toda compra (kit, ingresso, kit emitido sem cobrança, cupom de cortesia). Nenhuma tela de compra pede CPF digitado. A portaria e o atendimento buscam por ele, mascarado na tela. A listagem do Financeiro mostra o CPF completo ([HU-081](../EP09-financeiro-e-recebimentos/HU-081-recebimentos-na-conta-da-produtora.md)).
+- **Guardado plano** (usuário, 09/12/2026): CPF, CNPJ e celular ficam no banco sem cifra, como digitados (só os dígitos).

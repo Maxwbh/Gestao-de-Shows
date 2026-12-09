@@ -52,6 +52,10 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 
 [HU-038](historias/EP04-ingressos/HU-038-lista-de-espera.md), [HU-039](historias/EP04-ingressos/HU-039-pacotes-multi-sessao.md), [HU-045](historias/EP05-vitrine-e-descoberta/HU-045-adicionar-ao-calendario.md), [HU-064](historias/EP07-area-do-participante/HU-064-ingresso-na-carteira-digital.md), [HU-076](historias/EP08-check-in-e-credenciamento/HU-076-impressao-de-cracha-pulseira.md), [HU-086](historias/EP09-financeiro-e-recebimentos/HU-086-emissao-de-documentos-fiscais.md), [HU-095](historias/EP10-marketing-e-comunicacao/HU-095-notificacoes-por-whatsapp-sms.md), [HU-096](historias/EP10-marketing-e-comunicacao/HU-096-pesquisa-e-avaliacao-pos-evento.md), [HU-104](historias/EP11-relatorios-e-paineis/HU-104-relatorio-consolidado-da-produtora.md), [HU-116](historias/EP12-administracao-do-sistema-e-lgpd/HU-116-fale-com-o-produtor.md), [HU-058](historias/EP06-carrinho-checkout-e-pagamento/HU-058-fila-virtual-em-alta-demanda.md), [HU-148](historias/EP02-gestao-de-eventos/HU-148-evento-visivel-so-por-link.md), [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md)
 
+## Futuro (sem release definida)
+
+- **Anonimização dos dados pessoais** (usuário, 09/12/2026): "Excluir minha conta" e a anonimização de nome, e-mail, celular e CPF ([HU-066](historias/EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md)). No MVP, o comprador baixa os dados; pedidos de exclusão são registrados na [HU-180](historias/EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) e tratados fora do sistema.
+
 ## Decisões em aberto
 
 1. Escolher a hospedagem da aplicação e da Cobranca-API, e o worker (Celery ou Django-Q).

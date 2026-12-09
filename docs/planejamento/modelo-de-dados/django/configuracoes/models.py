@@ -27,7 +27,7 @@ class Produtora(LinhaUnica, EnderecoMixin):
 
     razao_social = models.CharField(max_length=160)
     nome_fantasia = models.CharField(max_length=120)
-    cnpj = models.CharField(max_length=18, unique=True)
+    cnpj = models.CharField(max_length=14, unique=True, help_text="Plano, só dígitos (usuário, 09/12/2026)")
     inscricao_municipal = models.CharField(max_length=30, blank=True)
     email_contato = models.EmailField(help_text="Recebe cópia de avisos críticos")
     telefone = models.CharField(max_length=20, blank=True)
@@ -41,7 +41,10 @@ class Produtora(LinhaUnica, EnderecoMixin):
     taxa_conveniencia_valor = models.DecimalField(max_digits=12, decimal_places=2, default=0)
 
     class Meta:
-        constraints = [models.CheckConstraint(condition=Q(id=1), name="produtora_linha_unica")]
+        constraints = [
+            models.CheckConstraint(condition=Q(id=1), name="produtora_linha_unica"),
+            models.CheckConstraint(condition=Q(cnpj__regex=r"^[0-9]{14}$"), name="cnpj_so_digitos"),
+        ]
 
 
 class RegrasVenda(LinhaUnica):
@@ -99,7 +102,7 @@ class ContaRecebimento(LinhaUnica):
     ambiente = models.CharField(max_length=10, choices=Ambiente.choices, default=Ambiente.SANDBOX)
     token_cobranca_api = TextoCifrado(blank=True, help_text="Token opaco bapi_…")
     certificado_cn = models.CharField(max_length=160, blank=True)
-    certificado_cnpj = models.CharField(max_length=18, blank=True)
+    certificado_cnpj = models.CharField(max_length=14, blank=True)
     certificado_valido_ate = models.DateField(null=True, blank=True)
     situacao = models.CharField(max_length=16, choices=Situacao.choices, default=Situacao.NAO_CONFIGURADA)
     testado_em = models.DateTimeField(null=True, blank=True)
