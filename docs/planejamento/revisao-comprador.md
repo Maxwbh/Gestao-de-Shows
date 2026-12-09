@@ -92,7 +92,7 @@ Depois das decisões de 09/12 (sem boleto, sem perguntas e sem busca no MVP; 15 
 2. **[HU-061](historias/EP07-area-do-participante/HU-061-editar-dados-do-participante.md) × [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md).** Corrigir nome e e-mail do participante ([HU-061](historias/EP07-area-do-participante/HU-061-editar-dados-do-participante.md)) e transferir ([HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md)) fazem quase a mesma coisa. Proposta: juntar na [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md), com "Corrigir dados" (mesma pessoa, sem novo QR) e "Transferir" (outra pessoa, novo QR).
 3. **Reembolso do kit e o CDC.** O kit é vendido pela internet; o art. 49 do CDC dá 7 dias de arrependimento. Hoje o kit só é reembolsado sem nenhum uso. Validar com o jurídico se, dentro dos 7 dias, um kit com uso pode ser devolvido descontando os ingressos já emitidos.
 
-## Para decidir
+## Para decidir (04/12/2026)
 
 Nenhum ponto da jornada do comprador em aberto.
 
