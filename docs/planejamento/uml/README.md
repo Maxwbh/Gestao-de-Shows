@@ -100,11 +100,11 @@ Fluxos críticos: concorrência de estoque, aviso de pagamento idempotente e che
 
 <a href="svg/sequencia-cupom-kit-gratuito.svg"><img src="svg/sequencia-cupom-kit-gratuito.svg" alt="Ingresso com cupom de kit que zera o pedido (HU-165, HU-120)"></a>
 
-### Pagamento que chega depois de expirar (HU-121)
+### Confirmação e expiração ao mesmo tempo; pago após expirar (HU-121)
 
 [fonte](puml/sequencia-pago-apos-expirar.puml)
 
-<a href="svg/sequencia-pago-apos-expirar.svg"><img src="svg/sequencia-pago-apos-expirar.svg" alt="Pagamento que chega depois de expirar (HU-121)"></a>
+<a href="svg/sequencia-pago-apos-expirar.svg"><img src="svg/sequencia-pago-apos-expirar.svg" alt="Confirmação e expiração ao mesmo tempo (HU-121)"></a>
 
 ## 4. Estados
 

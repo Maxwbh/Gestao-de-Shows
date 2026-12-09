@@ -12,48 +12,71 @@ participant "API de cobrança\n(banco)" as API
 participant "Worker" as W
 participant "E-mail" as Mail
 
+== Reserva ==
 Comprador -> Site : escolhe sessão e quantidades
 Site -> Ped : reservar(itens)
 Ped -> DB : Sessao.objects.reservar_lugares:\nUPDATE sessao SET ocupados = ocupados + n\nWHERE ocupados + n <= capacidade do\nEventoLocal da sessão (ex.: 520 de 600)\n+ EstoqueSessao (limite do ingresso e meias)
 alt há lugares
-  DB --> Ped : 1 linha
   Ped -> DB : Pedido(reservado,\nreserva_expira_em = agora + prazo da reserva)
   note right of Ped : Prazos em RegrasVenda (HU-050):\nreserva padrão 5 min,\npagamento padrão 15 min; configuráveis.
   Ped --> Site : reserva com contagem regressiva
 else esgotado
-  DB --> Ped : 0 linha
   Ped --> Site : "Esgotado nesta sessão"
 end
 
-Comprador -> Site : participantes, cupom, aceite da política
-Comprador -> Site : pagar com Pix
-Site -> Ped : fechar pedido (chave de idempotência)
-Ped -> DB : Pedido(aguardando,\npagamento_expira_em = agora + prazo para pagar)
-Ped -> Cob : criar cobrança Pix
-Cob -> API : POST cobrança (valor, txid,\nvencimento = pagamento_expira_em)
-API --> Cob : copia-e-cola e QR
-Cob -> DB : Cobranca(criada)
-Site --> Comprador : QR do Pix e "Pague até 16:47"
+== Gerar o Pix (pedido continua reservado até o QR chegar) ==
+Comprador -> Site : participantes, cupom, aceite; pagar com Pix
+Site -> Cob : gerar_pix(pedido)
+group transação curta (commit antes de chamar a API)
+  Cob -> DB : há cobrança criando ou criada do pedido?\n(único parcial: uma em aberto por pedido)
+  Cob -> DB : se não há: Cobranca(criando, txid gerado aqui,\nexpira_em = agora + prazo para pagar)
+end
+Cob -> API : PUT /cob/{txid} (valor, vencimento = expira_em)\nidempotente pelo txid
+alt QR devolvido
+  group mesma transação
+    Cob -> DB : Pedido reservado → aguardando\nWHERE situacao = 'reservado' AND reserva_expira_em > agora\npagamento_expira_em = Cobranca.expira_em
+    Cob -> DB : Cobranca(criada, copia-e-cola)
+  end
+  Site --> Comprador : QR do Pix e "Pague até 16:47"
+  note right of Cob : Se a reserva venceu enquanto a API\nrespondia (0 linhas): Cobranca(cancelada)\ne cancelar na API após o commit.
+else recusa (4xx)
+  Cob -> DB : Cobranca(falhou, motivo)
+  Site --> Comprador : "Não foi possível gerar o Pix" com\n[Tentar de novo] (nova cobrança, novo txid)\nou outro meio; a reserva continua contando
+else timeout ou 5xx (resultado desconhecido)
+  Cob -> DB : Cobranca continua criando (erro, tentativas)
+  Site --> Comprador : "Gerando o Pix…" e [Tentar de novo]
+  note right of Cob : A nova tentativa reaproveita a cobrança\ncriando e repete com o MESMO txid:\nnunca há duas cobranças no banco.\nSem QR, vale o prazo da reserva.\nA varredura retoma cobranças criando paradas.
+end
 
+== Aviso de pagamento ==
 Comprador -> API : paga no app do banco
 API -> Cob : aviso de pagamento (assinado HMAC)
-Cob -> Cob : confere assinatura, valor e txid
-Cob -> DB : INSERT AvisoPagamento (chave_evento única)
-alt aviso novo e pedido aguardando
-  group mesma transação
-    Cob -> DB : Cobranca(paga); Pedido(confirmado);\nUsoCupom(confirmado)
-    Cob -> DB : Ingresso(emitindo) por item\n(registro durável da emissão)
+Cob -> Cob : confere assinatura
+Cob -> DB : chave_evento já gravada?
+alt aviso novo
+  group uma transação (processar_aviso)
+    Cob -> DB : INSERT AvisoPagamento (chave_evento única)
+    Cob -> DB : confere valor e txid
+    Cob -> DB : Pedido aguardando → confirmado\nUPDATE … WHERE situacao = 'aguardando'
+    alt 1 linha (pagamento venceu)
+      Cob -> DB : Cobranca(paga); UsoCupom(confirmado);\nIngresso(emitindo) por item
+      Cob -> DB : AvisoPagamento(processado)
+    else 0 linha: pedido já expirado
+      Cob -> DB : Pedido expirado → pago_apos_expirar;\nAvisoPagamento(apos_expirar)
+    else 0 linha: pedido já confirmado por outro aviso
+      Cob -> DB : AvisoPagamento(duplicado)
+    end
   end
   Cob -> W : on_commit: enfileirar emissão
   Cob --> API : 200
+  note right of Cob : Falha em qualquer passo: rollback de tudo,\ninclusive do AvisoPagamento; resposta 5xx\ne a API reenvia o mesmo aviso.
   W -> DB : Ingresso(emitindo → disponível)\ncódigo curto + token do QR
   W -> Mail : e-mail com os ingressos
-else aviso repetido
-  Cob --> API : 200 (ignorado, duplicado)
+else aviso repetido (mesma chave_evento)
+  Cob --> API : 200 com o resultado já gravado (nada muda)
 end
 
-== Recuperação (worker caiu ou fila perdeu a tarefa) ==
-W -> DB : varredura periódica: Ingresso em emitindo\nhá mais de N min, ou em falha (índice situacao, atualizado_em)
-W -> DB : Ingresso(emitindo → disponível)
+== Recuperação ==
+W -> DB : varredura: Ingresso emitindo/falha parado;\nCobranca criando parada (consulta GET /cob/{txid})
 note right of W : A emissão é idempotente: o item tem\num só Ingresso (OneToOne). Falha\nrepetida vai para reprocessar (HU-122).
 @enduml

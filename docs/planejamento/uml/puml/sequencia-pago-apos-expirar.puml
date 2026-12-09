@@ -1,29 +1,54 @@
 @startuml sequencia-pago-apos-expirar
 !include estilo.iuml
-title Sequência — Pagamento que chega depois de expirar (HU-050, HU-121)
+title Sequência — Confirmação e expiração ao mesmo tempo; pago após expirar (HU-050, HU-121)
 autonumber
 
-participant "Worker" as W
-participant "Cobranças" as Cob
+participant "Worker\n(expiração)" as W
+participant "Cobranças\n(aviso)" as Cob
 database "PostgreSQL" as DB
 participant "API de cobrança\n(banco)" as API
 actor "Financeiro" as Fin
 actor Comprador
 
-W -> DB : pedidos aguardando com\npagamento_expira_em < agora\n(e reservados com reserva_expira_em < agora)
-note right of W : Prazos gravados no pedido a partir de\nRegrasVenda (padrão 5 e 15 min, configuráveis).
-W -> DB : Pedido(expirado); Cobranca(expirada)\ndevolve lugares e usos de cupom
-W -> API : cancelar cobrança (melhor esforço)
+note over W, Cob
+  As duas operações são UPDATEs condicionais na MESMA linha do pedido.
+  O PostgreSQL bloqueia a linha: a segunda espera o commit da primeira e
+  reavalia o WHERE com o estado já gravado. Só uma vence; quem decide é o
+  estado gravado, não o relógio. Testado com duas conexões em paralelo
+  (django/projeto/tests_pagamento.py).
+end note
 
-API -> Cob : aviso de pagamento (HMAC)
-Cob -> Cob : confere assinatura, valor e txid
-Cob -> DB : AvisoPagamento(apos_expirar)
-Cob -> DB : Pedido(pago_apos_expirar)
-Cob -> Fin : entra na fila do Financeiro
+W -> DB : seleciona candidatos: aguardando com pagamento_expira_em < agora\n(e reservados com reserva_expira_em < agora)
+API -> Cob : aviso de pagamento do mesmo pedido
 
-Comprador -> DB : vê "Pagamento recebido após o prazo:\nreembolso em andamento"
-note right of Cob : Sem emissão automática de ingressos.
-Fin -> DB : Reembolso(origem = pago_apos_expirar)\n(HU-082)
-Fin -> API : devolve o valor pago
-DB -> Comprador : aviso de reembolso concluído
+alt o aviso grava primeiro
+  group transação do aviso
+    Cob -> DB : INSERT AvisoPagamento
+    Cob -> DB : UPDATE pedido SET confirmado\nWHERE situacao = 'aguardando' → 1 linha
+    Cob -> DB : Cobranca(paga); Ingresso(emitindo)
+  end
+  group transação do worker
+    W -> DB : UPDATE pedido SET expirado\nWHERE situacao IN (reservado, aguardando)\nAND prazo vencido → espera o bloqueio → 0 linha
+    W -> W : não devolve lugares nem cupons
+  end
+  note right of Cob : Resultado: confirmado; o lugar segue\ncom o comprador (capacidade preservada).
+else o worker grava primeiro
+  group transação do worker
+    W -> DB : UPDATE pedido SET expirado … → 1 linha
+    W -> DB : devolve lugares e usos de cupom;\nCobranca(expirada)
+  end
+  W -> API : cancelar cobrança (melhor esforço, após o commit)
+  group transação do aviso
+    Cob -> DB : INSERT AvisoPagamento
+    Cob -> DB : UPDATE pedido SET confirmado\nWHERE situacao = 'aguardando' → espera → 0 linha
+    Cob -> DB : UPDATE pedido SET pago_apos_expirar\nWHERE situacao = 'expirado' → 1 linha
+    Cob -> DB : AvisoPagamento(apos_expirar)
+  end
+  Cob -> Fin : entra na fila do Financeiro
+  Comprador -> DB : vê "Pagamento recebido após o prazo:\nreembolso em andamento"
+  note right of Cob : Sem emissão automática de ingressos.
+  Fin -> DB : Reembolso(origem = pago_apos_expirar)\n(HU-082)
+  Fin -> API : devolve o valor pago
+  DB -> Comprador : aviso de reembolso concluído
+end
 @enduml
