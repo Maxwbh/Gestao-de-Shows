@@ -54,9 +54,6 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <input value="{{ nomeVal }}" onInput="{{ setNome }}" aria-invalid="{{ nomeInvalid }}" style="{{ nomeStyle }}">
           <sc-if value="{{ nomeErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 500; color: #B42318">✗ Informe o nome do evento.</span></sc-if></label>
         <div style="display: flex; flex-wrap: wrap; gap: 16px">
-          <label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Categoria *
-            <select onChange="{{ setCat }}" aria-invalid="{{ catInvalid }}" style="{{ catStyle }}"><sc-for list="{{ catOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select>
-            <sc-if value="{{ catErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 500; color: #B42318">✗ Escolha a categoria.</span></sc-if></label>
           <label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Classificação etária
             <select style="min-height: 48px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Livre</option><option>16 anos</option><option>18 anos</option></select></label>
         </div>
@@ -124,7 +121,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Descrição
           <textarea rows="4" style="padding: 12px 14px; border: 1px solid #CBD5E1; border-radius: 6px; resize: vertical">Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.</textarea></label>
         <button style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>Mais opções (visibilidade, política, perguntas de inscrição)</button>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>Mais opções (visibilidade e política de cancelamento)</button>
       </section>
     </sc-if>
 
@@ -306,7 +303,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
                         <button onClick="{{ meiaMais }}" aria-label="Aumentar meias" style="width: 44px; min-height: 44px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">+</button>
                       </span>
                       <sc-if value="{{ fv.temLimMeia }}" hint-placeholder-val="{{ false }}"><button onClick="{{ meiaSemLimite }}" style="align-self: flex-start; min-height: 32px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0">Sem limite</button></sc-if>
-                      <span style="font-size: 12px; font-weight: 400; color: #5F6C88">Opcional. Vazio = sem limite. O 40% da lei é só alerta.</span></div>
+                      <span style="font-size: 12px; font-weight: 400; color: #5F6C88">Opcional. Vazio = sem limite. O 40% da lei é só alerta. O máximo de Meias não vale para a meia de idoso (60+).</span></div>
                   </div>
                   <sc-if value="{{ fv.meiaBaixa }}" hint-placeholder-val="{{ false }}">
                     <div style="padding: 12px 14px; border-radius: 6px; background: #FFF4D6; color: #B54708; font-size: 14px">! {{ fv.meiaMsg }}</div>
@@ -549,7 +546,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         </div>
       </div>
       <div style="max-width: 960px; width: 100%; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px">
-        <div style="flex: 999 1 400px; font-size: 15px; color: #5F6C88; line-height: 1.6"><p style="margin: 0 0 8px"><strong style="color: #0B1533">{{ sessPreview }}</strong> · {{ locNome }}, {{ locCidade }}</p><p style="margin: 0">Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.</p></div>
+        <div style="flex: 999 1 400px; font-size: 15px; color: #5F6C88; line-height: 1.6"><p style="margin: 0 0 8px"><strong style="color: #0B1533">{{ sessPreview }}</strong> · {{ locNome }}, {{ locCidade }}</p><p style="margin: 0 0 16px">Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.</p><section aria-label="Política de cancelamento" style="padding: 14px 16px; border: 1px solid #DDE5F2; border-radius: 8px; font-size: 14px; color: #0B1533"><strong style="display: block; margin-bottom: 4px">Política de cancelamento</strong><span style="color: #5F6C88">Reembolso em até 7 dias da compra e até 48 h antes da sessão, com a taxa de conveniência. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.)</span></section></div>
         <div style="flex: 1 1 260px; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong>Ingressos</strong>
           <span role="status" style="padding: 8px 10px; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font-size: 13px">{{ prevSale }}</span>
           <span style="font-size: 13px; font-weight: 600; color: #5F6C88">1. Escolha a sessão</span>
@@ -564,6 +561,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
             <span style="font-size: 13px; color: #1E3A8A">Com o cupom {{ couponCode }} (vale para {{ valeLabel }})</span>
           </sc-if>
           <sc-if value="{{ noTickets }}" hint-placeholder-val="{{ false }}"><span style="color: #5F6C88">Nenhum ingresso cadastrado</span></sc-if>
+          <span style="font-size: 13px; color: #5F6C88; line-height: 1.45">Crianças até 2 anos não pagam e não precisam de ingresso (no colo do responsável).</span>
           <button disabled style="min-height: 48px; border: 0; border-radius: 6px; background: #CBD5E1; color: #5F6C88; font: inherit; font-weight: 600">Comprar (desativado na prévia)</button></div>
       </div>
       </div>
@@ -755,7 +753,7 @@ class Component extends DCLogic {
     const sessOk = s.sessions.length > 0 && !hasDup && !capOverEvt;
     const sessProb = hasDup ? 'data e horário repetidos' : capOverEvt ? 'Capacidade por sessão acima da capacidade do local' : 'nenhuma sessão';
     const checks = [
-      { label: !s.nome.trim() ? 'Nome do evento: falta preencher' : !s.cat ? 'Categoria: falta escolher' : 'Nome e categoria', ok: !!s.nome.trim() && !!s.cat, action: 'Corrigir em Básico', fix: () => this.setState({ step: 1, fix: true }) },
+      { label: !s.nome.trim() ? 'Nome do evento: falta preencher' : 'Nome do evento', ok: !!s.nome.trim(), action: 'Corrigir em Básico', fix: () => this.setState({ step: 1, fix: true }) },
       { label: nImg > 0 ? 'Ao menos 1 imagem' : 'Imagem: nenhuma imagem no carrossel', ok: nImg > 0, action: 'Enviar imagem em Básico', fix: () => this.setState({ step: 1, fix: true }) },
       { label: sessOk ? 'Sessões e local' : capOverEvt && !hasDup ? sessProb : 'Sessões: ' + sessProb, ok: sessOk, action: 'Corrigir em Data e local', fix: () => this.setState({ step: 2, fix: true }) }
     ].map(c => Object.assign({}, c, { pending: !c.ok, icon: c.ok ? '✓' : '✗', style: 'color:' + (c.ok ? '#047857' : '#B42318') + ';font-weight:500' }));
@@ -768,9 +766,6 @@ class Component extends DCLogic {
     return {
       nomeVal: s.nome, setNome: e => set({ nome: txt(e) }), nomeErr: !s.nome.trim(), nomeInvalid: s.nome.trim() ? 'false' : 'true',
       nomeStyle: 'min-height:48px;padding:0 14px;border-radius:6px;border:' + (s.nome.trim() ? '1px solid #CBD5E1' : '2px solid #B42318'),
-      catOpts: [['', 'Selecione…'], ['Dança', 'Dança'], ['Show / Música', 'Show / Música'], ['Teatro', 'Teatro'], ['Festa', 'Festa']].map(([v, l]) => ({ v, l, sel: s.cat === v })),
-      setCat: e => set({ cat: txt(e) }), catErr: !s.cat, catInvalid: s.cat ? 'false' : 'true',
-      catStyle: 'min-height:48px;padding:0 12px;border-radius:6px;background:#FFFFFF;border:' + (s.cat ? '1px solid #CBD5E1' : '2px solid #B42318'),
       fixBanner: s.fix && s.step < 4, fixMsg: ready ? 'Tudo certo para publicar.' : 'Falta ' + pend + (pend === 1 ? ' item' : ' itens') + ' para publicar.',
       backReview: () => set({ step: 4, fix: false }),
       imgFail: s.imgFail, retryImg: () => set({ imgFail: false, imgs: imgs.concat([{ label: 'Bastidores', cor: '#047857', alt: '' }]) }), dropFail: () => set({ imgFail: false }),
