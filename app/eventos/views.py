@@ -1,0 +1,227 @@
+"""Painel: Meus eventos (T01) e assistente de criação, etapas 1 e 2 (T02, T03).
+
+As telas funcionam sem JavaScript: cada botão envia o formulário com uma ``acao``
+e a tela volta com o que foi digitado. O HTMX entra depois, só
+para evitar recarregar a página inteira.
+"""
+from datetime import date, time
+from zoneinfo import ZoneInfo
+
+from django.contrib import messages
+from django.db.models import Max, Min, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+
+from cadastros.models import Local
+from contas.permissoes import eventos_visiveis, exige
+
+from . import servicos
+from .models import Evento
+
+ETAPAS = ["Básico", "Data e local", "Ingresso", "Revisar e publicar"]
+
+
+def _evento(request, pk):
+    return get_object_or_404(eventos_visiveis(request.user, Evento.objects.all()), pk=pk)
+
+
+@exige("eventos")
+def lista(request):
+    q = request.GET.get("q", "").strip()
+    eventos = eventos_visiveis(request.user, Evento.objects.all()).annotate(
+        primeira=Min("locais__sessoes__inicio"), ultima=Max("locais__sessoes__inicio")
+    )
+    if q:
+        eventos = eventos.filter(Q(nome__icontains=q) | Q(locais__local__nome__icontains=q)).distinct()
+    eventos = eventos.prefetch_related("locais__local", "locais__sessoes").order_by("-primeira", "-criado_em")
+    linhas = []
+    for e in eventos:
+        sessoes = sorted((s for el in e.locais.all() for s in el.sessoes.all()), key=lambda s: s.inicio)
+        locais = sorted({el.local.nome for el in e.locais.all()})
+        linhas.append({"evento": e, "sessoes": sessoes, "locais": locais, "etapa": ETAPAS[min(e.etapa_assistente, 4) - 1]})
+    return render(request, "eventos/lista.html", {"linhas": linhas, "q": q, "menu": "eventos"})
+
+
+@exige("eventos")
+def basico(request, pk=None):
+    evento = _evento(request, pk) if pk else None
+    dados = {
+        "nome": evento.nome if evento else "",
+        "classificacao": evento.classificacao if evento else Evento.Classificacao.LIVRE,
+        "descricao": evento.descricao if evento else "",
+    }
+    erros = {}
+    if request.method == "POST":
+        dados = {k: request.POST.get(k, "") for k in dados}
+        if dados["classificacao"] not in Evento.Classificacao.values:
+            dados["classificacao"] = Evento.Classificacao.LIVRE
+        erros = servicos.validar_basico(dados["nome"])
+        if not erros:
+            if evento:
+                servicos.atualizar_basico(evento, **dados)
+            else:
+                evento = servicos.criar_evento(request.user, **dados)
+            if request.POST.get("acao") == "sair":
+                messages.success(request, "Rascunho salvo.")
+                return redirect("eventos:lista")
+            return redirect("eventos:data_e_local", pk=evento.pk)
+    return render(
+        request,
+        "eventos/assistente_basico.html",
+        {"evento": evento, "dados": dados, "erros": erros, "classificacoes": Evento.Classificacao.choices, **_passos(1, evento)},
+    )
+
+
+def _passos(atual, evento):
+    feita = evento.etapa_assistente - 1 if evento else 0
+    return {"passos": [{"n": i, "nome": nome, "atual": i == atual, "feito": i <= feita} for i, nome in enumerate(ETAPAS, 1)]}
+
+
+# --- Etapa 2 ---
+
+
+def _linhas_do_banco(evento):
+    fuso = ZoneInfo(evento.fuso_horario)
+    linhas = []
+    for el in evento.locais.select_related("local").all():
+        for s in el.sessoes.all():
+            ini = s.inicio.astimezone(fuso)
+            linhas.append(
+                {
+                    "id": str(s.pk),
+                    "data": ini.date().isoformat(),
+                    "inicio": ini.strftime("%H:%M"),
+                    "termino": s.termino.astimezone(fuso).strftime("%H:%M") if s.termino else "",
+                    "abertura_portoes": s.abertura_portoes.astimezone(fuso).strftime("%H:%M") if s.abertura_portoes else "",
+                    "local": str(el.local_id),
+                    "_ordem": s.inicio,
+                }
+            )
+    linhas.sort(key=lambda x: x.pop("_ordem"))
+    capacidades = {str(el.local_id): str(el.capacidade) for el in evento.locais.all()}
+    return linhas or [_linha_vazia()], capacidades
+
+
+def _linha_vazia(local=""):
+    return {"id": "", "data": "", "inicio": "", "termino": "", "abertura_portoes": "", "local": local}
+
+
+def _linhas_do_post(post):
+    n = int(post.get("n_sessoes", "0") or 0)
+    campos = ["id", "data", "inicio", "termino", "abertura_portoes", "local"]
+    linhas = [{c: post.get(f"sessao-{i}-{c}", "").strip() for c in campos} for i in range(1, n + 1)]
+    capacidades = {k.removeprefix("capacidade-"): v.strip() for k, v in post.items() if k.startswith("capacidade-")}
+    return linhas, capacidades
+
+
+def _ler(texto, tipo):
+    try:
+        return date.fromisoformat(texto) if tipo == "data" else time.fromisoformat(texto)
+    except ValueError:
+        return None
+
+
+def _para_servico(linhas):
+    sessoes, erros = [], {}
+    for n, li in enumerate(linhas, start=1):
+        for campo in ("data", "inicio", "termino", "abertura_portoes"):
+            if li[campo] and _ler(li[campo], "data" if campo == "data" else "hora") is None:
+                erros[f"sessao-{n}-{campo}"] = "Data inválida" if campo == "data" else "Horário inválido"
+        sessoes.append(
+            servicos.SessaoInformada(
+                id=int(li["id"]) if li["id"].isdigit() else None,
+                data=_ler(li["data"], "data") if li["data"] else None,
+                inicio=_ler(li["inicio"], "hora") if li["inicio"] else None,
+                termino=_ler(li["termino"], "hora") if li["termino"] else None,
+                abertura_portoes=_ler(li["abertura_portoes"], "hora") if li["abertura_portoes"] else None,
+                local_id=int(li["local"]) if li["local"].isdigit() else None,
+            )
+        )
+    return sessoes, erros
+
+
+@exige("eventos")
+def data_e_local(request, pk):
+    evento = _evento(request, pk)
+    erros, avisos, local_form, local_erros = {}, [], None, {}
+    if request.method == "GET":
+        linhas, capacidades = _linhas_do_banco(evento)
+    else:
+        linhas, capacidades = _linhas_do_post(request.POST)
+        acao = request.POST.get("acao", "salvar")
+        if acao == "adicionar":
+            linhas.append(_linha_vazia(local=linhas[-1]["local"] if linhas else ""))
+        elif acao.startswith("duplicar-"):
+            i = int(acao.removeprefix("duplicar-")) - 1
+            linhas.insert(i + 1, {**linhas[i], "id": ""})
+        elif acao.startswith("remover-") and len(linhas) > 1:
+            del linhas[int(acao.removeprefix("remover-")) - 1]
+        elif acao == "novo-local":
+            local_form = {"nome": "", "endereco": "", "cidade_uf": "", "capacidade": ""}
+        elif acao == "salvar-local":
+            local_form = {k: request.POST.get(f"novo-{k}", "") for k in ("nome", "endereco", "cidade_uf", "capacidade")}
+            local, local_erros = servicos.criar_local_rapido(**local_form)
+            if local:
+                local_form = None
+                messages.success(request, f"Local “{local.nome}” cadastrado e escolhido para o evento.")
+                vazias = [li for li in linhas if not li["local"]] or linhas[-1:]
+                for li in vazias:
+                    li["local"] = str(local.pk)
+        elif acao in ("salvar", "proximo", "sair"):
+            sessoes, erros = _para_servico(linhas)
+            caps = {int(k): v for k, v in capacidades.items() if k.isdigit()}
+            if not erros:
+                r = servicos.salvar_data_e_local(evento, sessoes, caps, timezone.now())
+                erros, avisos = r.erros, r.avisos
+                if r.ok:
+                    for texto, importante in avisos:
+                        (messages.warning if importante else messages.info)(request, texto)
+                    if acao == "proximo":
+                        return redirect("eventos:ingresso", pk=evento.pk)
+                    if acao == "sair":
+                        messages.success(request, "Rascunho salvo.")
+                        return redirect("eventos:lista")
+                    messages.success(request, "Data e local salvos.")
+                    return redirect("eventos:data_e_local", pk=evento.pk)
+
+    locais = Local.objects.filter(ativo=True).order_by("nome")
+    por_id = {str(lc.pk): lc for lc in Local.objects.all()}
+    usados = []
+    for li in linhas:
+        if li["local"] in por_id and por_id[li["local"]] not in usados:
+            usados.append(por_id[li["local"]])
+    capacidade_linhas = [
+        {
+            "local": lc,
+            "valor": capacidades.get(str(lc.pk)) or str(lc.capacidade_maxima),
+            "erro": erros.get(f"capacidade-{lc.pk}"),
+        }
+        for lc in usados
+    ]
+    for n, li in enumerate(linhas, start=1):
+        li["n"] = n
+        li["erros"] = {c: erros.get(f"sessao-{n}-{c}") for c in ("data", "inicio", "termino", "abertura_portoes", "local")}
+        lc = por_id.get(li["local"])
+        li["capacidade"] = capacidades.get(li["local"]) or (lc.capacidade_maxima if lc else None)
+    return render(
+        request,
+        "eventos/assistente_data_e_local.html",
+        {
+            "evento": evento,
+            "linhas": linhas,
+            "locais": locais,
+            "capacidades": capacidade_linhas,
+            "erro_geral": erros.get("sessoes"),
+            "tem_erros": bool(erros),
+            "local_form": local_form,
+            "local_erros": local_erros,
+            **_passos(2, evento),
+        },
+    )
+
+
+@exige("eventos")
+def ingresso(request, pk):
+    """Etapa 3: entra na próxima entrega do marco 1 (HU-144)."""
+    evento = _evento(request, pk)
+    return render(request, "eventos/assistente_em_breve.html", {"evento": evento, **_passos(3, evento)})

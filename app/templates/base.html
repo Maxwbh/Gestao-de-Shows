@@ -11,6 +11,7 @@
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  {% block topo %}
   <header class="topo">
     <a href="{% url 'inicio' %}" class="marca"><img src="{% static 'marca/assinatura.svg' %}" alt="M&amp;S do Brasil" height="32"></a>
     <nav aria-label="Conta">
@@ -22,9 +23,12 @@
       {% endif %}
     </nav>
   </header>
+  {% endblock %}
   <main id="conteudo">
+    {% block corpo %}
     {% for m in messages %}<p class="aviso aviso-{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
     {% block conteudo %}{% endblock %}
+    {% endblock %}
   </main>
 </body>
 </html>
