@@ -108,8 +108,8 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
                   <button onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
                 </sc-for>
               </div>
-              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5F6C88">Valor
-                <input value="{{ valueText }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+              <sc-if value="{{ hasValue }}" hint-placeholder-val="{{ true }}"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5F6C88">{{ valueLabel }}
+                <input value="{{ valueText }}" onInput="{{ setValue }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label></sc-if>
             </fieldset>
             <button onClick="{{ toggleMore }}" style="align-self: flex-start; min-height: 44px; border: 0; background: none; padding: 0; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{ moreLabel }}</button>
             <sc-if value="{{ more }}" hint-placeholder-val="{{ false }}">
@@ -120,10 +120,27 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
                 <label style="display: flex; flex-direction: column; gap: 4px">Usos por CPF<input value="1" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
                 <label style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px">Aplicar a<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF"><option>Inteira e meia-entrada</option><option>Só inteira</option><option>Só meia-entrada</option></select></label>
               </div>
+              <fieldset style="border: 1px solid #DDE5F2; border-radius: 8px; margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+                <legend style="padding: 0 6px; font-size: 14px; font-weight: 600">Faixas de desconto (opcional)</legend>
+                <span style="font-size: 13px; color: #5F6C88; line-height: 1.5">Os primeiros usos do cupom podem ter outro desconto. As faixas contam em todas as compras, e um uso devolvido libera a vaga.</span>
+                <sc-for list="{{ faixas }}" as="f" hint-placeholder-count="1">
+                  <div style="border: 1px solid #DDE5F2; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+                    <div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-size: 13px">{{ f.title }}</strong><button onClick="{{ f.remove }}" style="min-height: 40px; padding: 0 6px; border: 0; background: none; color: #B42318; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Remover faixa</button></div>
+                    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Quantidade de usos *<input value="{{ f.n }}" onInput="{{ f.setN }}" inputmode="numeric" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+                    <div role="group" aria-label="{{ f.groupLabel }}" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ f.kinds }}" as="k" hint-placeholder-count="3"><button onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" style="{{ k.style }}">{{ k.label }}</button></sc-for></div>
+                    <sc-if value="{{ f.hasV }}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">{{ f.vLabel }}<input value="{{ f.v }}" onInput="{{ f.setV }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"></label></sc-if>
+                    <sc-if value="{{ f.hasErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 500; color: #B42318">{{ f.err }}</span></sc-if>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ canAddFaixa }}" hint-placeholder-val="{{ true }}"><button onClick="{{ addFaixa }}" style="align-self: flex-start; min-height: 44px; padding: 0 12px; border: 1px solid #1D4ED8; border-radius: 8px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">+ Adicionar faixa</button></sc-if>
+                <sc-if value="{{ faixaOrd }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6C88">Faixas valem para desconto por ingresso. Com R$ por pedido, o cupom tem um só desconto.</span></sc-if>
+                <sc-if value="{{ hasFaixas }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.5"><strong>Depois das faixas:</strong>&nbsp;{{ afterText }}</span></sc-if>
+              </fieldset>
             </sc-if>
             <div style="background: #F4F7FC; border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 1.5">
               <strong style="display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88; margin-bottom: 4px">Resumo</strong>{{ summary }}
               <sc-if value="{{ noLimit }}" hint-placeholder-val="{{ true }}"><span style="display: block; color: #B54708">! Sem limite de usos.</span></sc-if>
+              <sc-if value="{{ limitWarn }}" hint-placeholder-val="{{ false }}"><span style="display: block; color: #B54708">{{ limitWarnText }}</span></sc-if>
             </div>
             <div style="display: flex; justify-content: flex-end; gap: 10px">
               <button onClick="{{ tryDup }}" style="min-height: 44px; padding: 0 14px; border: 0; background: none; color: #5F6C88; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline">Simular código repetido</button>
@@ -161,7 +178,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = {
-      drawer: false, done: false, more: false, dup: false, type: 'pct', code: 'EXPR10-K7P2', copied: '', tipo: 'Todos', toast: '',
+      drawer: false, done: false, more: false, dup: false, type: 'pct', code: 'EXPR10-K7P2', vals: {}, faixas: [], copied: '', tipo: 'Todos', toast: '',
       // cortesias emitidas em Eventos › Painel › Cortesias (E03): 100%, uso único, nominal; st: uso = usado, env = enviado (aguardando a compra do convidado), canc = cancelado
       corts: [
         { code: 'CORT-7K2P', nome: 'João Pires', st: 'uso' }, { code: 'CORT-3M9A', nome: 'Lia Mota', st: 'uso' }, { code: 'CORT-Q4T8', nome: 'Ana Prado', st: 'uso' },
@@ -170,6 +187,7 @@ class Component extends DCLogic {
       rows: [
         { code: 'EXPRESSAR10', event: 'Festival Expressar 2026', disc: '10%', uses: '8 / 100', active: true },
         { code: 'FAMILIA20', event: 'Festival Expressar 2026', disc: 'R$ 20,00', uses: '3 / ∞', active: true },
+        { code: 'DESCONTO100', event: 'Festival Expressar 2026', disc: '100% nos 2 primeiros usos · depois 20%', uses: '1 / ∞', active: true, note: 'Faixa de 100%: 1 de 2 usos feitos' },
         { code: 'ALUNO15', event: 'Festival Expressar 2025', disc: '15%', uses: '42 / 100', active: false, ended: true }
       ]
     };
@@ -182,15 +200,34 @@ class Component extends DCLogic {
       { id: 'ord', label: 'R$ por pedido', value: 'R$ 30,00', short: 'R$ 30 por pedido', text: 'R$ 30,00 de desconto no pedido' },
       { id: 'free', label: 'Ingresso gratuito', value: '100%', short: 'Gratuito', text: 'Ingresso gratuito' }
     ];
-    const cur = TYPES.find(t => t.id === s.type);
     const pill = (on) => 'min-height:44px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
+    const cur0 = TYPES.find(t => t.id === s.type);
+    const vRaw = (s.vals[s.type] != null ? s.vals[s.type] : cur0.value);
+    const cur = { ...cur0, value: vRaw,
+      short: s.type === 'pct' ? vRaw : s.type === 'fix' ? vRaw + ' por ingresso' : s.type === 'ord' ? vRaw + ' por pedido' : 'Gratuito',
+      text: s.type === 'pct' ? vRaw + ' de desconto' : s.type === 'fix' ? vRaw + ' de desconto por ingresso' : s.type === 'ord' ? vRaw + ' de desconto no pedido' : 'Ingresso gratuito' };
+    // Faixas (HU-132): primeiros usos com outro desconto; só para desconto por ingresso
+    const KINDS = [['free', 'Gratuito'], ['pct', 'Percentual'], ['fix', 'R$ por ingresso']];
+    const faixaOn = s.type !== 'ord';
+    const FX = faixaOn ? s.faixas : [];
+    const setF = (i, patch) => this.setState({ faixas: s.faixas.map((x, j) => j === i ? { ...x, ...patch } : x) });
+    const fDesc = f => f.t === 'free' ? '100%' : f.t === 'pct' ? (f.v || '?') : (f.v || '?') + ' por ingresso';
+    const nOf = f => parseInt(f.n, 10) || 0;
+    const faixas = FX.map((f, i) => { const bad = nOf(f) < 1;
+      return { title: 'Faixa ' + (i + 1) + (i === 0 ? ' · primeiros usos' : ' · usos seguintes'), n: f.n, v: f.v || '', hasV: f.t !== 'free',
+        vLabel: f.t === 'pct' ? 'Percentual *' : 'Valor por ingresso *', groupLabel: 'Desconto da faixa ' + (i + 1),
+        hasErr: bad, err: 'Informe ao menos 1 uso.',
+        setN: (v) => setF(i, { n: v }), setV: (v) => setF(i, { v }), remove: () => this.setState({ faixas: s.faixas.filter((_, j) => j !== i) }),
+        kinds: KINDS.map(([id, label]) => ({ label, on: f.t === id ? 'true' : 'false', style: pill(f.t === id) + ';font-size:13px', pick: () => setF(i, { t: id, v: id === 'free' ? '' : (f.v || (id === 'pct' ? '50%' : 'R$ 40,00')) }) })) }; });
+    const nFaixas = FX.reduce((a, f) => a + nOf(f), 0);
+    const faixaTxt = FX.map((f, i) => fDesc(f) + (i === 0 ? ' nos ' : ' nos ') + nOf(f) + (i === 0 ? ' primeiros usos' : ' usos seguintes')).join('; ');
     const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:' + bg + ';color:' + fg;
     const BTN = on => on ? 'min-height:40px;padding:0 12px;border:1px solid #CBD5E1;border-radius:8px;background:#FFFFFF;font:inherit;font-size:13px;font-weight:600;cursor:pointer' : 'display:none';
     const BTN_C = on => on ? 'min-height:40px;padding:0 8px;border:0;background:none;color:#B42318;font:inherit;font-size:13px;font-weight:600;cursor:pointer' : 'display:none';
     const TIPO = { Promocional: badge('#E6EDFA', '#1E3A8A'), Cortesia: badge('#F3E8FF', '#6B21A8') };
     const promo = s.rows.map((r, i) => {
       const status = r.ended ? 'Inativo (evento realizado)' : r.soldOut ? 'Esgotado' : r.active ? 'Ativo' : 'Pausado';
-      return { ...r, status, tipo: 'Promocional', tipoBadge: TIPO.Promocional, note: '',
+      return { ...r, status, tipo: 'Promocional', tipoBadge: TIPO.Promocional, note: r.note || '',
         badge: r.soldOut ? badge('#FDE7DA', '#8A3A0E') : r.active ? badge('#E5F5EC', '#047857') : badge('#F4F7FC', '#5F6C88'),
         toggleLabel: r.ended ? 'Encerrado' : r.active ? 'Pausar' : 'Reativar', tStyle: BTN(true), cStyle: BTN_C(false), cancel: () => null,
         toggle: () => r.ended ? null : this.setState({ rows: s.rows.map((x, j) => j === i ? { ...x, active: !x.active } : x) }) };
@@ -224,14 +261,22 @@ class Component extends DCLogic {
       gen: () => this.setState({ dup: false, code: 'EXPR10-' + Math.random().toString(36).slice(2, 6).toUpperCase() }),
       tryDup: () => this.setState({ dup: true, code: 'FAMILIA20' }),
       types: TYPES.map(t => ({ ...t, style: pill(t.id === s.type), pick: () => this.setState({ type: t.id }) })),
-      valueText: cur.value, discShort: cur.short,
+      valueText: cur.value, discShort: (FX.length ? faixaTxt.replace(' primeiros usos', ' primeiros').replace(' usos seguintes', ' seguintes') + ' · depois ' : '') + cur.short,
+      hasValue: s.type !== 'free', valueLabel: s.type === 'pct' ? 'Percentual' : 'Valor',
+      setValue: (v) => this.setState({ vals: { ...s.vals, [s.type]: v } }),
+      faixas, hasFaixas: FX.length > 0, canAddFaixa: faixaOn && FX.length < 3, faixaOrd: s.type === 'ord',
+      addFaixa: () => this.setState({ faixas: s.faixas.concat([{ n: '2', t: 'free', v: '' }]) }),
+      afterText: cur.text + ' em cada uso, até o limite total.',
+      limitWarn: FX.length > 0 && s.more && nFaixas > 50, limitWarnText: '! O limite total (50) é menor que a soma das faixas (' + nFaixas + ' usos).',
       more: s.more, moreLabel: s.more ? '⌄ Menos opções' : '› Mais opções (validade, limites, ingressos)',
       toggleMore: () => this.setState({ more: !s.more }),
-      summary: cur.text + (s.more ? ' em todos os ingressos do Festival Expressar 2026 (qualquer sessão), de 02/12/2026 a 20/12/2026, até 50 usos (1 por CPF).' : ' em todos os ingressos do Festival Expressar 2026 (qualquer sessão), válido até o fim das vendas.'),
+      summary: (FX.length ? faixaTxt + '; depois, ' : '') + cur.text + (s.more ? ' em todos os ingressos do Festival Expressar 2026 (qualquer sessão), de 02/12/2026 a 20/12/2026, até 50 usos (1 por CPF).' : ' em todos os ingressos do Festival Expressar 2026 (qualquer sessão), válido até o fim das vendas.'),
       noLimit: !s.more,
       save: () => {
         if (s.dup) return;
-        this.setState({ done: true, rows: [{ code: s.code, event: 'Festival Expressar 2026', disc: cur.short, uses: s.more ? '0 / 50' : '0 / ∞', active: true }].concat(s.rows) });
+        if (FX.some(f => nOf(f) < 1)) return;
+        const disc = FX.length ? FX.map((f, i) => fDesc(f) + (i === 0 ? ' nos ' + nOf(f) + ' primeiros usos' : ' nos ' + nOf(f) + ' seguintes')).join(' · ') + ' · depois ' + cur.short : cur.short;
+        this.setState({ done: true, rows: [{ code: s.code, event: 'Festival Expressar 2026', disc, uses: s.more ? '0 / 50' : '0 / ∞', active: true }].concat(s.rows) });
       },
       copyCodeLabel: s.copied === 'code' ? 'Código copiado ✓' : 'Copiar código',
       copyLinkLabel: s.copied === 'link' ? 'Link copiado ✓' : 'Copiar link com cupom aplicado',

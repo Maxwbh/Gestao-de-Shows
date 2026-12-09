@@ -11,6 +11,10 @@
 
 <a href="../../../assets/telas/K06-participantes.png"><img src="../../../assets/telas/K06-participantes.png" alt="K06 · Lugares reservados com contador" width="720"></a>
 
+<a href="../../../assets/telas/B10.png"><img src="../../../assets/telas/B10.png" alt="B10 · Carrinho com ingressos do Festival e do Recital, um só pagamento" width="720"></a>
+
+<a href="../../../assets/telas/B10-politica.png"><img src="../../../assets/telas/B10-politica.png" alt="B10-politica · Aceite da política de cada evento do pedido" width="720"></a>
+
 <!-- /telas -->
 
 <!-- telas-adm -->
