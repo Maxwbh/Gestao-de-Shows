@@ -20,6 +20,6 @@
 
 **Critérios de aceite**
 - O pagamento cai direto na conta da produtora pelo banco (Cobranca-API); não há repasse nem calendário de repasse.
-- Por pedido: valor pago, meio de pagamento e data do pagamento.
+- Por pedido: comprador, **CPF completo**, valor pago, meio de pagamento e data do pagamento. O CPF aparece sem máscara nesta lista e no CSV, para a prestação de contas da Lei Rouanet (usuário, 09/12/2026).
 - O produto não calcula o líquido das taxas nem as parcelas futuras do cartão; isso fica no extrato do banco.
 - Exportação CSV por período e por evento.
