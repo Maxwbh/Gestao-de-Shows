@@ -987,12 +987,17 @@ stateDiagram-v2
 | 3 | [HU-038](../historias/EP04-ingressos/HU-038-lista-de-espera.md), 039 | Lista de espera; pacote multi-sessão |
 | 3 | Mapa, setores e lugares (branch `release-3-mapa-setores`) | Setor e Lugar no Local; lugar no ItemPedido; estoque por setor |
 
-## 9. Decisões de modelagem para validar
+## 9. Decisões de modelagem
 
-1. **Uso de cupom promocional = 1 ingresso com desconto.** As HUs dizem "total de usos" sem definir a unidade; o cupom de kit já conta por ingresso ([HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)). O desconto "valor fixo por pedido" conta 1 uso por pedido.
-2. **Uma só tabela de cupons** para promocional, cortesia e kit, com `origem`. Alternativa: tabelas separadas, com o custo de juntar as três na tela de compra e na busca por código.
-3. **Pedido de ingressos e pedido de kits separados.** O comprador não compra kit e ingresso no mesmo pagamento, como nas telas do protótipo.
-4. **Categorias pré-cadastradas no MVP.** Publicar exige categoria ([HU-012](../historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md)), mas a tela de categorias é da Release 2 ([HU-179](../historias/EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md)). Falta definir a lista inicial.
+**Decidido (usuário, 09/12/2026)**
+
+1. **Uso de cupom promocional = 1 ingresso com desconto**, como no cupom de kit ([HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)). O desconto "valor fixo por pedido" conta 1 uso por pedido.
+2. **Pedido de ingressos e pedido de kits separados**: o comprador não paga kit e ingresso no mesmo pagamento, como nas telas do protótipo.
+3. **Categoria "Base" pré-cadastrada no MVP.** Publicar exige categoria ([HU-012](../historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md)); a instalação já cria a categoria **Base**, que o assistente traz escolhida. Outras categorias entram com a tela da Release 2 ([HU-179](../historias/EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md)).
+4. **Uma só tabela de cupons** para promocional, cortesia e kit, com `origem`: a tela de compra e a busca por código tratam todos da mesma forma.
+
+**Para validar**
+
 5. **CPF**: cifrado, com hash para unicidade e busca, e máscara pronta. A chave do hash e da cifra fica fora do banco.
 6. **Prazo de retenção** de pedidos e pagamentos depois da anonimização: a validar com o jurídico ([requisitos não funcionais](../requisitos-nao-funcionais.md)).
 
