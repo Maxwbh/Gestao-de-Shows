@@ -40,7 +40,10 @@ class Base(TestCase):
         )
         cls.evento_local = EventoLocal.objects.create(evento=cls.evento, local=cls.local, capacidade=600)
         cls.sessao = Sessao.objects.create(evento_local=cls.evento_local, inicio=cls.agora + timedelta(days=10))
-        cls.inteira = TipoEntrada.objects.create(nome="Inteira", regra_preco="percentual", percentual_inteira=100)
+        # Criada na instalação; os testes com transação real limpam o banco, então recria se faltar.
+        cls.inteira = TipoEntrada.objects.get_or_create(
+            nome_normalizado="inteira", defaults={"nome": "Inteira", "regra_preco": "percentual", "percentual_inteira": 100}
+        )[0]
         cls.tipo = TipoIngresso.objects.create(
             evento=cls.evento, nome="Ingresso do espetáculo", preco_inteira=Decimal("80"), quantidade_por_sessao=600
         )

@@ -13,6 +13,13 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Etapa 3 Ingresso: lista com criar, editar, duplicar, excluir (sem vendas) e reordenar; quantidade por sessão limitada à capacidade; período de vendas; visível ou oculto; resumo por sessão. Os status Em breve, Vendas encerradas e Esgotado dependem da página do evento, ainda não pronta.
+
+<a href="../../../assets/app/APP-08-ingresso-modelo.png"><img src="../../../assets/app/APP-08-ingresso-modelo.png" alt="Etapa Ingresso com o modelo Inteira + Meia" width="720"></a>
+<a href="../../../assets/app/APP-09-ingresso-erros.png"><img src="../../../assets/app/APP-09-ingresso-erros.png" alt="Etapa Ingresso com erros" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Ingresso pode ser pago ou gratuito.
 - No assistente (T04) há uma **lista de ingressos** e o botão `+ Novo ingresso`, que abre o formulário em linha: nome\*, descrição curta, **preço da inteira\***, meia-entrada ([HU-032](HU-032-meia-entrada.md)), **quantidade por sessão\*** (não passa da capacidade da sessão), limite por pedido (padrão 6), período de vendas (segue a abertura da venda de ingressos, [HU-181](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md), ou datas próprias), e visível/oculto. Não há lotes (HU-031 removida, 04/12/2026).

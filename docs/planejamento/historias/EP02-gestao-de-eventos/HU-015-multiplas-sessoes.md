@@ -13,6 +13,13 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Etapa 2 Data e local: várias sessões com Adicionar, Duplicar e Remover, local por sessão, capacidade do evento em cada local e avisos de mudança depois de vendas. Os cenários Gherkin viraram testes.
+
+<a href="../../../assets/app/APP-04-data-e-local.png"><img src="../../../assets/app/APP-04-data-e-local.png" alt="Etapa Data e local" width="720"></a>
+<a href="../../../assets/app/APP-05-data-e-local-erros.png"><img src="../../../assets/app/APP-05-data-e-local-erros.png" alt="Etapa Data e local com erros" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - **Cada sessão muda data, hora e local; o resto é igual** (usuário, 04/12/2026; local por sessão em 09/12/2026): ingresso, preços e Meia são do evento e valem para todas as sessões. O mesmo evento pode ter sessões em locais diferentes.
 - **Capacidade em dois níveis** (usuário, 09/12/2026):

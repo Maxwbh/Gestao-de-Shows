@@ -25,8 +25,7 @@
       <td><span class="selo selo-{{ li.evento.status }}">{{ li.evento.get_status_display }}</span></td>
       <td>
         {% if li.evento.status == "rascunho" %}
-          {% if li.evento.etapa_assistente >= 3 %}<a class="botao-secundario" href="{% url 'eventos:ingresso' li.evento.pk %}">Continuar rascunho</a>
-          {% else %}<a class="botao-secundario" href="{% url 'eventos:data_e_local' li.evento.pk %}">Continuar rascunho</a>{% endif %}
+          <a class="botao-secundario" href="{{ li.continuar }}">Continuar rascunho</a>
         {% else %}<a class="botao-secundario" href="{% url 'eventos:basico' li.evento.pk %}">Editar</a>{% endif %}
       </td>
     </tr>

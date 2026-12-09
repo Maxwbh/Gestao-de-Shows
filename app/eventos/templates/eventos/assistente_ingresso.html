@@ -1,0 +1,176 @@
+{% extends "painel/assistente.html" %}
+{% block conteudo %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {# Enter num campo do formulário salva o ingresso. #}
+  {% if form %}<button class="oculto" name="acao" value="salvar-ingresso" tabindex="-1" aria-hidden="true">Salvar ingresso</button>{% endif %}
+  <div class="cartao">
+    <h1>Ingresso</h1>
+    <p class="apoio">Cadastre os ingressos do evento. Os modelos preenchem o formulário; você revisa e salva.
+      <span class="selo">Vale igual para todas as sessões</span></p>
+
+    <p class="rotulo">Comece por um modelo</p>
+    <div class="linha-botoes">
+      {% for chave, nome in modelos %}
+      <button class="pilula" name="acao" value="modelo-{{ chave }}"{% if modelo == nome %} aria-pressed="true"{% endif %}>{{ nome }}</button>
+      {% endfor %}
+    </div>
+
+    <section class="caixa" aria-labelledby="lista-titulo">
+      <div class="caixa-topo">
+        <h2 id="lista-titulo">Ingressos do evento ({{ linhas|length }})</h2>
+        <button class="botao-secundario" name="acao" value="novo">+ Novo ingresso</button>
+      </div>
+      {% for li in linhas %}
+      <div class="item-ingresso">
+        <div>
+          <strong>{{ li.tipo.nome }}</strong>{% if not li.tipo.visivel %} <span class="selo">Oculto</span>{% endif %}<br>
+          <span class="apoio">{% if li.tipo.preco_inteira %}Inteira R$ {{ li.preco }}{% else %}Gratuito{% endif %}{% if li.meia %} · Meia R$ {{ li.meia }} ({{ li.n_meias }} tipo{{ li.n_meias|pluralize }}){% endif %} · {{ li.tipo.quantidade_por_sessao }} por sessão · até {{ li.tipo.limite_por_pedido }} por pedido</span>
+        </div>
+        <div class="linha-botoes">
+          {% if not forloop.first %}<button class="botao-secundario" name="acao" value="subir-{{ li.tipo.pk }}" aria-label="Subir {{ li.tipo.nome }}">↑</button>{% endif %}
+          {% if not forloop.last %}<button class="botao-secundario" name="acao" value="descer-{{ li.tipo.pk }}" aria-label="Descer {{ li.tipo.nome }}">↓</button>{% endif %}
+          <button class="botao-secundario" name="acao" value="editar-{{ li.tipo.pk }}">Editar</button>
+          <button class="botao-secundario" name="acao" value="duplicar-{{ li.tipo.pk }}">Duplicar</button>
+          {% if not li.vendas %}<button class="botao-secundario perigo" name="acao" value="excluir-{{ li.tipo.pk }}">Excluir</button>{% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <p class="apoio">Nenhum ingresso ainda. Escolha um modelo acima ou clique em + Novo ingresso.</p>
+      {% endfor %}
+    </section>
+
+    {% if form %}
+    <fieldset class="novo-local formulario-ingresso">
+      <legend>{% if editando %}Editar ingresso{% else %}Novo ingresso{% endif %}</legend>
+      {% if modelo %}<p class="apoio">Preenchido pelo modelo {{ modelo }}</p>{% endif %}
+      {% if erros %}<p class="aviso aviso-error" role="alert">Confira os campos destacados.</p>{% endif %}
+      <input type="hidden" name="editando" value="{{ editando.pk|default:'' }}">
+      <div class="grade-2">
+        <div class="campo">
+          <label for="nome">Nome do ingresso *</label>
+          <input id="nome" name="nome" value="{{ form.nome }}" maxlength="120" {% if erros.nome %}aria-invalid="true"{% endif %}>
+          {% if erros.nome %}<p class="erro">{{ erros.nome }}</p>{% endif %}
+        </div>
+        <div class="campo">
+          <label for="preco_inteira">Preço da inteira (R$) *</label>
+          <input id="preco_inteira" name="preco_inteira" value="{{ form.preco_inteira }}" inputmode="decimal" placeholder="80,00" {% if erros.preco_inteira %}aria-invalid="true"{% endif %}>
+          {% if erros.preco_inteira %}<p class="erro">{{ erros.preco_inteira }}</p>{% else %}<p class="apoio">Preço único do ingresso (não há lote). 0,00 = gratuito.</p>{% endif %}
+        </div>
+      </div>
+      <div class="campo">
+        <label for="descricao">Descrição curta</label>
+        <input id="descricao" name="descricao" value="{{ form.descricao }}" maxlength="300" placeholder="Acesso a uma sessão, em qualquer lugar da plateia">
+      </div>
+
+      <fieldset class="sessao">
+        <legend>Meia-entrada</legend>
+        <label class="opcao"><input type="checkbox" name="tem_meia" value="1" {% if form.tem_meia %}checked{% endif %}> Este ingresso tem meia-entrada</label>
+        {% if erros.tem_meia %}<p class="erro">{{ erros.tem_meia }}</p>{% endif %}
+        <p class="rotulo">Tipos de meia aceitos</p>
+        <div class="linha-botoes">
+          {% for t in tipos_meia %}
+          <label class="pilula"><input type="checkbox" name="tipos_meia" value="{{ t.pk }}" {% if t.pk|stringformat:"s" in form.tipos_meia %}checked{% endif %}> {{ t.nome }}{% if not t.conta_no_maximo_meias %} <small>(fora do máximo)</small>{% endif %}</label>
+          {% endfor %}
+        </div>
+        {% if erros.tipos_meia %}<p class="erro">{{ erros.tipos_meia }}</p>{% endif %}
+        <p class="rotulo">Regra de preço</p>
+        <div class="linha-botoes">
+          <label class="pilula"><input type="radio" name="meia_regra" value="percentual" {% if form.meia_regra != "valor_fixo" %}checked{% endif %}> % da inteira</label>
+          <label class="pilula"><input type="radio" name="meia_regra" value="valor_fixo" {% if form.meia_regra == "valor_fixo" %}checked{% endif %}> Valor fixo</label>
+        </div>
+        <div class="grade-2">
+          <div class="campo">
+            <label for="meia_percentual">Percentual da inteira (%)</label>
+            <input id="meia_percentual" name="meia_percentual" value="{{ form.meia_percentual }}" inputmode="decimal" {% if erros.meia_percentual %}aria-invalid="true"{% endif %}>
+            {% if erros.meia_percentual %}<p class="erro">{{ erros.meia_percentual }}</p>{% endif %}
+          </div>
+          <div class="campo">
+            <label for="meia_valor">Valor fixo da meia (R$)</label>
+            <input id="meia_valor" name="meia_valor" value="{{ form.meia_valor }}" inputmode="decimal" {% if erros.meia_valor %}aria-invalid="true"{% endif %}>
+            {% if erros.meia_valor %}<p class="erro">{{ erros.meia_valor }}</p>{% endif %}
+          </div>
+          <div class="campo">
+            <label for="max_meias_por_sessao">Meias por sessão</label>
+            <input id="max_meias_por_sessao" name="max_meias_por_sessao" value="{{ form.max_meias_por_sessao }}" inputmode="numeric" placeholder="Sem limite" {% if erros.max_meias_por_sessao %}aria-invalid="true"{% endif %}>
+            {% if erros.max_meias_por_sessao %}<p class="erro">{{ erros.max_meias_por_sessao }}</p>
+            {% else %}<p class="apoio">Opcional. Vazio = sem limite. O 40% da lei é só alerta. O máximo não vale para a meia de idoso (60+).</p>{% endif %}
+          </div>
+        </div>
+        {% if meia_previa %}<p class="aviso aviso-success">Meia R$ {{ meia_previa }}{% if not form.max_meias_por_sessao %} · sem limite de meias: Inteira e Meia dividem os lugares da sessão{% endif %}</p>{% endif %}
+      </fieldset>
+
+      <div class="grade-2">
+        <div class="campo">
+          <label for="quantidade_por_sessao">Quantidade por sessão *</label>
+          <input id="quantidade_por_sessao" name="quantidade_por_sessao" value="{{ form.quantidade_por_sessao }}" inputmode="numeric" {% if erros.quantidade_por_sessao %}aria-invalid="true"{% endif %}>
+          {% if erros.quantidade_por_sessao %}<p class="erro">{{ erros.quantidade_por_sessao }}</p>
+          {% elif capacidade %}<p class="apoio">Máximo: {{ capacidade }} (capacidade da sessão) · Inteira e Meia dividem esta quantidade</p>{% endif %}
+        </div>
+        <div class="campo">
+          <label for="limite_por_pedido">Limite por pedido</label>
+          <input id="limite_por_pedido" name="limite_por_pedido" value="{{ form.limite_por_pedido }}" inputmode="numeric" {% if erros.limite_por_pedido %}aria-invalid="true"{% endif %}>
+          {% if erros.limite_por_pedido %}<p class="erro">{{ erros.limite_por_pedido }}</p>{% else %}<p class="apoio">Padrão: 6 ingressos</p>{% endif %}
+        </div>
+      </div>
+
+      <p class="rotulo">Período de vendas</p>
+      <div class="linha-botoes">
+        <label class="pilula"><input type="radio" name="periodo" value="janela" {% if form.periodo != "datas" %}checked{% endif %}> Segue a abertura da venda de ingressos</label>
+        <label class="pilula"><input type="radio" name="periodo" value="datas" {% if form.periodo == "datas" %}checked{% endif %}> Datas próprias</label>
+      </div>
+      <div class="grade-2">
+        <div class="campo">
+          <label for="venda_inicio">Início das vendas</label>
+          <input type="datetime-local" id="venda_inicio" name="venda_inicio" value="{{ form.venda_inicio }}" {% if erros.venda_inicio %}aria-invalid="true"{% endif %}>
+          {% if erros.venda_inicio %}<p class="erro">{{ erros.venda_inicio }}</p>{% endif %}
+        </div>
+        <div class="campo">
+          <label for="venda_fim">Fim das vendas</label>
+          <input type="datetime-local" id="venda_fim" name="venda_fim" value="{{ form.venda_fim }}" {% if erros.venda_fim %}aria-invalid="true"{% endif %}>
+          {% if erros.venda_fim %}<p class="erro">{{ erros.venda_fim }}</p>{% endif %}
+        </div>
+      </div>
+      <p class="apoio">Com “Segue a abertura”, o ingresso abre e fecha junto com a venda de ingressos do evento.</p>
+
+      <p class="rotulo">Visibilidade</p>
+      <div class="linha-botoes">
+        <label class="pilula"><input type="radio" name="visivel" value="1" {% if form.visivel %}checked{% endif %}> Visível na página</label>
+        <label class="pilula"><input type="radio" name="visivel" value="0" {% if not form.visivel %}checked{% endif %}> Oculto (só com link)</label>
+      </div>
+      <div class="linha-botoes fim">
+        <button class="botao-secundario" name="acao" value="cancelar">Cancelar</button>
+        <button class="botao" name="acao" value="salvar-ingresso">Salvar ingresso</button>
+      </div>
+    </fieldset>
+    {% endif %}
+
+    <section class="caixa" aria-labelledby="resumo-titulo">
+      <h2 id="resumo-titulo">Resumo por sessão</h2>
+      {% if resumo %}
+      <div class="tabela-rolagem">
+      <table class="tabela">
+        <thead><tr><th>Sessão</th><th>Local</th><th>Capacidade</th><th>Ingressos à venda</th><th>Meias (máx.)</th></tr></thead>
+        <tbody>
+        {% for r in resumo %}
+          <tr><td>{{ r.sessao.inicio|date:"D d/m · H:i" }}</td><td>{{ r.local.nome }}</td><td>{{ r.capacidade }}</td><td>{{ r.a_venda }}</td><td>{{ r.meias }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      <p class="apoio">Cada sessão tem o próprio estoque. Inteira e Meia dividem os mesmos lugares, sem lugar marcado. A venda para quando chega a capacidade da sessão ou o máximo de Meias, o que vier primeiro.</p>
+      {% else %}
+      <p class="apoio">Cadastre as sessões na etapa Data e local para ver o resumo.</p>
+      {% endif %}
+    </section>
+    <p class="apoio">Crianças até 2 anos não pagam: entram no colo do responsável, sem ingresso, e não contam na capacidade.</p>
+  </div>
+  <div class="acoes">
+    <a class="botao-secundario" href="{% url 'eventos:data_e_local' evento.pk %}">← Voltar</a>
+    <span>
+      <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
+      <button class="botao" name="acao" value="proximo">Próximo →</button>
+    </span>
+  </div>
+</form>
+{% endblock %}
