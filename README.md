@@ -125,6 +125,7 @@ O protótipo cobre a administração (eventos, cupons, kits, cadastros, configur
 | [Visão do produto](docs/planejamento/visao-do-produto.md) | Visão, personas, escopo e glossário |
 | [Histórias de usuário](docs/planejamento/historias/README.md) | Índice dos épicos e das HUs (um arquivo por HU, com critérios de aceite); mapa da administração (menu × telas × HUs) |
 | [Roadmap](docs/planejamento/roadmap.md) | Priorização (MoSCoW) e releases |
+| [Plano de implementação](docs/planejamento/plano-de-implementacao.md) | Marcos do código da Release 1, estrutura de `app/` e decisões que travam o começo |
 | [Fluxo de telas](docs/planejamento/fluxo-de-telas.md) | Wireframes da criação de evento, cupom, compra e kits |
 | [Administração](docs/planejamento/administracao.md) | Fluxos administrativos, cadastros e matriz de cobertura do protótipo |
 

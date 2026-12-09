@@ -1,0 +1,120 @@
+# Plano de implementação — Release 1
+
+Criado em 09/12/2026 para começar o código do MVP. Segue a [arquitetura aprovada](arquitetura.md), o [roadmap](roadmap.md), a [estimativa](estimativa.md) e os [requisitos não funcionais](requisitos-nao-funcionais.md).
+
+## Decisões de partida (usuário, 09/12/2026)
+
+| Tema | Decisão |
+|---|---|
+| Onde fica o código | Neste repositório, na pasta nova `app/` da raiz. `docs/` continua sendo o planejamento |
+| Primeiro marco | Venda de ingressos com Pix, de ponta a ponta |
+| Interface | Templates Django + HTMX, no mesmo projeto (sem SPA) |
+| Stack | Django 5.2 LTS, Python 3.13 e PostgreSQL 16, as mesmas versões dos testes do [modelo de dados](modelo-de-dados/README.md) |
+
+**Ordem das entregas.** A escola vende os kits antes dos ingressos, por isso a [estimativa](estimativa.md#entregas-na-ordem-da-escola) põe a venda de kits como a primeira entrega **em produção**. O primeiro marco de código é a venda de ingressos com Pix porque é a [primeira entrega de ponta a ponta](roadmap.md#release-1--mvp-vender-e-validar-ingressos) do roadmap e monta o núcleo que o kit também usa: pedido, reserva, Pix, confirmação e emissão. Esse marco fica em homologação e **não abre venda ao público**. O que vai para produção primeiro é a entrega A (marcos 1 e 2 juntos), antes da abertura da venda de kits.
+
+## Estrutura do código
+
+```
+app/
+  manage.py
+  config/             settings (base, dev, test, prod), urls, celery ou django-q
+  comum/ contas/ configuracoes/ cadastros/ eventos/ ingressos/ kits/ cupons/
+  pedidos/ pagamentos/ financeiro/ portaria/ comunicacao/ privacidade/
+    models.py         vindo do planejamento
+    servicos.py       regras de negócio: as telas e a API só chamam os serviços
+    views.py, urls.py, templates/<app>/, tests/
+  integracoes/cobranca_api/   cliente da Cobranca-API, com implementação falsa para dev e testes
+  templates/          base, componentes HTMX e identidade M&S
+  static/
+  requirements/       base.txt, dev.txt (pip-tools, versões fixas)
+docker-compose.yml    web, db (PostgreSQL 16), redis, worker
+.github/workflows/    lint, testes no PostgreSQL e checagem de migrações
+```
+
+**Reaproveitamento do planejamento.** Os 14 módulos em [`modelo-de-dados/django/`](modelo-de-dados/django/) passam para `app/` com os `models.py`, os serviços (`pedidos/servicos.py`, `cupons/servicos.py`, `pagamentos/servicos.py`) e os 54 testes. Em `app/` as migrações **entram no Git** (hoje são ignoradas no planejamento). Depois da cópia, o código vive só em `app/`; os diagramas e o `schema.sql` passam a ser gerados a partir dele.
+
+## Marcos
+
+As durações vêm da [estimativa](estimativa.md) (Django, 1 desenvolvedor sênior). A estimativa não separa os marcos 1 e 2 dentro da entrega A; por isso só a soma aparece.
+
+| Marco | Entrega da estimativa | Dias |
+|---|---|---:|
+| 0. Base | parte da A | 6 |
+| 1. Venda de ingressos com Pix (homologação) | parte da A | 58 (marcos 1 e 2) |
+| 2. Kits, cupons de kit e cartão — **vai para produção** | parte da A | |
+| 3. Venda de ingressos completa | B | 33 |
+| 4. Dia do evento | C | 18 |
+
+### Marco 0 — Base
+
+- Projeto em `app/` com os 14 módulos, settings por ambiente e segredos só por variável de ambiente.
+- `docker compose up` sobe web, PostgreSQL 16, Redis e worker; `make test` roda os testes.
+- GitHub Actions: lint (ruff), testes no PostgreSQL 16, `makemigrations --check`.
+- Modelos, serviços e testes copiados do planejamento; migrações iniciais geradas e versionadas.
+- Login com `contas.Usuario` (e-mail), Django Admin restrito para suporte, layout base com a identidade M&S.
+- Log estruturado sem CPF completo; registro de erros (ferramenta a escolher).
+
+**Pronto quando:** os 54 testes passam no CI e um ambiente novo sobe com um comando.
+
+### Marco 1 — Venda de ingressos com Pix
+
+Fluxo da [primeira entrega de ponta a ponta](roadmap.md#release-1--mvp-vender-e-validar-ingressos), sem kits e sem cartão:
+
+1. **Administrador** — cadastro de local e evento pelo assistente ([HU-020](historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md), [HU-140](historias/EP02-gestao-de-eventos/HU-140-assistente-de-criacao-em-etapas.md)), sessões ([HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)), ingresso Inteira e Meia ([HU-144](historias/EP02-gestao-de-eventos/HU-144-criacao-rapida-de-ingressos.md), [HU-032](historias/EP04-ingressos/HU-032-meia-entrada.md)), cupom simples ([HU-130](historias/EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md)), publicar e abrir a venda ([HU-012](historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md), [HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)), conta de recebimento ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)) e regras de venda ([HU-112](historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)).
+2. **Comprador** — conta e login ([HU-001](historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md), [HU-002](historias/EP01-contas-e-permissoes/HU-002-login-e-recuperacao-de-senha.md)), página do evento ([HU-042](historias/EP05-vitrine-e-descoberta/HU-042-pagina-do-evento.md)), carrinho com reserva ([HU-050](historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md)), participantes ([HU-051](historias/EP06-carrinho-checkout-e-pagamento/HU-051-dados-dos-participantes.md)), cupom ([HU-052](historias/EP06-carrinho-checkout-e-pagamento/HU-052-aplicar-cupom.md)), Pix ([HU-053](historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md)), pedido gratuito ([HU-120](historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)).
+3. **Confirmação e entrega** — aviso assinado da Cobranca-API, idempotente ([HU-121](historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)), emissão do QR e e-mail ([HU-056](historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md)), varredura de falhas ([HU-122](historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md)), "Meus ingressos" ([HU-060](historias/EP07-area-do-participante/HU-060-meus-ingressos.md)).
+4. **Worker** — expirar reservas e pagamentos vencidos, abrir e fechar a venda por data.
+
+**Pronto quando:** em homologação, um pedido com duas sessões e cupom é pago no sandbox do banco e o QR chega por e-mail; os testes de disputa pela última vaga, aviso repetido e reprocessamento da entrega passam.
+
+**Sem o sandbox do banco:** o cliente falso da Cobranca-API simula o QR e o aviso assinado, para o marco não parar. O teste real no sandbox continua sendo condição de pronto.
+
+### Marco 2 — Kits, cupons de kit e cartão (entrega A, produção)
+
+EP14 do MVP ([HU-160](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) a [HU-183](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md)), cartão pelo link do C6 ([HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md)), equipe e perfis ([HU-004](historias/EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md), [HU-005](historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)), cadastros do EP15, auditoria ([HU-113](historias/EP12-administracao-do-sistema-e-lgpd/HU-113-trilha-de-auditoria.md)), consentimentos ([HU-114](historias/EP12-administracao-do-sistema-e-lgpd/HU-114-gestao-de-consentimentos.md)), backup, monitoramento e ambiente de produção.
+
+**Pronto quando:** a escola vende kits em produção, antes da data de abertura da venda de kits.
+
+### Marco 3 — Venda de ingressos completa (entrega B)
+
+Cupons promocionais completos (EP10), vitrine ([HU-040](historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)), cortesias ([HU-035](historias/EP04-ingressos/HU-035-cortesias.md)), taxa de conveniência ([HU-055](historias/EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md)), cancelamento e reembolsos ([HU-063](historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md), [HU-082](historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)), financeiro (EP09), painéis (EP11) e comunicações agendadas ([HU-091](historias/EP10-marketing-e-comunicacao/HU-091-comunicacoes-automaticas-agendadas.md)).
+
+**Pronto quando:** está em produção antes da abertura da venda de ingressos.
+
+### Marco 4 — Dia do evento (entrega C)
+
+Check-in por QR e manual ([HU-070](historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md), [HU-071](historias/EP08-check-in-e-credenciamento/HU-071-check-in-manual.md), [HU-074](historias/EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md), [HU-075](historias/EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)), equipe da portaria ([HU-176](historias/EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md)), teste de carga com 300 usuários, acessibilidade WCAG 2.1 AA e ensaio no local.
+
+## Definição de pronto de cada HU
+
+- Os cenários Gherkin da HU viram testes automatizados.
+- Regras de estoque, cupom e pagamento têm teste de concorrência no PostgreSQL (duas conexões, como em `tests_pagamento.py`).
+- A tela segue o protótipo e funciona em 360 px de largura.
+- Migração versionada; o CI passa.
+- Se a regra mudou, a HU, o modelo de dados e a UML são atualizados no mesmo PR.
+
+## Fluxo de trabalho
+
+- Uma branch e um PR por HU ou por grupo pequeno de HUs; revisão antes do merge na `main`.
+- Ambientes: local (Docker Compose), homologação (sandbox do banco) e produção.
+- Versões das dependências fixas; atualizações de segurança revistas a cada mês.
+
+## Decisões que travam o começo
+
+| Decisão | Precisa estar decidida antes de | Situação |
+|---|---|---|
+| Worker: Celery ou Django-Q | Marco 1 (expiração e emissão) | Em aberto ([roadmap](roadmap.md#decisões-em-aberto), item 1) |
+| Hospedagem da aplicação e da Cobranca-API | Homologação do marco 1 | Em aberto |
+| Convênio e sandbox do banco (C6 recomendado) | Pronto do marco 1 | Em aberto (item 2) |
+| Domínio de e-mail com SPF, DKIM e DMARC | Homologação do marco 1 | Em aberto |
+| Ferramenta de registro de erros e monitor externo | Marco 2 (produção) | Em aberto |
+| Prazo de guarda dos dados (jurídico) | Marco 2 (produção) | Em aberto |
+
+## Primeiros passos
+
+1. Criar `app/` com o esqueleto do marco 0 e o Docker Compose.
+2. Copiar os modelos, serviços e testes do planejamento; gerar e versionar as migrações.
+3. Ligar o CI e confirmar os 54 testes verdes.
+4. Decidir o worker e começar o marco 1 pelo cadastro do evento (o administrador vem primeiro, como no [roadmap](roadmap.md)).
+5. Pedir já o acesso ao sandbox do banco: é o maior risco de prazo ([estimativa](estimativa.md#riscos-que-mexem-no-número)).
