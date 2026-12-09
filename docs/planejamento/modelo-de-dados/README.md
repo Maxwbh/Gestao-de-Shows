@@ -85,9 +85,9 @@ erDiagram
     MembroEquipe }o--o{ Evento : "eventos_permitidos"
     Evento |o--o{ VersaoTextoLegal : "evento"
     CategoriaEvento |o--o{ Evento : "categoria"
-    Local |o--o{ Evento : "local"
     Evento ||--o{ ImagemEvento : "evento"
     Evento ||--o{ Sessao : "evento"
+    Local ||--o{ Sessao : "local"
     Evento ||--o{ JanelaVenda : "evento"
     Evento ||--o{ Adiamento : "evento"
     Evento ||--o{ TipoIngresso : "evento"
@@ -249,7 +249,7 @@ erDiagram
 
 ### 4.2 Evento, sessões e ingressos
 
-O evento tem a capacidade por sessão; a sessão só muda data e hora ([HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)). `JanelaVenda` guarda os dois controles independentes, venda de kits e venda de ingressos, manual ou por data ([HU-181](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)). A política do evento é uma `VersaoTextoLegal`: sem evento, é o texto padrão da produtora; com evento, o texto próprio dele ([HU-019](../historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md)). `EstoqueSessao` conta os ingressos e as meias de cada tipo de ingresso em cada sessão.
+Cada sessão tem data, horário e local; o mesmo evento pode ter sessões em locais diferentes. A capacidade existe só no local (`Local.capacidade_maxima`): nem o evento nem a sessão guardam capacidade (usuário, 09/12/2026; [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)). `JanelaVenda` guarda os dois controles independentes, venda de kits e venda de ingressos, manual ou por data ([HU-181](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)). A política do evento é uma `VersaoTextoLegal`: sem evento, é o texto padrão da produtora; com evento, o texto próprio dele ([HU-019](../historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md)). `EstoqueSessao` conta os ingressos e as meias de cada tipo de ingresso em cada sessão.
 
 <!-- der:evento:inicio -->
 ```mermaid
@@ -316,9 +316,7 @@ erDiagram
         text descricao
         bigint categoria_id FK "opcional"
         varchar classificacao "L 10 12 14 16 18"
-        bigint local_id FK "opcional"
         varchar fuso_horario
-        int capacidade_por_sessao "opcional"
         varchar status "rascunho publicado vendas_encerradas realizado cancelado"
         varchar visibilidade "publico privado"
         timestamptz publicar_em "opcional"
@@ -351,6 +349,7 @@ erDiagram
     Sessao {
         bigint id PK
         bigint evento_id FK
+        bigint local_id FK
         timestamptz inicio
         timestamptz termino "opcional"
         timestamptz abertura_portoes "opcional"
@@ -390,7 +389,7 @@ erDiagram
         varchar nome
         varchar descricao
         numeric_12_2 preco_inteira
-        int quantidade_por_sessao
+        int quantidade_por_sessao "opcional"
         smallint limite_por_pedido
         timestamptz venda_inicio "opcional"
         timestamptz venda_fim "opcional"
@@ -418,13 +417,13 @@ erDiagram
     Evento |o--o{ VersaoTextoLegal : "evento"
     Usuario |o--o{ VersaoTextoLegal : "publicada_por"
     CategoriaEvento |o--o{ Evento : "categoria"
-    Local |o--o{ Evento : "local"
     Usuario |o--o{ Evento : "cancelado_por"
     Usuario ||--o{ Evento : "criado_por"
     Evento ||--o{ HistoricoStatusEvento : "evento"
     Usuario |o--o{ HistoricoStatusEvento : "usuario"
     Evento ||--o{ ImagemEvento : "evento"
     Evento ||--o{ Sessao : "evento"
+    Local ||--o{ Sessao : "local"
     Evento ||--o{ JanelaVenda : "evento"
     Evento ||--o{ Adiamento : "evento"
     Usuario ||--o{ Adiamento : "feito_por"
@@ -535,7 +534,7 @@ erDiagram
 
 ### 4.4 Pedidos, pagamentos e reembolsos
 
-Um pedido é de ingressos **ou** de kits, porque os checkouts e os meios de pagamento são separados ([HU-007](../historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)). O `Ingresso` (para entrada, com QR assinado) nasce de um `ItemPedido` de ingresso na confirmação. `AvisoPagamento` guarda cada aviso da Cobranca-API com chave única, para nunca confirmar duas vezes ([HU-121](../historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)).
+Um pedido é de ingressos **ou** de kits, porque os checkouts e os meios de pagamento são separados ([HU-007](../historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)). O `Ingresso` (para entrada, com QR assinado) nasce de um `ItemPedido` de ingresso na mesma transação da confirmação, com `situacao = emitindo`: é o registro durável que o worker completa e que a varredura retoma se a tarefa se perder. `AvisoPagamento` guarda cada aviso da Cobranca-API com chave única, para nunca confirmar duas vezes ([HU-121](../historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)).
 
 <!-- der:pedidos:inicio -->
 ```mermaid
@@ -861,13 +860,13 @@ erDiagram
 
 ### 5.1 Garantidas pelo banco
 
-Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) (12 testes, PostgreSQL 16).
+Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) (14 testes, PostgreSQL 16).
 
 | Regra | Como | HU |
 |---|---|---|
-| Nunca vender acima da capacidade da sessão | Baixa condicional atômica em `Sessao.ocupados` e `EstoqueSessao.ocupados`: `UPDATE … SET ocupados = ocupados + n WHERE ocupados + n <= capacidade` (0 linhas = sem lugar) | [HU-050](../historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) |
+| Nunca vender acima da capacidade da sessão | Baixa condicional atômica em `Sessao.ocupados` e `EstoqueSessao.ocupados`: `UPDATE … SET ocupados = ocupados + n WHERE ocupados + n <= (capacidade do local da sessão)` em `Sessao.objects.reservar_lugares` (0 linhas = sem lugar). A capacidade vem de `Local.capacidade_maxima` via `Sessao.local` | [HU-050](../historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) |
 | Kit não vende acima do estoque | `CHECK (ocupados <= quantidade_disponivel)` | [HU-160](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) |
-| Último uso do cupom disputado: só o primeiro leva | `CHECK (usos_feitos <= limite_usos)` com `usos_feitos = usos_feitos + 1` | [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
+| Último uso do cupom disputado: só o primeiro leva | `Cupom.objects.reservar_uso`: `UPDATE … SET usos_feitos = usos_feitos + 1 WHERE situacao = 'ativo' AND (limite_usos IS NULL OR usos_feitos < limite_usos)`; 0 linhas = cupom inválido ou esgotado. `CHECK (usos_feitos <= limite_usos)` como rede de segurança; cupom sem limite passa | [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
 | Código de cupom único, sem diferenciar maiúsculas | `codigo_normalizado` único | [HU-130](../historias/EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md) |
 | Cupom de kit só na Inteira, com kit, item e titular | `CHECK` por origem | [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
 | Desconto "a definir" só em cupom de kit | `CHECK` | [HU-162](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md) |
@@ -890,11 +889,13 @@ Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) (12 testes, Pos
 
 | Regra | Onde | HU |
 |---|---|---|
-| Reduzir a capacidade abaixo do vendido é permitido, com aviso importante | Serviço do evento; por isso não há `CHECK` contra a capacidade | [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) |
+| Reduzir a capacidade do local, ou trocar o local da sessão, abaixo do vendido é permitido, com aviso importante | Serviço do local e da sessão; por isso não há `CHECK` contra a capacidade | [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) |
 | Máximo de Meias por sessão, sem contar a meia de idoso | `EstoqueSessao.meias_ocupadas` com baixa condicional; `ItemPedido.conta_no_maximo_meias` guarda a regra da compra | [HU-032](../historias/EP04-ingressos/HU-032-meia-entrada.md) |
 | Kit com vendas: só o nome muda | Serviço de edição do kit | [HU-160](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) |
 | Venda de ingressos não abre com kit de desconto a definir | Serviço de abertura (`JanelaVenda.bloqueio_motivo` mostra o motivo) | [HU-162](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md) |
-| Reserva de 5 min e prazo para pagar de 15 min; ao vencer, devolve lugares e usos | Worker: varre `Pedido` por `situacao` e prazo (índices próprios) | [HU-050](../historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) |
+| Prazo da reserva (padrão 5 min) e prazo para pagar depois de gerar o Pix ou o link (padrão 15 min), configuráveis em `RegrasVenda`; ao vencer, devolve lugares e usos | Gravados no pedido (`reserva_expira_em`, `pagamento_expira_em`). Worker: `reservado` com `reserva_expira_em < agora` e `aguardando` com `pagamento_expira_em < agora` (índices com `situacao`) |
+| Emissão durável: confirmar o pedido nunca perde a emissão | Na mesma transação da confirmação, `Ingresso(situacao = emitindo)` por item; `transaction.on_commit` enfileira; varredura periódica de `emitindo`/`falha` (índice `ingresso_emissao_pendente`) | [HU-121](../historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md), [HU-122](../historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md) |
+| Cupom recusado não leva à confirmação gratuita | O total é recalculado no servidor com os `UsoCupom` reservados antes de confirmar; só confirma sem cobrança se der R$ 0,00 | [HU-120](../historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md), [HU-165](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) | [HU-050](../historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) |
 | Uso do cupom volta no reembolso só com a venda de ingressos aberta | Serviço de reembolso (`ItemReembolso.uso_cupom_devolvido`) | [HU-082](../historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md) |
 | Kit só é reembolsado sem nenhum uso | Serviço de reembolso | [HU-082](../historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md) |
 | Cupom "Esgotado" | Calculado (`usos_feitos = limite_usos`), porque usos podem voltar | [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
@@ -907,9 +908,9 @@ Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) (12 testes, Pos
 stateDiagram-v2
     direction LR
     state "Pedido" as P {
-        [*] --> reservado: continuar (5 min)
-        reservado --> aguardando: gerar Pix ou link (15 min)
-        reservado --> confirmado: total R$ 0,00
+        [*] --> reservado: continuar (padrão 5 min)
+        reservado --> aguardando: gerar Pix ou link (padrão 15 min)
+        reservado --> confirmado: total recalculado R$ 0,00
         reservado --> expirado: prazo da reserva
         aguardando --> confirmado: aviso de pagamento
         aguardando --> expirado: prazo para pagar
@@ -945,7 +946,7 @@ stateDiagram-v2
 | [HU-010](../historias/EP02-gestao-de-eventos/HU-010-criar-evento.md), 140, 141, 142, 143 | Evento (`etapa_assistente`), Sessao, ImagemEvento, Local |
 | [HU-011](../historias/EP02-gestao-de-eventos/HU-011-status-do-evento.md) | Evento (`status`), HistoricoStatusEvento |
 | [HU-012](../historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md), 147, 181 | Evento (`visibilidade`, `publicar_em`), JanelaVenda |
-| [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) | Sessao, Evento (`capacidade_por_sessao`) |
+| [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) | Sessao (`local`), Local (`capacidade_maxima`) |
 | [HU-017](../historias/EP02-gestao-de-eventos/HU-017-adiar-evento.md) | Adiamento, AdiamentoSessao, EnvioEmail |
 | [HU-018](../historias/EP02-gestao-de-eventos/HU-018-cancelar-evento.md) | Evento (`cancelado_em`), Reembolso, Cobranca, EnvioEmail |
 | [HU-019](../historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md), 172 | VersaoTextoLegal; Pedido (`politica_aceita`) |

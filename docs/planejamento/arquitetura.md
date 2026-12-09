@@ -27,7 +27,7 @@ flowchart TD
   B --> T["Worker de emissão e e-mail"]
 ```
 
-As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedido registra a tarefa de emissão na mesma transação. O worker reprocessa falhas e mantém uma emissão por ingresso. O e-mail pode ser reenviado independentemente da emissão.
+As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedido grava, **na mesma transação**, o `Pedido` confirmado, os `UsoCupom` confirmados e um `Ingresso` com `situacao = emitindo` para cada item: esse é o registro durável da emissão. Só depois do commit (`transaction.on_commit`) a tarefa vai para a fila. Se o worker cair ou a fila perder a tarefa, uma varredura periódica retoma os ingressos em `emitindo` ou `falha` (índice em `situacao, atualizado_em`). A emissão é idempotente: cada item tem um só `Ingresso`. Veja [sequência da compra com Pix](uml/svg/sequencia-compra-pix.svg). O e-mail pode ser reenviado independentemente da emissão.
 
 ## 3. Pagamentos com a Cobranca-API
 
@@ -56,8 +56,9 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 
 | Tema | Regra | Django |
 |---|---|---|
-| Estoque da sessão | Baixa condicional atômica da capacidade da sessão (ingresso sem lugar marcado). O máximo de Meias é um limite dentro da capacidade da sessão e não reservam lugares | `F()` + filtro em `transaction.atomic` |
-| Reserva no checkout | Expira em 5 min (configurável) e devolve o saldo | Worker assíncrono |
+| Estoque da sessão | Baixa condicional atômica contra a capacidade do local da sessão (ingresso sem lugar marcado; a capacidade existe só no local). O máximo de Meias é um limite dentro da capacidade da sessão e não reservam lugares | `F()` + filtro em `transaction.atomic` |
+| Reserva no checkout | Dois prazos de `RegrasVenda`, configuráveis: reserva (padrão 5 min) e pagamento após gerar o Pix ou o link do cartão (padrão 15 min). Gravados no pedido (`reserva_expira_em`, `pagamento_expira_em`); ao vencer, devolve lugares e usos de cupom | Worker assíncrono |
+| Uso de cupom | Reserva atômica do uso: `limite_usos IS NULL OR usos_feitos < limite_usos`; 0 linhas = cupom recusado, e o total é recalculado antes de confirmar | `Cupom.objects.reservar_uso` |
 | Compra com cupom de kit | Um cupom dá desconto em uma compra de um ingresso, uma única vez | Constraint única |
 | Eventos de pagamento | Chave única por evento recebido | Tabela + constraint |
 | Ingresso | QR com identificador + assinatura HMAC | `hmac` |

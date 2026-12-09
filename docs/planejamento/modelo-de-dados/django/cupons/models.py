@@ -14,7 +14,32 @@ from django.db.models import F, Q
 from comum.models import ModeloBase, TipoDesconto
 
 
+class CupomQuerySet(models.QuerySet):
+    def reservar_uso(self, cupom_id):
+        """Reserva 1 uso do cupom de forma atômica (HU-052, HU-165).
+
+        Cupom ilimitado tem ``limite_usos`` vazio (NULL) e precisa entrar no
+        filtro de forma explícita, porque ``usos_feitos < NULL`` nunca é verdadeiro:
+
+            UPDATE cupons_cupom SET usos_feitos = usos_feitos + 1
+            WHERE id = :cupom AND situacao = 'ativo'
+              AND (limite_usos IS NULL OR usos_feitos < limite_usos)
+
+        Devolve True só se a linha foi alterada; com False o cupom não é aplicado,
+        o item volta ao carrinho sem o desconto e o total é recalculado.
+        """
+        return self.filter(pk=cupom_id, situacao="ativo").filter(
+            Q(limite_usos__isnull=True) | Q(usos_feitos__lt=F("limite_usos"))
+        ).update(usos_feitos=F("usos_feitos") + 1) == 1
+
+    def devolver_uso(self, cupom_id):
+        """Devolve 1 uso (pedido expirado, cancelado ou reembolsado com a venda aberta)."""
+        return self.filter(pk=cupom_id, usos_feitos__gt=0).update(usos_feitos=F("usos_feitos") - 1) == 1
+
+
 class Cupom(ModeloBase):
+    objects = CupomQuerySet.as_manager()
+
     class Origem(models.TextChoices):
         PROMOCIONAL = "promocional", "Promocional"
         CORTESIA = "cortesia", "Cortesia"

@@ -15,20 +15,31 @@ Comprador -> Site : reserva 1 Inteira (HU-050)
 Comprador -> Site : informa o código do cupom de kit
 Site -> Cup : validarPara(item)
 Cup -> DB : busca por codigo_normalizado
-alt cupom válido
-  Cup -> Cup : origem kit → só Inteira;\nainda há usos; dentro da validade;\n1 cupom por ingresso
-  Cup -> DB : UPDATE cupom SET usos_feitos = usos_feitos + 1\nWHERE usos_feitos < limite_usos
+Cup -> Cup : origem kit → só Inteira; dentro da validade;\n1 cupom por ingresso
+Cup -> DB : Cupom.objects.reservar_uso:\nUPDATE cupom SET usos_feitos = usos_feitos + 1\nWHERE id = :id AND situacao = 'ativo'\nAND (limite_usos IS NULL OR usos_feitos < limite_usos)
+alt 1 linha atualizada (uso reservado)
   Cup -> DB : UsoCupom(reservado)
   Cup --> Site : desconto aplicado
-else inválido
+else 0 linha (esgotado, pausado ou disputado)
   Cup --> Site : motivo (esgotado, outra sessão, só Inteira...)
+  Site --> Comprador : volta ao carrinho com o cupom recusado\ne o total atualizado, sem desconto
+  note right of Site : Não segue para a confirmação gratuita:\no comprador revê o total e escolhe pagar.
 end
 
-Site -> Ped : fechar pedido
-Ped -> Ped : total = subtotal − desconto + taxa\n= R$ 0,00 (sem taxa)
-Ped -> DB : Pedido(confirmado) sem cobrança;\nUsoCupom(confirmado)
-Ped -> W : enfileirar emissão
-W -> DB : Ingresso(disponível)
-W -> Mail : e-mail com o ingresso
-Site --> Comprador : "Pedido confirmado"
+Comprador -> Site : confirmar
+Site -> Ped : fechar pedido (chave de idempotência)
+Ped -> DB : recalcula o total com os UsoCupom(reservado)\nválidos: subtotal − desconto + taxa
+alt total recalculado = R$ 0,00
+  group mesma transação
+    Ped -> DB : Pedido(confirmado) sem cobrança;\nUsoCupom(confirmado)
+    Ped -> DB : Ingresso(emitindo) por item\n(registro durável da emissão)
+  end
+  Ped -> W : on_commit: enfileirar emissão
+  Site --> Comprador : "Pedido confirmado"
+  W -> DB : Ingresso(emitindo → disponível)\ncódigo curto + token do QR
+  W -> Mail : e-mail com o ingresso
+else total > R$ 0,00
+  Ped --> Site : total mudou
+  Site --> Comprador : volta ao carrinho com o total atualizado\npara escolher o pagamento (HU-053)
+end
 @enduml

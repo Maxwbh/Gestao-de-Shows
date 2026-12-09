@@ -129,12 +129,12 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
       <section style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 24px">
         <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 26px">Data e local</h1>
         <sc-if value="{{ pubAviso }}" hint-placeholder-val="{{ false }}">
-          <div role="status" style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5"><strong>Evento publicado com vendas.</strong> Trocar o local, a data ou a capacidade não avisa os compradores, não remaneja e não reembolsa ninguém: o administrador trata isso fora do sistema.</div>
+          <div role="status" style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5"><strong>Evento publicado com vendas.</strong> Trocar o local ou a data de uma sessão não avisa os compradores, não remaneja e não reembolsa ninguém: o administrador trata isso fora do sistema.</div>
         </sc-if>
 
         <div style="display: flex; flex-direction: column; gap: 10px">
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
-            <span style="font-size: 14px; font-weight: 600">Local *</span>
+            <span style="font-size: 14px; font-weight: 600">Local da {{ selTitulo }} *</span>
             <button onClick="{{ openLocal }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Cadastrar novo local</button>
           </div>
           <sc-for list="{{ locRows }}" as="l" hint-placeholder-count="2">
@@ -192,6 +192,10 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
                 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Abertura dos portões
                   <input value="{{ se.port }}" placeholder="opcional" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
               </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 6px; background: #F4F7FC">
+                <span style="font-size: 14px"><strong>Local *</strong> {{ se.locNome }} · <strong>{{ se.locCap }}</strong> <span style="color: #5F6C88">(capacidade do local)</span></span>
+                <button onClick="{{ se.editLoc }}" aria-pressed="{{ se.selAria }}" style="{{ se.editLocStyle }}">{{ se.editLocLbl }}</button>
+              </div>
               <sc-if value="{{ se.dup }}" hint-placeholder-val="{{ false }}">
                 <span style="font-size: 13px; font-weight: 500; color: #B42318">✗ {{ se.dupMsg }}</span>
               </sc-if>
@@ -204,16 +208,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
             </div>
           </sc-for>
           <button onClick="{{ addSessao }}" style="align-self: flex-start; min-height: 44px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0">+ Adicionar sessão</button>
-          <span style="font-size: 13px; color: #5F6C88">Cada sessão só muda a data e o horário; o resto é igual para todas. A data precisa estar no futuro e não pode repetir data e horário de outra sessão.</span>
-        </div>
-
-        <div style="{{ capBox }}">
-          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; max-width: 320px">Capacidade por sessão *
-            <input value="{{ capEvt }}" onInput="{{ setCapEvt }}" inputmode="numeric" aria-invalid="{{ capAria }}" style="{{ capInput }}"></label>
-          <span style="font-size: 13px; color: #5F6C88">{{ capHint }}</span>
-          <sc-if value="{{ capOverEvt }}" hint-placeholder-val="{{ false }}">
-            <span role="alert" style="font-size: 13px; font-weight: 500; color: #B42318">✗ {{ capOverMsg }}</span>
-          </sc-if>
+          <span style="font-size: 13px; color: #5F6C88">Cada sessão muda a data, o horário e o local; o resto é igual para todas. A capacidade é a do local da sessão e muda em Cadastros › Locais. A data precisa estar no futuro e não pode repetir data e horário de outra sessão.</span>
         </div>
 
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 8px; background: #E6EDFA">
@@ -394,7 +389,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
             <div style="{{ capaThumb }}">{{ imgCountShort }}</div>
             <div style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #5F6C88">
               <strong style="font-size: 17px; color: #0B1533">Festival Expressar 2026 — Além da Terra do Nunca</strong>
-              <span>{{ sessResumo }} · {{ locNome }} · Capacidade por sessão: {{ capEvt }} lugares</span>
+              <span>{{ sessResumo }} · {{ locResumo }}</span>
               <span>{{ ticketSummary }}</span>
             </div>
           </div>
@@ -546,7 +541,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         </div>
       </div>
       <div style="max-width: 960px; width: 100%; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px">
-        <div style="flex: 999 1 400px; font-size: 15px; color: #5F6C88; line-height: 1.6"><p style="margin: 0 0 8px"><strong style="color: #0B1533">{{ sessPreview }}</strong> · {{ locNome }}, {{ locCidade }}</p><p style="margin: 0 0 16px">Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.</p><section aria-label="Política de cancelamento" style="padding: 14px 16px; border: 1px solid #DDE5F2; border-radius: 8px; font-size: 14px; color: #0B1533"><strong style="display: block; margin-bottom: 4px">Política de cancelamento</strong><span style="color: #5F6C88">Reembolso em até 7 dias da compra e até 48 h antes da sessão, com a taxa de conveniência. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.)</span></section></div>
+        <div style="flex: 999 1 400px; font-size: 15px; color: #5F6C88; line-height: 1.6"><p style="margin: 0 0 8px"><strong style="color: #0B1533">{{ sessPreview }}</strong> · {{ locCidade }}</p><p style="margin: 0 0 16px">Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.</p><section aria-label="Política de cancelamento" style="padding: 14px 16px; border: 1px solid #DDE5F2; border-radius: 8px; font-size: 14px; color: #0B1533"><strong style="display: block; margin-bottom: 4px">Política de cancelamento</strong><span style="color: #5F6C88">Reembolso em até 7 dias da compra e até 48 h antes da sessão, com a taxa de conveniência. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.)</span></section></div>
         <div style="flex: 1 1 260px; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong>Ingressos</strong>
           <span role="status" style="padding: 8px 10px; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font-size: 13px">{{ prevSale }}</span>
           <span style="font-size: 13px; font-weight: 600; color: #5F6C88">1. Escolha a sessão</span>
@@ -587,10 +582,10 @@ class Component extends DCLogic {
       locais: [
         { id: 'unifemm', nome: 'UNIFEMM — Auditório principal', end: 'Av. Marechal Castelo Branco, 2765 — Santo Antônio', cidade: 'Sete Lagoas/MG', cap: 600 },
         { id: 'sede', nome: 'Sede da Expressar — Sala de espetáculos', end: 'Rua das Acácias, 120 — Centro', cidade: 'Sete Lagoas/MG', cap: 120 }],
-      local: 'unifemm', newLocal: false,
+      sessSel: 0, newLocal: false,
       sessions: [
-        { data: 'Sáb 19/12/2026', ini: '16:30', fim: '18:30', port: '15:45' },
-        { data: 'Dom 20/12/2026', ini: '16:30', fim: '18:30', port: '15:45' }], cap: null,
+        { data: 'Sáb 19/12/2026', ini: '16:30', fim: '18:30', port: '15:45', local: 'unifemm' },
+        { data: 'Dom 20/12/2026', ini: '16:30', fim: '18:30', port: '15:45', local: 'sede' }],
       tickets: [clone(this.BASE)], form: null, modelo: 'inteiraMeia',
       pub: false, vendidos: [412, 365], nome: 'Festival Expressar 2026 — Além da Terra do Nunca', cat: 'Base', fix: false, imgFail: false, prevMobile: false, kitOk: false, kitTbd: '',
       cupom: false, preview: false, bank: false, coupon: null, code: 'EXPR10-K7P2', vale: 'ambas'
@@ -639,29 +634,35 @@ class Component extends DCLogic {
     const semAlt = imgs.filter(im => !im.alt).length;
 
     // Etapa 2 · local e sessões
-    const loc = s.locais.find(l => l.id === s.local) || s.locais[0];
-    const capEvt = s.cap == null ? loc.cap : s.cap, capOverEvt = capEvt > loc.cap;
+    // Local por sessão; a capacidade é só do local (usuário, 09/12/2026)
+    const locDe = se => s.locais.find(l => l.id === se.local) || s.locais[0];
+    const selIdx = Math.max(0, Math.min(s.sessSel, s.sessions.length - 1));
+    const loc = locDe(s.sessions[selIdx]);
+    const setLocal = id => { const a = s.sessions.map((o, k) => k === selIdx ? Object.assign({}, o, { local: id }) : o); set({ sessions: a }); };
     const locRows = s.locais.map(l => {
       const on = l.id === loc.id;
       return {
-        nome: l.nome, linha: l.end + ' · ' + l.cidade, cap: l.cap + ' lugares', aria: on ? 'true' : 'false', pick: () => set({ local: l.id }),
+        nome: l.nome, linha: l.end + ' · ' + l.cidade, cap: l.cap + ' lugares', aria: on ? 'true' : 'false', pick: () => setLocal(l.id),
         style: 'width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;border-radius:8px;font:inherit;cursor:pointer;border:' + (on ? '2px solid #1D4ED8;background:#F4F7FC' : '1px solid #DDE5F2;background:#FFFFFF'),
         radio: 'width:18px;height:18px;flex:none;border-radius:50%;box-sizing:border-box;border:' + (on ? '6px solid #1D4ED8' : '2px solid #CBD5E1')
       };
     });
     const sessKey = se => se.data + ' ' + se.ini;
     const sessRows = s.sessions.map((se, i) => {
-      const first = s.sessions.findIndex(o => sessKey(o) === sessKey(se)), dup = first !== i, cap = capEvt;
+      const first = s.sessions.findIndex(o => sessKey(o) === sessKey(se)), dup = first !== i, sl = locDe(se), cap = sl.cap, isSel = i === selIdx;
       const vend = s.pub ? (s.vendidos[i] || 0) : 0, falta = s.pub && cap < vend;
       return {
-        titulo: 'Sessão ' + (i + 1), data: se.data, ini: se.ini, fim: se.fim || '', port: se.port || '',
+        titulo: 'Sessão ' + (i + 1), locNome: sl.nome, locCap: sl.cap + ' lugares', selAria: isSel ? 'true' : 'false',
+        editLoc: () => set({ sessSel: i }), editLocLbl: isSel ? 'Escolhendo o local acima' : 'Trocar local',
+        editLocStyle: 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid ' + (isSel ? '#1D4ED8;background:#E6EDFA;color:#1E3A8A' : '#CBD5E1;background:#FFFFFF;color:#1D4ED8'),
+        data: se.data, ini: se.ini, fim: se.fim || '', port: se.port || '',
         dup, dupMsg: 'Mesma data e horário da Sessão ' + (first + 1) + ': altere a data ou o horário, ou remova esta sessão.',
-        box: 'display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:8px;border:' + (falta ? '2px solid #B42318;background:#FFF8F8' : '1px solid ' + (dup ? '#B42318;background:#FFF8F8' : '#DDE5F2')),
+        box: 'display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:8px;border:' + (falta ? '2px solid #B42318;background:#FFF8F8' : dup ? '1px solid #B42318;background:#FFF8F8' : isSel ? '2px solid #1D4ED8' : '1px solid #DDE5F2'),
         canDel: s.sessions.length > 1,
         vendTxt: s.pub ? vend + ' ingressos já comprados nesta sessão' : '', temVend: s.pub, falta,
-        faltaMsg: 'AVISO IMPORTANTE · A capacidade por sessão (' + cap + ') é menor que os ' + vend + ' ingressos já comprados nesta sessão: ' + (vend - cap) + ' compradores a mais. O sistema não cancela, não remaneja e não reembolsa: trate fora do sistema antes de salvar.',
+        faltaMsg: 'AVISO IMPORTANTE · A capacidade do local da sessão (' + cap + ' em ' + sl.nome + ') é menor que os ' + vend + ' ingressos já comprados nesta sessão: ' + (vend - cap) + ' compradores a mais. O sistema não cancela, não remaneja e não reembolsa: trate fora do sistema antes de salvar.',
         dupl: () => { const a = s.sessions.slice(); a.splice(i + 1, 0, Object.assign({}, se)); set({ sessions: a }); },
-        del: () => { if (s.sessions.length <= 1) return; set({ sessions: s.sessions.filter((_, k) => k !== i) }); }
+        del: () => { if (s.sessions.length <= 1) return; set({ sessions: s.sessions.filter((_, k) => k !== i), sessSel: 0 }); }
       };
     });
     const hasDup = sessRows.some(r => r.dup);
@@ -669,7 +670,8 @@ class Component extends DCLogic {
     const curta = d => d.slice(0, 9);
     const sessList = s.sessions.map(se => curta(se.data)).join(' e ');
     const sessResumo = s.sessions.length + (s.sessions.length === 1 ? ' sessão: ' : ' sessões: ') + s.sessions.map(se => curta(se.data) + ' ' + se.ini).join(' e ');
-    const capMin = capEvt;
+    const caps = s.sessions.map(se => locDe(se).cap), capMin = Math.min.apply(null, caps), capMax = Math.max.apply(null, caps);
+    const locResumo = s.sessions.map(se => curta(se.data) + ' ' + locDe(se).nome.split(' — ')[0] + ' (' + locDe(se).cap + ')').join(' · ');
 
     // Etapa 3 · ingressos
     const precoInteira = t => t.inteira;
@@ -713,10 +715,10 @@ class Component extends DCLogic {
       meiaMsg: semLim ? 'Sem limite de meias: Inteira e Meia dividem os ' + f.qtd + ' lugares da sessão · Meia ' + fmt(fMeiaP) + ' · ' + f.tipos.length + ' tipos aceitos' : f.meiaQtd < meiaMin
         ? 'Meias abaixo de 40% (' + f.meiaQtd + ' de ' + f.qtd + ', ' + meiaPct + '%). A Lei 12.933/2013 pede no mínimo ' + meiaMin + ' por sessão; o alerta não impede salvar.'
         : 'Até ' + f.meiaQtd + ' meias de ' + f.qtd + ' por sessão (' + meiaPct + '%) · Meia ' + fmt(fMeiaP) + ' · ' + f.tipos.length + ' tipos aceitos',
-      qtd: String(f.qtd), qtdOver: f.qtd > capMin,
-      qtdStyle: INPUT + (f.qtd > capMin ? '#B42318' : '#CBD5E1'),
-      qtdHint: 'Máximo: ' + capMin + ' (capacidade da sessão) · Inteira e Meia dividem esta quantidade',
-      qtdMsg: 'Quantidade maior que a capacidade da sessão (' + capMin + ' lugares em ' + loc.nome + '). Reduza para até ' + capMin + '.',
+      qtd: String(f.qtd), qtdOver: false,
+      qtdStyle: INPUT + '#CBD5E1',
+      qtdHint: 'Limite deste ingresso em cada sessão. A sessão vende até a capacidade do seu local (' + capMin + (capMin !== capMax ? ' a ' + capMax : '') + ' lugares) · Inteira e Meia dividem esta quantidade',
+      qtdMsg: '',
       limite: String(f.limite),
       periodoVendaStyle: chip(f.periodo !== 'proprio'), periodoProprioStyle: chip(f.periodo === 'proprio'),
       periodoSegue: f.periodo !== 'proprio', periodoProprio: f.periodo === 'proprio',
@@ -725,8 +727,8 @@ class Component extends DCLogic {
     const fill = k => set({ form: clone(MODELOS[k]), modelo: k });
     const txt = e => typeof e === 'string' || typeof e === 'number' ? String(e) : e && e.target ? String(e.target.value) : '';
     const resumoSessoes = s.sessions.map(se => {
-      const cap = capEvt, qtd = s.tickets.reduce((a, t) => a + t.qtd, 0), meiaSem = s.tickets.some(t => t.meia && t.meiaQtd == null), meias = s.tickets.reduce((a, t) => a + (t.meia && t.meiaQtd != null ? t.meiaQtd : 0), 0);
-      return { sessao: curta(se.data) + ' · ' + se.ini, cap: String(cap), qtd: String(qtd), meias: meiaSem ? 'Sem limite' : meias ? String(meias) : '—', qtdStyle: 'padding:12px 16px;' + (qtd > cap ? 'color:#B42318;font-weight:700' : '') };
+      const cap = locDe(se).cap, qtd = Math.min(cap, s.tickets.reduce((a, t) => a + t.qtd, 0)), meiaSem = s.tickets.some(t => t.meia && t.meiaQtd == null), meias = s.tickets.reduce((a, t) => a + (t.meia && t.meiaQtd != null ? t.meiaQtd : 0), 0);
+      return { sessao: curta(se.data) + ' · ' + se.ini + ' · ' + locDe(se).nome.split(' — ')[0], cap: String(cap), qtd: String(qtd), meias: meiaSem ? 'Sem limite' : meias ? String(meias) : '—', qtdStyle: 'padding:12px 16px;' + (qtd > cap ? 'color:#B42318;font-weight:700' : '') };
     });
     const hasT = s.tickets.length > 0;
 
@@ -750,16 +752,16 @@ class Component extends DCLogic {
     const inteiraEx = hasT ? precoInteira(s.tickets[0]) : 80, meiaEx = hasT ? precoMeia(s.tickets[0]) : 40;
     const ex = (k, rot, v) => rot + ' ' + fmt(v) + ((s.vale === 'ambas' || s.vale === k) ? ' → ' + fmt(v * 0.9) : ' (sem desconto)');
     const BADGE = k => 'display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;' + ({ ok: 'background:#E5F5EC;color:#047857', ag: 'background:#E6EDFA;color:#1E3A8A', off: 'background:#FFF4E0;color:#6B3E00' })[k];
-    const sessOk = s.sessions.length > 0 && !hasDup && !capOverEvt;
-    const sessProb = hasDup ? 'data e horário repetidos' : capOverEvt ? 'Capacidade por sessão acima da capacidade do local' : 'nenhuma sessão';
+    const sessOk = s.sessions.length > 0 && !hasDup;
+    const sessProb = hasDup ? 'data e horário repetidos' : 'nenhuma sessão';
     const checks = [
       { label: !s.nome.trim() ? 'Nome do evento: falta preencher' : 'Nome do evento', ok: !!s.nome.trim(), action: 'Corrigir em Básico', fix: () => this.setState({ step: 1, fix: true }) },
       { label: nImg > 0 ? 'Ao menos 1 imagem' : 'Imagem: nenhuma imagem no carrossel', ok: nImg > 0, action: 'Enviar imagem em Básico', fix: () => this.setState({ step: 1, fix: true }) },
-      { label: sessOk ? 'Sessões e local' : capOverEvt && !hasDup ? sessProb : 'Sessões: ' + sessProb, ok: sessOk, action: 'Corrigir em Data e local', fix: () => this.setState({ step: 2, fix: true }) }
+      { label: sessOk ? 'Sessões e locais' : 'Sessões: ' + sessProb, ok: sessOk, action: 'Corrigir em Data e local', fix: () => this.setState({ step: 2, fix: true }) }
     ].map(c => Object.assign({}, c, { pending: !c.ok, icon: c.ok ? '✓' : '✗', style: 'color:' + (c.ok ? '#047857' : '#B42318') + ';font-weight:500' }));
     const pend = checks.filter(c => c.pending).length;
     const ready = pend === 0;
-    const tOk = hasT && !s.tickets.some(t => t.qtd > capMin);
+    const tOk = hasT;
     const bankCheck = { pending: !s.bank, icon: s.bank ? '✓' : '!', style: 'color:' + (s.bank ? '#047857' : '#B54708') + ';font-weight:500' };
     const tktCheck = { pending: !tOk, icon: tOk ? '✓' : '!', style: 'color:' + (tOk ? '#047857' : '#B54708') + ';font-weight:500' };
 
@@ -791,22 +793,19 @@ class Component extends DCLogic {
       locRows, newLocal: s.newLocal, openLocal: () => set({ newLocal: true }), closeLocal: () => set({ newLocal: false }),
       saveLocal: () => {
         const novo = { id: 'novo', nome: 'Teatro do Centro Cultural', end: 'Rua Exemplo, 100 — Centro', cidade: 'Sete Lagoas/MG', cap: 350 };
-        set({ locais: s.locais.some(l => l.id === 'novo') ? s.locais : s.locais.concat([novo]), local: 'novo', newLocal: false });
+        const a = s.sessions.map((o, k) => k === selIdx ? Object.assign({}, o, { local: 'novo' }) : o);
+        set({ locais: s.locais.some(l => l.id === 'novo') ? s.locais : s.locais.concat([novo]), sessions: a, newLocal: false });
       },
       locNome: loc.nome, locCap: String(loc.cap), locCidade: loc.cidade,
-      locInfo: 'Cada sessão vende até ' + capEvt + ' lugares. Não há lugar marcado: o público senta em qualquer lugar.',
-      capEvt: String(capEvt), capOverEvt, capAria: capOverEvt ? 'true' : 'false',
-      capHint: 'Padrão: capacidade do local (' + loc.cap + ' lugares). Não pode passar dela. Vale igual para cada sessão, com estoque próprio.',
-      capOverMsg: 'Capacidade por sessão ' + capEvt + ' acima da capacidade do local (' + loc.cap + ' lugares). Reduza para até ' + loc.cap + '.',
-      capInput: 'min-height:48px;padding:0 14px;border-radius:6px;border:' + (capOverEvt ? '2px solid #B42318;background:#FFF8F8' : '1px solid #CBD5E1'),
-      capBox: 'display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:8px;border:' + (capOverEvt ? '2px solid #B42318;background:#FFF8F8' : '1px solid #DDE5F2'),
-      setCapEvt: e => { const n = parseInt(txt(e), 10); set({ cap: isNaN(n) ? null : n }); },
+      locInfo: 'Cada sessão vende até a capacidade do seu local. Não há lugar marcado: o público senta em qualquer lugar.',
+      selTitulo: 'Sessão ' + (selIdx + 1), locResumo,
       headTitle: s.pub ? 'Editar evento · Festival Expressar 2026' : 'Novo evento', pubAviso: s.pub, sessRows, sessCount: String(s.sessions.length), sessResumo, sessCurta: sessList,
-      sessPreview: s.sessions.map(se => se.data + ' às ' + se.ini).join(' · '),
+      sessPreview: s.sessions.map(se => se.data + ' às ' + se.ini + ' — ' + locDe(se).nome).join(' · '),
       addSessao: () => {
         const usadas = s.sessions.map(se => se.data);
         const d = NOVAS.find(x => usadas.indexOf(x) < 0) || 'Defina a data';
-        set({ sessions: s.sessions.concat([{ data: d, ini: '16:30', fim: '18:30', port: '15:45' }]) });
+        const ult = s.sessions[s.sessions.length - 1];
+        set({ sessions: s.sessions.concat([{ data: d, ini: '16:30', fim: '18:30', port: '15:45', local: ult ? ult.local : s.locais[0].id }]), sessSel: s.sessions.length });
       },
       // etapa 3
       ticketRows, ticketCount: String(s.tickets.length), noTickets: !hasT, tickets: s.tickets,
@@ -830,7 +829,7 @@ class Component extends DCLogic {
       },
       // etapa 4
       ticketSummary: hasT ? s.tickets.map(t => t.nome).join(', ') + (s.sessions.length === 1 ? ' · 1 sessão' : ' · vale igual para as ' + s.sessions.length + ' sessões') : 'Nenhum ingresso cadastrado',
-      prevSess: s.sessions.map(se => ({ label: curta(se.data) + ' · ' + se.ini, livre: capEvt + ' lugares' })),
+      prevSess: s.sessions.map(se => ({ label: curta(se.data) + ' · ' + se.ini, livre: locDe(se).cap + ' lugares · ' + locDe(se).nome.split(' — ')[0] })),
       prevSale: tOk ? 'Ingressos a partir de 10/11/2026 às 10:00 · Kits à venda de 20/09 a 20/10' : 'Vendas em breve · Kits à venda de 20/09 a 20/10',
       estados: (() => {
         const bKit = [!s.kitOk && 'nenhum kit cadastrado (crie em Kits)', !s.bank && 'conta de recebimento não testada'].filter(Boolean);
