@@ -8,6 +8,7 @@ package "pedidos" {
     chave_sessao : String
     --
     + adicionar(sessao, tipo, entrada)
+    + aplicarCupom(item, codigo)
     + conferirDisponibilidade()
   }
   class ItemCarrinho {
@@ -27,8 +28,6 @@ package "pedidos" {
     taxa_conveniencia : Dinheiro
     total : Dinheiro
     meio_pagamento : String
-    politica_aceita_em : DataHora[0..1]
-    politica_aceita_ip : IP[0..1]
     regras_kit_aceitas_em : DataHora[0..1]
     confirmado_em : DataHora[0..1]
     cancelado_em : DataHora[0..1]
@@ -62,6 +61,11 @@ package "pedidos" {
     pago_apos_expirar
   }
   Pedido ..> PedidoSituacao
+  class AceitePolitica {
+    {static} id : Long
+    aceito_em : DataHora
+    ip : IP[0..1]
+  }
   class ItemPedido {
     {static} id : Long
     tipo : ItemPedidoTipo
@@ -223,20 +227,18 @@ package "financeiro" {
 class TipoEntrada <<cadastros>> #F4F7FC
 class VersaoTextoLegal <<cadastros>> #F4F7FC
 class Usuario <<contas>> #F4F7FC
-class Evento <<eventos>> #F4F7FC
 class Sessao <<eventos>> #F4F7FC
 class TipoIngresso <<ingressos>> #F4F7FC
 class Kit <<kits>> #F4F7FC
 Usuario "0..1" *-- "*" Carrinho : usuario
-Evento "1" *-- "*" Carrinho : evento
 Carrinho "1" *-- "*" ItemCarrinho : carrinho
 Sessao "1" *-- "*" ItemCarrinho : sessao
 TipoIngresso "1" *-- "*" ItemCarrinho : tipo_ingresso
 ItemCarrinho "*" --> "1" TipoEntrada : tipo_entrada
 Pedido "*" --> "1" Usuario : comprador
-Pedido "*" --> "1" Evento : evento
-Pedido "*" --> "0..1" VersaoTextoLegal : politica_aceita
 Pedido "*" --> "0..1" Usuario : emitido_por
+Pedido "1" *-- "*" AceitePolitica : pedido
+AceitePolitica "*" --> "1" VersaoTextoLegal : versao
 Pedido "1" *-- "*" ItemPedido : pedido
 ItemPedido "*" --> "0..1" Sessao : sessao
 ItemPedido "*" --> "0..1" TipoIngresso : tipo_ingresso

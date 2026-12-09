@@ -30,5 +30,6 @@ E se o tempo expirar os ingressos voltam ao estoque e sou informado
 ```
 - Controle de concorrência: nunca vender acima da capacidade (sem overbooking).
 - O checkout começa quando o comprador **logado** sai da etapa Ingressos ("Continuar com N ingressos", [HU-165](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)). O carrinho do visitante e o carrinho gravado não reservam lugar; o resumo avisa "Os lugares só ficam reservados ao continuar, por 5 min" (usuário, 04/12/2026).
+- **Várias sessões e eventos** (usuário, 09/12/2026): o carrinho é um por conta e aceita ingressos de sessões diferentes, do mesmo evento ou de eventos diferentes, pagos num só pedido. Na finalização, o comprador aceita a política de cada evento do pedido ([HU-019](../EP02-gestao-de-eventos/HU-019-politica-do-evento.md)), e cada sessão reserva os seus lugares.
 - Ao voltar a um carrinho gravado, a disponibilidade e os preços são conferidos de novo; ingresso que esgotou é indicado antes de continuar.
 - **Prazo para pagar separado da reserva** (usuário, 09/12/2026): a reserva de 5 min vale até o comprador gerar o Pix ou o link do cartão. A partir daí ele tem **15 minutos para pagar** (configurável na [HU-112](../EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)), e os ingressos continuam reservados nesse prazo.

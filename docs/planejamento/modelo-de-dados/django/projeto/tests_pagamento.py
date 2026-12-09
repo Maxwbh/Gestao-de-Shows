@@ -11,6 +11,8 @@ from decimal import Decimal
 from django.db import connection, transaction
 from django.test import TransactionTestCase
 
+from cupons.models import Cupom, FaixaCupom
+from cupons.servicos import aplicar_cupom
 from pagamentos.models import AvisoPagamento, Cobranca
 from pagamentos.servicos import FalhaTemporaria, RecusaDaApi, expirar_pedido, gerar_pix, processar_aviso
 from pedidos.models import Ingresso, Pedido
@@ -103,6 +105,22 @@ def em_paralelo(primeiro, segundo, pausa=0.3):
 class Concorrencia(Cenario, TransactionTestCase):
     def setUp(self):
         self.montar()
+
+    def test_duas_compras_nao_pegam_a_mesma_vaga_da_faixa(self):
+        # DESCONTO100 com 1 vaga de 100% e 20% depois; duas compras ao mesmo tempo.
+        cupom = Cupom.objects.create(codigo="DESCONTO100", origem="promocional", tipo_desconto="percentual",
+                                     valor_desconto=20)
+        cupom.eventos.add(self.evento)
+        FaixaCupom.objects.create(cupom=cupom, ordem=1, quantidade=1, tipo_desconto="gratuito")
+        a = Base.item_ingresso(self, self.pedido_)
+        b = Base.item_ingresso(self, Base.pedido(self))
+        r = em_paralelo(
+            lambda: aplicar_cupom(cupom.pk, a, self.comprador).valor_desconto,
+            lambda: aplicar_cupom(cupom.pk, b, self.comprador).valor_desconto,
+        )
+        self.assertTrue(r["segundo_esperou"])  # bloqueado pela linha do cupom
+        self.assertEqual((r["primeiro"], r["segundo"]), (80, 16))
+        self.assertEqual(Cupom.objects.get(pk=cupom.pk).usos_feitos, 2)
 
     def test_pagamento_vence_a_expiracao_concorrente(self):
         cobranca = self.aguardando(self.agora - timedelta(seconds=1))  # prazo acabou de vencer

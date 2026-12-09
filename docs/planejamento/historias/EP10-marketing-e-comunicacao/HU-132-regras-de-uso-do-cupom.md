@@ -22,5 +22,26 @@
 - Limites opcionais: total de usos, usos por CPF, quantidade mínima e máxima de ingressos no pedido, período de validade (início e fim).
 - Restrição opcional a tipos de ingresso específicos.
 - Opção de cupom válido para **vários eventos** da produtora.
-- Um pedido aceita apenas um cupom (regra padrão, configurável pelo admin). Cupom de kit nunca acumula com cupom comum ([HU-164](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)).
+- **Um cupom por ingresso, vários por pedido** (usuário, 09/12/2026): cada ingresso recebe no máximo um cupom; ingressos diferentes do mesmo pedido podem ter cupons diferentes, inclusive de kit e promocional ([HU-052](../EP06-carrinho-checkout-e-pagamento/HU-052-aplicar-cupom.md), [HU-164](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)).
+- **Faixas de desconto** (usuário, 09/12/2026), opcionais: os primeiros usos do cupom têm um desconto e os demais, outro. As faixas contam no total do cupom, em todas as compras, e um uso devolvido libera a vaga da faixa.
+
+```gherkin
+Esquema do Cenário: Cupom com faixa de 100% nos 2 primeiros usos e 20% nos demais
+Dado o cupom "DESCONTO100" com 2 usos a 100% e, depois, 20%, sem limite de usos
+E a Inteira a R$ 80,00
+E <usados> usos do cupom já feitos em outras compras
+Quando o comprador aplica o cupom em <n> Inteiras
+Então os descontos são <descontos>
+
+Exemplos:
+| usados | n | descontos                                  |
+| 0      | 4 | R$ 80,00, R$ 80,00, R$ 16,00, R$ 16,00     |
+| 1      | 3 | R$ 80,00, R$ 16,00, R$ 16,00               |
+| 2      | 1 | R$ 16,00                                   |
+
+Cenário: Duas compras disputam a última vaga da faixa de 100%
+Dado o cupom "DESCONTO100" com 1 vaga restante a 100%
+Quando duas compras aplicam o cupom ao mesmo tempo
+Então só uma recebe 100% e a outra recebe 20%
+```
 - Usos de pedidos expirados ou cancelados são devolvidos ao saldo do cupom.

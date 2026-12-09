@@ -85,7 +85,7 @@ class VersaoTextoLegal(ModeloBase):
 
     ``evento`` vazio = texto padrão da produtora; preenchido = texto próprio do
     evento. Versão publicada é somente leitura; publicar uma nova substitui a
-    vigente sem apagá-la. O pedido guarda a versão aceita.
+    vigente sem apagá-la. O pedido guarda a versão aceita de cada evento (AceitePolitica).
     """
 
     class Situacao(models.TextChoices):
