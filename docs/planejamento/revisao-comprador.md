@@ -64,6 +64,34 @@ Princípio: **comprar o kit libera cupons; o ingresso com QR Code só existe dep
 
 12. **Último uso disputado:** só o primeiro pedido leva; o outro vê a mensagem, o ingresso fica no carrinho sem o cupom e nada é cobrado ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)).
 
+## Revisão de 09/12/2026
+
+Depois das decisões de 09/12 (sem boleto, sem perguntas e sem busca no MVP; 15 min para pagar; política no MVP; transferência; criança até 2 anos), a jornada foi revista de novo.
+
+**Corrigido nas HUs**
+
+| HU | Problema | Correção |
+|---|---|---|
+| [HU-040](historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md) | Falava em eventos "por categoria" | Lista dos publicados, próximos primeiro; busca e categorias na Release 2 |
+| [HU-042](historias/EP05-vitrine-e-descoberta/HU-042-pagina-do-evento.md) | Página do evento sem a política nem a regra da criança | Mostra a política ([HU-019](historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md)) e "Crianças até 2 anos não pagam" |
+| [HU-051](historias/EP06-carrinho-checkout-e-pagamento/HU-051-dados-dos-participantes.md) | Ainda pedia respostas às perguntas do evento | Perguntas na Release 2 |
+| [HU-056](historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md) | Ingresso transferido continuava salvo no aparelho de quem transferiu | Passa a "Transferido", sem QR; offline, o QR antigo é recusado |
+| [HU-060](historias/EP07-area-do-participante/HU-060-meus-ingressos.md) | Sem as situações Transferido, Recebido e Pagamento expirado | Incluídas |
+| [HU-061](historias/EP07-area-do-participante/HU-061-editar-dados-do-participante.md) | Editava o CPF do participante, que não existe por ingresso | Corrige nome e e-mail |
+| [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md) | "Como participante", mas quem tem "Meus ingressos" é o comprador | "Como comprador" |
+| [HU-063](historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md) | Não dizia o que acontece com o uso do cupom ao cancelar | Uso volta se a venda de ingressos ainda estiver aberta ([HU-082](historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)) |
+| [HU-066](historias/EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md) | Sem critérios de aceite | Baixar dados, excluir conta (depois do evento, se houver ingresso válido), anonimização |
+| [HU-163](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md) | Kit pago por boleto e reserva que cancelava o Pix em 5 min | Pix ou cartão; 15 min para pagar |
+| [HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) | Pedido de kit aguardando pagamento sem lugar na tela | Topo de "Meus kits", com "Pagar agora" |
+| [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) | Cupom "Usado" e "volta a Disponível" (regra antiga, antes dos usos) | "Esgotado (1 de 1 uso)"; o pedido expirado devolve os usos; criança na etapa Ingressos e aceite da política no Pagamento |
+| [HU-168](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md) | Compra do kit sem aceite das regras | Aceite: usos expiram no fim das vendas e reembolso só sem uso |
+
+**Para decidir (09/12/2026)**
+
+1. **Reembolso de ingresso transferido.** A [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md) diz que quem pede reembolso continua sendo o comprador. Se ele pedir depois de transferir, quem recebeu perde o ingresso. Proposta: ingresso transferido não pode ser reembolsado pelo comprador.
+2. **[HU-061](historias/EP07-area-do-participante/HU-061-editar-dados-do-participante.md) × [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md).** Corrigir nome e e-mail do participante ([HU-061](historias/EP07-area-do-participante/HU-061-editar-dados-do-participante.md)) e transferir ([HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md)) fazem quase a mesma coisa. Proposta: juntar na [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md), com "Corrigir dados" (mesma pessoa, sem novo QR) e "Transferir" (outra pessoa, novo QR).
+3. **Reembolso do kit e o CDC.** O kit é vendido pela internet; o art. 49 do CDC dá 7 dias de arrependimento. Hoje o kit só é reembolsado sem nenhum uso. Validar com o jurídico se, dentro dos 7 dias, um kit com uso pode ser devolvido descontando os ingressos já emitidos.
+
 ## Para decidir
 
 Nenhum ponto da jornada do comprador em aberto.
