@@ -11,6 +11,7 @@ from django.db.models import F
 
 from cupons.models import Cupom, UsoCupom
 from eventos.models import Sessao
+from kits.models import Kit
 from pedidos.models import Ingresso, Pedido
 
 from .models import AvisoPagamento, Cobranca
@@ -106,6 +107,7 @@ def processar_aviso(chave_evento, txid, valor_pago, payload, agora):
                         qr_token=secrets.token_urlsafe(32), participante_nome=item.participante_nome,
                         participante_email=item.participante_email,
                     )
+                # Pedido de kit: aqui entram os cupons do kit (HU-164), na mesma transação.
                 # transaction.on_commit(lambda: fila.enfileirar_emissao(pedido_id))
                 resultado = AvisoPagamento.Resultado.PROCESSADO
             elif Pedido.objects.registrar_pago_apos_expirar(pedido_id):
@@ -135,6 +137,8 @@ def expirar_pedido(pedido_id, agora):
         pedido = Pedido.objects.get(pk=pedido_id)
         for item in pedido.itens.filter(tipo="ingresso"):
             Sessao.objects.liberar_lugares(item.sessao_id, 1)
+        for item in pedido.itens.filter(tipo="kit"):
+            Kit.objects.filter(pk=item.kit_id, ocupados__gte=1).update(ocupados=F("ocupados") - 1)
         for uso in UsoCupom.objects.filter(pedido_id=pedido_id, situacao="reservado"):
             UsoCupom.objects.filter(pk=uso.pk).update(situacao="devolvido")
             Cupom.objects.devolver_uso(uso.cupom_id)

@@ -31,7 +31,8 @@ Site -> Ped : fechar pedido (chave de idempotência)
 Ped -> DB : recalcula o total com os UsoCupom(reservado)\nválidos: subtotal − desconto + taxa
 alt total recalculado = R$ 0,00
   group mesma transação
-    Ped -> DB : Pedido(confirmado) sem cobrança;\nUsoCupom(confirmado)
+    Ped -> DB : Pedido reservado → confirmado sem cobrança\nUPDATE … WHERE situacao = 'reservado'\nAND reserva_expira_em > agora AND total = 0\n(0 linha: reserva expirou → "Sua reserva expirou")
+    Ped -> DB : UsoCupom(confirmado)
     Ped -> DB : Ingresso(emitindo) por item\n(registro durável da emissão)
   end
   Ped -> W : on_commit: enfileirar emissão
