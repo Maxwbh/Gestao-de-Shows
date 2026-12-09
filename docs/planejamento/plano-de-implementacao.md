@@ -71,6 +71,19 @@ Fluxo da [primeira entrega de ponta a ponta](roadmap.md#release-1--mvp-vender-e-
 3. **Confirmação e entrega** — aviso assinado da Cobranca-API, idempotente ([HU-121](historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)), emissão do QR e e-mail ([HU-056](historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md)), varredura de falhas ([HU-122](historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md)), "Meus ingressos" ([HU-060](historias/EP07-area-do-participante/HU-060-meus-ingressos.md)).
 4. **Worker** — expirar reservas e pagamentos vencidos, abrir e fechar a venda por data.
 
+**Andamento**
+
+| Parte | Situação |
+|---|---|
+| Perfis de acesso do painel ([HU-005](historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)): Administrador e Produtor criam eventos; Financeiro, Portaria, suspensos e compradores recebem 403; restrição a eventos permitidos | Feito (09/12/2026) |
+| Meus eventos (T01): lista, busca por evento ou local, rascunho com a etapa em que parou e `Continuar rascunho` | Feito (09/12/2026) |
+| Assistente, etapa 1 Básico (T02): nome, classificação, descrição; categoria Base criada na instalação | Feito, sem as imagens do carrossel ([HU-145](historias/EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md)) |
+| Assistente, etapa 2 Data e local (T03): sessões com `Adicionar`, `Duplicar` e `Remover`, local por sessão, capacidade do evento em cada local, novo local no próprio assistente, avisos de mudança depois de vendas ([HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), [HU-020](historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md)) | Feito (09/12/2026) |
+| Imagens do carrossel, salvamento automático ([HU-141](historias/EP02-gestao-de-eventos/HU-141-salvamento-automatico-de-rascunho.md)), etapas 3 Ingresso e 4 Revisar e publicar | A fazer |
+| Comprador, confirmação e entrega, worker | A fazer |
+
+Os cenários Gherkin da [HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) viraram testes em [`app/tests/test_eventos.py`](../../app/tests/test_eventos.py) (27 testes; 88 no total).
+
 **Pronto quando:** em homologação, um pedido com duas sessões e cupom é pago no sandbox do banco e o QR chega por e-mail; os testes de disputa pela última vaga, aviso repetido e reprocessamento da entrega passam.
 
 **Sem o sandbox do banco:** o cliente falso da Cobranca-API simula o QR e o aviso assinado, para o marco não parar. O teste real no sandbox continua sendo condição de pronto.
