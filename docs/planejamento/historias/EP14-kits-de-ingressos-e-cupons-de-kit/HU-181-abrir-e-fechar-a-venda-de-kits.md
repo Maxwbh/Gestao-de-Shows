@@ -17,6 +17,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Na etapa 4, cada venda (kits e ingressos) fica fechada, aberta ou por data, com selo Aberta/Agendada/Fechada e "Não pode abrir: …" com o motivo. Requisitos: kit e conta testada para kits; ingresso ativo, nenhum kit com desconto a definir e conta para ingresso pago. Cada mudança vai para a auditoria. Faltam os cartões do painel do evento (E01) e o e-mail aos titulares de kit.
+
+<a href="../../../assets/app/APP-12-revisar.png"><img src="../../../assets/app/APP-12-revisar.png" alt="Vendas na etapa Revisar e publicar" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - O evento tem dois controles independentes: **Venda de kits** e **Venda de ingressos**. Cada um tem dois modos:
   - **Manual:** botões "Abrir venda" e "Fechar venda", que valem na hora.

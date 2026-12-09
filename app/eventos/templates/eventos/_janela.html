@@ -1,0 +1,21 @@
+<fieldset class="grupo janela">
+  <legend>{{ rotulo }} <span class="selo selo-{{ estado.selo|lower }}">{{ estado.selo }}</span></legend>
+  {% if estado.linha != estado.selo %}<p class="apoio">{{ estado.linha }}</p>{% endif %}
+  {% if estado.motivos %}<p class="aviso aviso-warning">Não pode abrir: {{ estado.motivos|join:"; " }}</p>{% endif %}
+  <label class="pilula"><input type="radio" name="{{ tipo }}_escolha" value="fechada" {% if escolha == "fechada" %}checked{% endif %}> Fechada (abro depois)</label>
+  <label class="pilula"><input type="radio" name="{{ tipo }}_escolha" value="abrir" {% if escolha == "abrir" %}checked{% endif %}> {% if evento.status == "publicado" %}Aberta{% else %}Abrir ao publicar{% endif %}</label>
+  <label class="pilula"><input type="radio" name="{{ tipo }}_escolha" value="por_data" {% if escolha == "por_data" %}checked{% endif %}> Por data</label>
+  {% if erro_escolha %}<p class="erro">{{ erro_escolha }}</p>{% endif %}
+  <div class="grade-2">
+    <div class="campo">
+      <label for="{{ tipo }}_inicio">Abre em</label>
+      <input type="datetime-local" id="{{ tipo }}_inicio" name="{{ tipo }}_inicio" value="{{ inicio }}" {% if erro_inicio %}aria-invalid="true"{% endif %}>
+      {% if erro_inicio %}<p class="erro">{{ erro_inicio }}</p>{% endif %}
+    </div>
+    <div class="campo">
+      <label for="{{ tipo }}_fim">Fecha em</label>
+      <input type="datetime-local" id="{{ tipo }}_fim" name="{{ tipo }}_fim" value="{{ fim }}" {% if erro_fim %}aria-invalid="true"{% endif %}>
+      {% if erro_fim %}<p class="erro">{{ erro_fim }}</p>{% elif ajuda_fim %}<p class="apoio">{{ ajuda_fim }}</p>{% endif %}
+    </div>
+  </div>
+</fieldset>

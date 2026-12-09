@@ -222,7 +222,7 @@ def validar(evento, form):
             e["venda_fim"] = "Informe a data e a hora de fim das vendas"
         elif d["venda_inicio"] and d["venda_fim"] <= d["venda_inicio"]:
             e["venda_fim"] = "O fim das vendas precisa ser depois do início"
-    d["visivel"] = form.get("visivel", "1") == "1"
+    d["visivel"] = form.get("visivel", "1") in ("1", True)
 
     # Lei 12.933/2013: só alerta se o máximo de Meias ficar abaixo de 40% (HU-032, HU-171).
     maximo, qtd = d["max_meias_por_sessao"], d["quantidade_por_sessao"]

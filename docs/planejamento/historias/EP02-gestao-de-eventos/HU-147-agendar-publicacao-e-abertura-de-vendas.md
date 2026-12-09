@@ -6,6 +6,10 @@
 
 > Promovida a **M** em 03/12/2026: a Expressar agenda a abertura e o fechamento da venda de kits e da venda de ingressos ([HU-181](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)).
 
+<!-- app -->
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Publicação agendada na etapa 4, com `Cancelar agendamento`; o worker publica a cada minuto os eventos com a hora chegada, se o checklist ainda deixar. Datas de venda sugeridas a partir da 1ª sessão (kits 90 dias antes por 30 dias; ingressos 39 dias antes). Venda por data que chega antes da publicação só abre quando o evento é publicado. Falta a notificação ao produtor.
+<!-- /app -->
+
 **Critérios de aceite**
 - Evento pode ser publicado com vendas fechadas, mostrando a data de abertura (ex.: "Ingressos a partir de DD/MM às HH:MM", [HU-181](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)).
 - Publicação e abertura acontecem automaticamente na hora agendada, com notificação ao produtor.

@@ -1,10 +1,11 @@
-"""Painel: Meus eventos (T01) e assistente de criação, etapas 1 e 2 (T02, T03).
+"""Painel: Meus eventos (T01), assistente de criação (T02 a T05), prévia (T06),
+evento publicado (T07) e a página pública do evento.
 
 As telas funcionam sem JavaScript: cada botão envia o formulário com uma ``acao``
 e a tela volta com o que foi digitado. O HTMX entra depois, só
 para evitar recarregar a página inteira.
 """
-from datetime import date, time
+from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 
 from django.contrib import messages
@@ -16,14 +17,32 @@ from django.utils import timezone
 from cadastros.models import Local
 from contas.permissoes import eventos_visiveis, exige
 
-from . import servicos
-from .models import Evento
+from . import imagens, publicacao, servicos
+from .models import Evento, ImagemEvento
 
 ETAPAS = ["Básico", "Data e local", "Ingresso", "Revisar e publicar"]
 
 
 def _evento(request, pk):
     return get_object_or_404(eventos_visiveis(request.user, Evento.objects.all()), pk=pk)
+
+
+def _revisao(request):
+    """Etapa aberta pelo botão de correção do checklist (HU-143): volta direto ao ⓸."""
+    return (request.GET.get("revisao") or request.POST.get("revisao")) == "1"
+
+
+def _ir(rota, evento, revisao=False):
+    url = reverse(f"eventos:{rota}", args=[evento.pk])
+    return redirect(f"{url}?revisao=1" if revisao else url)
+
+
+def _acao_com_alvo(acao):
+    """"excluir-12" → ("excluir", 12); sem número → (acao, None)."""
+    if "-" in acao and acao.rsplit("-", 1)[1].isdigit():
+        nome, alvo = acao.rsplit("-", 1)
+        return nome, int(alvo)
+    return acao, None
 
 
 @exige("eventos")
@@ -39,7 +58,7 @@ def lista(request):
     for e in eventos:
         sessoes = sorted((s for el in e.locais.all() for s in el.sessoes.all()), key=lambda s: s.inicio)
         locais = sorted({el.local.nome for el in e.locais.all()})
-        etapa = min(max(e.etapa_assistente, 1), 4)
+        etapa = 4 if e.status != Evento.Status.RASCUNHO else min(max(e.etapa_assistente, 1), 4)
         rota = ["eventos:basico", "eventos:data_e_local", "eventos:ingresso", "eventos:revisar"][etapa - 1]
         linhas.append({"evento": e, "sessoes": sessoes, "locais": locais, "etapa": ETAPAS[etapa - 1],
                        "continuar": reverse(rota, args=[e.pk])})
@@ -48,31 +67,64 @@ def lista(request):
 
 @exige("eventos")
 def basico(request, pk=None):
+    """Etapa 1: nome, classificação, descrição e imagens do carrossel (HU-010, HU-145)."""
     evento = _evento(request, pk) if pk else None
+    revisao = _revisao(request)
     dados = {
         "nome": evento.nome if evento else "",
         "classificacao": evento.classificacao if evento else Evento.Classificacao.LIVRE,
         "descricao": evento.descricao if evento else "",
     }
-    erros = {}
+    erros, recusadas = {}, []
+    if request.method == "GET" and revisao and evento:
+        erros = {k: v for k, v in publicacao.erros_para_corrigir(evento, timezone.now()).items() if k in ("nome", "imagens")}
     if request.method == "POST":
         dados = {k: request.POST.get(k, "") for k in dados}
         if dados["classificacao"] not in Evento.Classificacao.values:
             dados["classificacao"] = Evento.Classificacao.LIVRE
+        acao, alvo = _acao_com_alvo(request.POST.get("acao", "proximo"))
         erros = servicos.validar_basico(dados["nome"])
         if not erros:
             if evento:
                 servicos.atualizar_basico(evento, **dados)
             else:
                 evento = servicos.criar_evento(request.user, **dados)
-            if request.POST.get("acao") == "sair":
-                messages.success(request, "Rascunho salvo.")
-                return redirect("eventos:lista")
-            return redirect("eventos:data_e_local", pk=evento.pk)
+            textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdigit()}
+            imagens.salvar_textos(evento, textos)
+            arquivos = request.FILES.getlist("imagens")
+            if arquivos:
+                enviadas, recusadas = imagens.enviar(evento, arquivos)
+                if enviadas:
+                    messages.success(request, f"{len(enviadas)} imagem(ns) enviada(s).")
+            if acao in ("capa", "subir", "descer", "excluir") and alvo:
+                imagem = get_object_or_404(ImagemEvento, evento=evento, pk=alvo)
+                if acao == "capa":
+                    imagens.definir_capa(imagem)
+                    messages.success(request, "Capa definida.")
+                elif acao == "excluir":
+                    imagens.excluir(imagem)
+                    messages.success(request, "Imagem excluída.")
+                else:
+                    imagens.mover(imagem, -1 if acao == "subir" else 1)
+                acao = "salvar"
+            if not recusadas:
+                if acao == "sair":
+                    messages.success(request, "Rascunho salvo.")
+                    return redirect("eventos:lista")
+                if acao == "revisao":
+                    return _ir("revisar", evento)
+                if acao in ("salvar", "enviar-imagens"):
+                    return _ir("basico", evento, revisao)
+                return _ir("data_e_local", evento)
+    lista_imagens = list(ImagemEvento.objects.filter(evento=evento)) if evento else []
+    for im in lista_imagens:
+        im.texto_digitado = request.POST.get(f"alt-{im.pk}", im.texto_alternativo) if request.method == "POST" else im.texto_alternativo
     return render(
         request,
         "eventos/assistente_basico.html",
-        {"evento": evento, "dados": dados, "erros": erros, "classificacoes": Evento.Classificacao.choices, **_passos(1, evento)},
+        {"evento": evento, "dados": dados, "erros": erros, "classificacoes": Evento.Classificacao.choices,
+         "imagens": lista_imagens, "recusadas": recusadas, "maximo": imagens.MAXIMO, "revisao": revisao,
+         **_passos(1, evento)},
     )
 
 
@@ -147,9 +199,12 @@ def _para_servico(linhas):
 @exige("eventos")
 def data_e_local(request, pk):
     evento = _evento(request, pk)
+    revisao = _revisao(request)
     erros, avisos, local_form, local_erros = {}, [], None, {}
     if request.method == "GET":
         linhas, capacidades = _linhas_do_banco(evento)
+        if revisao:
+            erros = publicacao.problemas_de_sessoes(evento, timezone.now())
     else:
         linhas, capacidades = _linhas_do_post(request.POST)
         acao = request.POST.get("acao", "salvar")
@@ -171,7 +226,7 @@ def data_e_local(request, pk):
                 vazias = [li for li in linhas if not li["local"]] or linhas[-1:]
                 for li in vazias:
                     li["local"] = str(local.pk)
-        elif acao in ("salvar", "proximo", "sair"):
+        elif acao in ("salvar", "proximo", "sair", "revisao"):
             sessoes, erros = _para_servico(linhas)
             caps = {int(k): v for k, v in capacidades.items() if k.isdigit()}
             if not erros:
@@ -180,13 +235,15 @@ def data_e_local(request, pk):
                 if r.ok:
                     for texto, importante in avisos:
                         (messages.warning if importante else messages.info)(request, texto)
+                    if acao == "revisao":
+                        return _ir("revisar", evento)
                     if acao == "proximo":
-                        return redirect("eventos:ingresso", pk=evento.pk)
+                        return _ir("ingresso", evento)
                     if acao == "sair":
                         messages.success(request, "Rascunho salvo.")
                         return redirect("eventos:lista")
                     messages.success(request, "Data e local salvos.")
-                    return redirect("eventos:data_e_local", pk=evento.pk)
+                    return _ir("data_e_local", evento, revisao)
 
     locais = Local.objects.filter(ativo=True).order_by("nome")
     por_id = {str(lc.pk): lc for lc in Local.objects.all()}
@@ -219,6 +276,7 @@ def data_e_local(request, pk):
             "tem_erros": bool(erros),
             "local_form": local_form,
             "local_erros": local_erros,
+            "revisao": revisao,
             **_passos(2, evento),
         },
     )
@@ -231,6 +289,7 @@ def ingresso(request, pk):
     from ingressos.models import TipoIngresso
 
     evento = _evento(request, pk)
+    revisao = _revisao(request)
     tipos = TipoIngresso.objects.filter(evento=evento)
     form, editando, erros, modelo = None, None, {}, None
     if request.method == "POST":
@@ -250,14 +309,14 @@ def ingresso(request, pk):
         elif acao == "duplicar":
             ing.duplicar(alvo)
             messages.success(request, f"Ingresso “{alvo.nome}” criado.")
-            return redirect("eventos:ingresso", pk=evento.pk)
+            return _ir("ingresso", evento, revisao)
         elif acao == "excluir":
             erro = ing.excluir(alvo)
             (messages.error if erro else messages.success)(request, erro or "Ingresso excluído.")
-            return redirect("eventos:ingresso", pk=evento.pk)
+            return _ir("ingresso", evento, revisao)
         elif acao in ("subir", "descer"):
             ing.mover(alvo, -1 if acao == "subir" else 1)
-            return redirect("eventos:ingresso", pk=evento.pk)
+            return _ir("ingresso", evento, revisao)
         elif acao == "salvar-ingresso":
             editando = tipos.filter(pk=request.POST.get("editando") or None).first()
             form = {
@@ -273,15 +332,15 @@ def ingresso(request, pk):
                 for aviso in leitura.avisos:
                     messages.warning(request, aviso)
                 messages.success(request, f"Ingresso “{tipo.nome}” salvo.")
-                return redirect("eventos:ingresso", pk=evento.pk)
-        elif acao in ("proximo", "sair"):
+                return _ir("ingresso", evento, revisao)
+        elif acao in ("proximo", "sair", "revisao"):
             if evento.etapa_assistente < 4:
                 evento.etapa_assistente = 4
             evento.save()
             if acao == "sair":
                 messages.success(request, "Rascunho salvo.")
                 return redirect("eventos:lista")
-            return redirect("eventos:revisar", pk=evento.pk)
+            return _ir("revisar", evento)
 
     linhas = []
     for t in tipos.prefetch_related("tipos_entrada"):
@@ -304,12 +363,162 @@ def ingresso(request, pk):
         "evento": evento, "linhas": linhas, "form": form, "editando": editando, "erros": erros,
         "modelo": ing.MODELOS.get(modelo), "modelos": ing.MODELOS.items(), "tipos_meia": ing.tipos_de_meia(),
         "capacidade": ing.capacidade_maxima(evento), "resumo": ing.resumo_por_sessao(evento),
-        "meia_previa": meia_previa, **_passos(3, evento),
+        "meia_previa": meia_previa, "revisao": revisao, **_passos(3, evento),
     })
+
+
+# --- Etapa 4: Revisar e publicar (T05) ---
+
+
+def _resumo(evento, agora):
+    """Dados do resumo da revisão e da página do evento: sessões, locais, preços com cupom, vendas."""
+    from cupons import rapido
+    from ingressos import servicos as ing
+    from ingressos.models import TipoIngresso
+
+    sessoes = publicacao._sessoes(evento)
+    cupons = list(rapido.cupons_do_evento(evento))
+    cupom = cupons[0] if cupons else None
+    precos = []
+    for t in TipoIngresso.objects.filter(evento=evento, ativo=True, visivel=True):
+        linhas = [("Inteira", "inteira", t.preco_inteira)]
+        if t.tem_meia:
+            linhas.append(("Meia", "meia", ing.preco_da_meia(t.preco_inteira, t.meia_regra, t.meia_percentual, t.meia_valor)))
+        for rotulo, chave, preco in linhas:
+            com = None
+            if cupom and rapido.vale(cupom.vale_para, chave):
+                com = rapido.aplicar(preco, cupom.tipo_desconto, cupom.valor_desconto)
+            precos.append({"ingresso": t.nome, "rotulo": rotulo, "preco": rapido.brl(preco),
+                           "com_cupom": rapido.brl(com) if com is not None and com != preco else None})
+    locais = {}
+    for s in sessoes:
+        locais.setdefault(s.evento_local_id, s.evento_local)
+        s.disponiveis = max(s.evento_local.capacidade - s.ocupados, 0)
+    return {
+        "imagens": list(ImagemEvento.objects.filter(evento=evento)),
+        "sessoes": sessoes,
+        "locais": list(locais.values()),
+        "precos": precos,
+        "cupons": [{"cupom": c, "descricao": rapido.descricao(c)} for c in cupons],
+        "cupom": cupom,
+    }
 
 
 @exige("eventos")
 def revisar(request, pk):
-    """Etapa 4: entra na próxima entrega do marco 1 (HU-143, HU-012)."""
+    """Etapa 4: resumo, checklist, cupom opcional, publicação e vendas (HU-012, 130, 143, 147, 148, 181)."""
+    from eventos.models import JanelaVenda
+
     evento = _evento(request, pk)
-    return render(request, "eventos/assistente_em_breve.html", {"evento": evento, **_passos(4, evento)})
+    agora = timezone.now()
+    dados, erros = publicacao.formulario(evento), {}
+    if request.method == "POST":
+        acao = request.POST.get("acao", "salvar")
+        if acao == "cancelar-agendamento":
+            publicacao.cancelar_agendamento(evento, request.user)
+            messages.success(request, "Agendamento cancelado. O evento continua como rascunho.")
+            return _ir("revisar", evento)
+        dados = {k: request.POST.get(k, "") for k in dados}
+        cfg = publicacao.validar(evento, dados, agora)
+        erros = cfg.erros
+        if cfg.ok:
+            publicacao.salvar(evento, cfg, request.user)
+            if acao == "sair":
+                messages.success(request, "Rascunho salvo." if evento.status == Evento.Status.RASCUNHO else "Alterações salvas.")
+                return redirect("eventos:lista")
+            if acao == "publicar" and evento.status == Evento.Status.RASCUNHO:
+                if cfg.publicar_em:
+                    pendencias = publicacao.agendar(evento, request.user, cfg.publicar_em, agora)
+                else:
+                    pendencias = publicacao.publicar(evento, request.user, agora)
+                if not pendencias:
+                    return _ir("publicado", evento)
+                messages.error(request, "Ainda falta: " + "; ".join(i.falta for i in pendencias))
+                return _ir("revisar", evento)
+            messages.success(request, "Alterações salvas.")
+            return _ir("revisar", evento)
+    evento.refresh_from_db()
+    janelas = {
+        tipo: publicacao.estado(evento, publicacao.janela(evento, tipo), agora, publicado=True, tipo=tipo)
+        for tipo in (JanelaVenda.Tipo.KITS, JanelaVenda.Tipo.INGRESSOS)
+    }
+    return render(request, "eventos/assistente_revisar.html", {
+        "evento": evento, "dados": dados, "erros": erros, "check": publicacao.checklist(evento, agora),
+        "janelas": janelas, "vendas": publicacao.situacao_vendas(evento, agora, publicado=True),
+        "publicado": evento.status == Evento.Status.PUBLICADO, **_resumo(evento, agora), **_passos(4, evento),
+    })
+
+
+@exige("cupons_kits")
+def cupom(request, pk, cupom_pk=None):
+    """Cupom de lançamento aberto pela revisão (C02, HU-130); salvar ou fechar volta à revisão."""
+    from cupons import rapido
+
+    evento = _evento(request, pk)
+    existente = get_object_or_404(rapido.cupons_do_evento(evento), pk=cupom_pk) if cupom_pk else None
+    form, erros = rapido.formulario(evento, existente), {}
+    if request.method == "POST":
+        acao = request.POST.get("acao", "salvar")
+        if acao == "fechar":
+            return _ir("revisar", evento)
+        form = {k: request.POST.get(k, "") for k in form}
+        if acao == "gerar":
+            form["codigo"] = rapido.gerar_codigo(evento, form["valor"])
+        elif acao == "salvar":
+            leitura = rapido.validar(evento, form, existente)
+            erros = leitura.erros
+            if leitura.ok:
+                salvo, erros = rapido.salvar(evento, leitura, request.user, existente)
+                if salvo:
+                    messages.success(request, f"Cupom {salvo.codigo} salvo: {rapido.descricao(salvo)}.")
+                    return _ir("revisar", evento)
+    valor = None if erros.get("valor") else rapido.ing.ler_dinheiro(form["valor"])
+    try:
+        validade = datetime.fromisoformat(form["valido_ate"]).strftime("%d/%m/%Y às %H:%M") if form["valido_ate"] else ""
+    except ValueError:
+        validade = ""
+    return render(request, "eventos/assistente_cupom.html", {
+        "evento": evento, "form": form, "erros": erros, "existente": existente, "tipos": rapido.TIPOS.items(),
+        "vale_para": rapido.Cupom.ValePara.choices,
+        "efeito": rapido.efeito(evento, form["tipo_desconto"], valor, form["vale_para"]), "validade": validade,
+        **_passos(4, evento),
+    })
+
+
+@exige("eventos")
+def publicado(request, pk):
+    """T07: evento no ar (ou agendado), link e próximos passos."""
+    evento = _evento(request, pk)
+    if request.method == "POST" and request.POST.get("acao") == "cancelar-agendamento":
+        publicacao.cancelar_agendamento(evento, request.user)
+        messages.success(request, "Agendamento cancelado. O evento continua como rascunho.")
+        return _ir("revisar", evento)
+    link = request.build_absolute_uri(reverse("pagina_evento", args=[evento.slug]))
+    return render(request, "eventos/publicado.html", {"evento": evento, "link": link})
+
+
+def _pagina(request, evento, previa):
+    agora = timezone.now()
+    return {
+        "evento": evento, "previa": previa, "celular": request.GET.get("modo") == "celular",
+        "vendas": publicacao.situacao_vendas(evento, agora, publicado=True if previa else None),
+        **_resumo(evento, agora),
+    }
+
+
+@exige("eventos")
+def previa(request, pk):
+    """T06: prévia só para a equipe, sem compra (HU-142)."""
+    evento = _evento(request, pk)
+    contexto = _pagina(request, evento, previa=True)
+    contexto["link_previa"] = request.build_absolute_uri(reverse("eventos:previa", args=[evento.pk]))
+    return render(request, "eventos/pagina.html", contexto)
+
+
+def pagina(request, slug):
+    """Página pública do evento publicado (HU-042, só leitura nesta entrega; a compra vem depois).
+
+    Público ou só por link (HU-148): os dois abrem pelo link; a vitrine lista só os públicos.
+    """
+    evento = get_object_or_404(Evento, slug=slug, status=Evento.Status.PUBLICADO)
+    return render(request, "eventos/pagina.html", _pagina(request, evento, previa=False))

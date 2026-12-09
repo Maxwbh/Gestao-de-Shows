@@ -2,20 +2,50 @@
 
 Uso: python manage.py dados_demo   (não roda em produção)
 """
+import io
+import math
 from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from PIL import Image, ImageDraw, ImageFont
 
 from cadastros.models import Local
 from contas.models import MembroEquipe, Perfil, Usuario
+from cupons import rapido
+from eventos import imagens, publicacao
 from eventos import servicos as ev
 from eventos.models import Evento
 from ingressos import servicos as ing
 
 SENHA = "senha-demo-123"
+
+
+def cartaz(nome, titulo, cor_de, cor_ate, semente):
+    """Imagem fictícia 1600×800: degradê, estrelas e título (sem arte de terceiros).
+
+    A fonte padrão do Pillow não tem acentos: use títulos sem acento."""
+    img = Image.new("RGB", (1600, 800))
+    d = ImageDraw.Draw(img)
+    for y in range(800):
+        t = y / 799
+        d.line([(0, y), (1600, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(cor_de, cor_ate, strict=True)))
+    for i in range(60):
+        x, y = (semente * 97 + i * 263) % 1600, (semente * 53 + i * 151) % 520
+        r = 2 + (i % 4)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 244, 214))
+    d.ellipse([1180, 90, 1420, 330], fill=(255, 236, 179))
+    for k in range(5):
+        x0 = 120 + k * 300
+        d.polygon([(x0, 800), (x0 + 150, 560 - 40 * math.sin(k + semente)), (x0 + 300, 800)], fill=(20, 32, 60))
+    fonte = ImageFont.load_default(size=64)
+    d.text((80, 80), titulo, font=fonte, fill=(255, 255, 255))
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    return SimpleUploadedFile(nome, buf.getvalue(), content_type="image/png")
 
 
 class Command(BaseCommand):
@@ -39,8 +69,10 @@ class Command(BaseCommand):
         )
         agora = datetime(2026, 12, 1, tzinfo=ZoneInfo("America/Sao_Paulo"))
 
-        festival = ev.criar_evento(ana, "Festival Expressar 2026 — Além da Terra do Nunca",
-                                   descricao="Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.")
+        festival = ev.criar_evento(ana, "Festival Expressar 2026 — Além da Terra do Nunca", descricao=(
+            "Espetáculo de fim de ano da Escola de Dança Expressar, inspirado em Peter Pan. "
+            "Mais de 200 alunos, do baby class ao adulto, em balé, jazz, contemporâneo e danças urbanas. "
+            "Duração aproximada de 2 horas, com intervalo. Dados fictícios de demonstração."))
         ev.salvar_data_e_local(
             festival,
             [ev.SessaoInformada(date(2026, 12, 19), time(16, 30), unifemm.pk, termino=time(18, 30), abertura_portoes=time(15, 45)),
@@ -50,9 +82,29 @@ class Command(BaseCommand):
         form = {**ing.formulario_do_modelo(festival, "inteira_meia"), "preco_inteira": "80,00",
                 "descricao": "Acesso a uma sessão, em qualquer lugar da plateia"}
         ing.salvar(festival, ing.validar(festival, form))
+        imagens.enviar(festival, [
+            cartaz("capa.png", "Terra do Nunca", (24, 40, 92), (88, 60, 140), 1),
+            cartaz("palco.png", "Festival Expressar 2026", (12, 70, 90), (30, 130, 140), 2),
+            cartaz("bastidores.png", "19 e 20/12 - UNIFEMM", (90, 30, 70), (190, 90, 90), 3),
+        ])
+        imagens.salvar_textos(festival, {im.pk: alt for im, alt in zip(festival.imagens.all(), [
+            "Cartaz com céu estrelado, lua e o título Terra do Nunca",
+            "Cartaz em tons de verde-azulado com o nome do festival",
+        ], strict=False)})
+        cupom = rapido.validar(festival, {"codigo": "EXPR10-K7P2", "valor": "10", "tipo_desconto": "percentual",
+                                          "vale_para": "so_inteira"})
+        rapido.salvar(festival, cupom, ana)
+        festival.etapa_assistente = 4
+        festival.save()
 
         recital = ev.criar_evento(ana, "Recital Infantil Expressar 2026")
         ev.salvar_data_e_local(recital, [ev.SessaoInformada(date(2026, 12, 18), time(19, 0), sede.pk)], {sede.pk: 100}, agora)
+        gratuito = {**ing.formulario_do_modelo(recital, "gratuito"), "nome": "Entrada do recital"}
+        ing.salvar(recital, ing.validar(recital, gratuito))
+        imagens.enviar(recital, [cartaz("recital.png", "Recital Infantil 2026", (60, 90, 160), (240, 170, 120), 4)])
+        cfg = publicacao.validar(recital, {**publicacao.formulario(recital), "ingressos_escolha": "abrir"}, agora)
+        publicacao.salvar(recital, cfg, ana)
+        publicacao.publicar(recital, ana, agora)
 
         ev.criar_evento(ana, "Festival Expressar 2027")
         self.stdout.write(self.style.SUCCESS(f"Pronto. Entre com ana@expressar.test / {SENHA}"))
