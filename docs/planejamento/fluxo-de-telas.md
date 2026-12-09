@@ -120,10 +120,9 @@ Regras gerais do assistente:
 ┌──────────────────────────────────────────────────────────────────┐
 │ ⓵ Básico ✓ ── ⓶ Data e local ── ⓷ Ingresso ─── ⓸ Revisar         │
 ├──────────────────────────────────────────────────────────────────┤
-│ Local *                                  [+ Cadastrar novo local]│
-│ (•) UNIFEMM — Auditório principal                    600 lugares │
-│     Av. Marechal Castelo Branco, 2765 · Sete Lagoas/MG           │
-│ ( ) Sede da Expressar — Sala de espetáculos          120 lugares │
+│ Locais cadastrados                       [+ Cadastrar novo local]│
+│   UNIFEMM — Auditório principal                      600 lugares │
+│   Sede da Expressar — Sala de espetáculos            120 lugares │
 │ ┌ Novo local (em linha) ───────────────────────────────────────┐ │
 │ │ Nome * [__________]  Endereço * [__________]                 │ │
 │ │ Cidade/UF * [Sete Lagoas/MG]  Capacidade (lugares) * [350]   │ │
@@ -133,11 +132,11 @@ Regras gerais do assistente:
 │ Sessões * (2)            Fuso: America/Sao_Paulo (Brasília)      │
 │ ┌ Sessão 1 ─────────────────────────────── [Duplicar] [Remover]┐ │
 │ │ Data * [Sáb 19/12/2026] Início * [16:30] Término [18:30]     │ │
-│ │ Portões [15:45]  Capacidade * [600] (padrão: do local)       │ │
+│ │ Portões [15:45]  Local * [UNIFEMM ▾]  600 lugares (do local) │ │
 │ └──────────────────────────────────────────────────────────────┘ │
 │ ┌ Sessão 2 ─────────────────────────────── [Duplicar] [Remover]┐ │
 │ │ Data * [Dom 20/12/2026] Início * [16:30] Término [18:30]     │ │
-│ │ Portões [15:45]  Capacidade * [600] (padrão: do local)       │ │
+│ │ Portões [15:45]  Local * [Sede ▾]  120 lugares (do local)    │ │
 │ └──────────────────────────────────────────────────────────────┘ │
 │ [+ Adicionar sessão]                                             │
 │ ℹ 1 ingresso do espetáculo, em qualquer lugar (sem lugar marcado)│
@@ -146,8 +145,8 @@ Regras gerais do assistente:
 └──────────────────────────────────────────────────────────────────┘
 ```
 - **Novo local (em linha, [HU-020](historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md)):** nome*, endereço*, cidade/UF*, capacidade* → `[Salvar local]` grava em Cadastros › Locais e deixa o local escolhido.
-- Sessões ([HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)): data* e início* obrigatórios; término e abertura dos portões opcionais; capacidade da sessão vem do local e não pode passar dela. `[Duplicar]` copia a sessão logo abaixo; `[Remover]` some quando só há uma sessão.
-- Erros no campo: "A data precisa estar no futuro"; "Mesma data e horário da Sessão 1"; "Capacidade maior que a do local (600)".
+- Sessões ([HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)): data*, início* e local* obrigatórios (o local vem da sessão anterior); término e abertura dos portões opcionais. O mesmo evento pode ter sessões em locais diferentes. A capacidade é só do local e aparece para leitura; não há campo de capacidade no evento nem na sessão (usuário, 09/12/2026). `[Duplicar]` copia a sessão logo abaixo; `[Remover]` some quando só há uma sessão.
+- Erros no campo: "A data precisa estar no futuro"; "Mesma data e horário da Sessão 1"; "Escolha o local da sessão".
 
 ### T04 · ⓷ Ingresso
 
@@ -161,7 +160,7 @@ Regras gerais do assistente:
 │ ┌ Ingressos do evento (1) ─────────────────── [+ Novo ingresso] ┐│
 │ │ Ingresso do espetáculo  Visível        [Editar][Duplicar][🗑] ││
 │ │ Inteira R$ 80,00 · Meia R$ 40,00                              ││
-│ │ 600 por sessão · meias sem limite · até 6/pedido              ││
+│ │ até a capacidade do local · meias sem limite · até 6/pedido   ││
 │ └───────────────────────────────────────────────────────────────┘│
 │ ┌ Novo ingresso ──────────── Preenchido pelo modelo Inteira+Meia┐│
 │ │ Nome * [Ingresso do espetáculo]   Preço da inteira * [80,00]  ││
@@ -173,15 +172,15 @@ Regras gerais do assistente:
 │ │ │ Preço da meia [40,00]   Máx. de meias/sessão [____]       │ ││
 │ │ │ Vazio = sem limite · ! abaixo de 40%: só alerta           │ ││
 │ │ └───────────────────────────────────────────────────────────┘ ││
-│ │ Quantidade por sessão * [600] (máx. 600)  Limite por pedido [6]││
+│ │ Limite por sessão [____] (vazio = local)  Limite por pedido [6]││
 │ │ Período de vendas: [Segue a abertura da venda] [Datas próprias]││
 │ │ Visibilidade: [Visível na página] [Oculto (só com link)]      ││
 │ │                                  [Cancelar] [Salvar ingresso] ││
 │ └───────────────────────────────────────────────────────────────┘│
 │ Resumo por sessão                                                │
-│ Sessão          Capacidade   Ingressos à venda   Meias (máx.)    │
-│ Sáb 19/12 16:30    600             600               sem limite  │
-│ Dom 20/12 16:30    600             600               sem limite  │
+│ Sessão (local)        Capacidade  À venda   Meias (máx.)         │
+│ Sáb 19/12 16:30 UNIFEMM   600       600     sem limite           │
+│ Dom 20/12 16:30 Sede      120       120     sem limite           │
 │                                                                  │
 │ Taxa de conveniência: (•) Não cobrar (padrão)  ( ) Cobrar        │
 ├──────────────────────────────────────────────────────────────────┤
@@ -531,16 +530,17 @@ flowchart TD
 │                                              │
 │ [Voltar]                       [Gerar Pix]                                  │
 │  ▢▢▢ QR Code   [Copiar código Pix]           │
-│  Aguardando pagamento… expira com a reserva  │
+│  Aguardando pagamento · pague até 16:47      │
 └──────────────────────────────────────────────┘
 ```
 - Como na B02, o exemplo supõe taxa de conveniência de 10%. Sem taxa (padrão da Expressar), a linha não aparece.
-- Cupom inválido, expirado ou esgotado: mensagem com o motivo e a compra segue sem desconto.
+- Cupom inválido, expirado ou esgotado (inclusive o último uso levado por outra compra): mensagem com o motivo, o cupom sai e a tela mostra o **total recalculado**. Não há confirmação gratuita com cupom recusado: com total acima de R$ 0,00, o comprador escolhe o pagamento.
+- Pix: o vencimento é o prazo para pagar do pedido (`pagamento_expira_em`, padrão 15 min depois de gerar o Pix, configurável nas regras de venda, [HU-050](historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) e [HU-112](historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)). A tela mostra o horário ("pague até 16:47") e a contagem regressiva.
 - Cupom de kit com outro cupom, ou na Meia: "Cupom não disponível para esta compra"; o cupom de kit não é aplicado ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)).
 - Só aparecem os meios de pagamento aceitos para ingressos (S02, [HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)).
 - Cartão: o comprador escolhe as parcelas aqui e paga num link do C6 ([HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md)); o cartão é digitado no site do banco e não passa pelo Gestão de Shows.
 - Parcelas do cartão: cada opção mostra parcela, acréscimo e total antes de pagar (CDC). Até o "sem juros até", o valor do pedido; acima, total = (pedido + tarifa) ÷ (1 − (taxa base + adicional × N)), com as taxas do contrato C6 em S02 ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)). Para um ingresso Inteira de R$ 80,00 com os padrões: "7x de R$ 13,02 · total R$ 91,12 (acréscimo de 13,90%)". O link do C6 sai sempre com `juros_por=loja` e parcelas fixas.
-- Com total de R$ 0,00, a etapa final exibe o resumo e o botão **Confirmar ingresso**. A confirmação dispensa a escolha de um meio de pagamento ([HU-120](historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)).
+- Com total de R$ 0,00, recalculado no servidor ao confirmar, a etapa final exibe o resumo e o botão **Confirmar ingresso**. A confirmação dispensa a escolha de um meio de pagamento ([HU-120](historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)).
 
 ### B07 · Pedido confirmado (HU-056, HU-120 a HU-122)
 
@@ -710,7 +710,7 @@ Convidar pessoas que organizam eventos e operam a venda de ingressos. Incluir, s
 
 | Tarefa apresentada ao produtor | O que observar |
 |---|---|
-| Prepare um festival com duas sessões, capacidade por sessão, Inteira e Meia. Deixe a publicação agendada. | Se encontra o assistente, identifica onde configurar a capacidade e entende quando o evento ficará visível. |
+| Prepare um festival com duas sessões em locais diferentes, Inteira e Meia. Deixe a publicação agendada. | Se encontra o assistente, identifica onde configurar a capacidade e entende quando o evento ficará visível. |
 | Crie um cupom promocional de 20% válido apenas para Inteira e encontre o link para compartilhar. | Se configura a elegibilidade, confere o desconto e encontra o link. |
 | Configure um kit com cinco usos de 100% e dez usos de 20%. Faça a venda do kit começar antes da venda dos ingressos. | Se diferencia a quantidade de usos de cada cupom, as datas de venda e o efeito da compra do kit. |
 | No celular, abra o link de um cupom de 100% como visitante e simule a compra de uma Inteira. | Se entende a entrada na conta, a retomada do carrinho, o total de R$ 0,00 e onde encontrar o QR Code. |

@@ -32,10 +32,9 @@ class Evento(ModeloBase):
     descricao = models.TextField(blank=True, help_text="Texto rico (HTML sanitizado)")
     categoria = models.ForeignKey("cadastros.CategoriaEvento", on_delete=models.PROTECT, null=True, blank=True)
     classificacao = models.CharField(max_length=2, choices=Classificacao.choices, default=Classificacao.LIVRE)
-    local = models.ForeignKey("cadastros.Local", on_delete=models.PROTECT, null=True, blank=True)
     fuso_horario = models.CharField(max_length=40, default="America/Sao_Paulo")
-    # Capacidade única do evento, igual para todas as sessões; padrão = capacidade do local (HU-015).
-    capacidade_por_sessao = models.PositiveIntegerField(null=True, blank=True)
+    # Sem local nem capacidade no evento (usuário, 09/12/2026): o mesmo evento pode ter
+    # sessões em locais diferentes, e a capacidade existe só no Local (Sessao.local).
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.RASCUNHO)
     visibilidade = models.CharField(max_length=10, choices=Visibilidade.choices, default=Visibilidade.PUBLICO)
     # Publicação agendada e efetiva (HU-012, HU-147).
@@ -57,6 +56,33 @@ class Evento(ModeloBase):
 
     class Meta:
         indexes = [models.Index(fields=["status", "visibilidade"])]
+
+
+class SessaoQuerySet(models.QuerySet):
+    def reservar_lugares(self, sessao_id, n):
+        """Baixa atômica de ``n`` lugares na sessão (HU-050, arquitetura).
+
+        A capacidade é a do local da sessão (``Local.capacidade_maxima``); o evento
+        não tem capacidade. Um único UPDATE condicional:
+
+            UPDATE eventos_sessao SET ocupados = ocupados + n
+            WHERE id = :sessao AND ativa
+              AND ocupados + n <= (SELECT capacidade_maxima FROM cadastros_local
+                                   WHERE id = eventos_sessao.local_id)
+
+        Devolve True se reservou; False se não há lugares (0 linhas). Rodar dentro
+        de transaction.atomic, junto com a criação do pedido.
+        """
+        from cadastros.models import Local
+
+        capacidade = Local.objects.filter(pk=models.OuterRef("local_id")).values("capacidade_maxima")
+        return self.filter(
+            pk=sessao_id, ativa=True, ocupados__lte=models.Subquery(capacidade) - n
+        ).update(ocupados=F("ocupados") + n) == 1
+
+    def liberar_lugares(self, sessao_id, n):
+        """Devolve lugares de reserva expirada, pedido cancelado ou reembolsado."""
+        return self.filter(pk=sessao_id, ocupados__gte=n).update(ocupados=F("ocupados") - n) == 1
 
 
 class HistoricoStatusEvento(models.Model):
@@ -87,16 +113,22 @@ class ImagemEvento(ModeloBase):
 
 
 class Sessao(ModeloBase):
-    """Data e horário; o resto é do evento (HU-015).
+    """Data, horário e local; o resto é do evento (HU-015).
 
     ``ocupados`` é o contador do estoque da sessão: reservas vigentes + vendidos.
-    A baixa é condicional e atômica (arquitetura): UPDATE … SET ocupados =
-    ocupados + n WHERE id = … AND ocupados + n <= capacidade_por_sessao, dentro
-    de transaction.atomic. Não há CheckConstraint contra a capacidade porque
-    reduzir a capacidade abaixo do vendido é permitido, com aviso (HU-015).
+    Cada sessão tem o seu local; o mesmo evento pode ter sessões em locais
+    diferentes (usuário, 09/12/2026). A capacidade da sessão é a do local
+    (``Local.capacidade_maxima``): nem a sessão nem o evento guardam capacidade.
+    Mudar a capacidade do local vale para as sessões dele. A baixa é
+    condicional e atômica: ``Sessao.objects.reservar_lugares(id, n)``. Não há
+    CheckConstraint contra a capacidade porque reduzir a capacidade abaixo do
+    vendido é permitido, com aviso (HU-015).
     """
 
+    objects = SessaoQuerySet.as_manager()
+
     evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name="sessoes")
+    local = models.ForeignKey("cadastros.Local", on_delete=models.PROTECT, related_name="sessoes")
     inicio = models.DateTimeField()
     termino = models.DateTimeField(null=True, blank=True)
     abertura_portoes = models.DateTimeField(null=True, blank=True)

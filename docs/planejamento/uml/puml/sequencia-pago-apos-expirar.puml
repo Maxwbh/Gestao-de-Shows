@@ -1,6 +1,6 @@
 @startuml sequencia-pago-apos-expirar
 !include estilo.iuml
-title Sequência — Pagamento que chega depois de expirar (HU-121)
+title Sequência — Pagamento que chega depois de expirar (HU-050, HU-121)
 autonumber
 
 participant "Worker" as W
@@ -10,7 +10,8 @@ participant "API de cobrança\n(banco)" as API
 actor "Financeiro" as Fin
 actor Comprador
 
-W -> DB : pedidos aguardando há mais de 15 min
+W -> DB : pedidos aguardando com\npagamento_expira_em < agora\n(e reservados com reserva_expira_em < agora)
+note right of W : Prazos gravados no pedido a partir de\nRegrasVenda (padrão 5 e 15 min, configuráveis).
 W -> DB : Pedido(expirado); Cobranca(expirada)\ndevolve lugares e usos de cupom
 W -> API : cancelar cobrança (melhor esforço)
 

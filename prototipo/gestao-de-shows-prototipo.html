@@ -70,9 +70,8 @@ fieldset{border:1px solid var(--ms-linha);border-radius:8px;padding:12px 16px;ma
 <h3>Sessões</h3>
 <div id="sessionList"></div>
 <div class="actions"><button type="button" id="addSession">+ Adicionar sessão</button></div>
-<p class="muted">Cada sessão só muda a data e o horário: data e início obrigatórios; término e abertura dos portões opcionais. O resto vale igual para todas.</p>
-<label>Capacidade por sessão<input id="sessionCapacity" type="number" required min="1" step="1" placeholder="Padrão: capacidade do local"></label>
-<p class="muted">Vale igual para cada sessão e não passa da capacidade do local. Cada sessão tem o próprio estoque.</p><p class="error" id="sessionCapacityError" role="alert"></p>
+<p class="muted">Data e início obrigatórios; término e abertura dos portões opcionais. O resto vale igual para todas.</p>
+<p class="muted">A capacidade é só do local: cada sessão vende até a capacidade do seu local, com estoque próprio. Neste protótipo simplificado todas as sessões ficam no mesmo local; no sistema, cada sessão pode ter outro local.</p>
 <div class="actions"><button type="button" data-back>Voltar</button><button class="primary">Continuar</button></div></form>
 <form class="screen" id="inventory" hidden><h2>Ingresso</h2>
 <p class="muted">Um ingresso para o espetáculo, sem lugar marcado: o público senta em qualquer lugar. Vale igual para todas as sessões.</p>
@@ -134,7 +133,7 @@ function save() {
   } catch {}
 }
 const venueCap = () => Number(value('venueCapacity')) || 0;
-const sessionCap = () => Number(value('sessionCapacity')) || venueCap();
+const sessionCap = () => venueCap();
 const dateLabel = iso => iso ? new Date(iso + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) : 'sem data';
 function renderSessions() {
   const list = byId('sessionList');
@@ -176,11 +175,6 @@ function validateSessions() {
     row.querySelector('[data-prop=date]').setCustomValidity(message);
     row.querySelector('.error').textContent = message;
   });
-  const capField = byId('sessionCapacity');
-  if (!capField.value && venueCap()) capField.value = String(venueCap());
-  const capMessage = sessionCap() > venueCap() ? 'Capacidade por sessão acima da capacidade do local (' + venueCap() + ' lugares).' : '';
-  capField.setCustomValidity(capMessage);
-  byId('sessionCapacityError').textContent = capMessage;
 }
 function validateDates() {
   validateSessions();
@@ -190,7 +184,7 @@ function validateDates() {
   byId('halfPrice').readOnly = value('halfRule') === 'half';
   if (value('halfRule') === 'half') byId('halfPrice').value = (Number(value('price')) / 2).toFixed(2);
   byId('capacity').max = String(minCap);
-  byId('capacity').setCustomValidity(qty > minCap ? 'A quantidade passa a capacidade da sessão (' + minCap + ').' : '');
+  byId('capacity').setCustomValidity(qty > minCap ? 'A quantidade passa a capacidade do local (' + minCap + ').' : '');
   const minHalf = Math.ceil(qty * 0.4);
   byId('halfInfo').textContent = hasHalf ? (!halfSet ? 'Sem limite de meias: valem dentro da quantidade da sessão. O mínimo legal de 40% (Lei 12.933/2013) é só um alerta.' : halfQty < minHalf ? 'Atenção: meias abaixo de 40% (Lei 12.933/2013). O recomendado é no mínimo ' + minHalf + ' por sessão; o alerta não impede salvar.' : 'Até ' + halfQty + ' meias de ' + qty + ' por sessão (' + Math.round(halfQty / Math.max(1, qty) * 100) + '%).') : '';
 }
@@ -240,7 +234,7 @@ forms.forEach((form, index) => {
 });
 document.querySelectorAll('[data-back]').forEach(button => button.onclick = () => show(stage - 1));
 byId('sample').onclick = () => {
-  const example = { eventName:'Festival Expressar 2026 — Além da Terra do Nunca', category:'Dança', description:'Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.', venue:'UNIFEMM — Auditório principal', address:'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG', venueCapacity:'600', sessionCapacity:'600' };
+  const example = { eventName:'Festival Expressar 2026 — Além da Terra do Nunca', category:'Dança', description:'Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.', venue:'UNIFEMM — Auditório principal', address:'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG', venueCapacity:'600' };
   Object.entries(example).forEach(([id, content]) => byId(id).value = content);
   sessions.splice(0, sessions.length, { date: '2026-12-19', start: '16:30', end: '18:30', gates: '15:45' }, { date: '2026-12-20', start: '16:30', end: '18:30', gates: '15:45' });
   renderSessions();
