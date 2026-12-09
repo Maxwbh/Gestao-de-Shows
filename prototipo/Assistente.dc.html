@@ -193,7 +193,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
                   <input value="{{ se.port }}" placeholder="opcional" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
               </div>
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 6px; background: #F4F7FC">
-                <span style="font-size: 14px"><strong>Local *</strong> {{ se.locNome }} · <strong>{{ se.locCap }}</strong> <span style="color: #5F6C88">(capacidade do local)</span></span>
+                <span style="font-size: 14px"><strong>Local *</strong> {{ se.locNome }} · vende até <strong>{{ se.locCap }}</strong> <span style="color: #5F6C88">(capacidade do evento neste local)</span></span>
                 <button onClick="{{ se.editLoc }}" aria-pressed="{{ se.selAria }}" style="{{ se.editLocStyle }}">{{ se.editLocLbl }}</button>
               </div>
               <sc-if value="{{ se.dup }}" hint-placeholder-val="{{ false }}">
@@ -208,7 +208,21 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
             </div>
           </sc-for>
           <button onClick="{{ addSessao }}" style="align-self: flex-start; min-height: 44px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0">+ Adicionar sessão</button>
-          <span style="font-size: 13px; color: #5F6C88">Cada sessão muda a data, o horário e o local; o resto é igual para todas. A capacidade é a do local da sessão e muda em Cadastros › Locais. A data precisa estar no futuro e não pode repetir data e horário de outra sessão.</span>
+          <span style="font-size: 13px; color: #5F6C88">Cada sessão muda a data, o horário e o local; o resto é igual para todas. A data precisa estar no futuro e não pode repetir data e horário de outra sessão.</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 14px; font-weight: 600">Capacidade do evento em cada local *</span>
+          <sc-for list="{{ capRows }}" as="c" hint-placeholder-count="2">
+            <div style="{{ c.box }}">
+              <label style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px"><strong style="flex: 1 1 240px">{{ c.nome }}</strong>
+                <input value="{{ c.valor }}" onInput="{{ c.set }}" inputmode="numeric" aria-invalid="{{ c.aria }}" style="{{ c.input }}"> <span style="color: #5F6C88">lugares · máx. {{ c.max }} do local</span></label>
+              <sc-if value="{{ c.over }}" hint-placeholder-val="{{ false }}">
+                <span role="alert" style="font-size: 13px; font-weight: 500; color: #B42318">✗ {{ c.msg }}</span>
+              </sc-if>
+            </div>
+          </sc-for>
+          <span style="font-size: 13px; color: #5F6C88">O local tem a capacidade máxima. O evento usa a sua capacidade em cada local (padrão: a do local; não pode passar dela), igual para todas as sessões ali, cada uma com estoque próprio.</span>
         </div>
 
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 8px; background: #E6EDFA">
@@ -582,7 +596,7 @@ class Component extends DCLogic {
       locais: [
         { id: 'unifemm', nome: 'UNIFEMM — Auditório principal', end: 'Av. Marechal Castelo Branco, 2765 — Santo Antônio', cidade: 'Sete Lagoas/MG', cap: 600 },
         { id: 'sede', nome: 'Sede da Expressar — Sala de espetáculos', end: 'Rua das Acácias, 120 — Centro', cidade: 'Sete Lagoas/MG', cap: 120 }],
-      sessSel: 0, newLocal: false,
+      sessSel: 0, newLocal: false, capLoc: { unifemm: 520, sede: 100 },
       sessions: [
         { data: 'Sáb 19/12/2026', ini: '16:30', fim: '18:30', port: '15:45', local: 'unifemm' },
         { data: 'Dom 20/12/2026', ini: '16:30', fim: '18:30', port: '15:45', local: 'sede' }],
@@ -636,6 +650,20 @@ class Component extends DCLogic {
     // Etapa 2 · local e sessões
     // Local por sessão; a capacidade é só do local (usuário, 09/12/2026)
     const locDe = se => s.locais.find(l => l.id === se.local) || s.locais[0];
+    // Capacidade em dois níveis: máxima do local e do evento no local (usuário, 09/12/2026)
+    const capEv = l => s.capLoc[l.id] == null ? l.cap : s.capLoc[l.id];
+    const locUsados = s.locais.filter(l => s.sessions.some(se => locDe(se).id === l.id));
+    const capOver = locUsados.filter(l => capEv(l) > l.cap);
+    const capRows = locUsados.map(l => {
+      const v = capEv(l), over = v > l.cap;
+      return {
+        nome: l.nome, valor: String(v), max: String(l.cap), over, aria: over ? 'true' : 'false',
+        msg: 'Capacidade ' + v + ' acima do limite do local (' + l.cap + ' lugares no ' + l.nome.split(' — ')[0] + '). Reduza para até ' + l.cap + '.',
+        set: e => { const n = parseInt(txt(e), 10); const m = Object.assign({}, s.capLoc); m[l.id] = isNaN(n) ? null : n; set({ capLoc: m }); },
+        input: 'width:110px;min-height:44px;padding:0 12px;border-radius:6px;border:' + (over ? '2px solid #B42318;background:#FFF8F8' : '1px solid #CBD5E1'),
+        box: 'display:flex;flex-direction:column;gap:6px;padding:12px 16px;border-radius:8px;border:' + (over ? '2px solid #B42318;background:#FFF8F8' : '1px solid #DDE5F2')
+      };
+    });
     const selIdx = Math.max(0, Math.min(s.sessSel, s.sessions.length - 1));
     const loc = locDe(s.sessions[selIdx]);
     const setLocal = id => { const a = s.sessions.map((o, k) => k === selIdx ? Object.assign({}, o, { local: id }) : o); set({ sessions: a }); };
@@ -649,10 +677,10 @@ class Component extends DCLogic {
     });
     const sessKey = se => se.data + ' ' + se.ini;
     const sessRows = s.sessions.map((se, i) => {
-      const first = s.sessions.findIndex(o => sessKey(o) === sessKey(se)), dup = first !== i, sl = locDe(se), cap = sl.cap, isSel = i === selIdx;
+      const first = s.sessions.findIndex(o => sessKey(o) === sessKey(se)), dup = first !== i, sl = locDe(se), cap = Math.min(capEv(sl), sl.cap), isSel = i === selIdx;
       const vend = s.pub ? (s.vendidos[i] || 0) : 0, falta = s.pub && cap < vend;
       return {
-        titulo: 'Sessão ' + (i + 1), locNome: sl.nome, locCap: sl.cap + ' lugares', selAria: isSel ? 'true' : 'false',
+        titulo: 'Sessão ' + (i + 1), locNome: sl.nome, locCap: cap + ' lugares', selAria: isSel ? 'true' : 'false',
         editLoc: () => set({ sessSel: i }), editLocLbl: isSel ? 'Escolhendo o local acima' : 'Trocar local',
         editLocStyle: 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid ' + (isSel ? '#1D4ED8;background:#E6EDFA;color:#1E3A8A' : '#CBD5E1;background:#FFFFFF;color:#1D4ED8'),
         data: se.data, ini: se.ini, fim: se.fim || '', port: se.port || '',
@@ -660,7 +688,7 @@ class Component extends DCLogic {
         box: 'display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:8px;border:' + (falta ? '2px solid #B42318;background:#FFF8F8' : dup ? '1px solid #B42318;background:#FFF8F8' : isSel ? '2px solid #1D4ED8' : '1px solid #DDE5F2'),
         canDel: s.sessions.length > 1,
         vendTxt: s.pub ? vend + ' ingressos já comprados nesta sessão' : '', temVend: s.pub, falta,
-        faltaMsg: 'AVISO IMPORTANTE · A capacidade do local da sessão (' + cap + ' em ' + sl.nome + ') é menor que os ' + vend + ' ingressos já comprados nesta sessão: ' + (vend - cap) + ' compradores a mais. O sistema não cancela, não remaneja e não reembolsa: trate fora do sistema antes de salvar.',
+        faltaMsg: 'AVISO IMPORTANTE · A capacidade do evento no local da sessão (' + cap + ' em ' + sl.nome + ') é menor que os ' + vend + ' ingressos já comprados nesta sessão: ' + (vend - cap) + ' compradores a mais. O sistema não cancela, não remaneja e não reembolsa: trate fora do sistema antes de salvar.',
         dupl: () => { const a = s.sessions.slice(); a.splice(i + 1, 0, Object.assign({}, se)); set({ sessions: a }); },
         del: () => { if (s.sessions.length <= 1) return; set({ sessions: s.sessions.filter((_, k) => k !== i), sessSel: 0 }); }
       };
@@ -670,8 +698,8 @@ class Component extends DCLogic {
     const curta = d => d.slice(0, 9);
     const sessList = s.sessions.map(se => curta(se.data)).join(' e ');
     const sessResumo = s.sessions.length + (s.sessions.length === 1 ? ' sessão: ' : ' sessões: ') + s.sessions.map(se => curta(se.data) + ' ' + se.ini).join(' e ');
-    const caps = s.sessions.map(se => locDe(se).cap), capMin = Math.min.apply(null, caps), capMax = Math.max.apply(null, caps);
-    const locResumo = s.sessions.map(se => curta(se.data) + ' ' + locDe(se).nome.split(' — ')[0] + ' (' + locDe(se).cap + ')').join(' · ');
+    const caps = s.sessions.map(se => capEv(locDe(se))), capMin = Math.min.apply(null, caps), capMax = Math.max.apply(null, caps);
+    const locResumo = s.sessions.map(se => curta(se.data) + ' ' + locDe(se).nome.split(' — ')[0] + ' (' + capEv(locDe(se)) + ')').join(' · ');
 
     // Etapa 3 · ingressos
     const precoInteira = t => t.inteira;
@@ -717,7 +745,7 @@ class Component extends DCLogic {
         : 'Até ' + f.meiaQtd + ' meias de ' + f.qtd + ' por sessão (' + meiaPct + '%) · Meia ' + fmt(fMeiaP) + ' · ' + f.tipos.length + ' tipos aceitos',
       qtd: String(f.qtd), qtdOver: false,
       qtdStyle: INPUT + '#CBD5E1',
-      qtdHint: 'Limite deste ingresso em cada sessão. A sessão vende até a capacidade do seu local (' + capMin + (capMin !== capMax ? ' a ' + capMax : '') + ' lugares) · Inteira e Meia dividem esta quantidade',
+      qtdHint: 'Limite deste ingresso em cada sessão. A sessão vende até a capacidade do evento no seu local (' + capMin + (capMin !== capMax ? ' a ' + capMax : '') + ' lugares) · Inteira e Meia dividem esta quantidade',
       qtdMsg: '',
       limite: String(f.limite),
       periodoVendaStyle: chip(f.periodo !== 'proprio'), periodoProprioStyle: chip(f.periodo === 'proprio'),
@@ -727,7 +755,7 @@ class Component extends DCLogic {
     const fill = k => set({ form: clone(MODELOS[k]), modelo: k });
     const txt = e => typeof e === 'string' || typeof e === 'number' ? String(e) : e && e.target ? String(e.target.value) : '';
     const resumoSessoes = s.sessions.map(se => {
-      const cap = locDe(se).cap, qtd = Math.min(cap, s.tickets.reduce((a, t) => a + t.qtd, 0)), meiaSem = s.tickets.some(t => t.meia && t.meiaQtd == null), meias = s.tickets.reduce((a, t) => a + (t.meia && t.meiaQtd != null ? t.meiaQtd : 0), 0);
+      const cap = capEv(locDe(se)), qtd = Math.min(cap, s.tickets.reduce((a, t) => a + t.qtd, 0)), meiaSem = s.tickets.some(t => t.meia && t.meiaQtd == null), meias = s.tickets.reduce((a, t) => a + (t.meia && t.meiaQtd != null ? t.meiaQtd : 0), 0);
       return { sessao: curta(se.data) + ' · ' + se.ini + ' · ' + locDe(se).nome.split(' — ')[0], cap: String(cap), qtd: String(qtd), meias: meiaSem ? 'Sem limite' : meias ? String(meias) : '—', qtdStyle: 'padding:12px 16px;' + (qtd > cap ? 'color:#B42318;font-weight:700' : '') };
     });
     const hasT = s.tickets.length > 0;
@@ -752,8 +780,8 @@ class Component extends DCLogic {
     const inteiraEx = hasT ? precoInteira(s.tickets[0]) : 80, meiaEx = hasT ? precoMeia(s.tickets[0]) : 40;
     const ex = (k, rot, v) => rot + ' ' + fmt(v) + ((s.vale === 'ambas' || s.vale === k) ? ' → ' + fmt(v * 0.9) : ' (sem desconto)');
     const BADGE = k => 'display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;' + ({ ok: 'background:#E5F5EC;color:#047857', ag: 'background:#E6EDFA;color:#1E3A8A', off: 'background:#FFF4E0;color:#6B3E00' })[k];
-    const sessOk = s.sessions.length > 0 && !hasDup;
-    const sessProb = hasDup ? 'data e horário repetidos' : 'nenhuma sessão';
+    const sessOk = s.sessions.length > 0 && !hasDup && !capOver.length;
+    const sessProb = hasDup ? 'data e horário repetidos' : capOver.length ? 'capacidade do evento no ' + capOver[0].nome.split(' — ')[0] + ' acima da capacidade do local' : 'nenhuma sessão';
     const checks = [
       { label: !s.nome.trim() ? 'Nome do evento: falta preencher' : 'Nome do evento', ok: !!s.nome.trim(), action: 'Corrigir em Básico', fix: () => this.setState({ step: 1, fix: true }) },
       { label: nImg > 0 ? 'Ao menos 1 imagem' : 'Imagem: nenhuma imagem no carrossel', ok: nImg > 0, action: 'Enviar imagem em Básico', fix: () => this.setState({ step: 1, fix: true }) },
@@ -797,8 +825,8 @@ class Component extends DCLogic {
         set({ locais: s.locais.some(l => l.id === 'novo') ? s.locais : s.locais.concat([novo]), sessions: a, newLocal: false });
       },
       locNome: loc.nome, locCap: String(loc.cap), locCidade: loc.cidade,
-      locInfo: 'Cada sessão vende até a capacidade do seu local. Não há lugar marcado: o público senta em qualquer lugar.',
-      selTitulo: 'Sessão ' + (selIdx + 1), locResumo,
+      locInfo: 'Cada sessão vende até a capacidade do evento no seu local. Não há lugar marcado: o público senta em qualquer lugar.',
+      selTitulo: 'Sessão ' + (selIdx + 1), locResumo, capRows,
       headTitle: s.pub ? 'Editar evento · Festival Expressar 2026' : 'Novo evento', pubAviso: s.pub, sessRows, sessCount: String(s.sessions.length), sessResumo, sessCurta: sessList,
       sessPreview: s.sessions.map(se => se.data + ' às ' + se.ini + ' — ' + locDe(se).nome).join(' · '),
       addSessao: () => {
@@ -829,7 +857,7 @@ class Component extends DCLogic {
       },
       // etapa 4
       ticketSummary: hasT ? s.tickets.map(t => t.nome).join(', ') + (s.sessions.length === 1 ? ' · 1 sessão' : ' · vale igual para as ' + s.sessions.length + ' sessões') : 'Nenhum ingresso cadastrado',
-      prevSess: s.sessions.map(se => ({ label: curta(se.data) + ' · ' + se.ini, livre: locDe(se).cap + ' lugares · ' + locDe(se).nome.split(' — ')[0] })),
+      prevSess: s.sessions.map(se => ({ label: curta(se.data) + ' · ' + se.ini, livre: capEv(locDe(se)) + ' lugares · ' + locDe(se).nome.split(' — ')[0] })),
       prevSale: tOk ? 'Ingressos a partir de 10/11/2026 às 10:00 · Kits à venda de 20/09 a 20/10' : 'Vendas em breve · Kits à venda de 20/09 a 20/10',
       estados: (() => {
         const bKit = [!s.kitOk && 'nenhum kit cadastrado (crie em Kits)', !s.bank && 'conta de recebimento não testada'].filter(Boolean);

@@ -33,7 +33,7 @@ O monólito modular tem um módulo (app Django) por assunto:
 | `contas` | Usuario, MembroEquipe, ConviteEquipe | [HU-001](../historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md), 002, 004, 005 |
 | `configuracoes` | Produtora, RegrasVenda, ContaRecebimento | [HU-003](../historias/EP01-contas-e-permissoes/HU-003-dados-da-produtora.md), 007, 055, 112 |
 | `cadastros` | Local, TipoEntrada, CategoriaEvento, VersaoTextoLegal | [HU-020](../historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md), 019, 171, 172, 177 |
-| `eventos` | Evento, Sessao, ImagemEvento, JanelaVenda, HistoricoStatusEvento, Adiamento, AdiamentoSessao | [HU-010](../historias/EP02-gestao-de-eventos/HU-010-criar-evento.md) a 018, 140 a 147, 181 |
+| `eventos` | Evento, EventoLocal, Sessao, ImagemEvento, JanelaVenda, HistoricoStatusEvento, Adiamento, AdiamentoSessao | [HU-010](../historias/EP02-gestao-de-eventos/HU-010-criar-evento.md) a 018, 140 a 147, 181 |
 | `ingressos` | TipoIngresso, TipoIngressoEntrada, EstoqueSessao | [HU-030](../historias/EP04-ingressos/HU-030-tipos-de-ingresso.md), 032, 144 |
 | `kits` | Kit, ItemKit | [HU-160](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) a 163, 167, 168 |
 | `cupons` | Cupom, UsoCupom | [HU-035](../historias/EP04-ingressos/HU-035-cortesias.md), 052, 130 a 135, 164, 165, 183 |
@@ -60,6 +60,7 @@ erDiagram
     CategoriaEvento
     VersaoTextoLegal
     Evento
+    EventoLocal
     ImagemEvento
     Sessao
     JanelaVenda
@@ -85,6 +86,8 @@ erDiagram
     MembroEquipe }o--o{ Evento : "eventos_permitidos"
     Evento |o--o{ VersaoTextoLegal : "evento"
     CategoriaEvento |o--o{ Evento : "categoria"
+    Evento ||--o{ EventoLocal : "evento"
+    Local ||--o{ EventoLocal : "local"
     Evento ||--o{ ImagemEvento : "evento"
     Evento ||--o{ Sessao : "evento"
     Local ||--o{ Sessao : "local"
@@ -249,7 +252,7 @@ erDiagram
 
 ### 4.2 Evento, sessões e ingressos
 
-Cada sessão tem data, horário e local; o mesmo evento pode ter sessões em locais diferentes. A capacidade existe só no local (`Local.capacidade_maxima`): nem o evento nem a sessão guardam capacidade (usuário, 09/12/2026; [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)). `JanelaVenda` guarda os dois controles independentes, venda de kits e venda de ingressos, manual ou por data ([HU-181](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)). A política do evento é uma `VersaoTextoLegal`: sem evento, é o texto padrão da produtora; com evento, o texto próprio dele ([HU-019](../historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md)). `EstoqueSessao` conta os ingressos e as meias de cada tipo de ingresso em cada sessão.
+Cada sessão tem data, horário e local; o mesmo evento pode ter sessões em locais diferentes. A capacidade tem dois níveis (usuário, 09/12/2026): o local tem a capacidade máxima (`Local.capacidade_maxima`, ex.: 600) e `EventoLocal` guarda a capacidade do evento naquele local (ex.: 520), que vale para todas as sessões do evento ali e não passa da do local ([HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)). `JanelaVenda` guarda os dois controles independentes, venda de kits e venda de ingressos, manual ou por data ([HU-181](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)). A política do evento é uma `VersaoTextoLegal`: sem evento, é o texto padrão da produtora; com evento, o texto próprio dele ([HU-019](../historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md)). `EstoqueSessao` conta os ingressos e as meias de cada tipo de ingresso em cada sessão.
 
 <!-- der:evento:inicio -->
 ```mermaid
@@ -330,6 +333,12 @@ erDiagram
         bigint cancelado_por_id FK "opcional"
         text motivo_cancelamento
         bigint criado_por_id FK
+    }
+    EventoLocal {
+        bigint id PK
+        bigint evento_id FK
+        bigint local_id FK
+        int capacidade
     }
     HistoricoStatusEvento {
         bigint id PK
@@ -419,6 +428,8 @@ erDiagram
     CategoriaEvento |o--o{ Evento : "categoria"
     Usuario |o--o{ Evento : "cancelado_por"
     Usuario ||--o{ Evento : "criado_por"
+    Evento ||--o{ EventoLocal : "evento"
+    Local ||--o{ EventoLocal : "local"
     Evento ||--o{ HistoricoStatusEvento : "evento"
     Usuario |o--o{ HistoricoStatusEvento : "usuario"
     Evento ||--o{ ImagemEvento : "evento"
@@ -860,11 +871,11 @@ erDiagram
 
 ### 5.1 Garantidas pelo banco
 
-Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) (14 testes, PostgreSQL 16).
+Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) (16 testes, PostgreSQL 16).
 
 | Regra | Como | HU |
 |---|---|---|
-| Nunca vender acima da capacidade da sessão | Baixa condicional atômica em `Sessao.ocupados` e `EstoqueSessao.ocupados`: `UPDATE … SET ocupados = ocupados + n WHERE ocupados + n <= (capacidade do local da sessão)` em `Sessao.objects.reservar_lugares` (0 linhas = sem lugar). A capacidade vem de `Local.capacidade_maxima` via `Sessao.local` | [HU-050](../historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) |
+| Nunca vender acima da capacidade da sessão | Baixa condicional atômica em `Sessao.ocupados` e `EstoqueSessao.ocupados`: `UPDATE … SET ocupados = ocupados + n WHERE ocupados + n <= (capacidade do evento no local da sessão)` em `Sessao.objects.reservar_lugares` (0 linhas = sem lugar). A capacidade vem de `EventoLocal` pelo par (`Sessao.evento`, `Sessao.local`); sem `EventoLocal`, a sessão não vende | [HU-050](../historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) |
 | Kit não vende acima do estoque | `CHECK (ocupados <= quantidade_disponivel)` | [HU-160](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) |
 | Último uso do cupom disputado: só o primeiro leva | `Cupom.objects.reservar_uso`: `UPDATE … SET usos_feitos = usos_feitos + 1 WHERE situacao = 'ativo' AND (limite_usos IS NULL OR usos_feitos < limite_usos)`; 0 linhas = cupom inválido ou esgotado. `CHECK (usos_feitos <= limite_usos)` como rede de segurança; cupom sem limite passa | [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
 | Código de cupom único, sem diferenciar maiúsculas | `codigo_normalizado` único | [HU-130](../historias/EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md) |
@@ -883,13 +894,15 @@ Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) (14 testes, Pos
 | Cartão só no C6; "sem juros até" ≤ parcelas; um meio ativo em cada venda | `CHECK` na conta de recebimento | [HU-007](../historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md) |
 | Nomes únicos: local, tipo de entrada, categoria, kit no evento | Único em `nome_normalizado` | [HU-177](../historias/EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md) |
 | CPF (11) e CNPJ (14) planos, só dígitos; CPF único | `CHECK` com expressão regular e único em `Usuario.cpf` | [HU-001](../historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md) |
+| Uma capacidade por evento e local, sempre positiva | Único (`evento`, `local`) e `CHECK (capacidade > 0)` em `EventoLocal` | [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) |
 | Sessões sem data e horário repetidos no evento | Único (`evento`, `inicio`) | [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) |
 
 ### 5.2 Na aplicação (serviços)
 
 | Regra | Onde | HU |
 |---|---|---|
-| Reduzir a capacidade do local, ou trocar o local da sessão, abaixo do vendido é permitido, com aviso importante | Serviço do local e da sessão; por isso não há `CHECK` contra a capacidade | [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) |
+| Capacidade do evento no local não passa da capacidade máxima do local | Serviço do evento e checklist de publicação (regra entre tabelas) | [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), [HU-020](../historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md) |
+| Reduzir a capacidade do evento no local, ou trocar o local da sessão, abaixo do vendido é permitido, com aviso importante | Serviço do evento e da sessão; por isso não há `CHECK` contra a capacidade | [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) |
 | Máximo de Meias por sessão, sem contar a meia de idoso | `EstoqueSessao.meias_ocupadas` com baixa condicional; `ItemPedido.conta_no_maximo_meias` guarda a regra da compra | [HU-032](../historias/EP04-ingressos/HU-032-meia-entrada.md) |
 | Kit com vendas: só o nome muda | Serviço de edição do kit | [HU-160](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) |
 | Venda de ingressos não abre com kit de desconto a definir | Serviço de abertura (`JanelaVenda.bloqueio_motivo` mostra o motivo) | [HU-162](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md) |
@@ -946,7 +959,7 @@ stateDiagram-v2
 | [HU-010](../historias/EP02-gestao-de-eventos/HU-010-criar-evento.md), 140, 141, 142, 143 | Evento (`etapa_assistente`), Sessao, ImagemEvento, Local |
 | [HU-011](../historias/EP02-gestao-de-eventos/HU-011-status-do-evento.md) | Evento (`status`), HistoricoStatusEvento |
 | [HU-012](../historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md), 147, 181 | Evento (`visibilidade`, `publicar_em`), JanelaVenda |
-| [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) | Sessao (`local`), Local (`capacidade_maxima`) |
+| [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) | Sessao (`local`), EventoLocal (`capacidade`), Local (`capacidade_maxima`) |
 | [HU-017](../historias/EP02-gestao-de-eventos/HU-017-adiar-evento.md) | Adiamento, AdiamentoSessao, EnvioEmail |
 | [HU-018](../historias/EP02-gestao-de-eventos/HU-018-cancelar-evento.md) | Evento (`cancelado_em`), Reembolso, Cobranca, EnvioEmail |
 | [HU-019](../historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md), 172 | VersaoTextoLegal; Pedido (`politica_aceita`) |

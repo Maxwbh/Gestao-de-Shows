@@ -56,7 +56,7 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 
 | Tema | Regra | Django |
 |---|---|---|
-| Estoque da sessão | Baixa condicional atômica contra a capacidade do local da sessão (ingresso sem lugar marcado; a capacidade existe só no local). O máximo de Meias é um limite dentro da capacidade da sessão e não reservam lugares | `F()` + filtro em `transaction.atomic` |
+| Estoque da sessão | Baixa condicional atômica contra a capacidade do evento no local da sessão (`EventoLocal.capacidade`, até a capacidade máxima do local; ingresso sem lugar marcado). O máximo de Meias é um limite dentro da capacidade da sessão e não reservam lugares | `F()` + filtro em `transaction.atomic` |
 | Reserva no checkout | Dois prazos de `RegrasVenda`, configuráveis: reserva (padrão 5 min) e pagamento após gerar o Pix ou o link do cartão (padrão 15 min). Gravados no pedido (`reserva_expira_em`, `pagamento_expira_em`); ao vencer, devolve lugares e usos de cupom | Worker assíncrono |
 | Uso de cupom | Reserva atômica do uso: `limite_usos IS NULL OR usos_feitos < limite_usos`; 0 linhas = cupom recusado, e o total é recalculado antes de confirmar | `Cupom.objects.reservar_uso` |
 | Compra com cupom de kit | Um cupom dá desconto em uma compra de um ingresso, uma única vez | Constraint única |

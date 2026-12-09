@@ -21,6 +21,7 @@ package cadastros {
 }
 package eventos {
   class Evento
+  class EventoLocal
   class HistoricoStatusEvento
   class ImagemEvento
   class Sessao
