@@ -1,0 +1,41 @@
+@startuml estados-cupom
+!include estilo.iuml
+title Estados — Cupom e uso de cupom (HU-130 a HU-135, HU-162, HU-164, HU-183)
+hide empty description
+
+state "Cupom" as C {
+  state "Desconto a definir" as a_definir
+  state "Ativo\n(Disponível / Enviado)" as ativo
+  state "Pausado" as pausado
+  state "Expirado" as expirado
+  state "Cancelado" as cancelado
+  state "Finalizado\n(substituído)" as finalizado
+
+  [*] --> ativo : criado (promocional, cortesia\nou kit com desconto)
+  [*] --> a_definir : kit com item "a definir"
+  a_definir --> ativo : definir desconto (HU-162)
+  ativo --> pausado : pausar
+  pausado --> ativo : retomar
+  ativo --> expirado : fim da validade\nou da venda de ingressos
+  ativo --> cancelado : cancelar\n(ou kit reembolsado)
+  pausado --> cancelado
+  ativo --> finalizado : regerar código vazado (HU-183)
+  expirado --> [*]
+  cancelado --> [*]
+  finalizado --> [*]
+}
+note right of C
+  "Esgotado" é calculado:
+  usos_feitos = limite_usos.
+end note
+
+state "Uso de cupom" as U {
+  state "Reservado" as ureservado
+  state "Confirmado" as uconfirmado
+  state "Devolvido" as udevolvido
+  [*] --> ureservado : aplicado no carrinho
+  ureservado --> uconfirmado : pedido confirmado
+  ureservado --> udevolvido : pedido expirou
+  uconfirmado --> udevolvido : reembolso com a venda\nde ingressos aberta
+}
+@enduml

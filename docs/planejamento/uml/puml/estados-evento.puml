@@ -1,0 +1,26 @@
+@startuml estados-evento
+!include estilo.iuml
+title Estados — Evento (HU-011, HU-012, HU-017, HU-018)
+hide empty description
+
+state "Rascunho" as rascunho
+state "Publicado" as publicado
+state "Vendas encerradas" as encerradas
+state "Realizado" as realizado
+state "Cancelado" as cancelado
+
+[*] --> rascunho : criar no assistente
+rascunho --> publicado : publicar\n(checklist completo, HU-143)
+publicado --> encerradas : fim das vendas
+encerradas --> realizado : depois da última sessão
+publicado --> cancelado : cancelar (HU-018)
+encerradas --> cancelado : cancelar (HU-018)
+realizado --> [*]
+cancelado --> [*]
+
+note right of publicado
+  Adiar (HU-017) muda as datas das sessões
+  e mantém o status; abre reembolsos
+  com origem "adiamento".
+end note
+@enduml

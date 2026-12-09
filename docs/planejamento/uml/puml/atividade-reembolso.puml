@@ -1,0 +1,42 @@
+@startuml atividade-reembolso
+!include estilo.iuml
+title Atividade — Pedido de reembolso do comprador (HU-063, HU-082)
+
+start
+:Comprador pede o cancelamento em "Meus ingressos";
+if (É pedido de kit?) then (sim)
+  if (Algum uso dos cupons do kit foi feito?) then (sim)
+    #FDECEC:Recusar: kit com uso não é reembolsado;
+    stop
+  else (não)
+    :Reembolso do kit inteiro;
+    :Cancelar os cupons do kit;
+  endif
+else (ingressos)
+  if (Dentro de 7 dias da compra\ne do prazo mínimo da política?) then (sim)
+    :Aprovar automaticamente;
+    :Devolver também a taxa de conveniência;
+  else (não)
+    :Produtor analisa;
+    if (Aprova?) then (não)
+      #FDECEC:Recusar com motivo enviado ao comprador;
+      stop
+    endif
+  endif
+  :Cancelar os ingressos e devolver os lugares;
+  if (Ingresso com cupom de kit\ne venda de ingressos aberta?) then (sim)
+    :Devolver o uso ao cupom;
+  endif
+endif
+if (Meio de pagamento?) then (Pix)
+  :Devolver pela API de cobrança;
+  if (API confirma?) then (sim)
+  else (não)
+    :Falhou: tentar de novo;
+  endif
+else (cartão)
+  :"Fazer no banco": estorno manual com comprovante;
+endif
+:Concluído; e-mail ao comprador;
+stop
+@enduml

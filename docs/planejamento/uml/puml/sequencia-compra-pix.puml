@@ -1,0 +1,49 @@
+@startuml sequencia-compra-pix
+!include estilo.iuml
+title Sequência — Compra de ingressos com Pix (HU-050, HU-053, HU-056, HU-121)
+autonumber
+
+actor Comprador
+participant "Site" as Site
+participant "Pedidos" as Ped
+database "PostgreSQL" as DB
+participant "Cobranças" as Cob
+participant "API de cobrança\n(banco)" as API
+participant "Worker" as W
+participant "E-mail" as Mail
+
+Comprador -> Site : escolhe sessão e quantidades
+Site -> Ped : reservar(itens)
+Ped -> DB : UPDATE estoque SET ocupados = ocupados + n\nWHERE ocupados + n <= capacidade
+alt há lugares
+  DB --> Ped : 1 linha
+  Ped -> DB : Pedido(situacao = reservado, expira em 5 min)
+  Ped --> Site : reserva com contagem regressiva
+else esgotado
+  DB --> Ped : 0 linha
+  Ped --> Site : "Esgotado nesta sessão"
+end
+
+Comprador -> Site : participantes, cupom, aceite da política
+Comprador -> Site : pagar com Pix
+Site -> Ped : fechar pedido (chave de idempotência)
+Ped -> Cob : criar cobrança Pix
+Cob -> API : POST cobrança (valor, txid, vencimento 15 min)
+API --> Cob : copia-e-cola e QR
+Cob -> DB : Cobranca(criada); Pedido(aguardando)
+Site --> Comprador : QR do Pix
+
+Comprador -> API : paga no app do banco
+API -> Cob : aviso de pagamento (assinado HMAC)
+Cob -> Cob : confere assinatura, valor e txid
+Cob -> DB : INSERT AvisoPagamento (chave_evento única)
+alt aviso novo e pedido aguardando
+  Cob -> DB : Cobranca(paga); Pedido(confirmado)\nUsoCupom(confirmado)
+  Cob -> W : enfileirar emissão
+  Cob --> API : 200
+  W -> DB : Ingresso(emitindo → disponível)\ncódigo curto + token do QR
+  W -> Mail : e-mail com os ingressos
+else aviso repetido
+  Cob --> API : 200 (ignorado, duplicado)
+end
+@enduml
