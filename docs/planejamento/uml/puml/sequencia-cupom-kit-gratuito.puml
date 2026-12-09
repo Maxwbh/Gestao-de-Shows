@@ -1,0 +1,34 @@
+@startuml sequencia-cupom-kit-gratuito
+!include estilo.iuml
+title Sequência — Ingresso com cupom de kit que zera o pedido (HU-165, HU-120)
+autonumber
+
+actor Comprador
+participant "Site" as Site
+participant "Cupons" as Cup
+participant "Pedidos" as Ped
+database "PostgreSQL" as DB
+participant "Worker" as W
+participant "E-mail" as Mail
+
+Comprador -> Site : reserva 1 Inteira (HU-050)
+Comprador -> Site : informa o código do cupom de kit
+Site -> Cup : validarPara(item)
+Cup -> DB : busca por codigo_normalizado
+alt cupom válido
+  Cup -> Cup : origem kit → só Inteira;\nainda há usos; dentro da validade;\n1 cupom por ingresso
+  Cup -> DB : UPDATE cupom SET usos_feitos = usos_feitos + 1\nWHERE usos_feitos < limite_usos
+  Cup -> DB : UsoCupom(reservado)
+  Cup --> Site : desconto aplicado
+else inválido
+  Cup --> Site : motivo (esgotado, outra sessão, só Inteira...)
+end
+
+Site -> Ped : fechar pedido
+Ped -> Ped : total = subtotal − desconto + taxa\n= R$ 0,00 (sem taxa)
+Ped -> DB : Pedido(confirmado) sem cobrança;\nUsoCupom(confirmado)
+Ped -> W : enfileirar emissão
+W -> DB : Ingresso(disponível)
+W -> Mail : e-mail com o ingresso
+Site --> Comprador : "Pedido confirmado"
+@enduml

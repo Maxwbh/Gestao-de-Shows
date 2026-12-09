@@ -1,0 +1,48 @@
+@startuml atividade-checkin
+!include estilo.iuml
+title Atividade — Check-in na portaria (HU-070, HU-071, HU-074)
+
+start
+if (Como identificar?) then (QR)
+  :Ler o QR;
+else (busca manual)
+  :Buscar por nome, CPF ou código curto (HU-071);
+endif
+if (Token válido?) then (não)
+  #FDECEC:VERMELHO "QR inválido";
+  :Ocorrência (invalido);
+  stop
+endif
+if (Ingresso deste evento?) then (não)
+  #FDECEC:VERMELHO "Ingresso de outro evento";
+  :Ocorrência (outro_evento);
+  stop
+endif
+if (Desta sessão?) then (não)
+  #FDECEC:VERMELHO "Ingresso de outra sessão";
+  :Ocorrência (outra_sessao);
+  stop
+endif
+if (Situação do ingresso?) then (cancelado)
+  #FDECEC:VERMELHO "Cancelado";
+  :Ocorrência (cancelado);
+  stop
+elseif () then (usado)
+  #FDECEC:VERMELHO "Já utilizado" com hora e leitor;
+  :Ocorrência (ja_utilizado);
+  stop
+else (disponível)
+endif
+if (Meia-entrada?) then (sim)
+  #FFF6DB:AMARELO "Conferir documento" (HU-074);
+  if (Documento confere?) then (não)
+    #FDECEC:Recusar a entrada;
+    :Ocorrência (meia_recusada);
+    stop
+  endif
+endif
+:Registrar Entrada (1 por ingresso);
+#E7F6EC:VERDE "Entrada liberada";
+:Atualizar painel de entradas (HU-075);
+stop
+@enduml

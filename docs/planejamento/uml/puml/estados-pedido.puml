@@ -1,0 +1,35 @@
+@startuml estados-pedido
+!include estilo.iuml
+title Estados — Pedido (HU-050, HU-053, HU-063, HU-082, HU-120, HU-121)
+hide empty description
+
+state "Reservado\n(5 min)" as reservado
+state "Aguardando pagamento\n(15 min)" as aguardando
+state "Confirmado" as confirmado
+state "Expirado" as expirado
+state "Pago após expirar" as pago_apos_expirar
+state "Parcialmente reembolsado" as parcial
+state "Reembolsado" as reembolsado
+state "Cancelado" as cancelado
+
+[*] --> reservado : continuar no carrinho
+reservado --> aguardando : gerar Pix ou link de cartão
+reservado --> confirmado : total R$ 0,00 (HU-120)
+reservado --> expirado : prazo da reserva
+aguardando --> confirmado : aviso de pagamento válido
+aguardando --> expirado : prazo para pagar
+expirado --> pago_apos_expirar : aviso chega depois
+pago_apos_expirar --> reembolsado : Financeiro devolve (HU-082)
+confirmado --> parcial : reembolso de parte dos ingressos
+confirmado --> reembolsado : reembolso total
+parcial --> reembolsado : reembolso do restante
+confirmado --> cancelado : evento cancelado
+expirado --> [*]
+reembolsado --> [*]
+cancelado --> [*]
+
+note right of expirado
+  Ao expirar, devolve os lugares
+  e os usos de cupom reservados.
+end note
+@enduml

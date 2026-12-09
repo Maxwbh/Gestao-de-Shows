@@ -1,0 +1,59 @@
+' Estilo comum dos diagramas (identidade M&S do Brasil: azul-marinho e azul).
+skinparam defaultFontName Inter, Arial, sans-serif
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 6
+skinparam backgroundColor #FFFFFF
+skinparam titleFontSize 16
+skinparam titleFontColor #0B1533
+skinparam ArrowColor #3D4B6B
+skinparam ArrowFontColor #3D4B6B
+skinparam ArrowFontSize 10
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1D4ED8
+  HeaderBackgroundColor #E8EEFB
+  FontColor #0B1533
+  AttributeFontColor #0B1533
+  StereotypeFontColor #5F6C88
+}
+skinparam package {
+  BorderColor #8A97B2
+  FontColor #0B1533
+  BackgroundColor #FBFCFE
+}
+skinparam enum {
+  BackgroundColor #F4F7FC
+  BorderColor #8A97B2
+}
+skinparam actor {
+  BorderColor #0B1533
+  BackgroundColor #E8EEFB
+}
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1D4ED8
+}
+skinparam sequence {
+  LifeLineBorderColor #8A97B2
+  ParticipantBackgroundColor #E8EEFB
+  ParticipantBorderColor #1D4ED8
+  ActorBackgroundColor #E8EEFB
+  ActorBorderColor #0B1533
+  GroupBorderColor #8A97B2
+  GroupBackgroundColor #F4F7FC
+}
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1D4ED8
+}
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #1D4ED8
+  DiamondBackgroundColor #F4F7FC
+  DiamondBorderColor #8A97B2
+}
+skinparam note {
+  BackgroundColor #FFF8E6
+  BorderColor #D9A400
+}

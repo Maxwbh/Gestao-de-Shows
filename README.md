@@ -147,6 +147,7 @@ O protótipo cobre a administração (eventos, cupons, kits, cadastros, configur
 | [Revisão das HUs](docs/planejamento/revisao-historias.md) | O que falta e o que não deve entrar, com comparação ao Sympla e ao Odoo Eventos |
 | [Requisitos não funcionais](docs/planejamento/requisitos-nao-funcionais.md) | Carga, disponibilidade, backup, segurança, LGPD, acessibilidade e monitoramento (propostas para validar) |
 | [Modelo de dados](docs/planejamento/modelo-de-dados/README.md) | DER e modelos do banco (Django + PostgreSQL) das HUs do MVP, com o esquema SQL e as regras garantidas pelo banco |
+| [UML](docs/planejamento/uml/README.md) | Diagramas PlantUML do MVP: classes (geradas dos modelos), casos de uso, sequência, estados e atividades |
 | [Estimativa](docs/planejamento/estimativa.md) | Histórico: esforço do MVP em Django e comparação com APEX e Odoo, usada na escolha da stack |
 
 ## Identidade visual

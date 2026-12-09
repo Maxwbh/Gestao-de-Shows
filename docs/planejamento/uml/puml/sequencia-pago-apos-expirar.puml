@@ -1,0 +1,28 @@
+@startuml sequencia-pago-apos-expirar
+!include estilo.iuml
+title Sequência — Pagamento que chega depois de expirar (HU-121)
+autonumber
+
+participant "Worker" as W
+participant "Cobranças" as Cob
+database "PostgreSQL" as DB
+participant "API de cobrança\n(banco)" as API
+actor "Financeiro" as Fin
+actor Comprador
+
+W -> DB : pedidos aguardando há mais de 15 min
+W -> DB : Pedido(expirado); Cobranca(expirada)\ndevolve lugares e usos de cupom
+W -> API : cancelar cobrança (melhor esforço)
+
+API -> Cob : aviso de pagamento (HMAC)
+Cob -> Cob : confere assinatura, valor e txid
+Cob -> DB : AvisoPagamento(apos_expirar)
+Cob -> DB : Pedido(pago_apos_expirar)
+Cob -> Fin : entra na fila do Financeiro
+
+Comprador -> DB : vê "Pagamento recebido após o prazo:\nreembolso em andamento"
+note right of Cob : Sem emissão automática de ingressos.
+Fin -> DB : Reembolso(origem = pago_apos_expirar)\n(HU-082)
+Fin -> API : devolve o valor pago
+DB -> Comprador : aviso de reembolso concluído
+@enduml
