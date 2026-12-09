@@ -356,7 +356,16 @@ flowchart TD
 │                             [ ] Meia-entrada   │
 │ Eventos:    [Show Banda Y ×] [+ adicionar]     │
 │ Promoter:   [Nenhum ▾]               (R2)      │
+│ Faixas de desconto (opcional)                  │
+│  Faixa 1 · primeiros usos  [ 2 ] (•) Gratuito  │
+│                     ( ) Percentual ( ) R$/ingr.│
+│  [+ Adicionar faixa]                           │
+│  Depois das faixas: 20% em cada uso            │
 ```
+
+**Faixas de desconto** (C05, usuário, 09/12/2026): os primeiros usos do cupom podem ter outro desconto, por exemplo DESCONTO100 com 100% nos 2 primeiros usos e 20% nos demais. As faixas contam em todas as compras, e um uso devolvido libera a vaga. Valem para desconto por ingresso; com "R$ por pedido" o cupom tem um só desconto. Se o limite total for menor que a soma das faixas, a tela avisa ([HU-132](historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md)).
+
+<a href="../assets/telas/C05.png"><img src="../assets/telas/C05.png" alt="C05 · Cupom com faixa: 100% nos 2 primeiros usos, depois 20%" width="720"></a>
 
 ### C04 · Cupom criado
 
@@ -418,7 +427,7 @@ flowchart TD
 
 - A reserva começa ao continuar com a conta conectada, após validar a disponibilidade ([HU-050](historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md)). O prazo padrão é de 5 minutos e pode ser configurado.
 - A compra do kit libera cupons em **Meus kits**. Para receber um ingresso, o comprador escolhe uma sessão e confirma o pedido de ingresso. Veja o [fluxo do kit](#41-fluxo-do-processo-de-ponta-a-ponta).
-- Para quem está conectado, o menu do comprador mostra **Eventos**, **Meus kits** e **Meus ingressos**. Perfil e **Sair** ficam no menu da conta ([HU-040](historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)).
+- Para quem está conectado, o menu do comprador mostra **Eventos**, **Meus kits**, **Meus ingressos** e **Carrinho**. Perfil e **Sair** ficam no menu da conta ([HU-040](historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)).
 
 ### B01 · Vitrine e busca (HU-040, HU-041)
 
@@ -578,6 +587,19 @@ flowchart TD
 | **Emitindo ingresso** | Vê que o pedido está confirmado e aguarda a emissão. |
 | **Disponível** | Pode abrir o ingresso para entrada, baixar o PDF ou consultar o comprovante de pagamento, quando houver. |
 
+### B10 · Carrinho com vários eventos (HU-050, HU-052)
+
+O carrinho é um por conta. **Adicionar ao carrinho** em qualquer sessão da vitrine (B01) junta ingressos de sessões e eventos diferentes num só pedido e num só pagamento (usuário, 09/12/2026). A tela agrupa os ingressos por evento e sessão; cada ingresso tem **Tenho um cupom**, e cada código aplicado aparece abaixo como "Cupom aplicado a N ingressos", com **Remover**. O resumo mostra o subtotal de cada evento, os descontos e o total. Antes de ir para o pagamento, o comprador aceita a política de **cada** evento do pedido ([HU-019](historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md)).
+
+| Estado | O que o comprador vê |
+|---|---|
+| Cupons em ingressos diferentes | DESCONTO100 com 100% (última vaga da faixa) e 20%, cupom de kit de 100% e DESCONTO20 no Recital; total R$ 158,00 |
+| Cupom de outro evento | "Este cupom não vale para o Recital Infantil Expressar 2026. Ele vale só no Festival Expressar 2026."; o botão vira **Corrija o cupom** |
+| Falta aceitar política | "Marque o aceite desta política." em cada política não marcada |
+| Pronto para pagar | Total, Pix ou cartão, e a reserva de 5 min dos lugares de todas as sessões |
+
+<a href="../assets/telas/B10.png"><img src="../assets/telas/B10.png" alt="B10 · Carrinho com Festival e Recital, três cupons e duas políticas" width="720"></a>
+
 ### B09 · Ingresso para entrada (HU-056)
 
 No celular, a tela destaca o QR Code, o participante, a sessão, o horário de abertura dos portões e o tipo de ingresso. Em pedidos com mais de um ingresso, indica a posição, como **1 de 3**. O ingresso salvo no aparelho pode ser aberto sem internet. Para um ingresso cancelado, a tela mostra a situação sem exibir o QR Code.
@@ -590,7 +612,9 @@ No celular, a tela destaca o QR Code, o participante, a sessão, o horário de a
 | Código informado manualmente | **Tenho um cupom** abre o campo para informar o código. O resumo mostra o desconto aplicado e permite remover o cupom. |
 | Código inválido, vencido ou esgotado | Mostra o motivo e o total atualizado. O comprador decide se quer continuar. |
 | Cupom de kit com vários usos | Aplica um uso por ingresso Inteira elegível. O mesmo pedido pode usar um código várias vezes ou combinar códigos de kit conforme o saldo. |
-| Cupom de kit na Meia ou combinado com cupom promocional | Mostra **Cupom não disponível para esta compra**. |
+| Cupom de kit na Meia, ou segundo cupom no mesmo ingresso | Mostra **Cupom não disponível para esta compra**. Ingressos diferentes podem ter cupons diferentes, de kit ou promocionais. |
+| Cupom com faixas | O desconto de cada ingresso depende da vaga da faixa (ex.: 100% na última vaga e 20% no seguinte); o resumo mostra quantos ingressos ficaram em cada faixa. |
+| Cupom de outro evento, no carrinho com vários eventos | Mostra em qual evento o cupom vale; o ingresso fica sem desconto. |
 | Último uso confirmado em outro pedido | Informa a indisponibilidade, mantém o ingresso no carrinho e permite revisar o novo total antes de pagar. |
 
 Veja as [decisões da jornada do comprador](revisao-comprador.md) e o [comparativo com Sympla, Eventbrite e Odoo Eventos](../../README.md#referências-para-o-checkout).
