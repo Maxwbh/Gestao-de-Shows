@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<h1>Entrar</h1>
+<form method="post" class="formulario">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="aviso aviso-error" role="alert">E-mail ou senha incorretos.</p>{% endif %}
+  <label for="id_username">E-mail</label>
+  <input type="email" name="username" id="id_username" autocomplete="email" required value="{{ form.username.value|default:'' }}">
+  <label for="id_password">Senha</label>
+  <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="botao">Entrar</button>
+</form>
+{% endblock %}
