@@ -53,6 +53,8 @@ UC54 --> API
 
 note bottom of UC165
   Cupom de kit só vale para Inteira.
-  1 cupom por ingresso.
+  1 cupom por ingresso; ingressos diferentes
+  podem ter cupons diferentes (kit ou promocional).
+  O carrinho junta sessões de eventos diferentes.
 end note
 @enduml

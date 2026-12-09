@@ -35,9 +35,9 @@ state "Uso de cupom" as U {
   state "Reservado" as ureservado
   state "Confirmado" as uconfirmado
   state "Devolvido" as udevolvido
-  [*] --> ureservado : aplicado no carrinho
+  [*] --> ureservado : ao continuar para o pagamento\n(aplicar_cupom; faixa com vaga)
   ureservado --> uconfirmado : pedido confirmado
-  ureservado --> udevolvido : pedido expirou
+  ureservado --> udevolvido : pedido expirou\n(libera a vaga da faixa)
   uconfirmado --> udevolvido : reembolso com a venda\nde ingressos aberta
 }
 @enduml
