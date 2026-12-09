@@ -112,11 +112,11 @@ input{font:inherit;font-size:15px;color:#0B1533}
                         <div style="display: flex; flex-direction: column; gap: 3px">
                           <strong style="font-size: 16px">{{ o.ev }}</strong>
                           <span style="font-size: 14px">{{ o.sess }} · {{ o.local }}</span>
-                          <span style="font-size: 13px; color: #5F6C88">Pedido #{{ o.id }} · {{ o.count }} · comprado em {{ o.bought }}</span>
+                          <span style="font-size: 13px; color: #5F6C88">{{ o.sub }}</span>
                         </div>
                         <sc-if value="{{ o.hasReceipt }}" hint-placeholder-val="{{ true }}"><button onClick="{{ o.openReceipt }}" class="b3">Comprovante de pagamento</button></sc-if>
                         <sc-if value="{{ o.offRc }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6C88; padding-top: 12px">Comprovante: precisa de internet</span></sc-if>
-                        <sc-if value="{{ o.noReceipt }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6C88; padding-top: 12px">Comprovante disponível após o pagamento</span></sc-if>
+                        <sc-if value="{{ o.noReceipt }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6C88; padding-top: 12px">{{ o.rcNote }}</span></sc-if>
                       </div>
                       <sc-if value="{{ o.saved }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin: -6px 16px 10px; font-size: 12px; color: #047857">{{ o.savedLine }}</span></sc-if>
                       <sc-if value="{{ o.emailFail }}" hint-placeholder-val="{{ false }}">
@@ -141,6 +141,12 @@ input{font:inherit;font-size:15px;color:#0B1533}
                             <span style="color: #5F6C88">Depois do prazo, o pedido é cancelado e nada é cobrado. O Ingresso para entrada é emitido quando o pagamento for confirmado.</span>
                             <span style="display: flex; flex-wrap: wrap; gap: 8px"><button onClick="{{ copyPix }}" class="b2">{{ pixLabel }}</button><button onClick="{{ simPay }}" class="b3">(demonstração) Simular pagamento</button></span>
                           </div>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ o.expired }}" hint-placeholder-val="{{ false }}">
+                        <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-top: 1px solid #DDE5F2; background: #F9FAFB">
+                          <span style="font-size: 14px; line-height: 1.5"><strong>Pagamento expirado.</strong> O prazo de 15 min acabou em {{ o.expAt }}. Os lugares e os usos de cupom foram liberados. Nada foi cobrado.</span>
+                          <a href="KitsComprador.dc.html#redeem" class="b1">Comprar de novo</a>
                         </div>
                       </sc-if>
                       <sc-if value="{{ o.emitting }}" hint-placeholder-val="{{ false }}">
@@ -309,6 +315,14 @@ class Component extends DCLogic {
       { id: '48391', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: 'Sáb 19/12/2026 · 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '04/12/2026 às 18:10', up: true,
         tickets: [{ name: 'Carlos Lima', type: 'Inteira', origin: 'Compra · R$ 80,00 · Pix', st: satSt, code: '5WD3-48391' }],
         rc: sat === 'ok' || sat === 'emit' ? { items: [['1 × Inteira', 80]], discounts: [], total: 80, method: 'Pix · aprovado em 04/12/2026 às 18:21', tx: 'E00038166202612041821W5D3' } : null },
+      // pedido que não foi pago em 15 min: lugares e usos de cupom liberados
+      { id: '48405', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: 'Dom 20/12/2026 · 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '08/12/2026 às 20:05', up: true, expAt: '08/12 às 20:20',
+        tickets: [
+          { name: 'Carlos Lima', type: 'Inteira', origin: 'Cupom de kit EXPR26-D9W2M · R$ 64,00 · Pix', st: 'exp' },
+          { name: 'Helena Lima', type: 'Inteira', origin: 'Compra · R$ 80,00 · Pix', st: 'exp' }], rc: null },
+      // ingresso transferido para esta conta (HU-062): o pedido e o comprovante ficam com quem comprou
+      { id: '48377', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: 'Sáb 19/12/2026 · 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '08/12/2026 às 11:02', up: true, from: 'Helena Lima',
+        tickets: [{ name: 'Carlos Lima', type: 'Inteira', origin: 'Transferência · QR Code novo', st: 'recv', code: '2HX6-48377' }], rc: null },
       { id: '48262', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: 'Dom 20/12/2026 · 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '12/11/2026 às 10:14', up: true, emailFail: !s.mailRetry,
         tickets: [
           { name: 'Carlos Lima', type: 'Inteira', origin: 'Cupom de kit EXPR26-A3F8L · R$ 0,00', st: 'ok', code: '7K2P-48262' },
@@ -328,20 +342,24 @@ class Component extends DCLogic {
       emit: ['Emitindo ingresso', badge('#E6EDFA', '#1E3A8A'), 'Estamos gerando seu ingresso; você não precisa fazer nada.'],
       used: ['Usado', badge('#F4F7FC', '#5F6C88'), ''],
       cancel: ['Cancelado', badge('#FDECEA', '#B42318'), ''],
-      xfer: ['Transferido', badge('#E4E7EC', '#344054'), '']
+      xfer: ['Transferido', badge('#E4E7EC', '#344054'), ''],
+      exp: ['Pagamento expirado', badge('#E4E7EC', '#344054'), ''],
+      recv: ['Recebido de ', badge('#E6EDFA', '#1E3A8A'), 'Transferido para você em 08/12/2026. Só este QR Code vale.']
     };
     // Ingresso para entrada fica salvo no aparelho (abre sem internet); "Aguardando pagamento" não é salvo
     const off = !!s.offline;
     const XF = s.xfer || {};
-    const SAVED = { '48262': '04/12 às 14:32', '48391': '04/12 às 18:21' };
-    const isSaved = (o) => o.up && o.tickets.some(t => t.st === 'ok');
+    const SAVED = { '48262': '04/12 às 14:32', '48391': '04/12 às 18:21', '48377': '08/12 às 11:02' };
+    const isSaved = (o) => o.up && o.tickets.some(t => t.st === 'ok' || t.st === 'recv');
     const ordV = (o) => ({ ...o,
-      saved: isSaved(o), savedLine: '✓ Salvo neste aparelho · abre sem internet · atualizado em ' + (SAVED[o.id] || '04/12 às 14:32'), count: o.tickets.length + (o.tickets.length > 1 ? ' ingressos' : ' ingresso'),
+      saved: isSaved(o), savedLine: '✓ Salvo neste aparelho · abre sem internet · atualizado em ' + (SAVED[o.id] || '04/12 às 14:32'), sub: o.from ? 'Ingresso recebido de ' + o.from + ' em ' + o.bought : 'Pedido #' + o.id + ' · ' + o.tickets.length + (o.tickets.length > 1 ? ' ingressos' : ' ingresso') + ' · ' + (o.expAt ? 'pedido' : 'comprado') + ' em ' + o.bought,
+      expired: !!o.expAt && !off, rcNote: o.expAt ? 'Sem comprovante: nada foi cobrado' : o.from ? 'Comprovante fica com quem comprou' : 'Comprovante disponível após o pagamento',
       cardStyle: o.up ? '' : 'opacity:0.92', hasReceipt: !!o.rc && !off, offRc: !!o.rc && off, noReceipt: !o.rc, openReceipt: () => this.setState({ receipt: o.id }),
       pixOpen: o.id === '48391' && sat === 'pay', emitting: o.id === '48391' && sat === 'emit', emailFail: !!o.emailFail && !off,
       tickets: o.tickets.map((t, i) => { const xf = XF[o.id + ':' + i]; const tst = xf ? 'xfer' : t.st; const st = ST[tst]; const note = xf ? 'Para ' + xf[0] + ' em 09/12/2026' : t.note || st[2];
-        return { ...t, status: st[0], badge: st[1], note, hasNote: !!note, canOpen: tst === 'ok', canPay: tst === 'wait' && sat === 'pending',
-          canTransfer: tst === 'ok' && o.up && !off, transfer: () => this.setState({ tr: o.id + ':' + i, trName: '', trEmail: '', trErr: false, trBanner: null }),
+        const valid = tst === 'ok' || tst === 'recv';
+        return { ...t, status: tst === 'recv' ? st[0] + o.from : st[0], badge: st[1], note, hasNote: !!note, canOpen: valid, canPay: tst === 'wait' && sat === 'pending',
+          canTransfer: valid && o.up && !off, transfer: () => this.setState({ tr: o.id + ':' + i, trName: '', trEmail: '', trErr: false, trBanner: null }),
           open: () => this.setState({ view: 'b09', tk: o.id === '48262' ? i : 0, b09st: 'ok', receipt: null }), pdf: () => { if (!(off && !s.pdfDone)) this.setState({ pdfDone: true }); } }; }) });
     const groups = [
       { title: off ? 'Salvos neste aparelho' : 'Próximos', hStyle: 'margin:0 0 10px;font-size:19px', orders: ORD.filter(o => off ? isSaved(o) : o.up).map(ordV) },
@@ -353,7 +371,7 @@ class Component extends DCLogic {
       total: money(rcO.rc.total), method: rcO.rc.method, tx: 'Identificador da transação: ' + rcO.rc.tx, hasRefund: !!rcO.rc.refund, refund: rcO.rc.refund || '' } : { id: '', ev: '', sess: '', bought: '', items: [], discounts: [], total: '', method: '', tx: '', hasRefund: false, refund: '' };
 
     // B09 · ingresso para entrada (pedido #48262)
-    const TK = ORD[1].tickets;
+    const TK = ORD.find(o => o.id === '48262').tickets;
     const ti = Math.max(0, Math.min(TK.length - 1, s.tk || 0));
     const t = TK[ti];
     const st = s.b09st;

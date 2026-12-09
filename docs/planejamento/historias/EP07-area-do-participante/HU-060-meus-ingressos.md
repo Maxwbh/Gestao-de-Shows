@@ -17,6 +17,8 @@
 
 <a href="../../../assets/telas/B08-offline.png"><img src="../../../assets/telas/B08-offline.png" alt="B08 · Meus ingressos sem internet" width="720"></a>
 
+<a href="../../../assets/telas/B08-situacoes.png"><img src="../../../assets/telas/B08-situacoes.png" alt="B08 · Pagamento expirado, Recebido de e Transferido" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite** (revisão do comprador e matriz de UX, 04/12/2026)

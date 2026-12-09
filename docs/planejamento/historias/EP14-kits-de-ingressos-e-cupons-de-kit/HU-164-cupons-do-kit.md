@@ -15,6 +15,10 @@
 
 <a href="../../../assets/telas/S05-kit-aberta.png"><img src="../../../assets/telas/S05-kit-aberta.png" alt="S05 · E-mail "Venda de ingressos aberta" para titulares de kit" width="720"></a>
 
+<a href="../../../assets/telas/K05-aguardando.png"><img src="../../../assets/telas/K05-aguardando.png" alt="K05 · Pedido de kit aguardando pagamento, com Pagar agora" width="720"></a>
+
+<a href="../../../assets/telas/K05-expirado.png"><img src="../../../assets/telas/K05-expirado.png" alt="K05 · Pedido de kit com pagamento expirado" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
