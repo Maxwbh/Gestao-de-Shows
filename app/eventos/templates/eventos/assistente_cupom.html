@@ -1,0 +1,57 @@
+{% extends "painel/assistente.html" %}
+{% block conteudo %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {# Enter num campo atualiza o resumo sem salvar. #}
+  <button class="oculto" name="acao" value="atualizar" tabindex="-1" aria-hidden="true">Atualizar resumo</button>
+  <div class="cartao">
+    <h1>{% if existente %}Editar cupom{% else %}Novo cupom{% endif %}</h1>
+    <p class="apoio">Evento: <strong>{{ evento.nome }}</strong>. Ao salvar ou fechar, você volta à revisão.</p>
+    <div class="grade-2">
+      <div class="campo">
+        <label for="codigo">Código *</label>
+        <input id="codigo" name="codigo" value="{{ form.codigo }}" maxlength="40" autocapitalize="characters" {% if erros.codigo %}aria-invalid="true" aria-describedby="codigo-erro"{% endif %}>
+        {% if erros.codigo %}<p class="erro" id="codigo-erro">{{ erros.codigo }}</p>{% endif %}
+        <button class="botao-secundario" name="acao" value="gerar">Gerar código</button>
+      </div>
+      <div class="campo">
+        <label for="valor">Desconto *</label>
+        <input id="valor" name="valor" value="{{ form.valor }}" inputmode="decimal" {% if erros.valor %}aria-invalid="true" aria-describedby="valor-erro"{% endif %}>
+        {% if erros.valor %}<p class="erro" id="valor-erro">{{ erros.valor }}</p>{% endif %}
+        <span class="linha-botoes">
+          {% for chave, rotulo in tipos %}<label class="pilula"><input type="radio" name="tipo_desconto" value="{{ chave }}" {% if form.tipo_desconto == chave %}checked{% endif %}> {{ rotulo }}</label>{% endfor %}
+        </span>
+      </div>
+    </div>
+    <fieldset class="grupo">
+      <legend>Vale para</legend>
+      {% for chave, rotulo in vale_para %}<label class="pilula"><input type="radio" name="vale_para" value="{{ chave }}" {% if form.vale_para == chave %}checked{% endif %}> {{ rotulo }}</label>{% endfor %}
+    </fieldset>
+    <details {% if erros.limite_usos or erros.valido_ate or form.limite_usos or form.valido_ate %}open{% endif %}>
+      <summary>Mais opções</summary>
+      <div class="grade-2">
+        <div class="campo">
+          <label for="limite_usos">Limite de usos</label>
+          <input id="limite_usos" name="limite_usos" value="{{ form.limite_usos }}" inputmode="numeric" placeholder="Sem limite" {% if erros.limite_usos %}aria-invalid="true"{% endif %}>
+          {% if erros.limite_usos %}<p class="erro">{{ erros.limite_usos }}</p>{% endif %}
+        </div>
+        <div class="campo">
+          <label for="valido_ate">Válido até</label>
+          <input type="datetime-local" id="valido_ate" name="valido_ate" value="{{ form.valido_ate }}" {% if erros.valido_ate %}aria-invalid="true"{% endif %}>
+          {% if erros.valido_ate %}<p class="erro">{{ erros.valido_ate }}</p>{% else %}<p class="apoio">Vazio = até o fim das vendas</p>{% endif %}
+        </div>
+      </div>
+    </details>
+    <div class="caixa">
+      <h2>Resumo</h2>
+      <p>{{ form.codigo|default:"(sem código)" }} · {{ evento.nome }} · {% if validade %}válido até {{ validade }}{% else %}até o fim das vendas{% endif %} · {% if form.limite_usos %}{{ form.limite_usos }} usos{% else %}<strong>sem limite de usos</strong>{% endif %}</p>
+      {% for e in efeito %}<p>{{ e.texto }}<span class="apoio"> · {{ e.ingresso }}</span></p>{% empty %}<p class="apoio">Cadastre um ingresso para ver o efeito do desconto.</p>{% endfor %}
+      <button class="botao-secundario" name="acao" value="atualizar">Atualizar resumo</button>
+    </div>
+  </div>
+  <div class="acoes">
+    <button class="botao-secundario" name="acao" value="fechar">Fechar</button>
+    <button class="botao" name="acao" value="salvar">Salvar cupom</button>
+  </div>
+</form>
+{% endblock %}

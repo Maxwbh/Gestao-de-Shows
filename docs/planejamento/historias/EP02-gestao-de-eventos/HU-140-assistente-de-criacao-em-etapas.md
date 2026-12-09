@@ -18,10 +18,10 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Assistente com as etapas Básico, Data e local, Ingresso e Revisar e publicar (esta ainda em breve); Voltar, Salvar e sair, Próximo; Meus eventos leva de volta à etapa em que o rascunho parou.
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Assistente com as quatro etapas, `Pré-visualizar` no topo, Voltar, Salvar e sair, Próximo; Meus eventos leva de volta à etapa em que o rascunho parou. Falta o salvamento automático ([HU-141](HU-141-salvamento-automatico-de-rascunho.md)).
 
 <a href="../../../assets/app/APP-02-meus-eventos.png"><img src="../../../assets/app/APP-02-meus-eventos.png" alt="Meus eventos" width="720"></a>
-<a href="../../../assets/app/APP-07-ingresso.png"><img src="../../../assets/app/APP-07-ingresso.png" alt="Etapa Ingresso" width="720"></a>
+<a href="../../../assets/app/APP-12-revisar.png"><img src="../../../assets/app/APP-12-revisar.png" alt="Etapa Revisar e publicar" width="720"></a>
 <!-- /app -->
 
 <!-- telas-adm -->

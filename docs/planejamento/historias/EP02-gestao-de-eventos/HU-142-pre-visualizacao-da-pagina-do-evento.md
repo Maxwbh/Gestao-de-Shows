@@ -13,6 +13,13 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Pré-visualizar` em todas as etapas; faixa "Pré-visualização — não publicado", compra desativada, link para a equipe (só quem é da equipe abre), modo Computador ou Celular (moldura de 390 px), carrossel, sessões com lugares, estado das vendas e preços com o cupom. Falta a troca automática do carrossel.
+
+<a href="../../../assets/app/APP-14-previa.png"><img src="../../../assets/app/APP-14-previa.png" alt="Prévia no computador" width="720"></a>
+<a href="../../../assets/app/APP-15-previa-celular.png"><img src="../../../assets/app/APP-15-previa-celular.png" alt="Prévia no celular" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Botão "Pré-visualizar" disponível em qualquer etapa.
 - A prévia tem um aviso fixo "Pré-visualização — não publicado" e não permite compra.

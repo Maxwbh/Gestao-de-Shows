@@ -17,6 +17,13 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Checklist em dois grupos na etapa 4; só "Para publicar" desativa o botão, com o motivo. Cada pendência diz o que falta e tem `Corrigir em …`, que abre a etapa com o campo marcado e a faixa "Corrigindo a partir da revisão"; `Salvar e voltar à revisão` volta direto ao ⓸. Recomendados: descrição com mais de 200 caracteres e texto alternativo nas imagens. A política de cancelamento ainda não entra ([HU-019](HU-019-politica-do-evento.md)).
+
+<a href="../../../assets/app/APP-12-revisar.png"><img src="../../../assets/app/APP-12-revisar.png" alt="Checklist na revisão" width="720"></a>
+<a href="../../../assets/app/APP-16-corrigir-pela-revisao.png"><img src="../../../assets/app/APP-16-corrigir-pela-revisao.png" alt="Correção aberta pelo checklist" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Itens obrigatórios em dois grupos, com link direto para corrigir (usuário, 04/12/2026):
   - **Para publicar** (bloqueiam a publicação): nome e categoria, ao menos 1 imagem, sessões e local.

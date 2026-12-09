@@ -1,0 +1,36 @@
+{% extends "painel/base.html" %}
+{% block titulo %}{{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="publicado">
+  {% if evento.status == "publicado" %}
+  <h1>✓ Seu evento está no ar!</h1>
+  <p>{{ evento.nome }}{% if evento.visibilidade == "privado" %} · só por link (fora da vitrine){% endif %}</p>
+  <div class="link-copiar">
+    <label for="link" class="oculto">Link do evento</label>
+    <input id="link" value="{{ link }}" readonly>
+    <a class="botao-secundario" href="{{ link }}" target="_blank" rel="noopener">Abrir</a>
+  </div>
+  <p class="linha-botoes">
+    <a class="botao-secundario" href="https://wa.me/?text={{ link|urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+  </p>
+  {% elif evento.publicar_em %}
+  <h1>Seu evento será publicado em {{ evento.publicar_em|date:"d/m \à\s H:i" }}</h1>
+  <p>{{ evento.nome }}. Até lá ele continua como rascunho, fora da vitrine.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="botao-secundario" name="acao" value="cancelar-agendamento">Cancelar agendamento</button>
+  </form>
+  {% else %}
+  <h1>{{ evento.nome }}</h1>
+  <p>O evento ainda é rascunho. <a href="{% url 'eventos:revisar' evento.pk %}">Voltar à revisão</a></p>
+  {% endif %}
+
+  <h2>Próximos passos</h2>
+  <p class="linha-botoes">
+    <a class="botao-secundario" href="{% url 'eventos:cupom' evento.pk %}">Criar cupom</a>
+    <a class="botao-secundario" href="{% url 'eventos:revisar' evento.pk %}">Vendas e checklist</a>
+    <a class="botao-secundario" href="{% url 'eventos:lista' %}">Meus eventos</a>
+  </p>
+  <p class="apoio">Criar kit, painel do evento e convite da equipe entram nas próximas entregas.</p>
+</div>
+{% endblock %}
