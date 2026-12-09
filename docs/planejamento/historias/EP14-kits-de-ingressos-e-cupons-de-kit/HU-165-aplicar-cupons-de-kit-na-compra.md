@@ -78,17 +78,23 @@ Quando o comprador escolhe 1 Meia na tela de compra e inclui o cupom
 Então a tela mostra "Cupom não disponível para esta compra"
 E o cupom continua "Disponível"
 
-Cenário: Cupom de kit com cupom comum
-Dado o cupom comum "EXPR10-K7P2" aplicado na tela de compra
-Quando o comprador inclui também um cupom do Kit Expressar
+Cenário: Cupom de kit e cupom comum em ingressos diferentes
+Dado o cupom comum "EXPR10-K7P2" aplicado no ingresso 1
+Quando o comprador inclui um cupom do Kit Expressar no ingresso 2
+Então os dois descontos aparecem no resumo, cada um no seu ingresso
+
+Cenário: Dois cupons no mesmo ingresso
+Dado o cupom comum "EXPR10-K7P2" aplicado no ingresso 1
+Quando o comprador tenta incluir também um cupom do Kit Expressar no ingresso 1
 Então a tela mostra "Cupom não disponível para esta compra"
-E o cupom de kit não é aplicado
+E o ingresso 1 continua só com "EXPR10-K7P2"
 
 Cenário: Comprar ingresso com cupom de X% do Kit Expressar
 Dado um cupom de 20% do Kit Expressar, ainda não usado
 Quando a compradora escolhe 1 Inteira (R$ 80,00) na tela de compra e inclui o cupom
 Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 ```
+- **Resumo por cupom** (usuário, 09/12/2026): abaixo dos ingressos, cada código mostra "Cupom aplicado a N ingressos", os usos consumidos e o saldo depois da compra, com **Remover** (tira o código de todos os ingressos). Referências: Sympla (cupom fácil de achar no quadro de ingressos) e Shotgun (desconto junto dos ingressos escolhidos).
 - A tela **Compra** atende pedidos com ou sem cupons. Cada ingresso pode receber um cupom elegível distinto ou permanecer sem cupom no mesmo pedido. O link do cupom abre essa tela com o código já preenchido.
 - **Compra em 3 etapas** (usuário, 04/12/2026), com o total visível em todas e **Voltar** para editar o pedido:
   1. **Ingressos:** nota "Crianças até 2 anos não pagam e não precisam de ingresso" ([HU-030](../EP04-ingressos/HU-030-tipos-de-ingresso.md)), sessão com disponibilidade, tipo e quantidade, "Tenho um cupom" em cada Inteira e resumo com subtotal, desconto, taxa e total; o desconto aparece no resumo assim que o cupom é aplicado. Botão "Continuar com N ingressos".

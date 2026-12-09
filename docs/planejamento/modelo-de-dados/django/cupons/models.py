@@ -7,6 +7,11 @@ maiúsculas (HU-130) e a compra trata todos pela mesma regra de uso.
 Uso = 1 ingresso com desconto (valor por pedido conta 1 uso por pedido).
 ``usos_feitos`` inclui usos reservados em pedidos aguardando pagamento
 (HU-183) e volta quando o pedido expira ou é cancelado (HU-132, HU-164).
+
+Faixas (usuário, 09/12/2026): o cupom pode dar descontos diferentes conforme o
+uso. Ex.: DESCONTO100 dá 100% nos 2 primeiros usos e 20% nos demais. As faixas
+contam no total do cupom, em qualquer compra; um uso devolvido libera a vaga da
+faixa. Sem faixas, todo uso tem o desconto do cupom.
 """
 from django.db import models
 from django.db.models import F, Q
@@ -137,6 +142,34 @@ class Cupom(ModeloBase):
         super().save(*args, **kwargs)
 
 
+class FaixaCupom(models.Model):
+    """Faixa de desconto dos primeiros usos do cupom (HU-132). Depois de esgotar
+    as faixas, cada uso tem o desconto do próprio cupom."""
+
+    cupom = models.ForeignKey(Cupom, on_delete=models.CASCADE, related_name="faixas")
+    ordem = models.PositiveSmallIntegerField()
+    quantidade = models.PositiveIntegerField(help_text="Usos com este desconto, somando todas as compras")
+    tipo_desconto = models.CharField(max_length=14, choices=TipoDesconto.choices)
+    valor_desconto = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+
+    class Meta:
+        verbose_name = "faixa de desconto do cupom"
+        ordering = ["cupom", "ordem"]
+        constraints = [
+            models.UniqueConstraint(fields=["cupom", "ordem"], name="faixa_ordem_unica"),
+            models.CheckConstraint(condition=Q(quantidade__gt=0), name="faixa_quantidade_positiva"),
+            # Faixa é por ingresso: gratuito, percentual ou valor por ingresso.
+            models.CheckConstraint(
+                condition=Q(tipo_desconto="gratuito", valor_desconto__isnull=True)
+                | (Q(tipo_desconto__in=["percentual", "valor_ingresso"]) & Q(valor_desconto__gt=0)),
+                name="faixa_desconto_coerente",
+            ),
+            models.CheckConstraint(
+                condition=~Q(tipo_desconto="percentual") | Q(valor_desconto__lte=100), name="faixa_percentual_ate_100"
+            ),
+        ]
+
+
 class UsoCupom(ModeloBase):
     """Cada uso de cupom: reservado no pedido, confirmado no pagamento, devolvido
     na expiração, no cancelamento ou no reembolso com a venda aberta (HU-082)."""
@@ -153,13 +186,17 @@ class UsoCupom(ModeloBase):
     usuario = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, related_name="+", help_text="Quem comprou")
     situacao = models.CharField(max_length=10, choices=Situacao.choices, default=Situacao.RESERVADO)
     valor_desconto = models.DecimalField(max_digits=12, decimal_places=2)
+    # Faixa usada; vazio = desconto do próprio cupom. Uso devolvido libera a vaga.
+    faixa = models.ForeignKey(FaixaCupom, on_delete=models.PROTECT, null=True, blank=True, related_name="usos")
     devolvido_em = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         verbose_name = "uso de cupom"
         constraints = [
-            # Cada ingresso recebe no máximo um cupom (HU-164).
+            # Cada ingresso recebe no máximo um cupom; o pedido pode ter cupons
+            # diferentes em ingressos diferentes (HU-052, HU-132, HU-164).
             models.UniqueConstraint(
                 fields=["item"], condition=~Q(situacao="devolvido"), name="um_cupom_ativo_por_ingresso"
             ),
         ]
+        indexes = [models.Index(fields=["cupom", "faixa", "situacao"], name="uso_cupom_por_faixa")]

@@ -40,12 +40,14 @@ package kits {
 }
 package cupons {
   class Cupom
+  class FaixaCupom
   class UsoCupom
 }
 package pedidos {
   class Carrinho
   class ItemCarrinho
   class Pedido
+  class AceitePolitica
   class ItemPedido
   class Ingresso
 }

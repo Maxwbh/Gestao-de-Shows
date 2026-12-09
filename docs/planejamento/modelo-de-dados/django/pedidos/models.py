@@ -2,7 +2,9 @@
 (HU-050, 051, 055, 056, 060, 120, 122, 163, 165, 168).
 
 Um pedido é de ingressos OU de kits (checkouts e meios de pagamento separados,
-HU-007). Cada linha de item é uma unidade: 1 ingresso ou 1 kit.
+HU-007). Cada linha de item é uma unidade: 1 ingresso ou 1 kit. Um pedido de
+ingressos pode ter ingressos de várias sessões, do mesmo evento ou de eventos
+diferentes (usuário, 09/12/2026): o evento de cada ingresso vem da sessão.
 """
 from django.db import models
 from django.db.models import F, Q
@@ -12,15 +14,15 @@ from comum.models import Dinheiro, ModeloBase
 
 class Carrinho(ModeloBase):
     """Carrinho gravado; do visitante (sessão do navegador) ou da conta (HU-001, HU-165).
+    Um carrinho por conta, com ingressos de várias sessões e eventos (HU-050).
     Não reserva lugar: a reserva começa no pedido (HU-050)."""
 
     usuario = models.ForeignKey("contas.Usuario", on_delete=models.CASCADE, null=True, blank=True, related_name="carrinhos")
     chave_sessao = models.CharField(max_length=64, blank=True, help_text="Visitante sem login")
-    evento = models.ForeignKey("eventos.Evento", on_delete=models.CASCADE, related_name="+")
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["usuario", "evento"], name="um_carrinho_por_conta_e_evento"),
+            models.UniqueConstraint(fields=["usuario"], name="um_carrinho_por_conta"),
             models.CheckConstraint(
                 condition=Q(usuario__isnull=False) | ~Q(chave_sessao=""), name="carrinho_tem_dono"
             ),
@@ -28,7 +30,9 @@ class Carrinho(ModeloBase):
 
 
 class ItemCarrinho(models.Model):
-    """Uma linha por ingresso escolhido; o cupom só com login (HU-165)."""
+    """Uma linha por ingresso escolhido, de qualquer sessão e evento.
+    O cupom é por ingresso e só com login (HU-052, HU-165): pode ser aplicado no
+    carrinho ou na finalização; o uso só é reservado ao criar o pedido."""
 
     carrinho = models.ForeignKey(Carrinho, on_delete=models.CASCADE, related_name="itens")
     sessao = models.ForeignKey("eventos.Sessao", on_delete=models.CASCADE, related_name="+")
@@ -108,7 +112,6 @@ class Pedido(ModeloBase):
     tipo = models.CharField(max_length=10, choices=Tipo.choices)
     origem = models.CharField(max_length=12, choices=Origem.choices, default=Origem.ONLINE)
     comprador = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, related_name="pedidos")
-    evento = models.ForeignKey("eventos.Evento", on_delete=models.PROTECT, related_name="pedidos")
     situacao = models.CharField(max_length=20, choices=Situacao.choices, default=Situacao.RESERVADO)
     # Prazos gravados no início: mudanças nas regras valem só para pedidos novos (HU-112).
     reserva_expira_em = models.DateTimeField()
@@ -119,10 +122,8 @@ class Pedido(ModeloBase):
     taxa_conveniencia = Dinheiro(default=0)
     total = Dinheiro(default=0)
     meio_pagamento = models.CharField(max_length=10, blank=True)
-    # Aceite da política do evento (HU-019, HU-172) e das regras do kit (HU-168).
-    politica_aceita = models.ForeignKey("cadastros.VersaoTextoLegal", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
-    politica_aceita_em = models.DateTimeField(null=True, blank=True)
-    politica_aceita_ip = models.GenericIPAddressField(null=True, blank=True)
+    # Aceite das políticas: uma por evento do pedido, em AceitePolitica (HU-019, HU-172).
+    # Aceite das regras do kit (HU-168).
     regras_kit_aceitas_em = models.DateTimeField(null=True, blank=True)
     confirmado_em = models.DateTimeField(null=True, blank=True)
     cancelado_em = models.DateTimeField(null=True, blank=True)
@@ -134,7 +135,6 @@ class Pedido(ModeloBase):
     class Meta:
         indexes = [
             models.Index(fields=["comprador", "situacao"]),
-            models.Index(fields=["evento", "situacao"]),
             models.Index(fields=["situacao", "reserva_expira_em"]),
             models.Index(fields=["situacao", "pagamento_expira_em"]),
         ]
@@ -146,6 +146,20 @@ class Pedido(ModeloBase):
             # Kit não tem taxa de conveniência (HU-160).
             models.CheckConstraint(condition=Q(tipo="ingressos") | Q(taxa_conveniencia=0), name="kit_sem_taxa"),
         ]
+
+
+class AceitePolitica(models.Model):
+    """Aceite da política de cada evento do pedido (HU-019, HU-172). Com ingressos
+    de dois eventos, o comprador aceita as duas políticas na finalização."""
+
+    pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name="aceites")
+    versao = models.ForeignKey("cadastros.VersaoTextoLegal", on_delete=models.PROTECT, related_name="+")
+    aceito_em = models.DateTimeField()
+    ip = models.GenericIPAddressField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "aceite de política"
+        constraints = [models.UniqueConstraint(fields=["pedido", "versao"], name="um_aceite_por_versao")]
 
 
 class ItemPedido(ModeloBase):

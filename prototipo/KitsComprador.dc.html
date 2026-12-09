@@ -221,8 +221,8 @@ input{font:inherit;font-size:15px;color:#0B1533}
                     </div>
                   </sc-for>
                 </div>
-                <sc-for list="{{ cpnSum }}" as="cs" hint-placeholder-count="1"><span style="display: block; margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: #F4F7FC; font-size: 13px; line-height: 1.45"><strong class="mono">{{ cs.code }}</strong><span style="margin-left: 8px">{{ cs.txt }}</span></span></sc-for>
-                <span style="display: block; margin-top: 8px; font-size: 13px; color: #5F6C88; line-height: 1.5">Cupom de kit vale só na Inteira e não acumula com cupom promocional. O mesmo código vale em várias Inteiras, até acabar os usos; pedido não pago devolve os usos. Desconto calculado sobre o preço do ingresso no momento da compra.</span>
+                <sc-for list="{{ cpnSum }}" as="cs" hint-placeholder-count="1"><span style="display: block; margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: #F4F7FC; font-size: 13px; line-height: 1.45"><span style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px"><span><strong class="mono">{{ cs.code }}</strong> · <strong>{{ cs.head }}</strong></span><button onClick="{{ cs.remove }}" class="b3" style="font-size: 13px">Remover</button></span><span style="display: block">{{ cs.txt }}</span></span></sc-for>
+                <span style="display: block; margin-top: 8px; font-size: 13px; color: #5F6C88; line-height: 1.5">Um cupom por ingresso; ingressos diferentes podem ter cupons diferentes. Cupom de kit vale só na Inteira. O mesmo código vale em várias Inteiras, até acabar os usos; pedido não pago devolve os usos. Desconto calculado sobre o preço do ingresso no momento da compra.</span>
               </div>
             </sc-if>
 
@@ -548,7 +548,7 @@ class Component extends DCLogic {
     });
     const nInt = items.filter(x => x.t === 'int').length, nMeia = items.length - nInt;
     const cpnSum = [...new Set(codes.filter((c, i) => c && ev[i].disc > 0))].map(c => { const n = codes.filter((x, i) => x === c && ev[i].disc > 0).length; const k = KITC[c];
-      return { code: c, txt: k.pct + '% · ' + n + (n > 1 ? ' usos' : ' uso') + ' neste pedido · restam ' + (k.left - n) + ' de ' + k.total + ' depois da compra' }; });
+      return { code: c, head: 'Cupom aplicado a ' + n + (n > 1 ? ' ingressos' : ' ingresso'), txt: k.pct + '% · usa ' + n + ' de ' + k.left + (k.left > 1 ? ' usos restantes' : ' uso restante') + ' · restam ' + (k.left - n) + ' de ' + k.total + ' depois da compra', remove: () => upd(cur => { cur.forEach(x => { if (x.code === c) { x.code = ''; x.cf = false; } }); }) }; });
     const base = items.reduce((a, x) => a + PRICE[x.t], 0);
     const discV = ev.reduce((a, x) => a + x.disc, 0);
     const totalV = base - discV;
