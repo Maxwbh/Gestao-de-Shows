@@ -13,7 +13,7 @@ state "Reembolsado" as reembolsado
 state "Cancelado" as cancelado
 
 [*] --> reservado : continuar no carrinho
-reservado --> aguardando : gerar Pix ou link de cartão
+reservado --> aguardando : QR do Pix ou link\ndo cartão devolvido pela API
 reservado --> confirmado : total recalculado R$ 0,00 (HU-120)
 reservado --> expirado : prazo da reserva
 aguardando --> confirmado : aviso de pagamento válido
@@ -34,5 +34,9 @@ note right of expirado
   Os prazos vêm de RegrasVenda
   (configuráveis, HU-050) e ficam
   gravados no pedido.
+  Cada transição é um UPDATE
+  condicional na linha do pedido:
+  confirmar e expirar concorrentes
+  se serializam e só uma vence.
 end note
 @enduml

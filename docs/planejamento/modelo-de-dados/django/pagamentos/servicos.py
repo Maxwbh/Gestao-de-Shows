@@ -1,0 +1,142 @@
+"""Serviços de referência do pagamento (HU-050, HU-053, HU-121).
+
+Mostram, com o modelo de dados, a ordem das gravações e onde ficam as
+transações. A aplicação real acrescenta assinatura HMAC, logs e a fila.
+"""
+import secrets
+from datetime import timedelta
+
+from django.db import IntegrityError, transaction
+from django.db.models import F
+
+from cupons.models import Cupom, UsoCupom
+from eventos.models import Sessao
+from pedidos.models import Ingresso, Pedido
+
+from .models import AvisoPagamento, Cobranca
+
+
+class RecusaDaApi(Exception):
+    """A Cobranca-API recusou a criação (4xx): não adianta repetir igual."""
+
+
+class FalhaTemporaria(Exception):
+    """Timeout ou 5xx: o resultado é desconhecido; repetir com o mesmo txid."""
+
+
+def novo_txid():
+    # Pix: txid de 26 a 35 caracteres alfanuméricos, definido por quem cria a cobrança.
+    return secrets.token_hex(16)
+
+
+def gerar_pix(pedido, api, agora, prazo_para_pagar=timedelta(minutes=15)):
+    """Cria (ou retoma) a cobrança Pix do pedido. Devolve a Cobranca.
+
+    1. Transação curta: reaproveita a cobrança ``criando`` do pedido, se houver,
+       ou grava uma nova com txid próprio. Commit ANTES de chamar a API.
+    2. Chama a API com o txid (PUT /cob/{txid}: idempotente).
+    3. Sucesso: na mesma transação, cobrança ``criada`` e pedido
+       reservado → aguardando. Se a reserva venceu nesse meio-tempo, a cobrança
+       é cancelada (e cancelada na API).
+    """
+    with transaction.atomic():
+        aberta = Cobranca.objects.select_for_update().filter(pedido=pedido, situacao__in=["criando", "criada"]).first()
+        if aberta is not None and aberta.situacao == "criada":
+            return aberta  # QR já gerado (clique repetido): devolve o mesmo
+        cobranca = aberta
+        if cobranca is None:
+            try:
+                with transaction.atomic():
+                    cobranca = Cobranca.objects.create(
+                        pedido=pedido, meio="pix", valor=pedido.total, valor_cobrado=pedido.total,
+                        id_externo=novo_txid(), expira_em=agora + prazo_para_pagar,
+                    )
+            except IntegrityError:
+                # Outra aba criou ao mesmo tempo (único parcial): usa a dela.
+                cobranca = Cobranca.objects.get(pedido=pedido, situacao__in=["criando", "criada"])
+                if cobranca.situacao == "criada":
+                    return cobranca
+        Cobranca.objects.filter(pk=cobranca.pk).update(tentativas=F("tentativas") + 1)
+
+    try:
+        resposta = api.criar_pix(txid=cobranca.id_externo, valor=cobranca.valor_cobrado, expira_em=cobranca.expira_em)
+    except RecusaDaApi as erro:
+        Cobranca.objects.filter(pk=cobranca.pk, situacao="criando").update(situacao="falhou", erro=str(erro))
+        raise
+    except FalhaTemporaria as erro:
+        Cobranca.objects.filter(pk=cobranca.pk, situacao="criando").update(erro=str(erro))
+        raise
+
+    with transaction.atomic():
+        if Pedido.objects.iniciar_pagamento(pedido.pk, cobranca.expira_em, agora):
+            Cobranca.objects.filter(pk=cobranca.pk).update(situacao="criada", pix_copia_e_cola=resposta["copia_e_cola"])
+        else:
+            Cobranca.objects.filter(pk=cobranca.pk).update(situacao="cancelada", erro="reserva vencida antes do QR")
+            transaction.on_commit(lambda: api.cancelar(cobranca.id_externo))
+    cobranca.refresh_from_db()
+    return cobranca
+
+
+def processar_aviso(chave_evento, txid, valor_pago, payload, agora):
+    """Processa um aviso de pagamento já autenticado. Devolve o resultado gravado.
+
+    Tudo numa transação: o AvisoPagamento, a transição do pedido e os efeitos.
+    Falha = rollback de tudo (a API reenvia). Chave repetida = devolve o
+    resultado anterior, sem mudar nada.
+    """
+    anterior = AvisoPagamento.objects.filter(chave_evento=chave_evento).values_list("resultado", flat=True).first()
+    if anterior:
+        return anterior
+    try:
+        with transaction.atomic():
+            cobranca = Cobranca.objects.get(id_externo=txid)
+            aviso = AvisoPagamento.objects.create(
+                chave_evento=chave_evento, tipo="pix", cobranca=cobranca, payload=payload,
+                assinatura_valida=True, processado_em=agora,
+            )
+            pedido_id = cobranca.pedido_id
+            if valor_pago != cobranca.valor_cobrado:
+                resultado = AvisoPagamento.Resultado.DIVERGENTE
+            elif Pedido.objects.confirmar_pagamento(pedido_id, agora):
+                Cobranca.objects.filter(pk=cobranca.pk).update(situacao="paga", pago_em=agora, valor_pago=valor_pago)
+                UsoCupom.objects.filter(pedido_id=pedido_id, situacao="reservado").update(situacao="confirmado")
+                for item in Pedido.objects.get(pk=pedido_id).itens.filter(tipo="ingresso"):
+                    Ingresso.objects.create(
+                        item=item, sessao_id=item.sessao_id, codigo_curto=secrets.token_hex(4).upper(),
+                        qr_token=secrets.token_urlsafe(32), participante_nome=item.participante_nome,
+                        participante_email=item.participante_email,
+                    )
+                # transaction.on_commit(lambda: fila.enfileirar_emissao(pedido_id))
+                resultado = AvisoPagamento.Resultado.PROCESSADO
+            elif Pedido.objects.registrar_pago_apos_expirar(pedido_id):
+                Cobranca.objects.filter(pk=cobranca.pk).update(pago_em=agora, valor_pago=valor_pago)
+                resultado = AvisoPagamento.Resultado.APOS_EXPIRAR
+            else:
+                # Pedido já confirmado ou já na fila financeira por outro aviso.
+                resultado = AvisoPagamento.Resultado.DUPLICADO
+            AvisoPagamento.objects.filter(pk=aviso.pk).update(resultado=resultado)
+            return resultado
+    except IntegrityError:
+        # Outro processo gravou o mesmo aviso ao mesmo tempo: vale o resultado dele.
+        anterior = AvisoPagamento.objects.filter(chave_evento=chave_evento).values_list("resultado", flat=True).first()
+        if anterior is None:
+            raise
+        return anterior
+
+
+def expirar_pedido(pedido_id, agora):
+    """Worker: expira o pedido se o prazo gravado venceu e ninguém confirmou antes.
+
+    Só devolve lugares e usos de cupom se a transição venceu (1 linha).
+    """
+    with transaction.atomic():
+        if not Pedido.objects.expirar(pedido_id, agora):
+            return False
+        pedido = Pedido.objects.get(pk=pedido_id)
+        for item in pedido.itens.filter(tipo="ingresso"):
+            Sessao.objects.liberar_lugares(item.sessao_id, 1)
+        for uso in UsoCupom.objects.filter(pedido_id=pedido_id, situacao="reservado"):
+            UsoCupom.objects.filter(pk=uso.pk).update(situacao="devolvido")
+            Cupom.objects.devolver_uso(uso.cupom_id)
+        Cobranca.objects.filter(pedido_id=pedido_id, situacao__in=["criando", "criada"]).update(situacao="expirada")
+        return True

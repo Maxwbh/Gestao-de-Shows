@@ -1154,11 +1154,14 @@ CREATE TABLE public.pagamentos_cobranca (
     linha_digitavel character varying(60) NOT NULL,
     expira_em timestamp with time zone NOT NULL,
     situacao character varying(10) NOT NULL,
+    tentativas smallint NOT NULL,
+    erro text NOT NULL,
     pago_em timestamp with time zone,
     valor_pago numeric(12,2),
     pedido_id bigint NOT NULL,
     CONSTRAINT cobranca_parcelas_1_a_12 CHECK (((parcelas >= 1) AND (parcelas <= 12))),
-    CONSTRAINT pagamentos_cobranca_parcelas_check CHECK ((parcelas >= 0))
+    CONSTRAINT pagamentos_cobranca_parcelas_check CHECK ((parcelas >= 0)),
+    CONSTRAINT pagamentos_cobranca_tentativas_check CHECK ((tentativas >= 0))
 );
 
 -- Name: pagamentos_cobranca_id_seq; Type: SEQUENCE; Schema: public; Owner: -
@@ -2067,6 +2070,10 @@ CREATE INDEX cadastros_versaotextolegal_evento_id_3122efc1 ON public.cadastros_v
 
 CREATE INDEX cadastros_versaotextolegal_publicada_por_id_33648ec8 ON public.cadastros_versaotextolegal USING btree (publicada_por_id);
 
+-- Name: cobranca_criando_parada; Type: INDEX; Schema: public; Owner: -
+
+CREATE INDEX cobranca_criando_parada ON public.pagamentos_cobranca USING btree (situacao, atualizado_em);
+
 -- Name: comunicacao_comunicacaoagendada_evento_id_cb6b2924; Type: INDEX; Schema: public; Owner: -
 
 CREATE INDEX comunicacao_comunicacaoagendada_evento_id_cb6b2924 ON public.comunicacao_comunicacaoagendada USING btree (evento_id);
@@ -2577,7 +2584,7 @@ CREATE UNIQUE INDEX um_modelo_por_codigo_de_sistema ON public.comunicacao_modelo
 
 -- Name: uma_cobranca_aberta_por_pedido; Type: INDEX; Schema: public; Owner: -
 
-CREATE UNIQUE INDEX uma_cobranca_aberta_por_pedido ON public.pagamentos_cobranca USING btree (pedido_id) WHERE ((situacao)::text = 'criada'::text);
+CREATE UNIQUE INDEX uma_cobranca_aberta_por_pedido ON public.pagamentos_cobranca USING btree (pedido_id) WHERE ((situacao)::text = ANY ((ARRAY['criando'::character varying, 'criada'::character varying])::text[]));
 
 -- Name: uma_versao_vigente_por_texto; Type: INDEX; Schema: public; Owner: -
 

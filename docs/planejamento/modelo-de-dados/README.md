@@ -631,7 +631,9 @@ erDiagram
         varchar link_pagamento
         varchar linha_digitavel
         timestamptz expira_em
-        varchar situacao "criada paga expirada cancelada falhou"
+        varchar situacao "criando criada paga expirada cancelada falhou"
+        smallint tentativas
+        text erro
         timestamptz pago_em "opcional"
         numeric_12_2 valor_pago "opcional"
     }
@@ -868,7 +870,7 @@ erDiagram
 
 ### 5.1 Garantidas pelo banco
 
-Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) (17 testes, PostgreSQL 16).
+Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/projeto/tests_pagamento.py`](django/projeto/tests_pagamento.py) (25 testes, PostgreSQL 16; os de pagamento usam duas conexões em paralelo). [`django/pagamentos/servicos.py`](django/pagamentos/servicos.py) mostra, como referência, a ordem das gravações e as transações de gerar o Pix, processar o aviso e expirar o pedido.
 
 | Regra | Como | HU |
 |---|---|---|
@@ -883,8 +885,9 @@ Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) (17 testes, Pos
 | Total do pedido = subtotal − desconto + taxa; nunca negativo | `CHECK` no pedido e no item | [HU-131](../historias/EP10-marketing-e-comunicacao/HU-131-tipos-de-desconto.md), [HU-165](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) |
 | Kit sem taxa de conveniência | `CHECK (tipo = 'ingressos' OR taxa_conveniencia = 0)` | [HU-160](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) |
 | Uma entrada por ingresso | `Entrada.ingresso` único | [HU-070](../historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md) |
-| Mesmo aviso de pagamento processado uma vez | `AvisoPagamento.chave_evento` único | [HU-121](../historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md) |
-| Uma cobrança em aberto por pedido | Único parcial em `Cobranca.pedido` | [HU-053](../historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md) |
+| Confirmar e expirar ao mesmo tempo: só um vence | `Pedido.objects.confirmar_pagamento` / `expirar`: UPDATE condicional na linha do pedido (`WHERE situacao = …`); a segunda espera o bloqueio e reavalia. A expiração só devolve lugares e cupons se venceu | [HU-121](../historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md) |
+| Mesmo aviso de pagamento processado uma vez | `AvisoPagamento.chave_evento` único, gravado na mesma transação da transição do pedido: falha desfaz tudo e o reenvio reprocessa; repetido devolve o resultado gravado | [HU-121](../historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md) |
+| Uma cobrança em aberto por pedido, inclusive durante a criação | Único parcial em `Cobranca.pedido` com `situacao IN (criando, criada)`: timeout não abre uma segunda cobrança; a nova tentativa usa o mesmo txid | [HU-053](../historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md) |
 | Repetir a confirmação gratuita devolve o mesmo pedido | `Pedido.chave_idempotencia` único | [HU-120](../historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md) |
 | Uma versão vigente por texto legal (e por evento) | Único parcial em `VersaoTextoLegal` | [HU-172](../historias/EP15-cadastros-da-administracao/HU-172-politicas-e-textos-legais.md) |
 | Arrependimento nunca menor que 7 dias | `CHECK (prazo_arrependimento_dias >= 7)` | [HU-112](../historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md) |

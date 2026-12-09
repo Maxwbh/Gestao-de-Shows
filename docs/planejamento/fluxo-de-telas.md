@@ -535,11 +535,14 @@ flowchart TD
 │ [Voltar]                       [Gerar Pix]                                  │
 │  ▢▢▢ QR Code   [Copiar código Pix]           │
 │  Aguardando pagamento · pague até 16:47      │
+│  (antes do QR: "Gerando o Pix…" e, em erro,  │
+│   "Não foi possível gerar o Pix" [Tentar de  │
+│   novo] [Pagar com cartão])                  │
 └──────────────────────────────────────────────┘
 ```
 - Como na B02, o exemplo supõe taxa de conveniência de 10%. Sem taxa (padrão da Expressar), a linha não aparece.
 - Cupom inválido, expirado ou esgotado (inclusive o último uso levado por outra compra): mensagem com o motivo, o cupom sai e a tela mostra o **total recalculado**. Não há confirmação gratuita com cupom recusado: com total acima de R$ 0,00, o comprador escolhe o pagamento.
-- Pix: o vencimento é o prazo para pagar do pedido (`pagamento_expira_em`, padrão 15 min depois de gerar o Pix, configurável nas regras de venda, [HU-050](historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) e [HU-112](historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)). A tela mostra o horário ("pague até 16:47") e a contagem regressiva.
+- Pix: o vencimento é o prazo para pagar do pedido (`pagamento_expira_em`, padrão 15 min depois de gerar o Pix, configurável nas regras de venda, [HU-050](historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) e [HU-112](historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)). A tela mostra o horário ("pague até 16:47") e a contagem regressiva. Até o QR chegar, o pedido segue reservado e vale a contagem da reserva. Recusa: "Não foi possível gerar o Pix" com **Tentar de novo** ou outro meio. Sem resposta do banco: "Gerando o Pix…" com **Tentar de novo**, que repete a mesma cobrança, sem duplicar ([HU-053](historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md)).
 - Cupom de kit com outro cupom, ou na Meia: "Cupom não disponível para esta compra"; o cupom de kit não é aplicado ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)).
 - Só aparecem os meios de pagamento aceitos para ingressos (S02, [HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)).
 - Cartão: o comprador escolhe as parcelas aqui e paga num link do C6 ([HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md)); o cartão é digitado no site do banco e não passa pelo Gestão de Shows.

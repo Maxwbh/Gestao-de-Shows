@@ -12,9 +12,19 @@ class Cobranca(ModeloBase):
 
     Expira com o prazo para pagar (padrão 15 min, HU-050); ao expirar, o Pix ou
     o link é cancelado na Cobranca-API.
+
+    Criação (HU-053, HU-121): a linha nasce ``criando`` com o ``id_externo``
+    (txid) gerado aqui, ANTES de chamar a API, e é gravada (commit) antes da
+    chamada. A chamada usa esse txid (criação idempotente por txid), então
+    repetir depois de timeout não cria uma segunda cobrança no banco. Sucesso →
+    ``criada`` e o pedido passa a ``aguardando``. Recusa → ``falhou`` e o pedido
+    segue ``reservado``. Timeout ou erro 5xx → continua ``criando``: a nova
+    tentativa e a varredura consultam ou repetem com o mesmo txid. Enquanto não
+    há QR, vale o prazo da reserva (``Pedido.reserva_expira_em``).
     """
 
     class Situacao(models.TextChoices):
+        CRIANDO = "criando", "Criando na Cobranca-API"
         CRIADA = "criada", "Aguardando pagamento"
         PAGA = "paga", "Paga"
         EXPIRADA = "expirada", "Expirada"
@@ -34,15 +44,20 @@ class Cobranca(ModeloBase):
     link_pagamento = models.URLField(max_length=500, blank=True)
     linha_digitavel = models.CharField(max_length=60, blank=True, help_text="Boleto, Release 2")
     expira_em = models.DateTimeField()
-    situacao = models.CharField(max_length=10, choices=Situacao.choices, default=Situacao.CRIADA)
+    situacao = models.CharField(max_length=10, choices=Situacao.choices, default=Situacao.CRIANDO)
+    tentativas = models.PositiveSmallIntegerField(default=0, help_text="Chamadas de criação à API")
+    erro = models.TextField(blank=True, help_text="Último erro ou motivo da recusa")
     pago_em = models.DateTimeField(null=True, blank=True)
     valor_pago = Dinheiro(null=True, blank=True)
 
     class Meta:
         verbose_name = "cobrança"
+        indexes = [models.Index(fields=["situacao", "atualizado_em"], name="cobranca_criando_parada")]
         constraints = [
-            # Uma cobrança em aberto por pedido.
-            models.UniqueConstraint(fields=["pedido"], condition=Q(situacao="criada"), name="uma_cobranca_aberta_por_pedido"),
+            # Uma cobrança em aberto por pedido: criando ou criada (não abre outra no timeout).
+            models.UniqueConstraint(
+                fields=["pedido"], condition=Q(situacao__in=["criando", "criada"]), name="uma_cobranca_aberta_por_pedido"
+            ),
             models.CheckConstraint(condition=Q(parcelas__gte=1, parcelas__lte=12), name="cobranca_parcelas_1_a_12"),
         ]
 
@@ -52,6 +67,11 @@ class AvisoPagamento(models.Model):
 
     A chave única impede processar o mesmo aviso duas vezes; avisos duplicados
     ou fora de ordem ficam registrados com o resultado.
+
+    O aviso é gravado NA MESMA TRANSAÇÃO da transição do pedido e dos seus
+    efeitos (``pagamentos.servicos.processar_aviso``): se algo falhar, nada fica
+    gravado, a resposta é erro e a Cobranca-API reenvia. Um reenvio do mesmo
+    aviso esbarra na chave única e devolve o resultado já gravado, sem mudar nada.
     """
 
     class Resultado(models.TextChoices):

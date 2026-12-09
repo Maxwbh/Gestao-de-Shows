@@ -60,7 +60,9 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 | Reserva no checkout | Dois prazos de `RegrasVenda`, configuráveis: reserva (padrão 5 min) e pagamento após gerar o Pix ou o link do cartão (padrão 15 min). Gravados no pedido (`reserva_expira_em`, `pagamento_expira_em`); ao vencer, devolve lugares e usos de cupom | Worker assíncrono |
 | Uso de cupom | Reserva atômica do uso: `limite_usos IS NULL OR usos_feitos < limite_usos`; 0 linhas = cupom recusado, e o total é recalculado antes de confirmar | `Cupom.objects.reservar_uso` |
 | Compra com cupom de kit | Um cupom dá desconto em uma compra de um ingresso, uma única vez | Constraint única |
-| Eventos de pagamento | Chave única por evento recebido | Tabela + constraint |
+| Eventos de pagamento | Chave única por evento recebido, gravada na mesma transação da confirmação; reenvio devolve o resultado gravado | Tabela + constraint |
+| Confirmar × expirar | Transição do pedido por UPDATE condicional na linha (`WHERE situacao = …`): concorrentes se serializam e só uma vence; quem decide é o estado gravado | `Pedido.objects` + `transaction.atomic` |
+| Criação do Pix | Cobrança `criando` com txid próprio gravada antes da chamada; timeout repete com o mesmo txid; o pedido só passa a aguardando quando o QR chega | Único parcial + idempotência por txid |
 | Ingresso | QR com identificador + assinatura HMAC | `hmac` |
 | Valores e datas | Decimal/centavos; datas com fuso | `Decimal`, `DateTimeField` com fuso |
 | LGPD | CPF, CNPJ e celular guardados planos (usuário, 09/12/2026); máscara nas telas, menos na listagem do Financeiro (Lei Rouanet); acesso por perfil e auditoria | Campos de texto + permissões + auditoria |
