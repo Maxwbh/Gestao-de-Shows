@@ -1026,3 +1026,9 @@ pg_dump -s -O -x --no-comments gestao_shows > ../schema.sql
 ```
 
 As migrações geradas aqui servem só para validar o modelo e não são guardadas: o projeto da aplicação gera as suas.
+
+Imagens do DER para o canvas do protótipo (o canvas não desenha Mermaid): gere os PNGs em [`der/`](der/) com Node, Playwright e o pacote `mermaid`, depois atualize os quadros ([UML, passo 5](../uml/README.md#6-como-atualizar)):
+
+```bash
+node gerar_der_png.js
+```
