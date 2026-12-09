@@ -1035,10 +1035,11 @@ stateDiagram-v2
 
 5. **CPF, CNPJ e celular planos** (usuário, 09/12/2026), com o CPF completo na listagem do Financeiro (Lei Rouanet). A proteção vem do acesso por perfil ([HU-005](../historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)) e da auditoria das exportações ([HU-113](../historias/EP12-administracao-do-sistema-e-lgpd/HU-113-trilha-de-auditoria.md)).
 6. **Sem anonimização** (usuário, 09/12/2026): "Excluir minha conta" e a anonimização ficam para o futuro; o pedido de exclusão é registrado em `SolicitacaoPrivacidade` e tratado fora do sistema.
+7. **O estado do pedido decide o pagamento no limite do prazo** (usuário, 09/12/2026): aviso que chega com o pedido ainda "aguardando" confirma, mesmo segundos depois do prazo; depois de gravada a expiração, o pagamento vai para "pago após expirar" e é resolvido pelo Financeiro ([HU-121](../historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)).
 
 **Para validar**
 
-7. **Prazo de guarda** de pedidos e pagamentos: a validar com o jurídico ([requisitos não funcionais](../requisitos-nao-funcionais.md)).
+8. **Prazo de guarda** de pedidos e pagamentos: a validar com o jurídico ([requisitos não funcionais](../requisitos-nao-funcionais.md)).
 
 ## 10. Como atualizar
 
