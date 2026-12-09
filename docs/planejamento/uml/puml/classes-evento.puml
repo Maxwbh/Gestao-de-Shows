@@ -165,9 +165,11 @@ package "eventos" {
     ocupados : Integer
     ativa : Boolean
     --
-    + reservar(n): Boolean
-    + liberar(n)
+    + reservarLugares(n): Boolean
+    + liberarLugares(n)
     + disponiveis(): Integer
+    + evento(): Evento
+    + local(): Local
   }
   class JanelaVenda {
     {static} id : Long

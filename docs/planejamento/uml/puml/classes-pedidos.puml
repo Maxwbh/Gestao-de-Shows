@@ -34,10 +34,11 @@ package "pedidos" {
     cancelado_em : DataHora[0..1]
     chave_idempotencia : String[0..1] {unique}
     --
-    + iniciarPagamento(meio, parcelas): Cobranca
-    + confirmar()
-    + confirmarGratuito()
-    + expirar()
+    + iniciarPagamento(expiraEm): Boolean
+    + confirmarPagamento(): Boolean
+    + confirmarGratuito(): Boolean
+    + expirar(agora): Boolean
+    + registrarPagoAposExpirar(): Boolean
     + solicitarReembolso(itens)
   }
   enum PedidoTipo {
@@ -132,7 +133,8 @@ package "pagamentos" {
     pago_em : DataHora[0..1]
     valor_pago : Dinheiro[0..1]
     --
-    + criarNaCobrancaApi()
+    + gerarPix(pedido): Cobranca
+    + criarNaCobrancaApi(txid)
     + cancelar()
   }
   enum CobrancaMeio {
@@ -161,7 +163,7 @@ package "pagamentos" {
     resultado : AvisoPagamentoResultado
     detalhe : Texto
     --
-    + processar()
+    + processar(chaveEvento, txid, valor): Resultado
   }
   enum AvisoPagamentoResultado {
     pendente

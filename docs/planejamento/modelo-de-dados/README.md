@@ -870,7 +870,7 @@ erDiagram
 
 ### 5.1 Garantidas pelo banco
 
-Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/projeto/tests_pagamento.py`](django/projeto/tests_pagamento.py) (25 testes, PostgreSQL 16; os de pagamento usam duas conexões em paralelo). [`django/pagamentos/servicos.py`](django/pagamentos/servicos.py) mostra, como referência, a ordem das gravações e as transações de gerar o Pix, processar o aviso e expirar o pedido.
+Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/projeto/tests_pagamento.py`](django/projeto/tests_pagamento.py) (26 testes, PostgreSQL 16; os de pagamento usam duas conexões em paralelo). [`django/pagamentos/servicos.py`](django/pagamentos/servicos.py) mostra, como referência, a ordem das gravações e as transações de gerar o Pix, processar o aviso e expirar o pedido.
 
 | Regra | Como | HU |
 |---|---|---|
