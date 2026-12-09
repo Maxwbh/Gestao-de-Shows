@@ -152,8 +152,15 @@ class ItemPedido(ModeloBase):
 class Ingresso(ModeloBase):
     """Ingresso para entrada, com QR Code assinado (HU-056, HU-060, HU-122).
 
-    Criado na confirmação; a geração e o envio podem falhar e ser reprocessados
-    sem mudar o código nem o QR. Um ingresso = uma pessoa = uma entrada (HU-070).
+    É também o registro durável da tarefa de emissão (HU-121, HU-122): a
+    confirmação do pedido cria, NA MESMA TRANSAÇÃO, um Ingresso por item com
+    ``situacao = emitindo`` (código curto e token do QR já definidos). Depois do
+    commit (``transaction.on_commit``) a tarefa vai para a fila; se a fila ou o
+    worker falharem, a varredura periódica pega os ingressos ``emitindo`` ou
+    ``falha`` parados (índice ``situacao, atualizado_em``) e emite de novo, sem
+    mudar o código nem o QR. ``item`` é OneToOne: no máximo um ingresso por
+    unidade comprada, mesmo com avisos de pagamento repetidos.
+    Um ingresso = uma pessoa = uma entrada (HU-070).
     """
 
     class Situacao(models.TextChoices):
@@ -178,4 +185,7 @@ class Ingresso(ModeloBase):
     cancelado_em = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        indexes = [models.Index(fields=["sessao", "situacao"])]
+        indexes = [
+            models.Index(fields=["sessao", "situacao"]),
+            models.Index(fields=["situacao", "atualizado_em"], name="ingresso_emissao_pendente"),
+        ]

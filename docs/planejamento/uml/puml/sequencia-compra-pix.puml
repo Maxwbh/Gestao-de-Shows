@@ -1,6 +1,6 @@
 @startuml sequencia-compra-pix
 !include estilo.iuml
-title Sequência — Compra de ingressos com Pix (HU-050, HU-053, HU-056, HU-121)
+title Sequência — Compra de ingressos com Pix (HU-050, HU-053, HU-056, HU-121, HU-122)
 autonumber
 
 actor Comprador
@@ -14,10 +14,11 @@ participant "E-mail" as Mail
 
 Comprador -> Site : escolhe sessão e quantidades
 Site -> Ped : reservar(itens)
-Ped -> DB : UPDATE estoque SET ocupados = ocupados + n\nWHERE ocupados + n <= capacidade
+Ped -> DB : Sessao.objects.reservar_lugares:\nUPDATE sessao SET ocupados = ocupados + n\nWHERE ocupados + n <= capacidade do local da sessão
 alt há lugares
   DB --> Ped : 1 linha
-  Ped -> DB : Pedido(situacao = reservado, expira em 5 min)
+  Ped -> DB : Pedido(reservado,\nreserva_expira_em = agora + prazo da reserva)
+  note right of Ped : Prazos em RegrasVenda (HU-050):\nreserva padrão 5 min,\npagamento padrão 15 min; configuráveis.
   Ped --> Site : reserva com contagem regressiva
 else esgotado
   DB --> Ped : 0 linha
@@ -27,23 +28,32 @@ end
 Comprador -> Site : participantes, cupom, aceite da política
 Comprador -> Site : pagar com Pix
 Site -> Ped : fechar pedido (chave de idempotência)
+Ped -> DB : Pedido(aguardando,\npagamento_expira_em = agora + prazo para pagar)
 Ped -> Cob : criar cobrança Pix
-Cob -> API : POST cobrança (valor, txid, vencimento 15 min)
+Cob -> API : POST cobrança (valor, txid,\nvencimento = pagamento_expira_em)
 API --> Cob : copia-e-cola e QR
-Cob -> DB : Cobranca(criada); Pedido(aguardando)
-Site --> Comprador : QR do Pix
+Cob -> DB : Cobranca(criada)
+Site --> Comprador : QR do Pix e "Pague até 16:47"
 
 Comprador -> API : paga no app do banco
 API -> Cob : aviso de pagamento (assinado HMAC)
 Cob -> Cob : confere assinatura, valor e txid
 Cob -> DB : INSERT AvisoPagamento (chave_evento única)
 alt aviso novo e pedido aguardando
-  Cob -> DB : Cobranca(paga); Pedido(confirmado)\nUsoCupom(confirmado)
-  Cob -> W : enfileirar emissão
+  group mesma transação
+    Cob -> DB : Cobranca(paga); Pedido(confirmado);\nUsoCupom(confirmado)
+    Cob -> DB : Ingresso(emitindo) por item\n(registro durável da emissão)
+  end
+  Cob -> W : on_commit: enfileirar emissão
   Cob --> API : 200
   W -> DB : Ingresso(emitindo → disponível)\ncódigo curto + token do QR
   W -> Mail : e-mail com os ingressos
 else aviso repetido
   Cob --> API : 200 (ignorado, duplicado)
 end
+
+== Recuperação (worker caiu ou fila perdeu a tarefa) ==
+W -> DB : varredura periódica: Ingresso em emitindo\nhá mais de N min, ou em falha (índice situacao, atualizado_em)
+W -> DB : Ingresso(emitindo → disponível)
+note right of W : A emissão é idempotente: o item tem\num só Ingresso (OneToOne). Falha\nrepetida vai para reprocessar (HU-122).
 @enduml

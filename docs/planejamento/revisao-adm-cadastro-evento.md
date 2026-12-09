@@ -12,7 +12,7 @@ Caso Expressar: sessões em 19 e 20/12/2026, UNIFEMM com 600 lugares por sessão
 |---|---|---|
 | T01 · [HU-011](historias/EP02-gestao-de-eventos/HU-011-status-do-evento.md), 141 | Criar evento, continuar rascunho e abrir painel eram a mesma ação | **Feito.** "Meus eventos" separa "Criar evento", "Continuar rascunho" (com etapa e "Salvo às …") e "Abrir painel" |
 | T02/T03 · [HU-010](historias/EP02-gestao-de-eventos/HU-010-criar-evento.md), 015, 140, 143 | O checklist considerava nome, categoria e sessões sempre válidos | **Feito.** O checklist é calculado com os dados; cada pendência diz o que falta e abre a etapa com o campo marcado. "Voltar à revisão" volta direto ao ⓸ |
-| T03 · [HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), 020 | Capacidade da sessão sem limite do local | **Feito.** Capacidade por sessão é um campo único do evento; acima do local fica em vermelho com o limite e o checklist aponta o campo |
+| T03 · [HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), 020 | Capacidade da sessão sem limite do local | **Feito.** ~~Capacidade por sessão é um campo único do evento~~ **Substituído em 09/12/2026:** cada sessão escolhe o local e a capacidade é só a do local; sessão sem local fica em vermelho e o checklist aponta o campo |
 | T04 · [HU-030](historias/EP04-ingressos/HU-030-tipos-de-ingresso.md), 032, 144 | "Adicionar ingresso" não usava os parâmetros | **Feito.** Modelos preenchem o formulário; a Meia segue a regra cadastrada. O gerador de lotes saiu: não existe lote (04/12/2026) |
 | T05 · [HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md), 012, 143 | Conta de recebimento exigida para qualquer ingresso | **Feito.** Checklist em dois grupos: "Para publicar" (bloqueia) e "Para abrir as vendas" (não bloqueia) |
 | T05/E01 · [HU-012](historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md), 147, 181 | Publicação e vendas misturadas | **Feito.** Três estados separados (página, kits, ingressos) com Agendada, Aberta ou Fechada, data em texto e motivo do bloqueio; "Abrir só a venda de kits" |
@@ -27,11 +27,11 @@ Caso Expressar: sessões em 19 e 20/12/2026, UNIFEMM com 600 lugares por sessão
 - Publicar não exige ingresso; a venda de kits vem antes (kits ~90 dias antes, por ~30 dias; ingressos 30 a 40 dias antes). O calendário é editável.
 - Checklist em dois grupos: "Para publicar" (nome e categoria, imagem, sessões e local) e "Para abrir as vendas" (conta testada, 1 kit, 1 ingresso).
 - Máximo de Meias começa vazio; abaixo de 40% é só alerta.
-- Mudança depois de vendas (local, capacidade, data) mostra aviso; capacidade menor que os ingressos comprados mostra aviso importante. O administrador trata fora do sistema.
+- Mudança depois de vendas (local ou data da sessão, capacidade do local) mostra aviso; capacidade menor que os ingressos comprados mostra aviso importante. O administrador trata fora do sistema.
 - Kit com desconto a definir bloqueia a abertura da venda de ingressos, manual ou agendada, até o administrador definir o desconto ([HU-162](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md), [HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)). O prazo é sempre a abertura da venda de ingressos; com ela aberta, não se cria kit "a definir"; definido depois da data agendada, a confirmação oferece "Abrir a venda de ingressos agora".
 - Fechamento manual tem prioridade sobre o agendamento. "Abrir venda" manual vale mesmo depois do fim do período; só é bloqueado com evento em rascunho.
 - Cadastro de local completo ([HU-020](historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md)), inclusive fuso horário.
-- Cada sessão só muda data e hora; capacidade por sessão, ingresso, preços e Meia são do evento e valem para todas ([HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)). O estoque é independente por sessão.
+- Cada sessão muda data, hora e local (local por sessão desde 09/12/2026); ingresso, preços e Meia são do evento e valem para todas. A capacidade é só do local ([HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)). O estoque é independente por sessão.
 
 ## Pendente
 

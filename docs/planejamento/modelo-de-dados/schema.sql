@@ -742,7 +742,6 @@ CREATE TABLE public.eventos_evento (
     descricao text NOT NULL,
     classificacao character varying(2) NOT NULL,
     fuso_horario character varying(40) NOT NULL,
-    capacidade_por_sessao integer,
     status character varying(20) NOT NULL,
     visibilidade character varying(10) NOT NULL,
     publicar_em timestamp with time zone,
@@ -757,8 +756,6 @@ CREATE TABLE public.eventos_evento (
     cancelado_por_id bigint,
     categoria_id bigint,
     criado_por_id bigint NOT NULL,
-    local_id bigint,
-    CONSTRAINT eventos_evento_capacidade_por_sessao_check CHECK ((capacidade_por_sessao >= 0)),
     CONSTRAINT eventos_evento_etapa_assistente_check CHECK ((etapa_assistente >= 0)),
     CONSTRAINT eventos_evento_limite_ingressos_por_pedido_check CHECK ((limite_ingressos_por_pedido >= 0))
 );
@@ -860,6 +857,7 @@ CREATE TABLE public.eventos_sessao (
     ocupados integer NOT NULL,
     ativa boolean NOT NULL,
     evento_id bigint NOT NULL,
+    local_id bigint NOT NULL,
     CONSTRAINT eventos_sessao_ocupados_check CHECK ((ocupados >= 0)),
     CONSTRAINT sessao_termino_apos_inicio CHECK (((termino IS NULL) OR (termino > inicio)))
 );
@@ -965,7 +963,7 @@ CREATE TABLE public.ingressos_tipoingresso (
     nome character varying(120) NOT NULL,
     descricao character varying(300) NOT NULL,
     preco_inteira numeric(12,2) NOT NULL,
-    quantidade_por_sessao integer NOT NULL,
+    quantidade_por_sessao integer,
     limite_por_pedido smallint NOT NULL,
     venda_inicio timestamp with time zone,
     venda_fim timestamp with time zone,
@@ -2220,10 +2218,6 @@ CREATE INDEX eventos_evento_categoria_id_7b40fd15 ON public.eventos_evento USING
 
 CREATE INDEX eventos_evento_criado_por_id_ffab3ed2 ON public.eventos_evento USING btree (criado_por_id);
 
--- Name: eventos_evento_local_id_76df0147; Type: INDEX; Schema: public; Owner: -
-
-CREATE INDEX eventos_evento_local_id_76df0147 ON public.eventos_evento USING btree (local_id);
-
 -- Name: eventos_evento_slug_394bd2b6_like; Type: INDEX; Schema: public; Owner: -
 
 CREATE INDEX eventos_evento_slug_394bd2b6_like ON public.eventos_evento USING btree (slug varchar_pattern_ops);
@@ -2248,6 +2242,10 @@ CREATE INDEX eventos_janelavenda_evento_id_115ff629 ON public.eventos_janelavend
 
 CREATE INDEX eventos_sessao_evento_id_022ea4b2 ON public.eventos_sessao USING btree (evento_id);
 
+-- Name: eventos_sessao_local_id_c4f9444f; Type: INDEX; Schema: public; Owner: -
+
+CREATE INDEX eventos_sessao_local_id_c4f9444f ON public.eventos_sessao USING btree (local_id);
+
 -- Name: financeiro_itemreembolso_item_id_564947b5; Type: INDEX; Schema: public; Owner: -
 
 CREATE INDEX financeiro_itemreembolso_item_id_564947b5 ON public.financeiro_itemreembolso USING btree (item_id);
@@ -2267,6 +2265,10 @@ CREATE INDEX financeiro_reembolso_pedido_id_ba01daef ON public.financeiro_reembo
 -- Name: financeiro_reembolso_solicitado_por_id_ab0103bb; Type: INDEX; Schema: public; Owner: -
 
 CREATE INDEX financeiro_reembolso_solicitado_por_id_ab0103bb ON public.financeiro_reembolso USING btree (solicitado_por_id);
+
+-- Name: ingresso_emissao_pendente; Type: INDEX; Schema: public; Owner: -
+
+CREATE INDEX ingresso_emissao_pendente ON public.pedidos_ingresso USING btree (situacao, atualizado_em);
 
 -- Name: ingressos_estoquesessao_sessao_id_c1f284d7; Type: INDEX; Schema: public; Owner: -
 
@@ -2764,11 +2766,6 @@ ALTER TABLE ONLY public.eventos_evento
 ALTER TABLE ONLY public.eventos_evento
     ADD CONSTRAINT eventos_evento_criado_por_id_ffab3ed2_fk_contas_usuario_id FOREIGN KEY (criado_por_id) REFERENCES public.contas_usuario(id) DEFERRABLE INITIALLY DEFERRED;
 
--- Name: eventos_evento eventos_evento_local_id_76df0147_fk_cadastros_local_id; Type: FK CONSTRAINT; Schema: public; Owner: -
-
-ALTER TABLE ONLY public.eventos_evento
-    ADD CONSTRAINT eventos_evento_local_id_76df0147_fk_cadastros_local_id FOREIGN KEY (local_id) REFERENCES public.cadastros_local(id) DEFERRABLE INITIALLY DEFERRED;
-
 -- Name: eventos_historicostatusevento eventos_historicosta_evento_id_7a8dd55e_fk_eventos_e; Type: FK CONSTRAINT; Schema: public; Owner: -
 
 ALTER TABLE ONLY public.eventos_historicostatusevento
@@ -2793,6 +2790,11 @@ ALTER TABLE ONLY public.eventos_janelavenda
 
 ALTER TABLE ONLY public.eventos_sessao
     ADD CONSTRAINT eventos_sessao_evento_id_022ea4b2_fk_eventos_evento_id FOREIGN KEY (evento_id) REFERENCES public.eventos_evento(id) DEFERRABLE INITIALLY DEFERRED;
+
+-- Name: eventos_sessao eventos_sessao_local_id_c4f9444f_fk_cadastros_local_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+ALTER TABLE ONLY public.eventos_sessao
+    ADD CONSTRAINT eventos_sessao_local_id_c4f9444f_fk_cadastros_local_id FOREIGN KEY (local_id) REFERENCES public.cadastros_local(id) DEFERRABLE INITIALLY DEFERRED;
 
 -- Name: financeiro_itemreembolso financeiro_itemreemb_item_id_564947b5_fk_pedidos_i; Type: FK CONSTRAINT; Schema: public; Owner: -
 

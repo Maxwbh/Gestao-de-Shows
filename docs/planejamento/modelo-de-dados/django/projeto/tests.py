@@ -33,9 +33,9 @@ class Base(TestCase):
         cls.categoria = CategoriaEvento.objects.create(nome="Dança")
         cls.evento = Evento.objects.create(
             nome="Festival Expressar 2026", slug="festival-expressar-2026", categoria=cls.categoria,
-            local=cls.local, capacidade_por_sessao=600, criado_por=cls.adm,
+            criado_por=cls.adm,
         )
-        cls.sessao = Sessao.objects.create(evento=cls.evento, inicio=cls.agora + timedelta(days=10))
+        cls.sessao = Sessao.objects.create(evento=cls.evento, local=cls.local, inicio=cls.agora + timedelta(days=10))
         cls.inteira = TipoEntrada.objects.create(nome="Inteira", regra_preco="percentual", percentual_inteira=100)
         cls.tipo = TipoIngresso.objects.create(
             evento=cls.evento, nome="Ingresso do espetáculo", preco_inteira=Decimal("80"), quantidade_por_sessao=600
@@ -69,12 +69,24 @@ class RegrasDoBanco(Base):
 
     def test_baixa_atomica_nao_vende_acima_da_capacidade(self):
         Sessao.objects.filter(pk=self.sessao.pk).update(ocupados=599)
-        cap = self.evento.capacidade_por_sessao
         # Pedido de 2 com 1 lugar livre: a baixa condicional não altera nada.
-        n = Sessao.objects.filter(pk=self.sessao.pk, ocupados__lte=cap - 2).update(ocupados=F("ocupados") + 2)
-        self.assertEqual(n, 0)
-        n = Sessao.objects.filter(pk=self.sessao.pk, ocupados__lte=cap - 1).update(ocupados=F("ocupados") + 1)
-        self.assertEqual(n, 1)
+        self.assertFalse(Sessao.objects.reservar_lugares(self.sessao.pk, 2))
+        self.assertTrue(Sessao.objects.reservar_lugares(self.sessao.pk, 1))
+        self.assertFalse(Sessao.objects.reservar_lugares(self.sessao.pk, 1))
+
+    def test_capacidade_vem_do_local_de_cada_sessao(self):
+        sede = Local.objects.create(
+            nome="Sede da Expressar", cep="35700-000", logradouro="Rua A", cidade="Sete Lagoas", uf="MG",
+            capacidade_maxima=120,
+        )
+        # Mesmo evento, outra data e outro local: cada sessão vende até a capacidade do seu local.
+        sede_sessao = Sessao.objects.create(evento=self.evento, local=sede, inicio=self.agora + timedelta(days=11))
+        self.assertTrue(Sessao.objects.reservar_lugares(sede_sessao.pk, 120))
+        self.assertFalse(Sessao.objects.reservar_lugares(sede_sessao.pk, 1))
+        self.assertTrue(Sessao.objects.reservar_lugares(self.sessao.pk, 600))
+        # A capacidade mora só no local: aumentar o local libera lugares nas sessões dele.
+        Local.objects.filter(pk=sede.pk).update(capacidade_maxima=121)
+        self.assertTrue(Sessao.objects.reservar_lugares(sede_sessao.pk, 1))
 
     def test_kit_nao_vende_acima_do_estoque(self):
         self.assertRecusa(lambda: Kit.objects.filter(pk=self.kit.pk).update(ocupados=3))
@@ -84,6 +96,19 @@ class RegrasDoBanco(Base):
                                      valor_desconto=10, limite_usos=1)
         Cupom.objects.filter(pk=cupom.pk).update(usos_feitos=1)
         self.assertRecusa(lambda: Cupom.objects.filter(pk=cupom.pk).update(usos_feitos=F("usos_feitos") + 1))
+
+    def test_reserva_de_uso_trata_cupom_ilimitado(self):
+        ilimitado = Cupom.objects.create(codigo="AMIGOS", origem="promocional", tipo_desconto="percentual",
+                                         valor_desconto=10)
+        self.assertIsNone(ilimitado.limite_usos)
+        for _ in range(3):
+            self.assertTrue(Cupom.objects.reservar_uso(ilimitado.pk))
+        limitado = Cupom.objects.create(codigo="UM-SO", origem="promocional", tipo_desconto="percentual",
+                                        valor_desconto=10, limite_usos=1)
+        self.assertTrue(Cupom.objects.reservar_uso(limitado.pk))
+        self.assertFalse(Cupom.objects.reservar_uso(limitado.pk))
+        Cupom.objects.filter(pk=ilimitado.pk).update(situacao="pausado")
+        self.assertFalse(Cupom.objects.reservar_uso(ilimitado.pk))
 
     def test_codigo_de_cupom_unico_sem_diferenciar_maiusculas(self):
         Cupom.objects.create(codigo="VIP20", origem="promocional", tipo_desconto="percentual", valor_desconto=20)

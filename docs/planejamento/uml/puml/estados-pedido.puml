@@ -3,8 +3,8 @@
 title Estados — Pedido (HU-050, HU-053, HU-063, HU-082, HU-120, HU-121)
 hide empty description
 
-state "Reservado\n(5 min)" as reservado
-state "Aguardando pagamento\n(15 min)" as aguardando
+state "Reservado\n(reserva_expira_em;\npadrão 5 min)" as reservado
+state "Aguardando pagamento\n(pagamento_expira_em;\npadrão 15 min)" as aguardando
 state "Confirmado" as confirmado
 state "Expirado" as expirado
 state "Pago após expirar" as pago_apos_expirar
@@ -14,7 +14,7 @@ state "Cancelado" as cancelado
 
 [*] --> reservado : continuar no carrinho
 reservado --> aguardando : gerar Pix ou link de cartão
-reservado --> confirmado : total R$ 0,00 (HU-120)
+reservado --> confirmado : total recalculado R$ 0,00 (HU-120)
 reservado --> expirado : prazo da reserva
 aguardando --> confirmado : aviso de pagamento válido
 aguardando --> expirado : prazo para pagar
@@ -31,5 +31,8 @@ cancelado --> [*]
 note right of expirado
   Ao expirar, devolve os lugares
   e os usos de cupom reservados.
+  Os prazos vêm de RegrasVenda
+  (configuráveis, HU-050) e ficam
+  gravados no pedido.
 end note
 @enduml

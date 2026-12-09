@@ -23,6 +23,7 @@ Comprador -> Site : paga (meio liberado para kits)
 Site -> Cob : criar cobrança
 Cob -> API : POST cobrança
 API -> Cob : aviso de pagamento (HMAC)
+group mesma transação
 Cob -> DB : Pedido(confirmado)
 Cob -> Cup : gerar cupons do kit
 loop cada ItemKit
@@ -33,5 +34,6 @@ loop cada ItemKit
     Cup -> DB : situacao = ativo
   end
 end
-Cup -> Mail : e-mail com os códigos dos cupons
+end
+Cup -> Mail : on_commit: e-mail com os códigos dos cupons
 @enduml

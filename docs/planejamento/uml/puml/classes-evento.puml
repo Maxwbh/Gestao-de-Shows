@@ -86,7 +86,6 @@ package "eventos" {
     descricao : Texto
     classificacao : EventoClassificacao
     fuso_horario : String
-    capacidade_por_sessao : Integer[0..1]
     status : EventoStatus
     visibilidade : EventoVisibilidade
     publicar_em : DataHora[0..1]
@@ -215,7 +214,7 @@ package "ingressos" {
     nome : String
     descricao : String
     preco_inteira : Dinheiro
-    quantidade_por_sessao : Integer
+    quantidade_por_sessao : Integer[0..1]
     limite_por_pedido : Integer
     venda_inicio : DataHora[0..1]
     venda_fim : DataHora[0..1]
@@ -252,13 +251,13 @@ class Usuario <<contas>> #F4F7FC
 VersaoTextoLegal "*" --> "0..1" Evento : evento
 VersaoTextoLegal "*" --> "0..1" Usuario : publicada_por
 Evento "*" --> "0..1" CategoriaEvento : categoria
-Evento "*" --> "0..1" Local : local
 Evento "*" --> "0..1" Usuario : cancelado_por
 Evento "*" --> "1" Usuario : criado_por
 Evento "1" *-- "*" HistoricoStatusEvento : evento
 HistoricoStatusEvento "*" --> "0..1" Usuario : usuario
 Evento "1" *-- "*" ImagemEvento : evento
 Evento "1" *-- "*" Sessao : evento
+Sessao "*" --> "1" Local : local
 Evento "1" *-- "*" JanelaVenda : evento
 Adiamento "*" --> "1" Evento : evento
 Adiamento "*" --> "1" Usuario : feito_por
