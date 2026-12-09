@@ -10,6 +10,7 @@ Criado em 09/12/2026 para começar o código do MVP. Segue a [arquitetura aprova
 | Primeiro marco | Venda de ingressos com Pix, de ponta a ponta |
 | Interface | Templates Django + HTMX, no mesmo projeto (sem SPA) |
 | Stack | Django 5.2 LTS, Python 3.13 e PostgreSQL 16, as mesmas versões dos testes do [modelo de dados](modelo-de-dados/README.md) |
+| Worker | Celery com Redis: worker e beat (usuário, 09/12/2026) |
 
 **Ordem das entregas.** A escola vende os kits antes dos ingressos, por isso a [estimativa](estimativa.md#entregas-na-ordem-da-escola) põe a venda de kits como a primeira entrega **em produção**. O primeiro marco de código é a venda de ingressos com Pix porque é a [primeira entrega de ponta a ponta](roadmap.md#release-1--mvp-vender-e-validar-ingressos) do roadmap e monta o núcleo que o kit também usa: pedido, reserva, Pix, confirmação e emissão. Esse marco fica em homologação e **não abre venda ao público**. O que vai para produção primeiro é a entrega A (marcos 1 e 2 juntos), antes da abertura da venda de kits.
 
@@ -18,7 +19,7 @@ Criado em 09/12/2026 para começar o código do MVP. Segue a [arquitetura aprova
 ```
 app/
   manage.py
-  config/             settings (base, dev, test, prod), urls, celery ou django-q
+  config/             settings (base, dev, test, prod), urls, celery.py
   comum/ contas/ configuracoes/ cadastros/ eventos/ ingressos/ kits/ cupons/
   pedidos/ pagamentos/ financeiro/ portaria/ comunicacao/ privacidade/
     models.py         vindo do planejamento
@@ -27,12 +28,12 @@ app/
   integracoes/cobranca_api/   cliente da Cobranca-API, com implementação falsa para dev e testes
   templates/          base, componentes HTMX e identidade M&S
   static/
-  requirements/       base.txt, dev.txt (pip-tools, versões fixas)
-docker-compose.yml    web, db (PostgreSQL 16), redis, worker
+  requirements/       base.in (dependências diretas), base.txt (versões fixas), dev.txt
+docker-compose.yml    web, db (PostgreSQL 16), redis, worker e beat do Celery
 .github/workflows/    lint, testes no PostgreSQL e checagem de migrações
 ```
 
-**Reaproveitamento do planejamento.** Os 14 módulos em [`modelo-de-dados/django/`](modelo-de-dados/django/) passam para `app/` com os `models.py`, os serviços (`pedidos/servicos.py`, `cupons/servicos.py`, `pagamentos/servicos.py`) e os 54 testes. Em `app/` as migrações **entram no Git** (hoje são ignoradas no planejamento). Depois da cópia, o código vive só em `app/`; os diagramas e o `schema.sql` passam a ser gerados a partir dele.
+**Reaproveitamento do planejamento (feito no marco 0).** Os 14 módulos saíram de `modelo-de-dados/django/` e foram para [`app/`](../../app/) com os `models.py`, os serviços (`pedidos/servicos.py`, `cupons/servicos.py`, `pagamentos/servicos.py`) e os 54 testes, agora em `app/tests/`. As migrações **entram no Git**. O código vive só em `app/`; os geradores do DER e dos diagramas de classes ficaram em [`modelo-de-dados/`](modelo-de-dados/) e leem os modelos de `app/`.
 
 ## Marcos
 
@@ -46,16 +47,20 @@ As durações vêm da [estimativa](estimativa.md) (Django, 1 desenvolvedor sêni
 | 3. Venda de ingressos completa | B | 33 |
 | 4. Dia do evento | C | 18 |
 
-### Marco 0 — Base
+### Marco 0 — Base (feito em 09/12/2026)
 
 - Projeto em `app/` com os 14 módulos, settings por ambiente e segredos só por variável de ambiente.
 - `docker compose up` sobe web, PostgreSQL 16, Redis e worker; `make test` roda os testes.
 - GitHub Actions: lint (ruff), testes no PostgreSQL 16, `makemigrations --check`.
-- Modelos, serviços e testes copiados do planejamento; migrações iniciais geradas e versionadas.
-- Login com `contas.Usuario` (e-mail), Django Admin restrito para suporte, layout base com a identidade M&S.
-- Log estruturado sem CPF completo; registro de erros (ferramenta a escolher).
+- Modelos, serviços e testes movidos do planejamento; migrações iniciais geradas e versionadas.
+- Login com `contas.Usuario` (e-mail) em `/entrar/`, Django Admin em `/suporte/` só para a equipe, layout base com os tokens da M&S e HTMX 2.0.4 servido pela própria aplicação.
+- `/saude/` consulta o banco (healthcheck do Compose e do monitor externo); tarefa `comum.tasks.ping` confere o worker.
+- Produção: HTTPS obrigatório, cookies seguros, HSTS, `check --deploy` no CI.
+- Log em uma linha por evento, sem dados pessoais. Registro de erros: ferramenta a escolher (marco 2).
 
 **Pronto quando:** os 54 testes passam no CI e um ambiente novo sobe com um comando.
+
+**Resultado:** 61 testes (os 54 do modelo e 7 do esqueleto) passam localmente e dentro do contêiner; `docker compose up` sobe os cinco serviços com o web saudável, e o worker executou a tarefa de teste. O CI roda na primeira subida desta branch.
 
 ### Marco 1 — Venda de ingressos com Pix
 
@@ -104,7 +109,7 @@ Check-in por QR e manual ([HU-070](historias/EP08-check-in-e-credenciamento/HU-0
 
 | Decisão | Precisa estar decidida antes de | Situação |
 |---|---|---|
-| Worker: Celery ou Django-Q | Marco 1 (expiração e emissão) | Em aberto ([roadmap](roadmap.md#decisões-em-aberto), item 1) |
+| ~~Worker: Celery ou Django-Q~~ | Marco 1 (expiração e emissão) | Decidido: Celery com Redis (09/12/2026) |
 | Hospedagem da aplicação e da Cobranca-API | Homologação do marco 1 | Em aberto |
 | Convênio e sandbox do banco (C6 recomendado) | Pronto do marco 1 | Em aberto (item 2) |
 | Domínio de e-mail com SPF, DKIM e DMARC | Homologação do marco 1 | Em aberto |
@@ -113,8 +118,10 @@ Check-in por QR e manual ([HU-070](historias/EP08-check-in-e-credenciamento/HU-0
 
 ## Primeiros passos
 
-1. Criar `app/` com o esqueleto do marco 0 e o Docker Compose.
-2. Copiar os modelos, serviços e testes do planejamento; gerar e versionar as migrações.
-3. Ligar o CI e confirmar os 54 testes verdes.
-4. Decidir o worker e começar o marco 1 pelo cadastro do evento (o administrador vem primeiro, como no [roadmap](roadmap.md)).
+Como rodar: veja o [README](../../README.md#como-rodar).
+
+1. ~~Criar `app/` com o esqueleto do marco 0 e o Docker Compose.~~ Feito.
+2. ~~Copiar os modelos, serviços e testes do planejamento; gerar e versionar as migrações.~~ Feito.
+3. ~~Ligar o CI e confirmar os testes verdes.~~ Feito.
+4. Começar o marco 1 pelo cadastro do evento (o administrador vem primeiro, como no [roadmap](roadmap.md)).
 5. Pedir já o acesso ao sandbox do banco: é o maior risco de prazo ([estimativa](estimativa.md#riscos-que-mexem-no-número)).

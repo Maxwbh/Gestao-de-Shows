@@ -58,7 +58,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 
 ## Decisões em aberto
 
-1. Escolher a hospedagem da aplicação e da Cobranca-API, e o worker (Celery ou Django-Q).
+1. Escolher a hospedagem da aplicação e da Cobranca-API. ~~Worker (Celery ou Django-Q).~~ Decidido em 09/12/2026: Celery com Redis ([plano de implementação](plano-de-implementacao.md)).
 2. Confirmar o banco único (C6 recomendado, por ser o único com cartão), o convênio, as taxas reais do contrato C6, a tarifa do Pix e o fluxo de estorno do cartão.
 3. ~~Cobrar ou não taxa de conveniência do comprador.~~ Decidido: configurável na produtora; a Expressar não cobra (padrão).
 4. Política de cancelamento (prazo mínimo antes do evento) — validar com jurídico.

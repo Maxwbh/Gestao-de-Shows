@@ -1,0 +1,30 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Gestão de Shows{% endblock %}</title>
+  <link rel="icon" href="{% static 'marca/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'marca/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <script src="{% static 'htmx.min.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <header class="topo">
+    <a href="{% url 'inicio' %}" class="marca"><img src="{% static 'marca/assinatura.svg' %}" alt="M&amp;S do Brasil" height="32"></a>
+    <nav aria-label="Conta">
+      {% if user.is_authenticated %}
+        <span>{{ user.nome }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sair</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Entrar</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main id="conteudo">
+    {% for m in messages %}<p class="aviso aviso-{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>
