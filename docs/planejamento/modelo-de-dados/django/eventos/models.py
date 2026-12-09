@@ -1,0 +1,178 @@
+"""Eventos, sessões e janelas de venda — EP02 (HU-010 a 019, 140 a 148, 181)."""
+from django.db import models
+from django.db.models import F, Q
+
+from comum.models import Dinheiro, ModeloBase
+
+
+class Evento(ModeloBase):
+    class Status(models.TextChoices):
+        """Status simples no MVP (HU-011)."""
+
+        RASCUNHO = "rascunho", "Rascunho"
+        PUBLICADO = "publicado", "Publicado"
+        VENDAS_ENCERRADAS = "vendas_encerradas", "Vendas encerradas"
+        REALIZADO = "realizado", "Realizado"
+        CANCELADO = "cancelado", "Cancelado"
+
+    class Visibilidade(models.TextChoices):
+        PUBLICO = "publico", "Público (vitrine)"
+        PRIVADO = "privado", "Privado (só por link, HU-148)"
+
+    class Classificacao(models.TextChoices):
+        LIVRE = "L", "Livre"
+        A10 = "10", "10 anos"
+        A12 = "12", "12 anos"
+        A14 = "14", "14 anos"
+        A16 = "16", "16 anos"
+        A18 = "18", "18 anos"
+
+    nome = models.CharField(max_length=160)
+    slug = models.SlugField(max_length=180, unique=True)
+    descricao = models.TextField(blank=True, help_text="Texto rico (HTML sanitizado)")
+    categoria = models.ForeignKey("cadastros.CategoriaEvento", on_delete=models.PROTECT, null=True, blank=True)
+    classificacao = models.CharField(max_length=2, choices=Classificacao.choices, default=Classificacao.LIVRE)
+    local = models.ForeignKey("cadastros.Local", on_delete=models.PROTECT, null=True, blank=True)
+    fuso_horario = models.CharField(max_length=40, default="America/Sao_Paulo")
+    # Capacidade única do evento, igual para todas as sessões; padrão = capacidade do local (HU-015).
+    capacidade_por_sessao = models.PositiveIntegerField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.RASCUNHO)
+    visibilidade = models.CharField(max_length=10, choices=Visibilidade.choices, default=Visibilidade.PUBLICO)
+    # Publicação agendada e efetiva (HU-012, HU-147).
+    publicar_em = models.DateTimeField(null=True, blank=True)
+    publicado_em = models.DateTimeField(null=True, blank=True)
+    # Rascunho do assistente (HU-141): etapa em que parou.
+    etapa_assistente = models.PositiveSmallIntegerField(default=1)
+    # Política: versão vigente padrão ou texto próprio do evento (VersaoTextoLegal.evento) (HU-019).
+    usa_politica_padrao = models.BooleanField(default=True)
+    # Sobrescritas das regras da produtora; vazio = herda (HU-055, HU-112).
+    taxa_conveniencia_tipo = models.CharField(max_length=12, blank=True)
+    taxa_conveniencia_valor = Dinheiro(null=True, blank=True)
+    limite_ingressos_por_pedido = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Cancelamento (HU-018).
+    cancelado_em = models.DateTimeField(null=True, blank=True)
+    cancelado_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    motivo_cancelamento = models.TextField(blank=True)
+    criado_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, related_name="eventos_criados")
+
+    class Meta:
+        indexes = [models.Index(fields=["status", "visibilidade"])]
+
+
+class HistoricoStatusEvento(models.Model):
+    """Mudanças de status com usuário e hora (HU-011)."""
+
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name="historico_status")
+    de = models.CharField(max_length=20, choices=Evento.Status.choices)
+    para = models.CharField(max_length=20, choices=Evento.Status.choices)
+    usuario = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, help_text="Vazio = automático")
+    em = models.DateTimeField(auto_now_add=True)
+
+
+class ImagemEvento(ModeloBase):
+    """Carrossel; a de ordem 0 é a capa (HU-145). Até 10 por evento (regra na aplicação)."""
+
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name="imagens")
+    arquivo = models.ImageField(upload_to="eventos/")
+    ordem = models.PositiveSmallIntegerField()
+    texto_alternativo = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["evento", "ordem"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["evento", "ordem"], name="imagem_ordem_unica", deferrable=models.Deferrable.DEFERRED
+            )
+        ]
+
+
+class Sessao(ModeloBase):
+    """Data e horário; o resto é do evento (HU-015).
+
+    ``ocupados`` é o contador do estoque da sessão: reservas vigentes + vendidos.
+    A baixa é condicional e atômica (arquitetura): UPDATE … SET ocupados =
+    ocupados + n WHERE id = … AND ocupados + n <= capacidade_por_sessao, dentro
+    de transaction.atomic. Não há CheckConstraint contra a capacidade porque
+    reduzir a capacidade abaixo do vendido é permitido, com aviso (HU-015).
+    """
+
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name="sessoes")
+    inicio = models.DateTimeField()
+    termino = models.DateTimeField(null=True, blank=True)
+    abertura_portoes = models.DateTimeField(null=True, blank=True)
+    ocupados = models.PositiveIntegerField(default=0)
+    ativa = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "sessão"
+        verbose_name_plural = "sessões"
+        ordering = ["evento", "inicio"]
+        constraints = [
+            models.UniqueConstraint(fields=["evento", "inicio"], name="sessao_data_hora_unica"),
+            models.CheckConstraint(
+                condition=Q(termino__isnull=True) | Q(termino__gt=F("inicio")), name="sessao_termino_apos_inicio"
+            ),
+        ]
+
+
+class JanelaVenda(ModeloBase):
+    """Controle independente da venda de kits e da venda de ingressos (HU-181, HU-147).
+
+    Aberta agora = evento publicado E (override manual = aberta OU (sem override
+    E modo por data E inicio <= agora < fim)). Um "Fechar venda" manual vale até
+    alguém abrir de novo ou mudar o modo.
+    """
+
+    class Tipo(models.TextChoices):
+        KITS = "kits", "Venda de kits"
+        INGRESSOS = "ingressos", "Venda de ingressos"
+
+    class Modo(models.TextChoices):
+        MANUAL = "manual", "Manual"
+        POR_DATA = "por_data", "Por data"
+
+    class Manual(models.TextChoices):
+        ABERTA = "aberta", "Aberta manualmente"
+        FECHADA = "fechada", "Fechada manualmente"
+
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name="janelas_venda")
+    tipo = models.CharField(max_length=10, choices=Tipo.choices)
+    modo = models.CharField(max_length=10, choices=Modo.choices, default=Modo.MANUAL)
+    inicio = models.DateTimeField(null=True, blank=True)
+    fim = models.DateTimeField(null=True, blank=True)
+    estado_manual = models.CharField(max_length=10, choices=Manual.choices, blank=True)
+    # Primeira abertura da venda de ingressos: dispara o e-mail aos titulares de kit (HU-164, HU-181).
+    primeira_abertura_em = models.DateTimeField(null=True, blank=True)
+    # Motivo de não ter aberto na data agendada (requisito faltando), mostrado no painel.
+    bloqueio_motivo = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = "janela de venda"
+        constraints = [
+            models.UniqueConstraint(fields=["evento", "tipo"], name="uma_janela_por_tipo"),
+            models.CheckConstraint(
+                condition=Q(fim__isnull=True) | Q(inicio__isnull=True) | Q(fim__gt=F("inicio")),
+                name="janela_fim_apos_inicio",
+            ),
+        ]
+
+
+class Adiamento(ModeloBase):
+    """Adiamento com aviso aos participantes (HU-017)."""
+
+    evento = models.ForeignKey(Evento, on_delete=models.PROTECT, related_name="adiamentos")
+    motivo = models.TextField(help_text="Vai no e-mail 'Evento adiado'")
+    prazo_reembolso_ate = models.DateField()
+    estender_validade_cupons = models.BooleanField(default=False)
+    participantes_avisados = models.PositiveIntegerField(default=0)
+    feito_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, related_name="+")
+
+
+class AdiamentoSessao(models.Model):
+    adiamento = models.ForeignKey(Adiamento, on_delete=models.CASCADE, related_name="sessoes")
+    sessao = models.ForeignKey(Sessao, on_delete=models.PROTECT, related_name="adiamentos")
+    inicio_anterior = models.DateTimeField()
+    inicio_novo = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["adiamento", "sessao"], name="adiamento_sessao_unica")]

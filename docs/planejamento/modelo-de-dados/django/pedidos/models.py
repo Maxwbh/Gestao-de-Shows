@@ -1,0 +1,181 @@
+"""Carrinho, pedidos e ingressos emitidos — EP06, EP07, EP13
+(HU-050, 051, 055, 056, 060, 120, 122, 163, 165, 168).
+
+Um pedido é de ingressos OU de kits (checkouts e meios de pagamento separados,
+HU-007). Cada linha de item é uma unidade: 1 ingresso ou 1 kit.
+"""
+from django.db import models
+from django.db.models import F, Q
+
+from comum.models import Dinheiro, ModeloBase
+
+
+class Carrinho(ModeloBase):
+    """Carrinho gravado; do visitante (sessão do navegador) ou da conta (HU-001, HU-165).
+    Não reserva lugar: a reserva começa no pedido (HU-050)."""
+
+    usuario = models.ForeignKey("contas.Usuario", on_delete=models.CASCADE, null=True, blank=True, related_name="carrinhos")
+    chave_sessao = models.CharField(max_length=64, blank=True, help_text="Visitante sem login")
+    evento = models.ForeignKey("eventos.Evento", on_delete=models.CASCADE, related_name="+")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["usuario", "evento"], name="um_carrinho_por_conta_e_evento"),
+            models.CheckConstraint(
+                condition=Q(usuario__isnull=False) | ~Q(chave_sessao=""), name="carrinho_tem_dono"
+            ),
+        ]
+
+
+class ItemCarrinho(models.Model):
+    """Uma linha por ingresso escolhido; o cupom só com login (HU-165)."""
+
+    carrinho = models.ForeignKey(Carrinho, on_delete=models.CASCADE, related_name="itens")
+    sessao = models.ForeignKey("eventos.Sessao", on_delete=models.CASCADE, related_name="+")
+    tipo_ingresso = models.ForeignKey("ingressos.TipoIngresso", on_delete=models.CASCADE, related_name="+")
+    tipo_entrada = models.ForeignKey("cadastros.TipoEntrada", on_delete=models.PROTECT, related_name="+")
+    codigo_cupom = models.CharField(max_length=40, blank=True)
+
+
+class Pedido(ModeloBase):
+    class Tipo(models.TextChoices):
+        INGRESSOS = "ingressos", "Ingressos"
+        KITS = "kits", "Kits"
+
+    class Situacao(models.TextChoices):
+        RESERVADO = "reservado", "Reservado (checkout, 5 min)"
+        AGUARDANDO_PAGAMENTO = "aguardando", "Aguardando pagamento (15 min)"
+        CONFIRMADO = "confirmado", "Pago / confirmado"
+        EXPIRADO = "expirado", "Pagamento expirado"
+        CANCELADO = "cancelado", "Cancelado"
+        REEMBOLSADO = "reembolsado", "Reembolsado"
+        PARCIALMENTE_REEMBOLSADO = "parcial", "Parcialmente reembolsado"
+        PAGO_APOS_EXPIRAR = "pago_apos_expirar", "Pago após expirar (resolução financeira, HU-121)"
+
+    class Origem(models.TextChoices):
+        ONLINE = "online", "Compra no site"
+        SEM_COBRANCA = "sem_cobranca", "Kit emitido sem cobrança (cortesia, HU-035)"
+
+    numero = models.PositiveBigIntegerField(unique=True, help_text="Número público, ex.: #48213")
+    tipo = models.CharField(max_length=10, choices=Tipo.choices)
+    origem = models.CharField(max_length=12, choices=Origem.choices, default=Origem.ONLINE)
+    comprador = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, related_name="pedidos")
+    evento = models.ForeignKey("eventos.Evento", on_delete=models.PROTECT, related_name="pedidos")
+    situacao = models.CharField(max_length=20, choices=Situacao.choices, default=Situacao.RESERVADO)
+    # Prazos gravados no início: mudanças nas regras valem só para pedidos novos (HU-112).
+    reserva_expira_em = models.DateTimeField()
+    pagamento_expira_em = models.DateTimeField(null=True, blank=True)
+    # Valores do pedido (HU-055, HU-165).
+    subtotal = Dinheiro(default=0)
+    desconto = Dinheiro(default=0)
+    taxa_conveniencia = Dinheiro(default=0)
+    total = Dinheiro(default=0)
+    meio_pagamento = models.CharField(max_length=10, blank=True)
+    # Aceite da política do evento (HU-019, HU-172) e das regras do kit (HU-168).
+    politica_aceita = models.ForeignKey("cadastros.VersaoTextoLegal", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    politica_aceita_em = models.DateTimeField(null=True, blank=True)
+    politica_aceita_ip = models.GenericIPAddressField(null=True, blank=True)
+    regras_kit_aceitas_em = models.DateTimeField(null=True, blank=True)
+    confirmado_em = models.DateTimeField(null=True, blank=True)
+    cancelado_em = models.DateTimeField(null=True, blank=True)
+    # Kit emitido sem cobrança: quem emitiu (HU-035).
+    emitido_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    # Repetir a confirmação devolve o mesmo pedido (HU-120).
+    chave_idempotencia = models.CharField(max_length=64, null=True, blank=True, unique=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["comprador", "situacao"]),
+            models.Index(fields=["evento", "situacao"]),
+            models.Index(fields=["situacao", "reserva_expira_em"]),
+            models.Index(fields=["situacao", "pagamento_expira_em"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(total=F("subtotal") - F("desconto") + F("taxa_conveniencia")), name="pedido_total_coerente"
+            ),
+            models.CheckConstraint(condition=Q(total__gte=0), name="pedido_total_nao_negativo"),
+            # Kit não tem taxa de conveniência (HU-160).
+            models.CheckConstraint(condition=Q(tipo="ingressos") | Q(taxa_conveniencia=0), name="kit_sem_taxa"),
+        ]
+
+
+class ItemPedido(ModeloBase):
+    """1 ingresso (sessão + tipo de entrada + participante) ou 1 kit."""
+
+    class Tipo(models.TextChoices):
+        INGRESSO = "ingresso", "Ingresso"
+        KIT = "kit", "Kit"
+
+    class Situacao(models.TextChoices):
+        ATIVO = "ativo", "Ativo"
+        CANCELADO = "cancelado", "Cancelado"
+        REEMBOLSADO = "reembolsado", "Reembolsado"
+
+    pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name="itens")
+    tipo = models.CharField(max_length=10, choices=Tipo.choices)
+    situacao = models.CharField(max_length=12, choices=Situacao.choices, default=Situacao.ATIVO)
+    # Ingresso.
+    sessao = models.ForeignKey("eventos.Sessao", on_delete=models.PROTECT, null=True, blank=True, related_name="itens")
+    tipo_ingresso = models.ForeignKey("ingressos.TipoIngresso", on_delete=models.PROTECT, null=True, blank=True, related_name="itens")
+    tipo_entrada = models.ForeignKey("cadastros.TipoEntrada", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    conta_no_maximo_meias = models.BooleanField(default=False, help_text="Cópia da regra no momento da compra")
+    participante_nome = models.CharField(max_length=150, blank=True)
+    participante_email = models.EmailField(blank=True)
+    # Kit.
+    kit = models.ForeignKey("kits.Kit", on_delete=models.PROTECT, null=True, blank=True, related_name="vendas")
+    # Valores da unidade (preço no momento da compra, HU-161).
+    preco_unitario = Dinheiro()
+    desconto = Dinheiro(default=0)
+    taxa_conveniencia = Dinheiro(default=0)
+    valor_final = Dinheiro()
+
+    class Meta:
+        verbose_name = "item do pedido"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(
+                    tipo="ingresso", sessao__isnull=False, tipo_ingresso__isnull=False,
+                    tipo_entrada__isnull=False, kit__isnull=True,
+                )
+                | Q(tipo="kit", kit__isnull=False, sessao__isnull=True, tipo_ingresso__isnull=True),
+                name="item_ingresso_ou_kit",
+            ),
+            models.CheckConstraint(
+                condition=Q(valor_final=F("preco_unitario") - F("desconto") + F("taxa_conveniencia")),
+                name="item_valor_coerente",
+            ),
+            models.CheckConstraint(condition=Q(valor_final__gte=0), name="item_valor_nao_negativo"),
+        ]
+
+
+class Ingresso(ModeloBase):
+    """Ingresso para entrada, com QR Code assinado (HU-056, HU-060, HU-122).
+
+    Criado na confirmação; a geração e o envio podem falhar e ser reprocessados
+    sem mudar o código nem o QR. Um ingresso = uma pessoa = uma entrada (HU-070).
+    """
+
+    class Situacao(models.TextChoices):
+        EMITINDO = "emitindo", "Emitindo ingresso"
+        DISPONIVEL = "disponivel", "Disponível"
+        USADO = "usado", "Usado"
+        CANCELADO = "cancelado", "Cancelado"
+        FALHA_EMISSAO = "falha", "Falha na emissão (reprocessar)"
+
+    item = models.OneToOneField(ItemPedido, on_delete=models.PROTECT, related_name="ingresso")
+    sessao = models.ForeignKey("eventos.Sessao", on_delete=models.PROTECT, related_name="ingressos")
+    codigo_curto = models.CharField(max_length=12, unique=True, help_text="Para a busca manual (HU-071)")
+    qr_token = models.CharField(max_length=200, unique=True, help_text="Identificador + assinatura HMAC")
+    participante_nome = models.CharField(max_length=150)
+    participante_email = models.EmailField()
+    eh_meia = models.BooleanField(default=False)
+    situacao = models.CharField(max_length=12, choices=Situacao.choices, default=Situacao.EMITINDO)
+    emitido_em = models.DateTimeField(null=True, blank=True)
+    pdf = models.FileField(upload_to="ingressos/", blank=True)
+    tentativas_emissao = models.PositiveSmallIntegerField(default=0)
+    erro_emissao = models.TextField(blank=True)
+    cancelado_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["sessao", "situacao"])]
