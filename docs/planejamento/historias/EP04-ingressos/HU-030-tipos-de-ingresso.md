@@ -19,4 +19,4 @@
 - Cada ingresso da lista pode ser editado, duplicado ou excluído (só enquanto não houver vendas). Um resumo por sessão mostra capacidade, ingressos à venda e meias.
 - Fora do período de venda, o ingresso aparece como "Em breve" ou "Vendas encerradas".
 - Ao esgotar, exibe "Esgotado".
-- **Crianças até 2 anos não pagam** (usuário, 09/12/2026): entram no colo do responsável, sem ingresso, e não contam na capacidade da sessão. A página do evento, a etapa Ingressos da compra e a política do evento ([HU-019](../EP02-gestao-de-eventos/HU-019-politica-do-evento.md)) mostram a regra.
+- **Crianças até 2 anos não pagam** (usuário, 09/12/2026): entram no colo do responsável, sem ingresso, e não contam na capacidade da sessão (confirmado pelo usuário em 09/12/2026). A página do evento, a etapa Ingressos da compra e a política do evento ([HU-019](../EP02-gestao-de-eventos/HU-019-politica-do-evento.md)) mostram a regra.

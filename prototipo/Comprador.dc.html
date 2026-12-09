@@ -358,7 +358,7 @@ class Component extends DCLogic {
     const t = TK[ti];
     const st = s.b09st;
     const STB = { ok: ['Válido para a entrada', '#E5F5EC', '#047857'], used: ['Usado em 20/12 às 15:58', '#F4F7FC', '#5F6C88'], cancel: ['Cancelado', '#FDECEA', '#B42318'] }[st] || ['Válido para a entrada', '#E5F5EC', '#047857'];
-    // B10 · transferir ingresso (HU-062): até 24 h antes da sessão; quem recebe precisa ter conta (sem conta, recebe convite)
+    // B10 · transferir ingresso (HU-062): até 24 h antes da sessão; vale na hora; sem conta, quem recebe ganha convite para criar a conta
     const KNOWN = ['beatriz.lima@exemplo.com', 'helena.lima@exemplo.com', 'maria.silva@email.com'];
     const [trO, trI] = (s.tr || ':').split(':');
     const trOrd = ORD.find(o => o.id === trO); const trT = trOrd ? trOrd.tickets[+trI] : null;
