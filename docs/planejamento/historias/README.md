@@ -165,7 +165,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 |---|---|---|---|
 | [HU-060](EP07-area-do-participante/HU-060-meus-ingressos.md) | Meus ingressos | M | SY |
 | [HU-061](EP07-area-do-participante/HU-061-editar-dados-do-participante.md) | Editar dados do participante | S | SY |
-| [HU-062](EP07-area-do-participante/HU-062-transferir-ingresso.md) | Transferir ingresso | M | SY |
+| [HU-062](EP07-area-do-participante/HU-062-transferir-ingresso.md) | Transferir ingresso | C | SY |
 | [HU-063](EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md) | Solicitar cancelamento/reembolso | M | NV |
 | [HU-064](EP07-area-do-participante/HU-064-ingresso-na-carteira-digital.md) | Ingresso na carteira digital | C | NV |
 | [HU-066](EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md) | Exportar/excluir meus dados | M | NV (LGPD) |

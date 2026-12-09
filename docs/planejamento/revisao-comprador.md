@@ -86,6 +86,8 @@ Depois das decisões de 09/12 (sem boleto, sem perguntas e sem busca no MVP; 15 
 | [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) | Cupom "Usado" e "volta a Disponível" (regra antiga, antes dos usos) | "Esgotado (1 de 1 uso)"; o pedido expirado devolve os usos; criança na etapa Ingressos e aceite da política no Pagamento |
 | [HU-168](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md) | Compra do kit sem aceite das regras | Aceite: usos expiram no fim das vendas e reembolso só sem uso |
 
+**Decidido depois (usuário, 09/12/2026):** "não permitir transferência na V1; deixar para a V3". A [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md) vai para a Release 3; os itens 1 e 2 abaixo ficam para quando ela for detalhada.
+
 **Para decidir (09/12/2026)**
 
 1. **Reembolso de ingresso transferido.** A [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md) diz que quem pede reembolso continua sendo o comprador. Se ele pedir depois de transferir, quem recebeu perde o ingresso. Proposta: ingresso transferido não pode ser reembolsado pelo comprador.

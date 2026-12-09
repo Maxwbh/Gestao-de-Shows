@@ -1,17 +1,10 @@
-# HU-062 — Transferir ingresso · M · SY
+# HU-062 — Transferir ingresso · C · SY
 
 [Índice das HUs](../README.md) · [EP07 — Área do Participante](README.md)
 
+> **Fora do MVP (usuário, 09/12/2026):** "não permitir transferência na V1; deixar para a V3". No MVP o ingresso não pode ser transferido. Os critérios abaixo ficam como proposta para a Release 3; antes dela, decidir se o comprador pode pedir reembolso de ingresso transferido e se um ingresso recebido pode ser transferido de novo.
+
 **Como** comprador, **quero** transferir um ingresso do meu pedido para outra pessoa pelo e-mail dela, **para** quando eu não puder ir.
-
-<!-- telas -->
-**Tela no protótipo:** B10 Transferir ingresso
-
-<a href="../../../assets/telas/B10-transferir.png"><img src="../../../assets/telas/B10-transferir.png" alt="B10 · Transferir ingresso: nome e e-mail de quem recebe" width="720"></a>
-
-<a href="../../../assets/telas/B10-transferido.png"><img src="../../../assets/telas/B10-transferido.png" alt="B10 · Ingresso transferido; QR antigo deixa de valer" width="720"></a>
-
-<!-- /telas -->
 
 **Critérios de aceite** (usuário, 09/12/2026)
 - Em "Meus ingressos", o titular transfere um ingresso informando nome e e-mail de quem recebe, até **24 horas antes** da sessão (referência: troca de titularidade do Sympla).
