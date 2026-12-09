@@ -14,7 +14,7 @@ participant "E-mail" as Mail
 
 Comprador -> Site : escolhe sessão e quantidades
 Site -> Ped : reservar(itens)
-Ped -> DB : Sessao.objects.reservar_lugares:\nUPDATE sessao SET ocupados = ocupados + n\nWHERE ocupados + n <= EventoLocal.capacidade\n(evento e local da sessão; ex.: 520 de 600)\n+ EstoqueSessao (limite do ingresso e meias)
+Ped -> DB : Sessao.objects.reservar_lugares:\nUPDATE sessao SET ocupados = ocupados + n\nWHERE ocupados + n <= capacidade do\nEventoLocal da sessão (ex.: 520 de 600)\n+ EstoqueSessao (limite do ingresso e meias)
 alt há lugares
   DB --> Ped : 1 linha
   Ped -> DB : Pedido(reservado,\nreserva_expira_em = agora + prazo da reserva)

@@ -33,8 +33,8 @@ class Evento(ModeloBase):
     categoria = models.ForeignKey("cadastros.CategoriaEvento", on_delete=models.PROTECT, null=True, blank=True)
     classificacao = models.CharField(max_length=2, choices=Classificacao.choices, default=Classificacao.LIVRE)
     fuso_horario = models.CharField(max_length=40, default="America/Sao_Paulo")
-    # O local fica na sessão e a capacidade do evento em cada local fica em EventoLocal
-    # (usuário, 09/12/2026): o mesmo evento pode ter sessões em locais diferentes.
+    # Local e capacidade do evento em cada local ficam em EventoLocal; a sessão aponta
+    # para EventoLocal (usuário, 09/12/2026): o mesmo evento pode ter sessões em locais diferentes.
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.RASCUNHO)
     visibilidade = models.CharField(max_length=10, choices=Visibilidade.choices, default=Visibilidade.PUBLICO)
     # Publicação agendada e efetiva (HU-012, HU-147).
@@ -68,7 +68,8 @@ class EventoLocal(ModeloBase):
 
     ``capacidade <= Local.capacidade_maxima`` é regra da aplicação (entre
     tabelas): o assistente e o checklist de publicação (HU-143) recusam valor
-    acima. Uma sessão só vende se houver EventoLocal para o seu evento e local.
+    acima. Cada sessão aponta para um EventoLocal (FK obrigatória), então toda
+    sessão tem capacidade definida pelo banco.
     """
 
     evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name="locais")
@@ -94,17 +95,12 @@ class SessaoQuerySet(models.QuerySet):
             UPDATE eventos_sessao SET ocupados = ocupados + n
             WHERE id = :sessao AND ativa
               AND ocupados + n <= (SELECT capacidade FROM eventos_eventolocal
-                                   WHERE evento_id = eventos_sessao.evento_id
-                                     AND local_id = eventos_sessao.local_id)
-
-        Sem EventoLocal o subselect é NULL e nada é vendido.
+                                   WHERE id = eventos_sessao.evento_local_id)
 
         Devolve True se reservou; False se não há lugares (0 linhas). Rodar dentro
         de transaction.atomic, junto com a criação do pedido.
         """
-        capacidade = EventoLocal.objects.filter(
-            evento_id=models.OuterRef("evento_id"), local_id=models.OuterRef("local_id")
-        ).values("capacidade")
+        capacidade = EventoLocal.objects.filter(pk=models.OuterRef("evento_local_id")).values("capacidade")
         return self.filter(
             pk=sessao_id, ativa=True, ocupados__lte=models.Subquery(capacidade) - n
         ).update(ocupados=F("ocupados") + n) == 1
@@ -142,14 +138,20 @@ class ImagemEvento(ModeloBase):
 
 
 class Sessao(ModeloBase):
-    """Data, horário e local; o resto é do evento (HU-015).
+    """Data e horário de um evento num local; o resto é do evento (HU-015).
+
+    A sessão aponta para ``EventoLocal`` (evento + local), não para Evento e
+    Local separados (usuário, 09/12/2026): o banco garante que toda sessão tem
+    a capacidade do evento naquele local. Evento e local vêm por
+    ``evento_local``. O mesmo evento pode ter sessões em locais diferentes.
 
     ``ocupados`` é o contador do estoque da sessão: reservas vigentes + vendidos.
-    Cada sessão tem o seu local; o mesmo evento pode ter sessões em locais
-    diferentes (usuário, 09/12/2026). A capacidade da sessão é a do evento no
-    local (``EventoLocal.capacidade``, ex.: 520), limitada pela capacidade máxima
-    do local (ex.: 600). Mudar a capacidade do evento no local vale para todas as
-    sessões do evento ali. A baixa é
+    A capacidade da sessão é ``EventoLocal.capacidade`` (ex.: 520), limitada pela
+    capacidade máxima do local (ex.: 600). Mudar a capacidade do evento no local
+    vale para todas as sessões do evento ali. Trocar o local da sessão é trocar
+    de ``EventoLocal``. Não há duas sessões com a mesma data e horário no mesmo
+    evento e local (único no banco); entre locais diferentes do mesmo evento, a
+    regra é da aplicação (HU-015). A baixa é
     condicional e atômica: ``Sessao.objects.reservar_lugares(id, n)``. Não há
     CheckConstraint contra a capacidade porque reduzir a capacidade abaixo do
     vendido é permitido, com aviso (HU-015).
@@ -157,8 +159,7 @@ class Sessao(ModeloBase):
 
     objects = SessaoQuerySet.as_manager()
 
-    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name="sessoes")
-    local = models.ForeignKey("cadastros.Local", on_delete=models.PROTECT, related_name="sessoes")
+    evento_local = models.ForeignKey(EventoLocal, on_delete=models.CASCADE, related_name="sessoes")
     inicio = models.DateTimeField()
     termino = models.DateTimeField(null=True, blank=True)
     abertura_portoes = models.DateTimeField(null=True, blank=True)
@@ -168,13 +169,21 @@ class Sessao(ModeloBase):
     class Meta:
         verbose_name = "sessão"
         verbose_name_plural = "sessões"
-        ordering = ["evento", "inicio"]
+        ordering = ["evento_local", "inicio"]
         constraints = [
-            models.UniqueConstraint(fields=["evento", "inicio"], name="sessao_data_hora_unica"),
+            models.UniqueConstraint(fields=["evento_local", "inicio"], name="sessao_data_hora_unica"),
             models.CheckConstraint(
                 condition=Q(termino__isnull=True) | Q(termino__gt=F("inicio")), name="sessao_termino_apos_inicio"
             ),
         ]
+
+    @property
+    def evento(self):
+        return self.evento_local.evento
+
+    @property
+    def local(self):
+        return self.evento_local.local
 
 
 class JanelaVenda(ModeloBase):
