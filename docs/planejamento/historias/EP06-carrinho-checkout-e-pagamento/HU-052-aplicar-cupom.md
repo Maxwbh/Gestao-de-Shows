@@ -4,6 +4,17 @@
 
 **Como** comprador, **quero** aplicar um ou vários cupons de desconto antes de finalizar a compra ou na finalização, **para** pagar menos.
 
+<!-- telas -->
+**Telas no protótipo:** B10 Carrinho, K06 Compra
+
+<a href="../../../assets/telas/B10.png"><img src="../../../assets/telas/B10.png" alt="B10 · Cupons diferentes em ingressos diferentes, com faixa" width="720"></a>
+
+<a href="../../../assets/telas/B10-outro-evento.png"><img src="../../../assets/telas/B10-outro-evento.png" alt="B10-outro-evento · Cupom que não vale para o evento do ingresso" width="720"></a>
+
+<a href="../../../assets/telas/K06-cinco.png"><img src="../../../assets/telas/K06-cinco.png" alt="K06-cinco · 5 ingressos com 2 cupons" width="720"></a>
+
+<!-- /telas -->
+
 **Critérios de aceite**
 - Mensagem clara para cupom inválido, expirado ou esgotado.
 - Desconto aplicado apenas aos ingressos elegíveis; não incide sobre a taxa de conveniência, se houver.
