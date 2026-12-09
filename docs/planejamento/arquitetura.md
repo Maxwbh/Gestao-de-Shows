@@ -64,6 +64,8 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 | Valores e datas | Decimal/centavos; datas com fuso | `Decimal`, `DateTimeField` com fuso |
 | LGPD | CPF e telefone protegidos; auditoria | Campo cifrado + auditoria |
 
+O [modelo de dados](modelo-de-dados/README.md) (DER, modelos Django e esquema SQL) detalha essas regras em tabelas e constraints.
+
 A API verifica no servidor a validade da reserva antes de confirmar a venda. O worker faz a limpeza de reservas vencidas. Pagamentos confirmados após a liberação seguem a fila de tratamento financeiro ([HU-121](historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)).
 
 ## 5. Execução
