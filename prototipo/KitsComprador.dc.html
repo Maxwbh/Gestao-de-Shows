@@ -92,6 +92,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
     <sc-if value="{{ isMine }}" hint-placeholder-val="{{ false }}">
       <div>
         <div class="demo"><span>Demonstração · venda de ingressos:</span><sc-for list="{{ tktSaleOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+        <div class="demo"><span>Demonstração · novo pedido de kit (15/10, venda de kits aberta):</span><sc-for list="{{ kitOrdOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
         <div class="demo"><span>Demonstração · cupom de 100%:</span><sc-for list="{{ regenOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
         <sc-if value="{{ mineLocked }}" hint-placeholder-val="{{ false }}">
           <div class="card" style="padding: 24px; max-width: 520px; display: flex; flex-direction: column; gap: 10px"><h1 style="margin: 0; font-size: 26px">Meus kits</h1><span style="font-size: 15px; color: #5F6C88">Entre com a sua conta para ver os kits e cupons que você comprou.</span><button onClick="{{ login }}" class="b1" style="align-self: flex-start">Entrar</button></div>
@@ -106,6 +107,18 @@ input{font:inherit;font-size:15px;color:#0B1533}
               <div style="display: flex; flex-wrap: wrap; gap: 8px"><button class="b2">Enviar cupons por e-mail</button><button class="b2">Baixar lista (PDF)</button></div>
             </div>
             <p style="margin: 10px 0 14px; font-size: 14px; line-height: 1.5; color: #5F6C88; max-width: 860px">Cada uso dá desconto em 1 ingresso Inteira, em qualquer sessão. Use em uma ou várias compras, até acabar os usos. Quem tem o código ou o link usa com a própria conta; aqui você vê o saldo e quem usou. Usos não feitos expiram no fim das vendas.</p>
+            <sc-if value="{{ kitWait }}" hint-placeholder-val="{{ false }}">
+              <div role="status" class="card" style="margin-bottom: 14px; padding: 14px 16px; border-color: #F5C98B; background: #FFFBF3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+                <span style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.5"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><strong style="font-size: 15px">Pedido #48502 · 1 × Kit Expressar 2026 · R$ 400,00</strong><span style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #FFF4E0; color: #6B3E00">Aguardando pagamento</span></span><span><strong>Pix · pague até 15/10 às 14:30</strong> (15 min). Sem pagamento no prazo, o pedido é cancelado e nada é cobrado.</span><span style="color: #5F6C88">Os cupons deste kit aparecem aqui depois que o pagamento for confirmado.</span></span>
+                <button onClick="{{ payKitNow }}" class="b1">Pagar agora</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ kitExp }}" hint-placeholder-val="{{ false }}">
+              <div role="status" class="card" style="margin-bottom: 14px; padding: 14px 16px; background: #F9FAFB; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+                <span style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.5"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><strong style="font-size: 15px">Pedido #48502 · 1 × Kit Expressar 2026 · R$ 400,00</strong><span style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #E4E7EC; color: #344054">Pagamento expirado</span></span><span style="color: #5F6C88">O prazo de 15 min acabou em 15/10 às 14:30. Nenhum cupom foi gerado e nada foi cobrado.</span></span>
+                <button onClick="{{ buyKitAgain }}" class="b1">Comprar de novo</button>
+              </div>
+            </sc-if>
             <sc-if value="{{ before }}" hint-placeholder-val="{{ false }}">
               <div role="status" style="margin-bottom: 14px; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px"><strong>A venda de ingressos abre em 10/11 às 10:00.</strong> Seus cupons ficam guardados aqui até lá.</div>
             </sc-if>
@@ -361,6 +374,11 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{ kitQty }} × {{ bPrice }}</span><span>{{ bTotal }}</span></div>
             <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; border-top: 1px solid #DDE5F2; padding-top: 10px"><span>Total</span><span>{{ bTotal }}</span></div>
             <div style="display: flex; gap: 8px"><sc-for list="{{ kitPayOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+            <span style="font-size: 13px; color: #5F6C88">{{ kitPayHint }}</span>
+            <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid #DDE5F2; border-radius: 8px; background: #F9FAFB">
+              <button onClick="{{ toggleKitAceite }}" role="checkbox" aria-checked="{{ kitAceiteAria }}" style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 4px 0; border: 0; background: transparent; font: inherit; font-size: 13px; line-height: 1.5; color: #0B1533; text-align: left; cursor: pointer"><span aria-hidden="true" style="{{ kitAceiteBox }}">{{ kitAceiteMark }}</span><span><strong>Li e aceito:</strong> os cupons valem da abertura da venda de ingressos até o fim das vendas; usos não gastos expiram; reembolso do kit só sem nenhum uso.</span></button>
+              <sc-if value="{{ kitAceiteErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 600; color: #B42318">Marque o aceite das regras do kit para pagar.</span></sc-if>
+            </div>
             <sc-if value="{{ logged }}" hint-placeholder-val="{{ true }}">
               <div style="padding: 10px 12px; border-radius: 8px; background: #F4F7FC; font-size: 13px; line-height: 1.5"><strong>Dados da sua conta:</strong> Carlos Lima, CPF ***.***.555-** · carlos.lima@exemplo.com</div>
             </sc-if>
@@ -376,11 +394,11 @@ input{font:inherit;font-size:15px;color:#0B1533}
         <sc-if value="{{ buyPending }}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; flex-direction: column; gap: 12px">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 20px">Pague com Pix</h2><span style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #FFF4E0; color: #6B3E00">Aguardando pagamento</span></div>
-            <span style="font-size: 14px; color: #5F6C88">Pedido #47177 · {{ kitQty }} × {{ bName }} · {{ bTotal }}</span>
+            <span style="font-size: 14px; color: #5F6C88">Pedido #{{ kitOrdId }} · {{ kitQty }} × {{ bName }} · {{ bTotal }}</span>
             <div style="display: flex; gap: 14px; align-items: center">
               <svg viewBox="-2 -2 29 29" width="150" height="150" shape-rendering="crispEdges" role="img" aria-label="QR Code do Pix (fictício)" style="flex-shrink: 0"><rect x="-2" y="-2" width="29" height="29" fill="#FFFFFF"></rect><path d="{{ pixQr }}" fill="#0B1533"></path></svg>
               <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5">
-                <span><strong>Pague em até 15 minutos (até as 14:30).</strong> Sem pagamento nesse prazo, o pedido é cancelado e nada é cobrado.</span>
+                <span><strong>Pague em até 15 minutos (até as {{ kitPixEnd }}).</strong> Sem pagamento nesse prazo, o pedido é cancelado e nada é cobrado.</span>
                 <button onClick="{{ copyPix }}" class="b2">{{ pixLabel }}</button>
               </div>
             </div>
@@ -412,7 +430,7 @@ class Component extends DCLogic {
     super(p);
     let tab = 'page';
     try { const h = (typeof location !== 'undefined' && location.hash || '').slice(1); if (['page', 'mine', 'redeem'].includes(h)) tab = h; } catch (e) {}
-    this.state = { tab, logged: true, acct: false, kitSale: 'open', tktSale: 'open', buy: null, buyStep: 'form', kitQty: 1, kitPay: 'pix', pixCopied: false, copied: '', showAll: false, rcase: 'full', code: null, qty: 1, items: null, step: 'ing', payStep: 'form', tried: false, used: [], sess: null, soldOut: false, pay: 'pix', parc: 1, done: null, regen: false, race: false, aceite: false, aceiteErr: false };
+    this.state = { tab, logged: true, acct: false, kitSale: 'open', tktSale: 'open', buy: null, buyStep: 'form', kitQty: 1, kitPay: 'pix', pixCopied: false, copied: '', showAll: false, rcase: 'full', code: null, qty: 1, items: null, step: 'ing', payStep: 'form', tried: false, used: [], sess: null, soldOut: false, pay: 'pix', parc: 1, done: null, regen: false, race: false, aceite: false, aceiteErr: false, kitOrd: null, kitAceite: false, kitAceiteErr: false };
   }
   renderVals() {
     const s = this.state;
@@ -521,7 +539,7 @@ class Component extends DCLogic {
       if (!k) return { disc: 0, err: 'Cupom não encontrado. Confira o código.' };
       if (k.err) return { disc: 0, err: k.err };
       if (it.t === 'meia') return { disc: 0, warn: 'Cupom não disponível para este ingresso: o cupom de kit vale só na Inteira. A Meia sai pelo preço normal e o uso continua no cupom.' };
-      if (k.left <= 0) return { disc: 0, err: 'Este cupom não tem mais usos (' + k.total + ' de ' + k.total + ' usados).' };
+      if (k.left <= 0) return { disc: 0, err: 'Este cupom não tem mais usos: Esgotado (' + k.total + ' de ' + k.total + (k.total > 1 ? ' usos).' : ' uso).') };
       // usos do mesmo código nas Inteiras anteriores deste pedido
       const occ = items.slice(0, i).filter((x, j) => x.t === 'int' && codes[j] === code).length;
       if (occ >= k.left) return { disc: 0, err: 'Este cupom tem ' + k.left + (k.left > 1 ? ' usos restantes, já aplicados' : ' uso restante, já aplicado') + ' em outro' + (k.left > 1 ? 's ingressos' : ' ingresso') + ' deste pedido.' };
@@ -603,15 +621,24 @@ class Component extends DCLogic {
       kitDown: () => this.setState({ kitQty: Math.max(1, kq - 1) }), kitUp: () => this.setState({ kitQty: Math.min(b.stock, kq + 1) }),
       kitPayOpts: [['pix', 'Pix'], ['card', 'Cartão em até 12x']].map(([k, l]) => ({ label: l, style: pill(s.kitPay === k) + ';flex:1;min-height:44px', pick: () => this.setState({ kitPay: k }) })),
       closeBuy: () => this.setState({ buy: null, buyStep: 'form' }),
-      pay: () => { if (s.logged) this.setState({ buyStep: s.kitPay === 'pix' ? 'pending' : 'done' }); },
+      pay: () => { if (!s.logged) return; if (!s.kitAceite) return this.setState({ kitAceiteErr: true }); this.setState({ buyStep: s.kitPay === 'pix' ? 'pending' : 'done', kitOrd: s.kitPay === 'pix' ? 'wait' : null }); },
+      kitPayHint: s.kitPay === 'pix' ? 'Pix: o QR Code vale 15 minutos. Os cupons são gerados quando o pagamento é confirmado.' : 'Cartão: você paga num link do C6, válido por 15 minutos.',
+      kitAceiteAria: s.kitAceite ? 'true' : 'false', kitAceiteMark: s.kitAceite ? '✓' : '', kitAceiteErr: !!s.kitAceiteErr && !s.kitAceite, toggleKitAceite: () => this.setState({ kitAceite: !s.kitAceite, kitAceiteErr: false }),
+      kitAceiteBox: 'display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex-shrink:0;margin-top:1px;border-radius:4px;font-size:15px;font-weight:700;border:2px solid ' + (s.kitAceite ? '#1D4ED8;background:#1D4ED8;color:#FFFFFF' : '#5F6C88;background:#FFFFFF;color:#FFFFFF'),
+      kitOrdId: '48502', kitPixEnd: '14:30',
       payLabel: !s.logged ? 'Entre para comprar' : s.kitPay === 'pix' ? 'Gerar Pix de ' + money(b.price * kq) : 'Pagar ' + money(b.price * kq) + ' no cartão',
       payStyle: 'min-height:44px;padding:0 20px;border:0;border-radius:6px;font:inherit;font-weight:600;' + (s.logged ? 'background:#1D4ED8;color:#FFFFFF;cursor:pointer' : 'background:#F4F7FC;color:#5F6C88;cursor:not-allowed'),
       pixQr: qrPath('PIX47177'), pixLabel: s.pixCopied ? 'Código Pix copiado ✓' : 'Copiar código Pix', copyPix: () => this.setState({ pixCopied: true }),
-      simPaid: () => this.setState({ buyStep: 'done' }),
+      simPaid: () => this.setState({ buyStep: 'done', kitOrd: null }),
       // K05
       tktSaleOpts: [['open', 'Aberta (hoje, 04/12)'], ['before', 'Antes de 10/11 (fechada)']].map(([k, l]) => ({ label: l, style: pill(s.tktSale === k), pick: () => this.setState({ tktSale: k }) })),
       mineLocked: !s.logged, mineOpen: s.logged, before,
       cpns, regenBox: REGEN,
+      // pedido de kit novo (HU-163): aguardando pagamento no topo; expirado com "Comprar de novo"; cupons só depois da confirmação
+      kitWait: s.kitOrd === 'wait', kitExp: s.kitOrd === 'exp',
+      payKitNow: () => this.setState({ buy: 0, buyStep: 'pending', kitQty: 1, pixCopied: false }),
+      buyKitAgain: () => this.setState({ tab: 'page', kitSale: 'open', kitOrd: null, buy: 0, buyStep: 'form', kitQty: 1, kitAceite: false, kitAceiteErr: false }),
+      kitOrdOpts: [[null, 'Nenhum'], ['wait', 'Aguardando pagamento'], ['exp', 'Pagamento expirado']].map(([v, l]) => ({ label: l, style: pill((s.kitOrd || null) === v), pick: () => this.setState(v ? { kitOrd: v, tktSale: 'before', regen: false } : { kitOrd: null }) })),
       regenOpts: [[false, 'Original'], [true, 'Regerado pela organização (04/12)']].map(([v, l]) => ({ label: l, style: pill(!!s.regen === v), pick: () => this.setState({ regen: v, tktSale: 'open' }) })),
       // K06 · Compra em 3 etapas
       cases: Object.keys(CASEL).map(k => ({ label: CASEL[k], style: pill(s.rcase === k && !s.code), pick: () => this.setState({ rcase: k, code: null, items: null, qty: 1, step: 'ing', payStep: 'form', tried: false, race: false, ...(k === 'mixed' ? { sess: 'dom', pay: 'pix', parc: 1 } : k === 'last' ? { sess: 'sab', pay: 'pix' } : {}) }) })),
