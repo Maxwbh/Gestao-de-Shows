@@ -34,3 +34,4 @@
   - Só os ingressos ficam salvos. O Comprovante de pagamento, os pedidos aguardando pagamento e os pedidos anteriores precisam de conexão (usuário, 04/12/2026).
   - Ingresso nunca aberto naquele aparelho com internet não está salvo: o e-mail e "Meus ingressos" recomendam abrir o ingresso antes de ir ao evento.
 - O **Comprovante de pagamento** é separado do ingresso e não serve para entrar.
+- Ingresso transferido ([HU-062](../EP07-area-do-participante/HU-062-transferir-ingresso.md)): no aparelho de quem transferiu, ao atualizar, o ingresso salvo passa a "Transferido" e o QR Code some; offline, o QR antigo é recusado na portaria (revisão do comprador, 09/12/2026).

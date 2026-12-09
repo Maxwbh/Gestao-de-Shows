@@ -47,7 +47,7 @@ E um cupom de kit de R$ 70,00, ainda não usado
 Quando a compradora escolhe na tela de compra a sessão e 1 Inteira
 E inclui o código do cupom no campo "Cupom"
 Então o resumo mostra R$ 80,00 − R$ 70,00 = R$ 10,00, sem taxa de conveniência
-E ao confirmar o pagamento o cupom passa a "Usado", vinculado ao pedido e ao participante
+E ao confirmar o pagamento o cupom fica "Esgotado" (1 de 1 uso), com o uso vinculado ao pedido e ao participante
 
 Cenário: Comprar ingresso com cupom gratuito do Kit Expressar
 Dado um cupom de 100% do Kit Expressar, ainda não usado
@@ -91,9 +91,9 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 ```
 - A tela **Compra** atende pedidos com ou sem cupons. Cada ingresso pode receber um cupom elegível distinto ou permanecer sem cupom no mesmo pedido. O link do cupom abre essa tela com o código já preenchido.
 - **Compra em 3 etapas** (usuário, 04/12/2026), com o total visível em todas e **Voltar** para editar o pedido:
-  1. **Ingressos:** sessão com disponibilidade, tipo e quantidade, "Tenho um cupom" em cada Inteira e resumo com subtotal, desconto, taxa e total; o desconto aparece no resumo assim que o cupom é aplicado. Botão "Continuar com N ingressos".
+  1. **Ingressos:** nota "Crianças até 2 anos não pagam e não precisam de ingresso" ([HU-030](../EP04-ingressos/HU-030-tipos-de-ingresso.md)), sessão com disponibilidade, tipo e quantidade, "Tenho um cupom" em cada Inteira e resumo com subtotal, desconto, taxa e total; o desconto aparece no resumo assim que o cupom é aplicado. Botão "Continuar com N ingressos".
   2. **Participantes:** nome e e-mail de cada ingresso ([HU-051](../EP06-carrinho-checkout-e-pagamento/HU-051-dados-dos-participantes.md)), com "Usar meus dados" no primeiro e o aviso "Enviaremos cada ingresso para o e-mail do participante". Botão "Ir para pagamento".
-  3. **Pagamento:** Pix ou cartão, conforme os meios aceitos ([HU-053](../EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md), [HU-054](../EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md)), com o total visível. Total R$ 0,00: sem meio de pagamento; o botão é **Confirmar ingresso** ([HU-120](../EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)).
+  3. **Pagamento:** resumo da política do evento com aceite obrigatório ([HU-019](../EP02-gestao-de-eventos/HU-019-politica-do-evento.md)) (revisão do comprador, 09/12/2026); Pix ou cartão, conforme os meios aceitos ([HU-053](../EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md), [HU-054](../EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md)), com o total visível. Total R$ 0,00: sem meio de pagamento; o botão é **Confirmar ingresso** ([HU-120](../EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)).
 - Confirmado o pagamento, a tela muda para **Compra confirmada** com **Ver meus ingressos** ([HU-060](../EP07-area-do-participante/HU-060-meus-ingressos.md)).
 - **Login e carrinho** (usuário, 04/12/2026): o visitante pode escolher a sessão e adicionar ingressos ao carrinho sem entrar. Para **aplicar cupom** ou **continuar** para os participantes e o pagamento, precisa entrar ou criar a conta ([HU-001](../EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)) e volta à Compra com o carrinho como estava. O carrinho fica gravado na conta e é encontrado ao voltar. O carrinho do visitante não reserva lugar; a reserva começa quando o comprador logado continua da etapa 1 ([HU-050](../EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md)).
 - Quem abre o link do cupom sem estar logado entra ou cria a conta e volta à Compra com o cupom preenchido.
@@ -104,7 +104,7 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - Cada uso do cupom vale **1 ingresso Inteira** do espetáculo, em qualquer lugar. O mesmo código entra em vários ingressos do pedido até o saldo, e o resumo mostra quantos usos restam (ex.: "usa 1 de 3 restantes"). Sem saldo: "Este cupom não tem mais usos (5 de 5 usados)" (usuário, 04/12/2026).
 - O desconto percentual incide sobre o **preço do ingresso no momento da compra** (usuário, 04/12/2026).
 - Mensagens claras para cupom sem usos restantes, expirado, fora do período ou de outro evento.
-- Pedido não pago ou expirado devolve o cupom ao status "Disponível".
+- Pedido não pago ou expirado devolve os usos ao cupom.
 - O participante do ingresso comprado com cupom pode ser diferente do titular do kit.
 - O cupom vale para qualquer sessão do evento ([HU-015](../EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)): com mais de uma sessão, quem compra escolhe a sessão na tela de compra.
 - Ingresso comprado com cupom de kit **não tem taxa de conveniência**, qualquer que seja o desconto.
