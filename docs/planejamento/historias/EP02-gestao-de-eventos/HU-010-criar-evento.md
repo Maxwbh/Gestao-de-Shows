@@ -17,6 +17,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Etapa 1 Básico do assistente: nome, classificação e descrição; o evento nasce como rascunho. Faltam as imagens do carrossel.
+
+<a href="../../../assets/app/APP-03-basico.png"><img src="../../../assets/app/APP-03-basico.png" alt="Etapa Básico" width="720"></a>
+<!-- /app -->
+
 <!-- telas-adm -->
 **Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): T01 Meus eventos
 

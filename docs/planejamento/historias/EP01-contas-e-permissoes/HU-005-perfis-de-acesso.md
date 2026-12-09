@@ -11,6 +11,10 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Perfis do painel: Administrador e Produtor criam e editam eventos; Financeiro, Portaria, membros suspensos e compradores recebem acesso negado; o membro só vê os eventos permitidos. A gestão da equipe ainda não está pronta.
+<!-- /app -->
+
 <!-- telas-adm -->
 **Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S07 Perfis de acesso
 
