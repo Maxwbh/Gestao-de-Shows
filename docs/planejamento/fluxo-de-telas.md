@@ -132,21 +132,25 @@ Regras gerais do assistente:
 │ Sessões * (2)            Fuso: America/Sao_Paulo (Brasília)      │
 │ ┌ Sessão 1 ─────────────────────────────── [Duplicar] [Remover]┐ │
 │ │ Data * [Sáb 19/12/2026] Início * [16:30] Término [18:30]     │ │
-│ │ Portões [15:45]  Local * [UNIFEMM ▾]  600 lugares (do local) │ │
+│ │ Portões [15:45]  Local * [UNIFEMM ▾]  vende até 520          │ │
 │ └──────────────────────────────────────────────────────────────┘ │
 │ ┌ Sessão 2 ─────────────────────────────── [Duplicar] [Remover]┐ │
 │ │ Data * [Dom 20/12/2026] Início * [16:30] Término [18:30]     │ │
-│ │ Portões [15:45]  Local * [Sede ▾]  120 lugares (do local)    │ │
+│ │ Portões [15:45]  Local * [Sede ▾]  vende até 100             │ │
 │ └──────────────────────────────────────────────────────────────┘ │
 │ [+ Adicionar sessão]                                             │
+│                                                                  │
+│ Capacidade do evento em cada local *                             │
+│ UNIFEMM — Auditório principal   [520] lugares (máx. 600 do local)│
+│ Sede da Expressar               [100] lugares (máx. 120 do local)│
 │ ℹ 1 ingresso do espetáculo, em qualquer lugar (sem lugar marcado)│
 ├──────────────────────────────────────────────────────────────────┤
 │ [← Voltar]                 [Pré-visualizar]        [Próximo →]   │
 └──────────────────────────────────────────────────────────────────┘
 ```
 - **Novo local (em linha, [HU-020](historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md)):** nome*, endereço*, cidade/UF*, capacidade* → `[Salvar local]` grava em Cadastros › Locais e deixa o local escolhido.
-- Sessões ([HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)): data*, início* e local* obrigatórios (o local vem da sessão anterior); término e abertura dos portões opcionais. O mesmo evento pode ter sessões em locais diferentes. A capacidade é só do local e aparece para leitura; não há campo de capacidade no evento nem na sessão (usuário, 09/12/2026). `[Duplicar]` copia a sessão logo abaixo; `[Remover]` some quando só há uma sessão.
-- Erros no campo: "A data precisa estar no futuro"; "Mesma data e horário da Sessão 1"; "Escolha o local da sessão".
+- Sessões ([HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)): data*, início* e local* obrigatórios (o local vem da sessão anterior); término e abertura dos portões opcionais. O mesmo evento pode ter sessões em locais diferentes. Capacidade em dois níveis (usuário, 09/12/2026): o local tem a capacidade máxima (Cadastros › Locais); o evento tem a sua capacidade em cada local usado pelas sessões (padrão: a do local; não pode passar dela). Ela vale para todas as sessões do evento naquele local. `[Duplicar]` copia a sessão logo abaixo; `[Remover]` some quando só há uma sessão.
+- Erros no campo: "A data precisa estar no futuro"; "Mesma data e horário da Sessão 1"; "Escolha o local da sessão"; "Capacidade 650 acima do limite do local (600 lugares no UNIFEMM). Reduza para até 600."
 
 ### T04 · ⓷ Ingresso
 
@@ -160,7 +164,7 @@ Regras gerais do assistente:
 │ ┌ Ingressos do evento (1) ─────────────────── [+ Novo ingresso] ┐│
 │ │ Ingresso do espetáculo  Visível        [Editar][Duplicar][🗑] ││
 │ │ Inteira R$ 80,00 · Meia R$ 40,00                              ││
-│ │ até a capacidade do local · meias sem limite · até 6/pedido   ││
+│ │ até a capacidade do evento · meias sem limite · até 6/pedido  ││
 │ └───────────────────────────────────────────────────────────────┘│
 │ ┌ Novo ingresso ──────────── Preenchido pelo modelo Inteira+Meia┐│
 │ │ Nome * [Ingresso do espetáculo]   Preço da inteira * [80,00]  ││
@@ -172,15 +176,15 @@ Regras gerais do assistente:
 │ │ │ Preço da meia [40,00]   Máx. de meias/sessão [____]       │ ││
 │ │ │ Vazio = sem limite · ! abaixo de 40%: só alerta           │ ││
 │ │ └───────────────────────────────────────────────────────────┘ ││
-│ │ Limite por sessão [____] (vazio = local)  Limite por pedido [6]││
+│ │ Limite por sessão [____] (vazio = evento) Limite por pedido [6]││
 │ │ Período de vendas: [Segue a abertura da venda] [Datas próprias]││
 │ │ Visibilidade: [Visível na página] [Oculto (só com link)]      ││
 │ │                                  [Cancelar] [Salvar ingresso] ││
 │ └───────────────────────────────────────────────────────────────┘│
 │ Resumo por sessão                                                │
 │ Sessão (local)        Capacidade  À venda   Meias (máx.)         │
-│ Sáb 19/12 16:30 UNIFEMM   600       600     sem limite           │
-│ Dom 20/12 16:30 Sede      120       120     sem limite           │
+│ Sáb 19/12 16:30 UNIFEMM   520       520     sem limite           │
+│ Dom 20/12 16:30 Sede      100       100     sem limite           │
 │                                                                  │
 │ Taxa de conveniência: (•) Não cobrar (padrão)  ( ) Cobrar        │
 ├──────────────────────────────────────────────────────────────────┤
@@ -189,7 +193,7 @@ Regras gerais do assistente:
 ```
 - Os modelos **preenchem o formulário** do ingresso ([HU-144](historias/EP02-gestao-de-eventos/HU-144-criacao-rapida-de-ingressos.md)); nada é salvo até `[Salvar ingresso]`. `[Editar]` abre o mesmo formulário com o ingresso salvo; `[Excluir]` só enquanto não houver vendas.
 - Meia-entrada configurável no ingresso ([HU-032](historias/EP04-ingressos/HU-032-meia-entrada.md), [HU-171](historias/EP15-cadastros-da-administracao/HU-171-tipos-de-entrada-e-regras-de-meia-entrada.md)): liga/desliga, tipos aceitos, regra de preço e máximo de meias por sessão. O máximo começa vazio (sem limite); abaixo de 40% mostra só um alerta, sem bloquear.
-- Quantidade por sessão não passa da capacidade da sessão (erro no campo). Período de vendas segue a abertura da venda de ingressos ([HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)) ou datas próprias.
+- O limite por sessão do ingresso é opcional; vazio, vale a capacidade do evento no local da sessão. Período de vendas segue a abertura da venda de ingressos ([HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)) ou datas próprias.
 - Não existe lote (usuário, 04/12/2026): cada ingresso tem um preço só, sem virada.
 - Não há campo de setor: Inteira e Meia consomem a mesma capacidade da sessão, e o público senta em qualquer lugar.
 - PCD e cadeirantes ficam fora do sistema no MVP: a equipe acomoda quem precisa na entrada.

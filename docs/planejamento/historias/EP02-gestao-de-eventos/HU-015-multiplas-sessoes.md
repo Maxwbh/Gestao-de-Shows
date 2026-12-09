@@ -9,41 +9,51 @@
 <!-- telas -->
 **Tela no protótipo:** T03 Assistente ⓶ Data e local
 
-<a href="../../../assets/telas/T03-erro.png"><img src="../../../assets/telas/T03-erro.png" alt="T03 · Sessão com data e horário repetidos; cada sessão com o seu local" width="720"></a>
+<a href="../../../assets/telas/T03-erro.png"><img src="../../../assets/telas/T03-erro.png" alt="T03 · Capacidade do evento acima da capacidade do local" width="720"></a>
 
 <!-- /telas -->
 
 **Critérios de aceite**
 - **Cada sessão muda data, hora e local; o resto é igual** (usuário, 04/12/2026; local por sessão em 09/12/2026): ingresso, preços e Meia são do evento e valem para todas as sessões. O mesmo evento pode ter sessões em locais diferentes.
-- **A capacidade existe só no local** (usuário, 09/12/2026): o evento e a sessão não guardam capacidade. Cada sessão vende até a capacidade do seu local (`Local.capacidade_maxima`), com estoque independente por sessão. Sessões no mesmo local têm a mesma capacidade, mesmo em datas diferentes.
+- **Capacidade em dois níveis** (usuário, 09/12/2026):
+  1. O **local** tem a capacidade máxima (ex.: UNIFEMM, 600 pessoas), cadastrada em Locais ([HU-020](../EP03-local-do-evento/HU-020-cadastro-de-locais.md)).
+  2. O **evento naquele local** tem a capacidade do evento (ex.: 520 pessoas), que não pode passar da capacidade máxima do local. Ela vale igual para todas as sessões do evento nesse local, mesmo em datas diferentes; cada sessão tem estoque próprio.
+- Cada sessão vende até a capacidade do evento no seu local. Se o mesmo evento tiver sessões em outro local, ali vale a capacidade do evento naquele local (ex.: 100 na Sede, de no máximo 120).
 - **Limites combinados** (referência: Odoo 20, "Múltiplos horários"): a capacidade da sessão é o limite geral; o máximo de Meias ([HU-032](../EP04-ingressos/HU-032-meia-entrada.md)) vale dentro dele. A venda para no primeiro limite atingido. O máximo de Meias não reserva lugares para a Meia.
 - O comprador escolhe primeiro a sessão, com a disponibilidade de cada uma, e depois Inteira ou Meia (como no Odoo).
-- No assistente (T03), cada sessão tem **data\***, **horário de início\***, **local\*** (padrão: o local da sessão anterior), horário de término (opcional) e abertura dos portões (opcional). A capacidade aparece ao lado do local, só para leitura ("600 lugares"); muda-se em Cadastros › Locais ([HU-020](../EP03-local-do-evento/HU-020-cadastro-de-locais.md)). Botões: `+ Adicionar sessão`, `Duplicar` e `Remover` (some quando há uma só sessão).
+- No assistente (T03), cada sessão tem **data\***, **horário de início\***, **local\*** (padrão: o local da sessão anterior), horário de término (opcional) e abertura dos portões (opcional). Para cada local usado pelas sessões, o assistente pede a **capacidade do evento neste local\*** (padrão: a capacidade máxima do local), com o limite do local ao lado ("máx. 600"). Botões: `+ Adicionar sessão`, `Duplicar` e `Remover` (some quando há uma só sessão).
 - Validação no campo: a data precisa estar no futuro e não pode haver duas sessões com a mesma data e horário de início.
 - Sessão sem local: o campo fica vermelho com "Escolha o local da sessão" e o checklist ([HU-143](HU-143-checklist-de-publicacao.md)) aponta o campo.
+- Capacidade do evento acima da do local: o campo fica vermelho com "Capacidade 650 acima do limite do local (600 lugares no UNIFEMM). Reduza para até 600." e o checklist aponta o campo.
 ```gherkin
 Esquema do Cenário: Sessões do evento no assistente
-  Dado o local "UNIFEMM — Auditório principal" com 600 lugares
-  E o local "Sede da Expressar — Sala de espetáculos" com 120 lugares
+  Dado o local "UNIFEMM — Auditório principal" com capacidade máxima de 600
+  E o local "Sede da Expressar — Sala de espetáculos" com capacidade máxima de 120
+  E o evento com capacidade de 520 no UNIFEMM e de 100 na Sede
   E a Sessão 1 em 19/12/2026 às 16:30 no UNIFEMM
   Quando cadastro a sessão de "<data>" às "<inicio>" no local "<local>"
   Então vejo "<resultado>"
 
   Exemplos:
     | data       | inicio | local   | resultado                              |
-    | 20/12/2026 | 16:30  | UNIFEMM | sessão válida, vende até 600           |
-    | 21/12/2026 | 20:00  | Sede    | sessão válida, vende até 120           |
+    | 20/12/2026 | 16:30  | UNIFEMM | sessão válida, vende até 520           |
+    | 21/12/2026 | 20:00  | Sede    | sessão válida, vende até 100           |
     | 19/12/2026 | 16:30  | UNIFEMM | erro: mesma data e horário da Sessão 1 |
     | 22/12/2026 | 20:00  |         | erro: escolha o local da sessão        |
+
+Cenário: Capacidade do evento acima da capacidade do local
+  Dado o local "UNIFEMM — Auditório principal" com capacidade máxima de 600
+  Quando informo 650 como capacidade do evento no UNIFEMM
+  Então vejo "Capacidade 650 acima do limite do local (600 lugares no UNIFEMM). Reduza para até 600."
 ```
-- Cada sessão tem o mesmo ingresso do espetáculo (Inteira e Meia, em qualquer lugar) e a capacidade do seu local (ex.: 600 no UNIFEMM, 120 na sede); vender numa sessão não afeta a outra.
+- Cada sessão tem o mesmo ingresso do espetáculo (Inteira e Meia, em qualquer lugar) e vende até a capacidade do evento no seu local (ex.: 520 no UNIFEMM, 100 na Sede); vender numa sessão não afeta a outra.
 - O kit é **do evento** (decisão da Expressar, 03/12/2026): o cupom vale para qualquer sessão, e o comprador escolhe a sessão na tela de compra, onde inclui o cupom.
 - Não há reserva de lugares para kits. O painel informa quando os cupons ainda não usados passam da capacidade livre de uma das sessões, só como informação.
-- **Alterações depois de vendas (usuário, 04/12/2026):** trocar o local ou mudar a data de uma sessão com vendas mostra um aviso ao salvar; reduzir a capacidade de um local com sessões vendidas também (Cadastros › Locais). Se a nova capacidade for menor que os ingressos já comprados na sessão, o aviso é **importante** (em destaque) e diz quantos ingressos excedem. O sistema não remaneja nem reembolsa sozinho: o administrador trata fora do sistema.
+- **Alterações depois de vendas (usuário, 04/12/2026):** trocar o local ou mudar a data de uma sessão com vendas mostra um aviso ao salvar; reduzir a capacidade do evento num local com sessões vendidas também. Se a nova capacidade for menor que os ingressos já comprados na sessão, o aviso é **importante** (em destaque) e diz quantos ingressos excedem. O sistema não remaneja nem reembolsa sozinho: o administrador trata fora do sistema.
 ```gherkin
 Cenário: Reduzir a capacidade abaixo dos ingressos comprados
-  Dado a sessão de 19/12/2026 com 600 lugares e 412 ingressos comprados
-  Quando o administrador troca o local da sessão por um de 400 lugares e salva
+  Dado a sessão de 19/12/2026 no UNIFEMM, com capacidade do evento de 520 e 412 ingressos comprados
+  Quando o administrador muda a capacidade do evento no UNIFEMM para 400 e salva
   Então a tela mostra o aviso importante "12 ingressos já comprados excedem a nova capacidade"
   E nenhum ingresso é remanejado ou reembolsado pelo sistema
 ```
