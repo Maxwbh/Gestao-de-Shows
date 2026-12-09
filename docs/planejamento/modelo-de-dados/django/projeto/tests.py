@@ -14,7 +14,9 @@ from cadastros.models import CategoriaEvento, Local, TipoEntrada, VersaoTextoLeg
 from contas.models import Usuario
 from cupons.models import Cupom, FaixaCupom, UsoCupom
 from cupons.servicos import CupomRecusado, aplicar_cupom
-from pedidos.servicos import ItemCompra, SemLugar, reservar_pedido
+from ingressos.models import EstoqueSessao
+from pagamentos.servicos import expirar_pedido
+from pedidos.servicos import IngressoEsgotado, ItemCompra, LimitePorPedido, MeiasEsgotadas, SemLugar, reservar_pedido
 from eventos.models import Evento, EventoLocal, Sessao
 from ingressos.models import TipoIngresso
 from kits.models import ItemKit, Kit
@@ -350,3 +352,65 @@ class ReservaDoPedido(Base):
                             numero=50020, agora=self.agora)
         self.assertEqual(reservar_pedido(self.comprador, [self.ingresso(codigo="UMAVEZ")], numero=50021,
                                          agora=self.agora).desconto, 16)
+
+
+class EstoqueDoIngresso(ReservaDoPedido):
+    """Limite do tipo de ingresso por sessão, máximo de Meias e limite por pedido
+    (HU-030, HU-032), na mesma transação da reserva."""
+
+    def test_pedido_com_varias_sessoes_eventos_e_cupons(self):
+        pass  # já coberto em ReservaDoPedido
+
+    def configurar(self, **campos):
+        TipoIngresso.objects.filter(pk=self.tipo.pk).update(**campos)
+        self.tipo.refresh_from_db()
+
+    def comprar(self, inteiras=0, meias=0, entrada_meia=None, numero=None):
+        itens = [self.ingresso() for _ in range(inteiras)]
+        itens += [self.ingresso(entrada=entrada_meia or self.meia, preco="40") for _ in range(meias)]
+        return reservar_pedido(self.comprador, itens, numero=numero or 51000 + Pedido.objects.count(), agora=self.agora)
+
+    def estoque(self):
+        e = EstoqueSessao.objects.filter(tipo_ingresso=self.tipo, sessao=self.sessao).first()
+        return (e.ocupados, e.meias_ocupadas) if e else (0, 0)
+
+    def test_limite_do_ingresso_na_sessao(self):
+        self.configurar(quantidade_por_sessao=2)
+        with self.assertRaises(IngressoEsgotado):
+            self.comprar(inteiras=3)
+        self.assertEqual(self.ocupados(self.sessao), [0])  # os lugares da sessão voltaram
+        self.comprar(inteiras=2)
+        with self.assertRaises(IngressoEsgotado):
+            self.comprar(inteiras=1)
+        self.assertEqual(self.estoque(), (2, 0))
+
+    def test_maximo_de_meias_na_sessao(self):
+        self.configurar(max_meias_por_sessao=2)
+        self.comprar(inteiras=1, meias=2)
+        with self.assertRaises(MeiasEsgotadas):
+            self.comprar(meias=1)
+        self.comprar(inteiras=1)  # a Inteira ainda tem lugar
+        self.assertEqual(self.estoque(), (4, 2))
+        self.assertEqual(self.ocupados(self.sessao), [4])
+
+    def test_meia_de_idoso_fica_fora_do_maximo(self):
+        idoso = TipoEntrada.objects.create(nome="Meia idoso", regra_preco="percentual", percentual_inteira=50,
+                                           eh_meia_entrada=True, conta_no_maximo_meias=False)
+        self.configurar(max_meias_por_sessao=1)
+        self.comprar(meias=1)
+        self.comprar(meias=2, entrada_meia=idoso)
+        self.assertEqual(self.estoque(), (3, 1))
+
+    def test_limite_por_pedido(self):
+        with self.assertRaises(LimitePorPedido):
+            self.comprar(inteiras=7)
+        self.assertEqual(self.ocupados(self.sessao), [0])
+
+    def test_expirar_devolve_estoque_e_meias(self):
+        self.configurar(max_meias_por_sessao=1)
+        pedido = self.comprar(inteiras=1, meias=1)
+        self.assertEqual(self.estoque(), (2, 1))
+        self.assertTrue(expirar_pedido(pedido.pk, self.agora + timedelta(minutes=6)))
+        self.assertEqual(self.estoque(), (0, 0))
+        self.assertEqual(self.ocupados(self.sessao), [0])
+        self.comprar(meias=1)  # a vaga de Meia voltou

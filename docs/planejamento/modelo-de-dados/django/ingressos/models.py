@@ -64,12 +64,50 @@ class TipoIngressoEntrada(models.Model):
         ]
 
 
+class EstoqueSessaoQuerySet(models.QuerySet):
+    def reservar(self, tipo_ingresso, sessao_id, n, meias=0):
+        """Baixa atômica de ``n`` ingressos (``meias`` delas contando no máximo de
+        Meias) do tipo de ingresso na sessão (HU-030, HU-032, HU-050).
+
+        Os limites vêm do TipoIngresso e entram como valores; a condição fica só
+        nas colunas da própria linha, para o PostgreSQL reavaliá-la depois de
+        esperar o bloqueio de outra compra:
+
+            UPDATE ingressos_estoquesessao
+               SET ocupados = ocupados + n, meias_ocupadas = meias_ocupadas + m
+             WHERE tipo_ingresso_id = :t AND sessao_id = :s
+               AND ocupados <= :quantidade_por_sessao - n      -- se houver limite
+               AND meias_ocupadas <= :max_meias_por_sessao - m -- se houver limite
+
+        A linha é criada na primeira venda (INSERT … ON CONFLICT DO NOTHING).
+        """
+        self.bulk_create([EstoqueSessao(tipo_ingresso=tipo_ingresso, sessao_id=sessao_id)], ignore_conflicts=True)
+        qs = self.filter(tipo_ingresso=tipo_ingresso, sessao_id=sessao_id)
+        if tipo_ingresso.quantidade_por_sessao is not None:
+            if n > tipo_ingresso.quantidade_por_sessao:
+                return False
+            qs = qs.filter(ocupados__lte=tipo_ingresso.quantidade_por_sessao - n)
+        if meias and tipo_ingresso.max_meias_por_sessao is not None:
+            if meias > tipo_ingresso.max_meias_por_sessao:
+                return False
+            qs = qs.filter(meias_ocupadas__lte=tipo_ingresso.max_meias_por_sessao - meias)
+        return qs.update(ocupados=F("ocupados") + n, meias_ocupadas=F("meias_ocupadas") + meias) == 1
+
+    def liberar(self, tipo_ingresso_id, sessao_id, n, meias=0):
+        """Devolve ingressos e Meias (pedido expirado, cancelado ou reembolsado)."""
+        return self.filter(
+            tipo_ingresso_id=tipo_ingresso_id, sessao_id=sessao_id, ocupados__gte=n, meias_ocupadas__gte=meias
+        ).update(ocupados=F("ocupados") - n, meias_ocupadas=F("meias_ocupadas") - meias) == 1
+
+
 class EstoqueSessao(models.Model):
     """Contadores do tipo de ingresso em cada sessão (reservas vigentes + vendidos).
 
     ``meias_ocupadas`` conta só as meias com ``conta_no_maximo_meias`` (idoso fica
     fora, HU-032). Baixa condicional e atômica, como em Sessao.ocupados.
     """
+
+    objects = EstoqueSessaoQuerySet.as_manager()
 
     tipo_ingresso = models.ForeignKey(TipoIngresso, on_delete=models.CASCADE, related_name="estoques")
     sessao = models.ForeignKey("eventos.Sessao", on_delete=models.CASCADE, related_name="estoques")

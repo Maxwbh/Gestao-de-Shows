@@ -13,7 +13,9 @@ from django.test import TransactionTestCase
 
 from cupons.models import Cupom, FaixaCupom
 from cupons.servicos import aplicar_cupom
-from pedidos.servicos import ItemCompra, reservar_pedido
+from cadastros.models import TipoEntrada
+from ingressos.models import TipoIngresso
+from pedidos.servicos import ItemCompra, MeiasEsgotadas, reservar_pedido
 from pagamentos.models import AvisoPagamento, Cobranca
 from pagamentos.servicos import FalhaTemporaria, RecusaDaApi, expirar_pedido, gerar_pix, processar_aviso
 from pedidos.models import Ingresso, Pedido
@@ -139,6 +141,25 @@ class Concorrencia(Cenario, TransactionTestCase):
         self.assertTrue(r["segundo_esperou"])
         self.assertEqual((r["primeiro"], r["segundo"]), (80, 144))  # 100% na vaga da faixa; depois 20%
         self.assertEqual(Sessao.objects.get(pk=outra.pk).ocupados, 2)
+
+    def test_duas_compras_disputam_a_ultima_meia(self):
+        TipoIngresso.objects.filter(pk=self.tipo.pk).update(max_meias_por_sessao=1)
+        self.tipo.refresh_from_db()
+        meia = TipoEntrada.objects.create(nome="Meia", regra_preco="percentual", percentual_inteira=50,
+                                          eh_meia_entrada=True)
+        compra = lambda numero: ItemCompra(sessao=self.sessao, tipo_ingresso=self.tipo, tipo_entrada=meia,
+                                           preco=Decimal("40"))
+
+        def tentar(numero):
+            try:
+                return reservar_pedido(self.comprador, [compra(numero)], numero, self.agora).total
+            except MeiasEsgotadas:
+                return "meias esgotadas"
+
+        r = em_paralelo(lambda: tentar(70001), lambda: tentar(70002))
+        self.assertTrue(r["segundo_esperou"])
+        self.assertEqual((r["primeiro"], r["segundo"]), (40, "meias esgotadas"))
+        self.assertEqual(Pedido.objects.filter(numero=70002).count(), 0)
 
     def test_pagamento_vence_a_expiracao_concorrente(self):
         cobranca = self.aguardando(self.agora - timedelta(seconds=1))  # prazo acabou de vencer
