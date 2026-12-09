@@ -1,0 +1,3 @@
+__pycache__/
+*.pyc
+docs/planejamento/modelo-de-dados/django/*/migrations/
