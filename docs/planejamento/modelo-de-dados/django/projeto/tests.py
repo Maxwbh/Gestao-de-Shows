@@ -35,8 +35,8 @@ class Base(TestCase):
             nome="Festival Expressar 2026", slug="festival-expressar-2026", categoria=cls.categoria,
             criado_por=cls.adm,
         )
-        EventoLocal.objects.create(evento=cls.evento, local=cls.local, capacidade=600)
-        cls.sessao = Sessao.objects.create(evento=cls.evento, local=cls.local, inicio=cls.agora + timedelta(days=10))
+        cls.evento_local = EventoLocal.objects.create(evento=cls.evento, local=cls.local, capacidade=600)
+        cls.sessao = Sessao.objects.create(evento_local=cls.evento_local, inicio=cls.agora + timedelta(days=10))
         cls.inteira = TipoEntrada.objects.create(nome="Inteira", regra_preco="percentual", percentual_inteira=100)
         cls.tipo = TipoIngresso.objects.create(
             evento=cls.evento, nome="Ingresso do espetáculo", preco_inteira=Decimal("80"), quantidade_por_sessao=600
@@ -77,8 +77,8 @@ class RegrasDoBanco(Base):
 
     def test_capacidade_e_do_evento_no_local(self):
         # Local com 600 lugares; o evento usa 520 ali. Vale para todas as sessões do evento no local.
-        EventoLocal.objects.filter(evento=self.evento, local=self.local).update(capacidade=520)
-        outra_data = Sessao.objects.create(evento=self.evento, local=self.local, inicio=self.agora + timedelta(days=11))
+        EventoLocal.objects.filter(pk=self.evento_local.pk).update(capacidade=520)
+        outra_data = Sessao.objects.create(evento_local=self.evento_local, inicio=self.agora + timedelta(days=11))
         for sessao in (self.sessao, outra_data):
             self.assertTrue(Sessao.objects.reservar_lugares(sessao.pk, 520))
             self.assertFalse(Sessao.objects.reservar_lugares(sessao.pk, 1))
@@ -88,16 +88,20 @@ class RegrasDoBanco(Base):
             nome="Sede da Expressar", cep="35700-000", logradouro="Rua A", cidade="Sete Lagoas", uf="MG",
             capacidade_maxima=120,
         )
-        sessao_sede = Sessao.objects.create(evento=self.evento, local=sede, inicio=self.agora + timedelta(days=12))
-        # Sem capacidade do evento neste local, a sessão não vende.
-        self.assertFalse(Sessao.objects.reservar_lugares(sessao_sede.pk, 1))
-        EventoLocal.objects.create(evento=self.evento, local=sede, capacidade=100)
+        na_sede = EventoLocal.objects.create(evento=self.evento, local=sede, capacidade=100)
+        sessao_sede = Sessao.objects.create(evento_local=na_sede, inicio=self.agora + timedelta(days=12))
+        self.assertEqual(sessao_sede.evento, self.sessao.evento)
         self.assertTrue(Sessao.objects.reservar_lugares(sessao_sede.pk, 100))
         self.assertFalse(Sessao.objects.reservar_lugares(sessao_sede.pk, 1))
 
     def test_capacidade_do_evento_no_local(self):
-        self.assertRecusa(lambda: EventoLocal.objects.filter(evento=self.evento).update(capacidade=0))
+        self.assertRecusa(lambda: EventoLocal.objects.filter(pk=self.evento_local.pk).update(capacidade=0))
         self.assertRecusa(lambda: EventoLocal.objects.create(evento=self.evento, local=self.local, capacidade=10))
+
+    def test_sessao_sempre_tem_evento_e_local(self):
+        # Sem EventoLocal não há sessão: o banco exige a capacidade do evento no local.
+        self.assertRecusa(lambda: Sessao.objects.create(evento_local_id=None, inicio=self.agora + timedelta(days=13)))
+        self.assertRecusa(lambda: Sessao.objects.create(evento_local=self.evento_local, inicio=self.sessao.inicio))
 
     def test_kit_nao_vende_acima_do_estoque(self):
         self.assertRecusa(lambda: Kit.objects.filter(pk=self.kit.pk).update(ocupados=3))
