@@ -1,5 +1,5 @@
 [
-  ["Main.dc.html", "T01", [], {}],
+  ["Main.dc.html", "T01", [], {"fit": true}],
   ["Assistente.dc.html", "T02", [], {"state": {"step": 1}, "fit": true}],
   ["Assistente.dc.html", "T03", [], {"state": {"step": 2, "newLocal": true}, "fit": true}],
   ["Assistente.dc.html", "T04", ["Inteira + Meia"], {"state": {"step": 3, "tickets": []}, "fit": true}],
@@ -53,11 +53,14 @@
   ["Comprador.dc.html", "B09-cancelado", [], {"state": {"view": "b09", "tk": 0, "b09st": "cancel"}, "fit": true}],
   ["Comprador.dc.html", "B08-offline", [], {"state": {"view": "b08", "offline": true}, "fit": true}],
   ["Comprador.dc.html", "B09-offline", [], {"state": {"view": "b09", "tk": 0, "offline": true}, "fit": true}],
+  ["Comprador.dc.html", "B10-transferir", [], {"state": {"view": "b08", "tr": "48262:1", "trName": "Ana Souza", "trEmail": "ana.souza@exemplo.com"}, "fit": true}],
+  ["Comprador.dc.html", "B10-transferido", [], {"state": {"view": "b08", "xfer": {"48262:1": ["Ana Souza", "ana.souza@exemplo.com", false]}, "trBanner": "48262:1"}, "fit": true}],
   ["Configuracoes.dc.html", "S01", [], {"state": {"sec": "s1"}}],
   ["Configuracoes.dc.html", "S02", [], {"state": {"sec": "s2"}}],
   ["Configuracoes.dc.html", "S03", [], {"state": {"sec": "s3"}}],
   ["Configuracoes.dc.html", "S04", [], {"state": {"sec": "s4"}}],
   ["Configuracoes.dc.html", "S05", [], {"state": {"sec": "s5"}}],
+  ["Configuracoes.dc.html", "S05-kit-aberta", [], {"state": {"sec": "s5", "tpl": 9}}],
   ["Configuracoes.dc.html", "S06", [], {"state": {"sec": "s6"}}],
   ["Configuracoes.dc.html", "S07", [], {"state": {"sec": "s7"}}],
   ["Configuracoes.dc.html", "S08", [], {"state": {"sec": "s8"}}],
@@ -72,7 +75,6 @@
   ["PainelEvento.dc.html", "E02", [], {"state": {"tab": "e2"}}],
   ["PainelEvento.dc.html", "E03", [], {"state": {"tab": "e5"}}],
   ["PainelEvento.dc.html", "E03-kit", [], {"state": {"tab": "e5", "cMode": "kit"}}],
-  ["PainelEvento.dc.html", "E04", [], {"state": {"tab": "e3"}}],
   ["PainelEvento.dc.html", "E05", [], {"state": {"tab": "e1", "adiar": true}}],
   ["PainelEvento.dc.html", "E05-cancelar", [], {"state": {"tab": "e1", "cancel": true}}],
   ["PainelEvento.dc.html", "E06", [], {"state": {"tab": "e4"}}],
@@ -97,7 +99,7 @@
   ["Assistente.dc.html", "T02-corrigir", [], {"state": {"step": 1, "cat": "", "fix": true, "imgFail": true}, "fit": true}],
   ["Assistente.dc.html", "T03-erro", [], {"state": {"step": 2, "cap": 650}, "fit": true}],
   ["Assistente.dc.html", "T06-celular", [], {"state": {"step": 4, "preview": true, "prevMobile": true}, "fit": true}],
-  ["Main.dc.html", "T01-falha", [], {"state": {"falha": true}}],
+  ["Main.dc.html", "T01-falha", [], {"state": {"falha": true}, "fit": true}],
   ["PainelEvento.dc.html", "E01-lancamento", [], {"state": {"tab": "e1", "cenario": "lanc"}}],
   ["PainelEvento.dc.html", "E01-so-kits", ["Abrir só a venda de kits"], {"state": {"tab": "e1", "cenario": "lanc"}}],
   ["PainelEvento.dc.html", "E01-bloqueio", [], {"state": {"tab": "e1", "cenario": "pend"}}],
@@ -115,5 +117,5 @@
   ["Kits.dc.html", "K08-regerar", [], {"state": {"cupView": true, "cupCode": "EXPR26-A3F8L", "cupSearched": true, "regOpen": true, "regMotivo": "Código divulgado em grupo de WhatsApp"}}],
   ["Kits.dc.html", "K08-regerado", ["Regerar cupom"], {"state": {"cupView": true, "cupCode": "EXPR26-A3F8L", "cupSearched": true, "regOpen": true, "regMotivo": "Código divulgado em grupo de WhatsApp"}}],
   ["KitsComprador.dc.html", "K05-regerado", [], {"state": {"tab": "mine", "regen": true}, "fit": true}],
-  ["KitsComprador.dc.html", "K06-ultimo-uso", ["Gerar Pix de R$ 40,00"], {"state": {"tab": "redeem", "rcase": "last", "sess": "sab", "step": "pay", "pay": "pix"}, "fit": true}]
+  ["KitsComprador.dc.html", "K06-ultimo-uso", ["Gerar Pix de R$ 40,00"], {"state": {"tab": "redeem", "rcase": "last", "sess": "sab", "step": "pay", "pay": "pix", "aceite": true}, "fit": true}]
 ]

@@ -160,17 +160,6 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
       </div>
     </div>
 
-    <!-- E03 Perguntas -->
-    <div style="{{ v.e3 }}">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px"><p style="font-size: 14px; color: #5F6C88; margin: 0">Perguntas feitas no checkout. Depois da primeira venda não podem mudar de tipo nem ser excluídas, só desativadas.</p><button onClick="{{ addQ }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Nova pergunta</button></div>
-      <div style="display: flex; flex-direction: column; gap: 10px">
-        <sc-for list="{{ qs }}" as="q" hint-placeholder-count="3"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
-          <div><strong style="font-size: 15px">{{ q.t }}</strong><span style="display: block; font-size: 13px; color: #5F6C88">{{ q.d }}</span></div>
-          <div style="display: flex; gap: 8px; align-items: center"><span style="{{ q.b1 }}">{{ q.req }}</span><span style="{{ q.b2 }}">{{ q.st }}</span><button onClick="{{ q.toggle }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ q.tl }}</button></div>
-        </div></sc-for>
-      </div>
-    </div>
-
     <!-- E04b Portaria -->
     <div style="{{ v.e4 }}">
       <div style="display: grid; grid-template-columns: 1fr 340px; gap: 16px">
@@ -245,12 +234,11 @@ class Component extends DCLogic {
       // cupons de cortesia: nome, e-mail, código, compra, situação (env = enviado, uso = usado, canc = cancelado)
       corts: [['João Pires', 'joao.pires@exemplo.com', 'CORT-7K2P', 'Sáb 19/12 · #48262', 'uso'], ['Lia Mota', 'lia.mota@exemplo.com', 'CORT-3M9A', 'Dom 20/12 · #48270', 'uso'], ['Ana Prado', 'ana.prado@exemplo.com', 'CORT-Q4T8', 'Dom 20/12 · #48275', 'uso'], ['Bruno Teles', 'bruno.teles@exemplo.com', 'CORT-H6W1', '—', 'env'], ['Carla Nunes', 'carla.nunes@exemplo.com', 'CORT-Z8R5', '—', 'env'], ['Marcos Dias', 'marcos.dias@exemplo.com', 'CORT-B2N7', '—', 'canc'],
         ['Rita Alves', 'rita.alves@exemplo.com', 'CORT-A1F4', 'Sáb 19/12 · #47820', 'uso'], ['Paulo Lima', 'paulo.lima@exemplo.com', 'CORT-C5J2', 'Sáb 19/12 · #47826', 'uso'], ['Sônia Reis', 'sonia.reis@exemplo.com', 'CORT-D8L6', 'Sáb 19/12 · #47911', 'uso'], ['Tiago Ramos', 'tiago.ramos@exemplo.com', 'CORT-E3M8', 'Dom 20/12 · #47915', 'uso'], ['Vera Campos', 'vera.campos@exemplo.com', 'CORT-F9P1', 'Dom 20/12 · #48004', 'uso'], ['Hugo Faria', 'hugo.faria@exemplo.com', 'CORT-G2S5', 'Dom 20/12 · #48012', 'uso']],
-      qs: [['Nome do(a) aluno(a) e turma', 'Texto · por pedido · para a escola saber de qual aluno(a) é a família', true, true], ['Precisa de apoio de acessibilidade?', 'Texto · por participante', false, true], ['Como soube do festival?', 'Múltipla escolha · por pedido', false, false]],
       gate: [['Eva Martins', 'eva@gmail.com', 'Entrada principal', 'ok'], ['Bruno Costa', 'Coordenação', 'Entrada principal', 'no']] };
   }
   renderVals() {
     const s = this.state;
-    const TABS = [['e1', 'Visão geral'], ['e2', 'Participantes'], ['e5', 'Cortesias'], ['e3', 'Perguntas'], ['e4', 'Portaria']];
+    const TABS = [['e1', 'Visão geral'], ['e2', 'Participantes'], ['e5', 'Cortesias'], ['e4', 'Portaria']];
     const v = {}; TABS.forEach(([k]) => v[k] = show(s.tab === k));
     const say = (t) => this.setState({ toast: t });
     const both = s.ses === 'ambas', pickS = (a, b) => s.ses === 'sab' ? a : s.ses === 'dom' ? b : a + b;
@@ -374,9 +362,6 @@ class Component extends DCLogic {
       ],
       corts, cNote: cTot + ' cupons emitidos. Cupom de cortesia não tem custo nem receita. Também aparece em Cupons, com o tipo Cortesia.',
       emit: () => { const code = 'CORT-' + ['N4X6', 'P7D3', 'W5K9'][s.cSeq % 3]; this.setState({ cSeq: s.cSeq + 1, corts: [['Novo convidado', 'convidado@exemplo.com', code, '—', 'env']].concat(s.corts), toast: 'Cupom ' + code + ' (100%, uso único) enviado por e-mail ao convidado. Registrado na auditoria.' }); },
-      qs: s.qs.map((q, i) => ({ t: q[0], d: q[1], req: q[2] ? 'Obrigatória' : 'Opcional', b1: badge(q[2] ? 'blue' : 'neu'), st: q[3] ? 'Ativa' : 'Desativada', b2: badge(q[3] ? 'ok' : 'neu'), tl: q[3] ? 'Desativar' : 'Ativar',
-        toggle: () => this.setState({ qs: s.qs.map((x, j) => j === i ? [x[0], x[1], x[2], !x[3]] : x) }) })),
-      addQ: () => this.setState({ qs: s.qs.concat([['Nova pergunta', 'Texto · por participante', false, true]]) }),
       gate: s.gate.map((g, i) => ({ n: g[0], e: g[1], p: g[2], t: g[3] === 'ok' ? 'Leitor testado' : 'Não testado', b: badge(g[3] === 'ok' ? 'ok' : 'warn'), rm: () => this.setState({ gate: s.gate.filter((_, j) => j !== i) }) })),
       testTicket: () => say('Ingresso de teste gerado: lê como válido, mas não conta presença.'),
       adiar: s.adiar, cancel: s.cancel,

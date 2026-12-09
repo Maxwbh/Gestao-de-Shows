@@ -79,21 +79,20 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
       <div style="{{ v.s2 }}">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
           <div><h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Conta de recebimento</h1>
-          <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 0">Um único banco recebe Pix, cartão e boleto. O dinheiro cai direto na conta da produtora pela Cobranca-API, sem repasse.</p></div>
+          <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 0">Um único banco recebe Pix e cartão. O dinheiro cai direto na conta da produtora pela Cobranca-API, sem repasse.</p></div>
           <span style="{{ acc.badge }}">{{ acc.label }}</span>
         </div>
         <div style="{{ acc.boxStyle }}; margin-top: 16px">{{ acc.msg }}</div>
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
           <h2 style="margin: 0; font-size: 16px; font-weight: 700">Banco</h2>
-          <span style="font-size: 13px; color: #5F6C88">Só bancos com API na Cobranca-API (conexão online com o banco). O mesmo banco e a mesma credencial servem para Pix, cartão e boleto.</span>
+          <span style="font-size: 13px; color: #5F6C88">Só bancos com API na Cobranca-API (conexão online com o banco). O mesmo banco e a mesma credencial servem para Pix e cartão.</span>
           <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ banks }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
-          <div style="{{ bankWarn }}; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">Cartão só disponível no C6 Bank (link de pagamento). Com {{ bank }}, a venda fica com Pix e boleto.</div>
+          <div style="{{ bankWarn }}; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">Cartão só disponível no C6 Bank (link de pagamento). Com {{ bank }}, a venda fica só com Pix.</div>
           <h3 style="margin: 6px 0 0; font-size: 14px; font-weight: 700">Dados da conta</h3>
           <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Agência *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="0001"></label>
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Conta * <span style="font-weight: 500">com dígito</span><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="1234567-8"></label>
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Convênio * <span style="font-weight: 500">código de cobrança do banco</span><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="229385"></label>
-            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Carteira * <span style="font-weight: 500">{{ carteiraHint }}</span><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ carteira }}"></label>
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Chave Pix *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="CNPJ · 98.765.432/0001-10"></label>
           </div>
         </div>
@@ -157,12 +156,6 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
               </div>
             </div>
             <div style="{{ parcMix }}; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5">Como funciona com a Cobranca-API: o link do C6 sai sempre com juros por conta da loja e as parcelas fixas que o comprador escolheu na tela de compra. Até o "sem juros até", o link vai com o valor do pedido (a produtora absorve a taxa do C6). Acima dele, o Gestão de Shows soma o acréscimo calculado com as taxas acima: total = (pedido + tarifa) ÷ (1 − taxa base − adicional × parcelas). O comprador vê parcela, acréscimo e total antes de pagar. O caixa do Gestão de Shows mostra o valor pago pelo comprador; taxas e descontos do banco ficam no extrato do C6 (fora do sistema).</div>
-          </div></div>
-          <div style="{{ boletoShow }}"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-            <h2 style="margin: 0; font-size: 16px; font-weight: 700">Boleto</h2>
-            <span style="font-size: 13px; color: #5F6C88; line-height: 1.5">{{ boletoMsg }}</span>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Vencimento<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>1 dia útil</option><option>2 dias úteis</option><option>3 dias úteis</option></select></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Aceitar até<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>7 dias antes do evento</option><option>5 dias antes do evento</option><option>10 dias antes do evento</option></select></label></div>
-            <div style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">Boleto não cabe na reserva de {{ reserva }}: o pedido fica reservado até o vencimento e a compensação (até 3 dias úteis). Se não for pago, o boleto é baixado e os lugares voltam à venda.</div>
           </div></div>
         </div>
         <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5; margin-top: 16px">Só o perfil Administrador vê esta tela; cada alteração pede a senha de novo e entra na auditoria.</div>
@@ -294,10 +287,10 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
     <div style="position: absolute; inset: 0; background: rgba(11,21,51,0.45); display: flex; justify-content: flex-end; z-index: 5">
       <div role="dialog" aria-label="Nova versão" style="width: 100%; max-width: 560px; background: #FFFFFF; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-width: 680px">
         <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; font-weight: 700">Nova versão · {{ polName }}</h2><button onClick="{{ closePol }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
-        <textarea style="min-height: 120px; padding: 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; min-height: 300px">1. Arrependimento: o comprador pode desistir em até 7 dias da compra, desde que antes do evento, com reembolso integral (CDC art. 49).
+        <textarea style="min-height: 120px; padding: 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; min-height: 300px">1. Arrependimento: o comprador pode desistir em até 7 dias da compra, desde que antes do evento, com reembolso integral, inclusive a taxa de conveniência (CDC art. 49).
 2. Adiamento: os ingressos valem para a nova data; quem não puder ir pode pedir reembolso em até 30 dias do aviso.
-3. Cancelamento do evento: reembolso integral automático no mesmo meio de pagamento.
-4. Transferência: o titular pode trocar o nome do participante até o início do evento.
+3. Cancelamento do evento: reembolso integral automático, inclusive a taxa de conveniência, no mesmo meio de pagamento.
+4. Transferência: o titular pode transferir o ingresso até 24 h antes da sessão. Quem recebe precisa ter conta; o QR Code antigo deixa de valer.
 5. Meia-entrada: apresentar o documento na entrada; sem documento, pagar a diferença.</textarea>
         <div style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">O item 1 (arrependimento de 7 dias) é obrigatório e não pode ser retirado.</div>
         <div style="display: flex; justify-content: flex-end; gap: 10px"><button onClick="{{ closePol }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Cancelar</button><button onClick="{{ pubPol }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Publicar versão</button></div>
@@ -327,9 +320,9 @@ const showf = (on) => on ? 'display:flex' : 'display:none';
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { sec: 's2', color: 0, acc: 'untested', toast: '', meios: { kit: { pix: true, card: true, boleto: false }, tkt: { pix: true, card: true, boleto: false } }, meioErr: { kit: false, tkt: false }, maxP: 12, freeP: 6, txBase: 2.79, txParc: 1.29, tarifa: 0.35, txBaseTxt: '2,79', txParcTxt: '1,29', tarifaTxt: '0,35', repassa: true, txErr: false,
+    this.state = { sec: 's2', color: 0, acc: 'untested', toast: '', meios: { kit: { pix: true, card: true }, tkt: { pix: true, card: true } }, meioErr: { kit: false, tkt: false }, maxP: 12, freeP: 6, txBase: 2.79, txParc: 1.29, tarifa: 0.35, txBaseTxt: '2,79', txParcTxt: '1,29', tarifaTxt: '0,35', repassa: true, txErr: false,
       bank: 'C6 Bank', certMode: 'crt', amb: 'Produção', credSaved: false, crt: '', key: '', pfx: '',
-      reserva: '5 min', taxa: 'Não cobrar', porPedido: '6',
+      reserva: '5 min', prazoPag: '15 min', taxa: 'Não cobrar', porPedido: '6',
       tpl: 0, invite: false, role: 'Portaria', evs: ['Festival Expressar 2026'], lastAdmin: false,
       team: [
         { name: 'Ana Ribeiro', email: 'ana@expressar.com.br', role: 'Administrador', events: 'Todos', last: 'agora', st: 'on' },
@@ -348,10 +341,9 @@ class Component extends DCLogic {
     const API = ['C6 Bank', 'Sicoob', 'Inter', 'Itaú'];
     const cardOk = s.bank === 'C6 Bank';
     // Meios de pagamento separados: venda de kits e venda de ingressos (ao menos 1 em cada); banco e parcelas do cartão são os mesmos.
-    const noCard = (m) => m.pix || m.boleto ? { ...m, card: false } : { ...m, card: false, pix: true };
+    const noCard = (m) => m.pix ? { ...m, card: false } : { ...m, card: false, pix: true };
     const anyM = (k) => s.meios.kit[k] || s.meios.tkt[k];
-    const meiosDe = (g) => [['pix', 'Pix', 'confirmação na hora'], ['card', 'Cartão de crédito', cardOk ? 'link do C6, até ' + s.maxP + 'x' : 'só no C6 Bank'], ['boleto', 'Boleto', 'compensa em até 3 dias úteis']].map(([k, l, h]) => ({ label: l, hint: h, ...sw(s.meios[g][k]), toggle: () => { if (k === 'card' && !cardOk) return this.setState({ toast: 'Cartão só disponível no C6 Bank.' }); const m = { ...s.meios[g], [k]: !s.meios[g][k] }; if (!m.pix && !m.card && !m.boleto) return this.setState({ meioErr: { ...s.meioErr, [g]: true } }); this.setState({ meios: { ...s.meios, [g]: m }, meioErr: { ...s.meioErr, [g]: false } }); } }));
-    const CART = { 'C6 Bank': '10', Sicoob: '1', Inter: '112', 'Itaú': '109' };
+    const meiosDe = (g) => [['pix', 'Pix', 'confirmação na hora'], ['card', 'Cartão de crédito', cardOk ? 'link do C6, até ' + s.maxP + 'x' : 'só no C6 Bank'], ['boleto', 'Boleto', 'Release 2 · indisponível']].map(([k, l, h]) => ({ label: l, hint: h, ...sw(!!s.meios[g][k]), toggle: () => { if (k === 'boleto') return this.setState({ toast: 'Boleto fica para a Release 2.' }); if (k === 'card' && !cardOk) return this.setState({ toast: 'Cartão só disponível no C6 Bank.' }); const m = { ...s.meios[g], [k]: !s.meios[g][k] }; if (!m.pix && !m.card) return this.setState({ meioErr: { ...s.meioErr, [g]: true } }); this.setState({ meios: { ...s.meios, [g]: m }, meioErr: { ...s.meioErr, [g]: false } }); } }));
     const ACC = {
       untested: ['Configurada, não testada', 'warn', 'warn', 'Dados preenchidos, mas a conexão ainda não foi testada. Eventos com ingressos pagos não podem ser publicados até o teste passar.'],
       testing: ['Testando…', 'inf', 'info', 'Criando uma cobrança Pix de teste de R$ 0,01 pela Cobranca-API e cancelando em seguida…'],
@@ -359,21 +351,22 @@ class Component extends DCLogic {
     }[s.acc];
     const opt = (key, list) => list.map(o => ({ label: o, style: pill(s[key] === o), pick: () => this.setState({ [key]: o }) }));
     const params = [
-      { label: 'Tempo de reserva do carrinho', hint: 'O Pix expira junto; o link de cartão é cancelado', opts: opt('reserva', ['5 min', '10 min', '15 min', '30 min']), evt: 'Fixo para todos', ev: false },
+      { label: 'Reserva do carrinho', hint: 'Lugares seguros enquanto o comprador preenche o pedido', opts: opt('reserva', ['5 min', '10 min', '15 min']), evt: 'Fixo para todos', ev: false },
+      { label: 'Prazo para pagar (Pix/cartão)', hint: 'Conta ao gerar o Pix ou o link do cartão; os lugares ficam seguros até o fim. Sem pagamento, o pedido é cancelado.', opts: opt('prazoPag', ['10 min', '15 min', '30 min']), evt: 'Fixo para todos', ev: false },
       { label: 'Ingressos por pedido', hint: 'Máximo em uma compra', opts: opt('porPedido', ['4', '6', '10']), evt: 'Pode mudar no evento', ev: true },
       { label: 'Arrependimento', hint: 'CDC art. 49: não pode ser menor', opts: [{ label: '7 dias da compra', style: pill(true), pick: () => say('O prazo de arrependimento de 7 dias é exigido por lei e não pode ser reduzido.') }], evt: 'Fixo por lei', ev: false }
     ].map(p => ({ ...p, evtStyle: p.ev ? badge('blue') : badge('neu') }));
     const TPL = [
       ['Confirmação do pedido', 'após o pagamento', 'Seu ingresso para {evento}', 'Olá, {nome}! Seu pedido {codigo_pedido} está confirmado. Seu ingresso para {evento}, em {data}, no {local}, está aqui: {link_ingresso}.', 'Olá, Maria! Seu pedido #48213 está confirmado. Seu ingresso para Festival Expressar 2026, em Sáb 19/12/2026 às 16:30, no UNIFEMM — Auditório principal, está aqui: link do ingresso.'],
-      ['Aguardando pagamento', 'pedido criado', 'Falta pouco: pague o Pix', 'Olá, {nome}! Pague o Pix em até {prazo} para garantir seus ingressos de {evento}.', 'Olá, Maria! Pague o Pix em até 5 minutos para garantir seus ingressos de Festival Expressar 2026.'],
-      ['Pix expirado', 'reserva acabou', 'Sua reserva expirou', 'Olá, {nome}. O tempo para pagar acabou e os lugares foram liberados. Ainda dá tempo: {link_evento}.', 'Olá, Maria. O tempo para pagar acabou e os lugares foram liberados. Ainda dá tempo: link do evento.'],
+      ['Aguardando pagamento', 'pedido criado', 'Falta pouco: pague o Pix', 'Olá, {nome}! Pague o Pix em até {prazo} para garantir seus ingressos de {evento}.', 'Olá, Maria! Pague o Pix em até 15 minutos para garantir seus ingressos de Festival Expressar 2026.'],
+      ['Pix expirado', 'prazo para pagar acabou', 'Sua reserva expirou', 'Olá, {nome}. O tempo para pagar acabou e os lugares foram liberados. Ainda dá tempo: {link_evento}.', 'Olá, Maria. O tempo para pagar acabou e os lugares foram liberados. Ainda dá tempo: link do evento.'],
       ['Lembrete do evento', '2 dias antes', 'É depois de amanhã: {evento}', 'Olá, {nome}! {evento} é em {data}, no {local}. Leve seu ingresso: {link_ingresso}.', 'Olá, Maria! Festival Expressar 2026 é em Sáb 19/12/2026 às 16:30, no UNIFEMM — Auditório principal. Leve seu ingresso.'],
       ['Evento adiado', 'ao adiar', '{evento} tem nova data', 'Olá, {nome}. {evento} foi adiado para {nova_data}. Seu ingresso continua válido. Se não puder ir, peça reembolso até {prazo_reembolso}: {link_reembolso}.', 'Olá, Maria. Festival Expressar 2026 foi adiado para 09/01/2027. Seu ingresso continua válido.'],
       ['Evento cancelado', 'ao cancelar', '{evento} foi cancelado', 'Olá, {nome}. Infelizmente {evento} foi cancelado. O reembolso integral do pedido {codigo_pedido} já foi iniciado.', 'Olá, Maria. Infelizmente Festival Expressar 2026 foi cancelado. O reembolso integral do pedido #48213 já foi iniciado.'],
-      ['Boleto emitido', 'pedido com boleto', 'Seu boleto para {evento}', 'Olá, {nome}! Seus lugares estão reservados até {vencimento}. Pague o boleto: {linha_digitavel}.', 'Olá, Maria! Seus lugares estão reservados até 04/12/2026. Pague o boleto pela linha digitável ou pelo PDF anexo.'],
       ['Reembolso concluído', 'ao reembolsar', 'Reembolso concluído', 'Olá, {nome}. O reembolso de {valor} do pedido {codigo_pedido} foi concluído.', 'Olá, Maria. O reembolso de R$ 160,00 do pedido #48213 foi concluído.'],
       ['Cupons do kit', 'após comprar kit', 'Seus cupons do kit {kit}', 'Olá, {nome}! Aqui estão os cupons do kit {kit}, com os usos de cada um: {cupons}. Cada uso vale 1 ingresso Inteira; acompanhe o saldo em Meus kits.', 'Olá, Maria! Aqui estão os cupons do Kit Expressar 2026: EXPR26-A3F8L (100%, 5 usos) e EXPR26-D9W2M (20%, 10 usos). Cada uso vale 1 ingresso Inteira.'],
       ['Desconto do kit definido', 'ao definir desconto', 'Seu cupom do kit {kit} tem desconto', 'Olá, {nome}! O desconto dos cupons do kit {kit} foi definido: {desconto}.', 'Olá, Maria! O desconto dos cupons do Kit Expressar 2026 foi definido: 20%.'],
+      ['Venda de ingressos aberta (titulares de kit)', 'ao abrir a venda de ingressos', 'A venda de ingressos de {evento} abriu', 'Olá, {nome}! A venda de ingressos de {evento} está aberta. Seus cupons do kit {kit}: {cupons_restantes}. Cada uso vale 1 ingresso Inteira, em qualquer sessão. Compre em {link_compra}.', 'Olá, Maria! A venda de ingressos de Festival Expressar 2026 está aberta. Seus cupons do Kit Expressar 2026: EXPR26-A3F8L (100%, 5 de 5 usos) e EXPR26-D9W2M (20%, 10 de 10 usos). Cada uso vale 1 ingresso Inteira, em qualquer sessão.'],
       ['Lembrete de usos restantes do kit', '7 e 1 dia antes do fim das vendas', 'Seus cupons do kit {kit} ainda têm usos', 'Olá, {nome}! As vendas de {evento} terminam em {fim_vendas}. Seus cupons ainda têm usos: {cupons_restantes}. Usos não feitos expiram no fim das vendas. Use em {link_compra}.', 'Olá, Maria! As vendas de Festival Expressar 2026 terminam em 19/12/2026 às 16:30. Seus cupons ainda têm usos: EXPR26-A3F8L (100%, 3 de 5 usos) e EXPR26-D9W2M (20%, 8 de 10 usos). Usos não feitos expiram no fim das vendas.'],
       ['Cupom de cortesia', 'ao emitir cupom de cortesia', 'Você ganhou um ingresso para {evento}', 'Olá, {nome}! Você ganhou 1 ingresso Inteira para {evento}. Entre com este e-mail e use o cupom {cupom} na compra (R$ 0,00, qualquer sessão, uso único): {link_compra}.', 'Olá, João! Você ganhou 1 ingresso Inteira para Festival Expressar 2026. Entre com este e-mail e use o cupom CORT-7K2P na compra (R$ 0,00, qualquer sessão, uso único).'],
       ['Convite da equipe', 'ao convidar', 'Convite para a equipe da {produtora}', 'Olá, {nome}! Você foi convidado para a equipe da {produtora} com o perfil {perfil}. Aceite em até 7 dias: {link_convite}.', 'Olá, Eva! Você foi convidado para a equipe da Expressar com o perfil Portaria.']
@@ -410,7 +403,6 @@ class Component extends DCLogic {
       test: () => { this.setState({ acc: 'testing' }); setTimeout(() => this.setState({ acc: 'ok', credSaved: true }), 1200); },
       saveAcc: () => this.setState({ credSaved: true, toast: 'Credenciais enviadas à Cobranca-API. Token guardado; alteração registrada na auditoria.' }),
       banks: API.map(b => ({ label: b === 'C6 Bank' ? 'C6 Bank · com cartão' : b, style: pill(s.bank === b), pick: () => this.setState({ bank: b, acc: 'untested', credSaved: false, meios: b === 'C6 Bank' ? s.meios : { kit: noCard(s.meios.kit), tkt: noCard(s.meios.tkt) } }) })),
-      carteira: CART[s.bank], carteiraHint: 'carteira de cobrança do boleto',
       bank: s.bank, bankWarn: show(!cardOk),
       certModes: [['crt', 'Arquivo .crt + .key'], ['pfx', 'Arquivo .pfx + senha']].map(([k, l]) => ({ label: l, style: pill(s.certMode === k), pick: () => this.setState({ certMode: k }) })),
       certCrt: showf(s.certMode === 'crt'), certPfx: showf(s.certMode === 'pfx'),
@@ -420,9 +412,8 @@ class Component extends DCLogic {
       cred: s.credSaved ? { label: 'Conectado', badge: badge('ok'), msg: 'Token guardado · ' + s.amb + ' · certificado válido até 15/11/2027 (CNPJ 98.765.432/0001-10). Avisamos 30 dias antes de vencer.' } : { label: 'Não enviadas', badge: badge('neu'), msg: 'Ao salvar, as credenciais vão para a Cobranca-API, que devolve o token.' },
       testLabel: s.acc === 'ok' ? 'Testar de novo' : 'Testar conexão',
       meiosKit: meiosDe('kit'), meiosTkt: meiosDe('tkt'),
-      pixMsg: 'Pix no ' + s.bank + ', com a chave Pix da conta acima. O banco avisa o pagamento na hora e o QR expira junto com a reserva (' + s.reserva + ').',
-      boletoMsg: 'Boleto registrado pela API do ' + s.bank + ', com o convênio e a carteira da conta acima. A baixa chega sozinha.',
-      meioErrKit: show(s.meioErr.kit), meioErrTkt: show(s.meioErr.tkt), pixShow: show(anyM('pix')), cardShow: show(anyM('card')), boletoShow: show(anyM('boleto')), reserva: s.reserva,
+      pixMsg: 'Pix no ' + s.bank + ', com a chave Pix da conta acima. O banco avisa o pagamento na hora. O comprador tem ' + s.prazoPag + ' para pagar depois de gerar o QR.',
+      meioErrKit: show(s.meioErr.kit), meioErrTkt: show(s.meioErr.tkt), pixShow: show(anyM('pix')), cardShow: show(anyM('card')), reserva: s.reserva,
       maxParc: Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ label: n + 'x', style: pill(s.maxP === n), pick: () => this.setState({ maxP: n, freeP: Math.min(s.freeP, n) }) })),
       semJuros: Array.from({ length: 13 }, (_, i) => i).filter(n => n <= s.maxP).map(n => ({ label: n === 0 ? '0 · todas com juros' : n + 'x', style: pill(s.freeP === n), pick: () => this.setState({ freeP: n }) })),
       parcGrid: Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ n: n + 'x', t: n > s.maxP ? '—' : n <= s.freeP ? 'sem juros' : 'com acréscimo', style: 'text-align:center;padding:6px 0;border-radius:6px;font-size:13px;font-weight:700;' + (n > s.maxP ? 'background:#F4F7FC;color:#CBD5E1' : n <= s.freeP ? 'background:#E5F5EC;color:#047857' : 'background:#FFF4E0;color:#6B3E00') })),
@@ -437,8 +428,8 @@ class Component extends DCLogic {
       jurosTab: Array.from({ length: s.maxP - s.freeP }, (_, i) => s.freeP + 1 + i).map(n => { const c = calcJuros(80, n, s); return c ? { n: n + 'x', taxa: pct(c.taxa), total: brl(c.total), acr: '(+' + pct(c.acr) + ')', parc: c.last !== c.parc ? brl(c.parc) + ' (última ' + brl(c.last) + ')' : brl(c.parc) } : { n: n + 'x', taxa: '—', total: 'taxa ≥ 100%', acr: '', parc: '—' }; }),
       taxaOpts: ['Não cobrar', 'R$ por ingresso', '% por ingresso'].map(o => ({ label: o, style: pill(s.taxa === o), pick: () => this.setState({ taxa: o }) })),
       taxaValShow: show(s.taxa !== 'Não cobrar'), taxaValLabel: s.taxa === '% por ingresso' ? 'Percentual sobre o preço do ingresso' : 'Valor por ingresso', taxaVal: s.taxa === '% por ingresso' ? '10%' : 'R$ 5,00',
-      taxaMsg: s.taxa === 'Não cobrar' ? 'Sem taxa: nenhuma tela do comprador mostra a linha de taxa (padrão).' : 'A taxa aparece discriminada no resumo do pedido e é devolvida se o evento for cancelado. Cada evento pode mudar este padrão.',
-      params, paramSummary: 'Resumo: reserva de ' + s.reserva + ' · até ' + s.porPedido + ' ingressos por pedido · sem limite por CPF. Taxa de conveniência fica em Produtora; meios de pagamento e parcelas, em Conta de recebimento. Vale para pedidos novos.',
+      taxaMsg: s.taxa === 'Não cobrar' ? 'Sem taxa: nenhuma tela do comprador mostra a linha de taxa (padrão). Se cobrar, a taxa é devolvida em qualquer reembolso até 7 dias da compra e no cancelamento do evento.' : 'A taxa aparece discriminada no resumo do pedido. É devolvida em qualquer reembolso até 7 dias da compra (arrependimento) e no cancelamento do evento. Cada evento pode mudar este padrão.',
+      params, paramSummary: 'Resumo: reserva de ' + s.reserva + ' · ' + s.prazoPag + ' para pagar depois de gerar o Pix ou o link · até ' + s.porPedido + ' ingressos por pedido · sem limite por CPF. Taxa de conveniência fica em Produtora; meios de pagamento e parcelas, em Conta de recebimento. Vale para pedidos novos.',
       pols: [
         { name: 'Termos de Uso', note: 'aceite obrigatório no checkout', ver: 'v3', date: '01/11/2026', use: 'todos os pedidos' },
         { name: 'Política de Privacidade', note: 'LGPD', ver: 'v2', date: '01/11/2026', use: 'todos os pedidos' },
@@ -450,7 +441,7 @@ class Component extends DCLogic {
       pubPol: () => this.setState({ polOpen: false, toast: 'Nova versão publicada. Pedidos novos passam a registrar esta versão; os antigos guardam a anterior.' }),
       tpls: TPL.map((x, i) => ({ name: x[0], when: x[1], style: sideBtn(s.tpl === i), go: () => this.setState({ tpl: i }) })),
       tpl: { name: t[0], subject: t[2], text: t[3], preview: t[4], st: 'Modelo do sistema', badge: badge('neu') },
-      vars: ['{nome}', '{evento}', '{data}', '{local}', '{link_ingresso}', '{codigo_pedido}', '{cupons}', '{cupons_restantes}', '{fim_vendas}'],
+      vars: ['{nome}', '{evento}', '{data}', '{local}', '{link_ingresso}', '{codigo_pedido}', '{cupons}', '{cupons_restantes}', '{fim_vendas}', '{link_compra}'],
       sendTest: () => say('Teste enviado para ana@expressar.com.br.'),
       team, lastAdminShow: show(s.lastAdmin),
       openInvite: () => this.setState({ invite: true }), closeInvite: () => this.setState({ invite: false }),

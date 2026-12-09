@@ -85,6 +85,7 @@ fieldset{border:1px solid var(--ms-linha);border-radius:8px;padding:12px 16px;ma
 <div class="checks"><label class="check"><input id="halfStudent" type="checkbox" checked> Estudante</label><label class="check"><input id="halfSenior" type="checkbox" checked> Idoso (60+)</label><label class="check"><input id="halfPcd" type="checkbox" checked> PCD e acompanhante</label><label class="check"><input id="halfYouth" type="checkbox" checked> ID Jovem</label></div>
 <div class="pair"><label>Regra de preço<select id="halfRule"><option value="half">50% da inteira (padrão)</option><option value="fixed">Valor fixo</option></select></label><label>Meia em R$<input id="halfPrice" type="number" min="0" step=".01" value="40"></label></div>
 <label>Máximo de meias por sessão (opcional)<input id="halfQty" type="number" min="0" step="1" value="" placeholder="Sem limite"></label>
+<p class="muted">O máximo de Meias não vale para a meia de idoso (60+).</p>
 <p id="halfInfo" class="callout" aria-live="polite"></p>
 </div></fieldset>
 <div class="pair"><label>Quantidade por sessão<input id="capacity" type="number" required min="1" step="1" value="600"></label><label>Limite por pedido<input id="orderLimit" type="number" min="1" step="1" value="6"></label></div>
@@ -349,6 +350,12 @@ function preview(buyer) {
     content.append(label);
   }
   content.append(total);
+  const kids = document.createElement('p');
+  kids.className = 'muted';
+  kids.textContent = 'Crianças até 2 anos não pagam e não precisam de ingresso (no colo do responsável).';
+  const policy = document.createElement('p');
+  policy.textContent = 'Política de cancelamento: reembolso em até 7 dias da compra e até 48 h antes da sessão, com a taxa de conveniência. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.)';
+  content.append(kids, policy);
   byId('buyerDialog').showModal();
 }
 byId('preview').onclick = () => preview(false);

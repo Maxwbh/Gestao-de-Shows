@@ -9,6 +9,8 @@
 
 <a href="../../../assets/telas/S05.png"><img src="../../../assets/telas/S05.png" alt="S05 · Modelos de e-mail" width="720"></a>
 
+<a href="../../../assets/telas/S05-kit-aberta.png"><img src="../../../assets/telas/S05-kit-aberta.png" alt="S05 · Modelo "Venda de ingressos aberta (titulares de kit)"" width="720"></a>
+
 <!-- /telas -->
 
 <!-- telas-adm -->
