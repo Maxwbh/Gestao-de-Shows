@@ -10,3 +10,4 @@
 - Ingressos cancelados retornam ao estoque.
 - Kit: só reembolsa se nenhum uso dos cupons do kit foi feito ([HU-082](../EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)).
 - No reembolso por arrependimento (7 dias da compra), a taxa de conveniência, se houver, também é devolvida (usuário, 09/12/2026) ([HU-055](../EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md)).
+- Ingresso comprado com cupom de kit (R$ 0,00 ou com desconto): ao cancelar, o uso volta ao cupom se a venda de ingressos ainda estiver aberta ([HU-082](../EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)) (revisão do comprador, 09/12/2026).

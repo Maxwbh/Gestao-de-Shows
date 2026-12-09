@@ -2,7 +2,7 @@
 
 [Índice das HUs](../README.md) · [EP07 — Área do Participante](README.md)
 
-**Como** participante, **quero** transferir meu ingresso para outra pessoa pelo e-mail dela, **para** quando eu não puder ir.
+**Como** comprador, **quero** transferir um ingresso do meu pedido para outra pessoa pelo e-mail dela, **para** quando eu não puder ir.
 
 <!-- telas -->
 **Tela no protótipo:** B10 Transferir ingresso

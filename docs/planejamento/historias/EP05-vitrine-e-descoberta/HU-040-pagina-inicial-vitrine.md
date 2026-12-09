@@ -2,7 +2,7 @@
 
 [Índice das HUs](../README.md) · [EP05 — Vitrine e Descoberta](README.md)
 
-**Como** visitante, **quero** ver eventos em destaque, próximos e por categoria, **para** descobrir shows.
+**Como** visitante, **quero** ver os eventos publicados, os próximos primeiro, **para** descobrir shows.
 
 <!-- telas -->
 **Tela no protótipo:** B01 Eventos
@@ -20,3 +20,4 @@
 - A lista mostra os eventos publicados, os próximos primeiro, com imagem de capa, nome, datas das sessões, local e o estado das vendas em texto ("Kits à venda", "Ingressos à venda", "Em breve").
 - O cabeçalho para visitantes oferece **Eventos** e **Entrar**. Depois do login, a navegação principal oferece **Eventos**, **Meus kits** e **Meus ingressos**. Perfil e **Sair** ficam no menu da conta. A área do comprador usa essa navegação também no celular. O comprador não vê nenhuma tela da administração.
 - Ao entrar a partir de uma compra, retornar ao fluxo iniciado, mantendo o evento, a oferta e o cupom quando aplicável. Ao entrar pela vitrine, retornar à lista de eventos.
+- Sem busca, filtros nem categorias no MVP (Release 2, [HU-041](HU-041-busca-e-filtros.md)) (revisão do comprador, 09/12/2026).
