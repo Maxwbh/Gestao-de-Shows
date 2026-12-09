@@ -11,6 +11,7 @@ from django.db.models import F
 
 from cupons.models import Cupom, UsoCupom
 from eventos.models import Sessao
+from ingressos.models import EstoqueSessao
 from kits.models import Kit
 from pedidos.models import Ingresso, Pedido
 
@@ -137,6 +138,7 @@ def expirar_pedido(pedido_id, agora):
         pedido = Pedido.objects.get(pk=pedido_id)
         for item in pedido.itens.filter(tipo="ingresso"):
             Sessao.objects.liberar_lugares(item.sessao_id, 1)
+            EstoqueSessao.objects.liberar(item.tipo_ingresso_id, item.sessao_id, 1, int(item.conta_no_maximo_meias))
         for item in pedido.itens.filter(tipo="kit"):
             Kit.objects.filter(pk=item.kit_id, ocupados__gte=1).update(ocupados=F("ocupados") - 1)
         for uso in UsoCupom.objects.filter(pedido_id=pedido_id, situacao="reservado"):

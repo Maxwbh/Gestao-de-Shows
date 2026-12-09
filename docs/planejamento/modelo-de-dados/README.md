@@ -886,7 +886,7 @@ erDiagram
 
 ### 5.1 Garantidas pelo banco
 
-Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/projeto/tests_pagamento.py`](django/projeto/tests_pagamento.py) (41 testes, PostgreSQL 16; os de pagamento usam duas conexões em paralelo). [`django/pagamentos/servicos.py`](django/pagamentos/servicos.py) mostra, como referência, a ordem das gravações e as transações de gerar o Pix, processar o aviso e expirar o pedido; [`django/pedidos/servicos.py`](django/pedidos/servicos.py), a reserva do pedido com várias sessões e cupons; [`django/cupons/servicos.py`](django/cupons/servicos.py), a aplicação do cupom com faixas e as regras do cupom.
+Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/projeto/tests_pagamento.py`](django/projeto/tests_pagamento.py) (54 testes, PostgreSQL 16; os de pagamento usam duas conexões em paralelo). [`django/pagamentos/servicos.py`](django/pagamentos/servicos.py) mostra, como referência, a ordem das gravações e as transações de gerar o Pix, processar o aviso e expirar o pedido; [`django/pedidos/servicos.py`](django/pedidos/servicos.py), a reserva do pedido com várias sessões e cupons; [`django/cupons/servicos.py`](django/cupons/servicos.py), a aplicação do cupom com faixas e as regras do cupom.
 
 | Regra | Como | HU |
 |---|---|---|
@@ -922,7 +922,7 @@ Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/proj
 |---|---|---|
 | Capacidade do evento no local não passa da capacidade máxima do local | Serviço do evento e checklist de publicação (regra entre tabelas) | [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), [HU-020](../historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md) |
 | Reduzir a capacidade do evento no local, ou trocar o local da sessão, abaixo do vendido é permitido, com aviso importante | Serviço do evento e da sessão; por isso não há `CHECK` contra a capacidade | [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) |
-| Máximo de Meias por sessão, sem contar a meia de idoso | `EstoqueSessao.meias_ocupadas` com baixa condicional; `ItemPedido.conta_no_maximo_meias` guarda a regra da compra | [HU-032](../historias/EP04-ingressos/HU-032-meia-entrada.md) |
+| Limite do tipo de ingresso por sessão e máximo de Meias, sem contar a meia de idoso | `EstoqueSessao.objects.reservar`: `UPDATE` condicional em `ocupados` e `meias_ocupadas`, com os limites do tipo passados como valor, na mesma transação da reserva (`reservar_pedido`, depois dos lugares da sessão); falha desfaz tudo (`IngressoEsgotado` ou `MeiasEsgotadas`). A expiração devolve com `liberar`. `ItemPedido.conta_no_maximo_meias` guarda a regra da compra | [HU-032](../historias/EP04-ingressos/HU-032-meia-entrada.md) |
 | Kit com vendas: só o nome muda | Serviço de edição do kit | [HU-160](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) |
 | Venda de ingressos não abre com kit de desconto a definir | Serviço de abertura (`JanelaVenda.bloqueio_motivo` mostra o motivo) | [HU-162](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md) |
 | Prazo da reserva (padrão 5 min) e prazo para pagar depois de gerar o Pix ou o link (padrão 15 min), configuráveis em `RegrasVenda`; ao vencer, devolve lugares e usos | Gravados no pedido (`reserva_expira_em`, `pagamento_expira_em`). Worker: `reservado` com `reserva_expira_em < agora` e `aguardando` com `pagamento_expira_em < agora` (índices com `situacao`) |

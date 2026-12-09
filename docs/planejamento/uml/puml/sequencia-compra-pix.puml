@@ -18,7 +18,10 @@ Site -> Ped : reservar(itens)
 group mesma transação
   Ped -> DB : Pedido(reservado, sem evento,\nreserva_expira_em = agora + prazo da reserva)
   loop cada sessão do carrinho, em ordem de id (evita deadlock)
-    Ped -> DB : Sessao.objects.reservar_lugares:\nUPDATE sessao SET ocupados = ocupados + n\nWHERE ocupados + n <= capacidade do\nEventoLocal da sessão (ex.: 520 de 600)\n+ EstoqueSessao (limite do ingresso e meias)
+    Ped -> DB : Sessao.objects.reservar_lugares:\nUPDATE sessao SET ocupados = ocupados + n\nWHERE ocupados + n <= capacidade do\nEventoLocal da sessão (ex.: 520 de 600)
+  end
+  loop cada (sessão, tipo de ingresso), em ordem
+    Ped -> DB : EstoqueSessao.objects.reservar:\nUPDATE condicional em ocupados e meias_ocupadas\n(limite do tipo por sessão; máximo de Meias,\nsem a meia de idoso)
   end
   loop cada ingresso com cupom, cupons em ordem de id
     Ped -> DB : aplicar_cupom: SELECT cupom FOR UPDATE;\nvale para o evento da sessão; reservar_uso;\nfaixa com vaga ou desconto do cupom;\nUsoCupom(reservado, faixa)
@@ -27,8 +30,8 @@ end
 alt todas as sessões com lugares e cupons aceitos
   note right of Ped : Prazos em RegrasVenda (HU-050):\nreserva padrão 5 min,\npagamento padrão 15 min; configuráveis.
   Ped --> Site : reserva com contagem regressiva
-else alguma sessão esgotada
-  Ped --> Site : desfaz tudo; "Esgotado nesta sessão"\n(o carrinho fica como estava)
+else sessão, tipo de ingresso ou Meias esgotados
+  Ped --> Site : desfaz tudo; "Esgotado nesta sessão"\nou "Meias esgotadas" (o carrinho fica como estava)
 else cupom recusado (esgotado, outro evento, faixa mudou)
   Ped --> Site : desfaz tudo; motivo e novo total\nantes de continuar
 end
