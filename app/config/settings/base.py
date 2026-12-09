@@ -121,6 +121,10 @@ CELERY_RESULT_BACKEND = None
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_BEAT_SCHEDULE = {
+    # Publicação agendada (HU-147). A abertura das vendas por data é calculada na hora, sem tarefa.
+    "publicar-agendados": {"task": "eventos.tasks.publicar_agendados", "schedule": 60.0},
+}
 
 # Sessão do administrador expira em 8 h (requisitos não funcionais).
 SESSION_COOKIE_AGE = 8 * 60 * 60

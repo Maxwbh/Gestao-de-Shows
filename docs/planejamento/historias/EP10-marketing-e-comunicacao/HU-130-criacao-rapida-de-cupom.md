@@ -15,6 +15,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Cupom de lançamento aberto pela revisão, com o evento já escolhido: código com `Gerar código`, desconto em % ou R$ por ingresso, Vale para, e em "Mais opções" limite de usos e validade. Código único sem diferenciar maiúsculas. O resumo mostra o efeito em cada preço; a revisão e a prévia aplicam o desconto só no tipo escolhido. Faltam a lista geral de cupons e o link com cupom aplicado ([HU-134](HU-134-link-com-cupom-aplicado.md)).
+
+<a href="../../../assets/app/APP-13-cupom.png"><img src="../../../assets/app/APP-13-cupom.png" alt="Novo cupom de lançamento" width="720"></a>
+<!-- /app -->
+
 <!-- telas-adm -->
 **Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): C01 Cupons promocionais
 

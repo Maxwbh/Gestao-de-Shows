@@ -1,7 +1,10 @@
 {% extends "painel/assistente.html" %}
 {% block conteudo %}
-<form method="post" novalidate>
+<form method="post" enctype="multipart/form-data" novalidate>
   {% csrf_token %}
+  {% if revisao %}<input type="hidden" name="revisao" value="1">{% endif %}
+  {# Enter num campo salva e continua (o primeiro botão do formulário é o padrão). #}
+  <button class="oculto" name="acao" value="{% if revisao %}revisao{% else %}proximo{% endif %}" tabindex="-1" aria-hidden="true">Próximo</button>
   <div class="cartao">
     <h1>Sobre o evento</h1>
     <p class="apoio">Só o nome é obrigatório para salvar o rascunho. Para publicar, o evento precisa de ao menos 1 imagem.</p>
@@ -19,13 +22,61 @@
     </div>
     <div class="campo">
       <label for="descricao">Descrição</label>
-      <textarea id="descricao" name="descricao" rows="4">{{ dados.descricao }}</textarea>
+      <textarea id="descricao" name="descricao" rows="5">{{ dados.descricao }}</textarea>
+      <p class="apoio">Recomendado: mais de 200 caracteres. Categoria: Base.</p>
     </div>
-    <p class="apoio">Categoria: Base. Imagens do carrossel: na próxima entrega.</p>
+
+    <section class="caixa{% if erros.imagens %} caixa-erro{% endif %}" aria-labelledby="imagens-titulo">
+      <div class="caixa-topo">
+        <h2 id="imagens-titulo">Imagens do carrossel ({{ imagens|length }} de {{ maximo }})</h2>
+      </div>
+      <p class="apoio">JPG, PNG ou WebP, até 5 MB cada, mínimo 1200×600. A capa é a 1ª do carrossel e a imagem da vitrine e do compartilhamento. As imagens são reduzidas e comprimidas para a web.</p>
+      {% if erros.imagens %}<p class="erro" id="imagens-erro">{{ erros.imagens }}</p>{% endif %}
+
+      {% for r in recusadas %}
+      <div class="item-imagem recusada" role="alert">
+        <span><strong>{{ r.0 }}</strong> · <span class="perigo">{{ r.1 }}</span></span>
+        <span class="linha-botoes">
+          <label class="botao-secundario" for="imagens">Enviar outra versão</label>
+          <button class="botao-secundario" name="acao" value="salvar">Descartar</button>
+        </span>
+      </div>
+      {% endfor %}
+
+      {% for im in imagens %}
+      <div class="item-imagem">
+        <img src="{{ im.arquivo.url }}" alt="" width="160" height="80" loading="lazy">
+        <div class="campo">
+          <span>{% if forloop.first %}<span class="selo selo-publicado">Capa</span>{% else %}Imagem {{ forloop.counter }}{% endif %}</span>
+          <label for="alt-{{ im.pk }}">Texto alternativo (para leitor de tela)</label>
+          <input id="alt-{{ im.pk }}" name="alt-{{ im.pk }}" value="{{ im.texto_digitado }}" maxlength="200" placeholder="Ex.: bailarinas no palco com luz azul">
+          {% if not im.texto_digitado %}<p class="apoio">Sem texto alternativo: recomendado para publicar.</p>{% endif %}
+        </div>
+        <span class="linha-botoes">
+          {% if not forloop.first %}<button class="botao-secundario" name="acao" value="capa-{{ im.pk }}">Definir como capa</button>{% endif %}
+          {% if not forloop.first %}<button class="botao-secundario" name="acao" value="subir-{{ im.pk }}" aria-label="Subir imagem {{ forloop.counter }}">↑</button>{% endif %}
+          {% if not forloop.last %}<button class="botao-secundario" name="acao" value="descer-{{ im.pk }}" aria-label="Descer imagem {{ forloop.counter }}">↓</button>{% endif %}
+          <button class="botao-secundario perigo" name="acao" value="excluir-{{ im.pk }}">Excluir</button>
+        </span>
+      </div>
+      {% endfor %}
+
+      {% if imagens|length < maximo %}
+      <div class="enviar-imagens">
+        <label for="imagens">Escolher imagens (pode selecionar várias)</label>
+        <input type="file" id="imagens" name="imagens" accept="image/jpeg,image/png,image/webp" multiple
+               {% if erros.imagens %}aria-invalid="true" aria-describedby="imagens-erro"{% endif %}>
+        <button class="botao-secundario" name="acao" value="enviar-imagens">Enviar imagens</button>
+      </div>
+      {% endif %}
+    </section>
   </div>
   <div class="acoes">
-    <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
-    <button class="botao" name="acao" value="proximo">Próximo →</button>
+    <span></span>
+    <span>
+      <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
+      {% if revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao" name="acao" value="proximo">Próximo →</button>{% endif %}
+    </span>
   </div>
 </form>
 {% endblock %}

@@ -13,6 +13,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Até 10 imagens, JPG/PNG/WebP, até 5 MB, mínimo 1200×600, várias de uma vez; recusa com motivo e `Enviar outra versão`/`Descartar`; capa, setas ↑ ↓, excluir, texto alternativo; compressão automática em WebP. Faltam arrastar e soltar e o recorte com proporção fixa; a prévia do carrossel está na pré-visualização.
+
+<a href="../../../assets/app/APP-03-basico.png"><img src="../../../assets/app/APP-03-basico.png" alt="Imagens do carrossel no Básico" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Até 10 imagens, JPG/PNG/WebP, até 5 MB cada, mínimo 1200×600; arrastar e soltar ou selecionar vários arquivos.
 - Arquivo recusado aparece na lista com o motivo (ex.: "8,4 MB, acima de 5 MB") e os botões `Enviar outra versão` e `Descartar`; as outras imagens continuam enviadas.

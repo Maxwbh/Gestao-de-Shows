@@ -22,11 +22,12 @@
       </td>
       <td>{% for s in li.sessoes %}{{ s.inicio|date:"D d/m/Y · H:i" }}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td>
       <td>{{ li.locais|join:", "|default:"—" }}</td>
-      <td><span class="selo selo-{{ li.evento.status }}">{{ li.evento.get_status_display }}</span></td>
+      <td><span class="selo selo-{{ li.evento.status }}">{{ li.evento.get_status_display }}</span>
+        {% if li.evento.status == "rascunho" and li.evento.publicar_em %}<br><small class="apoio">Publica em {{ li.evento.publicar_em|date:"d/m H:i" }}</small>{% endif %}</td>
       <td>
         {% if li.evento.status == "rascunho" %}
           <a class="botao-secundario" href="{{ li.continuar }}">Continuar rascunho</a>
-        {% else %}<a class="botao-secundario" href="{% url 'eventos:basico' li.evento.pk %}">Editar</a>{% endif %}
+        {% else %}<a class="botao-secundario" href="{{ li.continuar }}">Revisar e vendas</a>{% endif %}
       </td>
     </tr>
   {% endfor %}

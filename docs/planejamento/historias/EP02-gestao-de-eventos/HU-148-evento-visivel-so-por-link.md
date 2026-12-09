@@ -6,6 +6,10 @@
 
 > Criada em 09/12/2026 a partir da comparação com o Odoo Eventos (visibilidade "Via link").
 
+<!-- app -->
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Visibilidade na etapa 4: Público (vitrine e busca) ou Só por link. A página abre pelo link nos dois casos; a vitrine ainda não existe ([HU-040](../EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)).
+<!-- /app -->
+
 **Critérios de aceite**
 - Visibilidade do evento: Pública (padrão) ou Só por link.
 - Só por link: o evento não aparece na vitrine nem na busca; a página abre pelo link, que pode ser copiado no painel do evento.

@@ -2,6 +2,7 @@
 {% block conteudo %}
 <form method="post" novalidate>
   {% csrf_token %}
+  {% if revisao %}<input type="hidden" name="revisao" value="1">{% endif %}
   <input type="hidden" name="n_sessoes" value="{{ linhas|length }}">
   {# Enter num campo salva (o primeiro botão do formulário é o padrão). #}
   <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
@@ -100,7 +101,7 @@
     <a class="botao-secundario" href="{% url 'eventos:basico' evento.pk %}">← Voltar</a>
     <span>
       <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
-      <button class="botao" name="acao" value="proximo">Próximo →</button>
+      {% if revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao" name="acao" value="proximo">Próximo →</button>{% endif %}
     </span>
   </div>
 </form>
