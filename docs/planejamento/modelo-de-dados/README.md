@@ -71,8 +71,10 @@ erDiagram
     Kit
     ItemKit
     Cupom
+    FaixaCupom
     UsoCupom
     Pedido
+    AceitePolitica
     ItemPedido
     Ingresso
     Cobranca
@@ -107,13 +109,15 @@ erDiagram
     Cupom |o--o| Cupom : "substituido_por"
     Cupom }o--o{ Evento : "eventos"
     Cupom }o--o{ TipoIngresso : "tipos_ingresso"
+    Cupom ||--o{ FaixaCupom : "cupom"
     Cupom ||--o{ UsoCupom : "cupom"
     Pedido ||--o{ UsoCupom : "pedido"
     ItemPedido |o--o{ UsoCupom : "item"
     Usuario ||--o{ UsoCupom : "usuario"
+    FaixaCupom |o--o{ UsoCupom : "faixa"
     Usuario ||--o{ Pedido : "comprador"
-    Evento ||--o{ Pedido : "evento"
-    VersaoTextoLegal |o--o{ Pedido : "politica_aceita"
+    Pedido ||--o{ AceitePolitica : "pedido"
+    VersaoTextoLegal ||--o{ AceitePolitica : "versao"
     Pedido ||--o{ ItemPedido : "pedido"
     Sessao |o--o{ ItemPedido : "sessao"
     TipoIngresso |o--o{ ItemPedido : "tipo_ingresso"
@@ -448,7 +452,7 @@ erDiagram
 
 ### 4.3 Kits e cupons
 
-Cupom promocional, de cortesia e de kit ficam na mesma tabela, com a `origem`: o código é único na produtora e a compra trata todos pela mesma regra de uso. O kit vendido é um `ItemPedido` (tipo kit); cada `ItemKit` gera um cupom por kit vendido, com o titular e os usos ([HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)). A regeração liga o código antigo ao novo (`substituido_por`, [HU-183](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md)).
+Cupom promocional, de cortesia e de kit ficam na mesma tabela, com a `origem`: o código é único na produtora e a compra trata todos pela mesma regra de uso. O kit vendido é um `ItemPedido` (tipo kit); cada `ItemKit` gera um cupom por kit vendido, com o titular e os usos ([HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)). A regeração liga o código antigo ao novo (`substituido_por`, [HU-183](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md)). `FaixaCupom` guarda as faixas opcionais (ex.: 100% nos 2 primeiros usos, depois o desconto do cupom); `UsoCupom.faixa` registra a faixa de cada uso ([HU-132](../historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md)).
 
 <!-- der:kits-cupons:inicio -->
 ```mermaid
@@ -511,6 +515,14 @@ erDiagram
         timestamptz regerado_em "opcional"
         bigint criado_por_id FK "opcional"
     }
+    FaixaCupom {
+        bigint id PK
+        bigint cupom_id FK
+        smallint ordem
+        int quantidade
+        varchar tipo_desconto "percentual valor_ingresso valor_pedido gratuito a_definir"
+        numeric valor_desconto "opcional"
+    }
     UsoCupom {
         bigint id PK
         bigint cupom_id FK
@@ -519,6 +531,7 @@ erDiagram
         bigint usuario_id FK
         varchar situacao "reservado confirmado devolvido"
         numeric valor_desconto
+        bigint faixa_id FK "opcional"
         timestamptz devolvido_em "opcional"
     }
     Evento ||--o{ Kit : "evento"
@@ -533,25 +546,26 @@ erDiagram
     Usuario |o--o{ Cupom : "criado_por"
     Cupom }o--o{ Evento : "eventos"
     Cupom }o--o{ TipoIngresso : "tipos_ingresso"
+    Cupom ||--o{ FaixaCupom : "cupom"
     Cupom ||--o{ UsoCupom : "cupom"
     Pedido ||--o{ UsoCupom : "pedido"
     ItemPedido |o--o{ UsoCupom : "item"
     Usuario ||--o{ UsoCupom : "usuario"
+    FaixaCupom |o--o{ UsoCupom : "faixa"
 ```
 <!-- der:kits-cupons:fim -->
 
 ### 4.4 Pedidos, pagamentos e reembolsos
 
-Um pedido é de ingressos **ou** de kits, porque os checkouts e os meios de pagamento são separados ([HU-007](../historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)). O `Ingresso` (para entrada, com QR assinado) nasce de um `ItemPedido` de ingresso na mesma transação da confirmação, com `situacao = emitindo`: é o registro durável que o worker completa e que a varredura retoma se a tarefa se perder. `AvisoPagamento` guarda cada aviso da Cobranca-API com chave única, para nunca confirmar duas vezes ([HU-121](../historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)).
+Um pedido é de ingressos **ou** de kits, porque os checkouts e os meios de pagamento são separados ([HU-007](../historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)). O pedido de ingressos não tem evento: cada item aponta para a sua sessão, e o pedido pode juntar sessões de eventos diferentes; o aceite da política fica em `AceitePolitica`, um por evento ([HU-050](../historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md), usuário, 09/12/2026). O `Ingresso` (para entrada, com QR assinado) nasce de um `ItemPedido` de ingresso na mesma transação da confirmação, com `situacao = emitindo`: é o registro durável que o worker completa e que a varredura retoma se a tarefa se perder. `AvisoPagamento` guarda cada aviso da Cobranca-API com chave única, para nunca confirmar duas vezes ([HU-121](../historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)).
 
 <!-- der:pedidos:inicio -->
 ```mermaid
 erDiagram
     Carrinho {
         bigint id PK
-        bigint usuario_id FK "opcional"
+        bigint usuario_id FK,UK "opcional"
         varchar chave_sessao
-        bigint evento_id FK
     }
     ItemCarrinho {
         bigint id PK
@@ -567,7 +581,6 @@ erDiagram
         varchar tipo "ingressos kits"
         varchar origem "online sem_cobranca"
         bigint comprador_id FK
-        bigint evento_id FK
         varchar situacao "reservado aguardando confirmado expirado cancelado reembolsado …"
         timestamptz reserva_expira_em
         timestamptz pagamento_expira_em "opcional"
@@ -576,14 +589,18 @@ erDiagram
         numeric_12_2 taxa_conveniencia
         numeric_12_2 total
         varchar meio_pagamento
-        bigint politica_aceita_id FK "opcional"
-        timestamptz politica_aceita_em "opcional"
-        inet politica_aceita_ip "opcional"
         timestamptz regras_kit_aceitas_em "opcional"
         timestamptz confirmado_em "opcional"
         timestamptz cancelado_em "opcional"
         bigint emitido_por_id FK "opcional"
         varchar chave_idempotencia UK "opcional"
+    }
+    AceitePolitica {
+        bigint id PK
+        bigint pedido_id FK
+        bigint versao_id FK
+        timestamptz aceito_em
+        inet ip "opcional"
     }
     ItemPedido {
         bigint id PK
@@ -675,15 +692,14 @@ erDiagram
         bool uso_cupom_devolvido
     }
     Usuario |o--o{ Carrinho : "usuario"
-    Evento ||--o{ Carrinho : "evento"
     Carrinho ||--o{ ItemCarrinho : "carrinho"
     Sessao ||--o{ ItemCarrinho : "sessao"
     TipoIngresso ||--o{ ItemCarrinho : "tipo_ingresso"
     TipoEntrada ||--o{ ItemCarrinho : "tipo_entrada"
     Usuario ||--o{ Pedido : "comprador"
-    Evento ||--o{ Pedido : "evento"
-    VersaoTextoLegal |o--o{ Pedido : "politica_aceita"
     Usuario |o--o{ Pedido : "emitido_por"
+    Pedido ||--o{ AceitePolitica : "pedido"
+    VersaoTextoLegal ||--o{ AceitePolitica : "versao"
     Pedido ||--o{ ItemPedido : "pedido"
     Sessao |o--o{ ItemPedido : "sessao"
     TipoIngresso |o--o{ ItemPedido : "tipo_ingresso"
@@ -870,7 +886,7 @@ erDiagram
 
 ### 5.1 Garantidas pelo banco
 
-Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/projeto/tests_pagamento.py`](django/projeto/tests_pagamento.py) (26 testes, PostgreSQL 16; os de pagamento usam duas conexões em paralelo). [`django/pagamentos/servicos.py`](django/pagamentos/servicos.py) mostra, como referência, a ordem das gravações e as transações de gerar o Pix, processar o aviso e expirar o pedido.
+Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/projeto/tests_pagamento.py`](django/projeto/tests_pagamento.py) (33 testes, PostgreSQL 16; os de pagamento usam duas conexões em paralelo). [`django/pagamentos/servicos.py`](django/pagamentos/servicos.py) mostra, como referência, a ordem das gravações e as transações de gerar o Pix, processar o aviso e expirar o pedido; [`django/cupons/servicos.py`](django/cupons/servicos.py), a aplicação do cupom com faixas.
 
 | Regra | Como | HU |
 |---|---|---|
@@ -881,7 +897,9 @@ Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/proj
 | Cupom de kit só na Inteira, com kit, item e titular | `CHECK` por origem | [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
 | Desconto "a definir" só em cupom de kit | `CHECK` | [HU-162](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md) |
 | Cortesia: 100%, uso único e nominal | `CHECK` | [HU-035](../historias/EP04-ingressos/HU-035-cortesias.md) |
-| No máximo um cupom por ingresso | Único parcial em `UsoCupom.item` (exceto devolvidos) | [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
+| No máximo um cupom por ingresso; cupons diferentes em ingressos diferentes do pedido | Único parcial em `UsoCupom.item` (exceto devolvidos) | [HU-052](../historias/EP06-carrinho-checkout-e-pagamento/HU-052-aplicar-cupom.md), [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
+| Uma política aceita por evento do pedido | Único (`pedido`, `versao`) em `AceitePolitica` | [HU-019](../historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md) |
+| Faixa coerente: quantidade positiva, desconto por ingresso | `CHECK` em `FaixaCupom`; único (`cupom`, `ordem`) | [HU-132](../historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md) |
 | Total do pedido = subtotal − desconto + taxa; nunca negativo | `CHECK` no pedido e no item | [HU-131](../historias/EP10-marketing-e-comunicacao/HU-131-tipos-de-desconto.md), [HU-165](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) |
 | Kit sem taxa de conveniência | `CHECK (tipo = 'ingressos' OR taxa_conveniencia = 0)` | [HU-160](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) |
 | Uma entrada por ingresso | `Entrada.ingresso` único | [HU-070](../historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md) |
@@ -912,6 +930,8 @@ Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/proj
 | Cupom recusado não leva à confirmação gratuita | O total é recalculado no servidor com os `UsoCupom` reservados antes de confirmar; só confirma sem cobrança se der R$ 0,00 | [HU-120](../historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md), [HU-165](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) | [HU-050](../historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) |
 | Uso do cupom volta no reembolso só com a venda de ingressos aberta | Serviço de reembolso (`ItemReembolso.uso_cupom_devolvido`) | [HU-082](../historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md) |
 | Kit só é reembolsado sem nenhum uso | Serviço de reembolso | [HU-082](../historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md) |
+| Faixa do uso: duas compras não pegam a mesma vaga | `cupons.servicos.aplicar_cupom`: `SELECT … FOR UPDATE` na linha do cupom, conta os usos não devolvidos de cada faixa e escolhe a primeira com vaga; sem vaga, vale o desconto do cupom | [HU-132](../historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md) |
+| Cupom só nos ingressos dos seus eventos | `aplicar_cupom` confere `Cupom.eventos` com o evento da sessão do item | [HU-132](../historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md) |
 | Cupom "Esgotado" | Calculado (`usos_feitos = limite_usos`), porque usos podem voltar | [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
 | Até 10 imagens por evento | Validação do formulário | [HU-145](../historias/EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md) |
 | Último Administrador ativo não é suspenso nem rebaixado | Serviço da equipe | [HU-004](../historias/EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md) |
@@ -963,7 +983,7 @@ stateDiagram-v2
 | [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) | Sessao (`evento_local`), EventoLocal (`capacidade`), Local (`capacidade_maxima`) |
 | [HU-017](../historias/EP02-gestao-de-eventos/HU-017-adiar-evento.md) | Adiamento, AdiamentoSessao, EnvioEmail |
 | [HU-018](../historias/EP02-gestao-de-eventos/HU-018-cancelar-evento.md) | Evento (`cancelado_em`), Reembolso, Cobranca, EnvioEmail |
-| [HU-019](../historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md), 172 | VersaoTextoLegal; Pedido (`politica_aceita`) |
+| [HU-019](../historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md), 172 | VersaoTextoLegal; AceitePolitica |
 | [HU-020](../historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md), 177 | Local (e `ativo`/`nome_normalizado` em todos os cadastros) |
 | [HU-030](../historias/EP04-ingressos/HU-030-tipos-de-ingresso.md), 144 | TipoIngresso, EstoqueSessao |
 | [HU-032](../historias/EP04-ingressos/HU-032-meia-entrada.md), 171 | TipoEntrada, TipoIngressoEntrada, TipoIngresso (`tem_meia`, `max_meias_por_sessao`) |
@@ -1009,7 +1029,7 @@ stateDiagram-v2
 **Decidido (usuário, 09/12/2026)**
 
 1. **Uso de cupom promocional = 1 ingresso com desconto**, como no cupom de kit ([HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)). O desconto "valor fixo por pedido" conta 1 uso por pedido.
-2. **Pedido de ingressos e pedido de kits separados**: o comprador não paga kit e ingresso no mesmo pagamento, como nas telas do protótipo.
+2. **Pedido de ingressos e pedido de kits separados**: o comprador não paga kit e ingresso no mesmo pagamento, como nas telas do protótipo. O pedido de ingressos pode ter sessões de eventos diferentes, e cada ingresso pode ter um cupom diferente (usuário, 09/12/2026).
 3. **Categoria "Base" pré-cadastrada no MVP.** Publicar exige categoria ([HU-012](../historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md)); a instalação já cria a categoria **Base**, que o assistente traz escolhida. Outras categorias entram com a tela da Release 2 ([HU-179](../historias/EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md)).
 4. **Uma só tabela de cupons** para promocional, cortesia e kit, com `origem`: a tela de compra e a busca por código tratam todos da mesma forma.
 

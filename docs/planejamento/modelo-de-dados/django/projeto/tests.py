@@ -12,11 +12,12 @@ from django.utils import timezone
 
 from cadastros.models import CategoriaEvento, Local, TipoEntrada, VersaoTextoLegal
 from contas.models import Usuario
-from cupons.models import Cupom, UsoCupom
+from cupons.models import Cupom, FaixaCupom, UsoCupom
+from cupons.servicos import CupomRecusado, aplicar_cupom
 from eventos.models import Evento, EventoLocal, Sessao
 from ingressos.models import TipoIngresso
 from kits.models import ItemKit, Kit
-from pedidos.models import Ingresso, ItemPedido, Pedido
+from pedidos.models import AceitePolitica, Ingresso, ItemPedido, Pedido
 from portaria.models import Entrada, Leitor
 
 
@@ -49,15 +50,16 @@ class Base(TestCase):
 
     def pedido(self, **kw):
         dados = dict(
-            numero=Pedido.objects.count() + 48000, tipo="ingressos", comprador=self.comprador, evento=self.evento,
+            numero=Pedido.objects.count() + 48000, tipo="ingressos", comprador=self.comprador,
             reserva_expira_em=self.agora + timedelta(minutes=5), subtotal=Decimal("80"), total=Decimal("80"),
         )
         dados.update(kw)
         return Pedido.objects.create(**dados)
 
-    def item_ingresso(self, pedido):
+    def item_ingresso(self, pedido, sessao=None, tipo=None):
         return ItemPedido.objects.create(
-            pedido=pedido, tipo="ingresso", sessao=self.sessao, tipo_ingresso=self.tipo, tipo_entrada=self.inteira,
+            pedido=pedido, tipo="ingresso", sessao=sessao or self.sessao, tipo_ingresso=tipo or self.tipo,
+            tipo_entrada=self.inteira,
             participante_nome="Maria", participante_email="maria@email.test",
             preco_unitario=Decimal("80"), valor_final=Decimal("80"),
         )
@@ -176,3 +178,81 @@ class RegrasDoBanco(Base):
         VersaoTextoLegal.objects.create(tipo="termos", versao=1, titulo="Termos", texto="v1", situacao="publicada")
         self.assertRecusa(lambda: VersaoTextoLegal.objects.create(
             tipo="termos", versao=2, titulo="Termos", texto="v2", situacao="publicada"))
+
+
+class CompraComVariosCupons(Base):
+    """Ingressos de sessões e eventos diferentes num pedido; um cupom por
+    ingresso, com faixas que contam no total do cupom (usuário, 09/12/2026)."""
+
+    def cupom(self, codigo, tipo="percentual", valor=20, faixas=()):
+        c = Cupom.objects.create(codigo=codigo, origem="promocional", tipo_desconto=tipo, valor_desconto=valor)
+        c.eventos.add(self.evento)
+        for ordem, (qtd, t, v) in enumerate(faixas, 1):
+            FaixaCupom.objects.create(cupom=c, ordem=ordem, quantidade=qtd, tipo_desconto=t, valor_desconto=v)
+        return c
+
+    def comprar(self, cupom, n):
+        pedido = self.pedido()
+        return [aplicar_cupom(cupom.pk, self.item_ingresso(pedido), self.comprador).valor_desconto for _ in range(n)]
+
+    def test_faixas_contam_no_total_do_cupom(self):
+        # DESCONTO100: 100% nos 2 primeiros usos, 20% nos demais.
+        cupom = self.cupom("DESCONTO100", faixas=[(2, "gratuito", None)])
+        self.assertEqual(self.comprar(cupom, 4), [80, 80, 16, 16])
+        # Outra compra não renova as vagas de 100%.
+        self.assertEqual(self.comprar(cupom, 1), [16])
+
+    def test_faixas_em_compras_diferentes(self):
+        cupom = self.cupom("DESCONTO100", faixas=[(2, "gratuito", None)])
+        self.assertEqual(self.comprar(cupom, 1), [80])
+        self.assertEqual(self.comprar(cupom, 3), [80, 16, 16])
+
+    def test_uso_devolvido_libera_a_vaga_da_faixa(self):
+        cupom = self.cupom("DESCONTO100", faixas=[(2, "gratuito", None)])
+        self.comprar(cupom, 2)
+        primeiro = UsoCupom.objects.filter(cupom=cupom).order_by("id").first()
+        UsoCupom.objects.filter(pk=primeiro.pk).update(situacao="devolvido")
+        Cupom.objects.devolver_uso(cupom.pk)
+        self.assertEqual(self.comprar(cupom, 2), [80, 16])
+
+    def test_cupons_diferentes_em_ingressos_do_mesmo_pedido(self):
+        d100 = self.cupom("DESCONTO100", tipo="gratuito", valor=None)
+        Cupom.objects.filter(pk=d100.pk).update(limite_usos=3)
+        d20 = self.cupom("DESCONTO20")
+        pedido = self.pedido()
+        primeiro, segundo = self.item_ingresso(pedido), self.item_ingresso(pedido)
+        self.assertEqual(aplicar_cupom(d100.pk, primeiro, self.comprador).valor_desconto, 80)
+        self.assertEqual(aplicar_cupom(d20.pk, segundo, self.comprador).valor_desconto, 16)
+        # O mesmo ingresso não recebe um segundo cupom.
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            aplicar_cupom(d20.pk, primeiro, self.comprador)
+
+    def test_cupom_de_outro_evento_e_recusado(self):
+        outro = Evento.objects.create(nome="Mostra 2027", slug="mostra-2027", categoria=self.categoria,
+                                      criado_por=self.adm)
+        cupom = Cupom.objects.create(codigo="MOSTRA", origem="promocional", tipo_desconto="percentual",
+                                     valor_desconto=10)
+        cupom.eventos.add(outro)
+        with self.assertRaises(CupomRecusado):
+            aplicar_cupom(cupom.pk, self.item_ingresso(self.pedido()), self.comprador)
+        self.assertEqual(Cupom.objects.get(pk=cupom.pk).usos_feitos, 0)
+
+    def test_pedido_com_sessoes_de_eventos_diferentes(self):
+        outro = Evento.objects.create(nome="Mostra 2027", slug="mostra-2027", categoria=self.categoria,
+                                      criado_por=self.adm)
+        na_mostra = Sessao.objects.create(
+            evento_local=EventoLocal.objects.create(evento=outro, local=self.local, capacidade=300),
+            inicio=self.agora + timedelta(days=40),
+        )
+        tipo_mostra = TipoIngresso.objects.create(evento=outro, nome="Ingresso", preco_inteira=Decimal("50"))
+        outra_data = Sessao.objects.create(evento_local=self.evento_local, inicio=self.agora + timedelta(days=11))
+        pedido = self.pedido()
+        for sessao, tipo in ((self.sessao, None), (outra_data, None), (na_mostra, tipo_mostra)):
+            self.item_ingresso(pedido, sessao, tipo)
+        self.assertEqual({i.sessao.evento for i in pedido.itens.all()}, {self.evento, outro})
+        # Uma política aceita por evento do pedido.
+        for ev in (self.evento, outro):
+            versao = VersaoTextoLegal.objects.create(tipo="politica_evento", evento=ev, versao=1, titulo="Política",
+                                                     texto="…", situacao="publicada")
+            AceitePolitica.objects.create(pedido=pedido, versao=versao, aceito_em=self.agora)
+        self.assertEqual(pedido.aceites.count(), 2)

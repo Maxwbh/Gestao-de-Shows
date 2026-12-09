@@ -74,6 +74,7 @@ package "cupons" {
     regerado_em : DataHora[0..1]
     --
     + validarPara(item): Motivo
+    + aplicar(item): UsoCupom
     + reservarUso(): Boolean
     + devolverUso()
     + pausar()
@@ -109,6 +110,23 @@ package "cupons" {
     so_meia
   }
   Cupom ..> CupomValePara
+  class FaixaCupom {
+    {static} id : Long
+    ordem : Integer
+    quantidade : Integer
+    tipo_desconto : FaixaCupomTipoDesconto
+    valor_desconto : Decimal[0..1]
+    --
+    + temVaga(): Boolean
+  }
+  enum FaixaCupomTipoDesconto {
+    percentual
+    valor_ingresso
+    valor_pedido
+    gratuito
+    a_definir
+  }
+  FaixaCupom ..> FaixaCupomTipoDesconto
   class UsoCupom {
     {static} id : Long
     situacao : UsoCupomSituacao
@@ -142,8 +160,10 @@ Cupom "*" --> "0..1" Usuario : regerado_por
 Cupom "*" --> "0..1" Usuario : criado_por
 Cupom "*" --> "*" Evento : eventos
 Cupom "*" --> "*" TipoIngresso : tipos_ingresso
+Cupom "1" *-- "*" FaixaCupom : cupom
 UsoCupom "*" --> "1" Cupom : cupom
 UsoCupom "*" --> "1" Pedido : pedido
 UsoCupom "*" --> "0..1" ItemPedido : item
 UsoCupom "*" --> "1" Usuario : usuario
+UsoCupom "*" --> "0..1" FaixaCupom : faixa
 @enduml
