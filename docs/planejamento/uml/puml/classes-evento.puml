@@ -262,8 +262,7 @@ EventoLocal "*" --> "1" Local : local
 Evento "1" *-- "*" HistoricoStatusEvento : evento
 HistoricoStatusEvento "*" --> "0..1" Usuario : usuario
 Evento "1" *-- "*" ImagemEvento : evento
-Evento "1" *-- "*" Sessao : evento
-Sessao "*" --> "1" Local : local
+EventoLocal "1" *-- "*" Sessao : evento_local
 Evento "1" *-- "*" JanelaVenda : evento
 Adiamento "*" --> "1" Evento : evento
 Adiamento "*" --> "1" Usuario : feito_por
