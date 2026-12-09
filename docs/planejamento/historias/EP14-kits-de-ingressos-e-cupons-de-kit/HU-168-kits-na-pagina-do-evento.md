@@ -13,6 +13,8 @@
 
 <a href="../../../assets/telas/K04-encerrada.png"><img src="../../../assets/telas/K04-encerrada.png" alt="K04 · Venda de kits encerrada" width="720"></a>
 
+<a href="../../../assets/telas/K04-regras.png"><img src="../../../assets/telas/K04-regras.png" alt="K04 · Aceite das regras do kit antes de pagar" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
