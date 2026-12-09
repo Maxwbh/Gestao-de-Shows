@@ -88,11 +88,11 @@ Depois das decisões de 09/12 (sem boleto, sem perguntas e sem busca no MVP; 15 
 
 **Decidido depois (usuário, 09/12/2026):** "não permitir transferência na V1; deixar para a V3". A [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md) vai para a Release 3; os itens 1 e 2 abaixo ficam para quando ela for detalhada.
 
-**Para decidir (09/12/2026)**
+**Decidido (09/12/2026)**
 
-1. **Reembolso de ingresso transferido.** A [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md) diz que quem pede reembolso continua sendo o comprador. Se ele pedir depois de transferir, quem recebeu perde o ingresso. Proposta: ingresso transferido não pode ser reembolsado pelo comprador.
-2. **[HU-061](historias/EP07-area-do-participante/HU-061-editar-dados-do-participante.md) × [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md).** Corrigir nome e e-mail do participante ([HU-061](historias/EP07-area-do-participante/HU-061-editar-dados-do-participante.md)) e transferir ([HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md)) fazem quase a mesma coisa. Proposta: juntar na [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md), com "Corrigir dados" (mesma pessoa, sem novo QR) e "Transferir" (outra pessoa, novo QR).
-3. **Reembolso do kit e o CDC.** O kit é vendido pela internet; o art. 49 do CDC dá 7 dias de arrependimento. Hoje o kit só é reembolsado sem nenhum uso. Validar com o jurídico se, dentro dos 7 dias, um kit com uso pode ser devolvido descontando os ingressos já emitidos.
+1. ~~**Reembolso de ingresso transferido.**~~ Sai do MVP junto com a transferência: será tratado na [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md), na Release 3.
+2. ~~**[HU-061](historias/EP07-area-do-participante/HU-061-editar-dados-do-participante.md) × [HU-062](historias/EP07-area-do-participante/HU-062-transferir-ingresso.md).**~~ Ficam separadas (usuário, 09/12/2026): a [HU-061](historias/EP07-area-do-participante/HU-061-editar-dados-do-participante.md), na Release 2, só corrige nome e e-mail da mesma pessoa, sem novo QR Code; a transferência fica na Release 3.
+3. ~~**Reembolso do kit e o CDC.**~~ Mantido (usuário, 09/12/2026): o kit só é reembolsado inteiro e só se nenhum uso dos cupons foi feito, também dentro dos 7 dias do art. 49 do CDC.
 
 ## Para decidir (04/12/2026)
 
