@@ -67,7 +67,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
       <!-- A05 Clientes e pedidos -->
       <div style="{{ cliShow }}">
         <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Clientes e pedidos</h1>
-        <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 14px">Para resolver chamados: reenviar ingresso, corrigir nome, abrir reembolso, atender pedidos da LGPD.</p>
+        <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 14px">Para resolver chamados: reenviar ingresso, corrigir nome, abrir reembolso, exportar os dados do cliente (LGPD).</p>
         <div style="display: flex; gap: 10px; margin-bottom: 14px"><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; max-width: 420px" value="maria.silva@email.com" aria-label="Buscar cliente"><button onClick="{{ search }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Buscar</button></div>
         <span style="font-size: 13px; color: #5F6C88">Busca por nome, e-mail, CPF ou nº do pedido.</span>
         <div style="{{ cliRes }}; margin-top: 12px">
@@ -77,7 +77,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
               <span>maria.silva@email.com</span><span>(31) 98888-1234</span><span>CPF ***.456.789-**</span>
               <span style="font-size: 13px; color: #5F6C88">Cliente desde 10/11/2025 · 3 pedidos</span>
               <div style="border-top: 1px solid #DDE5F2; padding-top: 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600">Consentimentos</span><span>✓ Termos v3 · 02/12/2026</span><span>✓ Novidades por e-mail</span></div>
-              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px"><button onClick="{{ lgpdExport }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Exportar dados</button><button onClick="{{ lgpdAnon }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: #B42318">Anonimizar</button></div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px"><button onClick="{{ lgpdExport }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Exportar dados</button></div>
             </div>
             <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
               <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px"><thead><tr><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Pedido</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Evento e itens</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Valor</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Situação</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px"></th></tr></thead>
@@ -217,7 +217,6 @@ class Component extends DCLogic {
         { id: '#47011', date: '10/11/2025 · Cartão 3x', what: 'Festival Expressar 2025 · Sáb 13/12 · 1 Meia', val: 'R$ 35,00', st: 'Reembolsado', badge: badge('neu') }
       ].map(o => ({ ...o, resend: () => say('Ingresso do pedido ' + o.id + ' reenviado para maria.silva@email.com.'), rename: () => say('Nome do participante pode ser corrigido até o check-in. Alteração vai para a auditoria.'), refund: () => say('Reembolso aberto para ' + o.id + ' na fila do Financeiro.') })),
       lgpdExport: () => say('Arquivo com os dados de Maria Silva gerado. Exportação registrada na auditoria.'),
-      lgpdAnon: () => say('Anonimização exige confirmação: pedidos ficam para o fiscal, sem nome, e-mail e CPF.'),
       toast: s.toast, toastStyle: s.toast ? 'padding:12px 14px;border-radius:8px;background:#0D1B4B;color:#FFFFFF;font-size:14px' : 'display:none'
     };
   }

@@ -452,7 +452,7 @@ class Component extends DCLogic {
       audF: AF.map(f => ({ label: f, style: pill(s.audF === f), pick: () => this.setState({ audF: f }) })), audit,
       lgpd: [
         { when: '01/12/2026', who: 'Maria Silva · CPF ***.456.789-**', what: 'Cópia dos meus dados', due: '16/12/2026', st: 'Em andamento', badge: badge('warn') },
-        { when: '20/11/2026', who: 'Pedro Alves · CPF ***.111.222-**', what: 'Excluir meus dados', due: '05/12/2026', st: 'Concluído (anonimizado)', badge: badge('ok') }
+        { when: '20/11/2026', who: 'Pedro Alves · CPF ***.111.222-**', what: 'Baixar meus dados', due: '05/12/2026', st: 'Concluído (arquivo enviado)', badge: badge('ok') }
       ],
       toast: s.toast, toastStyle: s.toast ? 'padding:12px 14px;border-radius:8px;background:#0D1B4B;color:#FFFFFF;font-size:14px' : 'display:none'
     };
