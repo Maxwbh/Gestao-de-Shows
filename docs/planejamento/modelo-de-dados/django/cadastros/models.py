@@ -60,8 +60,11 @@ class TipoEntrada(CadastroBase):
 
 
 class CategoriaEvento(CadastroBase):
-    """Categoria exigida para publicar (HU-012). No MVP vem pré-cadastrada; a tela
+    """Categoria exigida para publicar (HU-012). No MVP a instalação cria só a
+    categoria "Base", já escolhida no assistente (usuário, 09/12/2026); a tela
     de manutenção é da Release 2 (HU-179)."""
+
+    BASE = "Base"
 
     ordem = models.PositiveSmallIntegerField(default=0)
 

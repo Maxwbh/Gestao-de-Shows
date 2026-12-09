@@ -25,7 +25,7 @@
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Etapas: **1. Básico** (nome, categoria, imagens do carrossel) → **2. Data e local** (local escolhido ou cadastrado ali mesmo, com capacidade; várias sessões) → **3. Ingresso** (lista e formulário do ingresso do espetáculo, Inteira e Meia, em qualquer lugar; resumo por sessão) → **4. Revisar e publicar** (resumo, checklist, cupom opcional com "Vale para").
+- Etapas: **1. Básico** (nome, categoria — no MVP vem escolhida a categoria **Base** (usuário, 09/12/2026), [HU-179](../EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md) —, imagens do carrossel) → **2. Data e local** (local escolhido ou cadastrado ali mesmo, com capacidade; várias sessões) → **3. Ingresso** (lista e formulário do ingresso do espetáculo, Inteira e Meia, em qualquer lugar; resumo por sessão) → **4. Revisar e publicar** (resumo, checklist, cupom opcional com "Vale para").
 - Barra de progresso mostrando a etapa atual; é possível voltar sem perder dados.
 - Apenas os campos essenciais aparecem por padrão; os avançados (classificação, perguntas, política, visibilidade) ficam em "Mais opções", com valores padrão sensatos.
 - Validação acontece no campo, ao sair dele, com mensagem que diz como corrigir.
