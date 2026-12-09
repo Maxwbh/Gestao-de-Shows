@@ -19,7 +19,7 @@ rectangle "Configuração (uma vez)" {
 
 rectangle "Evento" {
   usecase "Criar evento no assistente\n(HU-010, HU-140 a HU-145)" as UC10
-  usecase "Sessões\n(HU-015)" as UC15
+  usecase "Sessões, locais e\ncapacidade do evento\nem cada local (HU-015)" as UC15
   usecase "Tipos de ingresso e meia\n(HU-030, HU-032, HU-144)" as UC30
   usecase "Publicar / agendar\n(HU-012, HU-143, HU-147)" as UC12
   usecase "Abrir e fechar vendas\n(HU-181)" as UC181

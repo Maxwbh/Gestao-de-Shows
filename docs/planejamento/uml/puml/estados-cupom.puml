@@ -27,6 +27,8 @@ state "Cupom" as C {
 note right of C
   "Esgotado" é calculado:
   usos_feitos = limite_usos.
+  Cupom sem limite (limite_usos
+  vazio) nunca fica esgotado.
 end note
 
 state "Uso de cupom" as U {
