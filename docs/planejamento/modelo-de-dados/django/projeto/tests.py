@@ -14,6 +14,7 @@ from cadastros.models import CategoriaEvento, Local, TipoEntrada, VersaoTextoLeg
 from contas.models import Usuario
 from cupons.models import Cupom, FaixaCupom, UsoCupom
 from cupons.servicos import CupomRecusado, aplicar_cupom
+from pedidos.servicos import ItemCompra, SemLugar, reservar_pedido
 from eventos.models import Evento, EventoLocal, Sessao
 from ingressos.models import TipoIngresso
 from kits.models import ItemKit, Kit
@@ -63,6 +64,13 @@ class Base(TestCase):
             participante_nome="Maria", participante_email="maria@email.test",
             preco_unitario=Decimal("80"), valor_final=Decimal("80"),
         )
+
+    def cupom(self, codigo, tipo="percentual", valor=20, faixas=()):
+        c = Cupom.objects.create(codigo=codigo, origem="promocional", tipo_desconto=tipo, valor_desconto=valor)
+        c.eventos.add(self.evento)
+        for ordem, (qtd, t, v) in enumerate(faixas, 1):
+            FaixaCupom.objects.create(cupom=c, ordem=ordem, quantidade=qtd, tipo_desconto=t, valor_desconto=v)
+        return c
 
 
 class RegrasDoBanco(Base):
@@ -184,16 +192,9 @@ class CompraComVariosCupons(Base):
     """Ingressos de sessões e eventos diferentes num pedido; um cupom por
     ingresso, com faixas que contam no total do cupom (usuário, 09/12/2026)."""
 
-    def cupom(self, codigo, tipo="percentual", valor=20, faixas=()):
-        c = Cupom.objects.create(codigo=codigo, origem="promocional", tipo_desconto=tipo, valor_desconto=valor)
-        c.eventos.add(self.evento)
-        for ordem, (qtd, t, v) in enumerate(faixas, 1):
-            FaixaCupom.objects.create(cupom=c, ordem=ordem, quantidade=qtd, tipo_desconto=t, valor_desconto=v)
-        return c
-
     def comprar(self, cupom, n):
         pedido = self.pedido()
-        return [aplicar_cupom(cupom.pk, self.item_ingresso(pedido), self.comprador).valor_desconto for _ in range(n)]
+        return [aplicar_cupom(cupom.pk, self.item_ingresso(pedido), self.comprador, self.agora).valor_desconto for _ in range(n)]
 
     def test_faixas_contam_no_total_do_cupom(self):
         # DESCONTO100: 100% nos 2 primeiros usos, 20% nos demais.
@@ -221,11 +222,11 @@ class CompraComVariosCupons(Base):
         d20 = self.cupom("DESCONTO20")
         pedido = self.pedido()
         primeiro, segundo = self.item_ingresso(pedido), self.item_ingresso(pedido)
-        self.assertEqual(aplicar_cupom(d100.pk, primeiro, self.comprador).valor_desconto, 80)
-        self.assertEqual(aplicar_cupom(d20.pk, segundo, self.comprador).valor_desconto, 16)
+        self.assertEqual(aplicar_cupom(d100.pk, primeiro, self.comprador, self.agora).valor_desconto, 80)
+        self.assertEqual(aplicar_cupom(d20.pk, segundo, self.comprador, self.agora).valor_desconto, 16)
         # O mesmo ingresso não recebe um segundo cupom.
         with self.assertRaises(IntegrityError), transaction.atomic():
-            aplicar_cupom(d20.pk, primeiro, self.comprador)
+            aplicar_cupom(d20.pk, primeiro, self.comprador, self.agora)
 
     def test_cupom_de_outro_evento_e_recusado(self):
         outro = Evento.objects.create(nome="Mostra 2027", slug="mostra-2027", categoria=self.categoria,
@@ -234,7 +235,7 @@ class CompraComVariosCupons(Base):
                                      valor_desconto=10)
         cupom.eventos.add(outro)
         with self.assertRaises(CupomRecusado):
-            aplicar_cupom(cupom.pk, self.item_ingresso(self.pedido()), self.comprador)
+            aplicar_cupom(cupom.pk, self.item_ingresso(self.pedido()), self.comprador, self.agora)
         self.assertEqual(Cupom.objects.get(pk=cupom.pk).usos_feitos, 0)
 
     def test_pedido_com_sessoes_de_eventos_diferentes(self):
@@ -256,3 +257,96 @@ class CompraComVariosCupons(Base):
                                                      texto="…", situacao="publicada")
             AceitePolitica.objects.create(pedido=pedido, versao=versao, aceito_em=self.agora)
         self.assertEqual(pedido.aceites.count(), 2)
+
+
+class ReservaDoPedido(Base):
+    """Reserva de várias sessões e eventos com cupons numa transação (HU-050);
+    regras do cupom conferidas com a linha bloqueada (HU-052, HU-132, HU-164)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.meia = TipoEntrada.objects.create(nome="Meia", regra_preco="percentual", percentual_inteira=50,
+                                              eh_meia_entrada=True)
+        cls.recital = Evento.objects.create(nome="Recital Infantil 2026", slug="recital-2026", categoria=cls.categoria,
+                                            criado_por=cls.adm)
+        cls.sessao_recital = Sessao.objects.create(
+            evento_local=EventoLocal.objects.create(evento=cls.recital, local=cls.local, capacidade=100),
+            inicio=cls.agora + timedelta(days=8),
+        )
+        cls.tipo_recital = TipoIngresso.objects.create(evento=cls.recital, nome="Ingresso", preco_inteira=Decimal("30"))
+        cls.outra_data = Sessao.objects.create(evento_local=cls.evento_local, inicio=cls.agora + timedelta(days=11))
+
+    def ingresso(self, sessao=None, codigo="", entrada=None, preco="80", tipo=None):
+        return ItemCompra(sessao=sessao or self.sessao, tipo_ingresso=tipo or self.tipo, tipo_entrada=entrada or self.inteira,
+                          preco=Decimal(preco), codigo_cupom=codigo)
+
+    def ocupados(self, *sessoes):
+        return [Sessao.objects.get(pk=s.pk).ocupados for s in sessoes]
+
+    def test_pedido_com_varias_sessoes_eventos_e_cupons(self):
+        self.cupom("DESCONTO100", faixas=[(1, "gratuito", None)])
+        d20 = self.cupom("DESCONTO20")
+        d20.eventos.add(self.recital)
+        pedido = reservar_pedido(self.comprador, [
+            self.ingresso(codigo="desconto100"), self.ingresso(codigo="DESCONTO100"),
+            self.ingresso(self.outra_data, entrada=self.meia, preco="40"),
+            self.ingresso(self.sessao_recital, codigo="DESCONTO20", preco="30", tipo=self.tipo_recital),
+        ], numero=50001, agora=self.agora)
+        self.assertEqual((pedido.subtotal, pedido.desconto, pedido.total), (230, 102, 128))  # 80 + 16 + 6
+        self.assertEqual(self.ocupados(self.sessao, self.outra_data, self.sessao_recital), [2, 1, 1])
+        self.assertEqual(sorted(pedido.itens.values_list("valor_final", flat=True)), [0, 24, 40, 64])
+
+    def test_sessao_esgotada_desfaz_tudo(self):
+        cupom = self.cupom("DESCONTO20")
+        Sessao.objects.filter(pk=self.sessao_recital.pk).update(ocupados=100)
+        with self.assertRaises(SemLugar):
+            reservar_pedido(self.comprador, [
+                self.ingresso(codigo="DESCONTO20"),
+                self.ingresso(self.sessao_recital, preco="30", tipo=self.tipo_recital),
+            ], numero=50002, agora=self.agora)
+        self.assertEqual(self.ocupados(self.sessao), [0])
+        self.assertFalse(Pedido.objects.filter(numero=50002).exists())
+        self.assertEqual(Cupom.objects.get(pk=cupom.pk).usos_feitos, 0)
+
+    def test_cupom_recusado_desfaz_tudo(self):
+        self.cupom("DESCONTO20")  # vale só no Festival
+        for codigo in ("DESCONTO20", "NAOEXISTE"):
+            with self.assertRaises(CupomRecusado):
+                reservar_pedido(self.comprador, [
+                    self.ingresso(),
+                    self.ingresso(self.sessao_recital, codigo=codigo, preco="30", tipo=self.tipo_recital),
+                ], numero=50003, agora=self.agora)
+        self.assertEqual(self.ocupados(self.sessao, self.sessao_recital), [0, 0])
+        self.assertFalse(Pedido.objects.filter(numero=50003).exists())
+
+    def recusa(self, cupom, item_compra, motivo):
+        with self.assertRaisesMessage(CupomRecusado, motivo):
+            reservar_pedido(self.comprador, [item_compra], numero=50010, agora=self.agora)
+        self.assertEqual(Cupom.objects.get(pk=cupom.pk).usos_feitos, 0)
+
+    def test_cupom_so_inteira_recusado_na_meia(self):
+        cupom = self.cupom("INTEIRA20")
+        Cupom.objects.filter(pk=cupom.pk).update(vale_para="so_inteira")
+        self.recusa(cupom, self.ingresso(codigo="INTEIRA20", entrada=self.meia, preco="40"), "vale só na Inteira")
+
+    def test_cupom_fora_da_validade(self):
+        cupom = self.cupom("NATAL")
+        Cupom.objects.filter(pk=cupom.pk).update(valido_ate=self.agora)
+        self.recusa(cupom, self.ingresso(codigo="NATAL"), "expirado")
+        Cupom.objects.filter(pk=cupom.pk).update(valido_de=self.agora + timedelta(days=1), valido_ate=None)
+        self.recusa(cupom, self.ingresso(codigo="NATAL"), "ainda não está válido")
+
+    def test_cupom_restrito_a_tipos_de_ingresso(self):
+        cupom = self.cupom("SO-RECITAL")
+        cupom.tipos_ingresso.add(self.tipo_recital)
+        self.recusa(cupom, self.ingresso(codigo="SO-RECITAL"), "não vale para este ingresso")
+
+    def test_usos_por_cpf(self):
+        cupom = self.cupom("UMAVEZ")
+        Cupom.objects.filter(pk=cupom.pk).update(usos_por_cpf=1)
+        with self.assertRaisesMessage(CupomRecusado, "máximo de vezes"):
+            reservar_pedido(self.comprador, [self.ingresso(codigo="UMAVEZ"), self.ingresso(codigo="UMAVEZ")],
+                            numero=50020, agora=self.agora)
+        self.assertEqual(reservar_pedido(self.comprador, [self.ingresso(codigo="UMAVEZ")], numero=50021,
+                                         agora=self.agora).desconto, 16)
