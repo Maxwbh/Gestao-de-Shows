@@ -30,8 +30,8 @@ O projeto foi dimensionado para uma produtora com dois eventos de duas sessões 
 |---|---|---|
 | 🎫 | **Eventos e ingressos** | Assistente de criação em 4 etapas, carrossel de imagens, várias sessões, meia-entrada configurável, publicação com link próprio |
 | 🎟️ | **Ingresso único** | 1 ingresso do espetáculo por sessão, Inteira ou Meia, lugar livre; capacidade por sessão. Mapa, setores e lugares numerados ficam para a Release 3 (branch `release-3-mapa-setores`) |
-| 💳 | **Pagamento direto** | Pix, cartão em até 12x e boleto num banco único (C6, Sicoob, Inter ou Itaú; cartão só no C6); o administrador escolhe os meios aceitos para kits e para ingressos, o máximo de parcelas e o "sem juros até" (padrão: 6x) |
-| ⏱️ | **Reserva segura** | Ingresso reservado por 5 min (configurável); boleto segura o ingresso até a compensação |
+| 💳 | **Pagamento direto** | Pix e cartão em até 12x (boleto na Release 2) num banco único (C6, Sicoob, Inter ou Itaú; cartão só no C6); o administrador escolhe os meios aceitos para kits e para ingressos, o máximo de parcelas e o "sem juros até" (padrão: 6x) |
+| ⏱️ | **Reserva segura** | Ingresso reservado por 5 min (configurável) e 15 min para pagar depois de gerar o Pix ou o link do cartão |
 | 🎁 | **Kits e cupons** | Kits vendidos antes dos ingressos, que geram cupons de desconto (R$ ou %, até 100%) usados na compra do ingresso Inteira; cupons de desconto com limites de uso, por tipo de ingresso ou vários eventos |
 | 💲 | **Taxa de conveniência** | Definida na produtora: não cobrar (padrão), valor fixo (R$) ou percentual (%) |
 | 📱 | **Check-in** | QR Code por ingresso, equipe da portaria por evento, validação contra uso repetido |
@@ -57,7 +57,7 @@ O total fica visível durante a compra, e o botão **Voltar** permite revisar as
 
 O cupom de kit vale para ingressos **Inteira**. Se o código estiver vencido, esgotado ou for incompatível com a compra, o checkout informa o motivo e mostra o total atualizado antes de o comprador decidir se quer prosseguir.
 
-No **Pix**, a mensagem **Aguardando pagamento** aparece com o QR Code, a opção **Copiar código Pix** e o prazo da reserva. No **boleto**, o ingresso fica reservado até a compensação, conforme as regras do pedido. Quando a compra é confirmada e os ingressos são emitidos, o comprador encontra os QR Codes em **Meus ingressos**.
+No **Pix**, a mensagem **Aguardando pagamento** aparece com o QR Code, a opção **Copiar código Pix** e o prazo para pagar (15 min). O boleto fica para a Release 2. Quando a compra é confirmada e os ingressos são emitidos, o comprador encontra os QR Codes em **Meus ingressos**.
 
 ### Referências para o checkout
 
@@ -145,6 +145,7 @@ O protótipo cobre a administração (eventos, cupons, kits, cadastros, configur
 | [Revisão da jornada do comprador](docs/planejamento/revisao-comprador.md) | Comprar kit, usar cupons, ver ingressos e abrir o comprovante: correções e pontos para decidir |
 | [Revisão do administrador dos kits](docs/planejamento/revisao-adm-kits.md) | Cadastrar, vender, acompanhar e resolver cupons de kit: correções e pontos para decidir |
 | [Revisão das HUs](docs/planejamento/revisao-historias.md) | O que falta e o que não deve entrar, com comparação ao Sympla e ao Odoo Eventos |
+| [Requisitos não funcionais](docs/planejamento/requisitos-nao-funcionais.md) | Carga, disponibilidade, backup, segurança, LGPD, acessibilidade e monitoramento (propostas para validar) |
 | [Estimativa](docs/planejamento/estimativa.md) | Histórico: esforço do MVP em Django e comparação com APEX e Odoo, usada na escolha da stack |
 
 ## Identidade visual

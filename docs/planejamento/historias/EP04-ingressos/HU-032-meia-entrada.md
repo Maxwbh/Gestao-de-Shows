@@ -25,3 +25,4 @@
 - Máximo de Meias por sessão configurável. O campo começa **vazio** (sem limite) (usuário, 04/12/2026). Se o máximo informado ficar abaixo de 40% dos ingressos disponíveis (Lei 12.933/2013), o sistema só alerta, sem bloquear; o 40% nunca é valor padrão.
 - Os grupos com direito e os documentos aceitos vêm do cadastro de tipos de entrada ([HU-171](../EP15-cadastros-da-administracao/HU-171-tipos-de-entrada-e-regras-de-meia-entrada.md)) e aparecem na página do evento.
 - No check-in o operador é alertado a conferir o documento ([HU-074](../EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md)).
+- **Meia de idoso fora do máximo** (usuário, 09/12/2026): o máximo de Meias não limita a meia de idoso (60+), porque a cota de 40% da Lei 12.933/2013 não alcança o Estatuto da Pessoa Idosa. As outras meias continuam limitadas.

@@ -3,7 +3,7 @@
 
 ## Parecer sobre as histórias de usuário
 
-Situação em 04/12/2026: 116 histórias de usuário nesta branch. A construção começa pelo administrador: (1) evento, (2) cupons, (3) kits; depois a jornada do comprador e o check-in ([roadmap](roadmap.md)). Mapa, setores e lugares numerados estão na Release 3 (branch `release-3-mapa-setores`).
+Situação em 04/12/2026: 111 histórias de usuário nesta branch. A construção começa pelo administrador: (1) evento, (2) cupons, (3) kits; depois a jornada do comprador e o check-in ([roadmap](roadmap.md)). Mapa, setores e lugares numerados estão na Release 3 (branch `release-3-mapa-setores`).
 
 | Prioridade | HUs | Critério de aceite | Situação |
 |---|---|---|---|

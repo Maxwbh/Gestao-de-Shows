@@ -15,6 +15,6 @@
 | [HU-175](HU-175-clientes-e-pedidos.md) | Clientes e pedidos | M | SY |
 | [HU-176](HU-176-equipe-da-portaria-por-evento.md) | Equipe da portaria por evento | M | NV |
 | [HU-177](HU-177-regras-gerais-dos-cadastros.md) | Regras gerais dos cadastros | M | NV |
-| [HU-179](HU-179-manter-categorias-de-evento.md) | Manter categorias de evento | M | NV |
+| [HU-179](HU-179-manter-categorias-de-evento.md) | Manter categorias de evento | S | NV |
 | [HU-180](HU-180-acompanhar-solicitacoes-de-privacidade.md) | Acompanhar solicitações de privacidade | M | NV |
 <!-- indice:fim -->

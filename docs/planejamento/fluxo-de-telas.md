@@ -419,6 +419,8 @@ flowchart TD
 
 ### B01 · Vitrine e busca (HU-040, HU-041)
 
+> No MVP a vitrine lista os eventos sem busca nem filtros; busca e filtros ficam para a Release 2 (usuário, 09/12/2026).
+
 ```
 ┌──────────────────────────────────────────────┐
 │ Gestão de Shows            [Entrar] [☰]      │
@@ -478,6 +480,8 @@ flowchart TD
 | O visitante tentou aplicar um cupom | Retoma o carrinho com o código preenchido para validação. A reserva começa quando o comprador continua. |
 
 ### B05 · Dados dos participantes (HU-051, HU-016)
+
+> Perguntas de inscrição ([HU-016](historias/EP02-gestao-de-eventos/HU-016-perguntas-de-inscricao.md)) ficam para a Release 2 (usuário, 09/12/2026).
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -684,7 +688,7 @@ Lacunas encontradas ao montar o fluxo. As marcadas **antes do MVP** mudam regra 
 **Financeiro e fiscal**
 11. **Receita do kit no borderô.** Como o valor do kit entra no relatório de vendas, na conciliação e na base de impostos (ISS) e de direitos autorais (ECAD)? Sugestão: ratear o preço do kit entre os ingressos.
 12. **Nota fiscal / recibo** do kit para empresas que compram pacotes.
-13. ~~**Parcelamento no cartão** para kits caros.~~ Decidido: o kit é pago pelos meios aceitos para kits em S02 (Pix, cartão em até 12x, boleto), configurados separadamente dos meios do ingresso ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md), [HU-163](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md)).
+13. ~~**Parcelamento no cartão** para kits caros.~~ Decidido: o kit é pago pelos meios aceitos para kits em S02 (Pix e cartão em até 12x; boleto na Release 2), configurados separadamente dos meios do ingresso ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md), [HU-163](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md)).
 
 **Comunicação**
 14. E-mails novos: compra do kit com os cupons, desconto definido (item a definir), lembrete de usos restantes (7 dias e 1 dia antes do fim das vendas; decidido, [HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)).

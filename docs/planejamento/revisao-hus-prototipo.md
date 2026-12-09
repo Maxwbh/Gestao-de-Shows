@@ -21,10 +21,10 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 |  | [HU-005](historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md) Perfis de acesso | S07 |
 |  | [HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md) Conta de recebimento e meios de pagamento | S02 |
 | EP02 | [HU-010](historias/EP02-gestao-de-eventos/HU-010-criar-evento.md) Criar evento | T02 · T03 · T04 · T05 |
-|  | [HU-011](historias/EP02-gestao-de-eventos/HU-011-estagios-do-evento.md) Estágios do evento (kanban) | T01 |
+|  | [HU-011](historias/EP02-gestao-de-eventos/HU-011-status-do-evento.md) Estágios do evento (kanban) | T01 |
 |  | [HU-012](historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md) Publicar evento | T05 · T07 |
 |  | [HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) Múltiplas sessões | T03 |
-|  | [HU-016](historias/EP02-gestao-de-eventos/HU-016-perguntas-de-inscricao.md) Perguntas de inscrição | E04 |
+|  | [HU-016](historias/EP02-gestao-de-eventos/HU-016-perguntas-de-inscricao.md) Perguntas de inscrição (Release 2) | E04 |
 |  | [HU-017](historias/EP02-gestao-de-eventos/HU-017-adiar-evento.md) Adiar evento | E05 |
 |  | [HU-018](historias/EP02-gestao-de-eventos/HU-018-cancelar-evento.md) Cancelar evento | E05 (cancelar) |
 |  | [HU-140](historias/EP02-gestao-de-eventos/HU-140-assistente-de-criacao-em-etapas.md) Assistente de criação em etapas | T02 · T03 · T04 · T05 |
@@ -48,7 +48,7 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 |  | [HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md) Pagamento com cartão de crédito | S02 · K07 |
 |  | [HU-055](historias/EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md) Taxa de conveniência (opcional) | S01 |
 |  | [HU-056](historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md) Confirmação do pedido e envio do ingresso | B09 · K06-confirmado |
-|  | [HU-057](historias/EP06-carrinho-checkout-e-pagamento/HU-057-pagamento-via-boleto.md) Pagamento via boleto | S02 |
+|  | [HU-057](historias/EP06-carrinho-checkout-e-pagamento/HU-057-pagamento-via-boleto.md) Pagamento via boleto (Release 2) | S02 |
 | EP07 | [HU-060](historias/EP07-area-do-participante/HU-060-meus-ingressos.md) Meus ingressos | B08 |
 |  | [HU-063](historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md) Solicitar cancelamento/reembolso | W |
 |  | [HU-066](historias/EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md) Exportar/excluir meus dados | S08 (pedido do titular) |
@@ -58,7 +58,7 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 | EP09 | [HU-080](historias/EP09-financeiro-e-recebimentos/HU-080-painel-financeiro-do-evento.md) Painel financeiro do evento | F01 |
 |  | [HU-081](historias/EP09-financeiro-e-recebimentos/HU-081-recebimentos-na-conta-da-produtora.md) Recebimentos na conta da produtora | F01 |
 |  | [HU-082](historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md) Gestão de reembolsos | F02 |
-| EP10 | [HU-090](historias/EP10-marketing-e-comunicacao/HU-090-cupons-de-desconto.md) Cupons de desconto | C01 · C02 |
+| EP10 | HU-090 Cupons de desconto (removida em 09/12/2026; ver [HU-130](historias/EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md) a 135) | C01 · C02 |
 |  | [HU-091](historias/EP10-marketing-e-comunicacao/HU-091-comunicacoes-automaticas-agendadas.md) Comunicações automáticas agendadas | S05 (modelos) |
 |  | [HU-130](historias/EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md) Criação rápida de cupom | C02 · C04 |
 |  | [HU-131](historias/EP10-marketing-e-comunicacao/HU-131-tipos-de-desconto.md) Tipos de desconto | C02 |
@@ -89,7 +89,7 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 |  | [HU-175](historias/EP15-cadastros-da-administracao/HU-175-clientes-e-pedidos.md) Clientes e pedidos | A04 |
 |  | [HU-176](historias/EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md) Equipe da portaria por evento | E06 |
 |  | [HU-177](historias/EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md) Regras gerais dos cadastros | A01, A02 e A04 (regras comuns) |
-|  | [HU-179](historias/EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md) Manter categorias de evento | A07 (só em administracao.html) |
+|  | [HU-179](historias/EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md) Manter categorias de evento (Release 2) | A07 (só em administracao.html) |
 |  | [HU-180](historias/EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) Acompanhar solicitações de privacidade | S08 |
 
 ## 3. Telas que faltam no protótipo
@@ -109,7 +109,7 @@ Lado do comprador, nesta ordem:
 | Cartão | Link do banco pela Cobranca-API; parcelas e "sem juros até" configuráveis ([HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md), [HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)) |
 | Meios de pagamento | Configurados separadamente para kits e para ingressos ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)) |
 | Taxa de conveniência | No cadastro da produtora: R$, % ou não cobrar; não se aplica a cortesias e cupom de kit ([HU-055](historias/EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md)) |
-| Check-in offline | Release 2 ([HU-072](historias/EP08-check-in-e-credenciamento/HU-072-check-in-offline.md)) |
+| Check-in offline | Release 2 ([HU-072](historias/EP08-check-in-e-credenciamento/HU-072-consulta-offline-na-portaria.md)) |
 | Local | Exemplo UNIFEMM, 600 lugares por sessão, sem setores; cadastro de local completo ([HU-020](historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md)) |
 | Porte | 2 eventos de 2 sessões, cerca de 400 ingressos vendidos por sessão |
 | Cupom de kit | Só na Inteira; com outro cupom ou na Meia: "Cupom não disponível para esta compra" ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)) |

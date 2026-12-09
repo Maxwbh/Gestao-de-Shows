@@ -2,7 +2,7 @@
 
 [Índice das HUs](../README.md) · [EP12 — Administração do sistema e LGPD](README.md)
 
-**Como** administrador, **quero** registrar consentimentos de marketing e atender solicitações de titulares, **para** cumprir a LGPD.
+**Como** administrador, **quero** registrar os consentimentos de comunicação de marketing, **para** cumprir a LGPD.
 
 <!-- telas -->
 **Tela no protótipo:** S08 Auditoria e LGPD
@@ -21,3 +21,4 @@
 **Critérios de aceite**
 - Consentimento de marketing separado do aceite dos termos.
 - Exportação de dados de participantes só para perfis autorizados, registrada na auditoria.
+- O atendimento das solicitações de titulares fica na [HU-180](../EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) (usuário, 09/12/2026).

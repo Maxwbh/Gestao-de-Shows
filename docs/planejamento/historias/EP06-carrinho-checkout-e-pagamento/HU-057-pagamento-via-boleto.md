@@ -1,6 +1,8 @@
-# HU-057 — Pagamento via boleto · M · SY
+# HU-057 — Pagamento via boleto · S · SY
 
 [Índice das HUs](../README.md) · [EP06 — Carrinho, Checkout e Pagamento](README.md)
+
+> Fora do MVP (usuário, 09/12/2026): Release 2. No MVP o comprador paga com Pix ou cartão.
 
 **Como** comprador, **quero** pagar com boleto, **para** quando não tenho cartão nem Pix.
 
