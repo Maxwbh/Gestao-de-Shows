@@ -25,7 +25,7 @@ class Base(TestCase):
     def setUpTestData(cls):
         cls.agora = timezone.now()
         cls.adm = Usuario.objects.create(nome="Ana", email="ana@expressar.test")
-        cls.comprador = Usuario.objects.create(nome="Maria", email="maria@email.test", cpf_hash="h1")
+        cls.comprador = Usuario.objects.create(nome="Maria", email="maria@email.test", cpf="12345678909")
         cls.local = Local.objects.create(
             nome="UNIFEMM — Auditório", cep="35700-000", logradouro="Av. Marechal", cidade="Sete Lagoas",
             uf="MG", capacidade_maxima=600,
@@ -127,6 +127,10 @@ class RegrasDoBanco(Base):
                                chave_leitura="l1-1")
         self.assertRecusa(lambda: Entrada.objects.create(
             ingresso=ingresso, sessao=self.sessao, leitor=l2, operador=self.adm, origem="qr", chave_leitura="l2-1"))
+
+    def test_cpf_plano_so_digitos_e_unico(self):
+        self.assertRecusa(lambda: Usuario.objects.create(nome="X", email="x@t.test", cpf="123456789-0"))
+        self.assertRecusa(lambda: Usuario.objects.create(nome="Y", email="y@t.test", cpf="12345678909"))
 
     def test_uma_versao_vigente_por_texto(self):
         VersaoTextoLegal.objects.create(tipo="termos", versao=1, titulo="Termos", texto="v1", situacao="publicada")

@@ -62,7 +62,7 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 | Eventos de pagamento | Chave única por evento recebido | Tabela + constraint |
 | Ingresso | QR com identificador + assinatura HMAC | `hmac` |
 | Valores e datas | Decimal/centavos; datas com fuso | `Decimal`, `DateTimeField` com fuso |
-| LGPD | CPF e telefone protegidos; auditoria | Campo cifrado + auditoria |
+| LGPD | CPF, CNPJ e celular guardados planos (usuário, 09/12/2026); máscara nas telas, menos na listagem do Financeiro (Lei Rouanet); acesso por perfil e auditoria | Campos de texto + permissões + auditoria |
 
 O [modelo de dados](modelo-de-dados/README.md) (DER, modelos Django e esquema SQL) detalha essas regras em tabelas e constraints.
 

@@ -8,7 +8,7 @@ from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.db import models
 from django.db.models import Q
 
-from comum.models import ModeloBase, TextoCifrado
+from comum.models import ModeloBase
 
 
 class Usuario(AbstractBaseUser, PermissionsMixin, ModeloBase):
@@ -17,25 +17,24 @@ class Usuario(AbstractBaseUser, PermissionsMixin, ModeloBase):
     nome = models.CharField(max_length=150)
     email = models.EmailField(unique=True)
     email_confirmado_em = models.DateTimeField(null=True, blank=True)
-    # CPF: cifrado em repouso; hash (HMAC do CPF só com dígitos) para unicidade
-    # e busca exata na portaria e no atendimento; máscara pronta para exibir.
-    cpf_cifrado = TextoCifrado(blank=True)
-    cpf_hash = models.CharField(max_length=64, null=True, blank=True, unique=True)
-    cpf_mascarado = models.CharField(max_length=14, blank=True, help_text="***.456.789-**")
-    celular_cifrado = TextoCifrado(blank=True)
+    # CPF e celular guardados planos, só dígitos (usuário, 09/12/2026). A máscara
+    # é aplicada na tela, menos na listagem do Financeiro (Lei Rouanet, HU-081).
+    cpf = models.CharField(max_length=11, null=True, blank=True, unique=True, help_text="Só dígitos, validado (HU-001)")
+    celular = models.CharField(max_length=11, blank=True, help_text="DDD + número, só dígitos")
     # Bloqueio após 5 tentativas inválidas (HU-002).
     tentativas_login_invalidas = models.PositiveSmallIntegerField(default=0)
     bloqueado_ate = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
-    # LGPD: conta anonimizada mantém pedidos e pagamentos sem identificar a pessoa (HU-066).
-    anonimizado_em = models.DateTimeField(null=True, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["nome"]
 
     class Meta:
         verbose_name = "usuário"
+        constraints = [
+            models.CheckConstraint(condition=Q(cpf__regex=r"^[0-9]{11}$"), name="cpf_so_digitos"),
+        ]
 
     def __str__(self):
         return self.email

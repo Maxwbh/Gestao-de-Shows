@@ -48,11 +48,12 @@ class Consentimento(models.Model):
 
 
 class SolicitacaoPrivacidade(ModeloBase):
-    """Pedidos de titulares (exportar, excluir/anonimizar, corrigir) (HU-066, HU-180)."""
+    """Pedidos de titulares (HU-066, HU-180). Exclusão e anonimização ficam para o
+    futuro (usuário, 09/12/2026): o pedido é registrado e tratado fora do sistema."""
 
     class Tipo(models.TextChoices):
         EXPORTACAO = "exportacao", "Exportar dados"
-        EXCLUSAO = "exclusao", "Excluir conta (anonimizar)"
+        EXCLUSAO = "exclusao", "Excluir conta (registrada; tratada fora do sistema)"
         CORRECAO = "correcao", "Corrigir dados"
         ACESSO = "acesso", "Acesso / confirmação de tratamento"
 

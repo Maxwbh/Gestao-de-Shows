@@ -17,7 +17,8 @@ Os diagramas abaixo são **gerados a partir dos modelos** (`django/gerar_der.py`
 - **Chave primária** `bigint` gerada (identity). Códigos públicos (nº do pedido, código do cupom, código curto do ingresso, slug) são colunas próprias, únicas.
 - **Valores** em `numeric(12,2)`, em reais; percentuais em `numeric(5,2)`. **Datas** sempre com fuso (`timestamptz`); o fuso de exibição vem do evento.
 - **Cadastros não são excluídos quando em uso**: ficam inativos (`ativo`), e o nome é único sem diferenciar maiúsculas e acentos (`nome_normalizado`) ([HU-177](../historias/EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md)).
-- **Dados pessoais**: CPF e celular cifrados em repouso (`text_cifrado`). O CPF tem também um hash, para unicidade e busca exata, e a forma mascarada pronta para a tela (`***.456.789-**`).
+- **CPF, CNPJ e celular planos** (usuário, 09/12/2026): guardados sem cifra, só com os dígitos, validados por constraint. A tela mostra o CPF mascarado (`***.456.789-**`), menos na listagem do Financeiro, que mostra o CPF completo para a prestação de contas da Lei Rouanet ([HU-081](../historias/EP09-financeiro-e-recebimentos/HU-081-recebimentos-na-conta-da-produtora.md)). Só o token da Cobranca-API fica cifrado (`text_cifrado`).
+- **Sem anonimização** (usuário, 09/12/2026): fica para o futuro, sem release definida ([roadmap](../roadmap.md)).
 - **Não existe lote** de ingresso nem de kit: outro preço = outro ingresso ou outro kit ([HU-160](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md)).
 - **Uma linha por unidade vendida**: cada ingresso e cada kit do pedido é um `ItemPedido`.
 
@@ -148,15 +149,12 @@ erDiagram
         varchar nome
         varchar email UK
         timestamptz email_confirmado_em "opcional"
-        text_cifrado cpf_cifrado
-        varchar cpf_hash UK "opcional"
-        varchar cpf_mascarado
-        text_cifrado celular_cifrado
+        varchar cpf UK "opcional"
+        varchar celular
         smallint tentativas_login_invalidas
         timestamptz bloqueado_ate "opcional"
         bool is_active
         bool is_staff
-        timestamptz anonimizado_em "opcional"
     }
     MembroEquipe {
         bigint id PK
@@ -861,7 +859,7 @@ erDiagram
 
 ### 5.1 Garantidas pelo banco
 
-Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) (11 testes, PostgreSQL 16).
+Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) (12 testes, PostgreSQL 16).
 
 | Regra | Como | HU |
 |---|---|---|
@@ -883,6 +881,7 @@ Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) (11 testes, Pos
 | Arrependimento nunca menor que 7 dias | `CHECK (prazo_arrependimento_dias >= 7)` | [HU-112](../historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md) |
 | Cartão só no C6; "sem juros até" ≤ parcelas; um meio ativo em cada venda | `CHECK` na conta de recebimento | [HU-007](../historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md) |
 | Nomes únicos: local, tipo de entrada, categoria, kit no evento | Único em `nome_normalizado` | [HU-177](../historias/EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md) |
+| CPF (11) e CNPJ (14) planos, só dígitos; CPF único | `CHECK` com expressão regular e único em `Usuario.cpf` | [HU-001](../historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md) |
 | Sessões sem data e horário repetidos no evento | Único (`evento`, `inicio`) | [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) |
 
 ### 5.2 Na aplicação (serviços)
@@ -959,7 +958,7 @@ stateDiagram-v2
 | [HU-053](../historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md), 054 | Cobranca |
 | [HU-056](../historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md), 060, 122 | Ingresso, EnvioEmail |
 | [HU-063](../historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md), 082 | Reembolso, ItemReembolso, UsoCupom (devolução) |
-| [HU-066](../historias/EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md), 114, 180 | SolicitacaoPrivacidade, HistoricoSolicitacao, Consentimento, Usuario (`anonimizado_em`) |
+| [HU-066](../historias/EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md), 114, 180 | SolicitacaoPrivacidade, HistoricoSolicitacao, Consentimento, Usuario |
 | [HU-070](../historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md), 071, 074 | Entrada, Ocorrencia, Leitor |
 | [HU-075](../historias/EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md) | Consulta: Ingresso × Entrada por sessão |
 | [HU-080](../historias/EP09-financeiro-e-recebimentos/HU-080-painel-financeiro-do-evento.md), 081, 182 | Consultas: Pedido, ItemPedido, Cobranca, Reembolso |
@@ -986,6 +985,7 @@ stateDiagram-v2
 | 3 | [HU-062](../historias/EP07-area-do-participante/HU-062-transferir-ingresso.md) Transferir ingresso | Tabela Transferencia; novo QR (novo Ingresso e o antigo Cancelado) |
 | 3 | [HU-038](../historias/EP04-ingressos/HU-038-lista-de-espera.md), 039 | Lista de espera; pacote multi-sessão |
 | 3 | Mapa, setores e lugares (branch `release-3-mapa-setores`) | Setor e Lugar no Local; lugar no ItemPedido; estoque por setor |
+| Futuro | [HU-066](../historias/EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md) Excluir conta e anonimizar | `Usuario.anonimizado_em` e rotina que troca nome, e-mail, celular e CPF, mantendo pedidos e pagamentos |
 
 ## 9. Decisões de modelagem
 
@@ -996,10 +996,12 @@ stateDiagram-v2
 3. **Categoria "Base" pré-cadastrada no MVP.** Publicar exige categoria ([HU-012](../historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md)); a instalação já cria a categoria **Base**, que o assistente traz escolhida. Outras categorias entram com a tela da Release 2 ([HU-179](../historias/EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md)).
 4. **Uma só tabela de cupons** para promocional, cortesia e kit, com `origem`: a tela de compra e a busca por código tratam todos da mesma forma.
 
+5. **CPF, CNPJ e celular planos** (usuário, 09/12/2026), com o CPF completo na listagem do Financeiro (Lei Rouanet). A proteção vem do acesso por perfil ([HU-005](../historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)) e da auditoria das exportações ([HU-113](../historias/EP12-administracao-do-sistema-e-lgpd/HU-113-trilha-de-auditoria.md)).
+6. **Sem anonimização** (usuário, 09/12/2026): "Excluir minha conta" e a anonimização ficam para o futuro; o pedido de exclusão é registrado em `SolicitacaoPrivacidade` e tratado fora do sistema.
+
 **Para validar**
 
-5. **CPF**: cifrado, com hash para unicidade e busca, e máscara pronta. A chave do hash e da cifra fica fora do banco.
-6. **Prazo de retenção** de pedidos e pagamentos depois da anonimização: a validar com o jurídico ([requisitos não funcionais](../requisitos-nao-funcionais.md)).
+7. **Prazo de guarda** de pedidos e pagamentos: a validar com o jurídico ([requisitos não funcionais](../requisitos-nao-funcionais.md)).
 
 ## 10. Como atualizar
 

@@ -2,7 +2,6 @@
 -- Não editar à mão: regenerar com o roteiro do README (seção "Como atualizar").
 
 
-
 -- Name: auth_group; Type: TABLE; Schema: public; Owner: -
 
 CREATE TABLE public.auth_group (
@@ -282,7 +281,7 @@ CREATE TABLE public.configuracoes_contarecebimento (
     ambiente character varying(10) NOT NULL,
     token_cobranca_api text NOT NULL,
     certificado_cn character varying(160) NOT NULL,
-    certificado_cnpj character varying(18) NOT NULL,
+    certificado_cnpj character varying(14) NOT NULL,
     certificado_valido_ate date,
     situacao character varying(16) NOT NULL,
     testado_em timestamp with time zone,
@@ -329,7 +328,7 @@ CREATE TABLE public.configuracoes_produtora (
     id smallint NOT NULL,
     razao_social character varying(160) NOT NULL,
     nome_fantasia character varying(120) NOT NULL,
-    cnpj character varying(18) NOT NULL,
+    cnpj character varying(14) NOT NULL,
     inscricao_municipal character varying(30) NOT NULL,
     email_contato character varying(254) NOT NULL,
     telefone character varying(20) NOT NULL,
@@ -339,6 +338,7 @@ CREATE TABLE public.configuracoes_produtora (
     cor_destaque character varying(7) NOT NULL,
     taxa_conveniencia_tipo character varying(12) NOT NULL,
     taxa_conveniencia_valor numeric(12,2) NOT NULL,
+    CONSTRAINT cnpj_so_digitos CHECK (((cnpj)::text ~ '^[0-9]{14}$'::text)),
     CONSTRAINT configuracoes_produtora_id_check CHECK ((id >= 0)),
     CONSTRAINT produtora_linha_unica CHECK ((id = 1))
 );
@@ -466,16 +466,14 @@ CREATE TABLE public.contas_usuario (
     nome character varying(150) NOT NULL,
     email character varying(254) NOT NULL,
     email_confirmado_em timestamp with time zone,
-    cpf_cifrado text NOT NULL,
-    cpf_hash character varying(64),
-    cpf_mascarado character varying(14) NOT NULL,
-    celular_cifrado text NOT NULL,
+    cpf character varying(11),
+    celular character varying(11) NOT NULL,
     tentativas_login_invalidas smallint NOT NULL,
     bloqueado_ate timestamp with time zone,
     is_active boolean NOT NULL,
     is_staff boolean NOT NULL,
-    anonimizado_em timestamp with time zone,
-    CONSTRAINT contas_usuario_tentativas_login_invalidas_check CHECK ((tentativas_login_invalidas >= 0))
+    CONSTRAINT contas_usuario_tentativas_login_invalidas_check CHECK ((tentativas_login_invalidas >= 0)),
+    CONSTRAINT cpf_so_digitos CHECK (((cpf)::text ~ '^[0-9]{11}$'::text))
 );
 
 -- Name: contas_usuario_groups; Type: TABLE; Schema: public; Owner: -
@@ -1659,10 +1657,10 @@ ALTER TABLE ONLY public.contas_membroequipe
 ALTER TABLE ONLY public.contas_membroequipe
     ADD CONSTRAINT contas_membroequipe_usuario_id_key UNIQUE (usuario_id);
 
--- Name: contas_usuario contas_usuario_cpf_hash_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: contas_usuario contas_usuario_cpf_key; Type: CONSTRAINT; Schema: public; Owner: -
 
 ALTER TABLE ONLY public.contas_usuario
-    ADD CONSTRAINT contas_usuario_cpf_hash_key UNIQUE (cpf_hash);
+    ADD CONSTRAINT contas_usuario_cpf_key UNIQUE (cpf);
 
 -- Name: contas_usuario contas_usuario_email_key; Type: CONSTRAINT; Schema: public; Owner: -
 
@@ -2106,9 +2104,9 @@ CREATE INDEX contas_membroequipe_eventos_permitidos_evento_id_a9ae556a ON public
 
 CREATE INDEX contas_membroequipe_eventos_permitidos_membroequipe_id_833be82d ON public.contas_membroequipe_eventos_permitidos USING btree (membroequipe_id);
 
--- Name: contas_usuario_cpf_hash_dad37464_like; Type: INDEX; Schema: public; Owner: -
+-- Name: contas_usuario_cpf_7c1ccdb9_like; Type: INDEX; Schema: public; Owner: -
 
-CREATE INDEX contas_usuario_cpf_hash_dad37464_like ON public.contas_usuario USING btree (cpf_hash varchar_pattern_ops);
+CREATE INDEX contas_usuario_cpf_7c1ccdb9_like ON public.contas_usuario USING btree (cpf varchar_pattern_ops);
 
 -- Name: contas_usuario_email_1a837bcf_like; Type: INDEX; Schema: public; Owner: -
 
@@ -3060,5 +3058,4 @@ ALTER TABLE ONLY public.privacidade_solicitacaoprivacidade
 
 ALTER TABLE ONLY public.privacidade_solicitacaoprivacidade
     ADD CONSTRAINT privacidade_solicita_titular_id_67eeb206_fk_contas_us FOREIGN KEY (titular_id) REFERENCES public.contas_usuario(id) DEFERRABLE INITIALLY DEFERRED;
-
 

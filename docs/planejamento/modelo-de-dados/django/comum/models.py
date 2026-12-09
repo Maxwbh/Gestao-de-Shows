@@ -73,10 +73,10 @@ class Percentual(models.DecimalField):
 
 
 class TextoCifrado(models.TextField):
-    """Marcador de dado pessoal cifrado em repouso (LGPD, arquitetura).
+    """Marcador de segredo cifrado em repouso (só o token da Cobranca-API).
 
-    Na implementação, trocar por um campo cifrado (ex.: django-cryptography
-    ou pgcrypto). Aqui é um TextField para manter o modelo verificável.
+    CPF, CNPJ e celular ficam planos (usuário, 09/12/2026). Na implementação,
+    trocar por um campo cifrado (ex.: django-cryptography ou pgcrypto).
     """
 
 
