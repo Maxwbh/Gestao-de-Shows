@@ -1,6 +1,8 @@
-# HU-179 — Manter categorias de evento · M · NV
+# HU-179 — Manter categorias de evento · S · NV
 
 [Índice das HUs](../README.md) · [EP15 — Cadastros da administração](README.md)
+
+> Fora do MVP (usuário, 09/12/2026): Release 2, junto com a busca ([HU-041](../EP05-vitrine-e-descoberta/HU-041-busca-e-filtros.md)).
 
 **Como** produtor, **quero** manter a lista de categorias usada no assistente e na vitrine, **para** classificar meus eventos de modo consistente.
 

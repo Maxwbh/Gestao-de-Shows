@@ -17,9 +17,9 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | [EP05](EP05-vitrine-e-descoberta/README.md) | Vitrine e Descoberta | [HU-040](EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md) a [HU-045](EP05-vitrine-e-descoberta/HU-045-adicionar-ao-calendario.md) |
 | [EP06](EP06-carrinho-checkout-e-pagamento/README.md) | Carrinho, Checkout e Pagamento | [HU-050](EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) a [HU-058](EP06-carrinho-checkout-e-pagamento/HU-058-fila-virtual-em-alta-demanda.md) |
 | [EP07](EP07-area-do-participante/README.md) | Área do Participante | [HU-060](EP07-area-do-participante/HU-060-meus-ingressos.md) a [HU-066](EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md) |
-| [EP08](EP08-check-in-e-credenciamento/README.md) | Check-in e Credenciamento | [HU-070](EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md) a [HU-072](EP08-check-in-e-credenciamento/HU-072-check-in-offline.md), [HU-074](EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md) a [HU-077](EP08-check-in-e-credenciamento/HU-077-desfazer-check-in.md) |
+| [EP08](EP08-check-in-e-credenciamento/README.md) | Check-in e Credenciamento | [HU-070](EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md) a [HU-072](EP08-check-in-e-credenciamento/HU-072-consulta-offline-na-portaria.md), [HU-074](EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md) a [HU-077](EP08-check-in-e-credenciamento/HU-077-desfazer-check-in.md) |
 | [EP09](EP09-financeiro-e-recebimentos/README.md) | Financeiro e Recebimentos | [HU-080](EP09-financeiro-e-recebimentos/HU-080-painel-financeiro-do-evento.md) a [HU-086](EP09-financeiro-e-recebimentos/HU-086-emissao-de-documentos-fiscais.md) |
-| [EP10](EP10-marketing-e-comunicacao/README.md) | Marketing e Comunicação | [HU-090](EP10-marketing-e-comunicacao/HU-090-cupons-de-desconto.md) a [HU-096](EP10-marketing-e-comunicacao/HU-096-pesquisa-pos-evento.md), [HU-130](EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md) a [HU-137](EP10-marketing-e-comunicacao/HU-137-desempenho-do-cupom.md) (cupons) |
+| [EP10](EP10-marketing-e-comunicacao/README.md) | Marketing e Comunicação | [HU-091](EP10-marketing-e-comunicacao/HU-091-comunicacoes-automaticas-agendadas.md) a [HU-096](EP10-marketing-e-comunicacao/HU-096-pesquisa-e-avaliacao-pos-evento.md), [HU-130](EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md) a [HU-137](EP10-marketing-e-comunicacao/HU-137-desempenho-do-cupom.md) (cupons) |
 | [EP11](EP11-relatorios-e-paineis/README.md) | Relatórios e Painéis | [HU-100](EP11-relatorios-e-paineis/HU-100-painel-do-evento.md) a [HU-104](EP11-relatorios-e-paineis/HU-104-relatorio-consolidado-da-produtora.md) |
 | [EP12](EP12-administracao-do-sistema-e-lgpd/README.md) | Administração do sistema e LGPD | [HU-112](EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md) a [HU-116](EP12-administracao-do-sistema-e-lgpd/HU-116-fale-com-o-produtor.md) (HU-110 e HU-111 removidas) |
 | [EP13](EP13-confirmacao-emissao-e-entrega/README.md) | Confirmação, emissão e entrega | [HU-120](EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md) a [HU-122](EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md) |
@@ -33,8 +33,8 @@ O desenvolvimento começa pelo **administrador do evento**, nesta ordem. A visã
 | Passo | O que o administrador faz | HUs |
 |---|---|---|
 | 0. Configurar a produtora (uma vez) | Dados da produtora e taxa de conveniência, conta de recebimento testada com meios de pagamento (separados para kits e ingressos) e parcelas, regras de venda, equipe e perfis, cadastros base (locais, categorias, tipos de entrada, políticas, modelos de e-mail) | [HU-003](EP01-contas-e-permissoes/HU-003-dados-da-produtora.md), [HU-004](EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md), [HU-005](EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md), [HU-007](EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md), [HU-020](EP03-local-do-evento/HU-020-cadastro-de-locais.md), [HU-112](EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md), [HU-171](EP15-cadastros-da-administracao/HU-171-tipos-de-entrada-e-regras-de-meia-entrada.md) a [HU-173](EP15-cadastros-da-administracao/HU-173-modelos-de-e-mail.md), [HU-177](EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md), [HU-179](EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md) |
-| 1. Criar o evento | Assistente em 4 etapas, com o ingresso do espetáculo (Inteira e Meia, em qualquer lugar) e a capacidade por sessão; várias sessões, carrossel de imagens, rascunho automático, pré-visualização, checklist e publicação | [HU-010](EP02-gestao-de-eventos/HU-010-criar-evento.md), [HU-011](EP02-gestao-de-eventos/HU-011-estagios-do-evento.md), [HU-012](EP02-gestao-de-eventos/HU-012-publicar-evento.md), [HU-015](EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), [HU-016](EP02-gestao-de-eventos/HU-016-perguntas-de-inscricao.md), [HU-140](EP02-gestao-de-eventos/HU-140-assistente-de-criacao-em-etapas.md) a [HU-145](EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md), [HU-147](EP02-gestao-de-eventos/HU-147-agendar-publicacao-e-abertura-de-vendas.md) |
-| 2. Criar os cupons | Cupom rápido, tipos de desconto, regras de uso, link com cupom e gestão | [HU-090](EP10-marketing-e-comunicacao/HU-090-cupons-de-desconto.md), [HU-130](EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md) a [HU-132](EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md), [HU-134](EP10-marketing-e-comunicacao/HU-134-link-com-cupom-aplicado.md), [HU-135](EP10-marketing-e-comunicacao/HU-135-gerenciar-cupons.md) |
+| 1. Criar o evento | Assistente em 4 etapas, com o ingresso do espetáculo (Inteira e Meia, em qualquer lugar) e a capacidade por sessão; várias sessões, carrossel de imagens, rascunho automático, pré-visualização, checklist e publicação | [HU-010](EP02-gestao-de-eventos/HU-010-criar-evento.md), [HU-011](EP02-gestao-de-eventos/HU-011-status-do-evento.md), [HU-012](EP02-gestao-de-eventos/HU-012-publicar-evento.md), [HU-015](EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), [HU-016](EP02-gestao-de-eventos/HU-016-perguntas-de-inscricao.md), [HU-140](EP02-gestao-de-eventos/HU-140-assistente-de-criacao-em-etapas.md) a [HU-145](EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md), [HU-147](EP02-gestao-de-eventos/HU-147-agendar-publicacao-e-abertura-de-vendas.md) |
+| 2. Criar os cupons | Cupom rápido, tipos de desconto, regras de uso, link com cupom e gestão | [HU-130](EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md) a [HU-132](EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md), [HU-134](EP10-marketing-e-comunicacao/HU-134-link-com-cupom-aplicado.md), [HU-135](EP10-marketing-e-comunicacao/HU-135-gerenciar-cupons.md) |
 | 3. Venda de kits | Kits com vários descontos, gerando um cupom por item com uma quantidade de usos, usados depois na compra do ingresso; abertura e fechamento das vendas; caixa dos kits | [HU-160](EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) a [HU-165](EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md), [HU-167](EP14-kits-de-ingressos-e-cupons-de-kit/HU-167-painel-de-kits.md), [HU-168](EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md), [HU-181](EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md), [HU-182](EP14-kits-de-ingressos-e-cupons-de-kit/HU-182-caixa-antecipado-dos-kits.md), [HU-183](EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md) |
 
 Observações da ordem:
@@ -48,19 +48,19 @@ Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits �
 
 | Menu | Tela | HUs | Protótipo |
 |---|---|---|---|
-| Eventos | Meus eventos (estágios) | [HU-011](EP02-gestao-de-eventos/HU-011-estagios-do-evento.md) | T01 |
+| Eventos | Meus eventos (estágios) | [HU-011](EP02-gestao-de-eventos/HU-011-status-do-evento.md) | T01 |
 | | Assistente de criação, prévia, checklist, publicação | [HU-010](EP02-gestao-de-eventos/HU-010-criar-evento.md), 012, 140 a 145 | T02–T07 |
 | | Painel do evento: visão geral e estado das vendas | [HU-100](EP11-relatorios-e-paineis/HU-100-painel-do-evento.md), 167, 181 | E01 |
 | | Participantes | [HU-101](EP11-relatorios-e-paineis/HU-101-lista-de-participantes.md) | E02 |
 | | Cortesias | [HU-035](EP04-ingressos/HU-035-cortesias.md) | E03 |
-| | Perguntas de inscrição | [HU-016](EP02-gestao-de-eventos/HU-016-perguntas-de-inscricao.md) | E04 |
+| | Perguntas de inscrição (Release 2) | [HU-016](EP02-gestao-de-eventos/HU-016-perguntas-de-inscricao.md) | E04 |
 | | Adiar ou cancelar evento | [HU-017](EP02-gestao-de-eventos/HU-017-adiar-evento.md), 018 | E05 |
 | | Equipe da portaria do evento | [HU-176](EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md) | E06 |
-| Cupons | Lista, criação e gestão | [HU-090](EP10-marketing-e-comunicacao/HU-090-cupons-de-desconto.md), 130 a 132, 134, 135 | C01–C04 |
+| Cupons | Lista, criação e gestão | [HU-130](EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md) a 132, 134, 135 | C01–C04 |
 | Kits | Kits do evento selecionado | [HU-160](EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) a 162, 167 | K01–K03 |
 | Cadastros | Locais (nome, endereço, capacidade) | [HU-020](EP03-local-do-evento/HU-020-cadastro-de-locais.md) | A01 |
 | | Tipos de entrada e meia-entrada | [HU-171](EP15-cadastros-da-administracao/HU-171-tipos-de-entrada-e-regras-de-meia-entrada.md), 032 | A02 |
-| | Categorias de evento | [HU-179](EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md) | A07 |
+| | Categorias de evento (Release 2) | [HU-179](EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md) | A07 |
 | | Clientes e pedidos | [HU-175](EP15-cadastros-da-administracao/HU-175-clientes-e-pedidos.md) | A04 |
 | Financeiro | Recebimentos e resultado por evento | [HU-080](EP09-financeiro-e-recebimentos/HU-080-painel-financeiro-do-evento.md), 081 | F01 |
 | | Reembolsos | [HU-082](EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md) | F02 |
@@ -80,7 +80,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 ## Todas as HUs por épico
 
 <!-- indice:inicio -->
-116 HUs ativas.
+111 HUs ativas.
 
 ### [EP01 — Contas e Permissões](EP01-contas-e-permissoes/README.md)
 
@@ -99,15 +99,15 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | HU | Título | Prioridade | Origem |
 |---|---|---|---|
 | [HU-010](EP02-gestao-de-eventos/HU-010-criar-evento.md) | Criar evento | M | SY/OD |
-| [HU-011](EP02-gestao-de-eventos/HU-011-estagios-do-evento.md) | Estágios do evento (kanban) | M | OD |
+| [HU-011](EP02-gestao-de-eventos/HU-011-status-do-evento.md) | Status do evento | M | OD |
 | [HU-012](EP02-gestao-de-eventos/HU-012-publicar-evento.md) | Publicar evento | M | SY |
 | [HU-013](EP02-gestao-de-eventos/HU-013-modelos-de-evento.md) | Modelos de evento | S | OD |
 | [HU-014](EP02-gestao-de-eventos/HU-014-duplicar-evento.md) | Duplicar evento | S | SY |
 | [HU-015](EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) | Múltiplas sessões | M | SY/OD |
-| [HU-016](EP02-gestao-de-eventos/HU-016-perguntas-de-inscricao.md) | Perguntas de inscrição | M | OD |
+| [HU-016](EP02-gestao-de-eventos/HU-016-perguntas-de-inscricao.md) | Perguntas de inscrição | S | OD |
 | [HU-017](EP02-gestao-de-eventos/HU-017-adiar-evento.md) | Adiar evento | M | SY/NV |
 | [HU-018](EP02-gestao-de-eventos/HU-018-cancelar-evento.md) | Cancelar evento | M | SY/NV |
-| [HU-019](EP02-gestao-de-eventos/HU-019-politica-do-evento.md) | Política do evento | S | SY |
+| [HU-019](EP02-gestao-de-eventos/HU-019-politica-do-evento.md) | Política do evento | M | SY |
 | [HU-140](EP02-gestao-de-eventos/HU-140-assistente-de-criacao-em-etapas.md) | Assistente de criação em etapas | M | SY |
 | [HU-141](EP02-gestao-de-eventos/HU-141-salvamento-automatico-de-rascunho.md) | Salvamento automático de rascunho | M | NV |
 | [HU-142](EP02-gestao-de-eventos/HU-142-pre-visualizacao-da-pagina-do-evento.md) | Pré-visualização da página do evento | M | SY |
@@ -116,6 +116,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-145](EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md) | Imagens do evento (carrossel) e capa | M | NV |
 | [HU-146](EP02-gestao-de-eventos/HU-146-criacao-de-evento-pelo-celular.md) | Criação de evento pelo celular | S | NV |
 | [HU-147](EP02-gestao-de-eventos/HU-147-agendar-publicacao-e-abertura-de-vendas.md) | Agendar publicação e abertura de vendas | M | SY |
+| [HU-148](EP02-gestao-de-eventos/HU-148-evento-visivel-so-por-link.md) | Evento visível só por link | C | OD |
 
 ### [EP03 — Local do evento](EP03-local-do-evento/README.md)
 
@@ -131,7 +132,6 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-032](EP04-ingressos/HU-032-meia-entrada.md) | Meia-entrada | M | NV |
 | [HU-034](EP04-ingressos/HU-034-ingresso-oculto-com-codigo.md) | Ingresso oculto / com código | S | SY |
 | [HU-035](EP04-ingressos/HU-035-cortesias.md) | Cortesias | M | SY/OD |
-| [HU-037](EP04-ingressos/HU-037-ingresso-nominal-obrigatorio.md) | Ingresso nominal obrigatório | S | SY |
 | [HU-038](EP04-ingressos/HU-038-lista-de-espera.md) | Lista de espera | C | OD |
 | [HU-039](EP04-ingressos/HU-039-pacotes-multi-sessao.md) | Pacotes multi-sessão (passaporte) | C | NV |
 
@@ -140,10 +140,9 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | HU | Título | Prioridade | Origem |
 |---|---|---|---|
 | [HU-040](EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md) | Página inicial / vitrine | M | SY |
-| [HU-041](EP05-vitrine-e-descoberta/HU-041-busca-e-filtros.md) | Busca e filtros | M | SY |
+| [HU-041](EP05-vitrine-e-descoberta/HU-041-busca-e-filtros.md) | Busca e filtros | S | SY |
 | [HU-042](EP05-vitrine-e-descoberta/HU-042-pagina-do-evento.md) | Página do evento | M | SY |
 | [HU-043](EP05-vitrine-e-descoberta/HU-043-compartilhar-evento.md) | Compartilhar evento | S | SY |
-| [HU-044](EP05-vitrine-e-descoberta/HU-044-pagina-do-produtor.md) | Página do produtor | S | SY |
 | [HU-045](EP05-vitrine-e-descoberta/HU-045-adicionar-ao-calendario.md) | Adicionar ao calendário | C | OD |
 
 ### [EP06 — Carrinho, Checkout e Pagamento](EP06-carrinho-checkout-e-pagamento/README.md)
@@ -157,8 +156,8 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-054](EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md) | Pagamento com cartão de crédito | M | SY |
 | [HU-055](EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md) | Taxa de conveniência (opcional) | M | SY |
 | [HU-056](EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md) | Confirmação do pedido e envio do ingresso | M | SY/OD |
-| [HU-057](EP06-carrinho-checkout-e-pagamento/HU-057-pagamento-via-boleto.md) | Pagamento via boleto | M | SY |
-| [HU-058](EP06-carrinho-checkout-e-pagamento/HU-058-fila-virtual-em-alta-demanda.md) | Fila virtual em alta demanda | S | NV |
+| [HU-057](EP06-carrinho-checkout-e-pagamento/HU-057-pagamento-via-boleto.md) | Pagamento via boleto | S | SY |
+| [HU-058](EP06-carrinho-checkout-e-pagamento/HU-058-fila-virtual-em-alta-demanda.md) | Fila virtual em alta demanda | C | NV |
 
 ### [EP07 — Área do Participante](EP07-area-do-participante/README.md)
 
@@ -166,10 +165,9 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 |---|---|---|---|
 | [HU-060](EP07-area-do-participante/HU-060-meus-ingressos.md) | Meus ingressos | M | SY |
 | [HU-061](EP07-area-do-participante/HU-061-editar-dados-do-participante.md) | Editar dados do participante | S | SY |
-| [HU-062](EP07-area-do-participante/HU-062-transferir-ingresso.md) | Transferir ingresso | S | SY |
+| [HU-062](EP07-area-do-participante/HU-062-transferir-ingresso.md) | Transferir ingresso | M | SY |
 | [HU-063](EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md) | Solicitar cancelamento/reembolso | M | NV |
 | [HU-064](EP07-area-do-participante/HU-064-ingresso-na-carteira-digital.md) | Ingresso na carteira digital | C | NV |
-| [HU-065](EP07-area-do-participante/HU-065-avaliar-evento.md) | Avaliar evento | C | NV |
 | [HU-066](EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md) | Exportar/excluir meus dados | M | NV (LGPD) |
 
 ### [EP08 — Check-in e Credenciamento](EP08-check-in-e-credenciamento/README.md)
@@ -178,7 +176,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 |---|---|---|---|
 | [HU-070](EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md) | Check-in por QR Code | M | SY |
 | [HU-071](EP08-check-in-e-credenciamento/HU-071-check-in-manual.md) | Check-in manual | M | SY |
-| [HU-072](EP08-check-in-e-credenciamento/HU-072-check-in-offline.md) | Check-in offline | S | SY/NV |
+| [HU-072](EP08-check-in-e-credenciamento/HU-072-consulta-offline-na-portaria.md) | Consulta offline na portaria | S | SY/NV |
 | [HU-074](EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md) | Alerta de meia-entrada | M | NV/OD |
 | [HU-075](EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md) | Painel de entrada em tempo real | M (contagem básica) | SY |
 | [HU-076](EP08-check-in-e-credenciamento/HU-076-impressao-de-cracha-pulseira.md) | Impressão de crachá/pulseira | C | OD |
@@ -200,20 +198,18 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 
 | HU | Título | Prioridade | Origem |
 |---|---|---|---|
-| [HU-090](EP10-marketing-e-comunicacao/HU-090-cupons-de-desconto.md) | Cupons de desconto | M | SY |
 | [HU-091](EP10-marketing-e-comunicacao/HU-091-comunicacoes-automaticas-agendadas.md) | Comunicações automáticas agendadas | M | OD |
 | [HU-092](EP10-marketing-e-comunicacao/HU-092-mensagem-em-massa-aos-participantes.md) | Mensagem em massa aos participantes | S | SY |
-| [HU-093](EP10-marketing-e-comunicacao/HU-093-links-de-afiliados-promoters.md) | Links de afiliados/promoters | S | SY |
+| [HU-093](EP10-marketing-e-comunicacao/HU-093-promoters-links-e-cupons.md) | Promoters: links e cupons com comissão | S | SY |
 | [HU-094](EP10-marketing-e-comunicacao/HU-094-pixel-e-utm.md) | Pixel e UTM | S | SY |
 | [HU-095](EP10-marketing-e-comunicacao/HU-095-notificacoes-por-whatsapp-sms.md) | Notificações por WhatsApp/SMS | C | OD |
-| [HU-096](EP10-marketing-e-comunicacao/HU-096-pesquisa-pos-evento.md) | Pesquisa pós-evento | C | OD |
+| [HU-096](EP10-marketing-e-comunicacao/HU-096-pesquisa-e-avaliacao-pos-evento.md) | Pesquisa e avaliação pós-evento | C | OD |
 | [HU-130](EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md) | Criação rápida de cupom | M | SY |
 | [HU-131](EP10-marketing-e-comunicacao/HU-131-tipos-de-desconto.md) | Tipos de desconto | M | SY |
 | [HU-132](EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md) | Regras de uso do cupom | M | SY/NV |
 | [HU-133](EP10-marketing-e-comunicacao/HU-133-geracao-de-cupons-em-massa.md) | Geração de cupons em massa | S | SY |
 | [HU-134](EP10-marketing-e-comunicacao/HU-134-link-com-cupom-aplicado.md) | Link com cupom aplicado | M | SY |
 | [HU-135](EP10-marketing-e-comunicacao/HU-135-gerenciar-cupons.md) | Gerenciar cupons (pausar, duplicar, editar) | M | SY |
-| [HU-136](EP10-marketing-e-comunicacao/HU-136-cupom-vinculado-a-promoter.md) | Cupom vinculado a promoter | S | SY |
 | [HU-137](EP10-marketing-e-comunicacao/HU-137-desempenho-do-cupom.md) | Desempenho do cupom | S | SY |
 
 ### [EP11 — Relatórios e Painéis](EP11-relatorios-e-paineis/README.md)
@@ -233,7 +229,6 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-112](EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md) | Regras de venda | M | NV |
 | [HU-113](EP12-administracao-do-sistema-e-lgpd/HU-113-trilha-de-auditoria.md) | Trilha de auditoria | M | NV |
 | [HU-114](EP12-administracao-do-sistema-e-lgpd/HU-114-gestao-de-consentimentos.md) | Gestão de consentimentos (LGPD) | M | NV |
-| [HU-115](EP12-administracao-do-sistema-e-lgpd/HU-115-suporte-ao-comprador.md) | Suporte ao comprador | S | SY |
 | [HU-116](EP12-administracao-do-sistema-e-lgpd/HU-116-fale-com-o-produtor.md) | Fale com o produtor | C | SY |
 
 ### [EP13 — Confirmação, emissão e entrega](EP13-confirmacao-emissao-e-entrega/README.md)
@@ -270,6 +265,6 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-175](EP15-cadastros-da-administracao/HU-175-clientes-e-pedidos.md) | Clientes e pedidos | M | SY |
 | [HU-176](EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md) | Equipe da portaria por evento | M | NV |
 | [HU-177](EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md) | Regras gerais dos cadastros | M | NV |
-| [HU-179](EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md) | Manter categorias de evento | M | NV |
+| [HU-179](EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md) | Manter categorias de evento | S | NV |
 | [HU-180](EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) | Acompanhar solicitações de privacidade | M | NV |
 <!-- indice:fim -->

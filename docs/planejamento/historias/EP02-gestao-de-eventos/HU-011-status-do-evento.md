@@ -1,8 +1,8 @@
-# HU-011 — Estágios do evento (kanban) · M · OD
+# HU-011 — Status do evento · M · OD
 
 [Índice das HUs](../README.md) · [EP02 — Gestão de Eventos](README.md)
 
-**Como** produtor, **quero** acompanhar meus eventos em um quadro por estágios (Rascunho → Publicado → Vendas encerradas → Realizado → Cancelado), **para** ter visão da operação.
+**Como** produtor, **quero** ver o status de cada evento (Rascunho → Publicado → Vendas encerradas → Realizado → Cancelado) na lista de eventos, **para** ter visão da operação.
 
 <!-- telas -->
 **Tela no protótipo:** T01 Meus eventos
@@ -19,5 +19,6 @@
 <!-- /telas-adm -->
 
 **Critérios de aceite**
+- **Status simples no MVP** (usuário, 09/12/2026): a lista de eventos mostra a coluna Status e filtra por status. O quadro por estágios (kanban) fica para a Release 2; no Odoo os estágios são livres e editáveis.
 - Transições permitidas são validadas (ex.: não volta de "Realizado" para "Rascunho").
 - Mudança de estágio é registrada no histórico com usuário e data/hora.

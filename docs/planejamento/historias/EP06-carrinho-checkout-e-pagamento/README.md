@@ -14,6 +14,6 @@
 | [HU-054](HU-054-pagamento-com-cartao-de-credito.md) | Pagamento com cartão de crédito | M | SY |
 | [HU-055](HU-055-taxa-de-conveniencia.md) | Taxa de conveniência (opcional) | M | SY |
 | [HU-056](HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md) | Confirmação do pedido e envio do ingresso | M | SY/OD |
-| [HU-057](HU-057-pagamento-via-boleto.md) | Pagamento via boleto | M | SY |
-| [HU-058](HU-058-fila-virtual-em-alta-demanda.md) | Fila virtual em alta demanda | S | NV |
+| [HU-057](HU-057-pagamento-via-boleto.md) | Pagamento via boleto | S | SY |
+| [HU-058](HU-058-fila-virtual-em-alta-demanda.md) | Fila virtual em alta demanda | C | NV |
 <!-- indice:fim -->

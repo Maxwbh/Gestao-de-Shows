@@ -11,15 +11,15 @@
 | HU | Título | Prioridade | Origem |
 |---|---|---|---|
 | [HU-010](HU-010-criar-evento.md) | Criar evento | M | SY/OD |
-| [HU-011](HU-011-estagios-do-evento.md) | Estágios do evento (kanban) | M | OD |
+| [HU-011](HU-011-status-do-evento.md) | Status do evento | M | OD |
 | [HU-012](HU-012-publicar-evento.md) | Publicar evento | M | SY |
 | [HU-013](HU-013-modelos-de-evento.md) | Modelos de evento | S | OD |
 | [HU-014](HU-014-duplicar-evento.md) | Duplicar evento | S | SY |
 | [HU-015](HU-015-multiplas-sessoes.md) | Múltiplas sessões | M | SY/OD |
-| [HU-016](HU-016-perguntas-de-inscricao.md) | Perguntas de inscrição | M | OD |
+| [HU-016](HU-016-perguntas-de-inscricao.md) | Perguntas de inscrição | S | OD |
 | [HU-017](HU-017-adiar-evento.md) | Adiar evento | M | SY/NV |
 | [HU-018](HU-018-cancelar-evento.md) | Cancelar evento | M | SY/NV |
-| [HU-019](HU-019-politica-do-evento.md) | Política do evento | S | SY |
+| [HU-019](HU-019-politica-do-evento.md) | Política do evento | M | SY |
 | [HU-140](HU-140-assistente-de-criacao-em-etapas.md) | Assistente de criação em etapas | M | SY |
 | [HU-141](HU-141-salvamento-automatico-de-rascunho.md) | Salvamento automático de rascunho | M | NV |
 | [HU-142](HU-142-pre-visualizacao-da-pagina-do-evento.md) | Pré-visualização da página do evento | M | SY |
@@ -28,4 +28,5 @@
 | [HU-145](HU-145-imagens-do-evento-e-capa.md) | Imagens do evento (carrossel) e capa | M | NV |
 | [HU-146](HU-146-criacao-de-evento-pelo-celular.md) | Criação de evento pelo celular | S | NV |
 | [HU-147](HU-147-agendar-publicacao-e-abertura-de-vendas.md) | Agendar publicação e abertura de vendas | M | SY |
+| [HU-148](HU-148-evento-visivel-so-por-link.md) | Evento visível só por link | C | OD |
 <!-- indice:fim -->

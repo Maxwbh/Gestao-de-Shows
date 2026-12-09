@@ -22,4 +22,4 @@
 - Configurada no cadastro da produtora ([HU-003](../EP01-contas-e-permissoes/HU-003-dados-da-produtora.md)): **Não cobrar (padrão)**, **R$ por ingresso** ou **% sobre o preço do ingresso**. Cada evento pode mudar o padrão.
 - Sem taxa, nenhuma tela do comprador mostra a linha de taxa.
 - Eventos gratuitos, cortesias e ingressos comprados com cupom de kit não cobram taxa.
-- Com taxa, ela é exibida discriminada no resumo do pedido e devolvida no cancelamento do evento.
+- Com taxa, ela é exibida discriminada no resumo do pedido e devolvida no cancelamento do evento e em qualquer reembolso por arrependimento (7 dias da compra) (usuário, 09/12/2026). Referência: multa do Procon-MG ao Sympla por reter a taxa no arrependimento (notícia de 10/02/2026).

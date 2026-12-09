@@ -6,7 +6,7 @@ Uso: python3 docs/planejamento/historias/gerar_indice.py
 1. Lê cada HU (EPxx-*/HU-NNN-*.md, primeira linha "# HU-NNN — Título · M · NV").
 2. Reescreve a tabela entre <!-- indice:inicio --> e <!-- indice:fim --> no README.md
    desta pasta e a lista de HUs no README.md de cada épico.
-3. Transforma menções "HU-NNN" em links nos .md de docs/planejamento (fora de títulos,
+3. Transforma menções "HU-NNN" em links (e desfaz links de HUs removidas) nos .md de docs/planejamento (fora de títulos,
    blocos de código, linhas com HTML e links já existentes). estimativa.md fica como está.
 """
 import os, re, glob
@@ -84,6 +84,10 @@ def linka(H):
             if cod or linha.startswith('#') or '<' in linha and ('<a ' in linha or '<img' in linha or '<!--' in linha):
                 out.append(linha)
                 continue
+            # link de HU: refaz o caminho (HU renomeada ou movida) ou volta a texto (HU removida)
+            linha = re.sub(r'\[(HU-\d{3})\]\(([^)]*HU-\d{3}-[^)]*\.md)\)',
+                           lambda mm: mm.group(1) if mm.group(1) not in H
+                           else f"[{mm.group(1)}]({os.path.relpath(H[mm.group(1)]['path'], base)})", linha)
             partes = re.split(r'(\[[^\]]*\]\([^)]*\)|`[^`]*`)', linha)
             for n in range(0, len(partes), 2):
                 partes[n] = MENCAO.sub(lambda mm: mm.group(1) if mm.group(1) == proprio or mm.group(1) not in H

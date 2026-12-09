@@ -19,7 +19,7 @@
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- **Tempo de reserva do carrinho: padrão 5 min**, configurável (5, 10, 15 ou 30 min). A cobrança Pix expira junto com a reserva e o link de cartão é cancelado quando ela expira. Boleto segue a [HU-057](../EP06-carrinho-checkout-e-pagamento/HU-057-pagamento-via-boleto.md).
+- **Tempo de reserva do carrinho: padrão 5 min**, configurável (5, 10, 15 ou 30 min). Depois de gerado o Pix ou o link do cartão, vale o **prazo para pagar: padrão 15 min**, configurável (10, 15 ou 30 min) (usuário, 09/12/2026).
 - Limite padrão de ingressos por pedido (padrão 6). Não há limite por CPF (usuário, 04/12/2026).
 - Prazo padrão de reembolso por arrependimento: 7 dias da compra (CDC art. 49), não pode ser menor.
 - Taxa de conveniência fica no cadastro da produtora ([HU-003](../EP01-contas-e-permissoes/HU-003-dados-da-produtora.md)); meios de pagamento e parcelas, na conta de recebimento ([HU-007](../EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)).

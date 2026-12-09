@@ -10,7 +10,7 @@ Caso Expressar: sessões em 19 e 20/12/2026, UNIFEMM com 600 lugares por sessão
 
 | Tela e HUs | Achado | Situação |
 |---|---|---|
-| T01 · [HU-011](historias/EP02-gestao-de-eventos/HU-011-estagios-do-evento.md), 141 | Criar evento, continuar rascunho e abrir painel eram a mesma ação | **Feito.** "Meus eventos" separa "Criar evento", "Continuar rascunho" (com etapa e "Salvo às …") e "Abrir painel" |
+| T01 · [HU-011](historias/EP02-gestao-de-eventos/HU-011-status-do-evento.md), 141 | Criar evento, continuar rascunho e abrir painel eram a mesma ação | **Feito.** "Meus eventos" separa "Criar evento", "Continuar rascunho" (com etapa e "Salvo às …") e "Abrir painel" |
 | T02/T03 · [HU-010](historias/EP02-gestao-de-eventos/HU-010-criar-evento.md), 015, 140, 143 | O checklist considerava nome, categoria e sessões sempre válidos | **Feito.** O checklist é calculado com os dados; cada pendência diz o que falta e abre a etapa com o campo marcado. "Voltar à revisão" volta direto ao ⓸ |
 | T03 · [HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), 020 | Capacidade da sessão sem limite do local | **Feito.** Capacidade por sessão é um campo único do evento; acima do local fica em vermelho com o limite e o checklist aponta o campo |
 | T04 · [HU-030](historias/EP04-ingressos/HU-030-tipos-de-ingresso.md), 032, 144 | "Adicionar ingresso" não usava os parâmetros | **Feito.** Modelos preenchem o formulário; a Meia segue a regra cadastrada. O gerador de lotes saiu: não existe lote (04/12/2026) |
