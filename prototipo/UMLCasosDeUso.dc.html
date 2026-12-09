@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>UML · Casos de uso</title>
+<title>Casos de uso</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -18,8 +18,8 @@ a{color:#1D4ED8}a:hover{color:#1E40AF}
 </helmet>
 <div style="font-family: Inter, system-ui, sans-serif; color: #0B1533; background: #F4F7FC; min-height: 1000px">
   <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 32px; background: #FFFFFF; border-bottom: 1px solid #DDE5F2">
-    <span style="color: #0D1B4B; font-weight: 800; font-size: 20px; letter-spacing: -0.01em">Gestão de Shows · UML do MVP</span>
-    <nav aria-label="Tipos de diagrama" style="display: flex; flex-wrap: wrap; gap: 4px"><a href="UMLClasses.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Classes</a><a href="UMLCasosDeUso.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; background: #E6EDFA; color: #1E3A8A; font-weight: 600">Casos de uso</a><a href="UMLSequencia.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Sequência</a><a href="UMLEstados.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Estados</a><a href="UMLAtividades.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Atividades</a></nav>
+    <span style="color: #0D1B4B; font-weight: 800; font-size: 20px; letter-spacing: -0.01em">Gestão de Shows · DER e UML do MVP</span>
+    <nav aria-label="Tipos de diagrama" style="display: flex; flex-wrap: wrap; gap: 4px"><a href="DER.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">DER</a><a href="UMLClasses.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Classes</a><a href="UMLCasosDeUso.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; background: #E6EDFA; color: #1E3A8A; font-weight: 600">Casos de uso</a><a href="UMLSequencia.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Sequência</a><a href="UMLEstados.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Estados</a><a href="UMLAtividades.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Atividades</a></nav>
   </header>
   <main style="display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; padding: 24px 32px">
     <aside style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 10px; align-self: start">
@@ -35,20 +35,20 @@ a{color:#1D4ED8}a:hover{color:#1E40AF}
         <div style="display: flex; gap: 8px">
           <button onClick="{{ ajustar }}" style="{{ estiloAjustar }}">Ajustar à largura</button>
           <button onClick="{{ real }}" style="{{ estiloReal }}">Tamanho real</button>
-          <a href="{{ atual.svg }}" target="_blank" rel="noopener" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none">Abrir SVG</a>
+          <a href="{{ atual.svg }}" target="_blank" rel="noopener" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none">Abrir imagem</a>
         </div>
       </div>
       <div style="{{ caixa }}">
         <img src="{{ atual.svg }}" alt="{{ atual.titulo }}" style="{{ imagem }}">
       </div>
-      <p style="margin: 12px 0 0; font-size: 12px; color: #5F6C88">Fonte PlantUML: docs/planejamento/uml/puml/{{ atual.nome }}.puml</p>
+      <p style="margin: 12px 0 0; font-size: 12px; color: #5F6C88">Fonte: {{ atual.fonte }}</p>
     </section>
   </main>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
 
-const D = [{"nome": "casos-de-uso-administracao", "titulo": "Administração da produtora (MVP)", "hus": "", "svg": "../docs/planejamento/uml/svg/casos-de-uso-administracao.svg"}, {"nome": "casos-de-uso-comprador", "titulo": "Comprador (MVP)", "hus": "", "svg": "../docs/planejamento/uml/svg/casos-de-uso-comprador.svg"}, {"nome": "casos-de-uso-portaria-sistemas", "titulo": "Portaria e sistemas externos (MVP)", "hus": "", "svg": "../docs/planejamento/uml/svg/casos-de-uso-portaria-sistemas.svg"}];
+const D = [{"nome": "casos-de-uso-administracao", "titulo": "Administração da produtora (MVP)", "hus": "", "fonte": "docs/planejamento/uml/puml/casos-de-uso-administracao.puml", "svg": "../docs/planejamento/uml/svg/casos-de-uso-administracao.svg"}, {"nome": "casos-de-uso-comprador", "titulo": "Comprador (MVP)", "hus": "", "fonte": "docs/planejamento/uml/puml/casos-de-uso-comprador.puml", "svg": "../docs/planejamento/uml/svg/casos-de-uso-comprador.svg"}, {"nome": "casos-de-uso-portaria-sistemas", "titulo": "Portaria e sistemas externos (MVP)", "hus": "", "fonte": "docs/planejamento/uml/puml/casos-de-uso-portaria-sistemas.puml", "svg": "../docs/planejamento/uml/svg/casos-de-uso-portaria-sistemas.svg"}];
 const lado = (on) => 'display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:8px;text-align:left;font:inherit;font-size:14px;cursor:pointer;background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
 const pill = (on) => 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
 
