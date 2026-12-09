@@ -11,16 +11,22 @@ database "PostgreSQL" as DB
 participant "Worker" as W
 participant "E-mail" as Mail
 
-Comprador -> Site : reserva 1 Inteira (HU-050)
-Comprador -> Site : informa o código do cupom de kit
-Site -> Cup : validarPara(item)
+Comprador -> Site : escolhe 1 Inteira e informa o código\n(etapa Ingressos, com login)
+Site -> Cup : validarPara(item): só leitura
 Cup -> DB : busca por codigo_normalizado
-Cup -> Cup : origem kit → só Inteira; dentro da validade;\n1 cupom por ingresso
-Cup -> DB : Cupom.objects.reservar_uso:\nUPDATE cupom SET usos_feitos = usos_feitos + 1\nWHERE id = :id AND situacao = 'ativo'\nAND (limite_usos IS NULL OR usos_feitos < limite_usos)
-alt 1 linha atualizada (uso reservado)
+Cup -> Cup : origem kit → só Inteira; vale para o evento;\ndentro da validade; 1 cupom por ingresso
+Cup --> Site : desconto previsto no resumo
+Comprador -> Site : continuar (reserva começa aqui, HU-050)
+Site -> Ped : reservar(itens)
+group mesma transação
+  Ped -> DB : Pedido(reservado) e lugares da sessão
+  Ped -> Cup : aplicar_cupom(item)
+  Cup -> DB : SELECT cupom FOR UPDATE;\nreservar_uso: UPDATE … usos_feitos + 1\nWHERE situacao = 'ativo'\nAND (limite_usos IS NULL OR usos_feitos < limite_usos)
+end
+alt uso reservado
   Cup -> DB : UsoCupom(reservado)
   Cup --> Site : desconto aplicado
-else 0 linha (esgotado, pausado ou disputado)
+else esgotado, pausado ou disputado
   Cup --> Site : motivo (esgotado, outra sessão, só Inteira...)
   Site --> Comprador : volta ao carrinho com o cupom recusado\ne o total atualizado, sem desconto
   note right of Site : Não segue para a confirmação gratuita:\no comprador revê o total e escolhe pagar.

@@ -12,20 +12,29 @@ participant "API de cobrança\n(banco)" as API
 participant "Worker" as W
 participant "E-mail" as Mail
 
-== Reserva ==
-Comprador -> Site : escolhe sessão e quantidades
+== Reserva (carrinho com uma ou mais sessões e eventos) ==
+Comprador -> Site : carrinho: sessões, quantidades e cupons\n(um cupom por ingresso, só com login)
 Site -> Ped : reservar(itens)
-Ped -> DB : Sessao.objects.reservar_lugares:\nUPDATE sessao SET ocupados = ocupados + n\nWHERE ocupados + n <= capacidade do\nEventoLocal da sessão (ex.: 520 de 600)\n+ EstoqueSessao (limite do ingresso e meias)
-alt há lugares
-  Ped -> DB : Pedido(reservado,\nreserva_expira_em = agora + prazo da reserva)
+group mesma transação
+  Ped -> DB : Pedido(reservado, sem evento,\nreserva_expira_em = agora + prazo da reserva)
+  loop cada sessão do carrinho, em ordem de id (evita deadlock)
+    Ped -> DB : Sessao.objects.reservar_lugares:\nUPDATE sessao SET ocupados = ocupados + n\nWHERE ocupados + n <= capacidade do\nEventoLocal da sessão (ex.: 520 de 600)\n+ EstoqueSessao (limite do ingresso e meias)
+  end
+  loop cada ingresso com cupom, cupons em ordem de id
+    Ped -> DB : aplicar_cupom: SELECT cupom FOR UPDATE;\nvale para o evento da sessão; reservar_uso;\nfaixa com vaga ou desconto do cupom;\nUsoCupom(reservado, faixa)
+  end
+end
+alt todas as sessões com lugares e cupons aceitos
   note right of Ped : Prazos em RegrasVenda (HU-050):\nreserva padrão 5 min,\npagamento padrão 15 min; configuráveis.
   Ped --> Site : reserva com contagem regressiva
-else esgotado
-  Ped --> Site : "Esgotado nesta sessão"
+else alguma sessão esgotada
+  Ped --> Site : desfaz tudo; "Esgotado nesta sessão"\n(o carrinho fica como estava)
+else cupom recusado (esgotado, outro evento, faixa mudou)
+  Ped --> Site : desfaz tudo; motivo e novo total\nantes de continuar
 end
 
 == Gerar o Pix (pedido continua reservado até o QR chegar) ==
-Comprador -> Site : participantes, cupom, aceite; pagar com Pix
+Comprador -> Site : participantes; aceite da política de cada evento\n(AceitePolitica); pagar com Pix
 Site -> Cob : gerar_pix(pedido)
 group transação curta (commit antes de chamar a API)
   Cob -> DB : há cobrança criando ou criada do pedido?\n(único parcial: uma em aberto por pedido)
