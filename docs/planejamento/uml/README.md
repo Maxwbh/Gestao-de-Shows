@@ -176,6 +176,9 @@ Decisões de negócio passo a passo.
 
 ## 6. Como atualizar
 
+No canvas do protótipo, a UML fica na última linha, um quadro por tipo de diagrama.
+
+
 1. Mudou um modelo Django: gere de novo os diagramas de classes.
 
 ```bash
@@ -191,3 +194,11 @@ python3 docs/planejamento/modelo-de-dados/django/gerar_uml_classes.py
 ```bash
 cd docs/planejamento/uml && java -jar plantuml.jar -tsvg -charset UTF-8 -o ../svg puml/*.puml
 ```
+
+4. Atualize os quadros do canvas (`prototipo/UML*.dc.html` e `prototipo/canvas.json`):
+
+```bash
+python3 docs/planejamento/uml/gerar_quadros.py
+```
+
+   No canvas, os SVGs são publicados em `project/uml/` e os quadros apontam para `uml/` em vez de `../docs/planejamento/uml/svg/`.
