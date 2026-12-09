@@ -886,7 +886,7 @@ erDiagram
 
 ### 5.1 Garantidas pelo banco
 
-Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/projeto/tests_pagamento.py`](django/projeto/tests_pagamento.py) (33 testes, PostgreSQL 16; os de pagamento usam duas conexões em paralelo). [`django/pagamentos/servicos.py`](django/pagamentos/servicos.py) mostra, como referência, a ordem das gravações e as transações de gerar o Pix, processar o aviso e expirar o pedido; [`django/cupons/servicos.py`](django/cupons/servicos.py), a aplicação do cupom com faixas.
+Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/projeto/tests_pagamento.py`](django/projeto/tests_pagamento.py) (41 testes, PostgreSQL 16; os de pagamento usam duas conexões em paralelo). [`django/pagamentos/servicos.py`](django/pagamentos/servicos.py) mostra, como referência, a ordem das gravações e as transações de gerar o Pix, processar o aviso e expirar o pedido; [`django/pedidos/servicos.py`](django/pedidos/servicos.py), a reserva do pedido com várias sessões e cupons; [`django/cupons/servicos.py`](django/cupons/servicos.py), a aplicação do cupom com faixas e as regras do cupom.
 
 | Regra | Como | HU |
 |---|---|---|
@@ -931,8 +931,8 @@ Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/proj
 | Uso do cupom volta no reembolso só com a venda de ingressos aberta | Serviço de reembolso (`ItemReembolso.uso_cupom_devolvido`) | [HU-082](../historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md) |
 | Kit só é reembolsado sem nenhum uso | Serviço de reembolso | [HU-082](../historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md) |
 | Faixa do uso: duas compras não pegam a mesma vaga | `cupons.servicos.aplicar_cupom`: `SELECT … FOR UPDATE` na linha do cupom, conta os usos não devolvidos de cada faixa e escolhe a primeira com vaga; sem vaga, vale o desconto do cupom | [HU-132](../historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md) |
-| Cupom só nos ingressos dos seus eventos | `aplicar_cupom` confere `Cupom.eventos` com o evento da sessão do item | [HU-132](../historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md) |
-| Reserva de várias sessões e cupons sem deadlock | `reservar` bloqueia as sessões e os cupons em ordem de id, na mesma transação; se uma sessão esgota ou um cupom é recusado, desfaz tudo | [HU-050](../historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) |
+| Regras do cupom no ingresso: evento, validade, só Inteira/só Meia, tipos de ingresso e usos por CPF | `cupons.servicos.validar_para` (no carrinho, só leitura) e de novo em `aplicar_cupom`, com a linha do cupom bloqueada | [HU-132](../historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md) |
+| Reserva de várias sessões e cupons sem deadlock | `pedidos.servicos.reservar_pedido` bloqueia as sessões e os cupons em ordem de id, na mesma transação; se uma sessão esgota ou um cupom é recusado, desfaz tudo | [HU-050](../historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) |
 | Valores por evento num pedido com vários eventos | Painel financeiro, relatórios e cancelamento do evento somam `ItemPedido` pelo evento da sessão (preço, desconto e taxa são por item); o reembolso do evento cancelado devolve só os itens dele (`ItemReembolso`), e o pedido fica parcialmente reembolsado | [HU-018](../historias/EP02-gestao-de-eventos/HU-018-cancelar-evento.md), [HU-080](../historias/EP09-financeiro-e-recebimentos/HU-080-painel-financeiro-do-evento.md) |
 | Cupom "Esgotado" | Calculado (`usos_feitos = limite_usos`), porque usos podem voltar | [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
 | Até 10 imagens por evento | Validação do formulário | [HU-145](../historias/EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md) |

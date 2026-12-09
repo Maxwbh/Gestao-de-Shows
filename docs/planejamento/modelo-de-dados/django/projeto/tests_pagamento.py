@@ -13,6 +13,7 @@ from django.test import TransactionTestCase
 
 from cupons.models import Cupom, FaixaCupom
 from cupons.servicos import aplicar_cupom
+from pedidos.servicos import ItemCompra, reservar_pedido
 from pagamentos.models import AvisoPagamento, Cobranca
 from pagamentos.servicos import FalhaTemporaria, RecusaDaApi, expirar_pedido, gerar_pix, processar_aviso
 from pedidos.models import Ingresso, Pedido
@@ -115,12 +116,29 @@ class Concorrencia(Cenario, TransactionTestCase):
         a = Base.item_ingresso(self, self.pedido_)
         b = Base.item_ingresso(self, Base.pedido(self))
         r = em_paralelo(
-            lambda: aplicar_cupom(cupom.pk, a, self.comprador).valor_desconto,
-            lambda: aplicar_cupom(cupom.pk, b, self.comprador).valor_desconto,
+            lambda: aplicar_cupom(cupom.pk, a, self.comprador, self.agora).valor_desconto,
+            lambda: aplicar_cupom(cupom.pk, b, self.comprador, self.agora).valor_desconto,
         )
         self.assertTrue(r["segundo_esperou"])  # bloqueado pela linha do cupom
         self.assertEqual((r["primeiro"], r["segundo"]), (80, 16))
         self.assertEqual(Cupom.objects.get(pk=cupom.pk).usos_feitos, 2)
+
+    def test_duas_reservas_com_as_mesmas_sessoes_e_cupons(self):
+        # Ordem diferente no carrinho; o serviço bloqueia por id, então a segunda só espera.
+        outra = Sessao.objects.create(evento_local=self.evento_local, inicio=self.agora + timedelta(days=11))
+        cupom = Cupom.objects.create(codigo="DESCONTO100", origem="promocional", tipo_desconto="percentual",
+                                     valor_desconto=20)
+        cupom.eventos.add(self.evento)
+        FaixaCupom.objects.create(cupom=cupom, ordem=1, quantidade=1, tipo_desconto="gratuito")
+        item = lambda s, c="": ItemCompra(sessao=s, tipo_ingresso=self.tipo, tipo_entrada=self.inteira,
+                                          preco=Decimal("80"), codigo_cupom=c)
+        r = em_paralelo(
+            lambda: reservar_pedido(self.comprador, [item(self.sessao, "DESCONTO100"), item(outra)], 60001, self.agora).total,
+            lambda: reservar_pedido(self.comprador, [item(outra), item(self.sessao, "DESCONTO100")], 60002, self.agora).total,
+        )
+        self.assertTrue(r["segundo_esperou"])
+        self.assertEqual((r["primeiro"], r["segundo"]), (80, 144))  # 100% na vaga da faixa; depois 20%
+        self.assertEqual(Sessao.objects.get(pk=outra.pk).ocupados, 2)
 
     def test_pagamento_vence_a_expiracao_concorrente(self):
         cobranca = self.aguardando(self.agora - timedelta(seconds=1))  # prazo acabou de vencer
