@@ -9,7 +9,7 @@
 <!-- telas -->
 **Tela no protótipo:** T03 Assistente ⓶ Data e local
 
-<a href="../../../assets/telas/T03-erro.png"><img src="../../../assets/telas/T03-erro.png" alt="T03 · Sessões com data, horário e local" width="720"></a>
+<a href="../../../assets/telas/T03-erro.png"><img src="../../../assets/telas/T03-erro.png" alt="T03 · Sessão com data e horário repetidos; cada sessão com o seu local" width="720"></a>
 
 <!-- /telas -->
 
