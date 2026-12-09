@@ -13,6 +13,8 @@
 
 <a href="../../../assets/telas/K05-regerado.png"><img src="../../../assets/telas/K05-regerado.png" alt="K05 · Código antigo Finalizado e novo código com 3 usos" width="720"></a>
 
+<a href="../../../assets/telas/S05-kit-aberta.png"><img src="../../../assets/telas/S05-kit-aberta.png" alt="S05 · E-mail "Venda de ingressos aberta" para titulares de kit" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
