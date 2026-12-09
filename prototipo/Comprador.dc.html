@@ -101,7 +101,6 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; background: #0B1533; color: #FFFFFF; font-size: 14px; font-weight: 600">Sem conexão · mostrando ingressos salvos neste aparelho</div></sc-if>
             <h1 style="margin: 0 0 4px; font-size: 30px">Meus ingressos</h1>
             <p style="margin: 0 0 16px; font-size: 15px; color: #5F6C88">{{ b08Intro }} Cupons de kit ficam em <a href="KitsComprador.dc.html#mine">Meus kits</a>.</p>
-            <sc-if value="{{ trBanner }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-bottom: 16px; padding: 12px 14px; border-radius: 8px; background: #E5F5EC; border: 1px solid #A7DCC0; color: #065F46; font-size: 14px; line-height: 1.5"><strong>{{ trBannerTitle }}</strong>&nbsp;{{ trBannerText }}</div></sc-if>
             <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
               <section style="margin-bottom: 20px">
                 <h2 style="{{ g.hStyle }}">{{ g.title }}</h2>
@@ -128,7 +127,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                           <span style="font-size: 13px">{{ t.origin }}</span>
                           <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><span style="{{ t.badge }}">{{ t.status }}</span><sc-if value="{{ t.hasNote }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5F6C88; line-height: 1.4">{{ t.note }}</span></sc-if></div>
                           <div style="display: flex; gap: 8px; justify-content: flex-end">
-                            <sc-if value="{{ t.canOpen }}" hint-placeholder-val="{{ true }}"><button onClick="{{ t.pdf }}" disabled="{{ pdfOff }}" title="{{ pdfTitle }}" class="b2" style="{{ pdfStyle }}">{{ pdfLabel }}</button><sc-if value="{{ t.canTransfer }}" hint-placeholder-val="{{ true }}"><button onClick="{{ t.transfer }}" class="b2">Transferir ingresso</button></sc-if><button onClick="{{ t.open }}" class="b1">Abrir ingresso</button></sc-if>
+                            <sc-if value="{{ t.canOpen }}" hint-placeholder-val="{{ true }}"><button onClick="{{ t.pdf }}" disabled="{{ pdfOff }}" title="{{ pdfTitle }}" class="b2" style="{{ pdfStyle }}">{{ pdfLabel }}</button><button onClick="{{ t.open }}" class="b1">Abrir ingresso</button></sc-if>
                             <sc-if value="{{ t.canPay }}" hint-placeholder-val="{{ false }}"><button onClick="{{ payNow }}" class="b1">Pagar agora</button></sc-if>
                           </div>
                         </div>
@@ -218,27 +217,6 @@ input{font:inherit;font-size:15px;color:#0B1533}
     </sc-if>
   </main>
 
-  <!-- B10 · Transferir ingresso -->
-  <sc-if value="{{ trOpen }}" hint-placeholder-val="{{ false }}">
-    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 80px 24px 24px">
-      <div role="dialog" aria-label="Transferir ingresso" style="width: 100%; max-width: 520px; background: #FFFFFF; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 20px">Transferir ingresso</h2><button onClick="{{ closeTr }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: transparent; font: inherit; font-size: 22px; cursor: pointer">×</button></div>
-        <div style="padding: 10px 12px; border: 1px solid #DDE5F2; border-radius: 8px; font-size: 14px; display: flex; flex-direction: column; gap: 2px"><strong>{{ tr.type }} · {{ tr.name }}</strong><span style="color: #5F6C88">{{ tr.sess }}</span><span class="mono" style="font-size: 13px; color: #5F6C88">Código {{ tr.code }}</span></div>
-        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5F6C88">Nome de quem recebe *<input value="{{ trName }}" onchange="{{ setTrName }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
-        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5F6C88">E-mail de quem recebe *<input value="{{ trEmail }}" onchange="{{ setTrEmail }}" type="email" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
-        <sc-if value="{{ trHasAcct }}" hint-placeholder-val="{{ false }}"><span role="status" style="padding: 8px 10px; border-radius: 6px; background: #E5F5EC; color: #047857; font-size: 13px">✓ Este e-mail tem conta no Gestão de Shows.</span></sc-if>
-        <sc-if value="{{ trNoAcct }}" hint-placeholder-val="{{ true }}"><span role="status" style="padding: 8px 10px; border-radius: 6px; background: #E6F3FA; color: #0B3B5C; font-size: 13px; line-height: 1.45">Este e-mail ainda não tem conta. Enviaremos um convite para criar a conta com ele; o ingresso aparece em Meus ingressos depois do cadastro.</span></sc-if>
-        <sc-if value="{{ trErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 600; color: #B42318">Informe o nome e o e-mail de quem recebe.</span></sc-if>
-        <sc-if value="{{ tr.meia }}" hint-placeholder-val="{{ false }}"><span role="note" style="padding: 8px 10px; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font-size: 13px">Meia-entrada: quem recebe precisa ter direito à meia e levar o documento na entrada.</span></sc-if>
-        <ul style="margin: 0; padding-left: 18px; font-size: 13px; color: #5F6C88; line-height: 1.6">
-          <li>Transferência até 24 h antes da sessão (até {{ tr.deadline }}).</li>
-          <li>O QR Code atual deixa de valer. Um novo ingresso, com outro QR Code, vai para o e-mail de quem recebe.</li>
-        </ul>
-        <div style="display: flex; justify-content: flex-end; gap: 10px"><button onClick="{{ closeTr }}" class="b2">Cancelar</button><button onClick="{{ doTransfer }}" class="b1">Confirmar transferência</button></div>
-      </div>
-    </div>
-  </sc-if>
-
   <!-- Comprovante de pagamento -->
   <sc-if value="{{ rcOpen }}" hint-placeholder-val="{{ false }}">
     <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; justify-content: flex-end">
@@ -278,7 +256,7 @@ class Component extends DCLogic {
     super(p);
     let view = 'b01';
     try { const h = (typeof location !== 'undefined' && location.hash || '').slice(1); if (['b01', 'b08', 'b09'].includes(h)) view = h; } catch (e) {}
-    this.state = { view, logged: true, acct: false, notified: false, receipt: null, tk: 0, b09st: 'ok', satPay: 'pending', pixCopied: false, mailRetry: false, pdfDone: false, offline: false, tr: null, trName: '', trEmail: '', trErr: false, xfer: {}, trBanner: null };
+    this.state = { view, logged: true, acct: false, notified: false, receipt: null, tk: 0, b09st: 'ok', satPay: 'pending', pixCopied: false, mailRetry: false, pdfDone: false, offline: false };
   }
   renderVals() {
     const s = this.state;
@@ -320,9 +298,6 @@ class Component extends DCLogic {
         tickets: [
           { name: 'Carlos Lima', type: 'Inteira', origin: 'Cupom de kit EXPR26-D9W2M · R$ 64,00 · Pix', st: 'exp' },
           { name: 'Helena Lima', type: 'Inteira', origin: 'Compra · R$ 80,00 · Pix', st: 'exp' }], rc: null },
-      // ingresso transferido para esta conta (HU-062): o pedido e o comprovante ficam com quem comprou
-      { id: '48377', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: 'Sáb 19/12/2026 · 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '08/12/2026 às 11:02', up: true, from: 'Helena Lima',
-        tickets: [{ name: 'Carlos Lima', type: 'Inteira', origin: 'Transferência · QR Code novo', st: 'recv', code: '2HX6-48377' }], rc: null },
       { id: '48262', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: 'Dom 20/12/2026 · 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '12/11/2026 às 10:14', up: true, emailFail: !s.mailRetry,
         tickets: [
           { name: 'Carlos Lima', type: 'Inteira', origin: 'Cupom de kit EXPR26-A3F8L · R$ 0,00', st: 'ok', code: '7K2P-48262' },
@@ -342,24 +317,20 @@ class Component extends DCLogic {
       emit: ['Emitindo ingresso', badge('#E6EDFA', '#1E3A8A'), 'Estamos gerando seu ingresso; você não precisa fazer nada.'],
       used: ['Usado', badge('#F4F7FC', '#5F6C88'), ''],
       cancel: ['Cancelado', badge('#FDECEA', '#B42318'), ''],
-      xfer: ['Transferido', badge('#E4E7EC', '#344054'), ''],
-      exp: ['Pagamento expirado', badge('#E4E7EC', '#344054'), ''],
-      recv: ['Recebido de ', badge('#E6EDFA', '#1E3A8A'), 'Transferido para você em 08/12/2026. Só este QR Code vale.']
+      exp: ['Pagamento expirado', badge('#E4E7EC', '#344054'), '']
     };
     // Ingresso para entrada fica salvo no aparelho (abre sem internet); "Aguardando pagamento" não é salvo
     const off = !!s.offline;
-    const XF = s.xfer || {};
-    const SAVED = { '48262': '04/12 às 14:32', '48391': '04/12 às 18:21', '48377': '08/12 às 11:02' };
-    const isSaved = (o) => o.up && o.tickets.some(t => t.st === 'ok' || t.st === 'recv');
+    const SAVED = { '48262': '04/12 às 14:32', '48391': '04/12 às 18:21' };
+    const isSaved = (o) => o.up && o.tickets.some(t => t.st === 'ok');
     const ordV = (o) => ({ ...o,
-      saved: isSaved(o), savedLine: '✓ Salvo neste aparelho · abre sem internet · atualizado em ' + (SAVED[o.id] || '04/12 às 14:32'), sub: o.from ? 'Ingresso recebido de ' + o.from + ' em ' + o.bought : 'Pedido #' + o.id + ' · ' + o.tickets.length + (o.tickets.length > 1 ? ' ingressos' : ' ingresso') + ' · ' + (o.expAt ? 'pedido' : 'comprado') + ' em ' + o.bought,
-      expired: !!o.expAt && !off, rcNote: o.expAt ? 'Sem comprovante: nada foi cobrado' : o.from ? 'Comprovante fica com quem comprou' : 'Comprovante disponível após o pagamento',
+      saved: isSaved(o), savedLine: '✓ Salvo neste aparelho · abre sem internet · atualizado em ' + (SAVED[o.id] || '04/12 às 14:32'), sub: 'Pedido #' + o.id + ' · ' + o.tickets.length + (o.tickets.length > 1 ? ' ingressos' : ' ingresso') + ' · ' + (o.expAt ? 'pedido' : 'comprado') + ' em ' + o.bought,
+      expired: !!o.expAt && !off, rcNote: o.expAt ? 'Sem comprovante: nada foi cobrado' : 'Comprovante disponível após o pagamento',
       cardStyle: o.up ? '' : 'opacity:0.92', hasReceipt: !!o.rc && !off, offRc: !!o.rc && off, noReceipt: !o.rc, openReceipt: () => this.setState({ receipt: o.id }),
       pixOpen: o.id === '48391' && sat === 'pay', emitting: o.id === '48391' && sat === 'emit', emailFail: !!o.emailFail && !off,
-      tickets: o.tickets.map((t, i) => { const xf = XF[o.id + ':' + i]; const tst = xf ? 'xfer' : t.st; const st = ST[tst]; const note = xf ? 'Para ' + xf[0] + ' em 09/12/2026' : t.note || st[2];
-        const valid = tst === 'ok' || tst === 'recv';
-        return { ...t, status: tst === 'recv' ? st[0] + o.from : st[0], badge: st[1], note, hasNote: !!note, canOpen: valid, canPay: tst === 'wait' && sat === 'pending',
-          canTransfer: valid && o.up && !off, transfer: () => this.setState({ tr: o.id + ':' + i, trName: '', trEmail: '', trErr: false, trBanner: null }),
+      tickets: o.tickets.map((t, i) => { const tst = t.st; const st = ST[tst]; const note = t.note || st[2];
+        const valid = tst === 'ok';
+        return { ...t, status: st[0], badge: st[1], note, hasNote: !!note, canOpen: valid, canPay: tst === 'wait' && sat === 'pending',
           open: () => this.setState({ view: 'b09', tk: o.id === '48262' ? i : 0, b09st: 'ok', receipt: null }), pdf: () => { if (!(off && !s.pdfDone)) this.setState({ pdfDone: true }); } }; }) });
     const groups = [
       { title: off ? 'Salvos neste aparelho' : 'Próximos', hStyle: 'margin:0 0 10px;font-size:19px', orders: ORD.filter(o => off ? isSaved(o) : o.up).map(ordV) },
@@ -376,23 +347,7 @@ class Component extends DCLogic {
     const t = TK[ti];
     const st = s.b09st;
     const STB = { ok: ['Válido para a entrada', '#E5F5EC', '#047857'], used: ['Usado em 20/12 às 15:58', '#F4F7FC', '#5F6C88'], cancel: ['Cancelado', '#FDECEA', '#B42318'] }[st] || ['Válido para a entrada', '#E5F5EC', '#047857'];
-    // B10 · transferir ingresso (HU-062): até 24 h antes da sessão; vale na hora; sem conta, quem recebe ganha convite para criar a conta
-    const KNOWN = ['beatriz.lima@exemplo.com', 'helena.lima@exemplo.com', 'maria.silva@email.com'];
-    const [trO, trI] = (s.tr || ':').split(':');
-    const trOrd = ORD.find(o => o.id === trO); const trT = trOrd ? trOrd.tickets[+trI] : null;
-    const trMail = (s.trEmail || '').trim().toLowerCase();
-    const tr = trT ? { name: trT.name, type: trT.type, code: trT.code, sess: trOrd.sess, meia: trT.type === 'Meia-entrada', deadline: trOrd.sess.startsWith('Sáb') ? '18/12 às 16:30' : '19/12 às 16:30' } : { name: '', type: '', code: '', sess: '', meia: false, deadline: '' };
-    const bx = s.trBanner && XF[s.trBanner];
-    const trVals = {
-      trOpen: !!trT, tr, trName: s.trName, trEmail: s.trEmail, setTrName: (v) => this.setState({ trName: v || '' }), setTrEmail: (v) => this.setState({ trEmail: v || '' }),
-      trHasAcct: !!trMail && KNOWN.includes(trMail), trNoAcct: !!trMail && trMail.includes('@') && !KNOWN.includes(trMail), trErr: !!s.trErr && !(s.trName && trMail),
-      closeTr: () => this.setState({ tr: null }),
-      doTransfer: () => { if (!(s.trName || '').trim() || !trMail) return this.setState({ trErr: true }); this.setState({ xfer: { ...XF, [s.tr]: [s.trName.trim(), trMail, KNOWN.includes(trMail)] }, tr: null, trBanner: s.tr }); },
-      trBanner: !!bx, trBannerTitle: bx ? 'Ingresso transferido para ' + bx[0] + '.' : '',
-      trBannerText: bx ? 'O QR Code antigo não vale mais. O novo ingresso foi enviado para ' + bx[1] + (bx[2] ? '.' : ', com um convite para criar a conta.') : ''
-    };
     return {
-      ...trVals,
       menu, mMenu, logged: s.logged, notLogged: !s.logged,
       acctOpen: !!s.acct, acctExp: s.acct ? 'true' : 'false', toggleAcct: () => this.setState({ acct: !s.acct }),
       login: () => this.setState({ logged: true }), logout: () => this.setState({ logged: false, acct: false, view: 'b01', receipt: null }),
