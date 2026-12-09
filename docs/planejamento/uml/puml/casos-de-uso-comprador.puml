@@ -1,0 +1,58 @@
+@startuml casos-de-uso-comprador
+!include estilo.iuml
+title Casos de uso — Comprador (MVP)
+left to right direction
+
+actor "Visitante" as Visitante
+actor "Comprador" as Comprador
+Visitante <|-- Comprador
+actor "API de cobrança\n(banco)" as API <<sistema>>
+
+rectangle "Gestão de Shows — área pública e do participante" {
+  usecase "Ver vitrine\n(HU-040)" as UC40
+  usecase "Ver página do evento\n(HU-042)" as UC42
+  usecase "Ver kits na página\n(HU-168)" as UC168
+  usecase "Criar conta\n(HU-001)" as UC01
+  usecase "Entrar / recuperar senha\n(HU-002)" as UC02
+  usecase "Reservar no carrinho\n(HU-050)" as UC50
+  usecase "Informar participantes\n(HU-051)" as UC51
+  usecase "Aplicar cupom\n(HU-052)" as UC52
+  usecase "Aplicar cupons de kit\n(HU-165)" as UC165
+  usecase "Comprar kit\n(HU-163)" as UC163
+  usecase "Pagar com Pix\n(HU-053)" as UC53
+  usecase "Pagar com cartão\n(HU-054)" as UC54
+  usecase "Confirmar pedido gratuito\n(HU-120)" as UC120
+  usecase "Receber ingressos por e-mail\n(HU-056)" as UC56
+  usecase "Ver meus ingressos\n(HU-060)" as UC60
+  usecase "Pedir cancelamento / reembolso\n(HU-063)" as UC63
+  usecase "Baixar meus dados\n(HU-066)" as UC66
+}
+
+Visitante --> UC40
+Visitante --> UC42
+Visitante --> UC168
+Visitante --> UC01
+Comprador --> UC02
+Comprador --> UC50
+Comprador --> UC163
+Comprador --> UC60
+Comprador --> UC63
+Comprador --> UC66
+
+UC50 ..> UC51 : <<include>>
+UC52 ..> UC50 : <<extend>>
+UC165 ..> UC52 : <<extend>>
+UC53 ..> UC50 : <<extend>>
+UC54 ..> UC50 : <<extend>>
+UC120 ..> UC50 : <<extend>>\n(total R$ 0)
+UC163 ..> UC53 : <<include>>
+UC56 <.. UC53 : <<include>>
+UC56 <.. UC120 : <<include>>
+UC53 --> API
+UC54 --> API
+
+note bottom of UC165
+  Cupom de kit só vale para Inteira.
+  1 cupom por ingresso.
+end note
+@enduml

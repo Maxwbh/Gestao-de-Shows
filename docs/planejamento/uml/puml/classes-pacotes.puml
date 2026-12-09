@@ -1,0 +1,107 @@
+@startuml classes-pacotes
+!include estilo.iuml
+title Diagrama de pacotes — Módulos e dependências
+hide members
+hide circle
+package contas {
+  class Usuario
+  class MembroEquipe
+  class ConviteEquipe
+}
+package configuracoes {
+  class Produtora
+  class RegrasVenda
+  class ContaRecebimento
+}
+package cadastros {
+  class Local
+  class TipoEntrada
+  class CategoriaEvento
+  class VersaoTextoLegal
+}
+package eventos {
+  class Evento
+  class HistoricoStatusEvento
+  class ImagemEvento
+  class Sessao
+  class JanelaVenda
+  class Adiamento
+  class AdiamentoSessao
+}
+package ingressos {
+  class TipoIngresso
+  class TipoIngressoEntrada
+  class EstoqueSessao
+}
+package kits {
+  class Kit
+  class ItemKit
+}
+package cupons {
+  class Cupom
+  class UsoCupom
+}
+package pedidos {
+  class Carrinho
+  class ItemCarrinho
+  class Pedido
+  class ItemPedido
+  class Ingresso
+}
+package pagamentos {
+  class Cobranca
+  class AvisoPagamento
+}
+package financeiro {
+  class Reembolso
+  class ItemReembolso
+}
+package portaria {
+  class AcessoPortaria
+  class Leitor
+  class Entrada
+  class Ocorrencia
+}
+package comunicacao {
+  class ModeloEmail
+  class ComunicacaoAgendada
+  class EnvioEmail
+}
+package privacidade {
+  class RegistroAuditoria
+  class Consentimento
+  class SolicitacaoPrivacidade
+  class HistoricoSolicitacao
+}
+cadastros ..> contas
+cadastros ..> eventos
+comunicacao ..> contas
+comunicacao ..> eventos
+comunicacao ..> pedidos
+contas ..> eventos
+cupons ..> contas
+cupons ..> eventos
+cupons ..> ingressos
+cupons ..> kits
+cupons ..> pedidos
+eventos ..> cadastros
+eventos ..> contas
+financeiro ..> contas
+financeiro ..> pedidos
+ingressos ..> cadastros
+ingressos ..> eventos
+kits ..> contas
+kits ..> eventos
+pagamentos ..> pedidos
+pedidos ..> cadastros
+pedidos ..> contas
+pedidos ..> eventos
+pedidos ..> ingressos
+pedidos ..> kits
+portaria ..> contas
+portaria ..> eventos
+portaria ..> pedidos
+privacidade ..> cadastros
+privacidade ..> contas
+privacidade ..> eventos
+@enduml

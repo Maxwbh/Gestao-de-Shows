@@ -2,6 +2,8 @@
 
 Modelo de dados do Gestão de Shows para as **75 histórias da Release 1 (MVP)**, em **Django + PostgreSQL** ([arquitetura](../arquitetura.md)). Proposta de 09/12/2026, para validação com o time.
 
+Diagramas UML (classes, casos de uso, sequência, estados e atividades): [UML](../uml/README.md).
+
 | Arquivo | O que é |
 |---|---|
 | Este README | Convenções, DER geral, DER por domínio, regras, ciclos de vida, HUs × tabelas e o que fica para depois |
