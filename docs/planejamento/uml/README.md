@@ -182,7 +182,7 @@ No canvas do protótipo, o DER e a UML ficam nas duas últimas linhas, um quadro
 1. Mudou um modelo Django: gere de novo os diagramas de classes.
 
 ```bash
-python3 docs/planejamento/modelo-de-dados/django/gerar_uml_classes.py
+python3 docs/planejamento/modelo-de-dados/gerar_uml_classes.py
 ```
 
    O gerador precisa do Django instalado e lê os modelos; o banco não é usado.

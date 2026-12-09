@@ -10,7 +10,7 @@
 - A confirmação de pagamento e o consumo da reserva preservam a capacidade mesmo quando concorrem com o vencimento da reserva ([HU-050](../EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md)).
 - **Confirmação × expiração (revisão de 09/12/2026):** cada mudança de estado do pedido é um UPDATE condicional na linha do pedido (`situacao = 'aguardando'` para confirmar; `situacao IN (reservado, aguardando)` e prazo vencido para expirar). Quando as duas acontecem ao mesmo tempo, o banco faz a segunda esperar a primeira e reavaliar o estado: só uma vence. Quem decide é o estado gravado, não o relógio (decisão do usuário, 09/12/2026): aviso que chega com o pedido ainda aguardando confirma, mesmo segundos depois do prazo, porque os lugares ainda estão reservados; depois de gravada a expiração, o aviso vai para "pago após expirar". A expiração só devolve lugares e usos de cupom se venceu.
 - **Aviso na mesma transação:** o registro do aviso (`AvisoPagamento`), a transição do pedido, a cobrança paga, os cupons confirmados e os ingressos "emitindo" são gravados juntos. Falha em qualquer passo desfaz tudo e a resposta é erro, para a Cobranca-API reenviar. Reenvio do mesmo aviso devolve o resultado já gravado; outro aviso para um pedido já confirmado fica como "duplicado" e não emite de novo.
-- Testado com duas conexões ao PostgreSQL em paralelo (`modelo-de-dados/django/projeto/tests_pagamento.py`).
+- Testado com duas conexões ao PostgreSQL em paralelo (`app/tests/test_pagamento.py`).
 ```gherkin
 Cenário: Pagamento e expiração ao mesmo tempo
   Dado um pedido aguardando pagamento com o prazo vencido há 1 segundo

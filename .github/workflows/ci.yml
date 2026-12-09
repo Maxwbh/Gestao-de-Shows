@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main, planejamento]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      DJANGO_SETTINGS_MODULE: config.settings.test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: app/requirements/*.txt
+      - run: pip install -r requirements/dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Migrações em dia
+        run: python manage.py makemigrations --check --dry-run
+      - name: Checagem de produção
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          DJANGO_SECRET_KEY: ci-chave-longa-so-para-a-checagem-de-producao-0123456789abcdef
+          DJANGO_ALLOWED_HOSTS: exemplo.test
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Testes (PostgreSQL 16)
+        run: python manage.py test

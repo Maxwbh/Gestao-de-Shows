@@ -7,10 +7,11 @@ Diagramas UML (classes, casos de uso, sequência, estados e atividades): [UML](.
 | Arquivo | O que é |
 |---|---|
 | Este README | Convenções, DER geral, DER por domínio, regras, ciclos de vida, HUs × tabelas e o que fica para depois |
-| [`django/`](django/) | Modelos Django (`models.py` de cada módulo), já verificados: `check`, migrações aplicadas num PostgreSQL 16 e testes das regras do banco |
+| [`app/`](../../../app/) | Código da aplicação (desde o marco 0, 09/12/2026): `models.py` de cada módulo, migrações versionadas e testes das regras do banco no PostgreSQL 16 |
+| [`gerar_der.py`](gerar_der.py), [`gerar_uml_classes.py`](gerar_uml_classes.py) | Geradores do DER e dos diagramas de classes, a partir dos modelos de `app/` |
 | [`schema.sql`](schema.sql) | Esquema PostgreSQL gerado pelas migrações (tabelas, chaves, índices e constraints) |
 
-Os diagramas abaixo são **gerados a partir dos modelos** (`django/gerar_der.py`): mudou o modelo, gere de novo, e o DER acompanha.
+Os diagramas abaixo são **gerados a partir dos modelos** ([`gerar_der.py`](gerar_der.py), que lê os modelos de `app/`): mudou o modelo, gere de novo, e o DER acompanha.
 
 ## 1. Convenções
 
@@ -886,7 +887,7 @@ erDiagram
 
 ### 5.1 Garantidas pelo banco
 
-Testadas em [`django/projeto/tests.py`](django/projeto/tests.py) e [`django/projeto/tests_pagamento.py`](django/projeto/tests_pagamento.py) (54 testes, PostgreSQL 16; os de pagamento usam duas conexões em paralelo). [`django/pagamentos/servicos.py`](django/pagamentos/servicos.py) mostra, como referência, a ordem das gravações e as transações de gerar o Pix, processar o aviso e expirar o pedido; [`django/pedidos/servicos.py`](django/pedidos/servicos.py), a reserva do pedido com várias sessões e cupons; [`django/cupons/servicos.py`](django/cupons/servicos.py), a aplicação do cupom com faixas e as regras do cupom.
+Testadas em [`app/tests/test_regras.py`](../../../app/tests/test_regras.py) e [`app/tests/test_pagamento.py`](../../../app/tests/test_pagamento.py) (54 testes, PostgreSQL 16; os de pagamento usam duas conexões em paralelo). [`app/pagamentos/servicos.py`](../../../app/pagamentos/servicos.py) mostra, como referência, a ordem das gravações e as transações de gerar o Pix, processar o aviso e expirar o pedido; [`app/pedidos/servicos.py`](../../../app/pedidos/servicos.py), a reserva do pedido com várias sessões e cupons; [`app/cupons/servicos.py`](../../../app/cupons/servicos.py), a aplicação do cupom com faixas e as regras do cupom.
 
 | Regra | Como | HU |
 |---|---|---|
@@ -1045,25 +1046,27 @@ stateDiagram-v2
 
 ## 10. Como atualizar
 
-Na pasta `django/`, com Python 3.12+ e um PostgreSQL local:
+O modelo vive em [`app/`](../../../app/). Mudou um `models.py`: gere a migração e rode os testes (com Docker, `make migrations` e `make test` na raiz; sem Docker, na pasta `app/`, com Python 3.13 e um PostgreSQL 16 local):
 
 ```bash
-pip install "django==5.2.*" "psycopg[binary]" Pillow
+pip install -r requirements/dev.txt
 ```
 
 ```bash
-python manage.py makemigrations && python manage.py migrate && python manage.py test projeto
+python manage.py makemigrations && python manage.py migrate && python manage.py test
+```
+
+Depois, na raiz do repositório, gere o DER e o esquema:
+
+```bash
+python docs/planejamento/modelo-de-dados/gerar_der.py
 ```
 
 ```bash
-python gerar_der.py
+pg_dump -s -O -x --no-comments gestao_shows > docs/planejamento/modelo-de-dados/schema.sql
 ```
 
-```bash
-pg_dump -s -O -x --no-comments gestao_shows > ../schema.sql
-```
-
-As migrações geradas aqui servem só para validar o modelo e não são guardadas: o projeto da aplicação gera as suas.
+As migrações ficam no Git, em `app/<módulo>/migrations/`.
 
 Imagens do DER para o canvas do protótipo (o canvas não desenha Mermaid): gere os PNGs em [`der/`](der/) com Node, Playwright e o pacote `mermaid`, depois atualize os quadros ([UML, passo 5](../uml/README.md#6-como-atualizar)):
 

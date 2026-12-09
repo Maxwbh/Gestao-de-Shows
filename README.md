@@ -4,7 +4,7 @@
 </picture>
 
 <p>
-  <img alt="Status: planejamento" src="https://img.shields.io/badge/status-planejamento-0D1B4B?style=flat-square">
+  <img alt="Status: implementação" src="https://img.shields.io/badge/status-implementa%C3%A7%C3%A3o-0D1B4B?style=flat-square">
   <img alt="Stack: Django + PostgreSQL" src="https://img.shields.io/badge/stack-Django%20%2B%20PostgreSQL-1D4ED8?style=flat-square">
   <img alt="Interface: HTMX" src="https://img.shields.io/badge/interface-HTMX-0891B2?style=flat-square">
   <img alt="Pagamentos: Cobranca-API" src="https://img.shields.io/badge/pagamentos-Cobranca--API-06B6D4?style=flat-square">
@@ -16,7 +16,7 @@
 **Cliente de referência.** Escola de Dança Expressar (Sete Lagoas/MG). O festival de fim de ano vende **kits de cupons** antes dos ingressos: a venda de kits costuma abrir cerca de 90 dias antes e ficar uns 30 dias aberta, e o dinheiro dos kits paga a produção do espetáculo. A **venda de ingressos** costuma abrir 30 a 40 dias antes; as famílias compram os ingressos com os cupons do kit, junto com o público. O administrador abre e fecha cada venda quando quiser, manualmente ou por data. [Detalhes](docs/planejamento/visao-do-produto.md#21-cliente-foco-escola-de-dança-expressar).
 
 > [!NOTE]
-> O projeto está na fase de **planejamento**: HUs, arquitetura, estimativa e protótipo navegável da administração estão prontos. A arquitetura em Django foi aprovada; o código é o próximo passo.
+> O planejamento está pronto (HUs, arquitetura, estimativa e protótipo navegável) e o **código começou** em [`app/`](app/): o marco 0 (base do projeto) está feito. Próximo: marco 1, venda de ingressos com Pix ([plano de implementação](docs/planejamento/plano-de-implementacao.md)).
 
 ---
 
@@ -91,10 +91,30 @@ flowchart LR
 | Banco | PostgreSQL |
 | Interface | Templates Django + HTMX |
 | API | Django REST Framework com contrato OpenAPI |
-| Tarefas | Worker assíncrono + Redis (emissão, e-mail, limpeza de reservas) |
+| Tarefas | Celery + Redis, worker e beat (emissão, e-mail, limpeza de reservas) |
 | Entrega | Docker Compose e GitHub Actions |
 
 Detalhes em [arquitetura.md](docs/planejamento/arquitetura.md).
+
+## Como rodar
+
+Com Docker:
+
+```bash
+cp .env.exemplo .env
+```
+
+```bash
+docker compose up --build
+```
+
+A aplicação abre em `http://localhost:8000` (suporte em `/suporte/`, saúde em `/saude/`). Os testes rodam com `make test`; o lint, com `make lint`. Para criar o primeiro usuário da equipe:
+
+```bash
+docker compose run --rm web python manage.py createsuperuser
+```
+
+Sem Docker, na pasta `app/`, com Python 3.13 e PostgreSQL 16: `pip install -r requirements/dev.txt`, depois `python manage.py migrate` e `python manage.py runserver`. O CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda lint, migrações em dia, checagem de produção e os testes no PostgreSQL 16.
 
 ## Roadmap
 
@@ -168,6 +188,7 @@ O produto usa a identidade **M&S do Brasil v0.7**, aprovada em 03/12/2026, em ar
 
 ```text
 Gestao-de-Shows/
+├── app/                código Django: config/ e os 14 módulos (comum, contas, eventos, pedidos, …), testes em tests/
 ├── docs/
 │   ├── planejamento/   visão, HUs, roadmap, arquitetura, estimativa e revisões
 │   └── assets/
@@ -175,6 +196,7 @@ Gestao-de-Shows/
 │       └── telas/      imagens das telas do protótipo, usadas nas HUs
 ├── prototipo/          telas do protótipo e versões navegáveis (fluxo e administração)
 └── marca/              kit de marca M&S do Brasil v0.7
+docker-compose.yml      web, PostgreSQL, Redis, worker e beat
 ```
 
 ## Referências
