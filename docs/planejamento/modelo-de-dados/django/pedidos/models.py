@@ -37,7 +37,55 @@ class ItemCarrinho(models.Model):
     codigo_cupom = models.CharField(max_length=40, blank=True)
 
 
+class PedidoQuerySet(models.QuerySet):
+    """Transições de estado do pedido (HU-050, HU-120, HU-121).
+
+    Cada transição é um único UPDATE condicional na linha do pedido:
+    ``UPDATE pedido SET situacao = :para WHERE id = :id AND situacao = :de [AND prazo]``.
+    No PostgreSQL, duas transições concorrentes na mesma linha se serializam: a
+    segunda espera o bloqueio da primeira e, quando ela termina, reavalia o
+    WHERE com o estado já gravado. Por isso só uma vence (1 linha); a outra
+    recebe 0 linhas e segue o seu caminho alternativo. Rodar dentro de
+    ``transaction.atomic`` junto com os efeitos da transição (lugares, cupons,
+    cobrança, ingressos e o AvisoPagamento), para que tudo valha ou nada valha.
+
+    Quem decide é o estado gravado, não o relógio: um aviso de pagamento que
+    chega com o pedido ainda ``aguardando`` confirma, mesmo segundos depois de
+    ``pagamento_expira_em``, porque os lugares ainda estão reservados. Depois que
+    a expiração foi gravada, todo aviso vai para ``pago_apos_expirar``.
+    """
+
+    def iniciar_pagamento(self, pedido_id, pagamento_expira_em, agora):
+        """reservado → aguardando, só com a reserva vigente (QR ou link já gerado)."""
+        return self.filter(pk=pedido_id, situacao="reservado", reserva_expira_em__gt=agora).update(
+            situacao="aguardando", pagamento_expira_em=pagamento_expira_em
+        ) == 1
+
+    def confirmar_gratuito(self, pedido_id, agora):
+        """reservado → confirmado, total R$ 0,00 recalculado (HU-120)."""
+        return self.filter(pk=pedido_id, situacao="reservado", reserva_expira_em__gt=agora, total=0).update(
+            situacao="confirmado", confirmado_em=agora
+        ) == 1
+
+    def confirmar_pagamento(self, pedido_id, agora):
+        """aguardando → confirmado (aviso de pagamento válido)."""
+        return self.filter(pk=pedido_id, situacao="aguardando").update(situacao="confirmado", confirmado_em=agora) == 1
+
+    def expirar(self, pedido_id, agora):
+        """reservado ou aguardando → expirado, só com o prazo gravado vencido."""
+        return self.filter(pk=pedido_id).filter(
+            Q(situacao="reservado", reserva_expira_em__lte=agora)
+            | Q(situacao="aguardando", pagamento_expira_em__lte=agora)
+        ).update(situacao="expirado") == 1
+
+    def registrar_pago_apos_expirar(self, pedido_id):
+        """expirado → pago_apos_expirar (fila do Financeiro, sem emissão)."""
+        return self.filter(pk=pedido_id, situacao="expirado").update(situacao="pago_apos_expirar") == 1
+
+
 class Pedido(ModeloBase):
+    objects = PedidoQuerySet.as_manager()
+
     class Tipo(models.TextChoices):
         INGRESSOS = "ingressos", "Ingressos"
         KITS = "kits", "Kits"

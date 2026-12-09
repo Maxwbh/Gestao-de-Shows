@@ -127,6 +127,8 @@ package "pagamentos" {
     linha_digitavel : String
     expira_em : DataHora
     situacao : CobrancaSituacao
+    tentativas : Integer
+    erro : Texto
     pago_em : DataHora[0..1]
     valor_pago : Dinheiro[0..1]
     --
@@ -140,6 +142,7 @@ package "pagamentos" {
   }
   Cobranca ..> CobrancaMeio
   enum CobrancaSituacao {
+    criando
     criada
     paga
     expirada
