@@ -4,6 +4,12 @@
 
 **Como** visitante, **quero** ver na página do evento descrição, data, local com endereço e localização, ingressos disponíveis com preços, classificação, políticas e produtor, **para** decidir a compra.
 
+<!-- app -->
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Com a venda de ingressos aberta, a página do evento mostra a escolha de sessão (com Disponível, Últimos ingressos ou Esgotado em texto) e a quantidade por tipo de entrada, até o limite por pedido. `Adicionar ao carrinho` funciona sem conta. Faltam `Adicionar à agenda`, `Compartilhar` e o `?cupom=` no link.
+
+<a href="../../../assets/app/APP-21-pagina-com-compra.png"><img src="../../../assets/app/APP-21-pagina-com-compra.png" alt="Página do evento com a compra" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Exibir preço com e sem taxa de conveniência, se houver, de forma transparente.
 - Metadados Open Graph para compartilhamento em redes sociais.

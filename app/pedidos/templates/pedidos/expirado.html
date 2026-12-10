@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido #{{ pedido.numero }}{% endblock %}
+{% block conteudo %}
+<section class="cartao estreito">
+  {% if pedido.situacao == "expirado" %}
+  <h1>Sua reserva expirou</h1>
+  <p>O prazo do pedido #{{ pedido.numero }} terminou e os lugares voltaram para a venda. Nenhum valor foi cobrado.</p>
+  <form method="post" action="{% url 'pedidos:pedido' pedido.numero %}">{% csrf_token %}
+    <button class="botao" name="acao" value="refazer">Pôr os ingressos de novo no carrinho</button>
+  </form>
+  {% elif pedido.situacao == "pago_apos_expirar" %}
+  <h1>Pagamento recebido após o prazo</h1>
+  <p>O Pix do pedido #{{ pedido.numero }} chegou depois do prazo. A produtora vai entrar em contato para emitir os ingressos ou devolver o valor.</p>
+  {% else %}
+  <h1>Pedido #{{ pedido.numero }}</h1>
+  <p>Este pedido foi {{ pedido.get_situacao_display|lower }}.</p>
+  {% endif %}
+  <p><a href="{% url 'inicio' %}">Ver eventos</a></p>
+</section>
+{% endblock %}

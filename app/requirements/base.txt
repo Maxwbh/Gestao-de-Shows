@@ -17,6 +17,7 @@ psycopg==3.3.10
 psycopg-binary==3.3.10
 python-dateutil==2.9.0.post0
 redis==8.2.0
+segno==1.6.6
 six==1.17.0
 sqlparse==0.6.1
 typing_extensions==4.16.0

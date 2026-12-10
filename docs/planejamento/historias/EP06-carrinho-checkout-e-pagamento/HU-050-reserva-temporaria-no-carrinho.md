@@ -17,6 +17,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Carrinho do visitante (na sessão do navegador) e da conta, sem reservar lugar. `Continuar` reserva todos os ingressos de uma vez pelo prazo das regras de venda (5 min por padrão), com contagem regressiva; `Voltar ao carrinho` desfaz a reserva. O worker expira reservas e Pix vencidos a cada minuto e a tela mostra "Sua reserva expirou", com a opção de pôr os ingressos de novo no carrinho.
+
+<a href="../../../assets/app/APP-23-carrinho-com-cupom.png"><img src="../../../assets/app/APP-23-carrinho-com-cupom.png" alt="Carrinho com cupom" width="720"></a>
+<!-- /app -->
+
 <!-- telas-adm -->
 **Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S03 Regras de venda
 

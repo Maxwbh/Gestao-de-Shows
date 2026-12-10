@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Compra confirmada — pedido #{{ pedido.numero }}{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>✓ Compra confirmada! Pedido #{{ pedido.numero }}</h1>
+  <p>{% if pedido.total %}Pagamento de R$ {{ pedido.total|floatformat:"2g" }} recebido.{% else %}Pedido gratuito confirmado.{% endif %}
+     Os ingressos estão sendo emitidos; cada participante vai receber o seu por e-mail.</p>
+  <ul class="lista-ingressos">
+    {% for i in linhas %}
+    <li class="cartao">
+      <strong>{{ i.participante_nome }} · {{ i.tipo_entrada.nome }}</strong><br>
+      {{ i.sessao.evento.nome }} · {{ i.sessao.inicio|date:"D d/m · H:i" }} · {{ i.sessao.local.nome }}<br>
+      <span class="selo">{{ i.ingresso.get_situacao_display|default:"Emitindo ingresso" }}</span>
+      {% if i.tipo_entrada.eh_meia_entrada %}<span class="apoio"> · Levar comprovante de meia</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p><a class="botao" href="{% url 'pedidos:meus_ingressos' %}">Ver em Meus ingressos</a></p>
+</section>
+{% endblock %}
