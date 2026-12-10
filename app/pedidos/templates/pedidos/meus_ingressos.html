@@ -20,7 +20,17 @@
     <li>
       <strong>{{ i.sessao.evento.nome }}</strong> · {{ i.sessao.inicio|date:"D d/m · H:i" }} · {{ i.tipo_entrada.nome }}<br>
       <span class="apoio">{{ i.participante_nome|default:"Participante a informar" }}</span>
-      {% if p.situacao == "confirmado" %}<span class="selo">{{ i.ingresso.get_situacao_display|default:"Emitindo ingresso" }}</span>{% endif %}
+      {% if p.situacao == "confirmado" %}
+        {% if i.ingresso.situacao == "disponivel" or i.ingresso.situacao == "usado" %}
+          <span class="selo selo-publicado">{% if i.ingresso.situacao == "usado" %}Usado{% else %}Disponível{% endif %}</span>
+          <span class="linha-botoes">
+            <a class="botao" href="{% url 'pedidos:ingresso' i.ingresso.codigo_curto %}">Abrir ingresso</a>
+            <a class="botao-secundario" href="{% url 'pedidos:ingresso_pdf' i.ingresso.codigo_curto %}">Baixar PDF</a>
+          </span>
+          {% if i.email_falhou %}<p class="aviso aviso-warning">Não conseguimos enviar o e-mail. Seu ingresso está aqui.</p>{% endif %}
+        {% elif i.ingresso.situacao == "cancelado" %}<span class="selo">Cancelado</span>
+        {% else %}<span class="selo">Emitindo ingresso</span> <span class="apoio">Você não precisa fazer nada.</span>{% endif %}
+      {% endif %}
     </li>
     {% endfor %}
   </ul>

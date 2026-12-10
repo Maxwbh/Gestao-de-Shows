@@ -136,6 +136,11 @@ const [base, saida] = process.argv.slice(2);
   await c.click('button[value=pix]');
   await tela('APP-29-celular-pix');
 
+  // Celular: ingresso para entrada (do primeiro pedido, já emitido).
+  await c.goto(base + '/meus-ingressos/');
+  await c.locator('text=Abrir ingresso').first().click();
+  await tela('APP-31-celular-ingresso');
+
   // Criar conta (visitante).
   const novo = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
   await novo.goto(base + '/criar-conta/?next=/carrinho/');

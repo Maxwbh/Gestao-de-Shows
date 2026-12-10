@@ -20,7 +20,7 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Meus ingressos lista os pedidos com Aguardando pagamento (link para o Pix), Reservado ou Confirmado, e cada ingresso em Emitindo ingresso até a emissão do QR, que vem a seguir.
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Meus ingressos lista os pedidos com Aguardando pagamento (link para o Pix), Reservado ou Confirmado, e cada ingresso com a sua situação: Emitindo ingresso ("Você não precisa fazer nada.") ou Disponível, com `Abrir ingresso` e `Baixar PDF`; se o e-mail falhou, o aviso aparece ao lado.
 
 <a href="../../../assets/app/APP-28-meus-ingressos.png"><img src="../../../assets/app/APP-28-meus-ingressos.png" alt="Meus ingressos" width="720"></a>
 <!-- /app -->

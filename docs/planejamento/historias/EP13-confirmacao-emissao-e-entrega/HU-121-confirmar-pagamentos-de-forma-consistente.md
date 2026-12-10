@@ -5,7 +5,7 @@
 **Como** responsável financeiro, **quero** que o sistema valide e processe as confirmações do provedor uma única vez, **para** impedir conciliação ou emissão de ingressos em duplicidade.
 
 <!-- app -->
-**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Aviso do banco em `/pagamentos/aviso/pix/`, com HMAC-SHA256 no cabeçalho `X-Assinatura`; sem assinatura válida nada é gravado, e o mesmo aviso repetido devolve o resultado anterior.
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Aviso do banco em `/pagamentos/aviso/pix/`, com HMAC-SHA256 no cabeçalho `X-Assinatura`; sem assinatura válida nada é gravado, e o mesmo aviso repetido devolve o resultado anterior. A emissão começa só depois do commit da confirmação; se a fila estiver fora do ar, a confirmação vale e o worker retoma a emissão.
 
 <a href="../../../assets/app/APP-27-compra-confirmada.png"><img src="../../../assets/app/APP-27-compra-confirmada.png" alt="Compra confirmada" width="720"></a>
 <!-- /app -->

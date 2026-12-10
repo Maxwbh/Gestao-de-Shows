@@ -129,7 +129,12 @@ CELERY_BEAT_SCHEDULE = {
     "publicar-agendados": {"task": "eventos.tasks.publicar_agendados", "schedule": 60.0},
     # Reservas e Pix vencidos devolvem lugares e usos de cupom (HU-050, HU-053).
     "expirar-pedidos": {"task": "pedidos.tasks.expirar_vencidos", "schedule": 60.0},
+    # Ingressos parados em "emitindo" ou com falha e e-mails que falharam (HU-122).
+    "retomar-emissoes": {"task": "pedidos.tasks.retomar_emissoes", "schedule": 300.0},
 }
+
+# Endereço público, para os links dos e-mails (o worker não tem a requisição).
+SITE_URL = env("SITE_URL", "http://localhost:8000").rstrip("/")
 
 # Cobranca-API do banco (HU-053, HU-121). "simulada" gera o QR sem banco: desenvolvimento,
 # testes e demonstração. O cliente do C6 entra com as credenciais do sandbox.
