@@ -18,7 +18,7 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Assistente com as quatro etapas, `Pré-visualizar` no topo, Voltar, Salvar e sair, Próximo; Meus eventos leva de volta à etapa em que o rascunho parou. Falta o salvamento automático ([HU-141](HU-141-salvamento-automatico-de-rascunho.md)).
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Assistente com as quatro etapas, `Pré-visualizar` no topo, Voltar, Salvar e sair, Próximo; Meus eventos leva de volta à etapa em que o rascunho parou. Falta o salvamento automático ([HU-141](HU-141-salvamento-automatico-de-rascunho.md)). Em 10/12/2026, a etapa Ingresso passou a começar com `Configurar ingressos` ou `Configurar depois`, que leva direto à revisão.
 
 <a href="../../../assets/app/APP-02-meus-eventos.png"><img src="../../../assets/app/APP-02-meus-eventos.png" alt="Meus eventos" width="720"></a>
 <a href="../../../assets/app/APP-12-revisar.png"><img src="../../../assets/app/APP-12-revisar.png" alt="Etapa Revisar e publicar" width="720"></a>
@@ -37,5 +37,6 @@
 - Apenas os campos essenciais aparecem por padrão; os avançados (classificação, perguntas, política, visibilidade) ficam em "Mais opções", com valores padrão sensatos.
 - Validação acontece no campo, ao sair dele, com mensagem que diz como corrigir.
 - O botão “Criar evento” abre o assistente diretamente na lista de eventos. É possível selecionar um local já cadastrado ou incluir nome e endereço no próprio fluxo.
-- A etapa Ingressos oferece a criação do primeiro ingresso sem sair do assistente ([HU-144](HU-144-criacao-rapida-de-ingressos.md)). A etapa de revisão oferece o atalho opcional “Criar cupom” ([HU-130](../EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md)) e retorna à revisão após salvar ou fechar o formulário.
+- **Caminho mais curto do primeiro evento** (revisão de UX, 10/12/2026): Básico → Data e local (uma sessão) → Ingresso com **Configurar depois** → Revisar → Publicar. Com nome, categoria, imagem e sessão válida, o produtor publica a página e vê, junto ao botão, quais vendas ficam fechadas ([HU-012](HU-012-publicar-evento.md)).
+- A etapa Ingressos começa com duas ações, **Configurar ingressos** e **Configurar depois**, e oferece a criação do primeiro ingresso sem sair do assistente ([HU-144](HU-144-criacao-rapida-de-ingressos.md)). A etapa de revisão oferece o atalho opcional “Criar cupom” ([HU-130](../EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md)) e retorna à revisão após salvar ou fechar o formulário.
 - Se a publicação exigir ajustes, o produtor volta diretamente à etapa correspondente pelo checklist ([HU-143](HU-143-checklist-de-publicacao.md)). Na edição posterior, as abas usam as mesmas seções do assistente.

@@ -200,3 +200,22 @@ fieldset.participante legend { font-weight: 700; color: var(--ms-tinta); padding
   .topo nav > .apoio { display: none; }
   .pagar { order: -1; }
 }
+
+/* Etapa 4: efeito da publicação junto ao botão (HU-012) */
+.efeito { margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: var(--ms-branco); border: 1px solid var(--ms-linha); border-left: 4px solid var(--ms-informacao); }
+.efeito-titulo { margin: 0 0 4px; font-weight: 700; color: var(--ms-tinta); }
+.efeito .lista-simples { margin: 0; }
+.efeito-final { margin: 6px 0 0; }
+
+/* Etapa 3: começo (configurar agora ou depois), modelos e Mais opções (HU-144) */
+.escolha-inicio { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
+.escolha-inicio .opcao-grande { display: grid; align-content: start; gap: 4px; text-align: left; padding: 16px; min-height: 96px; border-radius: 12px; font: inherit; cursor: pointer; }
+.escolha-inicio .opcao-grande strong { font-size: 1.1rem; }
+.modelos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.modelo { display: grid; align-content: start; gap: 2px; text-align: left; padding: 10px 14px; border: 1px solid var(--ms-linha); border-radius: 10px; background: var(--ms-branco); font: inherit; cursor: pointer; }
+.modelo[aria-pressed="true"] { border-color: var(--ms-acao); box-shadow: 0 0 0 1px var(--ms-acao); }
+.modelo small { color: var(--ms-apoio); }
+details.mais-opcoes { margin-top: 12px; border-top: 1px solid var(--ms-linha); padding-top: 8px; }
+details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--ms-acao); }
+.campo > .pilula { justify-self: start; width: auto; }
+.pilula input { width: auto; min-height: auto; }

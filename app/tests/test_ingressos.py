@@ -199,6 +199,47 @@ class EtapaIngressoNaTela(ComSessoes):
         t = ing.salvar(outro, ing.validar(outro, self.form()))
         self.assertEqual(self.post(acao=f"excluir-{t.pk}").status_code, 404)
 
+    def test_comeca_com_configurar_agora_ou_depois(self):
+        tela = self.client.get(self.url)
+        self.assertContains(tela, "Configurar ingressos")
+        self.assertContains(tela, "Configurar depois")
+        self.assertNotContains(tela, "Salvar ingresso e continuar")
+        self.assertNotContains(tela, 'value="modelo-gratuito"')
+
+    def test_configurar_depois_vai_para_a_revisao(self):
+        r = self.post(acao="depois")
+        self.assertRedirects(r, reverse("eventos:revisar", args=[self.e.pk]), fetch_redirect_response=False)
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.etapa_assistente, 4)
+        self.assertContains(self.client.get(r.url), "Ingressos ficam para depois.")
+
+    def test_modelos_dizem_o_que_carregam(self):
+        r = self.post(acao="configurar")
+        self.assertContains(r, "R$ 0,00 · sem meia-entrada")
+        self.assertContains(r, "Meia ligada: 50% da inteira, todos os tipos de meia, sem limite de meias")
+        self.assertContains(r, "Um preço só · sem meia-entrada")
+        self.assertContains(r, "Sem meia-entrada; ligue se precisar")
+
+    def test_continuar_com_o_formulario_aberto_salva_o_ingresso(self):
+        r = self.post(acao="modelo-inteira_meia")
+        self.assertContains(r, "Salvar ingresso e continuar")
+        self.assertNotContains(r, "Próximo →")
+        dados = {**self.form(), "acao": "proximo", "form_aberto": "1", "tem_meia": "1", "visivel": "1", "periodo": "janela"}
+        r = self.client.post(self.url, dados)
+        self.assertRedirects(r, reverse("eventos:revisar", args=[self.e.pk]))
+        self.assertEqual(TipoIngresso.objects.filter(evento=self.e).count(), 1)
+
+    def test_continuar_com_erro_fica_na_etapa_e_abre_mais_opcoes(self):
+        dados = {**self.form(preco_inteira=""), "acao": "proximo", "form_aberto": "1", "tem_meia": "1"}
+        r = self.client.post(self.url, dados)
+        self.assertContains(r, "Informe o preço da inteira")
+        self.assertNotContains(r, 'class="mais-opcoes" open')
+        self.assertFalse(TipoIngresso.objects.exists())
+        dados = {**self.form(tipos_meia=[]), "acao": "proximo", "form_aberto": "1", "tem_meia": "1"}
+        r = self.client.post(self.url, dados)
+        self.assertContains(r, "Escolha ao menos um tipo de meia aceito")
+        self.assertContains(r, 'class="mais-opcoes" open')
+
     def test_proximo_avanca_para_revisar(self):
         r = self.post(acao="proximo")
         self.assertRedirects(r, reverse("eventos:revisar", args=[self.e.pk]))

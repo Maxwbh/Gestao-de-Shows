@@ -13,6 +13,7 @@ from django.db.models import Max, Min, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from cadastros.models import Local
 from contas.permissoes import eventos_visiveis, exige
@@ -282,9 +283,34 @@ def data_e_local(request, pk):
     )
 
 
+MAIS_OPCOES = ("descricao", "tipos_meia", "meia_regra", "meia_percentual", "meia_valor", "max_meias_por_sessao",
+               "limite_por_pedido", "periodo", "venda_inicio", "venda_fim", "visivel")
+
+
+def _ler_formulario_ingresso(request, evento, tipos):
+    """Lê e valida o formulário aberto; grava se estiver certo. Devolve (form, editando, erros, tipo salvo)."""
+    from ingressos import servicos as ing
+
+    editando = tipos.filter(pk=request.POST.get("editando") or None).first()
+    form = {
+        **{k: request.POST.get(k, "") for k in ing.formulario_vazio(evento)},
+        "tem_meia": bool(request.POST.get("tem_meia")),
+        "tipos_meia": request.POST.getlist("tipos_meia"),
+        "visivel": request.POST.get("visivel", "1") == "1",
+    }
+    leitura = ing.validar(evento, {**request.POST.dict(), "tipos_meia": form["tipos_meia"]})
+    if not leitura.ok:
+        return form, editando, leitura.erros, None
+    tipo = ing.salvar(evento, leitura, editando)
+    for aviso in leitura.avisos:
+        messages.warning(request, aviso)
+    messages.success(request, f"Ingresso “{tipo.nome}” salvo.")
+    return form, editando, {}, tipo
+
+
 @exige("eventos")
 def ingresso(request, pk):
-    """Etapa 3: ingressos do evento (T04; HU-030, 032, 144)."""
+    """Etapa 3: ingressos do evento (T04; HU-030, 032, 144). Começa com Configurar ingressos ou Configurar depois."""
     from ingressos import servicos as ing
     from ingressos.models import TipoIngresso
 
@@ -292,8 +318,10 @@ def ingresso(request, pk):
     revisao = _revisao(request)
     tipos = TipoIngresso.objects.filter(evento=evento)
     form, editando, erros, modelo = None, None, {}, None
+    configurando = bool(request.GET.get("configurar"))
     if request.method == "POST":
         acao = request.POST.get("acao", "")
+        configurando = True
         alvo = None
         if "-" in acao and acao.rsplit("-", 1)[1].isdigit():
             acao, alvo_pk = acao.rsplit("-", 1)
@@ -318,29 +346,24 @@ def ingresso(request, pk):
             ing.mover(alvo, -1 if acao == "subir" else 1)
             return _ir("ingresso", evento, revisao)
         elif acao == "salvar-ingresso":
-            editando = tipos.filter(pk=request.POST.get("editando") or None).first()
-            form = {
-                **{k: request.POST.get(k, "") for k in ing.formulario_vazio(evento)},
-                "tem_meia": bool(request.POST.get("tem_meia")),
-                "tipos_meia": request.POST.getlist("tipos_meia"),
-                "visivel": request.POST.get("visivel", "1") == "1",
-            }
-            leitura = ing.validar(evento, {**request.POST.dict(), "tipos_meia": form["tipos_meia"]})
-            erros = leitura.erros
-            if leitura.ok:
-                tipo = ing.salvar(evento, leitura, editando)
-                for aviso in leitura.avisos:
-                    messages.warning(request, aviso)
-                messages.success(request, f"Ingresso “{tipo.nome}” salvo.")
+            form, editando, erros, salvo = _ler_formulario_ingresso(request, evento, tipos)
+            if salvo:
                 return _ir("ingresso", evento, revisao)
-        elif acao in ("proximo", "sair", "revisao"):
-            if evento.etapa_assistente < 4:
-                evento.etapa_assistente = 4
-            evento.save()
-            if acao == "sair":
-                messages.success(request, "Rascunho salvo.")
-                return redirect("eventos:lista")
-            return _ir("revisar", evento)
+        elif acao in ("proximo", "sair", "revisao", "depois"):
+            # Formulário aberto: salva o ingresso antes de seguir, para não perder o que foi digitado.
+            if acao != "depois" and request.POST.get("form_aberto"):
+                form, editando, erros, salvo = _ler_formulario_ingresso(request, evento, tipos)
+            if not erros:
+                if evento.etapa_assistente < 4:
+                    evento.etapa_assistente = 4
+                evento.save()
+                if acao == "depois":
+                    messages.success(request, "Ingressos ficam para depois. Você já pode publicar a página; "
+                                              "a venda de ingressos fica fechada até cadastrar um ingresso.")
+                if acao == "sair":
+                    messages.success(request, "Rascunho salvo.")
+                    return redirect("eventos:lista")
+                return _ir("revisar", evento)
 
     linhas = []
     for t in tipos.prefetch_related("tipos_entrada"):
@@ -359,9 +382,12 @@ def ingresso(request, pk):
             ing.ler_dinheiro(form["preco_inteira"]), form["meia_regra"],
             ing.ler_dinheiro(form["meia_percentual"]), ing.ler_dinheiro(form["meia_valor"]),
         ))
+    modelos = [{"chave": k, "nome": n, "descricao": ing.DESCRICAO_MODELOS[k]} for k, n in ing.MODELOS.items()]
     return render(request, "eventos/assistente_ingresso.html", {
         "evento": evento, "linhas": linhas, "form": form, "editando": editando, "erros": erros,
-        "modelo": ing.MODELOS.get(modelo), "modelos": ing.MODELOS.items(), "tipos_meia": ing.tipos_de_meia(),
+        "modelo": ing.MODELOS.get(modelo), "modelos": modelos, "tipos_meia": ing.tipos_de_meia(),
+        "inicio": not linhas and form is None and not configurando,
+        "abrir_mais": any(k in erros for k in MAIS_OPCOES),
         "capacidade": ing.capacidade_maxima(evento), "resumo": ing.resumo_por_sessao(evento),
         "meia_previa": meia_previa, "revisao": revisao, **_passos(3, evento),
     })
@@ -445,8 +471,18 @@ def revisar(request, pk):
     return render(request, "eventos/assistente_revisar.html", {
         "evento": evento, "dados": dados, "erros": erros, "check": publicacao.checklist(evento, agora),
         "janelas": janelas, "vendas": publicacao.situacao_vendas(evento, agora, publicado=True),
+        "efeito": publicacao.efeito(evento, dados, agora),
         "publicado": evento.status == Evento.Status.PUBLICADO, **_resumo(evento, agora), **_passos(4, evento),
     })
+
+
+@exige("eventos")
+@require_POST
+def efeito(request, pk):
+    """Parte da etapa 4 atualizada pelo HTMX quando o produtor muda publicação, visibilidade ou vendas."""
+    evento = _evento(request, pk)
+    dados = {k: request.POST.get(k, "") for k in publicacao.formulario(evento)}
+    return render(request, "eventos/_efeito.html", {"efeito": publicacao.efeito(evento, dados, timezone.now())})
 
 
 @exige("cupons_kits")

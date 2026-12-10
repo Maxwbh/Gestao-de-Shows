@@ -77,6 +77,12 @@ MODELOS = {
     "inteira_meia": "Inteira + Meia",
     "so_inteira": "Só inteira",
 }
+# O que cada modelo carrega, mostrado antes da escolha (HU-144).
+DESCRICAO_MODELOS = {
+    "gratuito": "R$ 0,00 · sem meia-entrada",
+    "inteira_meia": "Meia ligada: 50% da inteira, todos os tipos de meia, sem limite de meias",
+    "so_inteira": "Um preço só · sem meia-entrada",
+}
 
 
 def formulario_vazio(evento):
@@ -86,7 +92,8 @@ def formulario_vazio(evento):
         "descricao": "",
         "preco_inteira": "",
         "tem_meia": False,
-        "tipos_meia": [],
+        # Se o produtor ligar a meia, todos os tipos já vêm marcados (ajuste em Mais opções).
+        "tipos_meia": [str(t.pk) for t in tipos_de_meia()],
         "meia_regra": TipoIngresso.RegraMeia.PERCENTUAL,
         "meia_percentual": "50",
         "meia_valor": "",

@@ -7,20 +7,27 @@
   {% if form %}<button class="oculto" name="acao" value="salvar-ingresso" tabindex="-1" aria-hidden="true">Salvar ingresso</button>{% endif %}
   <div class="cartao">
     <h1>Ingresso</h1>
-    <p class="apoio">Cadastre os ingressos do evento. Os modelos preenchem o formulário; você revisa e salva.
+    {% if inicio %}
+    <p class="apoio">Você pode configurar os ingressos agora ou publicar a página antes e cadastrar os ingressos depois.</p>
+    <div class="escolha-inicio">
+      <button class="botao opcao-grande" name="acao" value="configurar"><strong>Configurar ingressos</strong><span>Escolha um modelo e informe preço e quantidade.</span></button>
+      <button class="botao-secundario opcao-grande" name="acao" value="depois"><strong>Configurar depois</strong><span>Siga para a revisão e publique a página para divulgar. A venda de ingressos fica fechada até você cadastrar um ingresso.</span></button>
+    </div>
+    {% else %}
+    <p class="apoio">Escolha um modelo: ele preenche o formulário e você revisa e salva.
       <span class="selo">Vale igual para todas as sessões</span></p>
 
-    <p class="rotulo">Comece por um modelo</p>
-    <div class="linha-botoes">
-      {% for chave, nome in modelos %}
-      <button class="pilula" name="acao" value="modelo-{{ chave }}"{% if modelo == nome %} aria-pressed="true"{% endif %}>{{ nome }}</button>
+    <p class="rotulo">Modelos</p>
+    <div class="modelos">
+      {% for m in modelos %}
+      <button class="modelo" name="acao" value="modelo-{{ m.chave }}"{% if modelo == m.nome %} aria-pressed="true"{% endif %}><strong>{{ m.nome }}</strong><small>{{ m.descricao }}</small></button>
       {% endfor %}
+      <button class="modelo" name="acao" value="novo"><strong>Em branco</strong><small>Sem meia-entrada; ligue se precisar</small></button>
     </div>
 
     <section class="caixa" aria-labelledby="lista-titulo">
       <div class="caixa-topo">
         <h2 id="lista-titulo">Ingressos do evento ({{ linhas|length }})</h2>
-        <button class="botao-secundario" name="acao" value="novo">+ Novo ingresso</button>
       </div>
       {% for li in linhas %}
       <div class="item-ingresso">
@@ -37,7 +44,7 @@
         </div>
       </div>
       {% empty %}
-      <p class="apoio">Nenhum ingresso ainda. Escolha um modelo acima ou clique em + Novo ingresso.</p>
+      <p class="apoio">Nenhum ingresso ainda. Escolha um modelo acima.</p>
       {% endfor %}
     </section>
 
@@ -47,6 +54,7 @@
       {% if modelo %}<p class="apoio">Preenchido pelo modelo {{ modelo }}</p>{% endif %}
       {% if erros %}<p class="aviso aviso-error" role="alert">Confira os campos destacados.</p>{% endif %}
       <input type="hidden" name="editando" value="{{ editando.pk|default:'' }}">
+      <input type="hidden" name="form_aberto" value="1">
       <div class="grade-2">
         <div class="campo">
           <label for="nome">Nome do ingresso *</label>
@@ -59,6 +67,22 @@
           {% if erros.preco_inteira %}<p class="erro">{{ erros.preco_inteira }}</p>{% else %}<p class="apoio">Preço único do ingresso (não há lote). 0,00 = gratuito.</p>{% endif %}
         </div>
       </div>
+      <div class="grade-2">
+        <div class="campo">
+          <label class="pilula"><input type="checkbox" name="tem_meia" value="1" {% if form.tem_meia %}checked{% endif %}> Tem meia-entrada</label>
+          {% if erros.tem_meia %}<p class="erro">{{ erros.tem_meia }}</p>{% endif %}
+          {% if meia_previa %}<p class="apoio">Meia R$ {{ meia_previa }} · {{ form.tipos_meia|length }} tipo(s) aceito(s){% if not form.max_meias_por_sessao %} · sem limite de meias{% endif %}</p>
+          {% else %}<p class="apoio">Ligada, a meia sai por 50% da inteira e aceita todos os tipos; ajuste em Mais opções.</p>{% endif %}
+        </div>
+        <div class="campo">
+          <label for="quantidade_por_sessao">Quantidade por sessão *</label>
+          <input id="quantidade_por_sessao" name="quantidade_por_sessao" value="{{ form.quantidade_por_sessao }}" inputmode="numeric" {% if erros.quantidade_por_sessao %}aria-invalid="true"{% endif %}>
+          {% if erros.quantidade_por_sessao %}<p class="erro">{{ erros.quantidade_por_sessao }}</p>
+          {% elif capacidade %}<p class="apoio">Máximo: {{ capacidade }} (capacidade da sessão) · Inteira e Meia dividem esta quantidade</p>{% endif %}
+        </div>
+      </div>
+      <details class="mais-opcoes"{% if abrir_mais %} open{% endif %}>
+        <summary>Mais opções: descrição, regras da meia, limite por pedido, período de vendas e visibilidade</summary>
       <div class="campo">
         <label for="descricao">Descrição curta</label>
         <input id="descricao" name="descricao" value="{{ form.descricao }}" maxlength="300" placeholder="Acesso a uma sessão, em qualquer lugar da plateia">
@@ -66,8 +90,6 @@
 
       <fieldset class="sessao">
         <legend>Meia-entrada</legend>
-        <label class="opcao"><input type="checkbox" name="tem_meia" value="1" {% if form.tem_meia %}checked{% endif %}> Este ingresso tem meia-entrada</label>
-        {% if erros.tem_meia %}<p class="erro">{{ erros.tem_meia }}</p>{% endif %}
         <p class="rotulo">Tipos de meia aceitos</p>
         <div class="linha-botoes">
           {% for t in tipos_meia %}
@@ -98,23 +120,14 @@
             {% else %}<p class="apoio">Opcional. Vazio = sem limite. O 40% da lei é só alerta. O máximo não vale para a meia de idoso (60+).</p>{% endif %}
           </div>
         </div>
-        {% if meia_previa %}<p class="aviso aviso-success">Meia R$ {{ meia_previa }}{% if not form.max_meias_por_sessao %} · sem limite de meias: Inteira e Meia dividem os lugares da sessão{% endif %}</p>{% endif %}
       </fieldset>
-
       <div class="grade-2">
-        <div class="campo">
-          <label for="quantidade_por_sessao">Quantidade por sessão *</label>
-          <input id="quantidade_por_sessao" name="quantidade_por_sessao" value="{{ form.quantidade_por_sessao }}" inputmode="numeric" {% if erros.quantidade_por_sessao %}aria-invalid="true"{% endif %}>
-          {% if erros.quantidade_por_sessao %}<p class="erro">{{ erros.quantidade_por_sessao }}</p>
-          {% elif capacidade %}<p class="apoio">Máximo: {{ capacidade }} (capacidade da sessão) · Inteira e Meia dividem esta quantidade</p>{% endif %}
-        </div>
         <div class="campo">
           <label for="limite_por_pedido">Limite por pedido</label>
           <input id="limite_por_pedido" name="limite_por_pedido" value="{{ form.limite_por_pedido }}" inputmode="numeric" {% if erros.limite_por_pedido %}aria-invalid="true"{% endif %}>
           {% if erros.limite_por_pedido %}<p class="erro">{{ erros.limite_por_pedido }}</p>{% else %}<p class="apoio">Padrão: 6 ingressos</p>{% endif %}
         </div>
       </div>
-
       <p class="rotulo">Período de vendas</p>
       <div class="linha-botoes">
         <label class="pilula"><input type="radio" name="periodo" value="janela" {% if form.periodo != "datas" %}checked{% endif %}> Segue a abertura da venda de ingressos</label>
@@ -139,6 +152,7 @@
         <label class="pilula"><input type="radio" name="visivel" value="1" {% if form.visivel %}checked{% endif %}> Visível na página</label>
         <label class="pilula"><input type="radio" name="visivel" value="0" {% if not form.visivel %}checked{% endif %}> Oculto (só com link)</label>
       </div>
+      </details>
       <div class="linha-botoes fim">
         <button class="botao-secundario" name="acao" value="cancelar">Cancelar</button>
         <button class="botao" name="acao" value="salvar-ingresso">Salvar ingresso</button>
@@ -165,12 +179,14 @@
       {% endif %}
     </section>
     <p class="apoio">Crianças até 2 anos não pagam: entram no colo do responsável, sem ingresso, e não contam na capacidade.</p>
+    {% endif %}
   </div>
   <div class="acoes">
     <a class="botao-secundario" href="{% url 'eventos:data_e_local' evento.pk %}">← Voltar</a>
     <span>
       <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
-      {% if revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao" name="acao" value="proximo">Próximo →</button>{% endif %}
+      {% if inicio %}{% elif form %}<button class="botao" name="acao" value="{% if revisao %}revisao{% else %}proximo{% endif %}">Salvar ingresso e continuar</button>
+      {% elif revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao" name="acao" value="proximo">Próximo →</button>{% endif %}
     </span>
   </div>
 </form>

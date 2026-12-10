@@ -23,7 +23,7 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Emissão do ingresso com QR assinado e PDF, um e-mail por participante, falhas registradas e retomadas pelo worker, tela Ingresso para entrada ([HU-056](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md), [HU-122](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md)) | Feito, sem cópia offline no aparelho e sem carteira digital |
 | 1 | Cliente do C6 no sandbox, salvamento automático, conta de recebimento e painel do evento | A fazer |
 
-São 199 testes automáticos, todos passando no CI.
+São 211 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -63,11 +63,15 @@ Um local novo pode ser cadastrado sem sair do assistente.
 
 ### Assistente — 3. Ingresso
 
-Começa por um modelo (Gratuito, Inteira + Meia ou Só inteira), que só preenche o formulário: nada é salvo sem `Salvar ingresso`. O resumo mostra, por sessão, quantos ingressos ficam à venda.
+Sem ingresso cadastrado, a etapa começa com duas saídas: **Configurar ingressos** ou **Configurar depois**. Configurar depois vai para a revisão; a página pode ser publicada e a venda de ingressos fica fechada até haver um ingresso.
+
+![Etapa Ingresso: configurar agora ou depois](../assets/app/APP-32-ingresso-agora-ou-depois.png)
+
+Cada modelo diz o que carrega antes da escolha: Gratuito (R$ 0,00, sem meia), Inteira + Meia (meia de 50%, todos os tipos, sem limite), Só inteira (sem meia) e Em branco (sem meia). O modelo só preenche o formulário, que mostra o essencial (nome, preço, meia ligada ou não, quantidade por sessão); o resto fica em **Mais opções**, que abre sozinho quando há erro lá dentro. Com o formulário aberto, o botão principal vira `Salvar ingresso e continuar`, e `Salvar e sair` também salva o ingresso: o que foi digitado não se perde. O resumo mostra, por sessão, quantos ingressos ficam à venda.
 
 ![Etapa Ingresso com um ingresso salvo](../assets/app/APP-07-ingresso.png)
 
-Com o modelo Inteira + Meia: meia por percentual ou valor fixo, tipos de meia aceitos, máximo de meias por sessão (a meia de idoso fica fora do máximo), quantidade por sessão limitada à capacidade, período de vendas e visibilidade. Ingressos salvos podem ser editados, duplicados, excluídos (se não tiverem vendas) e reordenados.
+Em Mais opções: descrição, meia por percentual ou valor fixo, tipos de meia aceitos, máximo de meias por sessão (a meia de idoso fica fora do máximo), limite por pedido, período de vendas e visibilidade. A quantidade por sessão fica limitada à capacidade. Ingressos salvos podem ser editados, duplicados, excluídos (se não tiverem vendas) e reordenados.
 
 ![Etapa Ingresso com o modelo Inteira + Meia](../assets/app/APP-08-ingresso-modelo.png)
 
@@ -77,9 +81,13 @@ Erros de preço e de quantidade acima da capacidade. O alerta de 40% de meias da
 
 ### Assistente — 4. Revisar e publicar
 
-À esquerda, o resumo (capa, sessões, local, preços com o cupom de lançamento só no tipo em que ele vale) e os atalhos de edição. À direita, o checklist em dois grupos: **Para publicar** (nome e categoria, ao menos 1 imagem, sessões e local) desativa `Publicar evento`; **Para abrir as vendas** (conta de recebimento, kit, ingresso) não bloqueia a publicação. Abaixo, publicar agora ou agendar, visibilidade e as duas vendas, cada uma fechada, aberta ou por data, com o motivo quando não pode abrir. As datas vêm sugeridas a partir da 1ª sessão: kits 90 dias antes por 30 dias, ingressos 39 dias antes.
+À esquerda, o resumo (capa, sessões, local, preços com o cupom de lançamento só no tipo em que ele vale) e os atalhos de edição. À direita, **O que falta**, por ação: **Para publicar a página** (nome e categoria, ao menos 1 imagem, sessões e local) desativa `Publicar evento`; **Para abrir a venda de kits** (opcional: kit e conta de recebimento) e **Para abrir a venda de ingressos** (ingresso; conta de recebimento só se houver ingresso pago; nenhum kit com desconto a definir) não bloqueiam a publicação. Abaixo, publicar agora ou agendar, visibilidade e as duas vendas, cada uma fechada, aberta ou por data, com o motivo quando não pode abrir. As datas vêm sugeridas a partir da 1ª sessão: kits 90 dias antes por 30 dias, ingressos 39 dias antes.
 
 ![Etapa Revisar e publicar](../assets/app/APP-12-revisar.png)
+
+Junto ao botão, o **efeito da ação** responde "se eu publicar agora, alguém já pode comprar?": onde a página fica visível (vitrine ou só por link, agora ou na data agendada), o que acontece com cada venda (fechada, abre junto com a página, abre em tal data, ou fechada até resolver o motivo) e a frase final ("Ninguém poderá comprar ainda" ou "O público já poderá comprar ingressos"). O quadro é atualizado pelo HTMX ao mudar publicação, visibilidade ou vendas, sem salvar.
+
+![Efeito da publicação junto ao botão](../assets/app/APP-33-efeito-da-publicacao.png)
 
 `Corrigir em …` abre a etapa com o campo marcado e a faixa "Corrigindo a partir da revisão"; `Salvar e voltar à revisão` volta direto ao ⓸.
 
@@ -174,6 +182,7 @@ O painel, o assistente e a compra se ajustam à largura do celular; tabelas larg
 | `/painel/eventos/` | Meus eventos |
 | `/painel/eventos/novo/` | Assistente, etapa 1 de um evento novo |
 | `/painel/eventos/<id>/assistente/1/` a `4/` | Etapas Básico, Data e local, Ingresso e Revisar e publicar; `?revisao=1` abre a etapa para corrigir e voltar à revisão |
+| `/painel/eventos/<id>/assistente/4/efeito/` | Quadro do efeito da publicação, atualizado pelo HTMX (só POST) |
 | `/painel/eventos/<id>/assistente/4/cupom/` | Novo cupom de lançamento (`cupom/<id>/` edita) |
 | `/painel/eventos/<id>/previa/` | Prévia, só para a equipe (`?modo=celular`) |
 | `/painel/eventos/<id>/publicado/` | Evento publicado ou agendado |
@@ -220,10 +229,10 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_regras.py`](../../app/tests/test_regras.py) | Regras que o banco garante: restrições, baixa atômica do estoque, vários cupons num pedido, reserva do pedido, kits, limites do ingresso por sessão, máximo de meias e limite por pedido |
 | [`test_pagamento.py`](../../app/tests/test_pagamento.py) | Confirmação × expiração, aviso de pagamento e criação do Pix, com disputa entre conexões ([HU-050](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md), [HU-053](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md)) |
 | [`test_eventos.py`](../../app/tests/test_eventos.py) | Perfis, Meus eventos, etapas Básico e Data e local (cenários da HU-015) |
-| [`test_ingressos.py`](../../app/tests/test_ingressos.py) | Tipos de entrada iniciais, dinheiro em pt-BR, modelos, validação e lista de ingressos, etapa Ingresso na tela |
+| [`test_ingressos.py`](../../app/tests/test_ingressos.py) | Tipos de entrada iniciais, dinheiro em pt-BR, modelos e o que cada um carrega, validação e lista de ingressos, etapa Ingresso na tela (configurar agora ou depois, continuar salvando o formulário aberto, Mais opções aberto no erro) |
 | [`test_compra.py`](../../app/tests/test_compra.py) | CPF, criar conta, bloqueio do login, redefinir senha, vitrine, carrinho do visitante e da conta, cupom por ingresso, reserva, participantes e política, voltar, expiração, Pix (QR, recusa, banco sem resposta, aviso assinado), pedido gratuito e Meus ingressos |
 | [`test_emissao.py`](../../app/tests/test_emissao.py) | QR assinado (adulterado é recusado), emissão com PDF e um e-mail por participante, repetição sem duplicar, falha no e-mail e na emissão com retomada, fila fora do ar, pedido gratuito, tela Ingresso para entrada, link do e-mail e acesso de outra conta |
-| [`test_publicacao.py`](../../app/tests/test_publicacao.py) | Imagens (recusa com motivo, máximo, capa e ordem), checklist, publicar e agendar com o worker, janelas de venda (requisitos, por data, fechamento manual, auditoria), cupom de lançamento, telas da etapa 4, prévia e página pública |
+| [`test_publicacao.py`](../../app/tests/test_publicacao.py) | Imagens (recusa com motivo, máximo, capa e ordem), pendências por ação, efeito da publicação, publicar e agendar com o worker, janelas de venda (requisitos, por data, fechamento manual, auditoria), cupom de lançamento, telas da etapa 4, prévia e página pública |
 
 ## Como atualizar os prints
 
@@ -237,4 +246,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/assets/app
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-31`; o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-33`; o segundo comando reduz os PNGs.
