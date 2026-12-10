@@ -17,6 +17,10 @@
 
 <a href="../../../assets/telas/K04-regras.png"><img src="../../../assets/telas/K04-regras.png" alt="K04 · Aceite das regras do kit antes de pagar" width="720"></a>
 
+<a href="../../../assets/telas/K04-idealizado.png"><img src="../../../assets/telas/K04-idealizado.png" alt="K04 · Kits na página com Data e local a definir" width="720"></a>
+
+<a href="../../../assets/telas/K04-idealizado-regras.png"><img src="../../../assets/telas/K04-idealizado-regras.png" alt="K04 · Aceite com data e local ainda não definidos" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**

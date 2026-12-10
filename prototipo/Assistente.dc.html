@@ -49,7 +49,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
     <sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
       <section style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 22px">
         <div><h1 style="margin: 0 0 6px; font-family: Inter, Arial, sans-serif; font-size: 26px">Sobre o evento</h1>
-        <p style="margin: 0; color: #5F6C88; font-size: 14px">Só o nome é obrigatório para salvar o rascunho. Para publicar, o evento precisa de ao menos 1 imagem.</p></div>
+        <p style="margin: 0; color: #5F6C88; font-size: 14px">Só o nome é obrigatório para salvar o rascunho e para publicar na fase de kits, sem data e local. A categoria Base vem escolhida e a capa pode ser adicionada depois; com sessões cadastradas, a publicação exige ao menos 1 imagem.</p></div>
         <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Nome do evento *
           <input value="{{ nomeVal }}" onInput="{{ setNome }}" aria-invalid="{{ nomeInvalid }}" style="{{ nomeStyle }}">
           <sc-if value="{{ nomeErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 500; color: #B42318">✗ Informe o nome do evento.</span></sc-if></label>
@@ -130,6 +130,24 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 26px">Data e local</h1>
         <sc-if value="{{ pubAviso }}" hint-placeholder-val="{{ false }}">
           <div role="status" style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5"><strong>Evento publicado com vendas.</strong> Trocar o local ou a data de uma sessão não avisa os compradores, não remaneja e não reembolsa ninguém: o administrador trata isso fora do sistema.</div>
+        </sc-if>
+
+        <sc-if value="{{ escolhaData }}" hint-placeholder-val="{{ true }}">
+        <div role="radiogroup" aria-label="Data e local do evento" style="display: flex; flex-wrap: wrap; gap: 10px">
+          <button onClick="{{ escolherComData }}" role="radio" aria-checked="{{ comDataAria }}" style="{{ comDataStyle }}"><strong>Informar data e local</strong><span style="font-size: 13px; font-weight: 400; color: #5F6C88">Sessões, local e capacidade já confirmados</span></button>
+          <button onClick="{{ escolherSemData }}" role="radio" aria-checked="{{ semDataAria }}" style="{{ semDataStyle }}"><strong>Definir depois</strong><span style="font-size: 13px; font-weight: 400; color: #5F6C88">Evento só idealizado: vende kits antes de escolher local e data</span></button>
+        </div>
+        </sc-if>
+        <sc-if value="{{ semData }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="padding: 16px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font-size: 14px; line-height: 1.55; display: flex; flex-direction: column; gap: 6px">
+            <strong>Data e local a definir</strong>
+            <span>A página pode ser publicada e vender kits; a venda de ingressos só abre depois de informar data, local e capacidade.</span>
+            <span style="color: #5F6C88">A página mostra "A data e o local serão anunciados depois da venda dos kits." Depois da venda dos kits, volte a esta etapa pela edição do evento: o painel mostra os usos de cupons disponíveis para ajudar a escolher o local.</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ comData }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ kitUsosAviso }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="padding: 12px 14px; border-radius: 8px; background: #F4F7FC; border: 1px solid #DDE5F2; font-size: 14px; line-height: 1.5"><strong>{{ kitUsosTxt }}</strong><br><span style="color: #5F6C88">Referência para estimar o público, junto com a estimativa de público avulso. É só informação; não bloqueia o cadastro.</span></div>
         </sc-if>
 
         <div style="display: flex; flex-direction: column; gap: 10px">
@@ -228,6 +246,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 8px; background: #E6EDFA">
           <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px; font-size: 14px"><strong style="color: #1E3A8A">1 ingresso do espetáculo, em qualquer lugar</strong><span style="color: #5F6C88">{{ locInfo }}</span></div>
         </div>
+        </sc-if>
       </section>
     </sc-if>
 
@@ -444,7 +463,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
                 <sc-if value="{{ es.temBloq }}" hint-placeholder-val="{{ false }}"><span style="color: #B54708; font-size: 13px; font-weight: 500">! {{ es.bloq }}</span></sc-if>
               </div>
             </sc-for>
-            <span style="font-size: 13px; color: #5F6C88">Sugestão de datas: kits abrem 90 dias antes da 1ª sessão por 30 dias; ingressos abrem 30 a 40 dias antes. Agendada = abre sozinha na data; Aberta = à venda agora; Fechada = não vende.</span>
+            <span style="font-size: 13px; color: #5F6C88"><sc-if value="{{ sugestaoDatas }}" hint-placeholder-val="{{ true }}">Sugestão de datas: kits abrem 90 dias antes da 1ª sessão por 30 dias; ingressos abrem 30 a 40 dias antes. </sc-if>Agendada = abre sozinha na data; Aberta = à venda agora; Fechada = não vende.</span>
           </div>
         </div>
         <aside style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px; align-self: flex-start">
@@ -467,9 +486,15 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
             </sc-if>
           </div>
           <div style="font-size: 14px; display: flex; flex-direction: column; gap: 4px">
-            <span style="color: #B54708; font-weight: 500">! Ao menos 1 kit · venda de kits</span>
+            <span style="{{ kitCheck.style }}">{{ kitCheck.icon }} Ao menos 1 kit · venda de kits</span>
             <a href="Kits.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; margin-left: 20px; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font-size: 13px; font-weight: 600; text-decoration: none">Criar kit (também depois de publicar)</a>
           </div>
+          <sc-if value="{{ dataLocalPend }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 14px; display: flex; flex-direction: column; gap: 4px">
+              <span style="color: #B54708; font-weight: 500">! Data, local e capacidade · venda de ingressos</span>
+              <button onClick="{{ go2 }}" style="align-self: flex-start; min-height: 36px; padding: 0 10px; margin-left: 20px; border: 0; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Corrigir em Data e local (também depois de publicar)</button>
+            </div>
+          </sc-if>
           <div style="font-size: 14px; display: flex; flex-direction: column; gap: 4px">
             <span style="{{ tktCheck.style }}">{{ tktCheck.icon }} Ao menos 1 ingresso · venda de ingressos</span>
             <sc-if value="{{ tktCheck.pending }}" hint-placeholder-val="{{ false }}">
@@ -558,6 +583,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <div style="flex: 999 1 400px; font-size: 15px; color: #5F6C88; line-height: 1.6"><p style="margin: 0 0 8px"><strong style="color: #0B1533">{{ sessPreview }}</strong> · {{ locCidade }}</p><p style="margin: 0 0 16px">Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.</p><section aria-label="Política de cancelamento" style="padding: 14px 16px; border: 1px solid #DDE5F2; border-radius: 8px; font-size: 14px; color: #0B1533"><strong style="display: block; margin-bottom: 4px">Política de cancelamento</strong><span style="color: #5F6C88">Reembolso em até 7 dias da compra e até 48 h antes da sessão, com a taxa de conveniência. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.)</span></section></div>
         <div style="flex: 1 1 260px; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong>Ingressos</strong>
           <span role="status" style="padding: 8px 10px; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font-size: 13px">{{ prevSale }}</span>
+          <sc-if value="{{ comData }}" hint-placeholder-val="{{ true }}">
           <span style="font-size: 13px; font-weight: 600; color: #5F6C88">1. Escolha a sessão</span>
           <sc-for list="{{ prevSess }}" as="ps" hint-placeholder-count="2">
             <div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid #DDE5F2; border-radius: 6px"><span>{{ ps.label }}</span><span style="color: #047857; font-weight: 600">{{ ps.livre }}</span></div>
@@ -569,6 +595,8 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <sc-if value="{{ hasCoupon }}" hint-placeholder-val="{{ false }}">
             <span style="font-size: 13px; color: #1E3A8A">Com o cupom {{ couponCode }} (vale para {{ valeLabel }})</span>
           </sc-if>
+          </sc-if>
+          <sc-if value="{{ semData }}" hint-placeholder-val="{{ false }}"><span style="color: #5F6C88; line-height: 1.45">A compra de ingressos abre depois que a data e o local forem definidos. Quem comprou kit recebe um e-mail.</span></sc-if>
           <sc-if value="{{ noTickets }}" hint-placeholder-val="{{ false }}"><span style="color: #5F6C88">Nenhum ingresso cadastrado</span></sc-if>
           <span style="font-size: 13px; color: #5F6C88; line-height: 1.45">Crianças até 2 anos não pagam e não precisam de ingresso (no colo do responsável).</span>
           <button disabled style="min-height: 48px; border: 0; border-radius: 6px; background: #CBD5E1; color: #5F6C88; font: inherit; font-weight: 600">Comprar (desativado na prévia)</button></div>
@@ -601,7 +629,7 @@ class Component extends DCLogic {
         { data: 'Sáb 19/12/2026', ini: '16:30', fim: '18:30', port: '15:45', local: 'unifemm' },
         { data: 'Dom 20/12/2026', ini: '16:30', fim: '18:30', port: '15:45', local: 'sede' }],
       tickets: [clone(this.BASE)], form: null, modelo: 'inteiraMeia',
-      pub: false, vendidos: [412, 365], nome: 'Festival Expressar 2026 — Além da Terra do Nunca', cat: 'Base', fix: false, imgFail: false, prevMobile: false, kitOk: false, kitTbd: '',
+      semData: false, kitUsos: 0, pub: false, vendidos: [412, 365], nome: 'Festival Expressar 2026 — Além da Terra do Nunca', cat: 'Base', fix: false, imgFail: false, prevMobile: false, kitOk: false, kitTbd: '',
       cupom: false, preview: false, bank: false, coupon: null, code: 'EXPR10-K7P2', vale: 'ambas'
     };
   }
@@ -780,20 +808,28 @@ class Component extends DCLogic {
     const inteiraEx = hasT ? precoInteira(s.tickets[0]) : 80, meiaEx = hasT ? precoMeia(s.tickets[0]) : 40;
     const ex = (k, rot, v) => rot + ' ' + fmt(v) + ((s.vale === 'ambas' || s.vale === k) ? ' → ' + fmt(v * 0.9) : ' (sem desconto)');
     const BADGE = k => 'display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;' + ({ ok: 'background:#E5F5EC;color:#047857', ag: 'background:#E6EDFA;color:#1E3A8A', off: 'background:#FFF4E0;color:#6B3E00' })[k];
-    const sessOk = s.sessions.length > 0 && !hasDup && !capOver.length;
+    const semData = !!s.semData;
+    const sessOk = semData || (s.sessions.length > 0 && !hasDup && !capOver.length);
     const sessProb = hasDup ? 'data e horário repetidos' : capOver.length ? 'capacidade do evento no ' + capOver[0].nome.split(' — ')[0] + ' acima da capacidade do local' : 'nenhuma sessão';
     const checks = [
       { label: !s.nome.trim() ? 'Nome do evento: falta preencher' : 'Nome do evento', ok: !!s.nome.trim(), action: 'Corrigir em Básico', fix: () => this.setState({ step: 1, fix: true }) },
-      { label: nImg > 0 ? 'Ao menos 1 imagem' : 'Imagem: nenhuma imagem no carrossel', ok: nImg > 0, action: 'Enviar imagem em Básico', fix: () => this.setState({ step: 1, fix: true }) },
-      { label: sessOk ? 'Sessões e locais' : 'Sessões: ' + sessProb, ok: sessOk, action: 'Corrigir em Data e local', fix: () => this.setState({ step: 2, fix: true }) }
+      { label: nImg > 0 ? 'Ao menos 1 imagem' : semData ? 'Imagem: pode ser adicionada depois (fase de kits)' : 'Imagem: nenhuma imagem no carrossel', ok: nImg > 0 || semData, action: 'Enviar imagem em Básico', fix: () => this.setState({ step: 1, fix: true }) },
+      { label: semData ? 'Data e local: a definir (não bloqueia a página)' : sessOk ? 'Sessões e locais' : 'Sessões: ' + sessProb, ok: sessOk, action: 'Corrigir em Data e local', fix: () => this.setState({ step: 2, fix: true }) }
     ].map(c => Object.assign({}, c, { pending: !c.ok, icon: c.ok ? '✓' : '✗', style: 'color:' + (c.ok ? '#047857' : '#B42318') + ';font-weight:500' }));
     const pend = checks.filter(c => c.pending).length;
     const ready = pend === 0;
     const tOk = hasT;
     const bankCheck = { pending: !s.bank, icon: s.bank ? '✓' : '!', style: 'color:' + (s.bank ? '#047857' : '#B54708') + ';font-weight:500' };
+    const kitCheck = { icon: s.kitOk ? '✓' : '!', style: 'color:' + (s.kitOk ? '#047857' : '#B54708') + ';font-weight:500' };
     const tktCheck = { pending: !tOk, icon: tOk ? '✓' : '!', style: 'color:' + (tOk ? '#047857' : '#B54708') + ';font-weight:500' };
 
+    const opt = on => 'flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; min-height: 64px; padding: 12px 16px; border-radius: 8px; font: inherit; font-size: 15px; color: #0B1533; cursor: pointer; background: ' + (on ? '#E6EDFA; border: 2px solid #1D4ED8' : '#FFFFFF; border: 1px solid #CBD5E1');
+    const capTotal = s.sessions.reduce((a, se) => a + capEv(locDe(se)), 0);
     return {
+      semData, comData: !semData, escolhaData: !s.pub, escolherSemData: () => set({ semData: true }), escolherComData: () => set({ semData: false }),
+      semDataStyle: opt(semData), comDataStyle: opt(!semData), semDataAria: semData ? 'true' : 'false', comDataAria: semData ? 'false' : 'true',
+      kitUsosAviso: s.kitUsos > 0, kitUsosTxt: 'Usos de cupons disponíveis: ' + s.kitUsos.toLocaleString('pt-BR') + ' · capacidade total das sessões: ' + capTotal.toLocaleString('pt-BR'),
+      sugestaoDatas: !semData, dataLocalPend: semData,
       nomeVal: s.nome, setNome: e => set({ nome: txt(e) }), nomeErr: !s.nome.trim(), nomeInvalid: s.nome.trim() ? 'false' : 'true',
       nomeStyle: 'min-height:48px;padding:0 14px;border-radius:6px;border:' + (s.nome.trim() ? '1px solid #CBD5E1' : '2px solid #B42318'),
       fixBanner: s.fix && s.step < 4, fixMsg: ready ? 'Tudo certo para publicar.' : 'Falta ' + pend + (pend === 1 ? ' item' : ' itens') + ' para publicar.',
@@ -827,7 +863,7 @@ class Component extends DCLogic {
       locNome: loc.nome, locCap: String(loc.cap), locCidade: loc.cidade,
       locInfo: 'Cada sessão vende até a capacidade do evento no seu local. Não há lugar marcado: o público senta em qualquer lugar.',
       selTitulo: 'Sessão ' + (selIdx + 1), locResumo, capRows,
-      headTitle: s.pub ? 'Editar evento · Festival Expressar 2026' : 'Novo evento', pubAviso: s.pub, sessRows, sessCount: String(s.sessions.length), sessResumo, sessCurta: sessList,
+      headTitle: (s.pub || s.kitUsos) ? 'Editar evento · Festival Expressar 2026' : 'Novo evento', pubAviso: s.pub, sessRows, sessCount: String(s.sessions.length), sessResumo, sessCurta: sessList,
       sessPreview: s.sessions.map(se => se.data + ' às ' + se.ini + ' — ' + locDe(se).nome).join(' · '),
       addSessao: () => {
         const usadas = s.sessions.map(se => se.data);
@@ -862,14 +898,14 @@ class Component extends DCLogic {
       estados: (() => {
         const bKit = [!s.kitOk && 'nenhum kit cadastrado (crie em Kits)', !s.bank && 'conta de recebimento não testada'].filter(Boolean);
         // kitTbd = nome do kit com desconto a definir: bloqueia a venda de ingressos até o desconto ser definido (K03)
-        const bTkt = [!tOk && 'nenhum ingresso cadastrado', !s.bank && hasT && s.tickets.some(t => precoInteira(t) > 0) && 'conta de recebimento não testada', s.kitOk && s.kitTbd && s.kitTbd + ' com desconto a definir — defina em Kits'].filter(Boolean);
+        const bTkt = [semData && 'data e local a definir', semData && !nImg && 'nenhuma imagem do evento', !tOk && 'nenhum ingresso cadastrado', !s.bank && hasT && s.tickets.some(t => precoInteira(t) > 0) && 'conta de recebimento não testada', s.kitOk && s.kitTbd && s.kitTbd + ' com desconto a definir — defina em Kits'].filter(Boolean);
         return [
           { t: 'Página do evento', estado: ready ? 'Publica agora' : 'Bloqueada', badge: BADGE(ready ? 'ok' : 'off'), det: ready ? 'Ao clicar em Publicar, a página fica no ar com as vendas no estado abaixo.' : 'Resolva os itens de "Para publicar".', temBloq: false, bloq: '' },
-          { t: 'Venda de kits', estado: bKit.length ? 'Fechada' : 'Agendada', badge: BADGE(bKit.length ? 'off' : 'ag'), det: 'Por data: 20/09/2026 10:00 a 20/10/2026 23:59.', temBloq: bKit.length > 0, bloq: 'Não pode abrir: ' + bKit.join('; ') + '.' },
-          { t: 'Venda de ingressos', estado: bTkt.length ? 'Fechada' : 'Agendada', badge: BADGE(bTkt.length ? 'off' : 'ag'), det: 'Por data: a partir de 10/11/2026 10:00, até o início de cada sessão. Fechada, a página mostra "Vendas em breve".', temBloq: bTkt.length > 0, bloq: 'Não pode abrir: ' + bTkt.join('; ') + '.' }
+          { t: 'Venda de kits', estado: bKit.length ? 'Fechada' : semData ? 'Pronta para abrir' : 'Agendada', badge: BADGE(bKit.length ? 'off' : 'ag'), det: semData ? 'Manual: sem data do evento, não há sugestão de datas. Abra no painel do evento ou digite as datas.' : 'Por data: 20/09/2026 10:00 a 20/10/2026 23:59.', temBloq: bKit.length > 0, bloq: 'Não pode abrir: ' + bKit.join('; ') + '.' },
+          { t: 'Venda de ingressos', estado: bTkt.length ? 'Fechada' : 'Agendada', badge: BADGE(bTkt.length ? 'off' : 'ag'), det: semData ? 'Não pode ser agendada até haver data e local. A página mostra "Data e local a definir".' : 'Por data: a partir de 10/11/2026 10:00, até o início de cada sessão. Fechada, a página mostra "Vendas em breve".', temBloq: bTkt.length > 0, bloq: 'Não pode abrir: ' + bTkt.join('; ') + '.' }
         ];
       })(),
-      priceRows, checks, tktCheck, bankCheck, setBank: () => this.setState({ bank: true }), tktSaleTxt: tOk ? 'Por data · 10/11/2026 10:00 até o início de cada sessão' : 'Fechada · aguardando o cadastro do ingresso',
+      priceRows, checks, kitCheck, tktCheck, bankCheck, setBank: () => this.setState({ bank: true }), tktSaleTxt: tOk ? 'Por data · 10/11/2026 10:00 até o início de cada sessão' : 'Fechada · aguardando o cadastro do ingresso',
       cupom: s.cupom, openCupom: () => this.setState({ cupom: true }), closeCupom: () => this.setState({ cupom: false }),
       saveCupom: () => this.setState({ cupom: false, coupon: s.code }),
       genCode: () => this.setState({ code: 'EXPR10-' + Math.random().toString(36).slice(2, 6).toUpperCase() }),
@@ -886,7 +922,16 @@ class Component extends DCLogic {
       prevMobStyle: 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #6B4E00;' + (s.prevMobile ? 'background:#6B4E00;color:#FFFFFF' : 'background:transparent;color:#6B4E00'),
       prevFrame: s.prevMobile ? 'width:390px;margin:16px auto;border:8px solid #0B1533;border-radius:28px;overflow:hidden;position:relative;background:#FFFFFF' : 'position:relative',
       prevH1: 'margin:0 0 ' + (s.prevMobile ? '30px' : '18px') + ';padding:0 ' + (s.prevMobile ? '20px' : '56px') + ';color:#FFFFFF;font-family:Inter, Arial, sans-serif;font-size:' + (s.prevMobile ? '22px' : '40px') + ';line-height:1.2',
-      preview: s.preview, openPreview: () => this.setState({ preview: true }), closePreview: () => this.setState({ preview: false })
+      preview: s.preview, openPreview: () => this.setState({ preview: true }), closePreview: () => this.setState({ preview: false }),
+      // Evento só idealizado (HU-015, 10/12/2026): sem sessão, os resumos dizem "Data e local a definir".
+      ...(semData ? {
+        sessResumo: 'Data e local a definir', locResumo: 'a venda de ingressos só abre depois de informar data, local e capacidade', sessCurta: 'data e local a definir',
+        sessPreview: 'Data e local a definir', locCidade: 'A data e o local serão anunciados depois da venda dos kits.',
+        prevSess: [{ label: 'Data e local a definir', livre: 'Você recebe um e-mail quando forem definidos' }],
+        prevSale: 'Kits à venda · Ingressos depois que data e local forem definidos',
+        ticketSummary: hasT ? s.tickets.map(t => t.nome).join(', ') + ' · vale para as sessões cadastradas depois' : 'Nenhum ingresso cadastrado (pode ser depois)',
+        tktSaleTxt: 'Fechada · data e local a definir'
+      } : {})
     };
   }
 }

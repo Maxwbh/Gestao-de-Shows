@@ -28,6 +28,7 @@ package "comunicacao" {
     reembolso_concluido
     cupons_kit
     desconto_kit_definido
+    data_local_definidos
     venda_ingressos_aberta
     lembrete_usos_kit
     cortesia

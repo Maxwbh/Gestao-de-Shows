@@ -11,6 +11,10 @@
 
 <a href="../../../assets/telas/T07.png"><img src="../../../assets/telas/T07.png" alt="T07 · Evento publicado" width="720"></a>
 
+<a href="../../../assets/telas/T05-idealizado.png"><img src="../../../assets/telas/T05-idealizado.png" alt="T05 · Publicar na fase de kits, sem data e local" width="720"></a>
+
+<a href="../../../assets/telas/T06-idealizado.png"><img src="../../../assets/telas/T06-idealizado.png" alt="T06 · Prévia da página com Data e local a definir" width="720"></a>
+
 <!-- /telas -->
 
 <!-- app -->

@@ -698,6 +698,7 @@ CREATE TABLE public.eventos_evento (
     cancelado_por_id bigint,
     categoria_id bigint,
     criado_por_id bigint NOT NULL,
+    data_local_definidos_em timestamp with time zone,
     CONSTRAINT eventos_evento_etapa_assistente_check CHECK ((etapa_assistente >= 0)),
     CONSTRAINT eventos_evento_limite_ingressos_por_pedido_check CHECK ((limite_ingressos_por_pedido >= 0))
 );
