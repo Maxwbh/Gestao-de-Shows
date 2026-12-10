@@ -20,9 +20,10 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Conta do comprador: criar conta com CPF validado e aceite dos termos, confirmação do e-mail, entrar com bloqueio após 5 erros, redefinir senha ([HU-001](../planejamento/historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md), [HU-002](../planejamento/historias/EP01-contas-e-permissoes/HU-002-login-e-recuperacao-de-senha.md)) | Feito, sem login social |
 | 1 | Vitrine sem busca ([HU-040](../planejamento/historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)), página do evento com sessão e quantidades ([HU-042](../planejamento/historias/EP05-vitrine-e-descoberta/HU-042-pagina-do-evento.md)), carrinho do visitante e da conta ([HU-050](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md)), cupom por ingresso ([HU-052](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-052-aplicar-cupom.md)), participantes e política do evento ([HU-051](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-051-dados-dos-participantes.md)) | Feito |
 | 1 | Pix com QR e copia e cola, tela que muda sozinha, aviso assinado do banco, expiração pelo worker ([HU-053](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md), [HU-121](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)), pedido gratuito ([HU-120](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)), Meus ingressos ([HU-060](../planejamento/historias/EP07-area-do-participante/HU-060-meus-ingressos.md)) | Feito, com o banco simulado |
-| 1 | Cliente do C6 no sandbox, emissão do QR do ingresso e envio por e-mail, salvamento automático, conta de recebimento e painel do evento | A fazer |
+| 1 | Emissão do ingresso com QR assinado e PDF, um e-mail por participante, falhas registradas e retomadas pelo worker, tela Ingresso para entrada ([HU-056](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md), [HU-122](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md)) | Feito, sem cópia offline no aparelho e sem carteira digital |
+| 1 | Cliente do C6 no sandbox, salvamento automático, conta de recebimento e painel do evento | A fazer |
 
-São 185 testes automáticos, todos passando no CI.
+São 199 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -142,11 +143,17 @@ Em Pagamento, o resumo e o Pix. Com total de R$ 0,00 (ingresso gratuito ou cupom
 
 ![Pix aguardando pagamento](../assets/app/APP-26-pix.png)
 
-Com o aviso do banco, o pedido é confirmado e os ingressos ficam em "Emitindo ingresso". O QR do ingresso e o e-mail entram na próxima entrega. Se o prazo vencer antes, a tela mostra "Sua reserva expirou", os lugares e os usos de cupom voltam, e o comprador pode pôr os mesmos ingressos de novo no carrinho.
+Com o aviso do banco, o pedido é confirmado e o worker emite os ingressos: cada um ganha um código curto e um QR assinado, e cada participante recebe o seu por e-mail, com o PDF anexo e um link que abre só aquele ingresso, sem precisar de conta. Enquanto isso, a tela mostra "Emitindo ingresso". Se o prazo vencer antes, a tela mostra "Sua reserva expirou", os lugares e os usos de cupom voltam, e o comprador pode pôr os mesmos ingressos de novo no carrinho.
 
 ![Compra confirmada](../assets/app/APP-27-compra-confirmada.png)
 
 ![Meus ingressos](../assets/app/APP-28-meus-ingressos.png)
+
+### Ingresso para entrada
+
+A tela que o participante mostra na portaria: situação (Válido para a entrada, Usado em, Cancelado ou Emitindo ingresso), QR Code, código curto para digitar, dados da sessão e `Baixar PDF`. O comprador passa de um ingresso para outro do pedido (‹ 1 de 3 ›); quem abre pelo link do e-mail vê só o seu. Cancelado ou em emissão, a tela não mostra QR. Se o e-mail falhar, Meus ingressos avisa "Não conseguimos enviar o e-mail. Seu ingresso está aqui." e o worker tenta de novo.
+
+<img src="../assets/app/APP-31-celular-ingresso.png" alt="Ingresso para entrada no celular, com QR Code e código curto" width="300">
 
 ### No celular
 
@@ -177,13 +184,14 @@ O painel, o assistente e a compra se ajustam à largura do celular; tabelas larg
 | `/carrinho/` | Carrinho |
 | `/pedido/<número>/participantes/`, `pagamento/`, `/pedido/<número>/` | Participantes, Pagamento e pedido confirmado |
 | `/meus-ingressos/` | Meus ingressos |
+| `/ingresso/<código>/`, `/ingresso/<código>/pdf/` | Ingresso para entrada e PDF, do dono ou com o link assinado do e-mail (`?a=`) |
 | `/pagamentos/aviso/pix/` | Aviso de pagamento do banco, com assinatura HMAC no cabeçalho `X-Assinatura` |
 | `/saude/` | Situação da aplicação, para o monitoramento |
 | `/suporte/` | Admin do Django, só para suporte técnico |
 
 As telas funcionam sem JavaScript: cada botão envia o formulário com a sua ação. O HTMX já está incluído para as melhorias de interação.
 
-O worker publica os eventos agendados a cada minuto (`eventos.tasks.publicar_agendados`, no beat) e, também a cada minuto, expira reservas e Pix vencidos, devolvendo lugares e usos de cupom (`pedidos.tasks.expirar_vencidos`). A Cobranca-API é escolhida por `COBRANCA_API` (hoje só `simulada`) e o aviso do banco é validado com `COBRANCA_AVISO_SEGREDO`. A abertura das vendas por data é calculada na hora, sem tarefa. As imagens enviadas ficam em `MEDIA_ROOT`; em produção, o servidor web ou um armazenamento externo precisa servi-las (a definir no marco 2).
+O worker publica os eventos agendados a cada minuto (`eventos.tasks.publicar_agendados`, no beat) e, também a cada minuto, expira reservas e Pix vencidos, devolvendo lugares e usos de cupom (`pedidos.tasks.expirar_vencidos`). A emissão roda depois da confirmação (`pedidos.tasks.emitir_pedido`) e, a cada 5 minutos, `pedidos.tasks.retomar_emissoes` retoma emissões paradas e e-mails que falharam. O link do e-mail usa `SITE_URL`. Para rodar sem Redis em desenvolvimento, `CELERY_EAGER=1` faz as tarefas rodarem na hora. A Cobranca-API é escolhida por `COBRANCA_API` (hoje só `simulada`) e o aviso do banco é validado com `COBRANCA_AVISO_SEGREDO`. A abertura das vendas por data é calculada na hora, sem tarefa. As imagens enviadas ficam em `MEDIA_ROOT`; em produção, o servidor web ou um armazenamento externo precisa servi-las (a definir no marco 2).
 
 ## Dados de exemplo
 
@@ -214,11 +222,12 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_eventos.py`](../../app/tests/test_eventos.py) | Perfis, Meus eventos, etapas Básico e Data e local (cenários da HU-015) |
 | [`test_ingressos.py`](../../app/tests/test_ingressos.py) | Tipos de entrada iniciais, dinheiro em pt-BR, modelos, validação e lista de ingressos, etapa Ingresso na tela |
 | [`test_compra.py`](../../app/tests/test_compra.py) | CPF, criar conta, bloqueio do login, redefinir senha, vitrine, carrinho do visitante e da conta, cupom por ingresso, reserva, participantes e política, voltar, expiração, Pix (QR, recusa, banco sem resposta, aviso assinado), pedido gratuito e Meus ingressos |
+| [`test_emissao.py`](../../app/tests/test_emissao.py) | QR assinado (adulterado é recusado), emissão com PDF e um e-mail por participante, repetição sem duplicar, falha no e-mail e na emissão com retomada, fila fora do ar, pedido gratuito, tela Ingresso para entrada, link do e-mail e acesso de outra conta |
 | [`test_publicacao.py`](../../app/tests/test_publicacao.py) | Imagens (recusa com motivo, máximo, capa e ordem), checklist, publicar e agendar com o worker, janelas de venda (requisitos, por data, fechamento manual, auditoria), cupom de lançamento, telas da etapa 4, prévia e página pública |
 
 ## Como atualizar os prints
 
-Com o servidor rodando sobre um banco recém-criado com `dados_demo` (o script altera os dados):
+Com o servidor rodando com `CELERY_EAGER=1` sobre um banco recém-criado com `dados_demo` (o script altera os dados):
 
 ```bash
 node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
@@ -228,4 +237,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/assets/app
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-30`; o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-31`; o segundo comando reduz os PNGs.

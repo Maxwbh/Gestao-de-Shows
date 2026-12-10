@@ -1,0 +1,189 @@
+"""Marco 1, emissão e entrega: QR assinado, PDF, e-mail por participante,
+falhas registradas e reprocessamento (HU-056, HU-060, HU-121, HU-122)."""
+import re
+from datetime import timedelta
+from decimal import Decimal
+from unittest import mock
+
+from django.core import mail
+from django.urls import reverse
+from django.utils import timezone
+
+from comunicacao.models import EnvioEmail, ModeloEmail
+from cupons.models import Cupom
+from pagamentos.models import Cobranca
+from pagamentos.servicos import processar_aviso
+from pedidos import emissao
+from pedidos.models import Ingresso
+from pedidos.tasks import emitir_pedido, retomar_emissoes
+from tests.test_compra import Comprador
+
+
+class CodigoEQr(Comprador):
+    def test_qr_assinado_nao_adivinhavel(self):
+        codigo = emissao.novo_codigo()
+        self.assertEqual(len(codigo), 8)
+        self.assertTrue(set(codigo) <= set(emissao.ALFABETO))
+        token = emissao.token_qr(codigo)
+        self.assertEqual(emissao.verificar_qr(token), codigo)
+        self.assertIsNone(emissao.verificar_qr(token[:-1] + ("0" if token[-1] != "0" else "1")))
+        self.assertIsNone(emissao.verificar_qr(f"GS1.OUTRO123.{token.split('.')[2]}"))
+        self.assertIsNone(emissao.verificar_qr("qualquer coisa"))
+
+    def test_modelo_de_email_criado_na_instalacao(self):
+        modelo = ModeloEmail.objects.get(codigo=ModeloEmail.Codigo.CONFIRMACAO_PEDIDO)
+        self.assertTrue(modelo.sistema)
+        self.assertIn("{link_ingresso}", modelo.corpo)
+
+
+class Pago(Comprador):
+    """Pedido de 2 Inteiras + 1 Meia pago com Pix; a confirmação dispara a emissão depois do commit."""
+
+    def pagar(self, inteiras=2, meias=1):
+        pedido = self.ate_pagamento(inteiras, meias)
+        self.client.post(reverse("pedidos:pagamento", args=[pedido.numero]), {"acao": "pix"})
+        cobranca = Cobranca.objects.get(pedido=pedido)
+        with self.captureOnCommitCallbacks(execute=True):
+            processar_aviso("ev-1", cobranca.id_externo, cobranca.valor_cobrado, {}, timezone.now())
+        return pedido
+
+    def ingressos(self, pedido):
+        return list(Ingresso.objects.filter(item__pedido=pedido).order_by("item_id"))
+
+
+class Emissao(Pago):
+
+    def test_emite_e_envia_um_email_por_participante(self):
+        pedido = self.pagar()
+        ingressos = self.ingressos(pedido)
+        self.assertEqual({i.situacao for i in ingressos}, {"disponivel"})
+        self.assertTrue(all(i.emitido_em for i in ingressos))
+        self.assertEqual([i.codigo_curto for i in ingressos], [emissao.verificar_qr(i.qr_token) for i in ingressos])
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["p1@exemplo.test", "p2@exemplo.test", "p3@exemplo.test"])
+        meia = next(m for m in mail.outbox if m.to == ["p3@exemplo.test"])
+        self.assertIn("Seu ingresso: Festival Expressar 2026", meia.subject)
+        self.assertIn("Leve o documento que comprova a meia-entrada.", meia.body)
+        nome, conteudo, tipo = meia.attachments[0]
+        self.assertEqual((nome, tipo), (f"ingresso-{ingressos[2].codigo_curto}.pdf", "application/pdf"))
+        self.assertTrue(conteudo.startswith(b"%PDF"))
+        self.assertEqual(EnvioEmail.objects.filter(pedido=pedido, situacao="enviado").count(), 3)
+
+    def test_repetir_nao_manda_de_novo_nem_muda_o_qr(self):
+        pedido = self.pagar(1, 0)
+        antes = self.ingressos(pedido)[0]
+        emitir_pedido(pedido.pk)
+        retomar_emissoes()
+        depois = self.ingressos(pedido)[0]
+        self.assertEqual((depois.codigo_curto, depois.qr_token), (antes.codigo_curto, antes.qr_token))
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_falha_no_email_fica_registrada_e_a_varredura_reenvia(self):
+        with mock.patch("pedidos.emissao.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
+            pedido = self.pagar(1, 0)
+        ing = self.ingressos(pedido)[0]
+        self.assertEqual(ing.situacao, "disponivel")
+        envio = EnvioEmail.objects.get(ingresso=ing)
+        self.assertEqual((envio.situacao, envio.tentativas, envio.erro), ("falhou", 1, "OSError: SMTP fora do ar"))
+        tela = self.client.get(reverse("pedidos:meus_ingressos"))
+        self.assertContains(tela, "Não conseguimos enviar o e-mail. Seu ingresso está aqui.")
+        self.assertContains(tela, "Abrir ingresso")
+        self.assertEqual(retomar_emissoes(), {"emitidos": 0, "reenviados": 1})
+        envio.refresh_from_db()
+        self.assertEqual((envio.situacao, envio.tentativas), ("enviado", 2))
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_falha_na_emissao_e_retomada_com_o_mesmo_qr(self):
+        with mock.patch("pedidos.emissao.pdf", side_effect=ValueError("fonte")):
+            pedido = self.pagar(1, 0)
+        ing = self.ingressos(pedido)[0]
+        self.assertEqual((ing.situacao, ing.erro_emissao, ing.tentativas_emissao), ("falha", "ValueError: fonte", 1))
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertContains(self.client.get(reverse("pedidos:meus_ingressos")), "Emitindo ingresso")
+        # A varredura só pega o que está parado há 2 minutos.
+        self.assertEqual(retomar_emissoes()["emitidos"], 0)
+        Ingresso.objects.filter(pk=ing.pk).update(atualizado_em=timezone.now() - timedelta(minutes=3))
+        self.assertEqual(retomar_emissoes()["emitidos"], 1)
+        novo = Ingresso.objects.get(pk=ing.pk)
+        self.assertEqual((novo.situacao, novo.erro_emissao, novo.qr_token), ("disponivel", "", ing.qr_token))
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_fila_fora_do_ar_nao_desfaz_a_confirmacao(self):
+        with mock.patch("pedidos.tasks.emitir_pedido.delay", side_effect=ConnectionError("redis")):
+            pedido = self.pagar(1, 0)
+        pedido.refresh_from_db()
+        self.assertEqual(pedido.situacao, "confirmado")
+        ing = self.ingressos(pedido)[0]
+        self.assertEqual(ing.situacao, "emitindo")
+        Ingresso.objects.filter(pk=ing.pk).update(atualizado_em=timezone.now() - timedelta(minutes=3))
+        self.assertEqual(retomar_emissoes()["emitidos"], 1)
+
+    def test_pedido_gratuito_tambem_emite(self):
+        cupom = Cupom.objects.create(codigo="CORTESIA", origem="promocional", tipo_desconto="gratuito")
+        cupom.eventos.add(self.e)
+        pedido = self.ate_pagamento(1, 0, codigo="CORTESIA")
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("pedidos:pagamento", args=[pedido.numero]), {"acao": "confirmar"})
+        self.assertEqual(self.ingressos(pedido)[0].situacao, "disponivel")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(pedido.total if pedido.total else Decimal("0"), Decimal("0"))
+
+
+class IngressoParaEntrada(Pago):
+    def setUp(self):
+        super().setUp()
+        self.pedido = self.pagar()
+        self.ings = self.ingressos(self.pedido)
+
+    def test_tela_com_qr_situacao_e_1_de_3(self):
+        r = self.client.get(reverse("pedidos:ingresso", args=[self.ings[0].codigo_curto]))
+        self.assertContains(r, "Válido para a entrada")
+        self.assertContains(r, "<svg")
+        self.assertContains(r, "1 de 3")
+        self.assertContains(r, self.ings[0].codigo_curto)
+        self.assertContains(r, "Participante 1")
+        self.assertContains(r, reverse("pedidos:ingresso", args=[self.ings[1].codigo_curto]))
+        self.assertContains(r, "Baixe o PDF para abrir sem internet")
+        meia = self.client.get(reverse("pedidos:ingresso", args=[self.ings[2].codigo_curto]))
+        self.assertContains(meia, "3 de 3")
+        self.assertContains(meia, "Leve o documento que comprova a meia-entrada.")
+
+    def test_baixar_pdf(self):
+        r = self.client.get(reverse("pedidos:ingresso_pdf", args=[self.ings[0].codigo_curto]))
+        self.assertEqual(r["Content-Type"], "application/pdf")
+        self.assertIn(f'filename="ingresso-{self.ings[0].codigo_curto}.pdf"', r["Content-Disposition"])
+        self.assertTrue(r.content.startswith(b"%PDF"))
+
+    def test_link_do_email_abre_sem_conta_so_aquele_ingresso(self):
+        self.client.logout()
+        corpo = next(m for m in mail.outbox if m.to == ["p2@exemplo.test"]).body
+        link = re.search(r"http://localhost:8000(/ingresso/\S+)", corpo).group(1)
+        r = self.client.get(link)
+        self.assertContains(r, "Participante 2")
+        self.assertNotContains(r, "de 3")
+        chave = link.split("?a=")[1]
+        pdf = self.client.get(reverse("pedidos:ingresso_pdf", args=[self.ings[1].codigo_curto]) + f"?a={chave}")
+        self.assertEqual(pdf.status_code, 200)
+        outro = self.client.get(reverse("pedidos:ingresso", args=[self.ings[0].codigo_curto]) + f"?a={chave}")
+        self.assertEqual(outro.status_code, 302)
+        self.assertIn(reverse("login"), outro.url)
+
+    def test_outra_conta_nao_abre(self):
+        self.client.force_login(self.comprador("outra@exemplo.test", cpf="11144477735"))
+        self.assertEqual(self.client.get(reverse("pedidos:ingresso", args=[self.ings[0].codigo_curto])).status_code, 404)
+
+    def test_cancelado_e_emitindo_sem_qr(self):
+        Ingresso.objects.filter(pk=self.ings[0].pk).update(situacao="cancelado")
+        r = self.client.get(reverse("pedidos:ingresso", args=[self.ings[0].codigo_curto]))
+        self.assertContains(r, "Cancelado")
+        self.assertNotContains(r, "<svg")
+        Ingresso.objects.filter(pk=self.ings[1].pk).update(situacao="emitindo")
+        r = self.client.get(reverse("pedidos:ingresso", args=[self.ings[1].codigo_curto]))
+        self.assertContains(r, "você não precisa fazer nada")
+        self.assertNotContains(r, "<svg")
+        self.assertEqual(self.client.get(reverse("pedidos:ingresso_pdf", args=[self.ings[1].codigo_curto])).status_code, 404)
+
+    def test_meus_ingressos_e_compra_confirmada_com_os_botoes(self):
+        tela = self.client.get(reverse("pedidos:meus_ingressos"))
+        self.assertContains(tela, "Abrir ingresso", count=3)
+        self.assertContains(tela, "Baixar PDF", count=3)
+        self.assertContains(self.client.get(reverse("pedidos:pedido", args=[self.pedido.numero])), "Abrir ingresso", count=3)

@@ -1,0 +1,285 @@
+"""Emissão e entrega do ingresso (HU-056, HU-121, HU-122).
+
+1. Na confirmação do pedido (mesma transação), cada item ganha um Ingresso
+   ``emitindo`` com o código curto e o QR assinado já definidos.
+2. Depois do commit, a tarefa ``emitir_pedido`` gera o PDF de cada ingresso
+   e o marca ``disponivel``; falha → ``falha`` com o erro. O código e o QR
+   nunca mudam numa nova tentativa.
+3. Em seguida, cada participante recebe o próprio ingresso por e-mail, com o
+   PDF anexo e o link para abrir. Cada envio fica em ``EnvioEmail``, separado
+   da emissão: e-mail que falha não tira o ingresso de Meus ingressos.
+4. A varredura ``retomar_emissoes`` (beat, 5 min) pega emissões paradas ou com
+   falha e e-mails que falharam.
+
+O PDF é gerado na hora em que é pedido (download ou anexo), a partir dos dados
+gravados: assim não fica arquivo de ingresso exposto em MEDIA.
+"""
+import io
+import logging
+import secrets
+from datetime import timedelta
+
+import segno
+from django.conf import settings
+from django.core import signing
+from django.core.mail import EmailMessage
+from django.db import transaction
+from django.db.models import F
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.crypto import constant_time_compare, salted_hmac
+from django.utils.formats import date_format
+
+from comunicacao.models import EnvioEmail, ModeloEmail
+
+from .models import Ingresso
+
+log = logging.getLogger(__name__)
+
+PREFIXO = "GS1"
+ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # sem 0/O, 1/I/L: lido em voz alta na portaria (HU-071)
+SAL_QR = "pedidos.qr"
+SAL_ACESSO = "pedidos.ingresso.acesso"
+MAX_TENTATIVAS_EMISSAO = 10
+MAX_TENTATIVAS_EMAIL = 5
+
+
+# --- Código curto e QR assinado ---
+
+def novo_codigo():
+    return "".join(secrets.choice(ALFABETO) for _ in range(8))
+
+
+def _assinatura(codigo):
+    return salted_hmac(SAL_QR, codigo, algorithm="sha256").hexdigest()[:32]
+
+
+def token_qr(codigo):
+    """Conteúdo do QR: prefixo, código curto e HMAC. Não dá para adivinhar sem a chave."""
+    return f"{PREFIXO}.{codigo}.{_assinatura(codigo)}"
+
+
+def verificar_qr(token):
+    """Código curto, se a assinatura confere; senão None (portaria, HU-070)."""
+    partes = (token or "").strip().split(".")
+    if len(partes) != 3 or partes[0] != PREFIXO:
+        return None
+    return partes[1] if constant_time_compare(partes[2], _assinatura(partes[1])) else None
+
+
+def dados_novo_ingresso():
+    codigo = novo_codigo()
+    return {"codigo_curto": codigo, "qr_token": token_qr(codigo)}
+
+
+# --- Link de acesso do e-mail (o participante pode não ter conta) ---
+
+def link_acesso(ingresso):
+    chave = signing.dumps(ingresso.pk, salt=SAL_ACESSO)
+    return f"{settings.SITE_URL}{reverse('pedidos:ingresso', args=[ingresso.codigo_curto])}?a={chave}"
+
+
+def acesso_valido(ingresso, chave):
+    try:
+        return signing.loads(chave or "", salt=SAL_ACESSO) == ingresso.pk
+    except signing.BadSignature:
+        return False
+
+
+# --- Textos do ingresso ---
+
+def detalhes(ingresso):
+    sessao = ingresso.sessao
+    local = sessao.local
+    item = ingresso.item
+    return {
+        "evento": sessao.evento.nome,
+        "sessao": date_format(timezone.localtime(sessao.inicio), "l, d/m/Y \\à\\s H:i"),
+        "abertura": date_format(timezone.localtime(sessao.abertura_portoes), "H:i") if sessao.abertura_portoes else "a confirmar",
+        "local": f"{local.nome} — {local.logradouro}{', ' + local.numero if local.numero else ''}, {local.cidade}/{local.uf}",
+        "tipo": item.tipo_entrada.nome,
+        "participante": ingresso.participante_nome,
+        "codigo": ingresso.codigo_curto,
+        "pedido": item.pedido.numero,
+        "meia": ingresso.eh_meia,
+    }
+
+
+def situacao_texto(ingresso):
+    if ingresso.situacao == Ingresso.Situacao.DISPONIVEL:
+        return "Válido para a entrada"
+    if ingresso.situacao == Ingresso.Situacao.USADO:
+        entrada = getattr(ingresso, "entrada", None)
+        quando = entrada.registrada_em if entrada else ingresso.atualizado_em
+        return f"Usado em {date_format(timezone.localtime(quando), 'd/m \\à\\s H:i')}"
+    if ingresso.situacao == Ingresso.Situacao.CANCELADO:
+        return "Cancelado"
+    return "Emitindo ingresso"
+
+
+def mostra_qr(ingresso):
+    return ingresso.situacao in (Ingresso.Situacao.DISPONIVEL, Ingresso.Situacao.USADO)
+
+
+# --- PDF ---
+
+def _latin1(texto):
+    """As fontes padrão do PDF são Latin-1: troca o que não cabe (travessão, aspas curvas)."""
+    trocas = {"—": "-", "–": "-", "“": '"', "”": '"', "’": "'", "…": "...", "·": "-"}
+    texto = "".join(trocas.get(c, c) for c in str(texto))
+    return texto.encode("latin-1", "replace").decode("latin-1")
+
+
+def pdf(ingresso):
+    """PDF do ingresso, com o mesmo conteúdo da tela (HU-056). Devolve bytes."""
+    from fpdf import FPDF
+
+    d = detalhes(ingresso)
+    doc = FPDF(format="A4", unit="mm")
+    doc.set_title(_latin1(f"Ingresso {d['codigo']} - {d['evento']}"))
+    doc.set_author("Gestão de Shows")
+    doc.add_page()
+    doc.set_auto_page_break(False)
+    doc.set_font("Helvetica", "B", 20)
+    doc.multi_cell(0, 10, _latin1(d["evento"]), new_x="LMARGIN", new_y="NEXT")
+    doc.set_font("Helvetica", "", 12)
+    doc.cell(0, 8, _latin1(d["sessao"]), new_x="LMARGIN", new_y="NEXT")
+    doc.ln(4)
+    if mostra_qr(ingresso):
+        png = io.BytesIO()
+        segno.make(ingresso.qr_token, error="q").save(png, kind="png", scale=10, border=2)
+        png.seek(0)
+        doc.image(png, x=55, w=100, h=100)
+    else:
+        doc.set_font("Helvetica", "B", 16)
+        doc.cell(0, 20, _latin1(situacao_texto(ingresso)), align="C", new_x="LMARGIN", new_y="NEXT")
+    doc.set_font("Courier", "B", 18)
+    doc.cell(0, 10, d["codigo"], align="C", new_x="LMARGIN", new_y="NEXT")
+    doc.ln(4)
+    for rotulo, valor in (("Participante", d["participante"]), ("Tipo", d["tipo"]), ("Abertura dos portões", d["abertura"]),
+                          ("Local", d["local"]), ("Pedido", f"#{d['pedido']}"), ("Situação", situacao_texto(ingresso))):
+        doc.set_font("Helvetica", "B", 11)
+        doc.cell(48, 7, _latin1(rotulo))
+        doc.set_font("Helvetica", "", 11)
+        doc.multi_cell(0, 7, _latin1(valor), new_x="LMARGIN", new_y="NEXT")
+    if d["meia"]:
+        doc.ln(3)
+        doc.set_font("Helvetica", "B", 11)
+        doc.multi_cell(0, 7, _latin1("Leve o documento que comprova a meia-entrada."), new_x="LMARGIN", new_y="NEXT")
+    doc.ln(6)
+    doc.set_font("Helvetica", "", 9)
+    doc.multi_cell(0, 5, _latin1("Um ingresso = uma pessoa = uma entrada. Não compartilhe o QR Code: a primeira leitura vale. "
+                                 "O comprovante de pagamento não serve para entrar."), new_x="LMARGIN", new_y="NEXT")
+    return bytes(doc.output())
+
+
+# --- Emissão ---
+
+def _carregar(ingresso_id):
+    return Ingresso.objects.select_related(
+        "sessao__evento_local__evento", "sessao__evento_local__local", "item__tipo_entrada", "item__pedido"
+    ).get(pk=ingresso_id)
+
+
+def emitir(ingresso_id):
+    """Emite um ingresso ``emitindo`` ou ``falha``. Devolve True se ficou disponível."""
+    if Ingresso.objects.filter(pk=ingresso_id, situacao__in=["emitindo", "falha"]).update(
+            tentativas_emissao=F("tentativas_emissao") + 1) != 1:
+        return Ingresso.objects.filter(pk=ingresso_id, situacao="disponivel").exists()
+    ingresso = _carregar(ingresso_id)
+    try:
+        pdf(ingresso)  # confere que o ingresso pode ser gerado com os dados gravados
+    except Exception as erro:  # noqa: BLE001 — qualquer erro vira falha reprocessável (HU-122)
+        log.exception("emissao_falhou ingresso=%s", ingresso_id)
+        Ingresso.objects.filter(pk=ingresso_id, situacao__in=["emitindo", "falha"]).update(
+            situacao="falha", erro_emissao=f"{type(erro).__name__}: {erro}"[:2000])
+        return False
+    return Ingresso.objects.filter(pk=ingresso_id, situacao__in=["emitindo", "falha"]).update(
+        situacao="disponivel", emitido_em=timezone.now(), erro_emissao="") == 1
+
+
+def _modelo():
+    modelo, _ = ModeloEmail.objects.get_or_create(
+        codigo=ModeloEmail.Codigo.CONFIRMACAO_PEDIDO,
+        defaults={"nome": "Confirmação do pedido com ingresso", "assunto": "Seu ingresso: {evento} · {sessao}",
+                  "corpo": "Olá, {nome}.\n\nSeu ingresso para {evento} ({sessao}): {link_ingresso}\n", "sistema": True},
+    )
+    return modelo
+
+
+def _preencher(texto, valores):
+    for chave, valor in valores.items():
+        texto = texto.replace("{" + chave + "}", str(valor))
+    return texto
+
+
+def enviar(ingresso_id):
+    """Manda o ingresso ao participante, uma vez (HU-056). Devolve a situação do envio."""
+    ingresso = _carregar(ingresso_id)
+    if ingresso.situacao != Ingresso.Situacao.DISPONIVEL:
+        return None
+    modelo = _modelo()
+    d = detalhes(ingresso)
+    valores = {**d, "nome": d["participante"], "link_ingresso": link_acesso(ingresso),
+               "aviso_meia": "\nLeve o documento que comprova a meia-entrada.\n" if d["meia"] else ""}
+    assunto = _preencher(modelo.assunto, valores)[:200]
+    envio, _ = EnvioEmail.objects.get_or_create(
+        chave_idempotencia=f"ingresso:{ingresso.pk}:confirmacao",
+        defaults={"modelo": modelo, "destinatario_email": ingresso.participante_email, "usuario": ingresso.item.pedido.comprador,
+                  "evento": ingresso.sessao.evento, "pedido": ingresso.item.pedido, "ingresso": ingresso, "assunto": assunto},
+    )
+    with transaction.atomic():
+        # A linha fica bloqueada durante o envio: dois workers não mandam o mesmo e-mail.
+        envio = EnvioEmail.objects.select_for_update().get(pk=envio.pk)
+        if envio.situacao == EnvioEmail.Situacao.ENVIADO:
+            return envio.situacao
+        envio.tentativas += 1
+        try:
+            mensagem = EmailMessage(assunto, _preencher(modelo.corpo, valores), to=[envio.destinatario_email])
+            mensagem.attach(f"ingresso-{ingresso.codigo_curto}.pdf", pdf(ingresso), "application/pdf")
+            mensagem.send()
+        except Exception as erro:  # noqa: BLE001 — falha de envio fica registrada e é retomada (HU-122)
+            log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)
+            envio.situacao, envio.erro = EnvioEmail.Situacao.FALHOU, f"{type(erro).__name__}: {erro}"[:2000]
+        else:
+            envio.situacao, envio.erro, envio.enviado_em = EnvioEmail.Situacao.ENVIADO, "", timezone.now()
+        envio.save(update_fields=["situacao", "erro", "enviado_em", "tentativas"])
+    return envio.situacao
+
+
+def emitir_e_enviar(pedido_id):
+    resultado = {"emitidos": 0, "enviados": 0}
+    for pk in Ingresso.objects.filter(item__pedido_id=pedido_id).order_by("pk").values_list("pk", flat=True):
+        if emitir(pk):
+            resultado["emitidos"] += 1
+            if enviar(pk) == EnvioEmail.Situacao.ENVIADO:
+                resultado["enviados"] += 1
+    return resultado
+
+
+def retomar(agora=None):
+    """Varredura (HU-122): emissões paradas há 2 min ou com falha, e e-mails que falharam."""
+    agora = agora or timezone.now()
+    parados = Ingresso.objects.filter(
+        situacao__in=["emitindo", "falha"], atualizado_em__lte=agora - timedelta(minutes=2),
+        tentativas_emissao__lt=MAX_TENTATIVAS_EMISSAO,
+    ).values_list("pk", flat=True)[:200]
+    emitidos = sum(1 for pk in list(parados) if emitir(pk) and enviar(pk) is not None)
+    falhos = EnvioEmail.objects.filter(
+        situacao=EnvioEmail.Situacao.FALHOU, ingresso__isnull=False, tentativas__lt=MAX_TENTATIVAS_EMAIL
+    ).values_list("ingresso_id", flat=True)[:200]
+    reenviados = sum(1 for pk in list(falhos) if enviar(pk) == EnvioEmail.Situacao.ENVIADO)
+    return {"emitidos": emitidos, "reenviados": reenviados}
+
+
+def agendar(pedido_id):
+    """Depois do commit da confirmação: põe a emissão na fila. Se a fila falhar, a varredura retoma."""
+    from .tasks import emitir_pedido
+
+    def _enfileirar():
+        try:
+            emitir_pedido.delay(pedido_id)
+        except Exception:  # noqa: BLE001
+            log.exception("fila_indisponivel pedido=%s", pedido_id)
+
+    transaction.on_commit(_enfileirar)

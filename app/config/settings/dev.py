@@ -8,3 +8,5 @@ from .base import *  # noqa: E402,F403
 DEBUG = True
 STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}  # noqa: F405
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# Sem Redis (demonstração local): CELERY_EAGER=1 roda as tarefas na hora, no próprio processo.
+CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_EAGER") == "1"

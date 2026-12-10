@@ -12,4 +12,6 @@ urlpatterns = [
     path("pedido/<int:numero>/situacao/", views.situacao, name="situacao"),
     path("pedido/<int:numero>/", views.pedido, name="pedido"),
     path("meus-ingressos/", views.meus_ingressos, name="meus_ingressos"),
+    path("ingresso/<str:codigo>/", views.ingresso, name="ingresso"),
+    path("ingresso/<str:codigo>/pdf/", views.ingresso_pdf, name="ingresso_pdf"),
 ]

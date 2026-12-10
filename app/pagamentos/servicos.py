@@ -124,15 +124,17 @@ def processar_aviso(chave_evento, txid, valor_pago, payload, agora):
 def _efeitos_da_confirmacao(pedido_id):
     """Na mesma transação da confirmação: usos de cupom confirmados e um Ingresso
     ``emitindo`` por item (HU-120, HU-121). A emissão (QR e e-mail) segue depois."""
+    from pedidos import emissao
+
     UsoCupom.objects.filter(pedido_id=pedido_id, situacao="reservado").update(situacao="confirmado")
     for item in Pedido.objects.get(pk=pedido_id).itens.filter(tipo="ingresso").select_related("tipo_entrada"):
         Ingresso.objects.create(
-            item=item, sessao_id=item.sessao_id, codigo_curto=secrets.token_hex(4).upper(),
-            qr_token=secrets.token_urlsafe(32), participante_nome=item.participante_nome,
+            item=item, sessao_id=item.sessao_id, participante_nome=item.participante_nome,
             participante_email=item.participante_email, eh_meia=item.tipo_entrada.eh_meia_entrada,
+            **emissao.dados_novo_ingresso(),
         )
     # Pedido de kit: aqui entram os cupons do kit (HU-164), na mesma transação.
-    # transaction.on_commit(lambda: fila.enfileirar_emissao(pedido_id))
+    emissao.agendar(pedido_id)
 
 
 def confirmar_gratuito(pedido_id, agora):
