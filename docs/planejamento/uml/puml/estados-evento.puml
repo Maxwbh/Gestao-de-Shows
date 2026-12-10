@@ -1,16 +1,22 @@
 @startuml estados-evento
 !include estilo.iuml
-title Estados — Evento (HU-011, HU-012, HU-017, HU-018)
+title Estados — Evento (HU-011, HU-012, HU-015, HU-017, HU-018)
 hide empty description
 
 state "Rascunho" as rascunho
-state "Publicado" as publicado
+state "Publicado" as publicado {
+  state "Data e local a definir" as idealizado
+  state "Data e local definidos" as definido
+  [*] --> idealizado : sem sessão\n(fase de kits)
+  [*] --> definido : com sessões
+  idealizado --> definido : 1ª sessão cadastrada\n(data_local_definidos_em;\ne-mail aos titulares de kit)
+}
 state "Vendas encerradas" as encerradas
 state "Realizado" as realizado
 state "Cancelado" as cancelado
 
 [*] --> rascunho : criar no assistente
-rascunho --> publicado : publicar\n(checklist completo, HU-143)
+rascunho --> publicado : publicar\n(fase de kits: só o nome;\ncom sessões: categoria e imagem, HU-143)
 publicado --> encerradas : fim das vendas
 encerradas --> realizado : depois da última sessão
 publicado --> cancelado : cancelar (HU-018)
@@ -18,7 +24,11 @@ encerradas --> cancelado : cancelar (HU-018)
 realizado --> [*]
 cancelado --> [*]
 
-note right of publicado
+note bottom of publicado
+  Venda de kits abre em qualquer subestado.
+  Venda de ingressos só abre com data e local
+  definidos (sessão, local, capacidade e imagem).
+  Informar data e local pela 1ª vez não é adiamento.
   Adiar (HU-017) muda as datas das sessões
   e mantém o status; abre reembolsos
   com origem "adiamento".

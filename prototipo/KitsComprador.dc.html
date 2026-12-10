@@ -58,14 +58,17 @@ input{font:inherit;font-size:15px;color:#0B1533}
     <!-- K04 · Kits na página do evento -->
     <sc-if value="{{ isPage }}" hint-placeholder-val="{{ true }}">
       <div>
-        <div class="demo"><span>Demonstração · venda de kits:</span><sc-for list="{{ kitSaleOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+        <div class="demo"><span>Demonstração · venda de kits:</span><sc-for list="{{ kitSaleOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for><span>Evento:</span><sc-for list="{{ dataOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
         <a href="Comprador.dc.html" style="font-size: 14px; text-decoration: none">← Eventos</a>
-        <span style="display: block; margin-top: 8px; font-size: 13px; font-weight: 600; color: #5F6C88">Festival Expressar 2026 — Além da Terra do Nunca · Sáb 19/12 e Dom 20/12 · 16:30 (portões 15:45) · UNIFEMM — Auditório principal</span>
+        <span style="display: block; margin-top: 8px; font-size: 13px; font-weight: 600; color: #5F6C88">{{ evHeader }}</span>
         <h1 style="margin: 4px 0 6px; font-size: 30px">Kits e pacotes</h1>
         <p style="margin: 0 0 14px; font-size: 15px; color: #5F6C88">{{ kitSaleLine }}</p>
+        <sc-if value="{{ semData }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="margin: 0 0 16px; padding: 14px 16px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font-size: 14px; line-height: 1.5"><strong>Data e local a definir.</strong> O kit ajuda a financiar a produção do espetáculo: a data e o local serão anunciados depois da venda dos kits. Você recebe um e-mail quando forem definidos.</div>
+        </sc-if>
         <ol aria-label="Como funciona o kit" style="list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
           <li class="card" style="padding: 12px 14px; font-size: 14px; line-height: 1.45"><strong style="display: block; color: #1D4ED8; font-size: 13px">1 · Compre o kit</strong>Você recebe cupons de desconto com usos, não ingressos.</li>
-          <li class="card" style="padding: 12px 14px; font-size: 14px; line-height: 1.45"><strong style="display: block; color: #1D4ED8; font-size: 13px">2 · Use os cupons na compra</strong>A partir de 10/11 às 10:00, cada uso vale 1 ingresso Inteira na sessão que você escolher, em uma ou várias compras.</li>
+          <li class="card" style="padding: 12px 14px; font-size: 14px; line-height: 1.45"><strong style="display: block; color: #1D4ED8; font-size: 13px">2 · Use os cupons na compra</strong>{{ passo2 }}, cada uso vale 1 ingresso Inteira na sessão que você escolher, em uma ou várias compras.</li>
           <li class="card" style="padding: 12px 14px; font-size: 14px; line-height: 1.45"><strong style="display: block; color: #1D4ED8; font-size: 13px">3 · Receba o ingresso</strong>Com a compra confirmada, o Ingresso para entrada (QR Code) aparece em Meus ingressos.</li>
         </ol>
         <div style="display: grid; grid-template-columns: minmax(0, 560px); gap: 16px">
@@ -78,7 +81,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
               <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap"><strong style="font-size: 26px">{{ k.priceTxt }}</strong><span style="font-size: 13px; color: #5F6C88">preço total do kit · Pix ou cartão em até 12x</span></div>
               <strong style="font-size: 15px">{{ k.comp }}</strong>
               <span style="font-size: 14px; line-height: 1.45; color: #5F6C88">{{ k.detail }}</span>
-              <span style="font-size: 14px; line-height: 1.45"><strong>Uso dos cupons:</strong> de 10/11/2026 às 10:00 (abertura da venda de ingressos) até o fim das vendas. Desconto calculado sobre o preço do ingresso no momento da compra.</span>
+              <span style="font-size: 14px; line-height: 1.45"><strong>Uso dos cupons:</strong> {{ usoCupons }} até o fim das vendas. Desconto calculado sobre o preço do ingresso no momento da compra.</span>
               <div style="padding: 10px 12px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 13px; line-height: 1.5"><strong>O kit não reserva lugar:</strong> cada uso do cupom compra 1 ingresso Inteira na sessão que você escolher.</div>
               <span style="font-size: 13px; color: #5F6C88">{{ k.stockTxt }}</span>
               <button onClick="{{ k.buy }}" style="{{ k.btnStyle }}">{{ k.btn }}</button>
@@ -120,7 +123,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
               </div>
             </sc-if>
             <sc-if value="{{ before }}" hint-placeholder-val="{{ false }}">
-              <div role="status" style="margin-bottom: 14px; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px"><strong>A venda de ingressos abre em 10/11 às 10:00.</strong> Seus cupons ficam guardados aqui até lá.</div>
+              <div role="status" style="margin-bottom: 14px; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px">{{ beforeTxt }}</div>
             </sc-if>
             <sc-if value="{{ regenBox }}" hint-placeholder-val="{{ false }}">
               <div role="status" style="margin-bottom: 14px; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5"><strong>Novo código para o seu cupom de 100%.</strong> Em 04/12/2026 a organização finalizou EXPR26-A3F8L e gerou EXPR26-Q7M4T com os 3 usos restantes. Enviamos um e-mail para você. Use o novo código; o antigo não aceita novos usos.</div>
@@ -143,7 +146,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                   <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
                     <strong style="font-size: 15px">{{ c.usage }}</strong>
                     <div role="img" aria-label="{{ c.usage }}" style="flex: 1; min-width: 200px; height: 10px; border-radius: 999px; background: #E6EDFA; overflow: hidden"><div style="{{ c.bar }}"></div></div>
-                    <sc-if value="{{ c.wait }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: #0B3B5C; padding: 8px 12px; background: #E6F3FA; border-radius: 6px">A venda de ingressos abre em 10/11 às 10:00</span></sc-if>
+                    <sc-if value="{{ c.wait }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: #0B3B5C; padding: 8px 12px; background: #E6F3FA; border-radius: 6px">{{ beforeCurto }}</span></sc-if>
                   </div>
                   <table style="width: 100%; border-collapse: collapse; font-size: 14px">
                     <thead><tr style="text-align: left; color: #5F6C88; background: #F4F7FC"><th style="padding: 8px 12px; font-weight: 600">Data</th><th style="padding: 8px 12px; font-weight: 600">Quem usou</th><th style="padding: 8px 12px; font-weight: 600">Sessão</th><th style="padding: 8px 12px; font-weight: 600">Pedido</th><th style="padding: 8px 12px; font-weight: 600">Usos</th></tr></thead>
@@ -376,7 +379,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <div style="display: flex; gap: 8px"><sc-for list="{{ kitPayOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
             <span style="font-size: 13px; color: #5F6C88">{{ kitPayHint }}</span>
             <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid #DDE5F2; border-radius: 8px; background: #F9FAFB">
-              <button onClick="{{ toggleKitAceite }}" role="checkbox" aria-checked="{{ kitAceiteAria }}" style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 4px 0; border: 0; background: transparent; font: inherit; font-size: 13px; line-height: 1.5; color: #0B1533; text-align: left; cursor: pointer"><span aria-hidden="true" style="{{ kitAceiteBox }}">{{ kitAceiteMark }}</span><span><strong>Li e aceito:</strong> cada uso vale 1 Inteira, em qualquer sessão, da abertura da venda de ingressos até o fim das vendas; sem taxa de conveniência; usos não gastos expiram; reembolso do kit só sem nenhum uso.</span></button>
+              <button onClick="{{ toggleKitAceite }}" role="checkbox" aria-checked="{{ kitAceiteAria }}" style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 4px 0; border: 0; background: transparent; font: inherit; font-size: 13px; line-height: 1.5; color: #0B1533; text-align: left; cursor: pointer"><span aria-hidden="true" style="{{ kitAceiteBox }}">{{ kitAceiteMark }}</span><span><strong>Li e aceito:</strong> cada uso vale 1 Inteira, em qualquer sessão, da abertura da venda de ingressos até o fim das vendas; sem taxa de conveniência; usos não gastos expiram; reembolso do kit só sem nenhum uso{{ kitAceiteExtra }}.</span></button>
               <sc-if value="{{ kitAceiteErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 600; color: #B42318">Marque o aceite das regras do kit para pagar.</span></sc-if>
             </div>
             <sc-if value="{{ logged }}" hint-placeholder-val="{{ true }}">
@@ -430,7 +433,7 @@ class Component extends DCLogic {
     super(p);
     let tab = 'page';
     try { const h = (typeof location !== 'undefined' && location.hash || '').slice(1); if (['page', 'mine', 'redeem'].includes(h)) tab = h; } catch (e) {}
-    this.state = { tab, logged: true, acct: false, kitSale: 'open', tktSale: 'open', buy: null, buyStep: 'form', kitQty: 1, kitPay: 'pix', pixCopied: false, copied: '', showAll: false, rcase: 'full', code: null, qty: 1, items: null, step: 'ing', payStep: 'form', tried: false, used: [], sess: null, soldOut: false, pay: 'pix', parc: 1, done: null, regen: false, race: false, aceite: false, aceiteErr: false, kitOrd: null, kitAceite: false, kitAceiteErr: false };
+    this.state = { tab, logged: true, acct: false, kitSale: 'open', tktSale: 'open', buy: null, buyStep: 'form', kitQty: 1, kitPay: 'pix', pixCopied: false, copied: '', showAll: false, rcase: 'full', code: null, qty: 1, items: null, step: 'ing', payStep: 'form', tried: false, used: [], sess: null, soldOut: false, pay: 'pix', parc: 1, done: null, regen: false, race: false, aceite: false, aceiteErr: false, kitOrd: null, kitAceite: false, kitAceiteErr: false, semData: false };
   }
   renderVals() {
     const s = this.state;
@@ -455,6 +458,7 @@ class Component extends DCLogic {
       // um kit só; o X% do cupom de 10 usos foi definido pelo ADM em 05/11 (20%), antes da abertura da venda de ingressos
       { name: 'Kit Expressar 2026', price: 400, stock: 41, tbd: true, comp: '2 cupons: 100% para 5 ingressos + desconto a definir para 10 ingressos', compQ: (q) => q + ' de 100% com 5 usos' + (q > 1 ? ' cada' : '') + ' + ' + q + ' com desconto a definir, 10 usos' + (q > 1 ? ' cada' : ''), detail: '5 ingressos Inteira gratuitos. O % do cupom de 10 usos é definido antes da abertura da venda de ingressos (10/11 às 10:00); avisamos você por e-mail.' }
     ];
+    if (s.semData) Object.assign(KITS[0], { name: 'Kit Expressar 2027', detail: '5 ingressos Inteira gratuitos. O % do cupom de 10 usos é definido antes da abertura da venda de ingressos; avisamos você por e-mail.' });
     // hoje (04/12, venda de kits encerrada): o X já foi definido em 05/11 (20%)
     if (!kitOpen) Object.assign(KITS[0], { tbd: false, comp: '2 cupons: 100% para 5 ingressos + 20% para 10 ingressos', compQ: (q) => q + ' de 100% com 5 usos' + (q > 1 ? ' cada' : '') + ' + ' + q + ' de 20% com 10 usos' + (q > 1 ? ' cada' : ''), detail: '5 ingressos Inteira gratuitos e 20% de desconto em mais 10 ingressos Inteira (desconto definido em 05/11/2026, antes da abertura da venda de ingressos).' });
     const kits = KITS.map((k, i) => ({ ...k, priceTxt: money(k.price),
@@ -615,6 +619,12 @@ class Component extends DCLogic {
       goMine: () => this.setState({ tab: 'mine', buy: null, buyStep: 'form', done: null }),
       backMine: !!s.code,
       // K04
+      semData: !!s.semData,
+      dataOpts: [[false, 'com data e local'], [true, 'data e local a definir']].map(([k, l]) => ({ label: l, style: pill(!!s.semData === k), pick: () => this.setState({ semData: k, buy: null }) })),
+      evHeader: s.semData ? 'Festival Expressar 2027 · Data e local a definir' : 'Festival Expressar 2026 — Além da Terra do Nunca · Sáb 19/12 e Dom 20/12 · 16:30 (portões 15:45) · UNIFEMM — Auditório principal',
+      usoCupons: s.semData ? 'da abertura da venda de ingressos (depois de definidos a data e o local)' : 'de 10/11/2026 às 10:00 (abertura da venda de ingressos)',
+      passo2: s.semData ? 'Quando a venda de ingressos abrir, depois de definidos a data e o local' : 'A partir de 10/11 às 10:00',
+      kitAceiteExtra: s.semData ? '; a data e o local ainda não foram definidos e serão anunciados depois da venda dos kits; se o evento for cancelado, vale a política de cancelamento do evento' : '',
       kitSaleOpts: [['open', 'Aberta (20/09 a 20/10)'], ['closed', 'Encerrada (hoje, 04/12)']].map(([k, l]) => ({ label: l, style: pill(s.kitSale === k), pick: () => this.setState({ kitSale: k, buy: null }) })),
       kitSaleLine: kitOpen ? 'Venda de kits aberta até 20/10/2026. Para comprar é preciso entrar com a sua conta de comprador.' : 'Venda de kits encerrada em 20/10/2026. Quem comprou usa os cupons em Meus kits; a venda de ingressos está aberta desde 10/11.',
       kits,
@@ -635,6 +645,8 @@ class Component extends DCLogic {
       simPaid: () => this.setState({ buyStep: 'done', kitOrd: null }),
       // K05
       tktSaleOpts: [['open', 'Aberta (hoje, 04/12)'], ['before', 'Antes de 10/11 (fechada)']].map(([k, l]) => ({ label: l, style: pill(s.tktSale === k), pick: () => this.setState({ tktSale: k }) })),
+      beforeTxt: s.semData ? 'Aguardando abertura da venda de ingressos. Data e local a definir: você recebe um e-mail quando forem definidos. Já pode consultar e compartilhar os códigos; o uso fica disponível quando a venda de ingressos abrir.' : 'A venda de ingressos abre em 10/11 às 10:00. Seus cupons ficam guardados aqui até lá.',
+      beforeCurto: s.semData ? 'Aguardando abertura da venda de ingressos' : 'A venda de ingressos abre em 10/11 às 10:00',
       mineLocked: !s.logged, mineOpen: s.logged, before,
       cpns, regenBox: REGEN,
       // pedido de kit novo (HU-163): aguardando pagamento no topo; expirado com "Comprar de novo"; cupons só depois da confirmação

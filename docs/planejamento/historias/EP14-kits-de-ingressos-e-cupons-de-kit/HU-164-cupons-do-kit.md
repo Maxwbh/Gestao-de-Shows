@@ -19,6 +19,8 @@
 
 <a href="../../../assets/telas/K05-expirado.png"><img src="../../../assets/telas/K05-expirado.png" alt="K05 · Pedido de kit com pagamento expirado" width="720"></a>
 
+<a href="../../../assets/telas/K05-idealizado.png"><img src="../../../assets/telas/K05-idealizado.png" alt="K05 · Meus kits aguardando a abertura da venda de ingressos, com data e local a definir" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**

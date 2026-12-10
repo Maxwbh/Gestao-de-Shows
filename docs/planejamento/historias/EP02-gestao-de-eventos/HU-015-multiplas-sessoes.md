@@ -11,6 +11,10 @@
 
 <a href="../../../assets/telas/T03-erro.png"><img src="../../../assets/telas/T03-erro.png" alt="T03 · Capacidade do evento acima da capacidade do local" width="720"></a>
 
+<a href="../../../assets/telas/T03-definir-depois.png"><img src="../../../assets/telas/T03-definir-depois.png" alt="T03 · Data e local com Definir depois (evento só idealizado)" width="720"></a>
+
+<a href="../../../assets/telas/T03-usos-de-cupons.png"><img src="../../../assets/telas/T03-usos-de-cupons.png" alt="T03 · Usos de cupons disponíveis ao cadastrar as sessões" width="720"></a>
+
 <!-- /telas -->
 
 <!-- app -->

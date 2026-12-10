@@ -90,6 +90,7 @@ package "eventos" {
     visibilidade : EventoVisibilidade
     publicar_em : DataHora[0..1]
     publicado_em : DataHora[0..1]
+    data_local_definidos_em : DataHora[0..1]
     etapa_assistente : Integer
     usa_politica_padrao : Boolean
     taxa_conveniencia_tipo : String

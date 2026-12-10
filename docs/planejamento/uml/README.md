@@ -122,11 +122,11 @@ Situações de cada entidade, iguais às `choices` dos modelos.
 
 <a href="svg/estados-cupom.svg"><img src="svg/estados-cupom.svg" alt="Cupom e uso de cupom (HU-130 a HU-135, HU-162, HU-164, HU-183)"></a>
 
-### Evento (HU-011, HU-012, HU-017, HU-018)
+### Evento (HU-011, HU-012, HU-015, HU-017, HU-018)
 
 [fonte](puml/estados-evento.puml)
 
-<a href="svg/estados-evento.svg"><img src="svg/estados-evento.svg" alt="Evento (HU-011, HU-012, HU-017, HU-018)"></a>
+<a href="svg/estados-evento.svg"><img src="svg/estados-evento.svg" alt="Evento (HU-011, HU-012, HU-015, HU-017, HU-018)"></a>
 
 ### Ingresso (HU-056, HU-060, HU-070, HU-122)
 
@@ -156,11 +156,11 @@ Situações de cada entidade, iguais às `choices` dos modelos.
 
 Decisões de negócio passo a passo.
 
-### Abrir a venda de ingressos (HU-162, HU-181)
+### Abrir a venda de ingressos (HU-015, HU-162, HU-181)
 
 [fonte](puml/atividade-abrir-venda-ingressos.puml)
 
-<a href="svg/atividade-abrir-venda-ingressos.svg"><img src="svg/atividade-abrir-venda-ingressos.svg" alt="Abrir a venda de ingressos (HU-162, HU-181)"></a>
+<a href="svg/atividade-abrir-venda-ingressos.svg"><img src="svg/atividade-abrir-venda-ingressos.svg" alt="Abrir a venda de ingressos (HU-015, HU-162, HU-181)"></a>
 
 ### Check-in na portaria (HU-070, HU-071, HU-074)
 

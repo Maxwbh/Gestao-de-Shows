@@ -15,6 +15,8 @@
 
 <a href="../../../assets/telas/T05.png"><img src="../../../assets/telas/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
 
+<a href="../../../assets/telas/T03-definir-depois.png"><img src="../../../assets/telas/T03-definir-depois.png" alt="T03 · Data e local com Definir depois (evento só idealizado)" width="720"></a>
+
 <!-- /telas -->
 
 <!-- app -->

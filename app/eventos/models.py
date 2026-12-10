@@ -40,6 +40,10 @@ class Evento(ModeloBase):
     # Publicação agendada e efetiva (HU-012, HU-147).
     publicar_em = models.DateTimeField(null=True, blank=True)
     publicado_em = models.DateTimeField(null=True, blank=True)
+    # Evento só idealizado na venda dos kits (usuário, 10/12/2026): pode ser publicado sem sessão.
+    # Preenchido quando a 1ª sessão é cadastrada com o evento publicado; dispara uma vez o e-mail
+    # "Data e local definidos" aos titulares de kit (HU-015). Vazio = data e local a definir.
+    data_local_definidos_em = models.DateTimeField(null=True, blank=True)
     # Rascunho do assistente (HU-141): etapa em que parou.
     etapa_assistente = models.PositiveSmallIntegerField(default=1)
     # Política: versão vigente padrão ou texto próprio do evento (VersaoTextoLegal.evento) (HU-019).
