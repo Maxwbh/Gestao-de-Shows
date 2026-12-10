@@ -23,6 +23,7 @@
 
 **Critérios de aceite**
 - **Um cupom por item do kit, com usos** (usuário, 04/12/2026): código único por kit vendido, com a quantidade de usos do item ou ilimitado (o Kit Expressar gera 2: 100% com 5 usos e X% com 10 usos). Cada uso vale **um** ingresso Inteira. Os usos podem ser gastos no mesmo pedido (vários ingressos com o mesmo código) ou em várias compras, até acabarem. Outro comprador do mesmo kit recebe outros códigos.
+- Antes de abrir a venda de ingressos, mostrar **Aguardando abertura da venda de ingressos** em Meus kits. Se ainda não houver sessão, informar **Data e local a definir**. O titular pode consultar e compartilhar o código nesse período, e o uso fica disponível quando a venda de ingressos abrir.
 - **Quem usa:** qualquer pessoa com o código, com a própria conta de comprador ([HU-001](../EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)), até acabarem os usos. Pedido não pago ou expirado devolve os usos.
 - **Último uso disputado** (usuário, 04/12/2026): dois pedidos confirmados ao mesmo tempo com o último uso — o servidor aceita só o primeiro, de forma atômica. O outro comprador vê "O último uso deste cupom acabou de ser usado em outro pedido. Seu pedido não foi feito; o ingresso continua no carrinho sem o cupom", com o resumo atualizado e as opções "Continuar sem o cupom" ou "Remover ingresso". Nada é cobrado.
 - Cada cupom carrega a regra do item: desconto e validade. O cupom vale só na Inteira; na Meia, a tela mostra "Cupom não disponível para esta compra".

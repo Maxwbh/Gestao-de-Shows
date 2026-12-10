@@ -26,7 +26,7 @@
 
 **Critérios de aceite**
 - Pendências **por ação**, com link direto para corrigir (usuário, 04/12/2026; separadas por venda na revisão de UX, 10/12/2026), para não dar a impressão de que todo evento precisa de kit ou de conta:
-  - **Para publicar a página** (bloqueiam a publicação): nome e categoria, ao menos 1 imagem e, se houver sessões informadas, sessões válidas. Data, local e capacidade não bloqueiam (usuário, 10/12/2026).
+  - **Para publicar a página** (bloqueiam a publicação): nome na fase de kits sem sessão. Com sessões cadastradas, exigir nome, categoria, ao menos uma imagem e sessões válidas. Data, local e capacidade não bloqueiam (usuário, 10/12/2026).
   - **Para abrir a venda de kits** (opcional; não bloqueia a publicação): ao menos 1 kit e conta de recebimento configurada e testada. Sem kit, só a venda de kits fica fechada.
   - **Para abrir a venda de ingressos** (não bloqueia a publicação): local e ao menos 1 sessão com data e capacidade do evento no local ("Data e local: a definir", com `Corrigir em Data e local`); ao menos 1 ingresso; conta de recebimento só se houver ingresso pago (ingresso gratuito não precisa); nenhum kit com desconto a definir, se houver kit ([HU-012](HU-012-publicar-evento.md), [HU-162](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md), [HU-181](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)).
 - O checklist é calculado com os dados preenchidos e o servidor revalida tudo ao publicar e ao abrir cada venda.
