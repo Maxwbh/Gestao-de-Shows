@@ -18,16 +18,17 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Checklist em dois grupos na etapa 4; só "Para publicar" desativa o botão, com o motivo. Cada pendência diz o que falta e tem `Corrigir em …`, que abre a etapa com o campo marcado e a faixa "Corrigindo a partir da revisão"; `Salvar e voltar à revisão` volta direto ao ⓸. Recomendados: descrição com mais de 200 caracteres e texto alternativo nas imagens. A política de cancelamento ainda não entra ([HU-019](HU-019-politica-do-evento.md)).
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): "O que falta" por ação na etapa 4 (10/12/2026): Para publicar a página, Para abrir a venda de kits (opcional) e Para abrir a venda de ingressos; só o primeiro desativa o botão, com o motivo. Ingresso gratuito não pede conta de recebimento. Cada pendência diz o que falta e tem `Corrigir em …`, que abre a etapa com o campo marcado e a faixa "Corrigindo a partir da revisão"; `Salvar e voltar à revisão` volta direto ao ⓸. Recomendados: descrição com mais de 200 caracteres e texto alternativo nas imagens. A política de cancelamento ainda não entra ([HU-019](HU-019-politica-do-evento.md)).
 
 <a href="../../../assets/app/APP-12-revisar.png"><img src="../../../assets/app/APP-12-revisar.png" alt="Checklist na revisão" width="720"></a>
 <a href="../../../assets/app/APP-16-corrigir-pela-revisao.png"><img src="../../../assets/app/APP-16-corrigir-pela-revisao.png" alt="Correção aberta pelo checklist" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**
-- Itens obrigatórios em dois grupos, com link direto para corrigir (usuário, 04/12/2026):
-  - **Para publicar** (bloqueiam a publicação): nome e categoria, ao menos 1 imagem, sessões e local.
-  - **Para abrir as vendas** (não bloqueiam a publicação): conta de recebimento configurada e testada, ao menos 1 kit, ao menos 1 ingresso e nenhum kit com desconto a definir. Sem kit, a venda de kits fica fechada; sem ingresso ou com desconto a definir, a venda de ingressos fica fechada ([HU-012](HU-012-publicar-evento.md), [HU-162](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md), [HU-181](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)).
+- Pendências **por ação**, com link direto para corrigir (usuário, 04/12/2026; separadas por venda na revisão de UX, 10/12/2026), para não dar a impressão de que todo evento precisa de kit ou de conta:
+  - **Para publicar a página** (bloqueiam a publicação): nome e categoria, ao menos 1 imagem, sessões e local.
+  - **Para abrir a venda de kits** (opcional; não bloqueia a publicação): ao menos 1 kit e conta de recebimento configurada e testada. Sem kit, só a venda de kits fica fechada.
+  - **Para abrir a venda de ingressos** (não bloqueia a publicação): ao menos 1 ingresso; conta de recebimento só se houver ingresso pago (ingresso gratuito não precisa); nenhum kit com desconto a definir, se houver kit ([HU-012](HU-012-publicar-evento.md), [HU-162](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md), [HU-181](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)).
 - O checklist é calculado com os dados preenchidos e o servidor revalida tudo ao publicar e ao abrir cada venda.
 - Itens recomendados (ex.: "Adicione uma descrição com mais de 200 caracteres", "Configure a política de cancelamento") não bloqueiam a publicação.
 - O botão "Publicar" fica desabilitado enquanto houver item que bloqueia a publicação, com o motivo exibido.

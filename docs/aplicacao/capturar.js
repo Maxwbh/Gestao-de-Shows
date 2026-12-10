@@ -58,6 +58,12 @@ const [base, saida] = process.argv.slice(2);
   // Etapa 4: revisão, cupom, prévia e correção a partir do checklist.
   await p.goto(`${base}/painel/eventos/${festival}/assistente/4/`);
   await foto('APP-12-revisar');
+  // Efeito da publicação atualizado pelo HTMX ao escolher "Abrir ao publicar" (sem salvar).
+  const efeitoAtualizado = p.waitForResponse((r) => r.url().includes('/efeito/'));
+  await p.check('input[name=ingressos_escolha][value=abrir]');
+  await efeitoAtualizado;
+  await p.locator('.acoes').last().scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${saida}/APP-33-efeito-da-publicacao.png` });
   await p.goto(`${base}/painel/eventos/${festival}/assistente/4/cupom/`);
   await p.check('input[name=vale_para][value=so_inteira]');
   await p.click('button.botao-secundario[value=atualizar]');
@@ -69,6 +75,8 @@ const [base, saida] = process.argv.slice(2);
   const rascunho = await evento('Festival Expressar 2027');
   await p.goto(`${base}/painel/eventos/${rascunho}/assistente/1/?revisao=1`);
   await foto('APP-16-corrigir-pela-revisao');
+  await p.goto(`${base}/painel/eventos/${rascunho}/assistente/3/`);
+  await foto('APP-32-ingresso-agora-ou-depois');
 
   // Publicar o festival e abrir a página pública.
   await p.goto(`${base}/painel/eventos/${festival}/assistente/4/`);
