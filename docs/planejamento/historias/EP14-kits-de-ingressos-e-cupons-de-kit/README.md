@@ -47,8 +47,8 @@
 8. **Um cupom por ingresso** (usuário, 09/12/2026): o mesmo ingresso não recebe dois cupons ("Cupom não disponível para esta compra"). Ingressos diferentes do mesmo pedido podem ter cupons diferentes, inclusive um de kit e outro promocional.
 9. Cupons de kit não usados até o fim das vendas, inclusive os de 100%, **expiram**, sem reembolso nem crédito.
 10. Reembolso do kit inteiro só se nenhum uso dos seus cupons foi feito; sem reembolso parcial ([HU-082](../EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)).
-12. **Um cupom por item, com usos** (usuário, 04/12/2026): o kit gera um cupom por item, com quantidade de usos ou ilimitado (ex.: 100% com 5 usos + 10% ilimitado). Cada uso vale 1 Inteira; os usos podem ser gastos em várias compras. Qualquer pessoa com o código usa com a própria conta até acabarem os usos. Outro comprador do mesmo kit recebe outros códigos.
 11. Não há cadastro de parceiros (usuário, 04/12/2026).
+12. **Um cupom por item, com usos** (usuário, 04/12/2026): o kit gera um cupom por item, com quantidade de usos ou ilimitado (ex.: 100% com 5 usos + 10% ilimitado). Cada uso vale 1 Inteira; os usos podem ser gastos em várias compras. Qualquer pessoa com o código usa com a própria conta até acabarem os usos. Outro comprador do mesmo kit recebe outros códigos.
 
 ## HUs
 

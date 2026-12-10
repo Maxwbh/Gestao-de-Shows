@@ -13,6 +13,10 @@
 
 <a href="../../../assets/telas/K04-confirmado.png"><img src="../../../assets/telas/K04-confirmado.png" alt="K04 · Kit pago: Ver meus cupons" width="720"></a>
 
+<a href="../../../assets/telas/K01-emitir.png"><img src="../../../assets/telas/K01-emitir.png" alt="K01 · Emitir kit sem cobrança para a conta do comprador" width="720"></a>
+
+<a href="../../../assets/telas/K01-emitir-sem-conta.png"><img src="../../../assets/telas/K01-emitir-sem-conta.png" alt="K01 · E-mail sem conta de comprador" width="720"></a>
+
 <!-- /telas -->
 
 **Critérios de aceite**
