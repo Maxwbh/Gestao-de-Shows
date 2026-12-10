@@ -96,17 +96,23 @@ def checklist(evento, agora):
         Item("Ao menos 1 imagem", bool(imagens), "Envie ao menos 1 imagem do evento", "basico", "Corrigir em Básico"),
         Item("Sessões e local", not sessoes, "; ".join(sessoes.values()), "data_e_local", "Corrigir em Data e local"),
     ]
-    vendas = [
+    # Pendências por ação (HU-143): kit é opcional e ingresso gratuito não precisa de conta.
+    kits = [
+        Item("Ao menos 1 kit", tem_kit, "Sem kit, só a venda de kits fica fechada (cadastro de kits: próxima entrega)"),
         Item("Conta de recebimento configurada e testada", conta_pronta(),
-             "Venda de kits e de ingressos pagos: configure e teste a conta em Configurações (próxima entrega)"),
-        Item("Ao menos 1 kit", tem_kit, "Sem kit, a venda de kits fica fechada (cadastro de kits: próxima entrega)"),
+             "Configure e teste a conta em Configurações (próxima entrega)"),
+    ]
+    ingressos = [
         Item("Ao menos 1 ingresso", tem_ingresso, "Sem ingresso, a venda de ingressos fica fechada", "ingresso",
              "Criar em Ingresso"),
     ]
+    if TipoIngresso.objects.filter(evento=evento, ativo=True, preco_inteira__gt=0).exists():
+        ingressos.append(Item("Conta de recebimento configurada e testada", conta_pronta(),
+                              "Ingresso pago: configure e teste a conta em Configurações (próxima entrega)"))
     if tem_kit:
         a_definir = kits_a_definir(evento)
-        vendas.append(Item("Nenhum kit com desconto a definir", not a_definir,
-                           ", ".join(f"{k.nome} com desconto a definir" for k in a_definir)))
+        ingressos.append(Item("Nenhum kit com desconto a definir", not a_definir,
+                              ", ".join(f"{k.nome} com desconto a definir" for k in a_definir)))
     sem_texto = sum(1 for im in imagens if not im.texto_alternativo.strip())
     recomendados = [
         Item("Descrição com mais de 200 caracteres", len(evento.descricao.strip()) > DESCRICAO_RECOMENDADA,
@@ -116,7 +122,8 @@ def checklist(evento, agora):
     ]
     return {
         "publicar": publicar,
-        "vendas": vendas,
+        "kits": kits,
+        "ingressos": ingressos,
         "recomendados": recomendados,
         "pode_publicar": all(i.ok for i in publicar),
     }
@@ -372,3 +379,45 @@ def publicar_agendados(agora):
     for evento in Evento.objects.filter(status=Evento.Status.RASCUNHO, publicar_em__lte=agora):
         (pendentes if publicar(evento, None, agora) else publicados).append(evento.pk)
     return {"publicados": publicados, "pendentes": pendentes}
+
+
+# --- Efeito da publicação (HU-012): o que o público verá e poderá comprar ---
+
+
+def efeito(evento, dados, agora):
+    """Frases ao lado do botão, calculadas com o que está na tela (salvo ou não)."""
+    publicado = evento.status == Evento.Status.PUBLICADO
+    cfg = validar(evento, dados, agora)
+    no_ar = cfg.publicar_em or agora
+    linhas = []
+    if not publicado:
+        onde = ("na vitrine e para quem tiver o link" if cfg.visibilidade == Evento.Visibilidade.PUBLICO
+                else "só para quem tiver o link")
+        quando = f"Em {_dmh(cfg.publicar_em, evento)}, a página" if cfg.publicar_em else "A página"
+        linhas.append(f"{quando} ficará visível {onde}.")
+    compra = []
+    for tipo in ("kits", "ingressos"):
+        modo, manual, ini, fim = cfg.janelas[tipo]
+        rotulo = f"A venda de {tipo}"
+        motivos = requisitos_venda(evento, tipo)
+        if modo == JanelaVenda.Modo.MANUAL and manual != JanelaVenda.Manual.ABERTA:
+            linhas.append(f"{rotulo} fica fechada.")
+        elif motivos:
+            linhas.append(f"{rotulo} fica fechada até resolver: {'; '.join(motivos)}.")
+        elif modo == JanelaVenda.Modo.MANUAL:
+            linhas.append(f"{rotulo} {'está aberta' if publicado else 'abre junto com a página'}.")
+            compra.append(tipo)
+        elif ini is None or (fim and fim <= no_ar):
+            linhas.append(f"{rotulo} fica fechada.")
+        elif ini <= no_ar:
+            linhas.append(f"{rotulo} {'está aberta' if publicado else 'abre junto com a página'}"
+                          f"{f' e fecha em {_dmh(fim, evento)}' if fim else ''}.")
+            compra.append(tipo)
+        else:
+            linhas.append(f"{rotulo} abre em {_dmh(ini, evento)}.")
+    if compra:
+        final = f"O público já poderá comprar {' e '.join(compra)}."
+    else:
+        final = "Ninguém poderá comprar ainda: a página só informa o evento."
+    titulo = "Ao salvar" if publicado else ("Ao agendar" if cfg.publicar_em else "Se publicar agora")
+    return {"titulo": titulo, "linhas": linhas, "final": final}

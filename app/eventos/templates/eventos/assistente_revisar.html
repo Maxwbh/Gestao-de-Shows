@@ -51,8 +51,8 @@
       </section>
 
       <section aria-labelledby="checklist-titulo" class="checklist">
-        <h2 id="checklist-titulo">Checklist</h2>
-        <h3>Para publicar</h3>
+        <h2 id="checklist-titulo">O que falta</h2>
+        <h3>Para publicar a página</h3>
         <ul>
           {% for i in check.publicar %}
           <li class="{% if i.ok %}ok{% else %}pendente{% endif %}">
@@ -62,9 +62,19 @@
           </li>
           {% endfor %}
         </ul>
-        <h3>Para abrir as vendas <small class="apoio">(não bloqueiam a publicação)</small></h3>
+        <h3>Para abrir a venda de kits <small class="apoio">(opcional; não bloqueia a publicação)</small></h3>
         <ul>
-          {% for i in check.vendas %}
+          {% for i in check.kits %}
+          <li class="{% if i.ok %}ok{% else %}atencao{% endif %}">
+            <span aria-hidden="true">{% if i.ok %}✓{% else %}!{% endif %}</span>
+            <span><span class="oculto">{% if i.ok %}Feito:{% else %}Falta:{% endif %}</span> {{ i.texto }}
+            {% if not i.ok %}<br><small>{{ i.falta }}</small>{% if i.etapa %} <a href="{% url 'eventos:'|add:i.etapa evento.pk %}?revisao=1">{{ i.corrigir }}</a>{% endif %}{% endif %}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <h3>Para abrir a venda de ingressos <small class="apoio">(não bloqueia a publicação)</small></h3>
+        <ul>
+          {% for i in check.ingressos %}
           <li class="{% if i.ok %}ok{% else %}atencao{% endif %}">
             <span aria-hidden="true">{% if i.ok %}✓{% else %}!{% endif %}</span>
             <span><span class="oculto">{% if i.ok %}Feito:{% else %}Falta:{% endif %}</span> {{ i.texto }}
@@ -85,7 +95,7 @@
     </div>
   </div>
 
-  <div class="cartao">
+  <div class="cartao" hx-post="{% url 'eventos:efeito' evento.pk %}" hx-trigger="change" hx-target="#efeito" hx-swap="innerHTML">
     {% if not publicado %}
     <fieldset class="grupo">
       <legend>Publicação</legend>
@@ -111,9 +121,9 @@
     {% include "eventos/_janela.html" with tipo="kits" rotulo="Venda de kits" estado=janelas.kits escolha=dados.kits_escolha inicio=dados.kits_inicio fim=dados.kits_fim erro_escolha=erros.kits_escolha erro_inicio=erros.kits_inicio erro_fim=erros.kits_fim ajuda_fim="" %}
     {% include "eventos/_janela.html" with tipo="ingressos" rotulo="Venda de ingressos" estado=janelas.ingressos escolha=dados.ingressos_escolha inicio=dados.ingressos_inicio fim=dados.ingressos_fim erro_escolha=erros.ingressos_escolha erro_inicio=erros.ingressos_inicio erro_fim=erros.ingressos_fim ajuda_fim="Vazio = até o início de cada sessão" %}
     <p class="apoio">As datas valem só com “Por data”. Sugestão a partir da 1ª sessão: kits abrem 90 dias antes e ficam 30 dias abertos; ingressos abrem 39 dias antes.</p>
-    <p><strong>Na página do evento:</strong> {{ vendas.linhas|join:" · " }}</p>
   </div>
 
+  <div class="efeito" id="efeito" aria-live="polite">{% include "eventos/_efeito.html" %}</div>
   <div class="acoes">
     <a class="botao-secundario" href="{% url 'eventos:ingresso' evento.pk %}">← Voltar</a>
     <span>
@@ -126,6 +136,6 @@
       {% endif %}
     </span>
   </div>
-  {% if not publicado and not check.pode_publicar %}<p class="apoio fim" id="motivo-publicar">Para publicar, resolva os itens de “Para publicar” no checklist.</p>{% endif %}
+  {% if not publicado and not check.pode_publicar %}<p class="apoio fim" id="motivo-publicar">Para publicar, resolva os itens de “Para publicar a página”.</p>{% endif %}
 </form>
 {% endblock %}

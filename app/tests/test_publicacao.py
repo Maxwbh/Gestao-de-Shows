@@ -117,10 +117,23 @@ class Checklist(ComEvento):
     def test_publicar_nao_exige_ingresso_nem_conta(self):
         self.imagem()
         self.assertTrue(publicacao.checklist(self.e, AGORA)["pode_publicar"])
-        vendas = self.itens("vendas")
-        self.assertFalse(vendas["Ao menos 1 ingresso"].ok)
-        self.assertFalse(vendas["Conta de recebimento configurada e testada"].ok)
-        self.assertFalse(vendas["Ao menos 1 kit"].ok)
+        kits, ingressos = self.itens("kits"), self.itens("ingressos")
+        self.assertFalse(kits["Ao menos 1 kit"].ok)
+        self.assertFalse(kits["Conta de recebimento configurada e testada"].ok)
+        self.assertEqual(list(ingressos), ["Ao menos 1 ingresso"])
+        self.assertFalse(ingressos["Ao menos 1 ingresso"].ok)
+
+    def test_pendencias_por_acao_gratuito_nao_pede_conta(self):
+        self.ingresso("0,00")
+        self.assertEqual({k: i.ok for k, i in self.itens("ingressos").items()}, {"Ao menos 1 ingresso": True})
+        self.assertEqual(publicacao.requisitos_venda(self.e, JanelaVenda.Tipo.INGRESSOS), [])
+
+    def test_pendencias_por_acao_pago_pede_conta(self):
+        self.ingresso()
+        self.assertFalse(self.itens("ingressos")["Conta de recebimento configurada e testada"].ok)
+        self.conta()
+        self.assertTrue(self.itens("ingressos")["Conta de recebimento configurada e testada"].ok)
+
 
     def test_sessao_que_ja_passou_bloqueia(self):
         self.imagem()
@@ -140,6 +153,43 @@ class Checklist(ComEvento):
         self.assertEqual(rec["Descrição com mais de 200 caracteres"].falta, "Adicione uma descrição com mais de 200 caracteres")
         self.assertEqual(rec["Texto alternativo em todas as imagens"].falta, "1 imagem(ns) sem texto alternativo")
         self.assertTrue(publicacao.checklist(self.e, AGORA)["pode_publicar"])
+
+
+class EfeitoDaPublicacao(ComEvento):
+    """Frases junto ao botão: o que o público verá e poderá comprar (HU-012)."""
+
+    def efeito(self, **mudancas):
+        return publicacao.efeito(self.e, {**publicacao.formulario(self.e), **mudancas}, AGORA)
+
+    def test_sem_ingresso_ninguem_compra(self):
+        ef = self.efeito()
+        self.assertEqual(ef["titulo"], "Se publicar agora")
+        self.assertEqual(ef["linhas"], [
+            "A página ficará visível na vitrine e para quem tiver o link.",
+            "A venda de kits fica fechada.",
+            "A venda de ingressos fica fechada até resolver: nenhum ingresso cadastrado.",
+        ])
+        self.assertEqual(ef["final"], "Ninguém poderá comprar ainda: a página só informa o evento.")
+
+    def test_gratuito_abre_junto_com_a_pagina(self):
+        self.ingresso("0,00")
+        ef = self.efeito(ingressos_escolha="abrir")
+        self.assertIn("A venda de ingressos abre junto com a página.", ef["linhas"])
+        self.assertEqual(ef["final"], "O público já poderá comprar ingressos.")
+
+    def test_pago_sem_conta_avisa_o_motivo(self):
+        self.ingresso()
+        ef = self.efeito(ingressos_escolha="abrir")
+        self.assertIn("A venda de ingressos fica fechada até resolver: conta de recebimento não testada.", ef["linhas"])
+
+    def test_agendado_so_por_link_e_venda_por_data(self):
+        self.ingresso("0,00")
+        ef = self.efeito(publicacao="agendar", publicar_em="2026-12-03T10:00", visibilidade="privado",
+                         ingressos_escolha="por_data", ingressos_inicio="2026-12-05T10:00", ingressos_fim="")
+        self.assertEqual(ef["titulo"], "Ao agendar")
+        self.assertEqual(ef["linhas"][0], "Em 03/12 às 10:00, a página ficará visível só para quem tiver o link.")
+        self.assertIn("A venda de ingressos abre em 05/12 às 10:00.", ef["linhas"])
+        self.assertEqual(ef["final"], "Ninguém poderá comprar ainda: a página só informa o evento.")
 
 
 class Publicar(ComEvento):
@@ -322,6 +372,19 @@ class EtapaRevisarNaTela(ComEvento):
         self.assertContains(r, "Envie ao menos 1 imagem do evento")
         self.assertContains(r, 'value="publicar" disabled')
         self.assertContains(r, f'{reverse("eventos:basico", args=[self.e.pk])}?revisao=1')
+
+    def test_efeito_junto_ao_botao_e_atualizado_pelo_htmx(self):
+        tela = self.client.get(self.url)
+        self.assertContains(tela, "Se publicar agora:")
+        self.assertContains(tela, "Para abrir a venda de kits")
+        self.assertContains(tela, "Para abrir a venda de ingressos")
+        self.assertContains(tela, f'hx-post="{reverse("eventos:efeito", args=[self.e.pk])}"')
+        self.ingresso("0,00")
+        r = self.client.post(reverse("eventos:efeito", args=[self.e.pk]),
+                             {**publicacao.formulario(self.e), "ingressos_escolha": "abrir"})
+        self.assertContains(r, "A venda de ingressos abre junto com a página.")
+        self.assertContains(r, "O público já poderá comprar ingressos.")
+        self.assertEqual(self.client.get(reverse("eventos:efeito", args=[self.e.pk])).status_code, 405)
 
     def test_publicar_pela_tela(self):
         self.imagem()
