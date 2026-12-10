@@ -101,13 +101,7 @@ def processar_aviso(chave_evento, txid, valor_pago, payload, agora):
                 resultado = AvisoPagamento.Resultado.DIVERGENTE
             elif Pedido.objects.confirmar_pagamento(pedido_id, agora):
                 Cobranca.objects.filter(pk=cobranca.pk).update(situacao="paga", pago_em=agora, valor_pago=valor_pago)
-                UsoCupom.objects.filter(pedido_id=pedido_id, situacao="reservado").update(situacao="confirmado")
-                for item in Pedido.objects.get(pk=pedido_id).itens.filter(tipo="ingresso"):
-                    Ingresso.objects.create(
-                        item=item, sessao_id=item.sessao_id, codigo_curto=secrets.token_hex(4).upper(),
-                        qr_token=secrets.token_urlsafe(32), participante_nome=item.participante_nome,
-                        participante_email=item.participante_email,
-                    )
+                _efeitos_da_confirmacao(pedido_id)
                 # Pedido de kit: aqui entram os cupons do kit (HU-164), na mesma transação.
                 # transaction.on_commit(lambda: fila.enfileirar_emissao(pedido_id))
                 resultado = AvisoPagamento.Resultado.PROCESSADO
@@ -127,7 +121,47 @@ def processar_aviso(chave_evento, txid, valor_pago, payload, agora):
         return anterior
 
 
-def expirar_pedido(pedido_id, agora):
+def _efeitos_da_confirmacao(pedido_id):
+    """Na mesma transação da confirmação: usos de cupom confirmados e um Ingresso
+    ``emitindo`` por item (HU-120, HU-121). A emissão (QR e e-mail) segue depois."""
+    UsoCupom.objects.filter(pedido_id=pedido_id, situacao="reservado").update(situacao="confirmado")
+    for item in Pedido.objects.get(pk=pedido_id).itens.filter(tipo="ingresso").select_related("tipo_entrada"):
+        Ingresso.objects.create(
+            item=item, sessao_id=item.sessao_id, codigo_curto=secrets.token_hex(4).upper(),
+            qr_token=secrets.token_urlsafe(32), participante_nome=item.participante_nome,
+            participante_email=item.participante_email, eh_meia=item.tipo_entrada.eh_meia_entrada,
+        )
+    # Pedido de kit: aqui entram os cupons do kit (HU-164), na mesma transação.
+    # transaction.on_commit(lambda: fila.enfileirar_emissao(pedido_id))
+
+
+def confirmar_gratuito(pedido_id, agora):
+    """Pedido de R$ 0,00 com a reserva vigente: confirma sem meio de pagamento (HU-120).
+
+    O total é o gravado na reserva, já com os usos de cupom reservados. Repetir
+    devolve True sem criar nada de novo (o pedido já está confirmado).
+    """
+    with transaction.atomic():
+        if Pedido.objects.confirmar_gratuito(pedido_id, agora):
+            _efeitos_da_confirmacao(pedido_id)
+            return True
+    return Pedido.objects.filter(pk=pedido_id, situacao="confirmado", total=0).exists()
+
+
+def _liberar(pedido_id):
+    """Devolve lugares, estoque do ingresso, kits e usos de cupom do pedido."""
+    pedido = Pedido.objects.get(pk=pedido_id)
+    for item in pedido.itens.filter(tipo="ingresso"):
+        Sessao.objects.liberar_lugares(item.sessao_id, 1)
+        EstoqueSessao.objects.liberar(item.tipo_ingresso_id, item.sessao_id, 1, int(item.conta_no_maximo_meias))
+    for item in pedido.itens.filter(tipo="kit"):
+        Kit.objects.filter(pk=item.kit_id, ocupados__gte=1).update(ocupados=F("ocupados") - 1)
+    for uso in UsoCupom.objects.filter(pedido_id=pedido_id, situacao="reservado"):
+        UsoCupom.objects.filter(pk=uso.pk).update(situacao="devolvido")
+        Cupom.objects.devolver_uso(uso.cupom_id)
+
+
+def expirar_pedido(pedido_id, agora, api=None):
     """Worker: expira o pedido se o prazo gravado venceu e ninguém confirmou antes.
 
     Só devolve lugares e usos de cupom se a transição venceu (1 linha).
@@ -135,14 +169,24 @@ def expirar_pedido(pedido_id, agora):
     with transaction.atomic():
         if not Pedido.objects.expirar(pedido_id, agora):
             return False
-        pedido = Pedido.objects.get(pk=pedido_id)
-        for item in pedido.itens.filter(tipo="ingresso"):
-            Sessao.objects.liberar_lugares(item.sessao_id, 1)
-            EstoqueSessao.objects.liberar(item.tipo_ingresso_id, item.sessao_id, 1, int(item.conta_no_maximo_meias))
-        for item in pedido.itens.filter(tipo="kit"):
-            Kit.objects.filter(pk=item.kit_id, ocupados__gte=1).update(ocupados=F("ocupados") - 1)
-        for uso in UsoCupom.objects.filter(pedido_id=pedido_id, situacao="reservado"):
-            UsoCupom.objects.filter(pk=uso.pk).update(situacao="devolvido")
-            Cupom.objects.devolver_uso(uso.cupom_id)
-        Cobranca.objects.filter(pedido_id=pedido_id, situacao__in=["criando", "criada"]).update(situacao="expirada")
+        _liberar(pedido_id)
+        _cancelar_cobrancas(pedido_id, "expirada", api)
         return True
+
+
+def desistir(pedido_id, api=None):
+    """O comprador volta ao carrinho antes de pagar: reservado → cancelado, com tudo devolvido."""
+    with transaction.atomic():
+        if Pedido.objects.filter(pk=pedido_id, situacao="reservado").update(situacao="cancelado") != 1:
+            return False
+        _liberar(pedido_id)
+        _cancelar_cobrancas(pedido_id, "cancelada", api)
+        return True
+
+
+def _cancelar_cobrancas(pedido_id, situacao, api):
+    abertas = list(Cobranca.objects.filter(pedido_id=pedido_id, situacao__in=["criando", "criada"]).values_list("id_externo", flat=True))
+    Cobranca.objects.filter(pedido_id=pedido_id, situacao__in=["criando", "criada"]).update(situacao=situacao)
+    if api is not None:
+        for txid in abertas:
+            transaction.on_commit(lambda txid=txid: api.cancelar(txid))

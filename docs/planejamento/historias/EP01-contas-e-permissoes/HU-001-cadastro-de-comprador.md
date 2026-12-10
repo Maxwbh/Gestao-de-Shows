@@ -11,6 +11,13 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Criar conta com nome, e-mail, CPF (dígitos verificadores, único, guardado só com os dígitos), celular, senha de 8+ e aceite dos Termos e da Privacidade (registrado com data e hora; novidades por e-mail é opcional). Entra na hora e recebe o link de confirmação (3 dias); sem e-mail confirmado, o carrinho não continua. O carrinho do visitante passa para a conta ao entrar. Falta o login social.
+
+<a href="../../../assets/app/APP-30-criar-conta.png"><img src="../../../assets/app/APP-30-criar-conta.png" alt="Criar conta" width="720"></a>
+<a href="../../../assets/app/APP-22-entrar-para-usar-cupom.png"><img src="../../../assets/app/APP-22-entrar-para-usar-cupom.png" alt="Entrar para usar cupom" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Campos obrigatórios: nome, e-mail, CPF, celular, senha (mín. 8 caracteres).
 - CPF validado (dígito verificador) e único na plataforma.

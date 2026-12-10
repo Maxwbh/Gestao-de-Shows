@@ -516,9 +516,14 @@ def previa(request, pk):
 
 
 def pagina(request, slug):
-    """Página pública do evento publicado (HU-042, só leitura nesta entrega; a compra vem depois).
+    """Página pública do evento publicado, com a escolha de sessão e quantidades (HU-042, B02/B03).
 
     Público ou só por link (HU-148): os dois abrem pelo link; a vitrine lista só os públicos.
     """
+    from pedidos import carrinho
+
     evento = get_object_or_404(Evento, slug=slug, status=Evento.Status.PUBLICADO)
-    return render(request, "eventos/pagina.html", _pagina(request, evento, previa=False))
+    contexto = _pagina(request, evento, previa=False)
+    if contexto["vendas"]["ingressos_abertos"]:
+        contexto["venda_sessoes"], contexto["venda_linhas"] = carrinho.opcoes_de_compra(evento, timezone.now())
+    return render(request, "eventos/pagina.html", contexto)

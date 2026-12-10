@@ -1,0 +1,24 @@
+<table class="tabela resumo-pedido">
+  <caption class="oculto">Resumo do pedido</caption>
+  <thead><tr><th scope="col">Ingresso</th><th scope="col" class="valor">Valor</th></tr></thead>
+  <tbody>
+  {% for i in linhas %}
+  <tr>
+    <td>
+      <strong>{{ i.tipo_ingresso.nome }} · {{ i.tipo_entrada.nome }}</strong><br>
+      <span class="apoio">{{ i.sessao.evento.nome }} · {{ i.sessao.inicio|date:"D d/m · H:i" }}</span>
+      {% if i.participante_nome %}<br><span class="apoio">{{ i.participante_nome }}</span>{% endif %}
+      {% for u in i.usos_cupom.all %}<br><span class="apoio">Cupom {{ u.cupom.codigo }} −R$ {{ u.valor_desconto|floatformat:"2g" }}</span>{% endfor %}
+    </td>
+    <td class="valor">{% if i.desconto %}<s>R$ {{ i.preco_unitario|floatformat:"2g" }}</s><br>{% endif %}R$ {{ i.valor_final|floatformat:"2g" }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot>
+    {% if pedido.desconto %}
+    <tr><th scope="row">Subtotal</th><td class="valor">R$ {{ pedido.subtotal|floatformat:"2g" }}</td></tr>
+    <tr><th scope="row">Descontos</th><td class="valor">−R$ {{ pedido.desconto|floatformat:"2g" }}</td></tr>
+    {% endif %}
+    <tr class="total"><th scope="row">Total</th><td class="valor">R$ {{ pedido.total|floatformat:"2g" }}</td></tr>
+  </tfoot>
+</table>
