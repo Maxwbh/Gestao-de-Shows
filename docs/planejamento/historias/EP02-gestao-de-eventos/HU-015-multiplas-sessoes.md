@@ -22,7 +22,7 @@
 
 **Critérios de aceite**
 - **Sessões depois da venda dos kits** (usuário, 10/12/2026): o evento pode existir, ser publicado e vender kits **sem nenhuma sessão**. A escola usa a venda dos kits para escolher o local e a data que comportam o público esperado; só então cadastra as sessões. A venda de ingressos exige ao menos 1 sessão com local e capacidade do evento.
-- **Público esperado ao escolher o local** (usuário, 10/12/2026): na etapa Data e local, quando o evento tem kits vendidos, a tela mostra "Público esperado pelos kits: N ingressos" (soma dos usos restantes dos cupons de usos limitados; os ilimitados aparecem à parte, sem número) e, ao informar a capacidade do evento, compara: "Capacidade total das sessões: 1.040 · público esperado pelos kits: 1.230". É só informação; não bloqueia o cadastro ([HU-182](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-182-caixa-antecipado-dos-kits.md)).
+- **Usos de cupons disponíveis ao escolher o local** (usuário, 10/12/2026): na etapa Data e local, quando o evento tem kits vendidos, a tela mostra "Usos de cupons disponíveis: N" (soma dos usos restantes dos cupons de usos limitados; os ilimitados aparecem à parte, sem número) como referência para estimar o público, junto com a estimativa de público avulso que a escola considerar. Ao informar a capacidade do evento, compara: "Capacidade total das sessões: 1.040 · usos de cupons disponíveis: 1.230". É só informação; não bloqueia o cadastro ([HU-182](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-182-caixa-antecipado-dos-kits.md)).
 - **Primeira definição de data e local** (usuário, 10/12/2026): cadastrar as primeiras sessões de um evento publicado não é adiamento ([HU-017](HU-017-adiar-evento.md)). A página troca "Data e local a definir" pelas sessões, e cada titular de kit recebe o e-mail "Data e local definidos" com as sessões e a data de abertura da venda de ingressos, se houver.
 - **Cada sessão muda data, hora e local; o resto é igual** (usuário, 04/12/2026; local por sessão em 09/12/2026): ingresso, preços e Meia são do evento e valem para todas as sessões. O mesmo evento pode ter sessões em locais diferentes.
 - **Capacidade em dois níveis** (usuário, 09/12/2026):
@@ -55,7 +55,7 @@ Cenário: Evento idealizado recebe as sessões depois da venda dos kits
   Dado o evento "Festival Expressar 2027" publicado sem sessões, com a página "Data e local a definir"
   E 82 kits Expressar vendidos, com 1.230 usos restantes nos cupons
   Quando o administrador cadastra as sessões de 18 e 19/12/2027 no UNIFEMM, com capacidade do evento de 520
-  Então a tela mostra "Capacidade total das sessões: 1.040 · público esperado pelos kits: 1.230"
+  Então a tela mostra "Capacidade total das sessões: 1.040 · usos de cupons disponíveis: 1.230"
   E a página do evento passa a mostrar as duas sessões
   E cada titular de kit recebe o e-mail "Data e local definidos"
 
