@@ -61,7 +61,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
         <div class="demo"><span>Demonstração · venda de kits:</span><sc-for list="{{ kitSaleOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
         <a href="Comprador.dc.html" style="font-size: 14px; text-decoration: none">← Eventos</a>
         <span style="display: block; margin-top: 8px; font-size: 13px; font-weight: 600; color: #5F6C88">Festival Expressar 2026 — Além da Terra do Nunca · Sáb 19/12 e Dom 20/12 · 16:30 (portões 15:45) · UNIFEMM — Auditório principal</span>
-        <h1 style="margin: 4px 0 6px; font-size: 30px">Kits do festival</h1>
+        <h1 style="margin: 4px 0 6px; font-size: 30px">Kits e pacotes</h1>
         <p style="margin: 0 0 14px; font-size: 15px; color: #5F6C88">{{ kitSaleLine }}</p>
         <ol aria-label="Como funciona o kit" style="list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
           <li class="card" style="padding: 12px 14px; font-size: 14px; line-height: 1.45"><strong style="display: block; color: #1D4ED8; font-size: 13px">1 · Compre o kit</strong>Você recebe cupons de desconto com usos, não ingressos.</li>
@@ -143,7 +143,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                   <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
                     <strong style="font-size: 15px">{{ c.usage }}</strong>
                     <div role="img" aria-label="{{ c.usage }}" style="flex: 1; min-width: 200px; height: 10px; border-radius: 999px; background: #E6EDFA; overflow: hidden"><div style="{{ c.bar }}"></div></div>
-                    <sc-if value="{{ c.wait }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: #0B3B5C; padding: 8px 12px; background: #E6F3FA; border-radius: 6px">Usar a partir de 10/11 às 10:00</span></sc-if>
+                    <sc-if value="{{ c.wait }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: #0B3B5C; padding: 8px 12px; background: #E6F3FA; border-radius: 6px">A venda de ingressos abre em 10/11 às 10:00</span></sc-if>
                   </div>
                   <table style="width: 100%; border-collapse: collapse; font-size: 14px">
                     <thead><tr style="text-align: left; color: #5F6C88; background: #F4F7FC"><th style="padding: 8px 12px; font-weight: 600">Data</th><th style="padding: 8px 12px; font-weight: 600">Quem usou</th><th style="padding: 8px 12px; font-weight: 600">Sessão</th><th style="padding: 8px 12px; font-weight: 600">Pedido</th><th style="padding: 8px 12px; font-weight: 600">Usos</th></tr></thead>
@@ -188,7 +188,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                   </sc-for>
                 </div>
                 <sc-if value="{{ soldSuggest }}" hint-placeholder-val="{{ false }}">
-                  <div role="status" style="margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px"><span><strong>Sábado 19/12 esgotou.</strong> Domingo 20/12 tem 235 lugares.</span><button onClick="{{ pickDom }}" class="b1">Escolher domingo</button></div>
+                  <div role="status" style="margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px"><span><strong>Sábado 19/12 esgotou.</strong> Domingo 20/12 tem 235 ingressos disponíveis.</span><button onClick="{{ pickDom }}" class="b1">Escolher domingo</button></div>
                 </sc-if>
                 <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin: 14px 0 6px">Tipo e quantidade (sem lugar marcado · até 6 por pedido)</span>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
@@ -282,7 +282,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                 <sc-if value="{{ policyShow }}" hint-placeholder-val="{{ true }}">
                   <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid #DDE5F2; border-radius: 8px; background: #F9FAFB">
                     <strong style="font-size: 14px">Política de cancelamento</strong>
-                    <span style="font-size: 13px; color: #5F6C88; line-height: 1.5">Reembolso em até 7 dias da compra e até 48 h antes da sessão, com a taxa de conveniência. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.)</span>
+                    <span style="font-size: 13px; color: #5F6C88; line-height: 1.5">Reembolso em até 7 dias da compra e até 48 h antes da sessão. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.)</span>
                     <button onClick="{{ toggleAceite }}" role="checkbox" aria-checked="{{ aceiteAria }}" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: #0B1533; text-align: left; cursor: pointer"><span aria-hidden="true" style="{{ aceiteBox }}">{{ aceiteMark }}</span>Li e aceito a política de cancelamento do evento</button>
                     <sc-if value="{{ aceiteErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 600; color: #B42318">Marque o aceite da política para continuar.</span></sc-if>
                   </div>
@@ -294,7 +294,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                       <svg viewBox="-2 -2 29 29" width="170" height="170" shape-rendering="crispEdges" role="img" aria-label="QR Code do Pix (fictício)" style="flex-shrink: 0"><rect x="-2" y="-2" width="29" height="29" fill="#FFFFFF"></rect><path d="{{ tktQr }}" fill="#0B1533"></path></svg>
                       <div style="flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5">
                         <strong style="font-size: 22px">{{ sumTotal }}</strong>
-                        <span><strong>Pague em até 15 minutos (até as {{ pixEnd }}).</strong> Sem pagamento nesse prazo, o pedido é cancelado, os lugares são liberados e nada é cobrado.</span>
+                        <span><strong>Pague em até 15 minutos (até as {{ pixEnd }}).</strong> Sem pagamento nesse prazo, o pedido é cancelado, os ingressos são liberados e nada é cobrado.</span>
                         <button onClick="{{ copyTktPix }}" class="b1" style="align-self: flex-start">{{ tktPixLabel }}</button>
                       </div>
                     </div>
@@ -325,7 +325,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700"><span>Total</span><span>{{ sumTotal }}</span></div>
             <sc-if value="{{ sumCard }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6C88; text-align: right">{{ sumCardLine }}</span></sc-if>
-            <sc-if value="{{ resInfo }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5F6C88; line-height: 1.5">Os lugares ficam reservados por 5 min ao continuar. Ao gerar o Pix ou o link do cartão, você tem 15 min para pagar.</span></sc-if>
+            <sc-if value="{{ resInfo }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5F6C88; line-height: 1.5">Seus ingressos ficam reservados por 5 min ao continuar. Ao gerar o Pix ou o link do cartão, você tem 15 min para pagar.</span></sc-if>
             <sc-if value="{{ resOn }}" hint-placeholder-val="{{ false }}"><div role="timer" style="padding: 8px 10px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 13px; line-height: 1.45"><strong>{{ resTitle }}</strong> · faltam {{ resLeft }}</div></sc-if>
             <sc-if value="{{ visitorBox }}" hint-placeholder-val="{{ false }}">
               <div role="status" style="padding: 12px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5"><strong>Seu carrinho fica gravado.</strong> Para usar cupom ou continuar, entre na sua conta; você volta para cá com os mesmos ingressos.</div>
@@ -352,7 +352,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px">
           <a href="Comprador.dc.html#b08" class="b1" style="min-height: 48px; font-size: 15px">Ver meus ingressos</a>
-          <button onClick="{{ goMine }}" class="b2" style="min-height: 48px">Voltar para Meus kits</button>
+          <sc-if value="{{ backMine }}" hint-placeholder-val="{{ true }}"><button onClick="{{ goMine }}" class="b2" style="min-height: 48px">Voltar para Meus kits</button></sc-if>
         </div>
       </div>
     </sc-if>
@@ -376,7 +376,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <div style="display: flex; gap: 8px"><sc-for list="{{ kitPayOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
             <span style="font-size: 13px; color: #5F6C88">{{ kitPayHint }}</span>
             <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid #DDE5F2; border-radius: 8px; background: #F9FAFB">
-              <button onClick="{{ toggleKitAceite }}" role="checkbox" aria-checked="{{ kitAceiteAria }}" style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 4px 0; border: 0; background: transparent; font: inherit; font-size: 13px; line-height: 1.5; color: #0B1533; text-align: left; cursor: pointer"><span aria-hidden="true" style="{{ kitAceiteBox }}">{{ kitAceiteMark }}</span><span><strong>Li e aceito:</strong> os cupons valem da abertura da venda de ingressos até o fim das vendas; usos não gastos expiram; reembolso do kit só sem nenhum uso.</span></button>
+              <button onClick="{{ toggleKitAceite }}" role="checkbox" aria-checked="{{ kitAceiteAria }}" style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 4px 0; border: 0; background: transparent; font: inherit; font-size: 13px; line-height: 1.5; color: #0B1533; text-align: left; cursor: pointer"><span aria-hidden="true" style="{{ kitAceiteBox }}">{{ kitAceiteMark }}</span><span><strong>Li e aceito:</strong> cada uso vale 1 Inteira, em qualquer sessão, da abertura da venda de ingressos até o fim das vendas; sem taxa de conveniência; usos não gastos expiram; reembolso do kit só sem nenhum uso.</span></button>
               <sc-if value="{{ kitAceiteErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 600; color: #B42318">Marque o aceite das regras do kit para pagar.</span></sc-if>
             </div>
             <sc-if value="{{ logged }}" hint-placeholder-val="{{ true }}">
@@ -474,16 +474,18 @@ class Component extends DCLogic {
       { code: 'EXPR26-A3F8L', pct: 100, total: 5, uses: [['12/11/2026', 'Carlos Lima', 'Dom 20/12', '#48262', 1], ['04/12/2026', 'Rafael Souza', 'Sáb 19/12', '#48433 · aguardando pagamento', 1]] },
       { code: 'EXPR26-D9W2M', pct: 20, total: 10, uses: [['14/11/2026', 'Maria Silva', 'Sáb 19/12', '#48155', 1], ['18/11/2026', 'João Pereira', 'Dom 20/12', '#48230', 1]] }
     ];
-    const what = (pct) => pct === 100 ? '100% · ingresso Inteira gratuito' : pct + '% de desconto na Inteira';
+    // Em 15/10 (demonstração de novo pedido de kit) o X% ainda estava a definir; foi definido em 05/11.
+    const PEND = !!s.kitOrd;
+    const what = (pct) => pct === 100 ? '100% · ingresso Inteira gratuito' : PEND ? 'Desconto a definir na Inteira · definido até 10/11 às 10:00' : pct + '% de desconto na Inteira';
     const usesOf = (c) => { if (before) return []; const n = s.used.filter(x => x === c.code).length;
       return c.uses.concat(n ? [['hoje', 'Carlos Lima', s.done && s.done.sess === 'sab' ? 'Sáb 19/12' : 'Dom 20/12', '#48420', n]] : []); };
     const usedN = (c) => usesOf(c).reduce((a, u) => a + u[4], 0);
     // K05-regerado (HU-183): a organização finalizou EXPR26-A3F8L e gerou EXPR26-Q7M4T com os usos restantes
     const REGEN = !!s.regen && !before;
-    if (REGEN) { CPN[0].fin = 'EXPR26-Q7M4T'; CPN.splice(1, 0, { code: 'EXPR26-Q7M4T', pct: 100, total: 3, uses: [], from: 'EXPR26-A3F8L' }); }
+    if (REGEN) { CPN[0].fin = 'EXPR26-Q7M4T'; CPN.splice(1, 0, { code: 'EXPR26-Q7M4T', pct: 100, total: 3, uses: [], from: 'EXPR26-A3F8L' }); CPN.push(CPN.shift()); }
     const cpns = CPN.map(c => { const n = usedN(c), left = c.total - n;
       return { code: c.code, what: what(c.pct), active: !c.fin,
-        tag: c.fin ? 'Finalizado' : c.from ? 'Novo código' : '', tagStyle: c.fin ? badge('#E4E7EC', '#344054') : badge('#E5F5EC', '#047857'),
+        tag: c.fin ? 'Finalizado' : c.from ? 'Novo código' : PEND && c.pct !== 100 ? 'Desconto a definir' : '', tagStyle: c.fin ? badge('#E4E7EC', '#344054') : c.from ? badge('#E5F5EC', '#047857') : badge('#FFF4E0', '#6B3E00'),
         note: c.fin ? 'Finalizado · substituído por ' + c.fin + ' em 04/12/2026. Não aceita novos usos; os usos feitos e os ingressos emitidos continuam válidos.' : c.from ? 'Substitui ' + c.from + ' (finalizado pela organização em 04/12/2026), com os usos que restavam.' : '',
         noteStyle: 'display:block;font-size:13px;line-height:1.5;color:' + (c.fin ? '#344054' : '#065F46'),
         cardStyle: 'padding:14px 16px;display:flex;flex-direction:column;gap:10px;' + (c.fin ? 'border-color:#DDE5F2;background:#F9FAFB' : 'border-color:#B9D2F5'),
@@ -538,8 +540,8 @@ class Component extends DCLogic {
       const k = KITC[code];
       if (!k) return { disc: 0, err: 'Cupom não encontrado. Confira o código.' };
       if (k.err) return { disc: 0, err: k.err };
-      if (it.t === 'meia') return { disc: 0, warn: 'Cupom não disponível para este ingresso: o cupom de kit vale só na Inteira. A Meia sai pelo preço normal e o uso continua no cupom.' };
-      if (k.left <= 0) return { disc: 0, err: 'Este cupom não tem mais usos: Esgotado (' + k.total + ' de ' + k.total + (k.total > 1 ? ' usos).' : ' uso).') };
+      if (it.t === 'meia') return { disc: 0, warn: 'Cupom não disponível para esta compra. O cupom de kit vale só na Inteira; a Meia sai pelo preço normal e o uso continua no cupom.' };
+      if (k.left <= 0) return { disc: 0, err: 'Este cupom não tem mais usos: Esgotado (' + k.total + ' de ' + k.total + (k.total > 1 ? ' usados).' : ' usado).') };
       // usos do mesmo código nas Inteiras anteriores deste pedido
       const occ = items.slice(0, i).filter((x, j) => x.t === 'int' && codes[j] === code).length;
       if (occ >= k.left) return { disc: 0, err: 'Este cupom tem ' + k.left + (k.left > 1 ? ' usos restantes, já aplicados' : ' uso restante, já aplicado') + ' em outro' + (k.left > 1 ? 's ingressos' : ' ingresso') + ' deste pedido.' };
@@ -558,7 +560,7 @@ class Component extends DCLogic {
     const sessOk = !!s.sess && !(s.soldOut && s.sess === 'sab');
     const sessLabel = (id) => id === 'sab' ? 'Sáb 19/12/2026 · 16:30 · portões 15:45' : 'Dom 20/12/2026 · 16:30 · portões 15:45';
     const CARD = { max: 12, free: 6, base: 2.79, extra: 1.29, fee: 0.35 };
-    const parcCalc = (n) => { if (n <= CARD.free) { const p = Math.round(totalV / n * 100) / 100; return { n, total: totalV, parc: p, acr: 0 }; } const t = CARD.base + CARD.extra * n; const total = Math.round((totalV + CARD.fee) / (1 - t / 100) * 100) / 100; return { n, total, parc: Math.round(total / n * 100) / 100, acr: (total / totalV - 1) * 100 }; };
+    const parcCalc = (n) => { if (n <= CARD.free) { const p = Math.round(totalV / n * 100) / 100; return { n, total: totalV, parc: p, acr: 0 }; } const t = CARD.base + CARD.extra * n; const parc = Math.round((totalV + CARD.fee) / (1 - t / 100) / n * 100) / 100; const total = Math.round(parc * n * 100) / 100; return { n, total, parc, acr: (total / totalV - 1) * 100 }; };
     const parcText = (x) => x.acr ? x.n + '× de ' + money(x.parc) + ' · total ' + money(x.total) + ' (acréscimo de ' + x.acr.toFixed(2).replace('.', ',') + '%)' : x.n + '× de ' + money(x.parc) + ' sem juros';
     const card = s.pay === 'card' && totalV > 0;
     const pc = parcCalc(Math.min(s.parc || 1, CARD.max));
@@ -611,6 +613,7 @@ class Component extends DCLogic {
       login: () => this.setState({ logged: true }), logout: () => this.setState({ logged: false, acct: false, step: 'ing', payStep: 'form' }),
       isPage: s.tab === 'page', isMine: s.tab === 'mine', isRedeem: s.tab === 'redeem', isDone: s.tab === 'done',
       goMine: () => this.setState({ tab: 'mine', buy: null, buyStep: 'form', done: null }),
+      backMine: !!s.code,
       // K04
       kitSaleOpts: [['open', 'Aberta (20/09 a 20/10)'], ['closed', 'Encerrada (hoje, 04/12)']].map(([k, l]) => ({ label: l, style: pill(s.kitSale === k), pick: () => this.setState({ kitSale: k, buy: null }) })),
       kitSaleLine: kitOpen ? 'Venda de kits aberta até 20/10/2026. Para comprar é preciso entrar com a sua conta de comprador.' : 'Venda de kits encerrada em 20/10/2026. Quem comprou usa os cupons em Meus kits; a venda de ingressos está aberta desde 10/11.',
@@ -645,7 +648,7 @@ class Component extends DCLogic {
       soldOpts: [[false, 'Normal'], [true, 'Sábado esgotado']].map(([v, l]) => ({ label: l, style: pill(!!s.soldOut === v), pick: () => this.setState({ soldOut: v, step: 'ing', sess: v && s.sess === 'sab' ? null : s.sess }) })),
       steps, stIng: step === 'ing', stPart: step === 'part', stPay: step === 'pay',
       rSessions: SESS.map(([id, label, free]) => { const sold = s.soldOut && id === 'sab'; const on = s.sess === id && !sold;
-        return { label, sub: sold ? 'Esgotado' : 'portões 15:45 · ' + free + ' lugares disponíveis', dis: sold, on: on ? 'true' : 'false',
+        return { label, sub: sold ? 'Esgotado' : 'portões 15:45 · ' + free + ' ingressos disponíveis', dis: sold, on: on ? 'true' : 'false',
           subStyle: 'font-size:13px;' + (sold ? 'color:#B42318;font-weight:600' : 'color:#047857;font-weight:600'),
           style: 'display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:8px;font:inherit;text-align:left;color:#0B1533;' + (sold ? 'border:1px dashed #CBD5E1;background:#F4F7FC;cursor:not-allowed;opacity:0.8' : 'cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#DDE5F2') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF')),
           pick: () => { if (!sold) this.setState({ sess: id }); } }; }),
@@ -670,7 +673,7 @@ class Component extends DCLogic {
       sumSub: money(base), sumDisc: discV ? '− ' + money(discV) : 'R$ 0,00', sumTotal: money(totalV),
       sumCard: step === 'pay' && card && pc.acr > 0, sumCardLine: 'No cartão em ' + pc.n + 'x: ' + money(pc.total),
       resInfo: step === 'ing', resOn: step !== 'ing', resEnd: '14:35', pixEnd: '14:47', resLeft: payPix ? '14:40' : step === 'part' ? '4:12' : '3:05',
-      resTitle: payPix ? 'Lugares garantidos até 14:47 (prazo do Pix)' : 'Lugares reservados até 14:35',
+      resTitle: payPix ? 'Ingressos garantidos até 14:47 (prazo do Pix)' : 'Ingressos reservados até 14:35',
       policyShow: step === 'pay' && !payPix && !raceOn, aceiteAria: s.aceite ? 'true' : 'false', aceiteMark: s.aceite ? '✓' : '', aceiteErr: !!s.aceiteErr && !s.aceite, toggleAceite: () => this.setState({ aceite: !s.aceite, aceiteErr: false }),
       aceiteBox: 'display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex-shrink:0;border-radius:4px;font-size:15px;font-weight:700;border:2px solid ' + (s.aceite ? '#1D4ED8;background:#1D4ED8;color:#FFFFFF' : '#5F6C88;background:#FFFFFF;color:#FFFFFF'),
       visitorBox: step === 'ing' && !s.logged, cartSaved: step === 'ing' && s.logged,

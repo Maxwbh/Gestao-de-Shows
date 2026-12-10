@@ -27,6 +27,8 @@
 
 <a href="../../../assets/telas/K06-sem-usos.png"><img src="../../../assets/telas/K06-sem-usos.png" alt="K06 · Cupom de kit sem usos restantes" width="720"></a>
 
+<a href="../../../assets/telas/K06-outro-evento.png"><img src="../../../assets/telas/K06-outro-evento.png" alt="K06 · Cupom de outro evento recusado" width="720"></a>
+
 <a href="../../../assets/telas/K06-ultimo-uso.png"><img src="../../../assets/telas/K06-ultimo-uso.png" alt="K06 · Último uso usado em outro pedido: nada cobrado, ingresso sem o cupom" width="720"></a>
 
 <!-- /telas -->
@@ -52,13 +54,13 @@ E ao confirmar o pagamento o cupom fica "Esgotado" (1 de 1 uso), com o uso vincu
 Cenário: Comprar ingresso com cupom gratuito do Kit Expressar
 Dado um cupom de 100% do Kit Expressar, ainda não usado
 Quando o comprador escolhe 1 Inteira (R$ 80,00) de domingo na tela de compra e inclui o cupom
-Então o pedido sai por R$ 0,00 e o botão é "Confirmar ingresso", sem etapa de pagamento
+Então o pedido sai por R$ 0,00 e a etapa Pagamento mostra só o resumo e o botão "Confirmar ingresso", sem meio de pagamento
 E o ingresso de domingo aparece "Disponível" em Meus ingressos, com "Abrir ingresso"
 
 Cenário: Link do cupom antes da abertura da venda de ingressos
 Dado a venda de ingressos agendada para 10/11 às 10:00
 Quando o titular abre o link do cupom em 25/10
-Então a tela mostra "A venda de ingressos abre em 10/11 às 10:00"
+Então a tela mostra "A venda de ingressos abre em 10/11 às 10:00; use o cupom na tela de compra"
 E o cupom continua Disponível
 
 Cenário: Link do cupom sem estar logado
@@ -105,10 +107,10 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - Quem abre o link do cupom sem estar logado entra ou cria a conta e volta à Compra com o cupom preenchido.
 - A tela de compra mostra a disponibilidade de cada sessão e, no resumo, Inteira, desconto aplicado e total (matriz de UX do comprador, 04/12/2026).
 - **Total R$ 0,00:** a etapa de pagamento só mostra o resumo e o botão **Confirmar ingresso**, sem meio de pagamento; o comprador vai direto ao ingresso pronto ([HU-120](../EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md), [HU-060](../EP07-area-do-participante/HU-060-meus-ingressos.md)).
-- **Cupom recusado na hora de confirmar** (revisão de 09/12/2026): o uso do cupom é reservado de forma atômica (cupom sem limite também vale). Se o último uso foi levado por outra compra, ou o cupom foi pausado, o cupom sai, o comprador volta ao carrinho com o **total recalculado** e escolhe o pagamento. O sistema só confirma sem cobrança se o total recalculado no servidor for R$ 0,00.
-- **Sessão esgotada:** a sessão aparece como "Esgotada" e a tela sugere a outra sessão, se tiver lugares (ex.: "Domingo 20/12 tem 235 lugares"). O cupom continua Disponível.
+- **Cupom recusado na hora de confirmar** (revisão de 09/12/2026): o uso do cupom é reservado de forma atômica (cupom sem limite também vale). Se o último uso foi levado por outra compra, ou o cupom foi pausado, o cupom sai, o resumo mostra o **total recalculado** e o comprador escolhe "Continuar sem o cupom" ou "Remover ingresso". O sistema só confirma sem cobrança se o total recalculado no servidor for R$ 0,00.
+- **Sessão esgotada:** a sessão aparece como "Esgotada" e a tela sugere a outra sessão, se tiver lugares (ex.: "Domingo 20/12 tem 235 ingressos disponíveis"). O cupom continua Disponível.
 - Quem usa o cupom pode ser o titular do kit ou qualquer pessoa que recebeu o código; o cupom fica vinculado à conta de quem comprou o ingresso.
-- Cada uso do cupom vale **1 ingresso Inteira** do espetáculo, em qualquer lugar. O mesmo código entra em vários ingressos do pedido até o saldo, e o resumo mostra quantos usos restam (ex.: "usa 1 de 3 restantes"). Sem saldo: "Este cupom não tem mais usos (5 de 5 usados)" (usuário, 04/12/2026).
+- Cada uso do cupom vale **1 ingresso Inteira** do espetáculo, em qualquer lugar. O mesmo código entra em vários ingressos do pedido até o saldo, e o resumo mostra quantos usos restam (ex.: "usa 1 de 3 restantes"). Sem saldo: "Este cupom não tem mais usos: Esgotado (5 de 5 usados)." (usuário, 04/12/2026).
 - O desconto percentual incide sobre o **preço do ingresso no momento da compra** (usuário, 04/12/2026).
 - Mensagens claras para cupom sem usos restantes, expirado, fora do período ou de outro evento.
 - Pedido não pago ou expirado devolve os usos ao cupom.
