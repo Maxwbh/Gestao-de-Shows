@@ -19,6 +19,7 @@
 <!-- /telas-adm -->
 
 **Critérios de aceite**
+- Só vale para sessão com data já divulgada. Informar a data e o local pela primeira vez, num evento só idealizado, não é adiamento ([HU-015](HU-015-multiplas-sessoes.md)) (usuário, 10/12/2026).
 - Informar nova data e horário, motivo (vai no e-mail) e prazo para pedir reembolso (padrão 30 dias, conforme a política do evento, [HU-172](../EP15-cadastros-da-administracao/HU-172-politicas-e-textos-legais.md)).
 - Antes de confirmar, a tela mostra quantos participantes e pedidos serão avisados.
 - Todos os participantes recebem o modelo de e-mail "Evento adiado" ([HU-173](../EP15-cadastros-da-administracao/HU-173-modelos-de-e-mail.md)) com a nova data e o link de reembolso.
