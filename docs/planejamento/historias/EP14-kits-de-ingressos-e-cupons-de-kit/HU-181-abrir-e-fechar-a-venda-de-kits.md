@@ -15,6 +15,8 @@
 
 <a href="../../../assets/telas/E01-bloqueio.png"><img src="../../../assets/telas/E01-bloqueio.png" alt="E01 · Antes de publicar: motivos que impedem abrir as vendas" width="720"></a>
 
+<a href="../../../assets/telas/E01-idealizado.png"><img src="../../../assets/telas/E01-idealizado.png" alt="E01 · Painel na fase de kits: ingressos não podem abrir sem data e local" width="720"></a>
+
 <!-- /telas -->
 
 <!-- app -->

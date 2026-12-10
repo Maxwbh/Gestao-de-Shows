@@ -38,7 +38,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 8px 0 6px">
       <div>
         <div style="display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Festival Expressar 2026 — Além da Terra do Nunca</h1><span style="{{ evBadge }}">{{ evStatus }}</span></div>
-        <span style="font-size: 14px; color: #5F6C88">{{ evDate }} · UNIFEMM — Auditório principal · 600 lugares por sessão · atualiza a cada minuto</span>
+        <span style="font-size: 14px; color: #5F6C88">{{ evDate }}{{ evLocal }} · atualiza a cada minuto</span>
         <div role="group" aria-label="Sessão" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px"><sc-for list="{{ sesP }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.pick }}" style="{{ x.style }}">{{ x.label }}</button></sc-for></div>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 8px; position: relative">
@@ -280,6 +280,7 @@ class Component extends DCLogic {
     const CEN = {
       atual: ['Hoje (04/12)', ''],
       lanc: ['Lançamento (15/09)', 'Cenário de 15/09/2026, logo depois de publicar: página no ar e as duas vendas fechadas; o Kit Expressar 2026 ainda tem o X% a definir (foi definido em 05/11: 20%). Só estes três cartões mudam; os números abaixo são os de hoje.'],
+      ideal: ['Fase de kits (sem data e local)', 'Cenário da venda dos kits com o espetáculo só idealizado (usuário, 10/12/2026): página publicada só com o nome, sem data, local nem ingresso. Os kits financiam a produção; depois da venda, a escola escolhe local e data. Só estes três cartões mudam; os números abaixo são os de hoje.'],
       pend: ['Antes de publicar', 'Cenário de 10/09/2026: publicação agendada, conta de recebimento ainda não testada e nenhum ingresso cadastrado. Só estes três cartões mudam; os números abaixo são os de hoje.']
     };
     const cenarios = Object.keys(CEN).map(k => ({ label: CEN[k][0], on: s.cenario === k ? 'true' : 'false', pick: () => this.setState({ cenario: k, kitMan: false, tktMan: false, toast: '' }),
@@ -288,7 +289,12 @@ class Component extends DCLogic {
     const btn = (primario, travada) => 'align-self:flex-start;min-height:40px;padding:0 14px;border-radius:6px;font:inherit;font-size:13px;font-weight:600;' + (travada ? 'border:1px solid #DDE5F2;background:#F4F7FC;color:#8B97B1;cursor:not-allowed' : primario ? 'border:0;background:#1D4ED8;color:#FFFFFF;cursor:pointer' : 'border:1px solid #CBD5E1;background:#FFFFFF;color:#0B1533;cursor:pointer');
     const TKT_LANC = 'Agendada · abre em 10/11 às 10:00 se o desconto do kit estiver definido';
     let pagina, kits, tkts;
-    if (C === 'pend') {
+    if (C === 'ideal') {
+      pagina = { st: 'publicada', linha: 'Aberta ao público · publicada só com o nome', modo: 'Modo: manual (publicada pelo ADM)', detalhe: 'A página mostra "Data e local a definir: serão anunciados depois da venda dos kits" e os kits à venda.' };
+      kits = { st: 'aberta', linha: 'Aberta · desde 20/09 às 10:00', modo: 'Modo: manual (sem data do evento, não há sugestão de datas)', detalhe: '151 kits vendidos · usos de cupons disponíveis: 2.265 (cupons de usos limitados). Referência para estimar o público e escolher local e data, junto com a estimativa de público avulso.', acaoLabel: 'Fechar venda de kits' };
+      tkts = { st: 'fechada', linha: 'Fechada · não pode ser agendada sem data e local', modo: 'Modo: manual', detalhe: 'Quando as sessões forem cadastradas, a página passa a mostrar as datas e cada titular de kit recebe o e-mail "Data e local definidos".',
+        bloqueio: 'data e local a definir; nenhuma imagem do evento; nenhum ingresso cadastrado', corrige: 'informe data, local e capacidade', corrigeHref: 'Assistente.dc.html', acaoLabel: 'Abrir venda de ingressos', travada: true };
+    } else if (C === 'pend') {
       pagina = { st: 'agendada', linha: 'Fechada · publica em 15/09 às 09:00 (agendada)', modo: 'Modo: por data', detalhe: 'Checklist "Para publicar" completo: nome e categoria, imagem, sessões e local. Publicar não exige ingresso cadastrado.' };
       kits = { st: 'fechada', linha: 'Fechada · abertura agendada para 20/09 às 10:00 bloqueada', modo: 'Modo: por data (20/09 10:00 → 20/10 23:59)', detalhe: '1 kit cadastrado (Kit Expressar 2026).',
         bloqueio: 'conta de recebimento não testada', corrige: 'teste em Configurações', corrigeHref: 'Configuracoes.dc.html', acaoLabel: 'Abrir venda de kits', travada: true };
@@ -329,7 +335,8 @@ class Component extends DCLogic {
       evStatus: cancelled ? 'Cancelado' : adiado ? 'Adiado' : C === 'pend' ? 'Publicação agendada' : 'Publicado', evBadge: badge(cancelled ? 'err' : adiado ? 'warn' : C === 'pend' ? 'inf' : 'ok'),
       cenarios, cenarioAviso: show(C !== 'atual'), cenarioTxt: CEN[C][1],
       vendas,
-      evDate: adiado ? 'Sáb 09/01 e Dom 10/01/2027 · 16:30 (adiado de 19 e 20/12)' : 'Sáb 19/12 e Dom 20/12/2026 · 16:30',
+      evLocal: C === 'ideal' ? '' : ' · UNIFEMM — Auditório principal · 600 lugares por sessão',
+      evDate: C === 'ideal' ? 'Data e local a definir (fase de kits)' : adiado ? 'Sáb 09/01 e Dom 10/01/2027 · 16:30 (adiado de 19 e 20/12)' : 'Sáb 19/12 e Dom 20/12/2026 · 16:30',
       sesP: [['sab', 'Sáb 19/12 · 412/600'], ['dom', 'Dom 20/12 · 365/600'], ['ambas', 'As duas · 777/1.200']].map(([k, l]) => ({ label: l, style: pill(s.ses === k), pick: () => this.setState({ ses: k }) })), sesName,
       cancelBanner: show(cancelled), adiarBanner: show(adiado),
       menu: s.menu, toggleMenu: () => this.setState({ menu: !s.menu }),

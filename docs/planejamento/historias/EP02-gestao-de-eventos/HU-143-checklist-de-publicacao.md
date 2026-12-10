@@ -15,6 +15,8 @@
 
 <a href="../../../assets/telas/T02-corrigir.png"><img src="../../../assets/telas/T02-corrigir.png" alt="T02 · Corrigindo a partir da revisão (erro no campo e "Voltar à revisão")" width="720"></a>
 
+<a href="../../../assets/telas/T05-idealizado.png"><img src="../../../assets/telas/T05-idealizado.png" alt="T05 · Checklist do evento só idealizado: publica só com o nome" width="720"></a>
+
 <!-- /telas -->
 
 <!-- app -->

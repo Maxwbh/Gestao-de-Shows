@@ -328,6 +328,7 @@ erDiagram
         varchar visibilidade "publico privado"
         timestamptz publicar_em "opcional"
         timestamptz publicado_em "opcional"
+        timestamptz data_local_definidos_em "opcional"
         smallint etapa_assistente
         bool usa_politica_padrao
         varchar taxa_conveniencia_tipo
@@ -961,7 +962,7 @@ stateDiagram-v2
 
 | Entidade | Situações | HU |
 |---|---|---|
-| Evento | Rascunho → Publicado → Vendas encerradas → Realizado; Cancelado | [HU-011](../historias/EP02-gestao-de-eventos/HU-011-status-do-evento.md) |
+| Evento | Rascunho → Publicado → Vendas encerradas → Realizado; Cancelado. Publicado pode estar sem sessão (data e local a definir, `data_local_definidos_em` vazio) | [HU-011](../historias/EP02-gestao-de-eventos/HU-011-status-do-evento.md) |
 | Janela de venda | Fechada · Agendada · Aberta (calculada de `modo`, datas e `estado_manual`) | [HU-181](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md) |
 | Cupom | Ativo (Disponível/Enviado) · Desconto a definir · Pausado · Cancelado · Expirado · Finalizado; Esgotado calculado | [HU-035](../historias/EP04-ingressos/HU-035-cortesias.md), [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
 | Uso de cupom | Reservado → Confirmado; Devolvido | [HU-183](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md) |
@@ -983,7 +984,7 @@ stateDiagram-v2
 | [HU-010](../historias/EP02-gestao-de-eventos/HU-010-criar-evento.md), 140, 141, 142, 143 | Evento (`etapa_assistente`), Sessao, ImagemEvento, Local |
 | [HU-011](../historias/EP02-gestao-de-eventos/HU-011-status-do-evento.md) | Evento (`status`), HistoricoStatusEvento |
 | [HU-012](../historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md), 147, 181 | Evento (`visibilidade`, `publicar_em`), JanelaVenda |
-| [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) | Sessao (`evento_local`), EventoLocal (`capacidade`), Local (`capacidade_maxima`) |
+| [HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md) | Sessao (`evento_local`), EventoLocal (`capacidade`), Local (`capacidade_maxima`), Evento (`data_local_definidos_em`), ModeloEmail (`data_local_definidos`) |
 | [HU-017](../historias/EP02-gestao-de-eventos/HU-017-adiar-evento.md) | Adiamento, AdiamentoSessao, EnvioEmail |
 | [HU-018](../historias/EP02-gestao-de-eventos/HU-018-cancelar-evento.md) | Evento (`cancelado_em`), Reembolso, Cobranca, EnvioEmail |
 | [HU-019](../historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md), 172 | VersaoTextoLegal; AceitePolitica |
@@ -1040,9 +1041,11 @@ stateDiagram-v2
 6. **Sem anonimização** (usuário, 09/12/2026): "Excluir minha conta" e a anonimização ficam para o futuro; o pedido de exclusão é registrado em `SolicitacaoPrivacidade` e tratado fora do sistema.
 7. **O estado do pedido decide o pagamento no limite do prazo** (usuário, 09/12/2026): aviso que chega com o pedido ainda "aguardando" confirma, mesmo segundos depois do prazo; depois de gravada a expiração, o pagamento vai para "pago após expirar" e é resolvido pelo Financeiro ([HU-121](../historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)).
 
+8. **Evento só idealizado na venda dos kits** (usuário, 10/12/2026): o evento pode ser publicado e vender kits sem sessão, local nem capacidade; por isso `Sessao` e `EventoLocal` continuam opcionais para o `Evento`, e a regra "sessão para abrir a venda de ingressos" fica no serviço de publicação. `Evento.data_local_definidos_em` guarda quando a 1ª sessão foi cadastrada com o evento já publicado, para enviar uma só vez o e-mail "Data e local definidos" aos titulares de kit ([HU-015](../historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)). Não é adiamento: `Adiamento` só registra mudança de data já divulgada.
+
 **Para validar**
 
-8. **Prazo de guarda** de pedidos e pagamentos: a validar com o jurídico ([requisitos não funcionais](../requisitos-nao-funcionais.md)).
+9. **Prazo de guarda** de pedidos e pagamentos: a validar com o jurídico ([requisitos não funcionais](../requisitos-nao-funcionais.md)).
 
 ## 10. Como atualizar
 

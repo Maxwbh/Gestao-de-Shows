@@ -19,7 +19,7 @@ rectangle "Configuração (uma vez)" {
 
 rectangle "Evento" {
   usecase "Criar evento no assistente\n(HU-010, HU-140 a HU-145)" as UC10
-  usecase "Sessões, locais e\ncapacidade do evento\nem cada local (HU-015)" as UC15
+  usecase "Sessões, locais e\ncapacidade do evento\nem cada local (HU-015)\n(pode ser depois da\nvenda dos kits)" as UC15
   usecase "Tipos de ingresso e meia\n(HU-030, HU-032, HU-144)" as UC30
   usecase "Publicar / agendar\n(HU-012, HU-143, HU-147)" as UC12
   usecase "Abrir e fechar vendas\n(HU-181)" as UC181
@@ -53,6 +53,7 @@ Adm --> UC112
 Adm --> UCcad
 Adm --> UC113
 Prod --> UC10
+Prod --> UC15
 Prod --> UC12
 Prod --> UC181
 Prod --> UC17
@@ -67,12 +68,13 @@ Fin --> UC80
 Fin --> UC182
 Fin --> UC82
 
-UC10 ..> UC15 : <<include>>
+UC15 ..> UC10 : <<extend>>\n(Definir depois)
 UC10 ..> UC30 : <<include>>
 UC162 ..> UC160 : <<extend>>
 UC163 ..> UC160 : <<extend>>
 UC183 ..> UC160 : <<extend>>
 UC181 ..> UC162 : <<depende>>\n(ingressos só abrem\ncom descontos definidos)
+UC181 ..> UC15 : <<depende>>\n(ingressos só abrem\ncom data e local)
 
 note right of UC80
   Lista do Financeiro mostra

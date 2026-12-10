@@ -14,6 +14,7 @@ participant "Cupons" as Cup
 participant "E-mail" as Mail
 
 Comprador -> Site : escolhe o kit (venda de kits aberta)
+note right : O evento pode estar só idealizado:\n"Data e local a definir" (HU-015, HU-168).\nO comprador aceita isso, com as regras\ndo kit, antes de pagar.
 Site -> Kits : reservar(1)
 Kits -> DB : UPDATE kit SET ocupados = ocupados + 1\nWHERE ocupados < quantidade_disponivel\n(expirar devolve o kit, uma vez)
 Kits -> DB : Pedido(tipo = kits, reservado)

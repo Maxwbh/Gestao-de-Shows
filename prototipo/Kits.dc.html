@@ -516,7 +516,8 @@ class Component extends DCLogic {
     const todayStr = nov ? '01/11/2026' : '04/12/2026';
     const EVTS = {
       e26: { name: 'Festival Expressar 2026', when: 'Sáb 19/12 e Dom 20/12/2026 · 16:30', place: 'UNIFEMM — Auditório principal', sessions: 'Sáb 19/12/2026 · 16:30 e Dom 20/12/2026 · 16:30', inteira: 80, tktOpen: '10/11/2026', tktAt: '10/11 às 10:00', tktIsOpen: !nov, pub: true, status: nov ? 'Publicado · venda de ingressos agendada para 10/11 às 10:00 · Inteira R$ 80,00' : 'Publicado · venda de ingressos aberta desde 10/11/2026 · Inteira R$ 80,00' },
-      e27: { name: 'Festival Expressar 2027', when: 'Sem data', place: 'UNIFEMM — Auditório principal', sessions: 'sessões ainda não cadastradas', inteira: null, tktOpen: '', tktAt: '', tktIsOpen: false, pub: false, status: 'Rascunho · etapa 2 de 4 · ingresso ainda não cadastrado' }
+      // Evento só idealizado (usuário, 10/12/2026): publicado só com o nome; data, local e ingresso vêm depois da venda dos kits.
+      e27: { name: 'Festival Expressar 2027', when: 'Data e local a definir', place: 'definidos depois da venda dos kits', sessions: 'Data e local a definir; os cupons valem em qualquer sessão cadastrada depois', inteira: null, tktOpen: '', tktAt: '', tktIsOpen: false, pub: true, status: 'Publicado só com o nome · venda de kits pode abrir · ingresso ainda não cadastrado (valor em reais calculado quando o ingresso for cadastrado)' }
     };
     const txt = e => typeof e === 'string' || typeof e === 'number' ? String(e) : e && e.target ? String(e.target.value) : '';
     const int = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -592,7 +593,7 @@ class Component extends DCLogic {
       };
     });
     const countSit = k => evtRows.filter(r => k === 'all' || (k === 'open' ? r.open : k === 'closed' ? !r.open : pendOf(r))).length;
-    const evtFilters = [['all', 'Todos os eventos'], ['e26', EVTS.e26.name], ['e27', EVTS.e27.name + ' (rascunho)']].map(([id, label]) => ({ label: label + ' · ' + s.rows.filter(r => id === 'all' || r.evt === id).length, on: s.fEvt === id, style: pill(s.fEvt === id), pick: () => this.setState({ fEvt: id }) }));
+    const evtFilters = [['all', 'Todos os eventos'], ['e26', EVTS.e26.name], ['e27', EVTS.e27.name + ' (data e local a definir)']].map(([id, label]) => ({ label: label + ' · ' + s.rows.filter(r => id === 'all' || r.evt === id).length, on: s.fEvt === id, style: pill(s.fEvt === id), pick: () => this.setState({ fEvt: id }) }));
     const sitFilters = [['all', 'Todas'], ['open', SIT.open], ['closed', SIT.closed], ['pend', SIT.pend]].map(([id, label]) => ({ label: label + ' · ' + countSit(id), on: s.fSit === id, style: pill(s.fSit === id), pick: () => this.setState({ fSit: id }) }));
     const filtered = s.fEvt !== 'all' || s.fSit !== 'all';
     const clearFilters = () => this.setState({ fEvt: 'all', fSit: 'all' });

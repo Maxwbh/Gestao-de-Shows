@@ -17,6 +17,8 @@
 
 <a href="../../../assets/telas/K02-editar.png"><img src="../../../assets/telas/K02-editar.png" alt="K02 · Editar kit com vendas: só o nome muda" width="720"></a>
 
+<a href="../../../assets/telas/K02-idealizado.png"><img src="../../../assets/telas/K02-idealizado.png" alt="K02 · Novo kit para evento sem data, local e ingresso" width="720"></a>
+
 <!-- /telas -->
 
 <!-- telas-adm -->
