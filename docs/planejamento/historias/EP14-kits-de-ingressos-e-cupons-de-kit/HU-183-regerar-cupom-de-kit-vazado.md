@@ -35,6 +35,6 @@ Cenário: Regerar cupom vazado
   Quando o administrador busca o código, clica em "Regerar" e informa o motivo "Código divulgado em grupo de WhatsApp"
   Então EXPR26-A3F8L fica "Finalizado" e recusa novos usos
   E um novo código com 3 usos de 100% vai para a conta do titular, com e-mail
-  E os 2 ingressos já emitidos continuam válidos
+  E o uso já pago e o pedido aguardando pagamento continuam valendo; se o pedido expirar, o uso volta para o novo código
   E a auditoria registra o motivo, o código antigo e o novo
 ```
