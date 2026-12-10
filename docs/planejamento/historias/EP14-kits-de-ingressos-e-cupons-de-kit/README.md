@@ -6,6 +6,8 @@
 
 > **Exemplo principal: Kit Expressar** (definição do usuário, 03/12/2026). **5 ingressos gratuitos + 10 ingressos com X%**: cada kit vendido gera **2 cupons**, um de **100% com 5 usos** e um de **X% com 10 usos**; cada uso vale **1 ingresso Inteira** do espetáculo, em qualquer sessão do evento. **X é definido no cadastro** ou fica **a definir** e o administrador informa depois, antes de abrir a venda de ingressos ([HU-162](HU-162-desconto-a-definir.md)). Os códigos são únicos por kit vendido; o ingresso é comprado na tela de compra com o cupom (o de 100% sai por R$ 0,00). Sem reserva de lugares (o público senta em qualquer lugar) e sem taxa de conveniência.
 
+> **Kit antes do evento definido** (usuário, 10/12/2026). O kit é o subsídio que a escola usa para montar o espetáculo. Na venda dos kits, o evento está **só idealizado**: tem o nome, mas não tem data, local nem capacidade confirmados. Depois da venda dos kits, a escola busca o local e a data que comportam o público esperado e cadastra as sessões ([HU-015](../EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)). Por isso o kit não depende de sessão, local, capacidade nem ingresso cadastrado; esses dados só são exigidos para abrir a venda de ingressos.
+
 > **Cadastro, não lista fixa.** O administrador cadastra **quantos kits quiser**, combinando livremente os elementos abaixo. O Kit Expressar e os 5 exemplos adicionais são **configurações que o cadastro precisa suportar** (e viram cenários de teste); não são os kits do sistema.
 
 **Elementos configuráveis**
@@ -49,6 +51,7 @@
 10. Reembolso do kit inteiro só se nenhum uso dos seus cupons foi feito; sem reembolso parcial ([HU-082](../EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)).
 11. Não há cadastro de parceiros (usuário, 04/12/2026).
 12. **Um cupom por item, com usos** (usuário, 04/12/2026): o kit gera um cupom por item, com quantidade de usos ou ilimitado (ex.: 100% com 5 usos + 10% ilimitado). Cada uso vale 1 Inteira; os usos podem ser gastos em várias compras. Qualquer pessoa com o código usa com a própria conta até acabarem os usos. Outro comprador do mesmo kit recebe outros códigos.
+13. **Evento só idealizado na venda dos kits** (usuário, 10/12/2026): publicar a página e vender kits não exigem data, local nem capacidade. O comprador do kit vê "Data e local a definir" e aceita isso antes de pagar. Os usos restantes dos cupons dão o público esperado, que orienta a escolha do local ([HU-182](HU-182-caixa-antecipado-dos-kits.md)).
 
 ## HUs
 
