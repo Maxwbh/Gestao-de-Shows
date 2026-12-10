@@ -27,7 +27,7 @@
 - Um item pode ser marcado como **desconto extra** (ex.: o 10% do Exemplo 1): gera cupom adicional para comprar mais ingressos, fora da quantidade de ingressos do kit.
 - Tipos de validade: **até a data X**, **de x a y**, **a partir da data z** e **sem prazo** (até o fim das vendas do evento).
 - Usos não gastos no fim da validade ou das vendas expiram, sem reembolso nem crédito, inclusive os de 100% (usuário, 04/12/2026).
-- Validações: data final depois da inicial; nenhuma validade depois do fim do evento.
+- Validações: data final depois da inicial; nenhuma validade depois da última sessão do evento. Com o evento sem sessão (usuário, 10/12/2026), a validade não é comparada com as sessões. Quando as sessões são cadastradas, a tela de sessões e o painel de kits avisam cada kit com validade que termina antes da abertura da venda de ingressos ou depois da última sessão; o administrador ajusta ou cria outro kit. Por isso a opção padrão é **sem prazo** (até o fim das vendas).
 - O formulário separa **período de venda do kit** e **período de uso dos cupons** ("Até o fim da venda de ingressos" ou início e fim). Datas invertidas deixam os campos em vermelho com a mensagem ao lado, mantêm a composição preenchida e desativam "Revisar e salvar" com a lista "Para salvar, corrija:".
 - O Kit Expressar (nos dois estados de X) e os 5 exemplos adicionais passam pelo mesmo esquema de teste:
 ```gherkin

@@ -37,6 +37,7 @@ Quando preencho os campos obrigatórios e salvo
 Então o evento é criado no estágio "Rascunho"
 E ele não aparece na vitrine pública
 ```
+- **Evento idealizado** (usuário, 10/12/2026): o evento pode nascer só com o nome, sem data, local nem capacidade confirmados. Na Expressar, o dinheiro dos kits paga o espetáculo e só depois da venda dos kits a escola busca o local e a data que comportam o público esperado. Local, sessões e capacidade são opcionais para criar e publicar o evento e para vender kits; são obrigatórios para abrir a venda de ingressos ([HU-015](HU-015-multiplas-sessoes.md), [HU-143](HU-143-checklist-de-publicacao.md)).
 - Imagens do evento: várias imagens formam o carrossel da página do comprador; a 1ª é a capa ([HU-145](HU-145-imagens-do-evento-e-capa.md)). Para publicar, ao menos 1 imagem.
-- Datas e horários ficam nas sessões ([HU-015](HU-015-multiplas-sessoes.md)): o término, quando informado, é posterior ao início.
+- Datas e horários ficam nas sessões ([HU-015](HU-015-multiplas-sessoes.md)): o término, quando informado, é posterior ao início. Sem sessão, a página e a lista de eventos mostram "Data e local a definir".
 - Fuso horário do evento definido explicitamente (padrão America/Sao_Paulo).
