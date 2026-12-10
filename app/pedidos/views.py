@@ -7,19 +7,20 @@ from urllib.parse import urlencode
 import segno
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from comunicacao.models import EnvioEmail
 from eventos.models import Evento, Sessao
 from ingressos.models import TipoIngresso
 from pagamentos.cobranca_api import obter_api, simulacao_ligada
 
 from . import carrinho as cart
-from . import compra
-from .models import Pedido
+from . import compra, emissao
+from .models import Ingresso, Pedido
 
 PASSOS = ("Ingressos", "Participantes", "Pagamento")
 
@@ -109,7 +110,7 @@ def _pedido(request, numero):
 
 def _linhas(pedido):
     return list(pedido.itens.filter(tipo="ingresso").select_related(
-        "sessao__evento_local__evento", "sessao__evento_local__local", "tipo_ingresso", "tipo_entrada"
+        "sessao__evento_local__evento", "sessao__evento_local__local", "tipo_ingresso", "tipo_entrada", "ingresso"
     ).prefetch_related("usos_cupom__cupom").order_by("pk"))
 
 
@@ -239,5 +240,55 @@ def meus_ingressos(request):
         compra.atualizar(p, agora, api)
         if p.situacao == Pedido.Situacao.EXPIRADO:
             continue
-        pedidos.append((p, _linhas(p)))
+        linhas = _linhas(p)
+        falhou = set(EnvioEmail.objects.filter(pedido=p, situacao=EnvioEmail.Situacao.FALHOU).values_list("ingresso_id", flat=True))
+        for linha in linhas:
+            linha.email_falhou = getattr(linha, "ingresso", None) is not None and linha.ingresso.pk in falhou
+        pedidos.append((p, linhas))
     return render(request, "pedidos/meus_ingressos.html", {"pedidos": pedidos})
+
+
+def _ingresso(request, codigo):
+    """O comprador logado ou quem tem o link do e-mail (participante sem conta) (HU-056)."""
+    ingresso = Ingresso.objects.select_related(
+        "item__pedido__comprador", "item__tipo_entrada", "sessao__evento_local__evento", "sessao__evento_local__local",
+    ).filter(codigo_curto=codigo).first()
+    if ingresso is None:
+        raise Http404
+    chave = request.GET.get("a", "")
+    dono = request.user.is_authenticated and ingresso.item.pedido.comprador_id == request.user.pk
+    if not dono and not emissao.acesso_valido(ingresso, chave):
+        if not request.user.is_authenticated:
+            return None, chave, False
+        raise Http404
+    return ingresso, chave, dono
+
+
+def ingresso(request, codigo):
+    """B09: Ingresso para entrada, com o QR grande, a situação em texto e "1 de 3" (HU-056)."""
+    ing, chave, dono = _ingresso(request, codigo)
+    if ing is None:
+        return redirect(f"{reverse('login')}?{urlencode({'next': request.get_full_path()})}")
+    irmaos = list(Ingresso.objects.filter(item__pedido=ing.item.pedido).order_by("item_id").values_list("codigo_curto", flat=True)) \
+        if dono else [ing.codigo_curto]
+    pos = irmaos.index(ing.codigo_curto)
+    qr = segno.make(ing.qr_token, error="q").svg_inline(scale=8, border=2, title="QR Code do ingresso") \
+        if emissao.mostra_qr(ing) else None
+    return render(request, "pedidos/ingresso.html", {
+        "ing": ing, "d": emissao.detalhes(ing), "situacao": emissao.situacao_texto(ing), "qr": qr, "chave": chave,
+        "posicao": pos + 1, "total": len(irmaos), "anterior": irmaos[pos - 1] if pos else None,
+        "proximo": irmaos[pos + 1] if pos + 1 < len(irmaos) else None, "dono": dono,
+    })
+
+
+def ingresso_pdf(request, codigo):
+    """Baixar PDF: o mesmo conteúdo da tela, para imprimir ou abrir sem internet (HU-056)."""
+    ing, _, _ = _ingresso(request, codigo)
+    if ing is None:
+        return redirect(f"{reverse('login')}?{urlencode({'next': request.get_full_path()})}")
+    if ing.situacao in (Ingresso.Situacao.EMITINDO, Ingresso.Situacao.FALHA_EMISSAO):
+        raise Http404
+    resposta = HttpResponse(emissao.pdf(ing), content_type="application/pdf")
+    resposta["Content-Disposition"] = f'attachment; filename="ingresso-{ing.codigo_curto}.pdf"'
+    resposta["Cache-Control"] = "private, no-store"
+    return resposta

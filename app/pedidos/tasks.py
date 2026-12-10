@@ -19,3 +19,19 @@ def expirar_vencidos():
     ).values_list("pk", flat=True)[:500]
     api = obter_api()
     return sum(expirar_pedido(pk, agora, api) for pk in vencidos)
+
+
+@shared_task
+def emitir_pedido(pedido_id):
+    """Depois da confirmação: gera e envia os ingressos do pedido (HU-056)."""
+    from .emissao import emitir_e_enviar
+
+    return emitir_e_enviar(pedido_id)
+
+
+@shared_task
+def retomar_emissoes():
+    """Varredura das emissões e e-mails parados ou com falha (HU-122)."""
+    from .emissao import retomar
+
+    return retomar()

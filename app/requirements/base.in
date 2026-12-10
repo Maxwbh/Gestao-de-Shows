@@ -6,3 +6,4 @@ celery[redis]==5.*
 gunicorn
 whitenoise
 segno
+fpdf2

@@ -10,7 +10,11 @@
     <li class="cartao">
       <strong>{{ i.participante_nome }} · {{ i.tipo_entrada.nome }}</strong><br>
       {{ i.sessao.evento.nome }} · {{ i.sessao.inicio|date:"D d/m · H:i" }} · {{ i.sessao.local.nome }}<br>
-      <span class="selo">{{ i.ingresso.get_situacao_display|default:"Emitindo ingresso" }}</span>
+      {% if i.ingresso.situacao == "disponivel" %}
+      <span class="selo selo-publicado">Disponível</span>
+      <a href="{% url 'pedidos:ingresso' i.ingresso.codigo_curto %}">Abrir ingresso</a> ·
+      <a href="{% url 'pedidos:ingresso_pdf' i.ingresso.codigo_curto %}">Baixar PDF</a>
+      {% else %}<span class="selo">Emitindo ingresso</span>{% endif %}
       {% if i.tipo_entrada.eh_meia_entrada %}<span class="apoio"> · Levar comprovante de meia</span>{% endif %}
     </li>
     {% endfor %}

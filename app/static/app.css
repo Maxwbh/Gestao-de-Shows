@@ -180,6 +180,18 @@ fieldset.participante legend { font-weight: 700; color: var(--ms-tinta); padding
 .vitrine a { display: block; color: inherit; text-decoration: none; height: 100%; }
 .vitrine img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 8px; }
 .vitrine h2 { font-size: 1.15em; margin: 8px 0 4px; }
+/* Ingresso para entrada (B09) */
+.ingresso-entrada { max-width: 440px; margin: 0 auto; text-align: center; }
+.ingresso-entrada h1 { margin: 8px 0 4px; }
+.ingresso-sessao { margin: 0 0 8px; font-weight: 600; }
+.ingresso-nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin-bottom: 8px; }
+.qr-ingresso svg { width: min(100%, 300px); height: auto; display: block; margin: 8px auto; background: #fff; }
+.codigo-curto { font-family: monospace; font-size: 1.5em; letter-spacing: .12em; margin: 4px 0 12px; color: var(--ms-tinta); }
+.ingresso-dados { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; text-align: left; margin: 0 0 12px; }
+.ingresso-dados dt { font-weight: 600; }
+.ingresso-dados dd { margin: 0; }
+.selo-cancelado { background: #FDECEC; color: var(--ms-erro); }
+.lista-ingressos .linha-botoes { margin-top: 6px; }
 @media (max-width: 720px) {
   .compra-grade { grid-template-columns: 1fr; }
   .resumo-lateral { position: static; }
