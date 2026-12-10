@@ -19,6 +19,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Meus ingressos lista os pedidos com Aguardando pagamento (link para o Pix), Reservado ou Confirmado, e cada ingresso em Emitindo ingresso até a emissão do QR, que vem a seguir.
+
+<a href="../../../assets/app/APP-28-meus-ingressos.png"><img src="../../../assets/app/APP-28-meus-ingressos.png" alt="Meus ingressos" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite** (revisão do comprador e matriz de UX, 04/12/2026)
 - **Onde fica:** menu do comprador logado, **Meus ingressos** ([HU-040](../EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)). Também pelo link do e-mail de confirmação e pela tela de compra confirmada ("Ver meus ingressos").
 - **Lista:** os próximos eventos primeiro, agrupados por evento e sessão; os passados em "Anteriores". Cada ingresso mostra evento, sessão (data e horário), local, participante, tipo (Inteira ou Meia), origem (ex.: "Cupom de kit EXPR26-G4T7K · R$ 0,00") e a situação.

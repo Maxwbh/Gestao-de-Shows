@@ -56,6 +56,30 @@
     <aside class="caixa quadro-ingressos" aria-labelledby="ingressos-titulo">
       <h2 id="ingressos-titulo">Ingressos</h2>
       <p class="situacao-vendas">{{ vendas.linhas|join:" · " }}</p>
+      {% if venda_linhas and venda_sessoes %}
+      <form method="post" action="{% url 'pedidos:adicionar' evento.slug %}" class="quadro-compra">
+        {% csrf_token %}
+        <fieldset class="meios">
+          <legend class="rotulo">1. Sessão</legend>
+          {% for s in venda_sessoes %}
+          <label class="opcao"><input type="radio" name="sessao" value="{{ s.pk }}" {% if forloop.first and s.disponiveis %}checked{% endif %} {% if not s.disponiveis %}disabled{% endif %}>
+            {{ s.inicio|date:"D d/m · H:i" }} <span class="apoio">· {{ s.situacao }}</span></label>
+          {% endfor %}
+        </fieldset>
+        <fieldset class="meios">
+          <legend class="rotulo">2. Quantidade</legend>
+          {% for l in venda_linhas %}
+          <div class="linha-qtd">
+            <label for="{{ l.campo }}">{% if l.com_nome %}{{ l.ingresso.nome }} · {% endif %}{{ l.entrada.nome }}<br><strong>{% if l.preco %}{{ l.preco_brl }}{% else %}Gratuito{% endif %}</strong></label>
+            <input type="number" id="{{ l.campo }}" name="{{ l.campo }}" min="0" max="{{ l.limite }}" value="0" inputmode="numeric">
+          </div>
+          {% endfor %}
+        </fieldset>
+        <p class="apoio">Até {{ venda_linhas.0.limite }} ingressos por pedido. Os lugares só ficam reservados ao continuar, no carrinho.</p>
+        {% if cupom %}<p class="apoio">Cupom de lançamento: {{ cupom.codigo }} — aplique no carrinho.</p>{% endif %}
+        <button class="botao botao-largo">Adicionar ao carrinho</button>
+      </form>
+      {% else %}
       <p class="rotulo">1. Sessão</p>
       <ul class="lista-simples">
         {% for s in sessoes %}<li>{{ s.inicio|date:"D d/m · H:i" }}<span class="apoio"> · {% if s.disponiveis %}{{ s.disponiveis }} lugares{% else %}Esgotado{% endif %}</span></li>{% endfor %}
@@ -68,7 +92,8 @@
       {% if cupom %}<p class="apoio">Com o cupom {{ cupom.codigo }}</p>{% endif %}
       {% else %}<p class="apoio">Ingressos em breve.</p>{% endif %}
       <button class="botao" disabled>Comprar</button>
-      <p class="apoio">{% if previa %}A prévia não permite compra.{% else %}A compra on-line entra na próxima entrega.{% endif %}</p>
+      <p class="apoio">{% if previa %}A prévia não permite compra.{% else %}A compra abre quando as vendas de ingressos começarem.{% endif %}</p>
+      {% endif %}
     </aside>
   </div>
 </div>

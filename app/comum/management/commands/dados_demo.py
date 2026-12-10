@@ -11,14 +11,16 @@ from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 
-from cadastros.models import Local
+from cadastros.models import Local, TextoLegal, VersaoTextoLegal
+from configuracoes.models import ContaRecebimento
 from contas.models import MembroEquipe, Perfil, Usuario
 from cupons import rapido
 from eventos import imagens, publicacao
 from eventos import servicos as ev
-from eventos.models import Evento
+from eventos.models import Evento, JanelaVenda
 from ingressos import servicos as ing
 
 SENHA = "senha-demo-123"
@@ -106,5 +108,37 @@ class Command(BaseCommand):
         publicacao.salvar(recital, cfg, ana)
         publicacao.publicar(recital, ana, agora)
 
+        # Compra (marco 1): conta de recebimento no sandbox, política padrão e um espetáculo pago à venda.
+        ContaRecebimento.objects.create(situacao=ContaRecebimento.Situacao.CONECTADA, chave_pix="pix@expressar.test",
+                                        testado_em=agora)
+        VersaoTextoLegal.objects.create(
+            tipo=TextoLegal.POLITICA_EVENTO, versao=1, titulo="Política dos eventos da Expressar", situacao="publicada",
+            publicada_em=agora, publicada_por=ana, texto=(
+                "Cancelamento: até 7 dias após a compra e até 48 horas antes da sessão, com devolução integral.\n"
+                "Meia-entrada: apresente o documento que comprova o direito na entrada.\n"
+                "Crianças até 2 anos não pagam e entram no colo do responsável."))
+        mostra = ev.criar_evento(ana, "Mostra de Dança Contemporânea Expressar", descricao=(
+            "Coreografias autorais das turmas avançadas e do grupo de competição. Duração de 1h20, sem intervalo. "
+            "Dados fictícios de demonstração."))
+        ev.salvar_data_e_local(mostra, [
+            ev.SessaoInformada(date(2027, 3, 13), time(20, 0), sede.pk, abertura_portoes=time(19, 30)),
+            ev.SessaoInformada(date(2027, 3, 14), time(18, 0), sede.pk, abertura_portoes=time(17, 30)),
+        ], {sede.pk: 110}, agora)
+        form = {**ing.formulario_do_modelo(mostra, "inteira_meia"), "preco_inteira": "50,00",
+                "descricao": "Acesso a uma sessão, lugar livre"}
+        ing.salvar(mostra, ing.validar(mostra, form))
+        imagens.enviar(mostra, [cartaz("mostra.png", "Mostra Contemporanea", (20, 20, 30), (150, 40, 60), 5)])
+        imagens.salvar_textos(mostra, {mostra.imagens.get().pk: "Cartaz em vermelho e preto com o nome da mostra"})
+        cupom = rapido.validar(mostra, {"codigo": "MOSTRA20", "valor": "20", "tipo_desconto": "percentual",
+                                        "vale_para": "so_inteira"})
+        rapido.salvar(mostra, cupom, ana)
+        publicacao.publicar(mostra, ana, agora)
+        JanelaVenda.objects.update_or_create(evento=mostra, tipo=JanelaVenda.Tipo.INGRESSOS,
+                                             defaults={"estado_manual": JanelaVenda.Manual.ABERTA})
+
+        Usuario.objects.create_user("maria@exemplo.test", SENHA, nome="Maria Souza", cpf="52998224725",
+                                    celular="31987654321", email_confirmado_em=timezone.now())
+
         ev.criar_evento(ana, "Festival Expressar 2027")
-        self.stdout.write(self.style.SUCCESS(f"Pronto. Entre com ana@expressar.test / {SENHA}"))
+        self.stdout.write(self.style.SUCCESS(
+            f"Pronto. Equipe: ana@expressar.test · Comprador: maria@exemplo.test · senha {SENHA}"))

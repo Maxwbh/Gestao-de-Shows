@@ -15,6 +15,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Tenho um cupom` no carrinho aplica o código em cada ingresso elegível sem cupom (um por ingresso), mostra o desconto por ingresso e "Cupom X aplicado a N ingressos" com `Remover`. Visitante: "Entre para usar cupom" e o código volta preenchido. Se o cupom esgotar antes de continuar, ele sai do carrinho com o motivo e o novo total. Falta `Tenho um cupom` também no Pagamento.
+
+<a href="../../../assets/app/APP-23-carrinho-com-cupom.png"><img src="../../../assets/app/APP-23-carrinho-com-cupom.png" alt="Carrinho com o cupom em 2 ingressos" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Mensagem clara para cupom inválido, expirado ou esgotado.
 - Desconto aplicado apenas aos ingressos elegíveis; não incide sobre a taxa de conveniência, se houver.

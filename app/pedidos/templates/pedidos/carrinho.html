@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block titulo %}Carrinho — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<h1>Carrinho</h1>
+{% include "pedidos/_etapas.html" %}
+
+{% for p in abertos %}
+<p class="aviso aviso-warning" role="status">O pedido #{{ p.numero }} está {% if p.situacao == "aguardando" %}aguardando pagamento{% else %}reservado{% endif %}.
+  <a href="{% if p.situacao == 'aguardando' %}{% url 'pedidos:pagamento' p.numero %}{% else %}{% url 'pedidos:participantes' p.numero %}{% endif %}">Retomar o pedido</a></p>
+{% endfor %}
+
+{% if not resumo.quantidade %}
+<section class="cartao">
+  <p>Seu carrinho está vazio.</p>
+  <p><a class="botao" href="{% url 'inicio' %}">Ver eventos</a></p>
+</section>
+{% else %}
+<div class="compra-grade">
+  <div>
+    {% for evento, sessao, linhas in resumo.grupos %}
+    <section class="cartao grupo-carrinho" aria-labelledby="g{{ forloop.counter }}">
+      <h2 id="g{{ forloop.counter }}">{{ evento.nome }}</h2>
+      <p class="apoio">{{ sessao.inicio|date:"l, d/m/Y · H:i" }} · {{ sessao.local.nome }}</p>
+      <ul class="lista-itens">
+        {% for l in linhas %}
+        <li>
+          <span>
+            <strong>{{ l.item.tipo_ingresso.nome }} · {{ l.item.tipo_entrada.nome }}</strong>
+            {% if l.item.codigo_cupom %}<br><span class="apoio">Cupom {{ l.item.codigo_cupom }}{% if l.desconto %} −R$ {{ l.desconto|floatformat:"2g" }}{% elif not user.is_authenticated %} (validado ao entrar){% endif %}</span>{% endif %}
+            {% if l.motivo_cupom %}<br><span class="erro">{{ l.motivo_cupom }}</span>{% endif %}
+            {% if l.fora_de_venda %}<br><span class="erro">{{ l.fora_de_venda }}</span>{% endif %}
+            {% if l.item.tipo_entrada.eh_meia_entrada %}<br><span class="apoio">Leve o documento que comprove o direito à meia no dia do evento.</span>{% endif %}
+          </span>
+          <span class="valor">{% if l.desconto %}<s>R$ {{ l.preco|floatformat:"2g" }}</s> {% endif %}R$ {{ l.valor|floatformat:"2g" }}</span>
+          <form method="post">{% csrf_token %}<button class="link" name="acao" value="remover-{{ l.item.pk }}" aria-label="Remover {{ l.item.tipo_ingresso.nome }} {{ l.item.tipo_entrada.nome }}">Remover</button></form>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+
+    <section class="cartao" aria-labelledby="cupom-titulo">
+      <h2 id="cupom-titulo">Tenho um cupom</h2>
+      <form method="post" class="linha-cupom">
+        {% csrf_token %}
+        <label for="codigo" class="oculto">Código do cupom</label>
+        <input id="codigo" name="codigo" value="{{ codigo }}" autocomplete="off" placeholder="Código do cupom">
+        <button class="botao-secundario" name="acao" value="cupom">{% if user.is_authenticated %}Aplicar{% else %}Entre para usar cupom{% endif %}</button>
+      </form>
+      <p class="apoio">Um cupom por ingresso. O código vale em cada ingresso elegível que ainda não tem cupom.</p>
+      {% for codigo_aplicado, n, desconto in resumo.cupons %}
+      <form method="post" class="linha-cupom">{% csrf_token %}
+        <span>Cupom <strong>{{ codigo_aplicado }}</strong> aplicado a {{ n }} ingresso{{ n|pluralize }} · −R$ {{ desconto|floatformat:"2g" }}</span>
+        <button class="link" name="acao" value="tirar-cupom-{{ codigo_aplicado }}">Remover</button>
+      </form>
+      {% endfor %}
+    </section>
+  </div>
+
+  <aside class="cartao resumo-lateral" aria-labelledby="resumo-titulo">
+    <h2 id="resumo-titulo">Resumo</h2>
+    <dl class="totais">
+      <dt>{{ resumo.quantidade }} ingresso{{ resumo.quantidade|pluralize }}</dt><dd>R$ {{ resumo.subtotal|floatformat:"2g" }}</dd>
+      {% if resumo.desconto %}<dt>Descontos</dt><dd>−R$ {{ resumo.desconto|floatformat:"2g" }}</dd>{% endif %}
+      <dt class="total">Total</dt><dd class="total">R$ {{ resumo.total|floatformat:"2g" }}</dd>
+    </dl>
+    {% if confirmar_email %}
+    <div class="aviso aviso-warning" role="status">
+      <p>Confirme seu e-mail para continuar. Enviamos o link para {{ user.email }}.</p>
+      <form method="post" action="{% url 'reenviar_confirmacao' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'pedidos:carrinho' %}"><button class="link">Reenviar o link</button></form>
+    </div>
+    {% endif %}
+    <form method="post">{% csrf_token %}
+      <button class="botao botao-largo" name="acao" value="continuar">Continuar com {{ resumo.quantidade }} ingresso{{ resumo.quantidade|pluralize }}</button>
+    </form>
+    <p class="apoio">Os lugares só ficam reservados ao continuar, por 5 min.</p>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

@@ -86,5 +86,60 @@ const [base, saida] = process.argv.slice(2);
   await p.goto(`${base}/painel/eventos/${festival}/assistente/4/`);
   await foto('APP-19-celular-revisar');
 
+  // Comprador (marco 1): vitrine, carrinho, conta, participantes e Pix (banco simulado).
+  const visitante = await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' });
+  const c = await visitante.newPage();
+  const tela = (nome) => c.screenshot({ path: `${saida}/${nome}.png`, fullPage: true });
+  await c.goto(base + '/');
+  await tela('APP-20-vitrine');
+  await c.click('text=Mostra de Dança Contemporânea Expressar');
+  const quantidades = c.locator('.linha-qtd input');
+  await quantidades.nth(0).fill('2');
+  await quantidades.nth(1).fill('1');
+  await tela('APP-21-pagina-com-compra');
+  await c.click('text=Adicionar ao carrinho');
+  await c.fill('#codigo', 'MOSTRA20');
+  await c.click('button[value=cupom]');
+  await tela('APP-22-entrar-para-usar-cupom');
+  await c.fill('#id_username', 'maria@exemplo.test');
+  await c.fill('#id_password', 'senha-demo-123');
+  await c.click('button[type=submit]');
+  await c.click('button[value=cupom]');
+  await tela('APP-23-carrinho-com-cupom');
+  await c.click('button[value=continuar]');
+  const nomes = c.locator('input[name^=nome-]');
+  const emails = c.locator('input[name^=email-]');
+  await nomes.nth(1).fill('João Lima');
+  await emails.nth(1).fill('joao@exemplo.test');
+  await nomes.nth(2).fill('Ana Clara Souza');
+  await emails.nth(2).fill('anaclara@exemplo.test');
+  await c.check('input[name^=politica-]');
+  await tela('APP-24-participantes');
+  await c.click('button[value=pagar]');
+  await tela('APP-25-pagamento');
+  await c.click('button[value=pix]');
+  await tela('APP-26-pix');
+  await c.click('button[value=simular]');
+  await tela('APP-27-compra-confirmada');
+  await c.goto(base + '/meus-ingressos/');
+  await tela('APP-28-meus-ingressos');
+
+  // Celular: Pix de um segundo pedido.
+  await c.setViewportSize({ width: 360, height: 800 });
+  await c.goto(base + '/');
+  await c.click('text=Mostra de Dança Contemporânea Expressar');
+  await c.locator('.linha-qtd input').nth(0).fill('1');
+  await c.click('text=Adicionar ao carrinho');
+  await c.click('button[value=continuar]');
+  await c.check('input[name^=politica-]');
+  await c.click('button[value=pagar]');
+  await c.click('button[value=pix]');
+  await tela('APP-29-celular-pix');
+
+  // Criar conta (visitante).
+  const novo = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
+  await novo.goto(base + '/criar-conta/?next=/carrinho/');
+  await novo.screenshot({ path: `${saida}/APP-30-criar-conta.png`, fullPage: true });
+
   await navegador.close();
 })();

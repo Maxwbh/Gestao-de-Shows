@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Meus ingressos — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<h1>Meus ingressos</h1>
+{% for p, linhas in pedidos %}
+<section class="cartao pedido-cartao" aria-labelledby="p{{ p.numero }}">
+  <div class="linha-titulo">
+    <h2 id="p{{ p.numero }}">Pedido #{{ p.numero }}</h2>
+    <span class="selo{% if p.situacao == 'confirmado' %} selo-publicado{% endif %}">
+      {% if p.situacao == "aguardando" %}Aguardando pagamento{% elif p.situacao == "reservado" %}Reservado{% elif p.situacao == "confirmado" %}Confirmado{% else %}{{ p.get_situacao_display }}{% endif %}
+    </span>
+  </div>
+  {% if p.situacao == "aguardando" %}
+    <p>Pague o Pix até {{ p.pagamento_expira_em|time:"H:i" }}. <a href="{% url 'pedidos:pagamento' p.numero %}">Ver o Pix</a></p>
+  {% elif p.situacao == "reservado" %}
+    <p>Finalize até {{ p.reserva_expira_em|time:"H:i" }}. <a href="{% url 'pedidos:participantes' p.numero %}">Continuar o pedido</a></p>
+  {% endif %}
+  <ul class="lista-ingressos">
+    {% for i in linhas %}
+    <li>
+      <strong>{{ i.sessao.evento.nome }}</strong> · {{ i.sessao.inicio|date:"D d/m · H:i" }} · {{ i.tipo_entrada.nome }}<br>
+      <span class="apoio">{{ i.participante_nome|default:"Participante a informar" }}</span>
+      {% if p.situacao == "confirmado" %}<span class="selo">{{ i.ingresso.get_situacao_display|default:"Emitindo ingresso" }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% empty %}
+<section class="cartao">
+  <p>Você ainda não tem ingressos.</p>
+  <p><a class="botao" href="{% url 'inicio' %}">Ver eventos</a></p>
+</section>
+{% endfor %}
+{% endblock %}

@@ -15,6 +15,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Vitrine em `/`: eventos publicados, públicos e com sessão futura, pela data da próxima sessão, com a capa. Sem busca nem filtros, como no MVP.
+
+<a href="../../../assets/app/APP-20-vitrine.png"><img src="../../../assets/app/APP-20-vitrine.png" alt="Vitrine" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite** (usuário, 04/12/2026)
 - A página inicial do comprador abre em **Eventos**, com a lista pública disponível antes do login. Selecionar um evento abre sua página com sessões, ingressos e kits conforme a disponibilidade das vendas.
 - A lista mostra os eventos publicados, os próximos primeiro, com imagem de capa, nome, datas das sessões, local e o estado das vendas em texto ("Kits à venda", "Ingressos à venda", "Em breve").

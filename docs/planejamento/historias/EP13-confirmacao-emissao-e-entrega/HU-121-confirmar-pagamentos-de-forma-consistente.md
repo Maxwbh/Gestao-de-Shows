@@ -4,6 +4,12 @@
 
 **Como** responsável financeiro, **quero** que o sistema valide e processe as confirmações do provedor uma única vez, **para** impedir conciliação ou emissão de ingressos em duplicidade.
 
+<!-- app -->
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Aviso do banco em `/pagamentos/aviso/pix/`, com HMAC-SHA256 no cabeçalho `X-Assinatura`; sem assinatura válida nada é gravado, e o mesmo aviso repetido devolve o resultado anterior.
+
+<a href="../../../assets/app/APP-27-compra-confirmada.png"><img src="../../../assets/app/APP-27-compra-confirmada.png" alt="Compra confirmada" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - A confirmação é autenticada e vinculada ao pedido, com conferência de identificador, valor e moeda. Divergências ficam registradas para análise e não habilitam a emissão.
 - Notificações duplicadas ou fora de ordem preservam a confirmação já processada e geram, no máximo, um ingresso por unidade comprada.

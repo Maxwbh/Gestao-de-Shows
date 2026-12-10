@@ -14,12 +14,15 @@
   {% block topo %}
   <header class="topo">
     <a href="{% url 'inicio' %}" class="marca"><img src="{% static 'marca/assinatura.svg' %}" alt="M&amp;S do Brasil" height="32"></a>
-    <nav aria-label="Conta">
+    <nav aria-label="Comprador">
+      <a href="{% url 'inicio' %}">Eventos</a>
+      {% if user.is_authenticated %}<a href="{% url 'pedidos:meus_ingressos' %}">Meus ingressos</a>{% endif %}
+      <a href="{% url 'pedidos:carrinho' %}">Carrinho{% if no_carrinho %} <span class="contador" aria-label="{{ no_carrinho }} ingressos">{{ no_carrinho }}</span>{% endif %}</a>
       {% if user.is_authenticated %}
-        <span>{{ user.nome }}</span>
+        <span class="apoio">{{ user.nome }}</span>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sair</button></form>
       {% else %}
-        <a href="{% url 'login' %}">Entrar</a>
+        <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Entrar</a>
       {% endif %}
     </nav>
   </header>

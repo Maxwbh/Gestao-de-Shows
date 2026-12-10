@@ -71,6 +71,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "pedidos.contexto.carrinho",
             ],
         },
     },
@@ -92,6 +93,8 @@ AUTH_USER_MODEL = "contas.Usuario"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "inicio"
 LOGOUT_REDIRECT_URL = "inicio"
+# Link de redefinição de senha vale 1 hora e é de uso único (HU-002).
+PASSWORD_RESET_TIMEOUT = 60 * 60
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},
@@ -124,7 +127,15 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BEAT_SCHEDULE = {
     # Publicação agendada (HU-147). A abertura das vendas por data é calculada na hora, sem tarefa.
     "publicar-agendados": {"task": "eventos.tasks.publicar_agendados", "schedule": 60.0},
+    # Reservas e Pix vencidos devolvem lugares e usos de cupom (HU-050, HU-053).
+    "expirar-pedidos": {"task": "pedidos.tasks.expirar_vencidos", "schedule": 60.0},
 }
+
+# Cobranca-API do banco (HU-053, HU-121). "simulada" gera o QR sem banco: desenvolvimento,
+# testes e demonstração. O cliente do C6 entra com as credenciais do sandbox.
+COBRANCA_API = env("COBRANCA_API", "simulada")
+# Segredo do HMAC do aviso de pagamento (cabeçalho X-Assinatura).
+COBRANCA_AVISO_SEGREDO = env("COBRANCA_AVISO_SEGREDO", "")
 
 # Sessão do administrador expira em 8 h (requisitos não funcionais).
 SESSION_COOKIE_AGE = 8 * 60 * 60

@@ -11,6 +11,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Nome e e-mail por ingresso, o 1º preenchido com os dados da conta; aviso de documento na meia; aceite da política de cada evento do pedido (guardado com a versão, a data e o IP).
+
+<a href="../../../assets/app/APP-24-participantes.png"><img src="../../../assets/app/APP-24-participantes.png" alt="Participantes" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - O comprador está logado ([HU-001](../EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)). Opção "usar meus dados" para o primeiro ingresso, com os dados da conta.
 - Para cada ingresso, pedir **nome e e-mail** do participante. O CPF não é pedido: o ingresso fica vinculado ao CPF do comprador ([HU-001](../EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)) (usuário, 04/12/2026).

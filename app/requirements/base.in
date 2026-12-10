@@ -5,3 +5,4 @@ Pillow
 celery[redis]==5.*
 gunicorn
 whitenoise
+segno

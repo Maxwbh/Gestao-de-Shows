@@ -147,3 +147,44 @@ details summary { cursor: pointer; min-height: 44px; display: flex; align-items:
 .quadro-ingressos { background: var(--ms-branco); margin: 0; }
 .situacao-vendas { font-weight: 600; color: var(--ms-tinta); }
 @media (max-width: 720px) { .pagina-grade { grid-template-columns: minmax(0, 1fr); } }
+
+/* Compra (B02 a B10) */
+.contador { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--ms-acao); color: var(--ms-branco); font-size: .85em; }
+.estreito { max-width: 480px; }
+.estreito.cartao { margin: 0 auto; }
+.opcao { display: flex; gap: 8px; align-items: flex-start; }
+.opcao input { min-height: auto; margin-top: 4px; }
+.compra-grade { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; margin-top: 16px; }
+.compra-grade > div { display: grid; gap: 16px; min-width: 0; }
+.resumo-lateral { position: sticky; top: 16px; display: grid; gap: 10px; }
+.botao-largo { width: 100%; justify-content: center; }
+.lista-itens, .lista-ingressos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lista-itens li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--ms-linha); }
+.valor { text-align: right; white-space: nowrap; }
+.linha-cupom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.linha-cupom input { flex: 1; min-width: 160px; text-transform: uppercase; }
+.totais { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; }
+.totais dd { margin: 0; text-align: right; }
+.totais .total, .resumo-pedido .total { font-weight: 700; font-size: 1.15em; color: var(--ms-tinta); }
+.total-grande { font-size: 1.6em; font-weight: 700; margin: 0; color: var(--ms-tinta); }
+.cronometro { margin: 12px 0; padding: 10px 14px; border-radius: 8px; background: #FFF6E0; }
+fieldset.participante { margin: 0; }
+fieldset.participante legend { font-weight: 700; color: var(--ms-tinta); padding: 0 4px; }
+.qr-pix svg { width: 220px; height: 220px; display: block; margin: 12px 0; background: #fff; }
+#pix textarea { font-family: monospace; font-size: .85em; }
+.simulacao { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--ms-linha); }
+.meios { border: 0; padding: 0; margin: 0 0 8px; }
+.quadro-compra .linha-qtd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--ms-linha); }
+.quadro-compra .linha-qtd input { width: 72px; text-align: center; }
+.vitrine { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; list-style: none; padding: 0; }
+.vitrine a { display: block; color: inherit; text-decoration: none; height: 100%; }
+.vitrine img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 8px; }
+.vitrine h2 { font-size: 1.15em; margin: 8px 0 4px; }
+@media (max-width: 720px) {
+  .compra-grade { grid-template-columns: 1fr; }
+  .resumo-lateral { position: static; }
+  .lista-itens li { grid-template-columns: minmax(0, 1fr) auto; }
+  .topo nav { flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .topo nav > .apoio { display: none; }
+  .pagar { order: -1; }
+}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Criar conta — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="estreito">
+<h1>Criar conta</h1>
+<p class="apoio">Para comprar é preciso ter conta. O CPF fica na conta e vai em todos os seus ingressos; nenhuma tela de compra pede o CPF de novo.</p>
+<form method="post" class="formulario" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% for campo in form %}{% if campo.name != "aceite" and campo.name != "novidades" %}
+  <div class="campo">
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    <input type="{% if campo.name == 'senha' %}password{% elif campo.name == 'email' %}email{% else %}text{% endif %}"
+           name="{{ campo.html_name }}" id="{{ campo.id_for_label }}" value="{% if campo.name != 'senha' %}{{ campo.value|default:'' }}{% endif %}"
+           autocomplete="{% if campo.name == 'nome' %}name{% elif campo.name == 'email' %}email{% elif campo.name == 'celular' %}tel{% elif campo.name == 'senha' %}new-password{% else %}off{% endif %}"
+           {% if campo.name == 'cpf' or campo.name == 'celular' %}inputmode="numeric"{% endif %}
+           {% if campo.errors %}aria-invalid="true" aria-describedby="{{ campo.name }}-erro"{% elif campo.help_text %}aria-describedby="{{ campo.name }}-ajuda"{% endif %} required>
+    {% if campo.help_text %}<p class="apoio" id="{{ campo.name }}-ajuda">{{ campo.help_text }}</p>{% endif %}
+    {% for e in campo.errors %}<p class="erro" id="{{ campo.name }}-erro">{{ e }}</p>{% endfor %}
+  </div>
+  {% endif %}{% endfor %}
+  <label class="opcao"><input type="checkbox" name="aceite" {% if form.aceite.value %}checked{% endif %}
+    {% if form.aceite.errors %}aria-invalid="true" aria-describedby="aceite-erro"{% endif %}> {{ form.aceite.label }}</label>
+  {% if form.aceite.errors %}<p class="erro" id="aceite-erro">Marque o aceite para criar a conta.</p>{% endif %}
+  <label class="opcao"><input type="checkbox" name="novidades" {% if form.novidades.value %}checked{% endif %}> {{ form.novidades.label }}</label>
+  <button type="submit" class="botao">Criar conta</button>
+</form>
+<p>Já tem conta? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Entrar</a></p>
+</div>
+{% endblock %}
