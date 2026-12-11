@@ -44,7 +44,7 @@ h1,h2{font-family:var(--ms-font-display);line-height:1.15;margin:0 0 14px}h1{fon
 nav,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button{font:inherit;font-weight:bold;border:1px solid var(--ms-linha);border-radius:8px;background:white;color:var(--ms-marinho);padding:10px 14px;cursor:pointer}button.primary,button[aria-current=step]{background:var(--ms-acao);color:white}button.primary:hover{background:var(--ms-acao-hover)}:focus-visible{outline:3px solid var(--ms-foco);outline-offset:3px}button:disabled{color:var(--ms-desabilitado);cursor:default}
 .layout{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}.card,dialog{background:white;border:1px solid var(--ms-linha);border-radius:12px;padding:24px;min-width:0}.accent{border-top:4px solid var(--ms-ciano)}dialog{width:min(490px,94vw)}dialog::backdrop{background:#0b153388}
 label{display:grid;gap:5px;margin:12px 0;font-weight:bold}input,select,textarea{font:inherit;border:1px solid var(--ms-apoio);border-radius:7px;padding:9px;width:100%;min-width:0}summary{cursor:pointer}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.callout{background:var(--ms-nevoa);padding:12px;overflow-wrap:anywhere}.error{color:var(--ms-erro)}.actions{margin-bottom:0}footer{padding:18px 0;color:var(--ms-apoio)}[hidden]{display:none!important}
+.callout{background:var(--ms-nevoa);padding:12px;overflow-wrap:anywhere}.error{color:var(--ms-erro)}.actions{margin-bottom:0}footer{padding:18px 0;color:var(--ms-apoio)}[hidden]{display:none!important}fieldset.plain{border:0;padding:0;margin:0}
 fieldset{border:1px solid var(--ms-linha);border-radius:8px;padding:12px 16px;margin:12px 0}legend{font-weight:bold}.check{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:normal}.check input{width:auto}.checks{display:flex;flex-wrap:wrap;gap:4px 18px}
 .imglist,.sessions{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.imglist li,.session{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--ms-linha);border-radius:8px;padding:8px}.imglist img{width:96px;height:54px;object-fit:cover;border-radius:6px}.imglist input{flex:1 1 200px}.session label{margin:0;flex:1 1 130px}.session .error{flex-basis:100%;margin:0}
 .carousel{position:relative}.carousel img{width:100%;max-height:220px;object-fit:cover;border-radius:8px;display:block}.carousel .nav{position:absolute;top:50%;transform:translateY(-50%)}.carousel .prev{left:8px}.carousel .next{right:8px}
@@ -64,6 +64,8 @@ fieldset{border:1px solid var(--ms-linha);border-radius:8px;padding:12px 16px;ma
 <ol id="imageList" class="imglist" aria-label="Imagens do carrossel"></ol>
 <div class="actions"><button type="button" id="sample">Preencher exemplo</button><button class="primary">Continuar</button></div></form>
 <form class="screen" id="location" hidden><h2>Data e local</h2>
+<div class="callout" id="laterBox"><p id="laterText"></p><button type="button" id="defineLater"></button></div>
+<fieldset class="plain" id="placeFields">
 <label>Fuso horário<select id="zone"><option>Brasília (UTC−03)</option><option>Manaus (UTC−04)</option><option>Rio Branco (UTC−05)</option></select></label>
 <label>Local<input id="venue" required></label><label>Endereço<input id="address" required></label>
 <label>Capacidade do local (lugares)<input id="venueCapacity" type="number" required min="1" step="1" value="600"></label>
@@ -73,6 +75,7 @@ fieldset{border:1px solid var(--ms-linha);border-radius:8px;padding:12px 16px;ma
 <p class="muted">Data e início obrigatórios; término e abertura dos portões opcionais. O resto vale igual para todas.</p>
 <label>Capacidade do evento neste local (lugares)<input id="sessionCapacity" type="number" required min="1" step="1" placeholder="Padrão: capacidade do local"></label>
 <p class="muted">O local tem a capacidade máxima; o evento usa a sua capacidade neste local (não passa da do local), igual para cada sessão, cada uma com estoque próprio. Neste protótipo simplificado todas as sessões ficam no mesmo local; no sistema, cada sessão pode ter outro local.</p><p class="error" id="sessionCapacityError" role="alert"></p>
+</fieldset>
 <div class="actions"><button type="button" data-back>Voltar</button><button class="primary">Continuar</button></div></form>
 <form class="screen" id="inventory" hidden><h2>Ingresso</h2>
 <p class="muted">Um ingresso para o espetáculo, sem lugar marcado: o público senta em qualquer lugar. Vale igual para todas as sessões.</p>
@@ -92,7 +95,7 @@ fieldset{border:1px solid var(--ms-linha);border-radius:8px;padding:12px 16px;ma
 <div class="pair"><label>Período de vendas<select id="salesPeriod"><option value="event">Segue a abertura da venda de ingressos</option><option value="own">Datas próprias</option></select></label><label>Visibilidade<select id="visibility"><option>Visível na página</option><option>Oculto (só com link)</option></select></label></div>
 <div class="actions"><button type="button" data-back>Voltar</button><button class="primary">Revisar evento</button></div></form>
 <section class="screen" hidden><h2>Revisar evento</h2><div id="checklist"></div><div class="actions"><button type="button" data-back>Voltar</button><button type="button" data-coupon>Criar cupom</button><button type="button" id="preview">Pré-visualizar</button><button type="button" class="primary" id="publish">Simular publicação</button></div></section>
-<section class="screen" hidden><h2>Painel do evento</h2><p>Evento publicado na simulação.</p><div id="coupons"></div><div class="actions"><button type="button" data-coupon>Criar cupom</button><button id="buyer" class="primary">Testar página do comprador</button><button id="edit">Voltar à revisão</button></div></section>
+<section class="screen" hidden><h2>Painel do evento</h2><p>Evento publicado na simulação.</p><p id="panelSale" class="callout"></p><div id="coupons"></div><div class="actions"><button type="button" data-coupon>Criar cupom</button><button id="buyer" class="primary">Testar página do comprador</button><button id="edit">Voltar à revisão</button></div></section>
 </article><aside class="card accent"><h2>Resumo do evento</h2><p id="eventSummary"></p><p id="ticketSummary" class="muted"></p><p id="couponSummary" class="callout"></p></aside></div>
 <footer>Um projeto M&amp;S do Brasil</footer>
 </main>
@@ -110,7 +113,7 @@ const screens = [...document.querySelectorAll('.screen')];
 const forms = screens.slice(0, 3);
 const labels = ['Dados básicos', 'Data e local', 'Ingresso', 'Revisão'];
 const draftFields = forms.flatMap(form => [...form.querySelectorAll('input:not([type=file]), select, textarea')]).filter(field => field.id);
-const key = 'msbr-gestao-de-shows-demo-v10-capacidade-unica';
+const key = 'msbr-gestao-de-shows-demo-v11-data-a-definir';
 let draft = {};
 try { draft = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch {}
 const coupons = Array.isArray(draft.coupons) ? draft.coupons : [];
@@ -124,13 +127,17 @@ const sessions = Array.isArray(draft.sessions) && draft.sessions.length ? draft.
   { date: '2026-12-20', start: '16:30', end: '18:30', gates: '15:45' }];
 let images = []; let current = 0;
 let stage = 0;
+let later = draft.later === true;
+const TO_DEFINE = 'Data e local a definir';
+const TO_DEFINE_PUBLIC = 'A data e o local serão anunciados depois da venda dos kits.';
+const DEFINE_LATER = 'A página pode ser publicada e vender kits; a venda de ingressos só abre depois de informar data, local e capacidade.';
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const title = () => byId('eventName').value.trim() || 'Evento em rascunho';
 const value = id => byId(id).value;
 function save() {
   try {
     const values = Object.fromEntries(draftFields.map(field => [field.id, field.type === 'checkbox' ? field.checked : field.value]));
-    localStorage.setItem(key, JSON.stringify({ stage, coupons, values, sessions }));
+    localStorage.setItem(key, JSON.stringify({ stage, later, coupons, values, sessions }));
   } catch {}
 }
 const venueCap = () => Number(value('venueCapacity')) || 0;
@@ -195,26 +202,46 @@ function validateDates() {
   byId('halfInfo').textContent = hasHalf ? (!halfSet ? 'Sem limite de meias: valem dentro da quantidade da sessão. O mínimo legal de 40% (Lei 12.933/2013) é só um alerta.' : halfQty < minHalf ? 'Atenção: meias abaixo de 40% (Lei 12.933/2013). O recomendado é no mínimo ' + minHalf + ' por sessão; o alerta não impede salvar.' : 'Até ' + halfQty + ' meias de ' + qty + ' por sessão (' + Math.round(halfQty / Math.max(1, qty) * 100) + '%).') : '';
 }
 const appliesLabel = { both: 'Inteira e Meia', full: 'Só Inteira', half: 'Só Meia' };
+function saleBlockers(valid) {
+  const reasons = [];
+  if (later) reasons.push('data e local a definir');
+  if (!images.length) reasons.push('nenhuma imagem do evento');
+  if (!valid[2]) reasons.push('ingresso incompleto');
+  return reasons;
+}
 function render() {
   validateDates();
-  byId('eventSummary').textContent = [title(), images.length + (images.length === 1 ? ' imagem' : ' imagens'), sessions.map(session => dateLabel(session.date) + ' ' + (session.start || '')).join(' e '), value('venue') && value('venue') + ' · ' + sessionCap() + ' lugares por sessão'].filter(Boolean).join(' · ');
+  byId('placeFields').disabled = later;
+  byId('placeFields').hidden = later;
+  byId('laterText').textContent = later ? TO_DEFINE + '. ' + DEFINE_LATER : 'Ainda sem data e local? Publique só com o nome e informe depois.';
+  byId('defineLater').textContent = later ? 'Informar data e local agora' : 'Definir depois';
+  byId('eventSummary').textContent = [title(), images.length + (images.length === 1 ? ' imagem' : ' imagens'), later ? TO_DEFINE : sessions.map(session => dateLabel(session.date) + ' ' + (session.start || '')).join(' e '), value('venue') && value('venue') + ' · ' + sessionCap() + ' lugares por sessão'].filter(Boolean).join(' · ');
   byId('ticketSummary').textContent = [value('ticket'), 'Inteira ' + currency.format(Number(value('price'))), byId('hasHalf').checked ? 'Meia ' + currency.format(Number(value('halfPrice'))) + (value('halfQty') !== '' ? ' (até ' + value('halfQty') + ')' : ' (sem limite)') : 'sem meia', value('capacity') + ' por sessão', 'até ' + value('orderLimit') + ' por pedido'].join(' · ');
   byId('couponSummary').textContent = coupons.length ? 'Cupons · ' + coupons.map(coupon => coupon.code + ' (' + appliesLabel[coupon.appliesTo || 'both'] + ')').join(', ') : 'Nenhum cupom cadastrado.';
   byId('coupons').textContent = byId('couponSummary').textContent;
   const valid = forms.map(form => form.checkValidity());
-  byId('publish').disabled = valid.includes(false);
-  byId('checklist').replaceChildren(...valid.map((complete, index) => {
+  // Sem data e local o evento publica só com o nome (HU-012); com sessões, precisa de tudo e de 1 imagem.
+  const items = later ? [['Nome do evento', valid[0], 0], ['Data e local', 'A definir', 1]]
+    : [['Dados básicos', valid[0], 0], ['Ao menos 1 imagem do evento', images.length > 0, 0], ['Data e local', valid[1], 1], ['Ingresso', valid[2], 2]];
+  byId('publish').disabled = items.some(item => item[1] === false);
+  const blockers = saleBlockers(valid);
+  const sale = 'Venda de ingressos · ' + (blockers.length ? 'Fechada: ' + blockers.join(', ') : 'Pode abrir');
+  byId('panelSale').textContent = sale;
+  const saleLine = document.createElement('p');
+  saleLine.className = 'muted';
+  saleLine.textContent = sale;
+  byId('checklist').replaceChildren(...items.map(([label, status, index]) => {
     const line = document.createElement('p');
     line.className = 'callout';
-    line.textContent = labels[index] + (complete ? ' · Concluído' : ' · Pendente ');
-    if (!complete) {
+    line.textContent = label + ' · ' + (status === true ? 'Concluído' : status === false ? 'Pendente ' : status);
+    if (status === false) {
       const button = document.createElement('button');
       button.textContent = 'Corrigir';
       button.onclick = () => show(index);
       line.append(button);
     }
     return line;
-  }));
+  }), saleLine);
 }
 function show(index) {
   stage = index;
@@ -239,8 +266,10 @@ forms.forEach((form, index) => {
   form.oninput = () => { render(); save(); };
 });
 document.querySelectorAll('[data-back]').forEach(button => button.onclick = () => show(stage - 1));
+byId('defineLater').onclick = () => { later = !later; render(); save(); };
 byId('sample').onclick = () => {
-  const example = { eventName:'Festival Expressar 2026 — Além da Terra do Nunca', category:'Dança', description:'Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.', venue:'UNIFEMM — Auditório principal', address:'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG', venueCapacity:'600', sessionCapacity:'520' };
+  later = false;
+  const example = { eventName:'Festival Expressar 2026 — Além da Terra do Nunca', category:'Dança', description:'Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.', venue:'UNIFEMM — Auditório principal', address:'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG', venueCapacity:'600', sessionCapacity:'520', capacity:'520' };
   Object.entries(example).forEach(([id, content]) => byId(id).value = content);
   sessions.splice(0, sessions.length, { date: '2026-12-19', start: '16:30', end: '18:30', gates: '15:45' }, { date: '2026-12-20', start: '16:30', end: '18:30', gates: '15:45' });
   renderSessions();
@@ -327,7 +356,8 @@ function preview(buyer) {
     content.append(carousel, status);
   }
   const details = document.createElement('p');
-  details.textContent = [sessions.map(session => dateLabel(session.date) + ' às ' + (session.start || '')).join(' · '), value('venue'), value('address'), value('description')].filter(Boolean).join(' · ');
+  details.textContent = (later ? [TO_DEFINE, TO_DEFINE_PUBLIC, value('description')]
+    : [sessions.map(session => dateLabel(session.date) + ' às ' + (session.start || '')).join(' · '), value('venue'), value('address'), value('description')]).filter(Boolean).join(' · ');
   const total = document.createElement('p');
   total.className = 'callout';
   total.setAttribute('aria-live', 'polite');
@@ -339,7 +369,8 @@ function preview(buyer) {
   };
   setTotal();
   content.append(details);
-  if (buyer) {
+  if (later) total.textContent = 'Venda de ingressos ainda fechada: abre quando data, local e capacidade forem definidos.';
+  else if (buyer) {
     const label = document.createElement('label');
     const select = document.createElement('select');
     label.textContent = 'Cupom da simulação';
