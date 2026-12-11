@@ -90,15 +90,7 @@ package "configuracoes" {
     redes_sociais : JSON
     logo : Arquivo
     cor_destaque : String
-    taxa_conveniencia_tipo : ProdutoraTaxaConvenienciaTipo
-    taxa_conveniencia_valor : Decimal
   }
-  enum ProdutoraTaxaConvenienciaTipo {
-    nao_cobrar
-    valor
-    percentual
-  }
-  Produtora ..> ProdutoraTaxaConvenienciaTipo
   class RegrasVenda {
     {static} id : Integer
     reserva_minutos : RegrasVendaReservaMinutos

@@ -116,10 +116,9 @@ class Pedido(ModeloBase):
     # Prazos gravados no início: mudanças nas regras valem só para pedidos novos (HU-112).
     reserva_expira_em = models.DateTimeField()
     pagamento_expira_em = models.DateTimeField(null=True, blank=True)
-    # Valores do pedido (HU-055, HU-165).
+    # Valores do pedido (HU-165). Sem taxa de conveniência (usuário, 11/12/2026).
     subtotal = Dinheiro(default=0)
     desconto = Dinheiro(default=0)
-    taxa_conveniencia = Dinheiro(default=0)
     total = Dinheiro(default=0)
     meio_pagamento = models.CharField(max_length=10, blank=True)
     # Aceite das políticas: uma por evento do pedido, em AceitePolitica (HU-019, HU-172).
@@ -139,12 +138,8 @@ class Pedido(ModeloBase):
             models.Index(fields=["situacao", "pagamento_expira_em"]),
         ]
         constraints = [
-            models.CheckConstraint(
-                condition=Q(total=F("subtotal") - F("desconto") + F("taxa_conveniencia")), name="pedido_total_coerente"
-            ),
+            models.CheckConstraint(condition=Q(total=F("subtotal") - F("desconto")), name="pedido_total_coerente"),
             models.CheckConstraint(condition=Q(total__gte=0), name="pedido_total_nao_negativo"),
-            # Kit não tem taxa de conveniência (HU-160).
-            models.CheckConstraint(condition=Q(tipo="ingressos") | Q(taxa_conveniencia=0), name="kit_sem_taxa"),
         ]
 
 
@@ -189,7 +184,6 @@ class ItemPedido(ModeloBase):
     # Valores da unidade (preço no momento da compra, HU-161).
     preco_unitario = Dinheiro()
     desconto = Dinheiro(default=0)
-    taxa_conveniencia = Dinheiro(default=0)
     valor_final = Dinheiro()
 
     class Meta:
@@ -204,7 +198,7 @@ class ItemPedido(ModeloBase):
                 name="item_ingresso_ou_kit",
             ),
             models.CheckConstraint(
-                condition=Q(valor_final=F("preco_unitario") - F("desconto") + F("taxa_conveniencia")),
+                condition=Q(valor_final=F("preco_unitario") - F("desconto")),
                 name="item_valor_coerente",
             ),
             models.CheckConstraint(condition=Q(valor_final__gte=0), name="item_valor_nao_negativo"),

@@ -291,8 +291,6 @@ CREATE TABLE public.configuracoes_produtora (
     redes_sociais jsonb NOT NULL,
     logo character varying(100) NOT NULL,
     cor_destaque character varying(7) NOT NULL,
-    taxa_conveniencia_tipo character varying(12) NOT NULL,
-    taxa_conveniencia_valor numeric(12,2) NOT NULL,
     CONSTRAINT cnpj_formato CHECK (((cnpj)::text ~ '^[A-Z0-9]{12}[0-9]{2}$'::text)),
     CONSTRAINT configuracoes_produtora_id_check CHECK ((id >= 0)),
     CONSTRAINT produtora_linha_unica CHECK ((id = 1))
@@ -690,8 +688,6 @@ CREATE TABLE public.eventos_evento (
     publicado_em timestamp with time zone,
     etapa_assistente smallint NOT NULL,
     usa_politica_padrao boolean NOT NULL,
-    taxa_conveniencia_tipo character varying(12) NOT NULL,
-    taxa_conveniencia_valor numeric(12,2),
     limite_ingressos_por_pedido smallint,
     cancelado_em timestamp with time zone,
     motivo_cancelamento text NOT NULL,
@@ -843,7 +839,6 @@ CREATE TABLE public.financeiro_reembolso (
     total boolean NOT NULL,
     valor numeric(12,2) NOT NULL,
     dentro_do_arrependimento boolean NOT NULL,
-    inclui_taxa_conveniencia boolean NOT NULL,
     decidido_em timestamp with time zone,
     motivo_recusa text NOT NULL,
     id_externo character varying(80) NOT NULL,
@@ -1153,7 +1148,6 @@ CREATE TABLE public.pedidos_itempedido (
     participante_email character varying(254) NOT NULL,
     preco_unitario numeric(12,2) NOT NULL,
     desconto numeric(12,2) NOT NULL,
-    taxa_conveniencia numeric(12,2) NOT NULL,
     valor_final numeric(12,2) NOT NULL,
     kit_id bigint,
     sessao_id bigint,
@@ -1161,7 +1155,7 @@ CREATE TABLE public.pedidos_itempedido (
     tipo_ingresso_id bigint,
     pedido_id bigint NOT NULL,
     CONSTRAINT item_ingresso_ou_kit CHECK ((((kit_id IS NULL) AND (sessao_id IS NOT NULL) AND ((tipo)::text = 'ingresso'::text) AND (tipo_entrada_id IS NOT NULL) AND (tipo_ingresso_id IS NOT NULL)) OR ((kit_id IS NOT NULL) AND (sessao_id IS NULL) AND ((tipo)::text = 'kit'::text) AND (tipo_ingresso_id IS NULL)))),
-    CONSTRAINT item_valor_coerente CHECK ((valor_final = ((preco_unitario - desconto) + taxa_conveniencia))),
+    CONSTRAINT item_valor_coerente CHECK ((valor_final = (preco_unitario - desconto))),
     CONSTRAINT item_valor_nao_negativo CHECK ((valor_final >= (0)::numeric))
 );
 
@@ -1186,7 +1180,6 @@ CREATE TABLE public.pedidos_pedido (
     pagamento_expira_em timestamp with time zone,
     subtotal numeric(12,2) NOT NULL,
     desconto numeric(12,2) NOT NULL,
-    taxa_conveniencia numeric(12,2) NOT NULL,
     total numeric(12,2) NOT NULL,
     meio_pagamento character varying(10) NOT NULL,
     regras_kit_aceitas_em timestamp with time zone,
@@ -1195,8 +1188,7 @@ CREATE TABLE public.pedidos_pedido (
     chave_idempotencia character varying(64),
     comprador_id bigint NOT NULL,
     emitido_por_id bigint,
-    CONSTRAINT kit_sem_taxa CHECK ((((tipo)::text = 'ingressos'::text) OR (taxa_conveniencia = (0)::numeric))),
-    CONSTRAINT pedido_total_coerente CHECK ((total = ((subtotal - desconto) + taxa_conveniencia))),
+    CONSTRAINT pedido_total_coerente CHECK ((total = (subtotal - desconto))),
     CONSTRAINT pedido_total_nao_negativo CHECK ((total >= (0)::numeric)),
     CONSTRAINT pedidos_pedido_numero_check CHECK ((numero >= 0))
 );

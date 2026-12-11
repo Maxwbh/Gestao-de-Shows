@@ -16,14 +16,8 @@ class LinhaUnica(ModeloBase):
         abstract = True
 
 
-class TaxaConveniencia(models.TextChoices):
-    NAO_COBRAR = "nao_cobrar", "Não cobrar"
-    VALOR_POR_INGRESSO = "valor", "R$ por ingresso"
-    PERCENTUAL = "percentual", "% sobre o preço do ingresso"
-
-
 class Produtora(LinhaUnica, EnderecoMixin):
-    """Dados da produtora (HU-003) e taxa de conveniência padrão (HU-055)."""
+    """Dados da produtora (HU-003). O produto não cobra taxa de conveniência (usuário, 11/12/2026)."""
 
     razao_social = models.CharField(max_length=160)
     nome_fantasia = models.CharField(max_length=120)
@@ -35,10 +29,6 @@ class Produtora(LinhaUnica, EnderecoMixin):
     redes_sociais = models.JSONField(default=dict, blank=True)
     logo = models.FileField(upload_to="produtora/", blank=True, help_text="PNG/SVG até 1 MB")
     cor_destaque = models.CharField(max_length=7, blank=True, help_text="#RRGGBB")
-    taxa_conveniencia_tipo = models.CharField(
-        max_length=12, choices=TaxaConveniencia.choices, default=TaxaConveniencia.NAO_COBRAR
-    )
-    taxa_conveniencia_valor = models.DecimalField(max_digits=12, decimal_places=2, default=0)
 
     class Meta:
         constraints = [

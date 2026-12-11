@@ -28,7 +28,7 @@ Revisão de 04/12/2026 das [HUs](historias/README.md) do EP14 e relacionadas, do
 - Kit sem cobrança conta como vendido ([HU-035](historias/EP04-ingressos/HU-035-cortesias.md)).
 - Reembolso só do kit inteiro e só sem nenhum uso ([HU-082](historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)).
 - Cupom vazado: Regerar com motivo; o antigo fica Finalizado e o novo leva os usos restantes ([HU-183](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md)).
-- Sem taxa de conveniência no kit e nos ingressos com cupom de kit.
+- Sem taxa de conveniência (o produto não cobra taxa; usuário, 11/12/2026).
 
 ## Decidido (usuário, 04/12/2026)
 

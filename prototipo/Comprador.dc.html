@@ -138,7 +138,6 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <strong style="font-size: 17px">Resumo do pedido</strong>
             <sc-for list="{{ cartSum }}" as="r" hint-placeholder-count="2"><div class="row"><span>{{ r.k }}</span><span style="white-space: nowrap">{{ r.v }}</span></div></sc-for>
             <div class="row" style="color: #047857"><span>Descontos</span><span>{{ cartDisc }}</span></div>
-            <div class="row"><span>Taxa de conveniência</span><span>R$ 0,00</span></div>
             <div style="display: flex; justify-content: space-between; font-size: 20px; font-weight: 800"><span>Total</span><span>{{ cartTotal }}</span></div>
             <span style="font-size: 13px; color: #5F6C88">Um só pagamento para os {{ cartNEv }} eventos.</span>
             <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid #DDE5F2">
@@ -302,7 +301,6 @@ input{font:inherit;font-size:15px;color:#0B1533}
           <strong style="display: block; font-size: 13px; color: #5F6C88; margin-bottom: 2px">Itens</strong>
           <sc-for list="{{ rc.items }}" as="l" hint-placeholder-count="2"><div class="row"><span>{{ l.k }}</span><span>{{ l.v }}</span></div></sc-for>
           <sc-for list="{{ rc.discounts }}" as="l" hint-placeholder-count="2"><div class="row" style="color: #047857"><span>{{ l.k }}</span><span>{{ l.v }}</span></div></sc-for>
-          <div class="row"><span>Taxa de conveniência</span><span>R$ 0,00</span></div>
           <div style="display: flex; justify-content: space-between; padding: 10px 0; font-size: 18px; font-weight: 700"><span>Total pago</span><span>{{ rc.total }}</span></div>
         </div>
         <div style="font-size: 14px; display: flex; flex-direction: column; gap: 2px">
@@ -344,7 +342,7 @@ class Component extends DCLogic {
     // B01 · vitrine
     const EV = [
       { id: 'fest', name: 'Festival Expressar 2026 — Além da Terra do Nunca', where: 'UNIFEMM — Auditório principal · Sete Lagoas/MG', tag: 'Ingressos à venda', tagStyle: badge('#E5F5EC', '#047857'), onSale: true, soon: false, hasKits: true,
-        prices: 'Inteira R$ 80,00 · Meia R$ 40,00', policy: 'reembolso em até 7 dias da compra e até 48 h antes da sessão, com a taxa de conveniência. Se o evento for cancelado, devolvemos tudo.',
+        prices: 'Inteira R$ 80,00 · Meia R$ 40,00', policy: 'reembolso em até 7 dias da compra e até 48 h antes da sessão. Se o evento for cancelado, devolvemos tudo.',
         posterTop: 'Festival Expressar 2026', posterTitle: 'Além da Terra do Nunca', poster: 'background:linear-gradient(150deg,#0D1B4B 0%,#1D4ED8 70%,#0891B2 100%);color:#FFFFFF',
         sessions: [{ id: 'sab', label: 'Sáb 19/12/2026 · 16:30', gates: 'portões 15:45', free: '188 lugares' }, { id: 'dom', label: 'Dom 20/12/2026 · 16:30', gates: 'portões 15:45', free: '235 lugares' }] },
       { id: 'rec', name: 'Recital Infantil Expressar 2026', where: 'Sede da Expressar · Sete Lagoas/MG', tag: 'Ingressos à venda', tagStyle: badge('#E5F5EC', '#047857'), onSale: true, soon: false, hasKits: false,

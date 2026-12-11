@@ -23,7 +23,7 @@
 
 **Critérios de aceite**
 - Mensagem clara para cupom inválido, expirado ou esgotado.
-- Desconto aplicado apenas aos ingressos elegíveis; não incide sobre a taxa de conveniência, se houver.
+- Desconto aplicado apenas aos ingressos elegíveis.
 - Cupom de kit na Meia, ou segundo cupom no mesmo ingresso: "Cupom não disponível para esta compra" ([HU-164](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)).
 - **Onde aplicar** (usuário, 09/12/2026): "Tenho um cupom" em cada ingresso, na etapa Ingressos (antes de continuar), e de novo na finalização, antes de pagar. O resumo é atualizado assim que o código é aplicado. Referências de mercado: Sympla e Eventbrite (no quadro de ingressos), Shotgun (abaixo dos itens escolhidos, antes de pagar).
 - **Exige login** (usuário, 09/12/2026): o visitante vê "Entre para usar cupom" e volta com o carrinho e o código preenchido ([HU-165](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)).

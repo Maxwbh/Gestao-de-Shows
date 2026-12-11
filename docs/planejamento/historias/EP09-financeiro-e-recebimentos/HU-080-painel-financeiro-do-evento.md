@@ -19,7 +19,7 @@
 <!-- /telas-adm -->
 
 **Critérios de aceite**
-- Valores pagos pelos compradores (ingressos e kits separados), descontos (cupons e kits), taxa de conveniência (se houver), reembolsos e **valor pago** (pagos − reembolsos).
+- Valores pagos pelos compradores (ingressos e kits separados), descontos (cupons e kits), reembolsos e **valor pago** (pagos − reembolsos).
 - O caixa mostra sempre o valor pago (usuário, 04/12/2026). Taxas e descontos do banco vêm do extrato do banco e não entram no produto.
 - Por meio de pagamento (Pix, cartão, boleto) e por tipo de ingresso (Inteira, Meia, cupom de kit, cortesia).
 - Pedido com ingressos de vários eventos: cada evento soma só os seus ingressos (preço, desconto e taxa por ingresso).

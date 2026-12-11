@@ -168,9 +168,6 @@ class RegrasDoBanco(Base):
     def test_total_do_pedido_coerente(self):
         self.assertRecusa(lambda: self.pedido(subtotal=Decimal("80"), desconto=Decimal("10"), total=Decimal("80")))
 
-    def test_kit_sem_taxa_de_conveniencia(self):
-        self.assertRecusa(lambda: self.pedido(tipo="kits", subtotal=400, taxa_conveniencia=5, total=405))
-
     def test_uma_entrada_por_ingresso(self):
         item = self.item_ingresso(self.pedido())
         ingresso = Ingresso.objects.create(item=item, sessao=self.sessao, codigo_curto="K7P2Q", qr_token="tok",

@@ -18,7 +18,7 @@ note right : O evento pode estar só idealizado:\n"Data e local a definir" (HU-0
 Site -> Kits : reservar(1)
 Kits -> DB : UPDATE kit SET ocupados = ocupados + 1\nWHERE ocupados < quantidade_disponivel\n(expirar devolve o kit, uma vez)
 Kits -> DB : Pedido(tipo = kits, reservado)
-note right : Pedido de kit é separado\ndo pedido de ingressos.\nKit não tem taxa de conveniência.
+note right : Pedido de kit é separado\ndo pedido de ingressos.
 
 Comprador -> Site : paga (meio liberado para kits)
 Site -> Cob : gerar cobrança (como no Pix de ingressos)
