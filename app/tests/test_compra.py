@@ -458,30 +458,52 @@ class PagarComPix(Comprador):
 
 @override_settings(COBRANCA_AVISO_SEGREDO="segredo-de-teste")
 class AvisoAssinado(Comprador):
-    def enviar(self, corpo, assinatura=None):
-        bruto = json.dumps(corpo).encode()
-        assinatura = assinatura or hmac.new(b"segredo-de-teste", bruto, hashlib.sha256).hexdigest()
-        return self.client.post(reverse("aviso_pix"), bruto, content_type="application/json", HTTP_X_ASSINATURA=assinatura)
+    """Evento no formato do gateway Cobranca-API (X-Signature: sha256=…)."""
 
-    def test_confirma_com_assinatura_e_ignora_repetido(self):
+    def enviar(self, corpo, assinatura=None):
+        bruto = json.dumps(corpo, separators=(",", ":")).encode()
+        assinatura = assinatura or "sha256=" + hmac.new(b"segredo-de-teste", bruto, hashlib.sha256).hexdigest()
+        return self.client.post(reverse("aviso_pix"), bruto, content_type="application/json", HTTP_X_SIGNATURE=assinatura)
+
+    def liquidado(self, txid, **extra):
+        return {"event": "pix.atualizada", "id": txid, "status": "liquidado", "valor": "80.00", "confirmado": True} | extra
+
+    def com_pix(self):
         pedido = self.ate_pagamento(1, 0)
         self.client.post(reverse("pedidos:pagamento", args=[pedido.numero]), {"acao": "pix"})
-        txid = Cobranca.objects.get(pedido=pedido).id_externo
-        corpo = {"chave_evento": "e-77", "txid": txid, "valor": "80.00"}
-        self.assertEqual(self.enviar(corpo).json(), {"resultado": "processado"})
-        self.assertEqual(self.enviar(corpo).json(), {"resultado": "processado"})
+        return pedido, Cobranca.objects.get(pedido=pedido).id_externo
+
+    def test_confirma_com_assinatura_e_ignora_repetido(self):
+        pedido, txid = self.com_pix()
+        self.assertEqual(self.enviar(self.liquidado(txid)).json(), {"resultado": "processado"})
+        self.assertEqual(self.enviar(self.liquidado(txid)).json(), {"resultado": "processado"})
         self.assertEqual(AvisoPagamento.objects.count(), 1)
         pedido.refresh_from_db()
         self.assertEqual(pedido.situacao, Pedido.Situacao.CONFIRMADO)
 
+    def test_nao_liquidado_ou_banco_discorda_e_ignorado(self):
+        pedido, txid = self.com_pix()
+        for corpo in (self.liquidado(txid, status="pendente"), self.liquidado(txid, confirmado=False),
+                      self.liquidado(txid, event="checkout.atualizado"), {"event": "duplicado", "raw": {"banco": "c6"}}):
+            self.assertEqual(self.enviar(corpo).json(), {"resultado": "ignorado"})
+        self.assertFalse(AvisoPagamento.objects.exists())
+        pedido.refresh_from_db()
+        self.assertEqual(pedido.situacao, Pedido.Situacao.AGUARDANDO_PAGAMENTO)
+
+    def test_valor_diferente_fica_divergente(self):
+        pedido, txid = self.com_pix()
+        self.assertEqual(self.enviar(self.liquidado(txid, valor="8.00")).json(), {"resultado": "divergente"})
+        pedido.refresh_from_db()
+        self.assertEqual(pedido.situacao, Pedido.Situacao.AGUARDANDO_PAGAMENTO)
+
     def test_assinatura_invalida_nao_grava(self):
-        r = self.enviar({"chave_evento": "e-1", "txid": "x", "valor": "1"}, assinatura="00")
+        r = self.enviar(self.liquidado("x"), assinatura="sha256=00")
         self.assertEqual(r.status_code, 401)
         self.assertFalse(AvisoPagamento.objects.exists())
 
     @override_settings(COBRANCA_AVISO_SEGREDO="")
     def test_sem_segredo_recusa(self):
-        self.assertEqual(self.enviar({"chave_evento": "e-1"}, assinatura="00").status_code, 503)
+        self.assertEqual(self.enviar(self.liquidado("x"), assinatura="sha256=00").status_code, 503)
 
 
 class PedidoGratuito(Comprador):
