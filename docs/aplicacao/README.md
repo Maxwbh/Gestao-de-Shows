@@ -22,9 +22,10 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Pix com QR e copia e cola, tela que muda sozinha, aviso assinado do banco, expiração pelo worker ([HU-053](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md), [HU-121](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)), pedido gratuito ([HU-120](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)), Meus ingressos ([HU-060](../planejamento/historias/EP07-area-do-participante/HU-060-meus-ingressos.md)) | Feito, com o banco simulado |
 | 1 | Emissão do ingresso com QR assinado e PDF, um e-mail por participante, falhas registradas e retomadas pelo worker, tela Ingresso para entrada ([HU-056](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md), [HU-122](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md)) | Feito, sem cópia offline no aparelho e sem carteira digital |
 | 1 | Evento só idealizado na venda dos kits: publica só com o nome, `Definir depois` na etapa Data e local, "Data e local a definir" na página, na lista e na vitrine, usos de cupons disponíveis ao escolher o local, e-mails "Data e local definidos" e "Venda de ingressos aberta" aos titulares de kit, com nova tentativa pelo worker ([HU-015](../planejamento/historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), [HU-143](../planejamento/historias/EP02-gestao-de-eventos/HU-143-checklist-de-publicacao.md), [HU-164](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-181](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)) | Feito |
+| 1 | Cadastros › Locais ([HU-020](../planejamento/historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md), [HU-177](../planejamento/historias/EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md)): lista com busca por nome e cidade e filtro por situação, cadastro completo, capacidade máxima que não fica abaixo da usada por um evento, inativar ou excluir com confirmação (em uso, só inativa), reativar revalida, auditoria. No evento, só se escolhe o local e a capacidade do evento nele | Feito, sem busca do CEP, foto e mapa |
 | 1 | Cliente do C6 no sandbox, salvamento automático, conta de recebimento e painel do evento | A fazer |
 
-São 229 testes automáticos, todos passando no CI.
+São 237 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -61,6 +62,14 @@ Os erros aparecem junto do campo: sessão com mesma data e horário de outra, da
 Um local novo pode ser cadastrado sem sair do assistente.
 
 ![Cadastro rápido de local](../assets/app/APP-06-novo-local.png)
+
+Endereço, fuso e capacidade máxima ficam em **Cadastros › Locais**; no evento só se escolhe o local e a capacidade do evento nele. A lista busca por nome e cidade e filtra por situação. O cadastro rápido do assistente aparece na lista com "complete o CEP".
+
+![Cadastros › Locais](../assets/app/APP-37-locais.png)
+
+O formulário tem nome, CEP, endereço, cidade/UF, fuso, capacidade máxima (a do alvará), acessibilidade, estacionamento e observações para o comprador. A capacidade máxima não pode ficar abaixo da que um evento usa no local. Local em uso não é excluído, só inativado, com confirmação e a lista de eventos; inativo some das novas escolhas e os eventos continuam com ele. Reativar revalida o cadastro.
+
+![Editar local em uso](../assets/app/APP-38-local-em-uso.png)
 
 Na venda dos kits o evento pode estar só idealizado: sem sessão, a etapa oferece `Definir depois`, que segue para Ingresso sem cadastrar data e local. A página pode ser publicada e vender kits; a venda de ingressos só abre depois de informar data, local e capacidade. Com kits vendidos, a etapa mostra "Usos de cupons disponíveis" (soma dos usos que restam nos cupons de kit; os sem limite aparecem à parte) e, com sessões, a capacidade total delas, como referência para escolher o local. Quando a 1ª sessão é cadastrada com o evento publicado, cada titular de kit recebe uma vez o e-mail "Data e local definidos". Na 1ª abertura da venda de ingressos, cada titular com usos restantes recebe "Venda de ingressos aberta", com os códigos, os usos e o link da página com o cupom (`/e/<slug>/?cupom=…`), que fica preenchido no carrinho.
 
@@ -260,4 +269,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/assets/app
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-36`; o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-38`; o segundo comando reduz os PNGs.

@@ -66,9 +66,16 @@ fieldset{border:1px solid var(--ms-linha);border-radius:8px;padding:12px 16px;ma
 <form class="screen" id="location" hidden><h2>Data e local</h2>
 <div class="callout" id="laterBox"><p id="laterText"></p><button type="button" id="defineLater"></button></div>
 <fieldset class="plain" id="placeFields">
-<label>Fuso horário<select id="zone"><option>Brasília (UTC−03)</option><option>Manaus (UTC−04)</option><option>Rio Branco (UTC−05)</option></select></label>
-<label>Local<input id="venue" required></label><label>Endereço<input id="address" required></label>
-<label>Capacidade do local (lugares)<input id="venueCapacity" type="number" required min="1" step="1" value="600"></label>
+<label>Local<select id="venueId" required></select></label>
+<p id="venueInfo" class="muted"></p>
+<div class="actions"><button type="button" id="newVenue">+ Cadastrar novo local</button></div>
+<fieldset id="venueBox" hidden><legend>Novo local</legend>
+<p class="muted">Fica salvo em Cadastros › Locais e já é escolhido para este evento. CEP, fuso, acessibilidade e o resto se completam lá.</p>
+<label>Nome<input id="nvName"></label><label>Endereço<input id="nvAddress"></label>
+<div class="pair"><label>Cidade/UF<input id="nvCity" placeholder="Sete Lagoas/MG"></label><label>Capacidade máxima (lugares)<input id="nvCapacity" type="number" min="1" step="1"></label></div>
+<p class="error" id="venueError" role="alert"></p>
+<div class="actions"><button type="button" id="cancelVenue">Cancelar</button><button type="button" class="primary" id="saveVenue">Salvar local</button></div>
+</fieldset>
 <h3>Sessões</h3>
 <div id="sessionList"></div>
 <div class="actions"><button type="button" id="addSession">+ Adicionar sessão</button></div>
@@ -112,8 +119,8 @@ const byId = id => document.getElementById(id);
 const screens = [...document.querySelectorAll('.screen')];
 const forms = screens.slice(0, 3);
 const labels = ['Dados básicos', 'Data e local', 'Ingresso', 'Revisão'];
-const draftFields = forms.flatMap(form => [...form.querySelectorAll('input:not([type=file]), select, textarea')]).filter(field => field.id);
-const key = 'msbr-gestao-de-shows-demo-v11-data-a-definir';
+const draftFields = forms.flatMap(form => [...form.querySelectorAll('input:not([type=file]), select, textarea')]).filter(field => field.id && !field.id.startsWith('nv'));
+const key = 'msbr-gestao-de-shows-demo-v12-cadastro-de-locais';
 let draft = {};
 try { draft = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch {}
 const coupons = Array.isArray(draft.coupons) ? draft.coupons : [];
@@ -127,6 +134,10 @@ const sessions = Array.isArray(draft.sessions) && draft.sessions.length ? draft.
   { date: '2026-12-20', start: '16:30', end: '18:30', gates: '15:45' }];
 let images = []; let current = 0;
 let stage = 0;
+// Cadastros › Locais (HU-020): endereço, fuso e capacidade máxima ficam no cadastro; o evento só escolhe o local.
+const venues = Array.isArray(draft.venues) && draft.venues.length ? draft.venues : [
+  { id: 'unifemm', name: 'UNIFEMM — Auditório principal', address: 'Av. Marechal Castelo Branco, 2765 · Santo Antônio', city: 'Sete Lagoas/MG', zone: 'Brasília (UTC−03)', capacity: 600 },
+  { id: 'sede', name: 'Sede da Expressar — Sala de espetáculos', address: 'Rua das Acácias, 120 · Centro', city: 'Sete Lagoas/MG', zone: 'Brasília (UTC−03)', capacity: 120 }];
 let later = draft.later === true;
 const TO_DEFINE = 'Data e local a definir';
 const TO_DEFINE_PUBLIC = 'A data e o local serão anunciados depois da venda dos kits.';
@@ -137,10 +148,16 @@ const value = id => byId(id).value;
 function save() {
   try {
     const values = Object.fromEntries(draftFields.map(field => [field.id, field.type === 'checkbox' ? field.checked : field.value]));
-    localStorage.setItem(key, JSON.stringify({ stage, later, coupons, values, sessions }));
+    localStorage.setItem(key, JSON.stringify({ stage, later, coupons, values, sessions, venues }));
   } catch {}
 }
-const venueCap = () => Number(value('venueCapacity')) || 0;
+const venue = () => venues.find(item => item.id === value('venueId'));
+const venueCap = () => venue()?.capacity || 0;
+function renderVenues() {
+  const select = byId('venueId'), chosen = select.value || draft.values?.venueId || '';
+  select.replaceChildren(new Option('Escolha o local', ''), ...venues.map(item => new Option(item.name + ' · ' + item.city + ' · ' + item.capacity + ' lugares', item.id)));
+  select.value = venues.some(item => item.id === chosen) ? chosen : '';
+}
 const sessionCap = () => Number(value('sessionCapacity')) || venueCap();
 const dateLabel = iso => iso ? new Date(iso + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) : 'sem data';
 function renderSessions() {
@@ -184,6 +201,8 @@ function validateSessions() {
     row.querySelector('.error').textContent = message;
   });
   const capField = byId('sessionCapacity');
+  const v = venue();
+  byId('venueInfo').textContent = v ? v.address + ' · ' + v.city + ' · fuso ' + v.zone + ' · capacidade máxima ' + v.capacity + ' lugares' : 'Escolha um local cadastrado. Endereço, fuso e capacidade máxima vêm do cadastro.';
   if (!capField.value && venueCap()) capField.value = String(venueCap());
   const capMessage = sessionCap() > venueCap() ? 'Capacidade do evento acima da capacidade do local (' + venueCap() + ' lugares).' : '';
   capField.setCustomValidity(capMessage);
@@ -215,7 +234,7 @@ function render() {
   byId('placeFields').hidden = later;
   byId('laterText').textContent = later ? TO_DEFINE + '. ' + DEFINE_LATER : 'Ainda sem data e local? Publique só com o nome e informe depois.';
   byId('defineLater').textContent = later ? 'Informar data e local agora' : 'Definir depois';
-  byId('eventSummary').textContent = [title(), images.length + (images.length === 1 ? ' imagem' : ' imagens'), later ? TO_DEFINE : sessions.map(session => dateLabel(session.date) + ' ' + (session.start || '')).join(' e '), value('venue') && value('venue') + ' · ' + sessionCap() + ' lugares por sessão'].filter(Boolean).join(' · ');
+  byId('eventSummary').textContent = [title(), images.length + (images.length === 1 ? ' imagem' : ' imagens'), later ? TO_DEFINE : sessions.map(session => dateLabel(session.date) + ' ' + (session.start || '')).join(' e '), venue() && venue().name + ' · ' + sessionCap() + ' lugares por sessão'].filter(Boolean).join(' · ');
   byId('ticketSummary').textContent = [value('ticket'), 'Inteira ' + currency.format(Number(value('price'))), byId('hasHalf').checked ? 'Meia ' + currency.format(Number(value('halfPrice'))) + (value('halfQty') !== '' ? ' (até ' + value('halfQty') + ')' : ' (sem limite)') : 'sem meia', value('capacity') + ' por sessão', 'até ' + value('orderLimit') + ' por pedido'].join(' · ');
   byId('couponSummary').textContent = coupons.length ? 'Cupons · ' + coupons.map(coupon => coupon.code + ' (' + appliesLabel[coupon.appliesTo || 'both'] + ')').join(', ') : 'Nenhum cupom cadastrado.';
   byId('coupons').textContent = byId('couponSummary').textContent;
@@ -266,10 +285,31 @@ forms.forEach((form, index) => {
   form.oninput = () => { render(); save(); };
 });
 document.querySelectorAll('[data-back]').forEach(button => button.onclick = () => show(stage - 1));
+byId('newVenue').onclick = () => { byId('venueBox').hidden = false; byId('newVenue').hidden = true; byId('venueError').textContent = ''; byId('nvName').focus(); };
+byId('cancelVenue').onclick = () => { byId('venueBox').hidden = true; byId('newVenue').hidden = false; };
+byId('saveVenue').onclick = () => {
+  const name = value('nvName').trim(), address = value('nvAddress').trim(), city = value('nvCity').trim(), capacity = Number(value('nvCapacity'));
+  const norm = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const error = !name ? 'Informe o nome do local.' : venues.some(item => norm(item.name) === norm(name)) ? 'Já existe um local com este nome.'
+    : !address ? 'Informe o endereço.' : !/^.+\/[A-Za-z]{2}$/.test(city) ? 'Informe cidade e UF, ex.: Sete Lagoas/MG.'
+    : !(Number.isInteger(capacity) && capacity > 0) ? 'Informe a capacidade em lugares (número inteiro positivo).' : '';
+  byId('venueError').textContent = error;
+  if (error) return;
+  const item = { id: 'local-' + Date.now(), name, address, city: city.replace(/\/(\w{2})$/, (_, uf) => '/' + uf.toUpperCase()), zone: 'Brasília (UTC−03)', capacity };
+  venues.push(item);
+  ['nvName', 'nvAddress', 'nvCity', 'nvCapacity'].forEach(id => byId(id).value = '');
+  renderVenues();
+  byId('venueId').value = item.id;
+  byId('sessionCapacity').value = '';
+  byId('venueBox').hidden = true; byId('newVenue').hidden = false;
+  render(); save();
+};
+byId('venueBox').onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); byId('saveVenue').click(); } };
+byId('venueId').onchange = () => { byId('sessionCapacity').value = ''; render(); save(); };
 byId('defineLater').onclick = () => { later = !later; render(); save(); };
 byId('sample').onclick = () => {
   later = false;
-  const example = { eventName:'Festival Expressar 2026 — Além da Terra do Nunca', category:'Dança', description:'Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.', venue:'UNIFEMM — Auditório principal', address:'Av. Marechal Castelo Branco, 2765 · Santo Antônio · Sete Lagoas/MG', venueCapacity:'600', sessionCapacity:'520', capacity:'520' };
+  const example = { eventName:'Festival Expressar 2026 — Além da Terra do Nunca', category:'Dança', description:'Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.', venueId:'unifemm', sessionCapacity:'520', capacity:'520' };
   Object.entries(example).forEach(([id, content]) => byId(id).value = content);
   sessions.splice(0, sessions.length, { date: '2026-12-19', start: '16:30', end: '18:30', gates: '15:45' }, { date: '2026-12-20', start: '16:30', end: '18:30', gates: '15:45' });
   renderSessions();
@@ -357,7 +397,7 @@ function preview(buyer) {
   }
   const details = document.createElement('p');
   details.textContent = (later ? [TO_DEFINE, TO_DEFINE_PUBLIC, value('description')]
-    : [sessions.map(session => dateLabel(session.date) + ' às ' + (session.start || '')).join(' · '), value('venue'), value('address'), value('description')]).filter(Boolean).join(' · ');
+    : [sessions.map(session => dateLabel(session.date) + ' às ' + (session.start || '')).join(' · '), venue()?.name, venue() && venue().address + ' · ' + venue().city, value('description')]).filter(Boolean).join(' · ');
   const total = document.createElement('p');
   total.className = 'callout';
   total.setAttribute('aria-live', 'polite');
@@ -391,6 +431,7 @@ function preview(buyer) {
 }
 byId('preview').onclick = () => preview(false);
 byId('buyer').onclick = () => preview(true);
+renderVenues();
 renderSessions();
 show(Number.isInteger(draft.stage) && draft.stage >= 0 && draft.stage <= 4 ? draft.stage : 0);
 </script>

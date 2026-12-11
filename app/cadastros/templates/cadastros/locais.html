@@ -1,0 +1,42 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Locais — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Locais</h1>
+  <a class="botao" href="{% url 'cadastros:novo_local' %}">Novo local</a>
+</div>
+<p class="apoio">Endereço, fuso e capacidade máxima ficam aqui. No evento, você só escolhe o local e informa a capacidade do evento nele.</p>
+<form method="get" class="busca filtros" role="search">
+  <label for="q" class="oculto">Buscar por nome ou cidade</label>
+  <input type="search" id="q" name="q" value="{{ q }}" placeholder="Buscar por nome ou cidade">
+  <label for="situacao" class="oculto">Situação</label>
+  <select id="situacao" name="situacao">
+    {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if valor == situacao %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+  </select>
+  <button class="botao-secundario">Buscar</button>
+</form>
+{% if locais %}
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Local</th><th>Cidade/UF</th><th>Capacidade máxima</th><th>Eventos</th><th>Situação</th><th>Ações</th></tr></thead>
+  <tbody>
+  {% for lc in locais %}
+    <tr>
+      <td>{{ lc.nome }}<br><small class="apoio">{{ lc.logradouro }}{% if lc.numero %}, {{ lc.numero }}{% endif %}{% if lc.bairro %} · {{ lc.bairro }}{% endif %}</small>
+        {% if not lc.cep %}<br><small class="apoio">Cadastro rápido: complete o CEP</small>{% endif %}</td>
+      <td>{{ lc.cidade }}/{{ lc.uf }}</td>
+      <td>{{ lc.capacidade_maxima }} lugares</td>
+      <td>{{ lc.n_eventos }}</td>
+      <td><span class="selo {% if lc.ativo %}selo-publicado{% endif %}">{% if lc.ativo %}Ativo{% else %}Inativo{% endif %}</span></td>
+      <td><a class="botao-secundario" href="{% url 'cadastros:local' lc.pk %}">Editar</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% elif q %}
+<p>Nenhum local encontrado para “{{ q }}”.</p>
+{% else %}
+<p>Nenhum local {% if situacao == "inativos" %}inativo{% else %}cadastrado{% endif %}. Use <strong>Novo local</strong> para começar.</p>
+{% endif %}
+{% endblock %}

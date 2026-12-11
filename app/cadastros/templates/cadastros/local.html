@@ -1,0 +1,87 @@
+{% extends "painel/base.html" %}
+{% block titulo %}{% if local %}{{ local.nome }}{% else %}Novo local{% endif %} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'cadastros:locais' %}">← Locais</a></p>
+<h1>{% if local %}Editar local{% else %}Novo local{% endif %}</h1>
+{% if local and not local.ativo %}<p class="aviso aviso-warning">Local inativo: não aparece para novos eventos; os eventos que já o usam continuam com ele.</p>{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="campo"><label for="nome">Nome *</label>
+    <input id="nome" name="nome" value="{{ dados.nome }}" maxlength="120" {% if erros.nome %}aria-invalid="true"{% endif %}>
+    {% if erros.nome %}<p class="erro">{{ erros.nome }}</p>{% endif %}</div>
+  <div class="grade-4">
+    <div class="campo"><label for="cep">CEP *</label>
+      <input id="cep" name="cep" value="{{ dados.cep }}" inputmode="numeric" maxlength="9" placeholder="35701-242" {% if erros.cep %}aria-invalid="true"{% endif %}>
+      {% if erros.cep %}<p class="erro">{{ erros.cep }}</p>{% endif %}</div>
+    <div class="campo"><label for="numero">Número</label><input id="numero" name="numero" value="{{ dados.numero }}" maxlength="20"></div>
+    <div class="campo"><label for="complemento">Complemento</label><input id="complemento" name="complemento" value="{{ dados.complemento }}" maxlength="80"></div>
+    <div class="campo"><label for="bairro">Bairro</label><input id="bairro" name="bairro" value="{{ dados.bairro }}" maxlength="80"></div>
+  </div>
+  <div class="campo"><label for="logradouro">Endereço *</label>
+    <input id="logradouro" name="logradouro" value="{{ dados.logradouro }}" maxlength="160" {% if erros.logradouro %}aria-invalid="true"{% endif %}>
+    {% if erros.logradouro %}<p class="erro">{{ erros.logradouro }}</p>{% endif %}</div>
+  <div class="grade-4">
+    <div class="campo"><label for="cidade">Cidade *</label>
+      <input id="cidade" name="cidade" value="{{ dados.cidade }}" maxlength="80" {% if erros.cidade %}aria-invalid="true"{% endif %}>
+      {% if erros.cidade %}<p class="erro">{{ erros.cidade }}</p>{% endif %}</div>
+    <div class="campo"><label for="uf">UF *</label>
+      <select id="uf" name="uf" {% if erros.uf %}aria-invalid="true"{% endif %}><option value="">—</option>
+        {% for uf in ufs %}<option {% if uf == dados.uf %}selected{% endif %}>{{ uf }}</option>{% endfor %}</select>
+      {% if erros.uf %}<p class="erro">{{ erros.uf }}</p>{% endif %}</div>
+    <div class="campo"><label for="fuso_horario">Fuso horário *</label>
+      <select id="fuso_horario" name="fuso_horario" {% if erros.fuso_horario %}aria-invalid="true"{% endif %}>
+        {% for valor, rotulo in fusos %}<option value="{{ valor }}" {% if valor == dados.fuso_horario %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select>
+      {% if erros.fuso_horario %}<p class="erro">{{ erros.fuso_horario }}</p>{% endif %}</div>
+    <div class="campo"><label for="capacidade_maxima">Capacidade máxima (lugares) *</label>
+      <input id="capacidade_maxima" name="capacidade_maxima" value="{{ dados.capacidade_maxima }}" inputmode="numeric" {% if erros.capacidade_maxima %}aria-invalid="true"{% endif %}>
+      {% if erros.capacidade_maxima %}<p class="erro">{{ erros.capacidade_maxima }}</p>{% else %}<small class="apoio">A do alvará. Cada evento usa até esta capacidade.</small>{% endif %}</div>
+  </div>
+  <fieldset class="participante"><legend>Acessibilidade</legend>
+    <label class="opcao"><input type="checkbox" name="tem_rampa" {% if dados.tem_rampa %}checked{% endif %}> Rampa de acesso</label>
+    <label class="opcao"><input type="checkbox" name="tem_banheiro_adaptado" {% if dados.tem_banheiro_adaptado %}checked{% endif %}> Banheiro adaptado</label>
+  </fieldset>
+  <div class="campo"><label for="estacionamento">Estacionamento</label><input id="estacionamento" name="estacionamento" value="{{ dados.estacionamento }}" maxlength="200" placeholder="Ex.: estacionamento gratuito no campus"></div>
+  <div class="campo"><label for="observacoes">Observações para o comprador</label><textarea id="observacoes" name="observacoes" rows="3">{{ dados.observacoes }}</textarea></div>
+  <div class="acoes">
+    <a class="botao-secundario" href="{% url 'cadastros:locais' %}">Cancelar</a>
+    <button class="botao">Salvar</button>
+  </div>
+</form>
+{% if local %}
+<section class="cartao secao-situacao" aria-labelledby="situacao-titulo">
+  <h2 id="situacao-titulo">Situação</h2>
+  {% if vinculos %}
+    <p>Em uso por {{ vinculos|length }} evento{{ vinculos|length|pluralize }}: {{ vinculos|join:", " }}. Local em uso não é excluído, só inativado.</p>
+  {% else %}
+    <p class="apoio">Nenhum evento usa este local.</p>
+  {% endif %}
+  <form method="post" action="{% url 'cadastros:situacao_local' local.pk %}">
+    {% csrf_token %}
+    {% if confirmar %}
+      <div class="aviso aviso-warning" role="alert">
+        {% if confirmar == "inativar" %}
+          <p><strong>Inativar “{{ local.nome }}”?</strong> Ele deixa de aparecer para novos eventos.{% if vinculos %} Os eventos que já o usam continuam com ele.{% endif %}</p>
+        {% else %}
+          <p><strong>Excluir “{{ local.nome }}”?</strong> O cadastro sai da lista; o registro fica na auditoria.</p>
+        {% endif %}
+        <input type="hidden" name="confirmar" value="1">
+        <div class="linha-botoes">
+          <a class="botao-secundario" href="{% url 'cadastros:local' local.pk %}">Cancelar</a>
+          {% if confirmar == "inativar" %}<button class="botao" name="acao" value="inativar">Confirmar inativação</button>
+          {% else %}<button class="botao-secundario perigo" name="acao" value="excluir">Confirmar exclusão</button>{% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="linha-botoes">
+        {% if local.ativo %}
+          <button class="botao-secundario" name="acao" value="inativar">Inativar local</button>
+        {% else %}
+          <button class="botao-secundario" name="acao" value="reativar">Reativar local</button>
+        {% endif %}
+        {% if not vinculos %}<button class="botao-secundario perigo" name="acao" value="excluir">Excluir local</button>{% endif %}
+      </div>
+    {% endif %}
+  </form>
+</section>
+{% endif %}
+{% endblock %}
