@@ -16,11 +16,13 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (11/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Cadastros › Locais com lista (busca por nome e cidade, filtro por situação), cadastro completo, inativar ou excluir com confirmação e auditoria. No evento só se escolhe o local e a capacidade do evento nele; o cadastro rápido continua no assistente (nome, endereço, cidade/UF e capacidade). Ainda sem busca do CEP, foto e mapa.
+**Na aplicação** (11/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Cadastros › Locais com lista (busca por nome e cidade, filtro por situação), cadastro completo, inativar ou excluir com confirmação e auditoria. No evento só se escolhe o local e a capacidade do evento nele; o cadastro rápido continua no assistente (nome, endereço, cidade/UF e capacidade). O CEP preenche endereço, bairro, cidade/UF e fuso pela BrasilAPI, com o ViaCEP de reserva, e guarda as coordenadas para o mapa. Ainda sem foto e mapa.
 
 <a href="../../../assets/app/APP-37-locais.png"><img src="../../../assets/app/APP-37-locais.png" alt="Cadastros › Locais" width="720"></a>
 
 <a href="../../../assets/app/APP-38-local-em-uso.png"><img src="../../../assets/app/APP-38-local-em-uso.png" alt="Editar local em uso, com a confirmação de inativar" width="720"></a>
+
+<a href="../../../assets/app/APP-39-local-pelo-cep.png"><img src="../../../assets/app/APP-39-local-pelo-cep.png" alt="Novo local com o endereço preenchido pelo CEP" width="720"></a>
 
 <a href="../../../assets/app/APP-06-novo-local.png"><img src="../../../assets/app/APP-06-novo-local.png" alt="Cadastro rápido de local" width="720"></a>
 <!-- /app -->
