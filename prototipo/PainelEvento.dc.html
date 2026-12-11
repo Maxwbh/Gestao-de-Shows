@@ -318,8 +318,8 @@ class Component extends DCLogic {
             acao: () => this.setState({ kitMan: true, toast: 'Venda de kits reaberta manualmente.' }) };
       tkts = s.tktMan
         ? { st: 'fechada', linha: 'Fechada · fechada manualmente hoje às 14:40', modo: 'Modo: manual (fica fechada até você abrir)', detalhe: 'A página mostra "Vendas em breve"; quem tem cupom de kit aguarda a reabertura.', acaoLabel: 'Abrir venda de ingressos', primario: true,
-            acao: () => this.setState({ tktMan: false, toast: 'Venda de ingressos aberta.' }) }
-        : { st: 'aberta', linha: 'Aberta · desde 10/11/2026 às 10:00', modo: 'Modo: por data (fecha no início de cada sessão)', detalhe: 'Compra com ou sem cupom de kit (cupom só na Inteira).', acaoLabel: 'Fechar venda de ingressos',
+            acao: () => this.setState({ tktMan: false, toast: 'Venda de ingressos aberta. Os titulares de kit já receberam o e-mail na 1ª abertura (10/11); reabrir não manda outro.' }) }
+        : { st: 'aberta', linha: 'Aberta · desde 10/11/2026 às 10:00', modo: 'Modo: por data (fecha no início de cada sessão)', detalhe: 'Compra com ou sem cupom de kit (cupom só na Inteira). Na 1ª abertura (10/11), os titulares de kit com usos receberam o e-mail "Venda de ingressos aberta" com os códigos e o link de compra.', acaoLabel: 'Fechar venda de ingressos',
             acao: () => this.setState({ tktMan: true, toast: 'Venda de ingressos fechada.' }) };
     }
     if (cancelled) {
