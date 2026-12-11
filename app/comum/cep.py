@@ -10,15 +10,15 @@ cadastro nunca depende do serviço estar no ar. Resultado encontrado fica em
 cache por 30 dias. O log leva só o CEP e o motivo (CEP não é dado pessoal aqui:
 é o endereço do local).
 """
-import json
 import logging
 import re
 import urllib.error
-import urllib.request
 from dataclasses import asdict, dataclass
 
 from django.conf import settings
 from django.core.cache import cache
+
+from comum.brasilapi import get_json as _get
 
 log = logging.getLogger(__name__)
 
@@ -58,12 +58,6 @@ class CepIndisponivel(Exception):
 def digitos(cep):
     d = re.sub(r"\D", "", cep or "")
     return d if len(d) == 8 else None
-
-
-def _get(url):
-    pedido = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "gestao-de-shows"})
-    with urllib.request.urlopen(pedido, timeout=settings.CEP_TIMEOUT) as resposta:  # noqa: S310 (URL fixa)
-        return json.loads(resposta.read().decode("utf-8"))
 
 
 def _brasilapi(cep):

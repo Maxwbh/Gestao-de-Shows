@@ -99,6 +99,9 @@ const [base, saida] = process.argv.slice(2);
   await p.fill('#cep', '35701-242');
   await p.click('#buscar-cep');
   await foto('APP-39-local-pelo-cep');
+  // Configurações › Produtora (HU-003), com os dados fictícios da demonstração.
+  await p.goto(base + '/painel/configuracoes/produtora/');
+  await foto('APP-40-produtora');
 
   // Publicar o festival e abrir a página pública.
   await p.goto(`${base}/painel/eventos/${festival}/assistente/4/`);
