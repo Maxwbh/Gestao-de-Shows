@@ -574,6 +574,11 @@ def pagina(request, slug):
 
     evento = get_object_or_404(Evento, slug=slug, status=Evento.Status.PUBLICADO)
     contexto = _pagina(request, evento, previa=False)
+    codigo = request.GET.get("cupom", "").strip()[:40]
+    if codigo:
+        # Link do e-mail aos titulares de kit (HU-164): o código fica preenchido no carrinho.
+        request.session["codigo_cupom"] = codigo
+        contexto["cupom_do_link"] = codigo
     if contexto["vendas"]["ingressos_abertos"]:
         contexto["venda_sessoes"], contexto["venda_linhas"] = carrinho.opcoes_de_compra(evento, timezone.now())
     return render(request, "eventos/pagina.html", contexto)
