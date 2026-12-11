@@ -233,5 +233,15 @@ def salvar_data_e_local(evento, sessoes, capacidades, agora):
         EventoLocal.objects.filter(evento=evento).exclude(pk__in=[el.pk for el in por_local.values()]).delete()
         if evento.etapa_assistente < 3:
             evento.etapa_assistente = 3
+        avisar = evento.status == Evento.Status.PUBLICADO and evento.data_local_definidos_em is None
+        if avisar:
+            # Evento publicado só idealizado ganhou data e local: avisa uma vez os titulares de kit (HU-015).
+            evento.data_local_definidos_em = agora
         evento.save()
+        if avisar:
+            from comunicacao.avisos import agendar_data_local_definidos, titulares_de_kit
+
+            agendar_data_local_definidos(evento.pk)
+            if titulares_de_kit(evento).exists():
+                r.avisos.append(("Data e local definidos: os titulares de kit recebem um e-mail com a novidade", False))
     return r

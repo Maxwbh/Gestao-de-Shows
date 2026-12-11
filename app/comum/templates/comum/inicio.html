@@ -9,7 +9,7 @@
     <a href="{% url 'pagina_evento' e.slug %}">
       {% if e.capa %}<img src="{{ e.capa.arquivo.url }}" alt="{{ e.capa.texto_alternativo }}">{% endif %}
       <h2>{{ e.nome }}</h2>
-      <p class="apoio">{{ e.proxima|date:"D d/m/Y · H:i" }}</p>
+      <p class="apoio">{% if e.proxima %}{{ e.proxima|date:"D d/m/Y · H:i" }}{% else %}Data e local a definir{% endif %}</p>
     </a>
   </li>
   {% endfor %}
