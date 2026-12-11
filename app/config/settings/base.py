@@ -125,12 +125,16 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BEAT_SCHEDULE = {
-    # Publicação agendada (HU-147). A abertura das vendas por data é calculada na hora, sem tarefa.
+    # Publicação agendada (HU-147). A abertura das vendas por data é calculada na hora; a tarefa
+    # abaixo só registra a 1ª abertura da venda de ingressos e avisa os titulares de kit (HU-181).
     "publicar-agendados": {"task": "eventos.tasks.publicar_agendados", "schedule": 60.0},
+    "abrir-vendas-agendadas": {"task": "eventos.tasks.abrir_vendas_agendadas", "schedule": 60.0},
     # Reservas e Pix vencidos devolvem lugares e usos de cupom (HU-050, HU-053).
     "expirar-pedidos": {"task": "pedidos.tasks.expirar_vencidos", "schedule": 60.0},
     # Ingressos parados em "emitindo" ou com falha e e-mails que falharam (HU-122).
     "retomar-emissoes": {"task": "pedidos.tasks.retomar_emissoes", "schedule": 300.0},
+    # Avisos aos titulares de kit que falharam ou ficaram pendentes (HU-015, HU-164).
+    "retomar-avisos": {"task": "comunicacao.tasks.retomar_avisos", "schedule": 300.0},
 }
 
 # Endereço público, para os links dos e-mails (o worker não tem a requisição).

@@ -12,6 +12,8 @@ from datetime import UTC, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from django.db import transaction
+from django.db.models import Q
+from django.utils import timezone
 
 from configuracoes.models import ContaRecebimento
 from ingressos.models import TipoIngresso
@@ -353,7 +355,7 @@ def _descrever(j):
 
 
 @transaction.atomic
-def salvar(evento, cfg, usuario):
+def salvar(evento, cfg, usuario, agora=None):
     """Grava visibilidade e janelas; cada mudança de venda vai para a auditoria (HU-113, HU-181)."""
     if evento.visibilidade != cfg.visibilidade:
         auditar(usuario, "evento.visibilidade", evento, {"visibilidade": cfg.visibilidade}, {"visibilidade": evento.visibilidade})
@@ -370,6 +372,31 @@ def salvar(evento, cfg, usuario):
             acao = "venda.abrir" if manual == JanelaVenda.Manual.ABERTA else (
                 "venda.agendar" if modo == JanelaVenda.Modo.POR_DATA else "venda.fechar")
             auditar(usuario, acao, evento, {"tipo": tipo, **_descrever(j)}, antes)
+    registrar_abertura(evento, agora or timezone.now())
+
+
+def registrar_abertura(evento, agora):
+    """1ª abertura da venda de ingressos (por botão, ao publicar ou na data): marca a janela uma vez
+    e avisa os titulares de kit com usos restantes (HU-164, HU-181). Devolve True se marcou agora."""
+    from comunicacao.avisos import agendar_venda_ingressos_aberta
+
+    j = janela(evento, JanelaVenda.Tipo.INGRESSOS)
+    if j is None or j.primeira_abertura_em is not None or not aberta(evento, j, agora):
+        return False
+    if not JanelaVenda.objects.filter(pk=j.pk, primeira_abertura_em__isnull=True).update(primeira_abertura_em=agora):
+        return False
+    agendar_venda_ingressos_aberta(evento.pk)
+    return True
+
+
+def abrir_vendas_agendadas(agora):
+    """Worker (HU-147, HU-181): vendas de ingressos que abriram pela data (ou depois de resolver um
+    requisito) e ainda não tiveram a 1ª abertura registrada."""
+    pendentes = JanelaVenda.objects.filter(
+        Q(estado_manual=JanelaVenda.Manual.ABERTA) | Q(estado_manual="", modo=JanelaVenda.Modo.POR_DATA, inicio__lte=agora),
+        tipo=JanelaVenda.Tipo.INGRESSOS, primeira_abertura_em__isnull=True, evento__status=Evento.Status.PUBLICADO,
+    ).select_related("evento")
+    return [j.evento_id for j in pendentes if registrar_abertura(j.evento, agora)]
 
 
 @transaction.atomic
@@ -386,10 +413,7 @@ def publicar(evento, usuario, agora):
     evento.save()
     HistoricoStatusEvento.objects.create(evento=evento, de=de, para=evento.status, usuario=usuario)
     auditar(usuario, "evento.publicar", evento, {"status": evento.status}, {"status": de})
-    j = janela(evento, JanelaVenda.Tipo.INGRESSOS)
-    if j and j.primeira_abertura_em is None and aberta(evento, j, agora):
-        j.primeira_abertura_em = agora
-        j.save(update_fields=["primeira_abertura_em", "atualizado_em"])
+    registrar_abertura(evento, agora)
     return []
 
 
