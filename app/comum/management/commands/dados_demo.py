@@ -15,7 +15,7 @@ from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 
 from cadastros.models import Local, TextoLegal, VersaoTextoLegal
-from configuracoes.models import ContaRecebimento
+from configuracoes.models import ContaRecebimento, Produtora
 from contas.models import MembroEquipe, Perfil, Usuario
 from cupons import rapido
 from eventos import imagens, publicacao
@@ -61,6 +61,12 @@ class Command(BaseCommand):
             raise CommandError("O banco já tem eventos; use um banco vazio.")
         ana = Usuario.objects.create_user("ana@expressar.test", SENHA, nome="Ana (Administradora)")
         MembroEquipe.objects.create(usuario=ana, perfil=Perfil.ADMINISTRADOR)
+        # Produtora fictícia (HU-003): CNPJ inventado, com dígitos verificadores válidos.
+        Produtora.objects.update_or_create(pk=1, defaults=dict(
+            razao_social="Escola de Dança Expressar Ltda. (fictícia)", nome_fantasia="Expressar Sete Lagoas",
+            cnpj="12345678000195", email_contato="contato@expressar.test", telefone="(31) 3771-0000",
+            cep="35700-000", logradouro="Rua das Acácias", numero="120", bairro="Centro", cidade="Sete Lagoas",
+            uf="MG", cor_destaque="#0891B2"))
         unifemm = Local.objects.create(
             nome="UNIFEMM — Auditório principal", cep="35701-242", logradouro="Av. Marechal Castelo Branco, 2765",
             bairro="Santo Antônio", cidade="Sete Lagoas", uf="MG", capacidade_maxima=600,

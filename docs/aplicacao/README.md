@@ -23,9 +23,10 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Emissão do ingresso com QR assinado e PDF, um e-mail por participante, falhas registradas e retomadas pelo worker, tela Ingresso para entrada ([HU-056](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md), [HU-122](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md)) | Feito, sem cópia offline no aparelho e sem carteira digital |
 | 1 | Evento só idealizado na venda dos kits: publica só com o nome, `Definir depois` na etapa Data e local, "Data e local a definir" na página, na lista e na vitrine, usos de cupons disponíveis ao escolher o local, e-mails "Data e local definidos" e "Venda de ingressos aberta" aos titulares de kit, com nova tentativa pelo worker ([HU-015](../planejamento/historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), [HU-143](../planejamento/historias/EP02-gestao-de-eventos/HU-143-checklist-de-publicacao.md), [HU-164](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-181](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)) | Feito |
 | 1 | Cadastros › Locais ([HU-020](../planejamento/historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md), [HU-177](../planejamento/historias/EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md)): lista com busca por nome e cidade e filtro por situação, cadastro completo, capacidade máxima que não fica abaixo da usada por um evento, inativar ou excluir com confirmação (em uso, só inativa), reativar revalida, auditoria, busca do endereço pelo CEP (BrasilAPI, com ViaCEP de reserva). No evento, só se escolhe o local e a capacidade do evento nele | Feito, sem foto e mapa |
+| 1 | Configurações › Produtora ([HU-003](../planejamento/historias/EP01-contas-e-permissoes/HU-003-dados-da-produtora.md)), só para o Administrador: razão social, nome fantasia, CNPJ validado, contato, endereço, site e cor de destaque, com auditoria. `Buscar CNPJ` traz os dados da Receita Federal pela BrasilAPI e `Buscar endereço` usa o CEP | Feito, sem logo, redes sociais e taxa de conveniência |
 | 1 | Cliente do C6 no sandbox, salvamento automático, conta de recebimento e painel do evento | A fazer |
 
-São 244 testes automáticos, todos passando no CI.
+São 253 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -74,6 +75,12 @@ O formulário tem nome, CEP, endereço, cidade/UF, fuso, capacidade máxima (a d
 `Buscar endereço` (ou sair do CEP com 8 dígitos e o endereço vazio) consulta a [BrasilAPI](https://brasilapi.com.br) e preenche endereço, bairro, cidade/UF e fuso; número e complemento ficam como estão e o cursor vai para o número. As coordenadas do CEP são guardadas para o mapa da página do evento e descartadas se o CEP mudar. Se a BrasilAPI estiver fora do ar, a busca usa o ViaCEP. CEP inexistente mostra o erro no campo; com os dois serviços fora, o aviso pede para preencher à mão. Nada é salvo até `Salvar`. O resultado fica em cache por 30 dias. A avaliação dos outros serviços da BrasilAPI está na [arquitetura](../planejamento/arquitetura.md#31-serviços-públicos-de-apoio-brasilapi).
 
 ![Novo local com o endereço preenchido pelo CEP](../assets/app/APP-39-local-pelo-cep.png)
+
+### Configurações › Produtora
+
+Só o Administrador vê o menu **Configurações**. A tela guarda os dados da produtora única: razão social, nome fantasia, CNPJ (dígitos verificadores conferidos), e-mail de contato, telefone, inscrição municipal, endereço, site e cor de destaque; cada gravação vai para a auditoria. `Buscar CNPJ` (ou sair do CNPJ com 14 dígitos e a razão social vazia) consulta a Receita Federal pela BrasilAPI (`/api/cnpj/v1`): preenche a razão social e o endereço, e o nome fantasia, o telefone e o e-mail só se estiverem vazios. O endereço da Receita vem em maiúsculas; a busca do CEP corrige a grafia. Se a situação cadastral não for ATIVA, um aviso pede para conferir com a contabilidade. O quadro de sócios da resposta não é guardado nem mostrado. CNPJ inválido não é consultado; CNPJ não encontrado mostra o erro no campo; com o serviço fora do ar, o aviso pede para preencher à mão. Nada é salvo até `Salvar`. O print usa a produtora fictícia da demonstração.
+
+![Dados da produtora](../assets/app/APP-40-produtora.png)
 
 Na venda dos kits o evento pode estar só idealizado: sem sessão, a etapa oferece `Definir depois`, que segue para Ingresso sem cadastrar data e local. A página pode ser publicada e vender kits; a venda de ingressos só abre depois de informar data, local e capacidade. Com kits vendidos, a etapa mostra "Usos de cupons disponíveis" (soma dos usos que restam nos cupons de kit; os sem limite aparecem à parte) e, com sessões, a capacidade total delas, como referência para escolher o local. Quando a 1ª sessão é cadastrada com o evento publicado, cada titular de kit recebe uma vez o e-mail "Data e local definidos". Na 1ª abertura da venda de ingressos, cada titular com usos restantes recebe "Venda de ingressos aberta", com os códigos, os usos e o link da página com o cupom (`/e/<slug>/?cupom=…`), que fica preenchido no carrinho.
 
@@ -273,4 +280,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/assets/app
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-39` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-40` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.

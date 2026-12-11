@@ -6,6 +6,10 @@
     <a href="{% url 'eventos:lista' %}" {% if menu == "eventos" %}aria-current="page"{% endif %}>Meus eventos</a>
     <p class="menu-titulo">Cadastros</p>
     <a href="{% url 'cadastros:locais' %}" {% if menu == "locais" %}aria-current="page"{% endif %}>Locais</a>
+    {% if pode_configuracoes %}
+    <p class="menu-titulo">Configurações</p>
+    <a href="{% url 'configuracoes:produtora' %}" {% if menu == "produtora" %}aria-current="page"{% endif %}>Produtora</a>
+    {% endif %}
   </nav>
   <section class="painel-conteudo">
     {% include "painel/_mensagens.html" %}
