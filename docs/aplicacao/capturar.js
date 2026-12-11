@@ -77,6 +77,15 @@ const [base, saida] = process.argv.slice(2);
   await foto('APP-16-corrigir-pela-revisao');
   await p.goto(`${base}/painel/eventos/${rascunho}/assistente/3/`);
   await foto('APP-32-ingresso-agora-ou-depois');
+  // Evento só idealizado na venda dos kits: Definir depois, checklist só com o nome e página publicada.
+  await p.goto(`${base}/painel/eventos/${rascunho}/assistente/2/`);
+  await foto('APP-34-definir-depois');
+  await p.click('button[value=definir-depois]');
+  await p.goto(`${base}/painel/eventos/${rascunho}/assistente/4/`);
+  await foto('APP-35-revisar-sem-data-e-local');
+  await p.click('button[value=publicar]');
+  await p.goto(await p.inputValue('#link'));
+  await foto('APP-36-pagina-data-e-local-a-definir');
 
   // Publicar o festival e abrir a página pública.
   await p.goto(`${base}/painel/eventos/${festival}/assistente/4/`);

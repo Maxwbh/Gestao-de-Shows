@@ -1,9 +1,11 @@
 """Etapa 4 do assistente: checklist, publicação e janelas de venda
 (HU-012, 143, 147, 148, 181).
 
-Publicar a página e abrir as vendas são controles separados. Só nome e categoria,
-ao menos 1 imagem e sessões válidas bloqueiam a publicação; conta de recebimento,
-kit e ingresso só impedem a venda correspondente de abrir.
+Publicar a página e abrir as vendas são controles separados. Evento só idealizado
+(sem sessão: data e local a definir) publica só com o nome, para vender os kits que
+financiam a produção. Com sessões, nome e categoria, ao menos 1 imagem e sessões
+válidas bloqueiam a publicação. Conta de recebimento, kit, ingresso, data e local e
+imagem só impedem a venda correspondente de abrir.
 """
 from dataclasses import dataclass
 from datetime import UTC, datetime, time, timedelta
@@ -59,11 +61,23 @@ def _sessoes(evento):
     return list(Sessao.objects.filter(evento_local__evento=evento).select_related("evento_local__local").order_by("inicio"))
 
 
+TEXTO_A_DEFINIR = "Data e local a definir"
+TEXTO_A_DEFINIR_PUBLICO = "A data e o local serão anunciados depois da venda dos kits."
+TEXTO_DEFINIR_DEPOIS = ("A página pode ser publicada e vender kits; a venda de ingressos só abre depois de "
+                        "informar data, local e capacidade.")
+
+
+def tem_data_e_local(evento):
+    """Ao menos 1 sessão cadastrada. Sem sessão o evento está só idealizado (data e local a definir)."""
+    return Sessao.objects.filter(evento_local__evento=evento).exists()
+
+
 def problemas_de_sessoes(evento, agora):
-    """Pendências de sessões e local que bloqueiam a publicação: {chave do campo: texto}."""
+    """Pendências das sessões cadastradas: {chave do campo: texto}. Sem sessão não há pendência
+    (data e local a definir): a falta de sessão só fecha a venda de ingressos."""
     sessoes = _sessoes(evento)
     if not sessoes:
-        return {"sessoes": "Cadastre ao menos 1 sessão com data, horário e local"}
+        return {}
     erros = {}
     for n, s in enumerate(sessoes, start=1):
         if s.inicio <= agora:
@@ -90,12 +104,22 @@ def checklist(evento, agora):
     sessoes = problemas_de_sessoes(evento, agora)
     tem_kit = Kit.objects.filter(evento=evento, ativo=True).exists()
     tem_ingresso = TipoIngresso.objects.filter(evento=evento, ativo=True).exists()
-    publicar = [
-        Item("Nome e categoria", bool(evento.nome.strip() and evento.categoria_id),
-             "Nome do evento: falta preencher", "basico", "Corrigir em Básico"),
-        Item("Ao menos 1 imagem", bool(imagens), "Envie ao menos 1 imagem do evento", "basico", "Corrigir em Básico"),
-        Item("Sessões e local", not sessoes, "; ".join(sessoes.values()), "data_e_local", "Corrigir em Data e local"),
-    ]
+    definido = tem_data_e_local(evento)
+    item_imagem = Item("Ao menos 1 imagem", bool(imagens), "Envie ao menos 1 imagem do evento", "basico", "Corrigir em Básico")
+    if definido:
+        publicar = [
+            Item("Nome e categoria", bool(evento.nome.strip() and evento.categoria_id),
+                 "Nome do evento: falta preencher", "basico", "Corrigir em Básico"),
+            item_imagem,
+            Item("Sessões e local", not sessoes, "; ".join(sessoes.values()), "data_e_local", "Corrigir em Data e local"),
+        ]
+    else:
+        # Evento só idealizado: basta o nome; a categoria Base vem do sistema e a capa pode vir depois.
+        publicar = [Item("Nome do evento", bool(evento.nome.strip()), "Nome do evento: falta preencher", "basico",
+                         "Corrigir em Básico")]
+    if evento.status == Evento.Status.PUBLICADO:
+        # Evento já no ar continua no ar: imagem que falte só fecha a venda de ingressos (HU-012).
+        publicar = [i for i in publicar if i is not item_imagem]
     # Pendências por ação (HU-143): kit é opcional e ingresso gratuito não precisa de conta.
     kits = [
         Item("Ao menos 1 kit", tem_kit, "Sem kit, só a venda de kits fica fechada (cadastro de kits: próxima entrega)"),
@@ -103,9 +127,13 @@ def checklist(evento, agora):
              "Configure e teste a conta em Configurações (próxima entrega)"),
     ]
     ingressos = [
+        Item("Data, local e capacidade", definido, f"{TEXTO_A_DEFINIR}: informe data, local e capacidade",
+             "data_e_local", "Informar em Data e local"),
         Item("Ao menos 1 ingresso", tem_ingresso, "Sem ingresso, a venda de ingressos fica fechada", "ingresso",
              "Criar em Ingresso"),
     ]
+    if item_imagem not in publicar:
+        ingressos.insert(1, item_imagem)
     if TipoIngresso.objects.filter(evento=evento, ativo=True, preco_inteira__gt=0).exists():
         ingressos.append(Item("Conta de recebimento configurada e testada", conta_pronta(),
                               "Ingresso pago: configure e teste a conta em Configurações (próxima entrega)"))
@@ -122,6 +150,7 @@ def checklist(evento, agora):
     ]
     return {
         "publicar": publicar,
+        "data_e_local_definidos": definido,
         "kits": kits,
         "ingressos": ingressos,
         "recomendados": recomendados,
@@ -135,7 +164,8 @@ def erros_para_corrigir(evento, agora):
     if not evento.nome.strip():
         erros["nome"] = "Informe o nome do evento"
     if not ImagemEvento.objects.filter(evento=evento).exists():
-        erros["imagens"] = "Envie ao menos 1 imagem para publicar"
+        erros["imagens"] = ("Envie ao menos 1 imagem para publicar" if tem_data_e_local(evento)
+                            else "Envie ao menos 1 imagem para abrir a venda de ingressos")
     return erros
 
 
@@ -152,6 +182,10 @@ def requisitos_venda(evento, tipo):
             motivos.append("conta de recebimento não testada")
         return motivos
     ingressos = TipoIngresso.objects.filter(evento=evento, ativo=True)
+    if not tem_data_e_local(evento):
+        motivos.append("data e local a definir")
+    if not ImagemEvento.objects.filter(evento=evento).exists():
+        motivos.append("nenhuma imagem do evento")
     if not ingressos.exists():
         motivos.append("nenhum ingresso cadastrado")
     motivos += [f"{k.nome} com desconto a definir" for k in kits_a_definir(evento)]
@@ -297,7 +331,9 @@ def validar(evento, dados, agora):
         else:
             ini = _ler_data_hora(dados.get(f"{tipo}_inicio", ""), evento)
             fim = _ler_data_hora(dados.get(f"{tipo}_fim", ""), evento)
-            if ini is None:
+            if tipo == "ingressos" and not tem_data_e_local(evento):
+                erros[f"{tipo}_escolha"] = "Informe data e local para agendar a venda de ingressos"
+            elif ini is None:
                 erros[f"{tipo}_inicio"] = "Informe quando a venda abre"
             if tipo == "kits" and fim is None:
                 erros[f"{tipo}_fim"] = "Informe quando a venda de kits fecha"
@@ -345,6 +381,8 @@ def publicar(evento, usuario, agora):
         return pendencias
     de = evento.status
     evento.status, evento.publicado_em, evento.publicar_em = Evento.Status.PUBLICADO, agora, None
+    if tem_data_e_local(evento):
+        evento.data_local_definidos_em = agora  # publicado já com data e local: não há aviso a mandar
     evento.save()
     HistoricoStatusEvento.objects.create(evento=evento, de=de, para=evento.status, usuario=usuario)
     auditar(usuario, "evento.publicar", evento, {"status": evento.status}, {"status": de})

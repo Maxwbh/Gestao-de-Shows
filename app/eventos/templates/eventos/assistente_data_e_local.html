@@ -10,6 +10,16 @@
     <h1>Data e local</h1>
     {% if tem_erros %}<p class="aviso aviso-error" role="alert">Confira os campos destacados.</p>{% endif %}
     {% if erro_geral %}<p class="erro">{{ erro_geral }}</p>{% endif %}
+    {% if sem_data_e_local %}
+    <div class="aviso" id="definir-depois">
+      {% if a_definir %}<p><strong>Data e local a definir.</strong> {{ texto_definir_depois }}</p>
+      {% else %}<p><strong>Ainda sem data e local?</strong> Na venda dos kits o evento pode estar só idealizado: informe data, local e capacidade depois, quando souber quantos espectadores esperar.</p>{% endif %}
+      {% include "eventos/_usos_de_cupons.html" %}
+      <p><button class="botao-secundario" name="acao" value="definir-depois">Definir depois</button></p>
+    </div>
+    {% else %}
+    {% include "eventos/_usos_de_cupons.html" %}
+    {% endif %}
 
     <div class="linha-titulo">
       <h2>Sessões * ({{ linhas|length }})</h2>

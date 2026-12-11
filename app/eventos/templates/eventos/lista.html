@@ -20,7 +20,7 @@
       <td>{{ li.evento.nome }}
         {% if li.evento.status == "rascunho" %}<br><small class="apoio">Parou em: {{ li.etapa }} · salvo em {{ li.evento.atualizado_em|date:"d/m H:i" }}</small>{% endif %}
       </td>
-      <td>{% for s in li.sessoes %}{{ s.inicio|date:"D d/m/Y · H:i" }}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td>
+      <td>{% for s in li.sessoes %}{{ s.inicio|date:"D d/m/Y · H:i" }}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="apoio">Data e local a definir</span>{% endfor %}</td>
       <td>{{ li.locais|join:", "|default:"—" }}</td>
       <td><span class="selo selo-{{ li.evento.status }}">{{ li.evento.get_status_display }}</span>
         {% if li.evento.status == "rascunho" and li.evento.publicar_em %}<br><small class="apoio">Publica em {{ li.evento.publicar_em|date:"d/m H:i" }}</small>{% endif %}</td>

@@ -26,11 +26,15 @@
         <p class="apoio">Capa · {{ imagens|length }} imagem(ns) no carrossel</p>
         {% endif %}
         <p><strong>{{ evento.nome }}</strong><br><span class="apoio">{{ evento.get_classificacao_display }} · categoria {{ evento.categoria.nome|default:"—" }}</span></p>
+        {% if sessoes %}
         <p>
           {{ sessoes|length }} sessão(ões):
-          {% for s in sessoes %}{{ s.inicio|date:"D d/m · H:i" }}{% if not forloop.last %}; {% endif %}{% empty %}nenhuma{% endfor %}
+          {% for s in sessoes %}{{ s.inicio|date:"D d/m · H:i" }}{% if not forloop.last %}; {% endif %}{% endfor %}
           <br>{% for el in locais %}{{ el.local.nome }} ({{ el.capacidade }} lugares){% if not forloop.last %} · {% endif %}{% endfor %}
         </p>
+        {% else %}
+        <p><strong>Data e local a definir</strong><br><span class="apoio">A página pode ser publicada e vender kits; a venda de ingressos só abre depois de informar data, local e capacidade.</span></p>
+        {% endif %}
         {% if precos %}
         <ul class="lista-simples">
           {% for p in precos %}<li>{{ p.rotulo }} {% if p.com_cupom %}<s>{{ p.preco }}</s> → {{ p.com_cupom }}{% else %}{{ p.preco }}{% if cupom %} (cupom não vale){% endif %}{% endif %}<span class="apoio"> · {{ p.ingresso }}</span></li>{% endfor %}

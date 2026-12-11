@@ -16,6 +16,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from cadastros.models import Local
+from comunicacao.avisos import cupons_de_kit_ilimitados, usos_de_cupons_disponiveis
 from contas.permissoes import eventos_visiveis, exige
 
 from . import imagens, publicacao, servicos
@@ -227,6 +228,13 @@ def data_e_local(request, pk):
                 vazias = [li for li in linhas if not li["local"]] or linhas[-1:]
                 for li in vazias:
                     li["local"] = str(local.pk)
+        elif acao == "definir-depois" and not publicacao.tem_data_e_local(evento):
+            # Evento só idealizado (venda dos kits): segue sem sessão; data e local entram depois.
+            if evento.etapa_assistente < 3:
+                evento.etapa_assistente = 3
+                evento.save(update_fields=["etapa_assistente", "atualizado_em"])
+            messages.info(request, f"{publicacao.TEXTO_A_DEFINIR}. {publicacao.TEXTO_DEFINIR_DEPOIS}")
+            return _ir("revisar" if revisao else "ingresso", evento)
         elif acao in ("salvar", "proximo", "sair", "revisao"):
             sessoes, erros = _para_servico(linhas)
             caps = {int(k): v for k, v in capacidades.items() if k.isdigit()}
@@ -275,6 +283,12 @@ def data_e_local(request, pk):
             "capacidades": capacidade_linhas,
             "erro_geral": erros.get("sessoes"),
             "tem_erros": bool(erros),
+            "sem_data_e_local": not publicacao.tem_data_e_local(evento),
+            "a_definir": not publicacao.tem_data_e_local(evento) and evento.etapa_assistente >= 3,
+            "texto_definir_depois": publicacao.TEXTO_DEFINIR_DEPOIS,
+            "usos_de_cupons": usos_de_cupons_disponiveis(evento),
+            "cupons_ilimitados": cupons_de_kit_ilimitados(evento),
+            "capacidade_total": sum(el.capacidade * el.sessoes.count() for el in evento.locais.all()),
             "local_form": local_form,
             "local_erros": local_erros,
             "revisao": revisao,

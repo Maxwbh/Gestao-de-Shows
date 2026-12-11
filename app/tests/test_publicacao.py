@@ -120,12 +120,15 @@ class Checklist(ComEvento):
         kits, ingressos = self.itens("kits"), self.itens("ingressos")
         self.assertFalse(kits["Ao menos 1 kit"].ok)
         self.assertFalse(kits["Conta de recebimento configurada e testada"].ok)
-        self.assertEqual(list(ingressos), ["Ao menos 1 ingresso"])
+        self.assertEqual(list(ingressos), ["Data, local e capacidade", "Ao menos 1 ingresso"])
+        self.assertTrue(ingressos["Data, local e capacidade"].ok)
         self.assertFalse(ingressos["Ao menos 1 ingresso"].ok)
 
     def test_pendencias_por_acao_gratuito_nao_pede_conta(self):
         self.ingresso("0,00")
-        self.assertEqual({k: i.ok for k, i in self.itens("ingressos").items()}, {"Ao menos 1 ingresso": True})
+        self.imagem()
+        self.assertEqual({k: i.ok for k, i in self.itens("ingressos").items()},
+                         {"Data, local e capacidade": True, "Ao menos 1 ingresso": True})
         self.assertEqual(publicacao.requisitos_venda(self.e, JanelaVenda.Tipo.INGRESSOS), [])
 
     def test_pendencias_por_acao_pago_pede_conta(self):
@@ -143,9 +146,56 @@ class Checklist(ComEvento):
         self.assertEqual(item.falta, "A Sessão 1 (19/12 às 16:30) já passou")
         self.assertEqual(item.etapa, "data_e_local")
 
-    def test_sem_sessao(self):
+    def test_sem_sessao_publica_so_com_o_nome(self):
+        """Evento só idealizado na venda dos kits: data e local a definir não bloqueiam a publicação."""
+        outro = self.evento("Festival Expressar 2027")
+        self.assertEqual(publicacao.problemas_de_sessoes(outro, AGORA), {})
+        check = publicacao.checklist(outro, AGORA)
+        self.assertTrue(check["pode_publicar"])
+        self.assertFalse(check["data_e_local_definidos"])
+        self.assertEqual([i.texto for i in check["publicar"]], ["Nome do evento"])
+        ingressos = {i.texto: i for i in check["ingressos"]}
+        self.assertEqual(list(ingressos), ["Data, local e capacidade", "Ao menos 1 imagem", "Ao menos 1 ingresso"])
+        self.assertEqual(ingressos["Data, local e capacidade"].falta, "Data e local a definir: informe data, local e capacidade")
+        self.assertEqual(ingressos["Data, local e capacidade"].etapa, "data_e_local")
+        self.assertEqual(publicacao.requisitos_venda(outro, "ingressos"),
+                         ["data e local a definir", "nenhuma imagem do evento", "nenhum ingresso cadastrado"])
+        self.assertEqual(publicacao.publicar(outro, self.adm, AGORA), [])
+        outro.refresh_from_db()
+        self.assertEqual(outro.status, Evento.Status.PUBLICADO)
+        self.assertIsNone(outro.data_local_definidos_em)
+
+    def test_sem_nome_nao_publica_mesmo_sem_sessao(self):
         outro = self.evento("Recital")
-        self.assertEqual(publicacao.problemas_de_sessoes(outro, AGORA), {"sessoes": "Cadastre ao menos 1 sessão com data, horário e local"})
+        Evento.objects.filter(pk=outro.pk).update(nome=" ")
+        outro.refresh_from_db()
+        self.assertFalse(publicacao.checklist(outro, AGORA)["pode_publicar"])
+
+    def test_publicado_sem_imagem_continua_no_ar_ao_receber_sessoes(self):
+        """HU-012: a imagem que falta só fecha a venda de ingressos de um evento já no ar."""
+        outro = self.evento("Festival Expressar 2027")
+        publicacao.publicar(outro, self.adm, AGORA)
+        outro.refresh_from_db()
+        ev.salvar_data_e_local(outro, [SessaoInformada(date(2027, 3, 20), time(19, 0), self.unifemm.pk)],
+                               {self.unifemm.pk: 520}, AGORA)
+        outro.refresh_from_db()
+        check = publicacao.checklist(outro, AGORA)
+        self.assertNotIn("Ao menos 1 imagem", [i.texto for i in check["publicar"]])
+        self.assertFalse({i.texto: i for i in check["ingressos"]}["Ao menos 1 imagem"].ok)
+        self.assertIn("nenhuma imagem do evento", publicacao.requisitos_venda(outro, "ingressos"))
+
+    def test_com_sessao_publicar_marca_data_e_local_definidos(self):
+        self.imagem()
+        publicacao.publicar(self.e, self.adm, AGORA)
+        self.e.refresh_from_db()
+        self.assertEqual(self.e.data_local_definidos_em, AGORA)
+
+    def test_sem_sessao_nao_agenda_venda_de_ingressos(self):
+        outro = self.evento("Festival Expressar 2027")
+        dados = {**publicacao.formulario(outro), "ingressos_escolha": "por_data", "ingressos_inicio": "2027-01-10T10:00"}
+        self.assertEqual(publicacao.validar(outro, dados, AGORA).erros,
+                         {"ingressos_escolha": "Informe data e local para agendar a venda de ingressos"})
+        self.assertEqual(publicacao.formulario(outro)["ingressos_escolha"], "fechada")
 
     def test_recomendados(self):
         self.imagem()
@@ -157,6 +207,10 @@ class Checklist(ComEvento):
 
 class EfeitoDaPublicacao(ComEvento):
     """Frases junto ao botão: o que o público verá e poderá comprar (HU-012)."""
+
+    def setUp(self):
+        super().setUp()
+        self.imagem()
 
     def efeito(self, **mudancas):
         return publicacao.efeito(self.e, {**publicacao.formulario(self.e), **mudancas}, AGORA)
@@ -257,6 +311,7 @@ class JanelasDeVenda(ComEvento):
         self.assertEqual(dados["ingressos_inicio"], "2026-11-10T10:00")
 
     def test_abrir_exige_ingresso_e_conta_para_ingresso_pago(self):
+        self.imagem()
         cfg = publicacao.validar(self.e, self.dados(ingressos_escolha="abrir"), AGORA)
         self.assertEqual(cfg.erros, {"ingressos_escolha": "Não pode abrir: nenhum ingresso cadastrado"})
         self.ingresso()
@@ -267,6 +322,7 @@ class JanelasDeVenda(ComEvento):
 
     def test_ingresso_gratuito_abre_sem_conta(self):
         self.ingresso("0,00")
+        self.imagem()
         self.assertEqual(publicacao.requisitos_venda(self.e, "ingressos"), [])
 
     def test_kits_precisam_de_kit_e_conta(self):
@@ -380,6 +436,7 @@ class EtapaRevisarNaTela(ComEvento):
         self.assertContains(tela, "Para abrir a venda de ingressos")
         self.assertContains(tela, f'hx-post="{reverse("eventos:efeito", args=[self.e.pk])}"')
         self.ingresso("0,00")
+        self.imagem()
         r = self.client.post(reverse("eventos:efeito", args=[self.e.pk]),
                              {**publicacao.formulario(self.e), "ingressos_escolha": "abrir"})
         self.assertContains(r, "A venda de ingressos abre junto com a página.")

@@ -21,9 +21,10 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Vitrine sem busca ([HU-040](../planejamento/historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)), página do evento com sessão e quantidades ([HU-042](../planejamento/historias/EP05-vitrine-e-descoberta/HU-042-pagina-do-evento.md)), carrinho do visitante e da conta ([HU-050](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md)), cupom por ingresso ([HU-052](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-052-aplicar-cupom.md)), participantes e política do evento ([HU-051](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-051-dados-dos-participantes.md)) | Feito |
 | 1 | Pix com QR e copia e cola, tela que muda sozinha, aviso assinado do banco, expiração pelo worker ([HU-053](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md), [HU-121](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)), pedido gratuito ([HU-120](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)), Meus ingressos ([HU-060](../planejamento/historias/EP07-area-do-participante/HU-060-meus-ingressos.md)) | Feito, com o banco simulado |
 | 1 | Emissão do ingresso com QR assinado e PDF, um e-mail por participante, falhas registradas e retomadas pelo worker, tela Ingresso para entrada ([HU-056](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md), [HU-122](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md)) | Feito, sem cópia offline no aparelho e sem carteira digital |
+| 1 | Evento só idealizado na venda dos kits: publica só com o nome, `Definir depois` na etapa Data e local, "Data e local a definir" na página, na lista e na vitrine, usos de cupons disponíveis ao escolher o local e e-mail "Data e local definidos" aos titulares de kit ([HU-015](../planejamento/historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), [HU-143](../planejamento/historias/EP02-gestao-de-eventos/HU-143-checklist-de-publicacao.md), [HU-181](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)) | Feito |
 | 1 | Cliente do C6 no sandbox, salvamento automático, conta de recebimento e painel do evento | A fazer |
 
-São 211 testes automáticos, todos passando no CI.
+São 223 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -61,6 +62,10 @@ Um local novo pode ser cadastrado sem sair do assistente.
 
 ![Cadastro rápido de local](../assets/app/APP-06-novo-local.png)
 
+Na venda dos kits o evento pode estar só idealizado: sem sessão, a etapa oferece `Definir depois`, que segue para Ingresso sem cadastrar data e local. A página pode ser publicada e vender kits; a venda de ingressos só abre depois de informar data, local e capacidade. Com kits vendidos, a etapa mostra "Usos de cupons disponíveis" (soma dos usos que restam nos cupons de kit; os sem limite aparecem à parte) e, com sessões, a capacidade total delas, como referência para escolher o local. Quando a 1ª sessão é cadastrada com o evento publicado, cada titular de kit recebe uma vez o e-mail "Data e local definidos".
+
+![Etapa Data e local com Definir depois](../assets/app/APP-34-definir-depois.png)
+
 ### Assistente — 3. Ingresso
 
 Sem ingresso cadastrado, a etapa começa com duas saídas: **Configurar ingressos** ou **Configurar depois**. Configurar depois vai para a revisão; a página pode ser publicada e a venda de ingressos fica fechada até haver um ingresso.
@@ -81,13 +86,17 @@ Erros de preço e de quantidade acima da capacidade. O alerta de 40% de meias da
 
 ### Assistente — 4. Revisar e publicar
 
-À esquerda, o resumo (capa, sessões, local, preços com o cupom de lançamento só no tipo em que ele vale) e os atalhos de edição. À direita, **O que falta**, por ação: **Para publicar a página** (nome e categoria, ao menos 1 imagem, sessões e local) desativa `Publicar evento`; **Para abrir a venda de kits** (opcional: kit e conta de recebimento) e **Para abrir a venda de ingressos** (ingresso; conta de recebimento só se houver ingresso pago; nenhum kit com desconto a definir) não bloqueiam a publicação. Abaixo, publicar agora ou agendar, visibilidade e as duas vendas, cada uma fechada, aberta ou por data, com o motivo quando não pode abrir. As datas vêm sugeridas a partir da 1ª sessão: kits 90 dias antes por 30 dias, ingressos 39 dias antes.
+À esquerda, o resumo (capa, sessões, local, preços com o cupom de lançamento só no tipo em que ele vale) e os atalhos de edição. À direita, **O que falta**, por ação: **Para publicar a página** desativa `Publicar evento`: sem sessão (data e local a definir), só o nome; com sessões, nome e categoria, ao menos 1 imagem e sessões válidas. Evento já no ar continua no ar. **Para abrir a venda de kits** (opcional: kit e conta de recebimento) e **Para abrir a venda de ingressos** (data, local e capacidade; ao menos 1 imagem; ingresso; conta de recebimento só se houver ingresso pago; nenhum kit com desconto a definir) não bloqueiam a publicação. Sem data e local, a venda de ingressos não pode ser agendada. Abaixo, publicar agora ou agendar, visibilidade e as duas vendas, cada uma fechada, aberta ou por data, com o motivo quando não pode abrir. As datas vêm sugeridas a partir da 1ª sessão: kits 90 dias antes por 30 dias, ingressos 39 dias antes.
 
 ![Etapa Revisar e publicar](../assets/app/APP-12-revisar.png)
 
 Junto ao botão, o **efeito da ação** responde "se eu publicar agora, alguém já pode comprar?": onde a página fica visível (vitrine ou só por link, agora ou na data agendada), o que acontece com cada venda (fechada, abre junto com a página, abre em tal data, ou fechada até resolver o motivo) e a frase final ("Ninguém poderá comprar ainda" ou "O público já poderá comprar ingressos"). O quadro é atualizado pelo HTMX ao mudar publicação, visibilidade ou vendas, sem salvar.
 
 ![Efeito da publicação junto ao botão](../assets/app/APP-33-efeito-da-publicacao.png)
+
+Evento só idealizado: para publicar basta o nome; data, local, imagem e ingresso ficam em **Para abrir a venda de ingressos**.
+
+![Revisão de evento sem data e local](../assets/app/APP-35-revisar-sem-data-e-local.png)
 
 `Corrigir em …` abre a etapa com o campo marcado e a faixa "Corrigindo a partir da revisão"; `Salvar e voltar à revisão` volta direto ao ⓸.
 
@@ -116,6 +125,10 @@ Depois de publicar: link do evento, compartilhar no WhatsApp e próximos passos.
 A página pública (`/e/<slug>/`) abre o evento publicado, público ou só por link. Com as vendas fechadas, mostra os preços e o botão `Comprar` desativado; com as vendas abertas, a escolha de sessão e quantidades (veja [Compra](#compra)).
 
 ![Página pública do evento](../assets/app/APP-18-pagina-do-evento.png)
+
+Sem sessão, a página mostra "Data e local a definir" e "A data e o local serão anunciados depois da venda dos kits."; a vitrine lista esses eventos depois dos que já têm data.
+
+![Página de evento com data e local a definir](../assets/app/APP-36-pagina-data-e-local-a-definir.png)
 
 ### Compra
 
@@ -232,6 +245,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_ingressos.py`](../../app/tests/test_ingressos.py) | Tipos de entrada iniciais, dinheiro em pt-BR, modelos e o que cada um carrega, validação e lista de ingressos, etapa Ingresso na tela (configurar agora ou depois, continuar salvando o formulário aberto, Mais opções aberto no erro) |
 | [`test_compra.py`](../../app/tests/test_compra.py) | CPF, criar conta, bloqueio do login, redefinir senha, vitrine, carrinho do visitante e da conta, cupom por ingresso, reserva, participantes e política, voltar, expiração, Pix (QR, recusa, banco sem resposta, aviso assinado), pedido gratuito e Meus ingressos |
 | [`test_emissao.py`](../../app/tests/test_emissao.py) | QR assinado (adulterado é recusado), emissão com PDF e um e-mail por participante, repetição sem duplicar, falha no e-mail e na emissão com retomada, fila fora do ar, pedido gratuito, tela Ingresso para entrada, link do e-mail e acesso de outra conta |
+| [`test_evento_idealizado.py`](../../app/tests/test_evento_idealizado.py) | Evento só idealizado: usos de cupons disponíveis, e-mail "Data e local definidos" uma vez por titular (só com o evento publicado), `Definir depois`, "Data e local a definir" na página, lista, revisão e vitrine |
 | [`test_publicacao.py`](../../app/tests/test_publicacao.py) | Imagens (recusa com motivo, máximo, capa e ordem), pendências por ação, efeito da publicação, publicar e agendar com o worker, janelas de venda (requisitos, por data, fechamento manual, auditoria), cupom de lançamento, telas da etapa 4, prévia e página pública |
 
 ## Como atualizar os prints
@@ -246,4 +260,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/assets/app
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-33`; o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-36`; o segundo comando reduz os PNGs.
