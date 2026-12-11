@@ -94,3 +94,101 @@ class LocalEmUso(Base):
         self.client.post(reverse("cadastros:situacao_local", args=[self.sede.pk]), {"acao": "excluir", "confirmar": "1"})
         self.assertFalse(Local.objects.filter(pk=self.sede.pk).exists())
         self.assertTrue(RegistroAuditoria.objects.filter(acao="local.excluir").exists())
+
+
+BRASILAPI = {"cep": "35701242", "state": "MG", "city": "Sete Lagoas", "neighborhood": "Santo Antônio",
+             "street": "Avenida Castelo Branco", "service": "open-cep", "timezoneName": "America/Sao_Paulo",
+             "location": {"type": "Point", "coordinates": {"longitude": "-44.24667", "latitude": "-19.46583"}}}
+VIACEP = {"cep": "69005-010", "logradouro": "Rua Teste", "bairro": "Centro", "localidade": "Manaus", "uf": "AM"}
+
+
+def http_erro(codigo):
+    import urllib.error
+
+    return urllib.error.HTTPError("https://exemplo.test", codigo, "erro", {}, None)
+
+
+class BuscaDoCep(Base):
+    """Endereço pelo CEP (HU-020): BrasilAPI, com ViaCEP de reserva; nunca bloqueia o cadastro."""
+
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.client.force_login(self.adm)
+
+    def buscar(self, **dados):
+        return self.client.post(reverse("cadastros:novo_local"), DADOS | {
+            "nome": "Teatro", "cep": "35701-242", "logradouro": "", "bairro": "", "cidade": "", "uf": "",
+            "numero": "2765", "acao": "buscar-cep"} | dados)
+
+    def test_preenche_endereco_fuso_e_coordenadas_sem_salvar(self):
+        from unittest import mock
+
+        with mock.patch("comum.cep._get", return_value=BRASILAPI) as get:
+            r = self.buscar(fuso_horario="America/Manaus")
+        self.assertIn("/api/cep/v2/35701242", get.call_args[0][0])
+        self.assertContains(r, 'value="Avenida Castelo Branco"')
+        self.assertContains(r, 'value="Santo Antônio"')
+        self.assertContains(r, '<option selected>MG</option>', html=True)
+        self.assertContains(r, 'value="America/Sao_Paulo" selected')
+        self.assertContains(r, 'value="2765"')  # número fica como estava
+        self.assertContains(r, "Endereço preenchido pelo CEP (BrasilAPI)")
+        self.assertFalse(Local.objects.filter(nome="Teatro").exists())
+        # Salvar guarda as coordenadas do CEP buscado.
+        dados = DADOS | {"nome": "Teatro", "cep": "35701-242", "logradouro": "Avenida Castelo Branco",
+                         "latitude": "-19.46583", "longitude": "-44.24667", "cep_coordenadas": "35701-242"}
+        self.client.post(reverse("cadastros:novo_local"), dados)
+        local = Local.objects.get(nome="Teatro")
+        self.assertEqual(str(local.latitude), "-19.465830")
+
+    def test_coordenadas_de_outro_cep_nao_salvam(self):
+        dados = DADOS | {"nome": "Teatro", "latitude": "-19.46583", "longitude": "-44.24667",
+                         "cep_coordenadas": "35701-242"}
+        self.client.post(reverse("cadastros:novo_local"), dados)
+        self.assertIsNone(Local.objects.get(nome="Teatro").latitude)
+
+    def test_brasilapi_fora_do_ar_usa_viacep(self):
+        from unittest import mock
+
+        with mock.patch("comum.cep._get", side_effect=[http_erro(503), VIACEP]):
+            r = self.buscar(cep="69005-010")
+        self.assertContains(r, 'value="Rua Teste"')
+        self.assertContains(r, "(ViaCEP)")
+
+    def test_cep_inexistente_mostra_erro_no_campo(self):
+        from unittest import mock
+
+        with mock.patch("comum.cep._get", side_effect=http_erro(404)) as get:
+            r = self.buscar(cep="00000-000")
+        self.assertEqual(get.call_count, 1)  # CEP inexistente não vai para a reserva
+        self.assertContains(r, "CEP não encontrado")
+
+    def test_servicos_indisponiveis_deixam_preencher_a_mao(self):
+        import urllib.error
+        from unittest import mock
+
+        with mock.patch("comum.cep._get", side_effect=urllib.error.URLError("sem rede")):
+            r = self.buscar()
+        self.assertContains(r, "indisponível agora")
+        with mock.patch("comum.cep._get", side_effect=AssertionError("não deve buscar")):
+            r = self.client.post(reverse("cadastros:novo_local"), DADOS | {"nome": "Teatro"})
+        self.assertRedirects(r, reverse("cadastros:locais"))
+
+    def test_resultado_fica_em_cache(self):
+        from unittest import mock
+
+        from comum import cep
+
+        with mock.patch("comum.cep._get", return_value=BRASILAPI) as get:
+            cep.buscar("35701242")
+            cep.buscar("35701-242")
+        self.assertEqual(get.call_count, 1)
+
+    def test_fuso_de_outra_cidade_vira_o_equivalente(self):
+        from unittest import mock
+
+        from comum import cep
+
+        with mock.patch("comum.cep._get", return_value=BRASILAPI | {"timezoneName": "America/Cuiaba"}):
+            self.assertEqual(cep.buscar("78005000").fuso_horario, "America/Manaus")

@@ -34,13 +34,25 @@ def local(request, pk=None):
     dados, erros = servicos.dados_de(obj), {}
     if request.method == "POST":
         dados = servicos.ler(request.POST)
+        if request.POST.get("acao") == "buscar-cep":
+            # Só preenche o formulário; nada é salvo até o "Salvar" (HU-020).
+            dados, erro_cep, aviso = servicos.preencher_pelo_cep(dados)
+            if erro_cep:
+                erros["cep"] = erro_cep
+            if aviso:
+                messages.info(request, aviso)
+            return _formulario(request, obj, dados, erros, foco="numero" if not erro_cep else "cep")
         erros = servicos.validar(dados, obj)
         if not erros:
             salvo = servicos.salvar(dados, request.user, obj)
             messages.success(request, f"Local “{salvo.nome}” {'alterado' if obj else 'cadastrado'}.")
             return redirect("cadastros:locais")
+    return _formulario(request, obj, dados, erros)
+
+
+def _formulario(request, obj, dados, erros, foco=""):
     return render(request, "cadastros/local.html", {
-        "local": obj, "dados": dados, "erros": erros, "fusos": servicos.FUSOS, "ufs": servicos.UFS,
+        "local": obj, "dados": dados, "erros": erros, "fusos": servicos.FUSOS, "ufs": servicos.UFS, "foco": foco,
         "vinculos": servicos.vinculos(obj) if obj else [], "menu": "locais",
         "confirmar": request.GET.get("confirmar") if request.GET.get("confirmar") in ("inativar", "excluir") else "",
     })
