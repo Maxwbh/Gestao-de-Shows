@@ -15,6 +15,7 @@
 
 <a href="../../../assets/telas/T03-usos-de-cupons.png"><img src="../../../assets/telas/T03-usos-de-cupons.png" alt="T03 · Usos de cupons disponíveis ao cadastrar as sessões" width="720"></a>
 
+<a href="../../../assets/telas/S05-data-local.png"><img src="../../../assets/telas/S05-data-local.png" alt="S05 · E-mail "Data e local definidos" aos titulares de kit" width="720"></a>
 <!-- /telas -->
 
 <!-- app -->
