@@ -93,6 +93,12 @@ const [base, saida] = process.argv.slice(2);
   await p.locator('tr', { hasText: 'UNIFEMM' }).locator('text=Editar').click();
   await p.click('button[value=inativar]');
   await foto('APP-38-local-em-uso');
+  // Novo local: o CEP preenche endereço, bairro, cidade/UF e fuso (BrasilAPI; precisa de rede).
+  await p.goto(base + '/painel/cadastros/locais/novo/');
+  await p.fill('#nome', 'Teatro Municipal de Sete Lagoas');
+  await p.fill('#cep', '35701-242');
+  await p.click('#buscar-cep');
+  await foto('APP-39-local-pelo-cep');
 
   // Publicar o festival e abrir a página pública.
   await p.goto(`${base}/painel/eventos/${festival}/assistente/4/`);

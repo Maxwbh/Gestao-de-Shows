@@ -52,6 +52,20 @@ As telas e a API chamam os mesmos serviços de domínio. A confirmação do pedi
 3. **Cartão depende do C6:** com o banco único em outro banco, só Pix e boleto.
 4. **Juros do cartão:** decisão do usuário (03/12/2026): o ADM informa as taxas do contrato C6 (taxa base %, adicional por parcela %, tarifa por venda R$ com opção de repasse) e o sistema calcula o acréscimo na venda: total(N) = (pedido + tarifa) ÷ (1 − (base + adicional × N)). O link sai sempre com `juros_por=loja` (BY_SELLER) e parcelas fixas; não usamos `emissor`, cuja taxa não é publicada nem volta pela API. O produto registra o valor pago; taxas e líquido do banco vêm do extrato do banco, fora do produto (usuário, 04/12/2026). A testar no sandbox do C6: `parcelas_fixas` + `juros_por=loja`.
 
+## 3.1 Serviços públicos de apoio (BrasilAPI)
+
+Avaliados em 11/12/2026, a pedido do usuário. A [BrasilAPI](https://brasilapi.com.br) é gratuita e sem chave, mantida pela comunidade e sem garantia de disponibilidade. Por isso, toda consulta só **ajuda a preencher**: tem tempo limite (`CEP_TIMEOUT`, 4 s), guarda o resultado em cache e nunca impede salvar. Em produção, a rede do servidor precisa alcançar `brasilapi.com.br` e `viacep.com.br`.
+
+| Serviço | Endpoint | Uso no Gestão de Shows | Situação |
+|---|---|---|---|
+| CEP | `GET /api/cep/v2/{cep}` | Cadastro de locais ([HU-020](historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md)): preenche endereço, bairro, cidade/UF, fuso (`timezoneName`) e coordenadas do mapa. Reserva: ViaCEP (`/ws/{cep}/json/`), sem fuso nem coordenadas. CEP inexistente (404) não vai para a reserva | **Feito** (11/12/2026) |
+| CEP | o mesmo | Endereço da produtora ([HU-003](historias/EP01-contas-e-permissoes/HU-003-dados-da-produtora.md)) | Reaproveitar `comum/cep.py` quando a tela existir |
+| CNPJ | `GET /api/cnpj/v1/{cnpj}` | Dados da produtora ([HU-003](historias/EP01-contas-e-permissoes/HU-003-dados-da-produtora.md)): preencher razão social, nome fantasia e endereço, e avisar se a situação cadastral não for ativa. A resposta traz o quadro de sócios: guardar só os campos da tela (LGPD) | Recomendado |
+| Feriados nacionais | `GET /api/feriados/v1/{ano}` | Vencimento do boleto em dias úteis ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)). Só traz feriados nacionais: os estaduais e municipais (ex.: aniversário da cidade) ficam fora | Recomendado quando entrar o boleto |
+| IBGE (UFs e municípios) | `GET /api/ibge/municipios/v1/{uf}` | Conferir cidade/UF digitadas à mão. O CEP já traz o código IBGE da cidade | Opcional |
+| Bancos e participantes do Pix | `GET /api/banks/v1`, `GET /api/pix/v1/participants` | Lista de bancos para um reembolso por Pix fora do banco único. Hoje o recebimento é só pela Cobranca-API, com banco único ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)) | Não usar por ora |
+| DDD, NCM, ISBN, FIPE, corretoras, taxas, clima (CPTEC), domínios | vários | Sem uso no produto | Descartados |
+
 ## 4. Regras técnicas do núcleo
 
 | Tema | Regra | Django |

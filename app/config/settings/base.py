@@ -140,6 +140,12 @@ CELERY_BEAT_SCHEDULE = {
 # Endereço público, para os links dos e-mails (o worker não tem a requisição).
 SITE_URL = env("SITE_URL", "http://localhost:8000").rstrip("/")
 
+# Busca do endereço pelo CEP (HU-020): BrasilAPI e, se ela falhar, ViaCEP. Sem rede, o
+# produtor digita o endereço; o cadastro nunca depende do serviço.
+BRASILAPI_URL = env("BRASILAPI_URL", "https://brasilapi.com.br").rstrip("/")
+VIACEP_URL = env("VIACEP_URL", "https://viacep.com.br").rstrip("/")
+CEP_TIMEOUT = float(env("CEP_TIMEOUT", "4"))
+
 # Cobranca-API do banco (HU-053, HU-121). "simulada" gera o QR sem banco: desenvolvimento,
 # testes e demonstração. O cliente do C6 entra com as credenciais do sandbox.
 COBRANCA_API = env("COBRANCA_API", "simulada")

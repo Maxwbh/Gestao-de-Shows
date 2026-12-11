@@ -223,3 +223,8 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .busca.filtros { max-width: 560px; flex-wrap: wrap; }
 .busca.filtros select { width: auto; }
 .secao-situacao { margin-top: 24px; }
+.cep-busca { display: flex; gap: 8px; flex-wrap: wrap; }
+.cep-busca input { flex: 1 1 8em; }
+.campo-cep { max-width: 440px; }
+.grade-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+@media (max-width: 420px) { .grade-3 { grid-template-columns: minmax(0, 1fr); } }
