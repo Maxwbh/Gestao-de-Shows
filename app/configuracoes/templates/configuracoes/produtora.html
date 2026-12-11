@@ -9,9 +9,9 @@
   {# Enter em qualquer campo salva; as buscas só pelos botões. #}
   <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
   <div class="campo campo-cep"><label for="cnpj">CNPJ *</label>
-    <span class="cep-busca"><input id="cnpj" name="cnpj" value="{{ dados.cnpj }}" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00" {% if erros.cnpj %}aria-invalid="true"{% endif %} {% if foco == "cnpj" or nova and not foco %}autofocus{% endif %}>
+    <span class="cep-busca"><input id="cnpj" name="cnpj" value="{{ dados.cnpj }}" maxlength="18" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" {% if erros.cnpj %}aria-invalid="true"{% endif %} {% if foco == "cnpj" or nova and not foco %}autofocus{% endif %}>
       <button class="botao-secundario" name="acao" value="buscar-cnpj" id="buscar-cnpj">Buscar CNPJ</button></span>
-    {% if erros.cnpj %}<p class="erro">{{ erros.cnpj }}</p>{% else %}<small class="apoio">Preenche razão social e endereço; nome fantasia, telefone e e-mail só se estiverem vazios.</small>{% endif %}</div>
+    {% if erros.cnpj %}<p class="erro">{{ erros.cnpj }}</p>{% else %}<small class="apoio">Numérico ou com letras (ex.: 12.ABC.345/01DE-35). Preenche razão social e endereço; nome fantasia, telefone e e-mail só se estiverem vazios.</small>{% endif %}</div>
   <div class="grade-2">
     <div class="campo"><label for="razao_social">Razão social *</label>
       <input id="razao_social" name="razao_social" value="{{ dados.razao_social }}" maxlength="160" {% if erros.razao_social %}aria-invalid="true"{% endif %}>

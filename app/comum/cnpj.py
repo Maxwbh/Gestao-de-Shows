@@ -1,5 +1,11 @@
 """CNPJ: dígitos verificadores e busca dos dados na BrasilAPI (HU-003).
 
+Aceita o CNPJ numérico e o alfanumérico (IN RFB 2.229/2024, emitido para
+inscrições novas desde julho de 2026): 12 posições com letras A–Z ou números e
+2 dígitos verificadores numéricos. O cálculo é o mesmo módulo 11, com cada
+caractere valendo o código ASCII menos 48 (0–9 = 0–9, A = 17 … Z = 42).
+Guardado plano e em maiúsculas, sem pontuação.
+
 ``GET /api/cnpj/v1/{cnpj}`` devolve os dados públicos da Receita Federal. Usamos
 só os campos da tela da produtora; o quadro de sócios (``qsa``) e o resto da
 resposta não são guardados nem vão para o log (LGPD). O endereço vem em
@@ -49,31 +55,35 @@ class CnpjIndisponivel(Exception):
     pass
 
 
-def digitos(cnpj):
-    return re.sub(r"\D", "", cnpj or "")
+FORMATO = re.compile(r"[A-Z0-9]{12}[0-9]{2}")
+
+
+def normalizar(cnpj):
+    """'12.abc.345/01de-35' → '12ABC34501DE35': sem pontuação e em maiúsculas."""
+    return re.sub(r"[^A-Z0-9]", "", (cnpj or "").upper())
+
+
+def _dv(base):
+    pesos = list(range(len(base) - 7, 1, -1)) + list(range(9, 1, -1))
+    resto = sum((ord(c) - 48) * p for c, p in zip(base, pesos, strict=True)) % 11
+    return "0" if resto < 2 else str(11 - resto)
 
 
 def valido(cnpj):
-    """Os dois dígitos verificadores do CNPJ numérico (14 dígitos)."""
-    d = digitos(cnpj)
-    if len(d) != 14 or d == d[0] * 14:
+    """Os dois dígitos verificadores, para o CNPJ numérico e o alfanumérico."""
+    c = normalizar(cnpj)
+    if not FORMATO.fullmatch(c) or c == c[0] * 14:
         return False
-    for tamanho in (12, 13):
-        pesos = list(range(tamanho - 7, 1, -1)) + list(range(9, 1, -1))
-        soma = sum(int(n) * p for n, p in zip(d[:tamanho], pesos, strict=True))
-        resto = soma % 11
-        if int(d[tamanho]) != (0 if resto < 2 else 11 - resto):
-            return False
-    return True
+    return _dv(c[:12]) == c[12] and _dv(c[:13]) == c[13]
 
 
 def formatar(cnpj):
-    d = digitos(cnpj)
-    return f"{d[:2]}.{d[2:5]}.{d[5:8]}/{d[8:12]}-{d[12:]}" if len(d) == 14 else cnpj
+    c = normalizar(cnpj)
+    return f"{c[:2]}.{c[2:5]}.{c[5:8]}/{c[8:12]}-{c[12:]}" if len(c) == 14 else cnpj
 
 
 def _telefone(ddd_numero):
-    d = digitos(ddd_numero)
+    d = re.sub(r"\D", "", ddd_numero or "")
     if len(d) == 10:
         return f"({d[:2]}) {d[2:6]}-{d[6:]}"
     if len(d) == 11:
@@ -90,7 +100,7 @@ def _titulo(texto):
 
 def buscar(cnpj):
     """Dados do CNPJ. Levanta CnpjNaoEncontrado ou CnpjIndisponivel."""
-    cnpj = digitos(cnpj)
+    cnpj = normalizar(cnpj)
     if not valido(cnpj):
         raise CnpjNaoEncontrado(cnpj)
     chave = f"cnpj:{cnpj}"

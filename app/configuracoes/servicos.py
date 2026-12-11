@@ -50,7 +50,7 @@ def validar(dados):
         if not dados[campo]:
             erros[campo] = texto
     if not busca_cnpj.valido(dados["cnpj"]):
-        erros["cnpj"] = "CNPJ inválido: confira os 14 dígitos"
+        erros["cnpj"] = "CNPJ inválido: confira os 14 caracteres e os 2 dígitos finais"
     try:
         validate_email(dados["email_contato"])
     except ValidationError:
@@ -75,7 +75,7 @@ def preencher_pelo_cnpj(dados):
     Devolve (dados, erro do CNPJ ou "", avisos).
     """
     if not busca_cnpj.valido(dados["cnpj"]):
-        return dados, "CNPJ inválido: confira os 14 dígitos", []
+        return dados, "CNPJ inválido: confira os 14 caracteres e os 2 dígitos finais", []
     try:
         r = busca_cnpj.buscar(dados["cnpj"])
     except busca_cnpj.CnpjNaoEncontrado:
@@ -121,7 +121,7 @@ def salvar(dados, usuario):
     produtora = produtora or Produtora(pk=1)
     for c in CAMPOS:
         setattr(produtora, c, dados[c])
-    produtora.cnpj = busca_cnpj.digitos(dados["cnpj"])
+    produtora.cnpj = busca_cnpj.normalizar(dados["cnpj"])
     produtora.cep = _cep(dados["cep"])
     produtora.cor_destaque = dados["cor_destaque"].upper()
     produtora.save()

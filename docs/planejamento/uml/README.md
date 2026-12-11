@@ -2,7 +2,7 @@
 
 Diagramas em [PlantUML](https://plantuml.com): os fontes ficam em [`puml/`](puml/) e as imagens em [`svg/`](svg/). O estilo comum está em [`puml/estilo.iuml`](puml/estilo.iuml).
 
-Base: [Modelo de dados](../modelo-de-dados/README.md) e [Histórias de usuário](../historias/README.md). Convenções: CPF, CNPJ e celular planos (só dígitos); sem anonimização no MVP.
+Base: [Modelo de dados](../modelo-de-dados/README.md) e [Histórias de usuário](../historias/README.md). Convenções: CPF e celular planos (só dígitos), CNPJ plano e em maiúsculas (numérico ou alfanumérico); sem anonimização no MVP.
 
 ## 1. Diagramas de classes
 

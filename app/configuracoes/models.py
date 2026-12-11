@@ -27,7 +27,7 @@ class Produtora(LinhaUnica, EnderecoMixin):
 
     razao_social = models.CharField(max_length=160)
     nome_fantasia = models.CharField(max_length=120)
-    cnpj = models.CharField(max_length=14, unique=True, help_text="Plano, só dígitos (usuário, 09/12/2026)")
+    cnpj = models.CharField(max_length=14, unique=True, help_text="Plano e em maiúsculas: numérico ou alfanumérico (IN RFB 2.229/2024)")
     inscricao_municipal = models.CharField(max_length=30, blank=True)
     email_contato = models.EmailField(help_text="Recebe cópia de avisos críticos")
     telefone = models.CharField(max_length=20, blank=True)
@@ -43,7 +43,7 @@ class Produtora(LinhaUnica, EnderecoMixin):
     class Meta:
         constraints = [
             models.CheckConstraint(condition=Q(id=1), name="produtora_linha_unica"),
-            models.CheckConstraint(condition=Q(cnpj__regex=r"^[0-9]{14}$"), name="cnpj_so_digitos"),
+            models.CheckConstraint(condition=Q(cnpj__regex=r"^[A-Z0-9]{12}[0-9]{2}$"), name="cnpj_formato"),
         ]
 
 
