@@ -2,7 +2,7 @@
 from django.db import models
 from django.db.models import F, Q
 
-from comum.models import Dinheiro, ModeloBase
+from comum.models import ModeloBase
 
 
 class Evento(ModeloBase):
@@ -48,9 +48,7 @@ class Evento(ModeloBase):
     etapa_assistente = models.PositiveSmallIntegerField(default=1)
     # Política: versão vigente padrão ou texto próprio do evento (VersaoTextoLegal.evento) (HU-019).
     usa_politica_padrao = models.BooleanField(default=True)
-    # Sobrescritas das regras da produtora; vazio = herda (HU-055, HU-112).
-    taxa_conveniencia_tipo = models.CharField(max_length=12, blank=True)
-    taxa_conveniencia_valor = Dinheiro(null=True, blank=True)
+    # Sobrescrita da regra da produtora; vazio = herda (HU-112).
     limite_ingressos_por_pedido = models.PositiveSmallIntegerField(null=True, blank=True)
     # Cancelamento (HU-018).
     cancelado_em = models.DateTimeField(null=True, blank=True)

@@ -12,7 +12,7 @@ from comum.models import CadastroBase, Dinheiro, ModeloBase, TipoDesconto
 
 
 class Kit(CadastroBase):
-    """Kit vendido na página do evento; sempre público e sem taxa de conveniência (HU-160).
+    """Kit vendido na página do evento; sempre público (HU-160).
 
     Com vendas, só o nome muda (HU-160): a regra fica no serviço de edição.
     """

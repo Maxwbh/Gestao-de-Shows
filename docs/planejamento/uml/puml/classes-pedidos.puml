@@ -25,7 +25,6 @@ package "pedidos" {
     pagamento_expira_em : DataHora[0..1]
     subtotal : Dinheiro
     desconto : Dinheiro
-    taxa_conveniencia : Dinheiro
     total : Dinheiro
     meio_pagamento : String
     regras_kit_aceitas_em : DataHora[0..1]
@@ -75,7 +74,6 @@ package "pedidos" {
     participante_email : Email
     preco_unitario : Dinheiro
     desconto : Dinheiro
-    taxa_conveniencia : Dinheiro
     valor_final : Dinheiro
     --
     + cancelar()
@@ -187,7 +185,6 @@ package "financeiro" {
     total : Boolean
     valor : Dinheiro
     dentro_do_arrependimento : Boolean
-    inclui_taxa_conveniencia : Boolean
     decidido_em : DataHora[0..1]
     motivo_recusa : Texto
     id_externo : String

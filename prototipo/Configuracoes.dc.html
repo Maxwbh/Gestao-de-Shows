@@ -65,13 +65,6 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
               <div style="display: flex; gap: 8px"><sc-for list="{{ colors }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.pick }}" aria-label="{{ c.name }}" style="{{ c.style }}"></button></sc-for></div></div>
           </div>
         </div>
-        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
-          <h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700; margin: 0">Taxa de conveniência</h2>
-          <span style="font-size: 13px; color: #5F6C88">Cobrada do comprador por ingresso pago, é receita da produtora. Não se aplica a eventos gratuitos nem a ingressos comprados com cupom de kit ou de cortesia.</span>
-          <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ taxaOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
-          <div style="{{ taxaValShow }}"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; max-width: 260px">{{ taxaValLabel }}<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ taxaVal }}"></label></div>
-          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">{{ taxaMsg }}</div>
-        </div>
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px"><button style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer" onClick="{{ saved }}">Salvar</button></div>
       </div>
 
@@ -287,9 +280,9 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
     <div style="position: absolute; inset: 0; background: rgba(11,21,51,0.45); display: flex; justify-content: flex-end; z-index: 5">
       <div role="dialog" aria-label="Nova versão" style="width: 100%; max-width: 560px; background: #FFFFFF; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-width: 680px">
         <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; font-weight: 700">Nova versão · {{ polName }}</h2><button onClick="{{ closePol }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
-        <textarea style="min-height: 120px; padding: 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; min-height: 300px">1. Arrependimento: o comprador pode desistir em até 7 dias da compra, desde que antes do evento, com reembolso integral, inclusive a taxa de conveniência (CDC art. 49).
+        <textarea style="min-height: 120px; padding: 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; min-height: 300px">1. Arrependimento: o comprador pode desistir em até 7 dias da compra, desde que antes do evento, com reembolso integral (CDC art. 49).
 2. Adiamento: os ingressos valem para a nova data; quem não puder ir pode pedir reembolso em até 30 dias do aviso.
-3. Cancelamento do evento: reembolso integral automático, inclusive a taxa de conveniência, no mesmo meio de pagamento.
+3. Cancelamento do evento: reembolso integral automático, no mesmo meio de pagamento.
 4. Transferência: o ingresso não pode ser transferido para outra pessoa.
 5. Meia-entrada: apresentar o documento na entrada; sem documento, pagar a diferença.</textarea>
         <div style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">O item 1 (arrependimento de 7 dias) é obrigatório e não pode ser retirado.</div>
@@ -322,7 +315,7 @@ class Component extends DCLogic {
     super(p);
     this.state = { sec: 's2', color: 0, acc: 'untested', toast: '', meios: { kit: { pix: true, card: true }, tkt: { pix: true, card: true } }, meioErr: { kit: false, tkt: false }, maxP: 12, freeP: 6, txBase: 2.79, txParc: 1.29, tarifa: 0.35, txBaseTxt: '2,79', txParcTxt: '1,29', tarifaTxt: '0,35', repassa: true, txErr: false,
       bank: 'C6 Bank', certMode: 'crt', amb: 'Produção', credSaved: false, crt: '', key: '', pfx: '',
-      reserva: '5 min', prazoPag: '15 min', taxa: 'Não cobrar', porPedido: '6',
+      reserva: '5 min', prazoPag: '15 min', porPedido: '6',
       tpl: 0, invite: false, role: 'Portaria', evs: ['Festival Expressar 2026'], lastAdmin: false,
       team: [
         { name: 'Ana Ribeiro', email: 'ana@expressar.com.br', role: 'Administrador', events: 'Todos', last: 'agora', st: 'on' },
@@ -427,10 +420,7 @@ class Component extends DCLogic {
       repasse: { ...sw(s.repassa), hint: s.repassa ? 'a tarifa de ' + brl(s.tarifa) + ' entra no total das parcelas com acréscimo' : 'a produtora absorve a tarifa de ' + brl(s.tarifa), toggle: () => this.setState({ repassa: !s.repassa }) },
       jurosShow: show(s.freeP < s.maxP),
       jurosTab: Array.from({ length: s.maxP - s.freeP }, (_, i) => s.freeP + 1 + i).map(n => { const c = calcJuros(80, n, s); return c ? { n: n + 'x', taxa: pct(c.taxa), total: brl(c.total), acr: '(+' + pct(c.acr) + ')', parc: c.last !== c.parc ? brl(c.parc) + ' (última ' + brl(c.last) + ')' : brl(c.parc) } : { n: n + 'x', taxa: '—', total: 'taxa ≥ 100%', acr: '', parc: '—' }; }),
-      taxaOpts: ['Não cobrar', 'R$ por ingresso', '% por ingresso'].map(o => ({ label: o, style: pill(s.taxa === o), pick: () => this.setState({ taxa: o }) })),
-      taxaValShow: show(s.taxa !== 'Não cobrar'), taxaValLabel: s.taxa === '% por ingresso' ? 'Percentual sobre o preço do ingresso' : 'Valor por ingresso', taxaVal: s.taxa === '% por ingresso' ? '10%' : 'R$ 5,00',
-      taxaMsg: s.taxa === 'Não cobrar' ? 'Sem taxa: nenhuma tela do comprador mostra a linha de taxa (padrão). Se cobrar, a taxa é devolvida em qualquer reembolso até 7 dias da compra e no cancelamento do evento.' : 'A taxa aparece discriminada no resumo do pedido. É devolvida em qualquer reembolso até 7 dias da compra (arrependimento) e no cancelamento do evento. Cada evento pode mudar este padrão.',
-      params, paramSummary: 'Resumo: reserva de ' + s.reserva + ' · ' + s.prazoPag + ' para pagar depois de gerar o Pix ou o link · até ' + s.porPedido + ' ingressos por pedido · sem limite por CPF. Taxa de conveniência fica em Produtora; meios de pagamento e parcelas, em Conta de recebimento. Vale para pedidos novos.',
+      params, paramSummary: 'Resumo: reserva de ' + s.reserva + ' · ' + s.prazoPag + ' para pagar depois de gerar o Pix ou o link · até ' + s.porPedido + ' ingressos por pedido · sem limite por CPF. Meios de pagamento e parcelas, em Conta de recebimento. Vale para pedidos novos.',
       pols: [
         { name: 'Termos de Uso', note: 'aceite obrigatório no checkout', ver: 'v3', date: '01/11/2026', use: 'todos os pedidos' },
         { name: 'Política de Privacidade', note: 'LGPD', ver: 'v2', date: '01/11/2026', use: 'todos os pedidos' },

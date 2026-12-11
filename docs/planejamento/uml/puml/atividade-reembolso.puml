@@ -15,7 +15,6 @@ if (É pedido de kit?) then (sim)
 else (ingressos)
   if (Dentro de 7 dias da compra\ne do prazo mínimo da política?) then (sim)
     :Aprovar automaticamente;
-    :Devolver também a taxa de conveniência;
   else (não)
     :Produtor analisa;
     if (Aprova?) then (não)

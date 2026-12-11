@@ -33,7 +33,7 @@ O projeto foi dimensionado para uma produtora com dois eventos de duas sessões 
 | 💳 | **Pagamento direto** | Pix e cartão em até 12x (boleto na Release 2) num banco único (C6, Sicoob, Inter ou Itaú; cartão só no C6); o administrador escolhe os meios aceitos para kits e para ingressos, o máximo de parcelas e o "sem juros até" (padrão: 6x) |
 | ⏱️ | **Reserva segura** | Ingresso reservado por 5 min (configurável) e 15 min para pagar depois de gerar o Pix ou o link do cartão |
 | 🎁 | **Kits e cupons** | Kits vendidos antes dos ingressos, que geram cupons de desconto (R$ ou %, até 100%) usados na compra do ingresso Inteira; cupons de desconto com limites de uso, por tipo de ingresso ou vários eventos |
-| 💲 | **Taxa de conveniência** | Definida na produtora: não cobrar (padrão), valor fixo (R$) ou percentual (%) |
+| 💲 | **Sem taxa de conveniência** | O comprador paga só o preço do ingresso ou do kit, menos os descontos |
 | 📱 | **Check-in** | QR Code por ingresso, equipe da portaria por evento, validação contra uso repetido |
 | 📊 | **Financeiro e relatórios** | Painel do evento, valor pago (pagos − reembolsos), vendas por tipo (Inteira, Meia, cupom de kit, cortesia) e meio de pagamento |
 | 🔒 | **LGPD** | Consentimento de marketing separado dos termos, exportação de dados só para perfis autorizados e trilha de auditoria |

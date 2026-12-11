@@ -324,7 +324,6 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #DDE5F2; padding-top: 8px; font-size: 14px">
               <div style="display: flex; justify-content: space-between"><span>Subtotal</span><span>{{ sumSub }}</span></div>
               <div style="display: flex; justify-content: space-between; color: #047857"><span>Descontos</span><span>{{ sumDisc }}</span></div>
-              <div style="display: flex; justify-content: space-between; color: #5F6C88"><span>Taxa de conveniência</span><span>R$ 0,00</span></div>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700"><span>Total</span><span>{{ sumTotal }}</span></div>
             <sc-if value="{{ sumCard }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6C88; text-align: right">{{ sumCardLine }}</span></sc-if>
@@ -379,7 +378,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <div style="display: flex; gap: 8px"><sc-for list="{{ kitPayOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
             <span style="font-size: 13px; color: #5F6C88">{{ kitPayHint }}</span>
             <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid #DDE5F2; border-radius: 8px; background: #F9FAFB">
-              <button onClick="{{ toggleKitAceite }}" role="checkbox" aria-checked="{{ kitAceiteAria }}" style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 4px 0; border: 0; background: transparent; font: inherit; font-size: 13px; line-height: 1.5; color: #0B1533; text-align: left; cursor: pointer"><span aria-hidden="true" style="{{ kitAceiteBox }}">{{ kitAceiteMark }}</span><span><strong>Li e aceito:</strong> cada uso vale 1 Inteira, em qualquer sessão, da abertura da venda de ingressos até o fim das vendas; sem taxa de conveniência; usos não gastos expiram; reembolso do kit só sem nenhum uso{{ kitAceiteExtra }}.</span></button>
+              <button onClick="{{ toggleKitAceite }}" role="checkbox" aria-checked="{{ kitAceiteAria }}" style="display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 4px 0; border: 0; background: transparent; font: inherit; font-size: 13px; line-height: 1.5; color: #0B1533; text-align: left; cursor: pointer"><span aria-hidden="true" style="{{ kitAceiteBox }}">{{ kitAceiteMark }}</span><span><strong>Li e aceito:</strong> cada uso vale 1 Inteira, em qualquer sessão, da abertura da venda de ingressos até o fim das vendas; usos não gastos expiram; reembolso do kit só sem nenhum uso{{ kitAceiteExtra }}.</span></button>
               <sc-if value="{{ kitAceiteErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 600; color: #B42318">Marque o aceite das regras do kit para pagar.</span></sc-if>
             </div>
             <sc-if value="{{ logged }}" hint-placeholder-val="{{ true }}">

@@ -107,7 +107,7 @@ EP14 do MVP ([HU-160](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-ca
 
 ### Marco 3 — Venda de ingressos completa (entrega B)
 
-Cupons promocionais completos (EP10), vitrine ([HU-040](historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)), cortesias ([HU-035](historias/EP04-ingressos/HU-035-cortesias.md)), taxa de conveniência ([HU-055](historias/EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md)), cancelamento e reembolsos ([HU-063](historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md), [HU-082](historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)), financeiro (EP09), painéis (EP11) e comunicações agendadas ([HU-091](historias/EP10-marketing-e-comunicacao/HU-091-comunicacoes-automaticas-agendadas.md)).
+Cupons promocionais completos (EP10), vitrine ([HU-040](historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)), cortesias ([HU-035](historias/EP04-ingressos/HU-035-cortesias.md)), cancelamento e reembolsos ([HU-063](historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md), [HU-082](historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)), financeiro (EP09), painéis (EP11) e comunicações agendadas ([HU-091](historias/EP10-marketing-e-comunicacao/HU-091-comunicacoes-automaticas-agendadas.md)).
 
 **Pronto quando:** está em produção antes da abertura da venda de ingressos.
 

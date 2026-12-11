@@ -20,7 +20,7 @@
 <!-- /telas -->
 
 **Critérios de aceite**
-- O kit aparece na página do evento em "Kits e pacotes"; o comprador paga o preço do kit pelo checkout normal, com os meios aceitos para kits ([HU-007](../EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md), [HU-053](../EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md), [HU-054](../EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md); boleto na Release 2), **sem taxa de conveniência**. Os cupons são gerados quando o pagamento é confirmado.
+- O kit aparece na página do evento em "Kits e pacotes"; o comprador paga o preço do kit pelo checkout normal, com os meios aceitos para kits ([HU-007](../EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md), [HU-053](../EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md), [HU-054](../EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md); boleto na Release 2). Os cupons são gerados quando o pagamento é confirmado.
 - O comprador precisa estar logado ([HU-001](../EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)); os dados do titular (nome, CPF, e-mail) vêm da conta.
 - O administrador também pode emitir um kit sem cobrança para a conta de um comprador (cortesia via kit, [HU-035](../EP04-ingressos/HU-035-cortesias.md)).
 - A reserva do kit segue o tempo de reserva do carrinho ([HU-050](../EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md)): o kit fica separado do estoque durante a reserva e, depois de gerado o Pix ou o link do cartão, pelo **prazo para pagar (15 minutos)**; se o prazo acabar, volta ao estoque e o Pix ou o link é cancelado (revisão do comprador, 09/12/2026).

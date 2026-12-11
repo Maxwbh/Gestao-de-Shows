@@ -1,25 +1,12 @@
-# HU-055 — Taxa de conveniência (opcional) · M · SY
+# HU-055 — Taxa de conveniência (fora do produto) · W · SY
 
 [Índice das HUs](../README.md) · [EP06 — Carrinho, Checkout e Pagamento](README.md)
 
-**Como** produtor, **quero** escolher se cobro uma taxa de conveniência do comprador, **para** cobrir custos de venda online. Como não há repasse, a taxa, se cobrada, é receita da própria produtora.
+**Fora do produto (decisão do usuário, 11/12/2026):** o produto não cobra taxa de conveniência. O comprador paga só o preço do ingresso ou do kit, menos os descontos.
 
-<!-- telas -->
-**Tela no protótipo:** S01 Produtora e taxa de conveniência
+**Consequências**
+- O cadastro da produtora ([HU-003](../EP01-contas-e-permissoes/HU-003-dados-da-produtora.md)) e o evento não têm campo de taxa.
+- Nenhuma tela do comprador mostra linha de taxa; o total do pedido é subtotal − descontos.
+- O reembolso devolve o valor pago; não há taxa a devolver no cancelamento do evento nem no arrependimento ([HU-018](../EP02-gestao-de-eventos/HU-018-cancelar-evento.md), [HU-063](../EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md)).
 
-<a href="../../../assets/telas/S01.png"><img src="../../../assets/telas/S01.png" alt="S01 · Produtora e taxa de conveniência" width="720"></a>
-
-<!-- /telas -->
-
-<!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S01 Produtora
-
-<a href="../../../assets/telas/adm/S01.png"><img src="../../../assets/telas/adm/S01.png" alt="S01 · Produtora (administracao.html)" width="720"></a>
-
-<!-- /telas-adm -->
-
-**Critérios de aceite**
-- Configurada no cadastro da produtora ([HU-003](../EP01-contas-e-permissoes/HU-003-dados-da-produtora.md)): **Não cobrar (padrão)**, **R$ por ingresso** ou **% sobre o preço do ingresso**. Cada evento pode mudar o padrão.
-- Sem taxa, nenhuma tela do comprador mostra a linha de taxa.
-- Eventos gratuitos, cortesias e ingressos comprados com cupom de kit não cobram taxa.
-- Com taxa, ela é exibida discriminada no resumo do pedido e devolvida no cancelamento do evento e em qualquer reembolso por arrependimento (7 dias da compra) (usuário, 09/12/2026). Referência: multa do Procon-MG ao Sympla por reter a taxa no arrependimento (notícia de 10/02/2026).
+**Histórico:** até 11/12/2026 a taxa era opcional (Não cobrar por padrão, R$ por ingresso ou % sobre o preço), devolvida no cancelamento do evento e no arrependimento (usuário, 09/12/2026), seguindo a multa do Procon-MG ao Sympla por reter a taxa no arrependimento (notícia de 10/02/2026).

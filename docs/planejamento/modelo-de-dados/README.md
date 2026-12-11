@@ -32,7 +32,7 @@ O monólito modular tem um módulo (app Django) por assunto:
 | Módulo | Tabelas | HUs principais |
 |---|---|---|
 | `contas` | Usuario, MembroEquipe, ConviteEquipe | [HU-001](../historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md), 002, 004, 005 |
-| `configuracoes` | Produtora, RegrasVenda, ContaRecebimento | [HU-003](../historias/EP01-contas-e-permissoes/HU-003-dados-da-produtora.md), 007, 055, 112 |
+| `configuracoes` | Produtora, RegrasVenda, ContaRecebimento | [HU-003](../historias/EP01-contas-e-permissoes/HU-003-dados-da-produtora.md), 007, 112 |
 | `cadastros` | Local, TipoEntrada, CategoriaEvento, VersaoTextoLegal | [HU-020](../historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md), 019, 171, 172, 177 |
 | `eventos` | Evento, EventoLocal, Sessao, ImagemEvento, JanelaVenda, HistoricoStatusEvento, Adiamento, AdiamentoSessao | [HU-010](../historias/EP02-gestao-de-eventos/HU-010-criar-evento.md) a 018, 140 a 147, 181 |
 | `ingressos` | TipoIngresso, TipoIngressoEntrada, EstoqueSessao | [HU-030](../historias/EP04-ingressos/HU-030-tipos-de-ingresso.md), 032, 144 |
@@ -204,8 +204,6 @@ erDiagram
         jsonb redes_sociais
         arquivo logo
         varchar cor_destaque
-        varchar taxa_conveniencia_tipo "nao_cobrar valor percentual"
-        numeric taxa_conveniencia_valor
     }
     RegrasVenda {
         smallint id PK
@@ -331,8 +329,6 @@ erDiagram
         timestamptz data_local_definidos_em "opcional"
         smallint etapa_assistente
         bool usa_politica_padrao
-        varchar taxa_conveniencia_tipo
-        numeric_12_2 taxa_conveniencia_valor "opcional"
         smallint limite_ingressos_por_pedido "opcional"
         timestamptz cancelado_em "opcional"
         bigint cancelado_por_id FK "opcional"
@@ -588,7 +584,6 @@ erDiagram
         timestamptz pagamento_expira_em "opcional"
         numeric_12_2 subtotal
         numeric_12_2 desconto
-        numeric_12_2 taxa_conveniencia
         numeric_12_2 total
         varchar meio_pagamento
         timestamptz regras_kit_aceitas_em "opcional"
@@ -618,7 +613,6 @@ erDiagram
         bigint kit_id FK "opcional"
         numeric_12_2 preco_unitario
         numeric_12_2 desconto
-        numeric_12_2 taxa_conveniencia
         numeric_12_2 valor_final
     }
     Ingresso {
@@ -676,7 +670,6 @@ erDiagram
         bool total
         numeric_12_2 valor
         bool dentro_do_arrependimento
-        bool inclui_taxa_conveniencia
         bigint solicitado_por_id FK "opcional"
         bigint decidido_por_id FK "opcional"
         timestamptz decidido_em "opcional"
@@ -902,8 +895,7 @@ Testadas em [`app/tests/test_regras.py`](../../../app/tests/test_regras.py) e [`
 | No máximo um cupom por ingresso; cupons diferentes em ingressos diferentes do pedido | Único parcial em `UsoCupom.item` (exceto devolvidos) | [HU-052](../historias/EP06-carrinho-checkout-e-pagamento/HU-052-aplicar-cupom.md), [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
 | Uma política aceita por evento do pedido | Único (`pedido`, `versao`) em `AceitePolitica` | [HU-019](../historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md) |
 | Faixa coerente: quantidade positiva, desconto por ingresso | `CHECK` em `FaixaCupom`; único (`cupom`, `ordem`) | [HU-132](../historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md) |
-| Total do pedido = subtotal − desconto + taxa; nunca negativo | `CHECK` no pedido e no item | [HU-131](../historias/EP10-marketing-e-comunicacao/HU-131-tipos-de-desconto.md), [HU-165](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) |
-| Kit sem taxa de conveniência | `CHECK (tipo = 'ingressos' OR taxa_conveniencia = 0)` | [HU-160](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) |
+| Total do pedido = subtotal − desconto; nunca negativo | `CHECK` no pedido e no item | [HU-131](../historias/EP10-marketing-e-comunicacao/HU-131-tipos-de-desconto.md), [HU-165](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) |
 | Uma entrada por ingresso | `Entrada.ingresso` único | [HU-070](../historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md) |
 | Confirmar e expirar ao mesmo tempo: só um vence | `Pedido.objects.confirmar_pagamento` / `expirar`: UPDATE condicional na linha do pedido (`WHERE situacao = …`); a segunda espera o bloqueio e reavalia. A expiração só devolve lugares e cupons se venceu | [HU-121](../historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md) |
 | Mesmo aviso de pagamento processado uma vez | `AvisoPagamento.chave_evento` único, gravado na mesma transação da transição do pedido: falha desfaz tudo e o reenvio reprocessa; repetido devolve o resultado gravado | [HU-121](../historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md) |
@@ -935,7 +927,7 @@ Testadas em [`app/tests/test_regras.py`](../../../app/tests/test_regras.py) e [`
 | Faixa do uso: duas compras não pegam a mesma vaga | `cupons.servicos.aplicar_cupom`: `SELECT … FOR UPDATE` na linha do cupom, conta os usos não devolvidos de cada faixa e escolhe a primeira com vaga; sem vaga, vale o desconto do cupom | [HU-132](../historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md) |
 | Regras do cupom no ingresso: evento, validade, só Inteira/só Meia, tipos de ingresso e usos por CPF | `cupons.servicos.validar_para` (no carrinho, só leitura) e de novo em `aplicar_cupom`, com a linha do cupom bloqueada | [HU-132](../historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md) |
 | Reserva de várias sessões e cupons sem deadlock | `pedidos.servicos.reservar_pedido` bloqueia as sessões e os cupons em ordem de id, na mesma transação; se uma sessão esgota ou um cupom é recusado, desfaz tudo | [HU-050](../historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) |
-| Valores por evento num pedido com vários eventos | Painel financeiro, relatórios e cancelamento do evento somam `ItemPedido` pelo evento da sessão (preço, desconto e taxa são por item); o reembolso do evento cancelado devolve só os itens dele (`ItemReembolso`), e o pedido fica parcialmente reembolsado | [HU-018](../historias/EP02-gestao-de-eventos/HU-018-cancelar-evento.md), [HU-080](../historias/EP09-financeiro-e-recebimentos/HU-080-painel-financeiro-do-evento.md) |
+| Valores por evento num pedido com vários eventos | Painel financeiro, relatórios e cancelamento do evento somam `ItemPedido` pelo evento da sessão (preço e desconto são por item); o reembolso do evento cancelado devolve só os itens dele (`ItemReembolso`), e o pedido fica parcialmente reembolsado | [HU-018](../historias/EP02-gestao-de-eventos/HU-018-cancelar-evento.md), [HU-080](../historias/EP09-financeiro-e-recebimentos/HU-080-painel-financeiro-do-evento.md) |
 | Cupom "Esgotado" | Calculado (`usos_feitos = limite_usos`), porque usos podem voltar | [HU-164](../historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
 | Até 10 imagens por evento | Validação do formulário | [HU-145](../historias/EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md) |
 | Último Administrador ativo não é suspenso nem rebaixado | Serviço da equipe | [HU-004](../historias/EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md) |
@@ -978,7 +970,7 @@ stateDiagram-v2
 | HU | Tabelas |
 |---|---|
 | [HU-001](../historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md), 002 | Usuario, Consentimento, Carrinho |
-| [HU-003](../historias/EP01-contas-e-permissoes/HU-003-dados-da-produtora.md), 055 | Produtora; Evento (taxa própria); Pedido e ItemPedido (`taxa_conveniencia`) |
+| [HU-003](../historias/EP01-contas-e-permissoes/HU-003-dados-da-produtora.md) | Produtora |
 | [HU-004](../historias/EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md), 005 | MembroEquipe, ConviteEquipe |
 | [HU-007](../historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md) | ContaRecebimento |
 | [HU-010](../historias/EP02-gestao-de-eventos/HU-010-criar-evento.md), 140, 141, 142, 143 | Evento (`etapa_assistente`), Sessao, ImagemEvento, Local |
