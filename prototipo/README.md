@@ -12,7 +12,7 @@ Fonte do protótipo de telas do Gestão de Shows, com a identidade do [kit de ma
 
 ## Protótipo autônomo · kit M&S v0.7
 
-Baixe [gestao-de-shows-prototipo.html](gestao-de-shows-prototipo.html) e abra no navegador. Use **Preencher exemplo** para testar o assistente, criar um cupom e ver o desconto na prévia do comprador. Em **Data e local**, **Definir depois** publica o evento só com o nome (HU-012): a revisão mostra "Data e local a definir", a venda de ingressos fica fechada até haver data, local, capacidade e imagem, e a prévia do comprador mostra o texto público. A assinatura, o favicon e os tokens vêm do kit v0.7, aprovado em 03/12/2026 (o manual do kit ainda traz o selo "proposta em validação").
+Baixe [gestao-de-shows-prototipo.html](gestao-de-shows-prototipo.html) e abra no navegador, ou use a versão publicada: https://claude.ai/artifact/7fbfYPE63XriGUYJ5hrg5z (privada: abre para quem recebeu acesso). Use **Preencher exemplo** para testar o assistente, criar um cupom e ver o desconto na prévia do comprador. Em **Data e local**, **Definir depois** publica o evento só com o nome (HU-012): a revisão mostra "Data e local a definir", a venda de ingressos fica fechada até haver data, local, capacidade e imagem, e a prévia do comprador mostra o texto público. A assinatura, o favicon e os tokens vêm do kit v0.7, aprovado em 03/12/2026 (o manual do kit ainda traz o selo "proposta em validação").
 
 ## Administração e cadastros
 
