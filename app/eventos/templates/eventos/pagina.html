@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block titulo %}{% if previa %}Prévia: {% endif %}{{ evento.nome }}{% endblock %}
+{% block topo %}
+{% if previa %}
+<header class="faixa-previa">
+  <strong>Pré-visualização — não publicado</strong>
+  <nav class="linha-botoes" aria-label="Modo da prévia">
+    <a class="botao-secundario" href="?modo=computador" {% if not celular %}aria-current="page"{% endif %}>Computador</a>
+    <a class="botao-secundario" href="?modo=celular" {% if celular %}aria-current="page"{% endif %}>Celular</a>
+  </nav>
+  <span class="link-copiar">
+    <label for="link-previa">Link para a equipe</label>
+    <input id="link-previa" value="{{ link_previa }}" readonly>
+  </span>
+  <a class="botao-secundario" href="{% url 'eventos:revisar' evento.pk %}">Fechar</a>
+</header>
+{% else %}{{ block.super }}{% endif %}
+{% endblock %}
+{% block corpo %}
+<div class="pagina-evento{% if celular %} moldura-celular{% endif %}">
+  {% if imagens %}
+  <section class="carrossel" aria-roledescription="carrossel" aria-label="Imagens do evento">
+    <div class="carrossel-trilho">
+      {% for im in imagens %}
+      <figure id="foto-{{ forloop.counter }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} de {{ imagens|length }}{% if forloop.first %} (capa){% endif %}">
+        <img src="{{ im.arquivo.url }}" alt="{{ im.texto_alternativo }}">
+        {% if imagens|length > 1 %}
+        <a class="seta seta-ant" href="#foto-{% if forloop.first %}{{ imagens|length }}{% else %}{{ forloop.counter|add:-1 }}{% endif %}" aria-label="Imagem anterior">‹</a>
+        <a class="seta seta-prox" href="#foto-{% if forloop.last %}1{% else %}{{ forloop.counter|add:1 }}{% endif %}" aria-label="Próxima imagem">›</a>
+        {% endif %}
+      </figure>
+      {% endfor %}
+    </div>
+    {% if imagens|length > 1 %}
+    <nav class="pontos" aria-label="Escolher imagem">
+      {% for im in imagens %}<a href="#foto-{{ forloop.counter }}" aria-label="Imagem {{ forloop.counter }}"></a>{% endfor %}
+    </nav>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <div class="pagina-grade">
+    <div>
+      <h1>{{ evento.nome }}</h1>
+      {% if sessoes %}
+      <p>
+        {% for s in sessoes %}{{ s.inicio|date:"D d/m/Y \à\s H:i" }}{% if not forloop.last %} · {% endif %}{% endfor %}
+      </p>
+      {% else %}
+      <p><strong>Data e local a definir</strong><br><span class="apoio">A data e o local serão anunciados depois da venda dos kits.</span></p>
+      {% endif %}
+      {% for el in locais %}
+      <p><strong>{{ el.local.nome }}</strong><br>{{ el.local.logradouro }}{% if el.local.numero %}, {{ el.local.numero }}{% endif %}{% if el.local.bairro %} — {{ el.local.bairro }}{% endif %}, {{ el.local.cidade }}/{{ el.local.uf }}</p>
+      {% endfor %}
+      <p class="apoio">Classificação: {{ evento.get_classificacao_display }}</p>
+      {% if evento.descricao %}<div class="descricao">{{ evento.descricao|linebreaks }}</div>{% endif %}
+      <p class="apoio">Crianças até 2 anos não pagam: entram no colo do responsável, sem ingresso.</p>
+    </div>
+
+    <aside class="caixa quadro-ingressos" aria-labelledby="ingressos-titulo">
+      <h2 id="ingressos-titulo">Ingressos</h2>
+      <p class="situacao-vendas">{{ vendas.linhas|join:" · " }}</p>
+      {% if cupom_do_link %}<p class="aviso">Cupom <strong>{{ cupom_do_link }}</strong>: fica preenchido no carrinho; aplique para ver o desconto.</p>{% endif %}
+      {% if venda_linhas and venda_sessoes %}
+      <form method="post" action="{% url 'pedidos:adicionar' evento.slug %}" class="quadro-compra">
+        {% csrf_token %}
+        <fieldset class="meios">
+          <legend class="rotulo">1. Sessão</legend>
+          {% for s in venda_sessoes %}
+          <label class="opcao"><input type="radio" name="sessao" value="{{ s.pk }}" {% if forloop.first and s.disponiveis %}checked{% endif %} {% if not s.disponiveis %}disabled{% endif %}>
+            {{ s.inicio|date:"D d/m · H:i" }} <span class="apoio">· {{ s.situacao }}</span></label>
+          {% endfor %}
+        </fieldset>
+        <fieldset class="meios">
+          <legend class="rotulo">2. Quantidade</legend>
+          {% for l in venda_linhas %}
+          <div class="linha-qtd">
+            <label for="{{ l.campo }}">{% if l.com_nome %}{{ l.ingresso.nome }} · {% endif %}{{ l.entrada.nome }}<br><strong>{% if l.preco %}{{ l.preco_brl }}{% else %}Gratuito{% endif %}</strong></label>
+            <input type="number" id="{{ l.campo }}" name="{{ l.campo }}" min="0" max="{{ l.limite }}" value="0" inputmode="numeric">
+          </div>
+          {% endfor %}
+        </fieldset>
+        <p class="apoio">Até {{ venda_linhas.0.limite }} ingressos por pedido. Os lugares só ficam reservados ao continuar, no carrinho.</p>
+        {% if cupom %}<p class="apoio">Cupom de lançamento: {{ cupom.codigo }} — aplique no carrinho.</p>{% endif %}
+        <button class="botao botao-largo">Adicionar ao carrinho</button>
+      </form>
+      {% else %}
+      <p class="rotulo">1. Sessão</p>
+      <ul class="lista-simples">
+        {% for s in sessoes %}<li>{{ s.inicio|date:"D d/m · H:i" }}<span class="apoio"> · {% if s.disponiveis %}{{ s.disponiveis }} lugares{% else %}Esgotado{% endif %}</span></li>{% empty %}<li class="apoio">Data e local a definir</li>{% endfor %}
+      </ul>
+      <p class="rotulo">2. Inteira ou Meia</p>
+      {% if precos %}
+      <ul class="lista-simples">
+        {% for p in precos %}<li>{{ p.rotulo }} {% if p.com_cupom %}<s>{{ p.preco }}</s> → <strong>{{ p.com_cupom }}</strong>{% else %}{{ p.preco }}{% endif %}</li>{% endfor %}
+      </ul>
+      {% if cupom %}<p class="apoio">Com o cupom {{ cupom.codigo }}</p>{% endif %}
+      {% else %}<p class="apoio">Ingressos em breve.</p>{% endif %}
+      <button class="botao" disabled>Comprar</button>
+      <p class="apoio">{% if previa %}A prévia não permite compra.{% else %}A compra abre quando as vendas de ingressos começarem.{% endif %}</p>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

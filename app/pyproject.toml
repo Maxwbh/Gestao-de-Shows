@@ -1,0 +1,17 @@
+[project]
+name = "gestao-de-shows"
+version = "0.1.0"
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 140
+target-version = "py313"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ"]
+# __str__ entra junto com as telas de cada modelo (marco 1 em diante).
+ignore = ["DJ008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["config", "comum", "contas", "configuracoes", "cadastros", "eventos", "ingressos", "kits", "cupons", "pedidos", "pagamentos", "financeiro", "portaria", "comunicacao", "privacidade", "tests"]

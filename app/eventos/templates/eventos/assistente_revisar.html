@@ -1,0 +1,145 @@
+{% extends "painel/assistente.html" %}
+{% block conteudo %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {# Enter num campo salva sem publicar. #}
+  <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
+  <div class="cartao">
+    <div class="linha-titulo">
+      <h1>Revisar e publicar</h1>
+      {% if publicado %}<span class="selo selo-publicado">Publicado em {{ evento.publicado_em|date:"d/m/Y \à\s H:i" }}</span>
+      {% elif evento.publicar_em %}<span class="selo">Agendado</span>{% else %}<span class="selo">Rascunho</span>{% endif %}
+    </div>
+
+    {% if evento.publicar_em and not publicado %}
+    <div class="aviso aviso-warning linha-titulo">
+      <span>Publicação agendada para {{ evento.publicar_em|date:"d/m/Y \à\s H:i" }}.</span>
+      <button class="botao-secundario" name="acao" value="cancelar-agendamento">Cancelar agendamento</button>
+    </div>
+    {% endif %}
+
+    <div class="grade-2 revisao">
+      <section aria-labelledby="resumo-titulo">
+        <h2 id="resumo-titulo">Resumo</h2>
+        {% if imagens %}
+        <img class="capa" src="{{ imagens.0.arquivo.url }}" alt="{{ imagens.0.texto_alternativo }}">
+        <p class="apoio">Capa · {{ imagens|length }} imagem(ns) no carrossel</p>
+        {% endif %}
+        <p><strong>{{ evento.nome }}</strong><br><span class="apoio">{{ evento.get_classificacao_display }} · categoria {{ evento.categoria.nome|default:"—" }}</span></p>
+        {% if sessoes %}
+        <p>
+          {{ sessoes|length }} sessão(ões):
+          {% for s in sessoes %}{{ s.inicio|date:"D d/m · H:i" }}{% if not forloop.last %}; {% endif %}{% endfor %}
+          <br>{% for el in locais %}{{ el.local.nome }} ({{ el.capacidade }} lugares){% if not forloop.last %} · {% endif %}{% endfor %}
+        </p>
+        {% else %}
+        <p><strong>Data e local a definir</strong><br><span class="apoio">A página pode ser publicada e vender kits; a venda de ingressos só abre depois de informar data, local e capacidade.</span></p>
+        {% endif %}
+        {% if precos %}
+        <ul class="lista-simples">
+          {% for p in precos %}<li>{{ p.rotulo }} {% if p.com_cupom %}<s>{{ p.preco }}</s> → {{ p.com_cupom }}{% else %}{{ p.preco }}{% if cupom %} (cupom não vale){% endif %}{% endif %}<span class="apoio"> · {{ p.ingresso }}</span></li>{% endfor %}
+        </ul>
+        {% else %}<p class="apoio">Nenhum ingresso cadastrado.</p>{% endif %}
+        <p class="linha-botoes">
+          <a class="botao-secundario" href="{% url 'eventos:basico' evento.pk %}?revisao=1">Editar básico</a>
+          <a class="botao-secundario" href="{% url 'eventos:data_e_local' evento.pk %}?revisao=1">Editar data e local</a>
+          <a class="botao-secundario" href="{% url 'eventos:ingresso' evento.pk %}?revisao=1">Editar ingressos</a>
+        </p>
+
+        <h3>Promoção (opcional)</h3>
+        {% for c in cupons %}
+        <p class="linha-titulo"><span><strong>{{ c.cupom.codigo }}</strong> · {{ c.descricao }}</span>
+          <a href="{% url 'eventos:editar_cupom' evento.pk c.cupom.pk %}">Editar cupom</a></p>
+        {% endfor %}
+        <a class="botao-secundario" href="{% url 'eventos:cupom' evento.pk %}">+ Criar cupom de lançamento</a>
+      </section>
+
+      <section aria-labelledby="checklist-titulo" class="checklist">
+        <h2 id="checklist-titulo">O que falta</h2>
+        <h3>Para publicar a página</h3>
+        <ul>
+          {% for i in check.publicar %}
+          <li class="{% if i.ok %}ok{% else %}pendente{% endif %}">
+            <span aria-hidden="true">{% if i.ok %}✓{% else %}!{% endif %}</span>
+            <span><span class="oculto">{% if i.ok %}Feito:{% else %}Pendente:{% endif %}</span> {{ i.texto }}
+            {% if not i.ok %}<br><small>{{ i.falta }}</small>{% if i.etapa %} <a href="{% url 'eventos:'|add:i.etapa evento.pk %}?revisao=1">{{ i.corrigir }}</a>{% endif %}{% endif %}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <h3>Para abrir a venda de kits <small class="apoio">(opcional; não bloqueia a publicação)</small></h3>
+        <ul>
+          {% for i in check.kits %}
+          <li class="{% if i.ok %}ok{% else %}atencao{% endif %}">
+            <span aria-hidden="true">{% if i.ok %}✓{% else %}!{% endif %}</span>
+            <span><span class="oculto">{% if i.ok %}Feito:{% else %}Falta:{% endif %}</span> {{ i.texto }}
+            {% if not i.ok %}<br><small>{{ i.falta }}</small>{% if i.etapa %} <a href="{% url 'eventos:'|add:i.etapa evento.pk %}?revisao=1">{{ i.corrigir }}</a>{% endif %}{% endif %}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <h3>Para abrir a venda de ingressos <small class="apoio">(não bloqueia a publicação)</small></h3>
+        <ul>
+          {% for i in check.ingressos %}
+          <li class="{% if i.ok %}ok{% else %}atencao{% endif %}">
+            <span aria-hidden="true">{% if i.ok %}✓{% else %}!{% endif %}</span>
+            <span><span class="oculto">{% if i.ok %}Feito:{% else %}Falta:{% endif %}</span> {{ i.texto }}
+            {% if not i.ok %}<br><small>{{ i.falta }}</small>{% if i.etapa %} <a href="{% url 'eventos:'|add:i.etapa evento.pk %}?revisao=1">{{ i.corrigir }}</a>{% endif %}{% endif %}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <h3>Recomendados</h3>
+        <ul>
+          {% for i in check.recomendados %}
+          <li class="{% if i.ok %}ok{% else %}atencao{% endif %}">
+            <span aria-hidden="true">{% if i.ok %}✓{% else %}!{% endif %}</span>
+            <span>{% if i.ok %}{{ i.texto }}{% else %}{{ i.falta }} <a href="{% url 'eventos:'|add:i.etapa evento.pk %}?revisao=1">{{ i.corrigir }}</a>{% endif %}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <div class="cartao" hx-post="{% url 'eventos:efeito' evento.pk %}" hx-trigger="change" hx-target="#efeito" hx-swap="innerHTML">
+    {% if not publicado %}
+    <fieldset class="grupo">
+      <legend>Publicação</legend>
+      <label class="pilula"><input type="radio" name="publicacao" value="agora" {% if dados.publicacao != "agendar" %}checked{% endif %}> Agora</label>
+      <label class="pilula"><input type="radio" name="publicacao" value="agendar" {% if dados.publicacao == "agendar" %}checked{% endif %}> Agendar</label>
+      <div class="campo campo-curto">
+        <label for="publicar_em">Data e hora da publicação agendada</label>
+        <input type="datetime-local" id="publicar_em" name="publicar_em" value="{{ dados.publicar_em }}" {% if erros.publicar_em %}aria-invalid="true" aria-describedby="publicar_em-erro"{% endif %}>
+        {% if erros.publicar_em %}<p class="erro" id="publicar_em-erro">{{ erros.publicar_em }}</p>{% endif %}
+      </div>
+    </fieldset>
+    {% endif %}
+
+    <fieldset class="grupo">
+      <legend>Visibilidade</legend>
+      <label class="pilula"><input type="radio" name="visibilidade" value="publico" {% if dados.visibilidade != "privado" %}checked{% endif %}> Público (vitrine e busca)</label>
+      <label class="pilula"><input type="radio" name="visibilidade" value="privado" {% if dados.visibilidade == "privado" %}checked{% endif %}> Só por link</label>
+    </fieldset>
+
+    <h2>Vendas</h2>
+    {% if not publicado %}<p class="apoio">O estado de cada venda abaixo é como ficará ao publicar, com o que já está salvo.</p>{% endif %}
+    <p class="apoio">A venda de kits e a venda de ingressos abrem e fecham separadas, por botão ou por data. Publicado com as vendas fechadas, o evento mostra “Vendas em breve” ou a data da próxima abertura.</p>
+    {% include "eventos/_janela.html" with tipo="kits" rotulo="Venda de kits" estado=janelas.kits escolha=dados.kits_escolha inicio=dados.kits_inicio fim=dados.kits_fim erro_escolha=erros.kits_escolha erro_inicio=erros.kits_inicio erro_fim=erros.kits_fim ajuda_fim="" %}
+    {% include "eventos/_janela.html" with tipo="ingressos" rotulo="Venda de ingressos" estado=janelas.ingressos escolha=dados.ingressos_escolha inicio=dados.ingressos_inicio fim=dados.ingressos_fim erro_escolha=erros.ingressos_escolha erro_inicio=erros.ingressos_inicio erro_fim=erros.ingressos_fim ajuda_fim="Vazio = até o início de cada sessão" %}
+    <p class="apoio">As datas valem só com “Por data”. Sugestão a partir da 1ª sessão: kits abrem 90 dias antes e ficam 30 dias abertos; ingressos abrem 39 dias antes.</p>
+  </div>
+
+  <div class="efeito" id="efeito" aria-live="polite">{% include "eventos/_efeito.html" %}</div>
+  <div class="acoes">
+    <a class="botao-secundario" href="{% url 'eventos:ingresso' evento.pk %}">← Voltar</a>
+    <span>
+      <a class="botao-secundario" href="{% url 'eventos:previa' evento.pk %}" target="_blank" rel="noopener">Pré-visualizar</a>
+      <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
+      {% if publicado %}
+      <button class="botao" name="acao" value="salvar">Salvar alterações</button>
+      {% else %}
+      <button class="botao" name="acao" value="publicar" {% if not check.pode_publicar %}disabled aria-describedby="motivo-publicar"{% endif %}>Publicar evento</button>
+      {% endif %}
+    </span>
+  </div>
+  {% if not publicado and not check.pode_publicar %}<p class="apoio fim" id="motivo-publicar">Para publicar, resolva os itens de “Para publicar a página”.</p>{% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}{% if evento %}{{ evento.nome }}{% else %}Novo evento{% endif %} — Gestão de Shows{% endblock %}
+{% block topo %}
+<header class="assistente-topo">
+  <a href="{% url 'eventos:lista' %}">‹ Sair para Meus eventos</a>
+  <strong>{% if evento %}{{ evento.nome }}{% else %}Novo evento{% endif %}</strong>
+  <span class="topo-direita">
+    {% if evento %}<a href="{% url 'eventos:previa' evento.pk %}" target="_blank" rel="noopener">Pré-visualizar</a>{% endif %}
+    <span class="salvo">{% if evento %}✓ Salvo às {{ evento.atualizado_em|time:"H:i" }}{% endif %}</span>
+  </span>
+</header>
+<ol class="passos" aria-label="Etapas do assistente">
+  {% for p in passos %}
+  <li class="{% if p.atual %}atual{% elif p.feito %}feito{% endif %}" {% if p.atual %}aria-current="step"{% endif %}>
+    <span class="passo-n">{% if p.feito and not p.atual %}✓{% else %}{{ p.n }}{% endif %}</span> {{ p.nome }}
+  </li>
+  {% endfor %}
+</ol>
+{% endblock %}
+{% block corpo %}
+<div class="assistente">
+  {% if revisao and evento %}
+  <p class="aviso aviso-revisao">Corrigindo a partir da revisão. <a href="{% url 'eventos:revisar' evento.pk %}">Voltar à revisão</a> (sem salvar) ou use <strong>Salvar e voltar à revisão</strong>.</p>
+  {% endif %}
+  {% include "painel/_mensagens.html" %}
+  {% block conteudo %}{% endblock %}
+</div>
+{% endblock %}

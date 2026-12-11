@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}Ingresso {{ d.codigo }} — {{ d.evento }}{% endblock %}
+{% block conteudo %}
+<article class="ingresso-entrada cartao" aria-labelledby="ing-titulo">
+  {% if total > 1 %}
+  <nav class="ingresso-nav" aria-label="Ingressos do pedido">
+    {% if anterior %}<a class="botao-secundario" href="{% url 'pedidos:ingresso' anterior %}" aria-label="Ingresso anterior">‹</a>{% else %}<span></span>{% endif %}
+    <strong>{{ posicao }} de {{ total }}</strong>
+    {% if proximo %}<a class="botao-secundario" href="{% url 'pedidos:ingresso' proximo %}" aria-label="Próximo ingresso">›</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+  <p class="selo {% if ing.situacao == 'disponivel' %}selo-publicado{% elif ing.situacao == 'cancelado' %}selo-cancelado{% endif %}" role="status">{{ situacao }}</p>
+  <h1 id="ing-titulo">{{ d.evento }}</h1>
+  <p class="ingresso-sessao">{{ d.sessao }}</p>
+  {% if qr %}
+  <div class="qr-ingresso">{{ qr|safe }}</div>
+  {% elif ing.situacao == "cancelado" %}
+  <p class="aviso aviso-error">Este ingresso foi cancelado e não dá entrada.</p>
+  {% else %}
+  <p class="aviso">Pagamento confirmado. O ingresso está sendo gerado; você não precisa fazer nada.</p>
+  {% endif %}
+  <p class="codigo-curto" aria-label="Código do ingresso">{{ d.codigo }}</p>
+  <dl class="ingresso-dados">
+    <dt>Participante</dt><dd>{{ d.participante }}</dd>
+    <dt>Tipo</dt><dd>{{ d.tipo }}</dd>
+    <dt>Abertura dos portões</dt><dd>{{ d.abertura }}</dd>
+    <dt>Local</dt><dd>{{ d.local }}</dd>
+    <dt>Pedido</dt><dd>#{{ d.pedido }}</dd>
+  </dl>
+  {% if d.meia %}<p class="aviso aviso-warning">Leve o documento que comprova a meia-entrada.</p>{% endif %}
+  {% if qr %}
+  <p><a class="botao botao-largo" href="{% url 'pedidos:ingresso_pdf' d.codigo %}{% if chave %}?a={{ chave|urlencode }}{% endif %}">Baixar PDF</a></p>
+  <p class="apoio">Baixe o PDF para abrir sem internet. A primeira leitura do QR Code na portaria vale; não compartilhe.</p>
+  {% endif %}
+  {% if dono %}<p><a href="{% url 'pedidos:meus_ingressos' %}">Voltar para Meus ingressos</a></p>{% endif %}
+</article>
+{% endblock %}

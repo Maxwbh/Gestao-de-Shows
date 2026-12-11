@@ -1,0 +1,284 @@
+# O que já foi desenvolvido
+
+Telas que já funcionam na aplicação Django (`app/`), com prints reais. Os dados são fictícios e vêm do comando `dados_demo`. Atualizado em 10/12/2026.
+
+A ordem do trabalho e o que falta estão no [plano de implementação](../planejamento/plano-de-implementacao.md). O protótipo navegável continua sendo a referência de como as telas devem ficar.
+
+## Resumo
+
+| Marco | Parte | Situação |
+|---|---|---|
+| 0 | Base do projeto: Django 5.2, PostgreSQL 16, Celery + Redis (worker e beat), Docker Compose, CI (lint, migrações em dia, checagem de produção e testes) | Feito |
+| 0 | Entrar e sair do painel, rota de saúde `/saude/`, suporte técnico em `/suporte/` | Feito |
+| 1 | Perfis de acesso do painel ([HU-005](../planejamento/historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)) | Feito |
+| 1 | Meus eventos: lista, busca e `Continuar rascunho` | Feito |
+| 1 | Assistente de criação ([HU-140](../planejamento/historias/EP02-gestao-de-eventos/HU-140-assistente-de-criacao-em-etapas.md)), etapas 1 Básico ([HU-010](../planejamento/historias/EP02-gestao-de-eventos/HU-010-criar-evento.md)), 2 Data e local ([HU-015](../planejamento/historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), [HU-020](../planejamento/historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md)) e 3 Ingresso ([HU-030](../planejamento/historias/EP04-ingressos/HU-030-tipos-de-ingresso.md), [HU-032](../planejamento/historias/EP04-ingressos/HU-032-meia-entrada.md), [HU-144](../planejamento/historias/EP02-gestao-de-eventos/HU-144-criacao-rapida-de-ingressos.md)) | Feito |
+| 1 | Imagens do carrossel no Básico ([HU-145](../planejamento/historias/EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md)): até 10, capa, ordem, texto alternativo, recusa com motivo, compressão para a web | Feito, sem arrastar e soltar e sem recorte |
+| 1 | Etapa 4 Revisar e publicar: resumo, checklist em dois grupos com correção que volta direto à revisão ([HU-143](../planejamento/historias/EP02-gestao-de-eventos/HU-143-checklist-de-publicacao.md)), publicar agora ou agendar ([HU-012](../planejamento/historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md), [HU-147](../planejamento/historias/EP02-gestao-de-eventos/HU-147-agendar-publicacao-e-abertura-de-vendas.md)), público ou só por link ([HU-148](../planejamento/historias/EP02-gestao-de-eventos/HU-148-evento-visivel-so-por-link.md)), venda de kits e venda de ingressos separadas, fechadas, abertas ou por data ([HU-181](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)) | Feito |
+| 1 | Cupom de lançamento ([HU-130](../planejamento/historias/EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md)), prévia Computador/Celular ([HU-142](../planejamento/historias/EP02-gestao-de-eventos/HU-142-pre-visualizacao-da-pagina-do-evento.md)), tela "Seu evento está no ar!" e página pública do evento | Feito |
+| 1 | Tipos de entrada iniciais ([HU-171](../planejamento/historias/EP15-cadastros-da-administracao/HU-171-tipos-de-entrada-e-regras-de-meia-entrada.md)): Inteira e quatro meias de exemplo, editáveis | Feito |
+| 1 | Conta do comprador: criar conta com CPF validado e aceite dos termos, confirmação do e-mail, entrar com bloqueio após 5 erros, redefinir senha ([HU-001](../planejamento/historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md), [HU-002](../planejamento/historias/EP01-contas-e-permissoes/HU-002-login-e-recuperacao-de-senha.md)) | Feito, sem login social |
+| 1 | Vitrine sem busca ([HU-040](../planejamento/historias/EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)), página do evento com sessão e quantidades ([HU-042](../planejamento/historias/EP05-vitrine-e-descoberta/HU-042-pagina-do-evento.md)), carrinho do visitante e da conta ([HU-050](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md)), cupom por ingresso ([HU-052](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-052-aplicar-cupom.md)), participantes e política do evento ([HU-051](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-051-dados-dos-participantes.md)) | Feito |
+| 1 | Pix com QR e copia e cola, tela que muda sozinha, aviso assinado do banco, expiração pelo worker ([HU-053](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md), [HU-121](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)), pedido gratuito ([HU-120](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md)), Meus ingressos ([HU-060](../planejamento/historias/EP07-area-do-participante/HU-060-meus-ingressos.md)) | Feito, com o banco simulado |
+| 1 | Emissão do ingresso com QR assinado e PDF, um e-mail por participante, falhas registradas e retomadas pelo worker, tela Ingresso para entrada ([HU-056](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md), [HU-122](../planejamento/historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md)) | Feito, sem cópia offline no aparelho e sem carteira digital |
+| 1 | Evento só idealizado na venda dos kits: publica só com o nome, `Definir depois` na etapa Data e local, "Data e local a definir" na página, na lista e na vitrine, usos de cupons disponíveis ao escolher o local, e-mails "Data e local definidos" e "Venda de ingressos aberta" aos titulares de kit, com nova tentativa pelo worker ([HU-015](../planejamento/historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), [HU-143](../planejamento/historias/EP02-gestao-de-eventos/HU-143-checklist-de-publicacao.md), [HU-164](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-181](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)) | Feito |
+| 1 | Cadastros › Locais ([HU-020](../planejamento/historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md), [HU-177](../planejamento/historias/EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md)): lista com busca por nome e cidade e filtro por situação, cadastro completo, capacidade máxima que não fica abaixo da usada por um evento, inativar ou excluir com confirmação (em uso, só inativa), reativar revalida, auditoria, busca do endereço pelo CEP (BrasilAPI, com ViaCEP de reserva). No evento, só se escolhe o local e a capacidade do evento nele | Feito, sem foto e mapa |
+| 1 | Configurações › Produtora ([HU-003](../planejamento/historias/EP01-contas-e-permissoes/HU-003-dados-da-produtora.md)), só para o Administrador: razão social, nome fantasia, CNPJ validado, contato, endereço, site e cor de destaque, com auditoria. `Buscar CNPJ` traz os dados da Receita Federal pela BrasilAPI e `Buscar endereço` usa o CEP | Feito, sem logo e redes sociais |
+| 1 | Cliente real da Cobranca-API (`COBRANCA_API=on`): Pix pelo `POST /pix` com o txid, cancelamento pelo `PATCH`, evento assinado do gateway (`X-Signature`), só `pix.*` liquidado e confirmado pelo banco confirma o pedido. Sandbox do C6 ou produção é só configuração (`.env.exemplo`) | Feito, falta configurar o sandbox |
+| 1 | Salvamento automático, conta de recebimento e painel do evento | A fazer |
+
+São 265 testes automáticos, todos passando no CI.
+
+## Telas
+
+### Entrar
+
+Login da equipe pelo e-mail. A sessão dura 8 horas.
+
+![Tela de entrada do painel](../assets/app/APP-01-entrar.png)
+
+### Meus eventos
+
+Lista os eventos que o perfil pode ver, com sessões, local e status. O rascunho mostra a etapa em que parou e leva de volta a ela em `Continuar rascunho`; o agendado mostra quando será publicado; o publicado abre a revisão e as vendas. A busca procura por evento ou local.
+
+![Meus eventos com rascunhos e um evento publicado](../assets/app/APP-02-meus-eventos.png)
+
+### Assistente — 1. Básico
+
+Nome, classificação, descrição e as imagens do carrossel. Ao salvar, o evento nasce como rascunho e o assistente avança.
+
+As imagens: até 10, JPG, PNG ou WebP, até 5 MB, mínimo 1200×600. Arquivo recusado aparece com o motivo (ex.: "8,4 MB, acima de 5 MB") e os botões `Enviar outra versão` e `Descartar`; os outros são enviados. Cada imagem tem `Definir como capa`, setas ↑ ↓, `Excluir` e texto alternativo. O sistema reduz e regrava em WebP.
+
+![Etapa Básico com três imagens](../assets/app/APP-03-basico.png)
+
+### Assistente — 2. Data e local
+
+Cada sessão tem data, horário e local próprios; `Duplicar` copia a sessão e `Remover` só é aceito se ela não tiver vendas. Abaixo, a capacidade do evento em cada local, limitada à do local.
+
+![Etapa Data e local com duas sessões](../assets/app/APP-04-data-e-local.png)
+
+Os erros aparecem junto do campo: sessão com mesma data e horário de outra, data ou horário faltando, capacidade acima da do local.
+
+![Etapa Data e local com erros](../assets/app/APP-05-data-e-local-erros.png)
+
+Um local novo pode ser cadastrado sem sair do assistente.
+
+![Cadastro rápido de local](../assets/app/APP-06-novo-local.png)
+
+Endereço, fuso e capacidade máxima ficam em **Cadastros › Locais**; no evento só se escolhe o local e a capacidade do evento nele. A lista busca por nome e cidade e filtra por situação. O cadastro rápido do assistente aparece na lista com "complete o CEP".
+
+![Cadastros › Locais](../assets/app/APP-37-locais.png)
+
+O formulário tem nome, CEP, endereço, cidade/UF, fuso, capacidade máxima (a do alvará), acessibilidade, estacionamento e observações para o comprador. A capacidade máxima não pode ficar abaixo da que um evento usa no local. Local em uso não é excluído, só inativado, com confirmação e a lista de eventos; inativo some das novas escolhas e os eventos continuam com ele. Reativar revalida o cadastro.
+
+![Editar local em uso](../assets/app/APP-38-local-em-uso.png)
+
+`Buscar endereço` (ou sair do CEP com 8 dígitos e o endereço vazio) consulta a [BrasilAPI](https://brasilapi.com.br) e preenche endereço, bairro, cidade/UF e fuso; número e complemento ficam como estão e o cursor vai para o número. As coordenadas do CEP são guardadas para o mapa da página do evento e descartadas se o CEP mudar. Se a BrasilAPI estiver fora do ar, a busca usa o ViaCEP. CEP inexistente mostra o erro no campo; com os dois serviços fora, o aviso pede para preencher à mão. Nada é salvo até `Salvar`. O resultado fica em cache por 30 dias. A avaliação dos outros serviços da BrasilAPI está na [arquitetura](../planejamento/arquitetura.md#31-serviços-públicos-de-apoio-brasilapi).
+
+![Novo local com o endereço preenchido pelo CEP](../assets/app/APP-39-local-pelo-cep.png)
+
+### Configurações › Produtora
+
+Só o Administrador vê o menu **Configurações**. A tela guarda os dados da produtora única: razão social, nome fantasia, CNPJ numérico ou alfanumérico (o novo formato da Receita, com letras, para inscrições desde julho de 2026), com os dígitos verificadores conferidos, e-mail de contato, telefone, inscrição municipal, endereço, site e cor de destaque; cada gravação vai para a auditoria. `Buscar CNPJ` (ou sair do CNPJ com 14 dígitos e a razão social vazia) consulta a Receita Federal pela BrasilAPI (`/api/cnpj/v1`): preenche a razão social e o endereço, e o nome fantasia, o telefone e o e-mail só se estiverem vazios. O endereço da Receita vem em maiúsculas; a busca do CEP corrige a grafia. Se a situação cadastral não for ATIVA, um aviso pede para conferir com a contabilidade. O quadro de sócios da resposta não é guardado nem mostrado. CNPJ inválido não é consultado; CNPJ não encontrado mostra o erro no campo; com o serviço fora do ar, o aviso pede para preencher à mão. Nada é salvo até `Salvar`. O print usa a produtora fictícia da demonstração.
+
+![Dados da produtora](../assets/app/APP-40-produtora.png)
+
+Na venda dos kits o evento pode estar só idealizado: sem sessão, a etapa oferece `Definir depois`, que segue para Ingresso sem cadastrar data e local. A página pode ser publicada e vender kits; a venda de ingressos só abre depois de informar data, local e capacidade. Com kits vendidos, a etapa mostra "Usos de cupons disponíveis" (soma dos usos que restam nos cupons de kit; os sem limite aparecem à parte) e, com sessões, a capacidade total delas, como referência para escolher o local. Quando a 1ª sessão é cadastrada com o evento publicado, cada titular de kit recebe uma vez o e-mail "Data e local definidos". Na 1ª abertura da venda de ingressos, cada titular com usos restantes recebe "Venda de ingressos aberta", com os códigos, os usos e o link da página com o cupom (`/e/<slug>/?cupom=…`), que fica preenchido no carrinho.
+
+![Etapa Data e local com Definir depois](../assets/app/APP-34-definir-depois.png)
+
+### Assistente — 3. Ingresso
+
+Sem ingresso cadastrado, a etapa começa com duas saídas: **Configurar ingressos** ou **Configurar depois**. Configurar depois vai para a revisão; a página pode ser publicada e a venda de ingressos fica fechada até haver um ingresso.
+
+![Etapa Ingresso: configurar agora ou depois](../assets/app/APP-32-ingresso-agora-ou-depois.png)
+
+Cada modelo diz o que carrega antes da escolha: Gratuito (R$ 0,00, sem meia), Inteira + Meia (meia de 50%, todos os tipos, sem limite), Só inteira (sem meia) e Em branco (sem meia). O modelo só preenche o formulário, que mostra o essencial (nome, preço, meia ligada ou não, quantidade por sessão); o resto fica em **Mais opções**, que abre sozinho quando há erro lá dentro. Com o formulário aberto, o botão principal vira `Salvar ingresso e continuar`, e `Salvar e sair` também salva o ingresso: o que foi digitado não se perde. O resumo mostra, por sessão, quantos ingressos ficam à venda.
+
+![Etapa Ingresso com um ingresso salvo](../assets/app/APP-07-ingresso.png)
+
+Em Mais opções: descrição, meia por percentual ou valor fixo, tipos de meia aceitos, máximo de meias por sessão (a meia de idoso fica fora do máximo), limite por pedido, período de vendas e visibilidade. A quantidade por sessão fica limitada à capacidade. Ingressos salvos podem ser editados, duplicados, excluídos (se não tiverem vendas) e reordenados.
+
+![Etapa Ingresso com o modelo Inteira + Meia](../assets/app/APP-08-ingresso-modelo.png)
+
+Erros de preço e de quantidade acima da capacidade. O alerta de 40% de meias da lei é só aviso: não impede salvar.
+
+![Etapa Ingresso com erros](../assets/app/APP-09-ingresso-erros.png)
+
+### Assistente — 4. Revisar e publicar
+
+À esquerda, o resumo (capa, sessões, local, preços com o cupom de lançamento só no tipo em que ele vale) e os atalhos de edição. À direita, **O que falta**, por ação: **Para publicar a página** desativa `Publicar evento`: sem sessão (data e local a definir), só o nome; com sessões, nome e categoria, ao menos 1 imagem e sessões válidas. Evento já no ar continua no ar. **Para abrir a venda de kits** (opcional: kit e conta de recebimento) e **Para abrir a venda de ingressos** (data, local e capacidade; ao menos 1 imagem; ingresso; conta de recebimento só se houver ingresso pago; nenhum kit com desconto a definir) não bloqueiam a publicação. Sem data e local, a venda de ingressos não pode ser agendada. Abaixo, publicar agora ou agendar, visibilidade e as duas vendas, cada uma fechada, aberta ou por data, com o motivo quando não pode abrir. As datas vêm sugeridas a partir da 1ª sessão: kits 90 dias antes por 30 dias, ingressos 39 dias antes.
+
+![Etapa Revisar e publicar](../assets/app/APP-12-revisar.png)
+
+Junto ao botão, o **efeito da ação** responde "se eu publicar agora, alguém já pode comprar?": onde a página fica visível (vitrine ou só por link, agora ou na data agendada), o que acontece com cada venda (fechada, abre junto com a página, abre em tal data, ou fechada até resolver o motivo) e a frase final ("Ninguém poderá comprar ainda" ou "O público já poderá comprar ingressos"). O quadro é atualizado pelo HTMX ao mudar publicação, visibilidade ou vendas, sem salvar.
+
+![Efeito da publicação junto ao botão](../assets/app/APP-33-efeito-da-publicacao.png)
+
+Evento só idealizado: para publicar basta o nome; data, local, imagem e ingresso ficam em **Para abrir a venda de ingressos**.
+
+![Revisão de evento sem data e local](../assets/app/APP-35-revisar-sem-data-e-local.png)
+
+`Corrigir em …` abre a etapa com o campo marcado e a faixa "Corrigindo a partir da revisão"; `Salvar e voltar à revisão` volta direto ao ⓸.
+
+![Básico aberto pelo checklist, com o erro da imagem](../assets/app/APP-16-corrigir-pela-revisao.png)
+
+### Cupom de lançamento
+
+Código (com `Gerar código`), desconto em % ou R$ por ingresso e **Vale para**. Limite de usos e validade ficam em "Mais opções". O resumo mostra o efeito em cada preço antes de salvar; salvar ou fechar volta à revisão.
+
+![Novo cupom com o efeito nos preços](../assets/app/APP-13-cupom.png)
+
+### Pré-visualização
+
+`Pré-visualizar` fica no topo de todas as etapas. A prévia tem a faixa "Pré-visualização — não publicado", o link para a equipe, carrossel, sessões com lugares, estado das vendas e preços com o cupom; não permite compra. No modo Celular, a página aparece numa moldura de 390 px.
+
+![Prévia no computador](../assets/app/APP-14-previa.png)
+
+<img src="../assets/app/APP-15-previa-celular.png" alt="Prévia no modo celular" width="300">
+
+### Evento publicado
+
+Depois de publicar: link do evento, compartilhar no WhatsApp e próximos passos. Se a publicação foi agendada, a tela mostra a data e `Cancelar agendamento`; o worker publica na hora, se o checklist ainda deixar.
+
+![Seu evento está no ar](../assets/app/APP-17-publicado.png)
+
+A página pública (`/e/<slug>/`) abre o evento publicado, público ou só por link. Com as vendas fechadas, mostra os preços e o botão `Comprar` desativado; com as vendas abertas, a escolha de sessão e quantidades (veja [Compra](#compra)).
+
+![Página pública do evento](../assets/app/APP-18-pagina-do-evento.png)
+
+Sem sessão, a página mostra "Data e local a definir" e "A data e o local serão anunciados depois da venda dos kits."; a vitrine lista esses eventos depois dos que já têm data.
+
+![Página de evento com data e local a definir](../assets/app/APP-36-pagina-data-e-local-a-definir.png)
+
+### Compra
+
+A jornada do comprador, do jeito da [seção 3 do fluxo de telas](../planejamento/fluxo-de-telas.md#3-visão-do-comprador). Os prints usam a Mostra de Dança Contemporânea (Inteira R$ 50,00, meias R$ 25,00 e o cupom MOSTRA20, 20% só na Inteira).
+
+A vitrine lista os eventos publicados, públicos e com sessão futura, por data. No MVP não tem busca nem filtros.
+
+![Vitrine](../assets/app/APP-20-vitrine.png)
+
+Na página do evento, o comprador escolhe a sessão e a quantidade de cada tipo de entrada. A sessão mostra a situação em texto (Disponível, Últimos ingressos, Esgotado). Até o limite por pedido.
+
+![Página do evento com a escolha de sessão e quantidades](../assets/app/APP-21-pagina-com-compra.png)
+
+O visitante monta o carrinho sem conta. Para usar cupom ou continuar, entra ou cria a conta; o carrinho passa para a conta e o código volta preenchido.
+
+![Entrar para usar cupom](../assets/app/APP-22-entrar-para-usar-cupom.png)
+
+![Criar conta](../assets/app/APP-30-criar-conta.png)
+
+No carrinho, `Tenho um cupom` aplica o código em cada ingresso elegível que ainda não tem cupom: um cupom por ingresso. O desconto aparece por ingresso e no resumo. Nada fica reservado até `Continuar`. Para continuar, o e-mail da conta precisa estar confirmado.
+
+![Carrinho com o cupom em 2 ingressos](../assets/app/APP-23-carrinho-com-cupom.png)
+
+`Continuar` reserva os lugares por 5 minutos (ou o prazo das regras de venda) e tira os ingressos do carrinho. Em Participantes, o 1º ingresso vem com os dados da conta; cada ingresso pede nome e e-mail, e a política de cada evento do pedido precisa ser aceita. `Voltar ao carrinho` desfaz a reserva e devolve os ingressos, com os cupons.
+
+![Participantes com a política do evento](../assets/app/APP-24-participantes.png)
+
+Em Pagamento, o resumo e o Pix. Com total de R$ 0,00 (ingresso gratuito ou cupom de 100%), a tela mostra `Confirmar ingresso`, sem meio de pagamento.
+
+![Pagamento](../assets/app/APP-25-pagamento.png)
+
+`Gerar Pix` grava a cobrança antes de chamar o banco e dá 15 minutos para pagar. A tela mostra o QR Code, o código copia e cola, o valor e o horário limite, com contagem regressiva, e consulta a situação a cada 5 segundos. Se o banco recusar, aparece "Não foi possível gerar o Pix" com `Tentar de novo`; se não responder, "Gerando o Pix…", e a nova tentativa usa a mesma cobrança. Em desenvolvimento, o banco é simulado e o botão `Simular pagamento` faz o papel do aviso.
+
+![Pix aguardando pagamento](../assets/app/APP-26-pix.png)
+
+Com o aviso do banco, o pedido é confirmado e o worker emite os ingressos: cada um ganha um código curto e um QR assinado, e cada participante recebe o seu por e-mail, com o PDF anexo e um link que abre só aquele ingresso, sem precisar de conta. Enquanto isso, a tela mostra "Emitindo ingresso". Se o prazo vencer antes, a tela mostra "Sua reserva expirou", os lugares e os usos de cupom voltam, e o comprador pode pôr os mesmos ingressos de novo no carrinho.
+
+![Compra confirmada](../assets/app/APP-27-compra-confirmada.png)
+
+![Meus ingressos](../assets/app/APP-28-meus-ingressos.png)
+
+### Ingresso para entrada
+
+A tela que o participante mostra na portaria: situação (Válido para a entrada, Usado em, Cancelado ou Emitindo ingresso), QR Code, código curto para digitar, dados da sessão e `Baixar PDF`. O comprador passa de um ingresso para outro do pedido (‹ 1 de 3 ›); quem abre pelo link do e-mail vê só o seu. Cancelado ou em emissão, a tela não mostra QR. Se o e-mail falhar, Meus ingressos avisa "Não conseguimos enviar o e-mail. Seu ingresso está aqui." e o worker tenta de novo.
+
+<img src="../assets/app/APP-31-celular-ingresso.png" alt="Ingresso para entrada no celular, com QR Code e código curto" width="300">
+
+### No celular
+
+O painel, o assistente e a compra se ajustam à largura do celular; tabelas largas rolam na horizontal. No Pix, o QR Code vem antes do resumo.
+
+<p>
+<img src="../assets/app/APP-10-celular-meus-eventos.png" alt="Meus eventos no celular" width="300">
+<img src="../assets/app/APP-11-celular-ingresso.png" alt="Etapa Ingresso no celular" width="300">
+<img src="../assets/app/APP-19-celular-revisar.png" alt="Etapa Revisar e publicar no celular" width="300">
+<img src="../assets/app/APP-29-celular-pix.png" alt="Pix no celular, antes do resumo" width="300">
+</p>
+
+## Rotas
+
+| Rota | Tela |
+|---|---|
+| `/entrar/`, `/sair/` | Entrar e sair (equipe e comprador) |
+| `/painel/eventos/` | Meus eventos |
+| `/painel/eventos/novo/` | Assistente, etapa 1 de um evento novo |
+| `/painel/eventos/<id>/assistente/1/` a `4/` | Etapas Básico, Data e local, Ingresso e Revisar e publicar; `?revisao=1` abre a etapa para corrigir e voltar à revisão |
+| `/painel/eventos/<id>/assistente/4/efeito/` | Quadro do efeito da publicação, atualizado pelo HTMX (só POST) |
+| `/painel/eventos/<id>/assistente/4/cupom/` | Novo cupom de lançamento (`cupom/<id>/` edita) |
+| `/painel/eventos/<id>/previa/` | Prévia, só para a equipe (`?modo=celular`) |
+| `/painel/eventos/<id>/publicado/` | Evento publicado ou agendado |
+| `/e/<slug>/` | Página pública do evento publicado, com a compra quando as vendas estão abertas |
+| `/` | Vitrine |
+| `/criar-conta/`, `/conta/confirmar/<token>/` | Criar conta do comprador e confirmar o e-mail (link de 3 dias) |
+| `/senha/` | Redefinir senha (link de 1 hora, uso único) |
+| `/carrinho/` | Carrinho |
+| `/pedido/<número>/participantes/`, `pagamento/`, `/pedido/<número>/` | Participantes, Pagamento e pedido confirmado |
+| `/meus-ingressos/` | Meus ingressos |
+| `/ingresso/<código>/`, `/ingresso/<código>/pdf/` | Ingresso para entrada e PDF, do dono ou com o link assinado do e-mail (`?a=`) |
+| `/pagamentos/aviso/pix/` | Evento de pagamento da Cobranca-API, com assinatura HMAC no cabeçalho `X-Signature: sha256=…` (no gateway, `EVENT_WEBHOOK_URL` aponta para cá) |
+| `/saude/` | Situação da aplicação, para o monitoramento |
+| `/suporte/` | Admin do Django, só para suporte técnico |
+
+As telas funcionam sem JavaScript: cada botão envia o formulário com a sua ação. O HTMX já está incluído para as melhorias de interação.
+
+O worker publica os eventos agendados a cada minuto (`eventos.tasks.publicar_agendados`, no beat) e, também a cada minuto, expira reservas e Pix vencidos, devolvendo lugares e usos de cupom (`pedidos.tasks.expirar_vencidos`). A emissão roda depois da confirmação (`pedidos.tasks.emitir_pedido`) e, a cada 5 minutos, `pedidos.tasks.retomar_emissoes` retoma emissões paradas e e-mails que falharam. O link do e-mail usa `SITE_URL`. Para rodar sem Redis em desenvolvimento, `CELERY_EAGER=1` faz as tarefas rodarem na hora. A busca do CEP usa `BRASILAPI_URL`, `VIACEP_URL` e `CEP_TIMEOUT` (padrão 4 s). A Cobranca-API é escolhida por `COBRANCA_API` (hoje só `simulada`) e o aviso do banco é validado com `COBRANCA_AVISO_SEGREDO`. A abertura das vendas por data é calculada na hora; a cada minuto, `eventos.tasks.abrir_vendas_agendadas` só registra a 1ª abertura da venda de ingressos e manda o aviso aos titulares de kit. A cada 5 minutos, `comunicacao.tasks.retomar_avisos` tenta de novo os avisos aos titulares que falharam ou ficaram pendentes, até 5 tentativas. As imagens enviadas ficam em `MEDIA_ROOT`; em produção, o servidor web ou um armazenamento externo precisa servi-las (a definir no marco 2).
+
+## Dados de exemplo
+
+Em desenvolvimento (`DEBUG` ligado) e com o banco vazio, na pasta `app/`:
+
+```bash
+python manage.py migrate
+```
+
+```bash
+python manage.py dados_demo
+```
+
+Cria a usuária Ana (Administradora, `ana@expressar.test` / `senha-demo-123`), os locais UNIFEMM (600 lugares) e Sede da Expressar (120) e quatro eventos: Festival Expressar 2026 em rascunho na etapa ⓸, com duas sessões, ingresso Inteira + Meia, três imagens e o cupom EXPR10-K7P2 (10%, só Inteira); Recital Infantil Expressar 2026 publicado, com ingresso gratuito e venda aberta; Mostra de Dança Contemporânea Expressar publicada, com duas sessões em março de 2027 na Sede, Inteira R$ 50,00 + Meia, cupom MOSTRA20 (20%, só Inteira) e venda de ingressos aberta; e Festival Expressar 2027, só com a etapa Básico. Também cria a conta de recebimento conectada (sandbox), a política padrão dos eventos e a compradora Maria (`maria@exemplo.test`, mesma senha, e-mail confirmado). As imagens são desenhadas pelo próprio comando (sem arte de terceiros).
+
+## Testes
+
+Na pasta `app/`, com PostgreSQL:
+
+```bash
+DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
+```
+
+| Arquivo | O que cobre |
+|---|---|
+| [`test_regras.py`](../../app/tests/test_regras.py) | Regras que o banco garante: restrições, baixa atômica do estoque, vários cupons num pedido, reserva do pedido, kits, limites do ingresso por sessão, máximo de meias e limite por pedido |
+| [`test_pagamento.py`](../../app/tests/test_pagamento.py) | Confirmação × expiração, aviso de pagamento e criação do Pix, com disputa entre conexões ([HU-050](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md), [HU-053](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md)) |
+| [`test_eventos.py`](../../app/tests/test_eventos.py) | Perfis, Meus eventos, etapas Básico e Data e local (cenários da HU-015) |
+| [`test_ingressos.py`](../../app/tests/test_ingressos.py) | Tipos de entrada iniciais, dinheiro em pt-BR, modelos e o que cada um carrega, validação e lista de ingressos, etapa Ingresso na tela (configurar agora ou depois, continuar salvando o formulário aberto, Mais opções aberto no erro) |
+| [`test_compra.py`](../../app/tests/test_compra.py) | CPF, criar conta, bloqueio do login, redefinir senha, vitrine, carrinho do visitante e da conta, cupom por ingresso, reserva, participantes e política, voltar, expiração, Pix (QR, recusa, banco sem resposta, aviso assinado), pedido gratuito e Meus ingressos |
+| [`test_emissao.py`](../../app/tests/test_emissao.py) | QR assinado (adulterado é recusado), emissão com PDF e um e-mail por participante, repetição sem duplicar, falha no e-mail e na emissão com retomada, fila fora do ar, pedido gratuito, tela Ingresso para entrada, link do e-mail e acesso de outra conta |
+| [`test_evento_idealizado.py`](../../app/tests/test_evento_idealizado.py) | Evento só idealizado: usos de cupons disponíveis, e-mail "Data e local definidos" uma vez por titular (só com o evento publicado), "Venda de ingressos aberta" pelo botão e pela data (só a quem tem usos, uma vez), link com o cupom, retomada dos envios que falharam ou ficaram pendentes (até 5 tentativas), `Definir depois`, "Data e local a definir" na página, lista, revisão e vitrine |
+| [`test_publicacao.py`](../../app/tests/test_publicacao.py) | Imagens (recusa com motivo, máximo, capa e ordem), pendências por ação, efeito da publicação, publicar e agendar com o worker, janelas de venda (requisitos, por data, fechamento manual, auditoria), cupom de lançamento, telas da etapa 4, prévia e página pública |
+
+## Como atualizar os prints
+
+Com o servidor rodando com `CELERY_EAGER=1` sobre um banco recém-criado com `dados_demo` (o script altera os dados):
+
+```bash
+node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
+```
+
+```bash
+python3 prototipo/capturas/otimizar.py /tmp/prints docs/assets/app
+```
+
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-40` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.

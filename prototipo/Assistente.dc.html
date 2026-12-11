@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Assistente de criação de evento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+h1{font-weight:800;letter-spacing:-0.01em}
+:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+body{margin:0;background:#F4F7FC}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B1533; background: #F4F7FC; min-height: 1000px; position: relative">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #DDE5F2">
+    <a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #5F6C88; font-size: 14px; font-weight: 500; text-decoration: none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Sair para Meus eventos</a>
+    <strong style="font-size: 16px">{{ headTitle }}</strong>
+    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #047857">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Salvo às 14:32</span>
+  </header>
+
+  <nav aria-label="Etapas" style="background: #FFFFFF; border-bottom: 1px solid #DDE5F2">
+    <ol style="list-style: none; margin: 0 auto; max-width: 960px; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ steps }}" as="st" hint-placeholder-count="4">
+        <li style="flex: 1 1 180px">
+          <button onClick="{{ st.go }}" style="{{ st.style }}">
+            <span style="{{ st.dot }}">{{ st.mark }}</span>{{ st.label }}</button>
+        </li>
+      </sc-for>
+    </ol>
+  </nav>
+
+  <main style="max-width: 960px; margin: 0 auto; padding: 32px; box-sizing: border-box">
+
+    <sc-if value="{{ fixBanner }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; padding: 12px 16px; border-radius: 8px; background: #E6EDFA; border: 1px solid #B9C8EE; font-size: 14px; color: #1E3A8A">
+        <span><strong>Corrigindo a partir da revisão:</strong>&nbsp;{{ fixMsg }}</span>
+        <button onClick="{{ backReview }}" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Voltar à revisão</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+      <section style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 22px">
+        <div><h1 style="margin: 0 0 6px; font-family: Inter, Arial, sans-serif; font-size: 26px">Sobre o evento</h1>
+        <p style="margin: 0; color: #5F6C88; font-size: 14px">Só o nome é obrigatório para salvar o rascunho e para publicar na fase de kits, sem data e local. A categoria Base vem escolhida e a capa pode ser adicionada depois; com sessões cadastradas, a publicação exige ao menos 1 imagem.</p></div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Nome do evento *
+          <input value="{{ nomeVal }}" onInput="{{ setNome }}" aria-invalid="{{ nomeInvalid }}" style="{{ nomeStyle }}">
+          <sc-if value="{{ nomeErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 500; color: #B42318">✗ Informe o nome do evento.</span></sc-if></label>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Classificação etária
+            <select style="min-height: 48px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF"><option>Livre</option><option>16 anos</option><option>18 anos</option></select></label>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+            <span style="font-size: 14px; font-weight: 600">Imagens do evento (carrossel) *</span>
+            <span style="font-size: 13px; color: #5F6C88">{{ imgCount }} · a 1ª é a capa e a imagem de compartilhamento</span>
+          </div>
+          <sc-for list="{{ imgRows }}" as="im" hint-placeholder-count="4">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #DDE5F2; border-radius: 8px">
+              <span style="width: 20px; text-align: center; font-size: 13px; font-weight: 700; color: #5F6C88">{{ im.pos }}</span>
+              <div style="{{ im.thumb }}">{{ im.label }}</div>
+              <label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Texto alternativo
+                <input value="{{ im.alt }}" placeholder="Descreva a imagem para quem usa leitor de tela" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+                <sc-if value="{{ im.isCapa }}" hint-placeholder-val="{{ true }}">
+                  <span style="display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 999px; background: #E5F5EC; color: #047857; font-size: 13px; font-weight: 700">★ Capa</span>
+                </sc-if>
+                <sc-if value="{{ im.notCapa }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ im.capa }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Definir como capa</button>
+                </sc-if>
+                <button onClick="{{ im.up }}" aria-label="Mover para cima" style="{{ im.upStyle }}">↑</button>
+                <button onClick="{{ im.down }}" aria-label="Mover para baixo" style="{{ im.downStyle }}">↓</button>
+                <button onClick="{{ im.del }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; color: #B42318; font: inherit; font-size: 13px; cursor: pointer">Excluir</button>
+              </div>
+              <sc-if value="{{ im.noAlt }}" hint-placeholder-val="{{ false }}">
+                <span style="flex-basis: 100%; padding-left: 32px; font-size: 13px; color: #B54708">! Sem texto alternativo: leitores de tela vão anunciar só “imagem”.</span>
+              </sc-if>
+            </div>
+          </sc-for>
+          <sc-if value="{{ imgFail }}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #B42318; border-radius: 8px; background: #FFF8F8">
+              <span style="width: 20px; text-align: center; font-size: 15px; color: #B42318">✗</span>
+              <span style="flex: 1 1 260px; font-size: 14px; color: #0B1533"><strong>bastidores-ensaio-geral.jpg</strong> não foi enviada: arquivo de 8,4 MB, acima de 5 MB. Reduza a imagem e envie de novo.</span>
+              <button onClick="{{ retryImg }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Enviar outra versão</button>
+              <button onClick="{{ dropFail }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; color: #B42318; font: inherit; font-size: 13px; cursor: pointer">Descartar</button>
+            </div>
+          </sc-if>
+          <div style="border: 2px dashed #CBD5E1; border-radius: 8px; padding: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; background: #F4F7FC">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5F6C88" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="m21 16-5-5-9 9"></path></svg>
+            <span style="font-size: 14px; color: #5F6C88">Arraste imagens aqui ou <button onClick="{{ addImg }}" style="border: 0; background: none; color: #1D4ED8; font: inherit; font-weight: 600; cursor: pointer; padding: 0">selecione arquivos</button></span>
+            <span style="flex-basis: 100%; text-align: center; font-size: 12px; color: #5F6C88">Até 10 imagens · JPG, PNG ou WebP até 5 MB cada · mínimo 1200×600 · arraste as linhas ou use ↑ ↓ para reordenar</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+            <span style="font-size: 14px; font-weight: 600">Prévia: como o comprador vê o carrossel</span>
+            <button onClick="{{ toggleAuto }}" role="switch" aria-checked="{{ autoAria }}" style="{{ autoStyle }}">{{ autoLabel }}</button>
+          </div>
+          <div style="{{ heroStyle }}">
+            <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.85); font-size: 30px; font-weight: 800">{{ heroLabel }}</span>
+            <span style="position: absolute; top: 12px; left: 14px; padding: 4px 10px; border-radius: 999px; background: rgba(11,21,51,0.6); color: #FFFFFF; font-size: 12px; font-weight: 600">{{ heroPos }}</span>
+            <button onClick="{{ prevImg }}" aria-label="Imagem anterior" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); color: #0B1533; font-size: 22px; cursor: pointer">‹</button>
+            <button onClick="{{ nextImg }}" aria-label="Próxima imagem" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); color: #0B1533; font-size: 22px; cursor: pointer">›</button>
+            <div style="position: absolute; bottom: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px">
+              <sc-for list="{{ dots }}" as="d" hint-placeholder-count="4">
+                <button onClick="{{ d.go }}" aria-label="{{ d.label }}" style="{{ d.style }}"><span style="{{ d.dot }}"></span></button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Descrição
+          <textarea rows="4" style="padding: 12px 14px; border: 1px solid #CBD5E1; border-radius: 6px; resize: vertical">Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.</textarea></label>
+        <button style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>Mais opções (visibilidade e política de cancelamento)</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+        <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 26px">Data e local</h1>
+        <sc-if value="{{ pubAviso }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5"><strong>Evento publicado com vendas.</strong> Trocar o local ou a data de uma sessão não avisa os compradores, não remaneja e não reembolsa ninguém: o administrador trata isso fora do sistema.</div>
+        </sc-if>
+
+        <sc-if value="{{ escolhaData }}" hint-placeholder-val="{{ true }}">
+        <div role="radiogroup" aria-label="Data e local do evento" style="display: flex; flex-wrap: wrap; gap: 10px">
+          <button onClick="{{ escolherComData }}" role="radio" aria-checked="{{ comDataAria }}" style="{{ comDataStyle }}"><strong>Informar data e local</strong><span style="font-size: 13px; font-weight: 400; color: #5F6C88">Sessões, local e capacidade já confirmados</span></button>
+          <button onClick="{{ escolherSemData }}" role="radio" aria-checked="{{ semDataAria }}" style="{{ semDataStyle }}"><strong>Definir depois</strong><span style="font-size: 13px; font-weight: 400; color: #5F6C88">Evento só idealizado: vende kits antes de escolher local e data</span></button>
+        </div>
+        </sc-if>
+        <sc-if value="{{ semData }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="padding: 16px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font-size: 14px; line-height: 1.55; display: flex; flex-direction: column; gap: 6px">
+            <strong>Data e local a definir</strong>
+            <span>A página pode ser publicada e vender kits; a venda de ingressos só abre depois de informar data, local e capacidade.</span>
+            <span style="color: #5F6C88">A página mostra "A data e o local serão anunciados depois da venda dos kits." Depois da venda dos kits, volte a esta etapa pela edição do evento: o painel mostra os usos de cupons disponíveis para ajudar a escolher o local.</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ comData }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ kitUsosAviso }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="padding: 12px 14px; border-radius: 8px; background: #F4F7FC; border: 1px solid #DDE5F2; font-size: 14px; line-height: 1.5"><strong>{{ kitUsosTxt }}</strong><br><span style="color: #5F6C88">Referência para estimar o público, junto com a estimativa de público avulso. É só informação; não bloqueia o cadastro.</span></div>
+        </sc-if>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+            <span style="font-size: 14px; font-weight: 600">Local da {{ selTitulo }} *</span>
+            <button onClick="{{ openLocal }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Cadastrar novo local</button>
+          </div>
+          <sc-for list="{{ locRows }}" as="l" hint-placeholder-count="2">
+            <button onClick="{{ l.pick }}" role="radio" aria-checked="{{ l.aria }}" style="{{ l.style }}">
+              <span style="{{ l.radio }}"></span>
+              <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; text-align: left"><strong style="font-size: 15px; color: #0B1533">{{ l.nome }}</strong><span style="font-size: 13px; color: #5F6C88">{{ l.linha }}</span></span>
+              <span style="font-size: 14px; font-weight: 700; color: #0B1533; white-space: nowrap">{{ l.cap }}</span>
+            </button>
+          </sc-for>
+          <sc-if value="{{ newLocal }}" hint-placeholder-val="{{ false }}">
+            <div style="border: 1px solid #1D4ED8; border-radius: 8px; padding: 20px; background: #F4F7FC; display: flex; flex-direction: column; gap: 14px">
+              <div><h2 style="margin: 0 0 4px; font-size: 18px">Novo local</h2>
+              <p style="margin: 0; font-size: 13px; color: #5F6C88">Fica salvo em Cadastros › Locais e já é escolhido para este evento.</p></div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Nome *
+                  <input value="Teatro do Centro Cultural" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Endereço *
+                  <input value="Rua Exemplo, 100 — Centro" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Cidade/UF *
+                  <input value="Sete Lagoas/MG" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Capacidade (lugares) *
+                  <input value="350" inputmode="numeric" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+              </div>
+              <div style="display: flex; justify-content: flex-end; gap: 10px">
+                <button onClick="{{ closeLocal }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+                <button onClick="{{ saveLocal }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Salvar local</button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+            <span style="font-size: 14px; font-weight: 600">Sessões * ({{ sessCount }})</span>
+            <span style="font-size: 13px; color: #5F6C88">Fuso horário: America/Sao_Paulo (horário de Brasília)</span>
+          </div>
+          <sc-for list="{{ sessRows }}" as="se" hint-placeholder-count="2">
+            <div style="{{ se.box }}">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+                <strong style="font-size: 15px">{{ se.titulo }}</strong>
+                <div style="display: flex; gap: 6px">
+                  <button onClick="{{ se.dupl }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Duplicar</button>
+                  <sc-if value="{{ se.canDel }}" hint-placeholder-val="{{ true }}">
+                    <button onClick="{{ se.del }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; color: #B42318; font: inherit; font-size: 13px; cursor: pointer">Remover</button>
+                  </sc-if>
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px">
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Data *
+                  <input value="{{ se.data }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Início *
+                  <input value="{{ se.ini }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Término
+                  <input value="{{ se.fim }}" placeholder="opcional" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Abertura dos portões
+                  <input value="{{ se.port }}" placeholder="opcional" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 6px; background: #F4F7FC">
+                <span style="font-size: 14px"><strong>Local *</strong> {{ se.locNome }} · vende até <strong>{{ se.locCap }}</strong> <span style="color: #5F6C88">(capacidade do evento neste local)</span></span>
+                <button onClick="{{ se.editLoc }}" aria-pressed="{{ se.selAria }}" style="{{ se.editLocStyle }}">{{ se.editLocLbl }}</button>
+              </div>
+              <sc-if value="{{ se.dup }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 13px; font-weight: 500; color: #B42318">✗ {{ se.dupMsg }}</span>
+              </sc-if>
+              <sc-if value="{{ se.temVend }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 13px; color: #5F6C88">{{ se.vendTxt }}</span>
+              </sc-if>
+              <sc-if value="{{ se.falta }}" hint-placeholder-val="{{ false }}">
+                <div role="alert" style="padding: 12px 14px; border-radius: 6px; background: #B42318; color: #FFFFFF; font-size: 14px; font-weight: 600; line-height: 1.45">⚠ {{ se.faltaMsg }}</div>
+              </sc-if>
+            </div>
+          </sc-for>
+          <button onClick="{{ addSessao }}" style="align-self: flex-start; min-height: 44px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0">+ Adicionar sessão</button>
+          <span style="font-size: 13px; color: #5F6C88">Cada sessão muda a data, o horário e o local; o resto é igual para todas. A data precisa estar no futuro e não pode repetir data e horário de outra sessão.</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 14px; font-weight: 600">Capacidade do evento em cada local *</span>
+          <sc-for list="{{ capRows }}" as="c" hint-placeholder-count="2">
+            <div style="{{ c.box }}">
+              <label style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px"><strong style="flex: 1 1 240px">{{ c.nome }}</strong>
+                <input value="{{ c.valor }}" onInput="{{ c.set }}" inputmode="numeric" aria-invalid="{{ c.aria }}" style="{{ c.input }}"> <span style="color: #5F6C88">lugares · máx. {{ c.max }} do local</span></label>
+              <sc-if value="{{ c.over }}" hint-placeholder-val="{{ false }}">
+                <span role="alert" style="font-size: 13px; font-weight: 500; color: #B42318">✗ {{ c.msg }}</span>
+              </sc-if>
+            </div>
+          </sc-for>
+          <span style="font-size: 13px; color: #5F6C88">O local tem a capacidade máxima. O evento usa a sua capacidade em cada local (padrão: a do local; não pode passar dela), igual para todas as sessões ali, cada uma com estoque próprio.</span>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 8px; background: #E6EDFA">
+          <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px; font-size: 14px"><strong style="color: #1E3A8A">1 ingresso do espetáculo, em qualquer lugar</strong><span style="color: #5F6C88">{{ locInfo }}</span></div>
+        </div>
+        </sc-if>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+        <div><h1 style="margin: 0 0 6px; font-family: Inter, Arial, sans-serif; font-size: 26px">Ingresso</h1>
+        <p style="margin: 0; color: #5F6C88; font-size: 14px">Cadastre os ingressos do evento. Os modelos preenchem o formulário; você revisa e salva.</p>
+        <p style="margin: 6px 0 0; display: inline-block; padding: 4px 10px; border-radius: 999px; background: #E6EDFA; color: #1E3A8A; font-size: 13px; font-weight: 600">Vale igual para todas as sessões</p></div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 14px; font-weight: 600">Comece por um modelo</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button onClick="{{ modelGratuito }}" style="{{ chipGratuito }}">Gratuito</button>
+            <button onClick="{{ addTicket }}" style="{{ chipInteiraMeia }}">Inteira + Meia</button>
+            <button onClick="{{ modelSoInteira }}" style="{{ chipSoInteira }}">Só inteira</button>
+          </div>
+        </div>
+
+        <div style="border: 1px solid #DDE5F2; border-radius: 8px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; background: #F4F7FC; border-radius: 8px 8px 0 0">
+            <strong style="font-size: 14px; color: #5F6C88">Ingressos do evento ({{ ticketCount }})</strong>
+            <button onClick="{{ newTicket }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Novo ingresso</button>
+          </div>
+          <sc-for list="{{ ticketRows }}" as="t" hint-placeholder-count="1">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; border-top: 1px solid #DDE5F2">
+              <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 2px">
+                <strong style="font-size: 15px">{{ t.nome }}</strong>
+                <span style="font-size: 14px">{{ t.precos }}</span>
+                <span style="font-size: 13px; color: #5F6C88">{{ t.detalhe }}</span>
+              </div>
+              <span style="{{ t.visStyle }}">{{ t.vis }}</span>
+              <button onClick="{{ t.edit }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Editar</button>
+              <button onClick="{{ t.dup }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Duplicar</button>
+              <button onClick="{{ t.del }}" title="Só é possível excluir enquanto não houver vendas" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; color: #B42318; font: inherit; font-size: 13px; cursor: pointer">Excluir</button>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noTickets }}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; padding: 20px 16px; border-top: 1px solid #DDE5F2; color: #5F6C88; font-size: 14px">Nenhum ingresso ainda. Escolha um modelo acima ou clique em + Novo ingresso.</p>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{ formOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="region" aria-label="{{ fv.titulo }}" style="border: 1px solid #1D4ED8; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+              <h2 style="margin: 0; font-size: 20px">{{ fv.titulo }}</h2>
+              <span style="font-size: 13px; color: #5F6C88">{{ fv.origem }}</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Nome do ingresso *
+                <input value="{{ fv.nome }}" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Preço da inteira (R$) *
+                <input value="{{ fv.inteira }}" inputmode="decimal" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px">
+                <span style="font-size: 13px; font-weight: 400; color: #5F6C88">Preço único do ingresso. O administrador pode alterá-lo depois (fica na auditoria).</span></label>
+            </div>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Descrição curta
+              <input value="{{ fv.desc }}" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+
+            <div style="border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+                <span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px">Meia-entrada</strong><span style="font-size: 13px; color: #5F6C88">Configurável. Lei 12.933/2013: referência de 40% por sessão (só alerta).</span></span>
+                <button onClick="{{ toggleMeia }}" role="switch" aria-checked="{{ fv.meiaAria }}" style="{{ fv.meiaSwitch }}">{{ fv.meiaSwitchLbl }}</button>
+              </div>
+              <sc-if value="{{ fv.meia }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <span style="font-size: 13px; font-weight: 600">Tipos de meia aceitos</span>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <sc-for list="{{ meiaTipos }}" as="mt" hint-placeholder-count="5">
+                      <button onClick="{{ mt.toggle }}" aria-pressed="{{ mt.aria }}" style="{{ mt.style }}">{{ mt.mark }} {{ mt.l }}</button>
+                    </sc-for>
+                  </div>
+                  <span style="font-size: 13px; font-weight: 600">Regra de preço</span>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <button onClick="{{ regra50 }}" style="{{ fv.regra50Style }}">50% da inteira (padrão)</button>
+                    <button onClick="{{ regraFixo }}" style="{{ fv.regraFixoStyle }}">Valor fixo</button>
+                  </div>
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+                    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Preço da meia (R$)
+                      <input value="{{ fv.meiaPreco }}" style="{{ fv.meiaPrecoStyle }}"></label>
+                    <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Meias por sessão
+                      <span style="display: flex; gap: 6px">
+                        <button onClick="{{ meiaMenos }}" aria-label="Diminuir meias" style="width: 44px; min-height: 44px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">−</button>
+                        <input value="{{ fv.meiaQtd }}" placeholder="Sem limite" inputmode="numeric" style="flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px">
+                        <button onClick="{{ meiaMais }}" aria-label="Aumentar meias" style="width: 44px; min-height: 44px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 18px; cursor: pointer">+</button>
+                      </span>
+                      <sc-if value="{{ fv.temLimMeia }}" hint-placeholder-val="{{ false }}"><button onClick="{{ meiaSemLimite }}" style="align-self: flex-start; min-height: 32px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0">Sem limite</button></sc-if>
+                      <span style="font-size: 12px; font-weight: 400; color: #5F6C88">Opcional. Vazio = sem limite. O 40% da lei é só alerta. O máximo de Meias não vale para a meia de idoso (60+).</span></div>
+                  </div>
+                  <sc-if value="{{ fv.meiaBaixa }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding: 12px 14px; border-radius: 6px; background: #FFF4D6; color: #B54708; font-size: 14px">! {{ fv.meiaMsg }}</div>
+                  </sc-if>
+                  <sc-if value="{{ fv.meiaOk }}" hint-placeholder-val="{{ true }}">
+                    <div style="display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 6px; background: #E5F5EC; color: #047857; font-size: 14px">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{{ fv.meiaMsg }}</div>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ fv.semMeia }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 13px; color: #B54708">! Sem meia-entrada: use só em evento gratuito ou isento por lei.</span>
+              </sc-if>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Quantidade por sessão *
+                <input value="{{ fv.qtd }}" inputmode="numeric" style="{{ fv.qtdStyle }}">
+                <span style="font-size: 12px; font-weight: 400; color: #5F6C88">{{ fv.qtdHint }}</span></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Limite por pedido
+                <input value="{{ fv.limite }}" inputmode="numeric" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px">
+                <span style="font-size: 12px; font-weight: 400; color: #5F6C88">Padrão: 6 ingressos</span></label>
+            </div>
+            <sc-if value="{{ fv.qtdOver }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 12px 14px; border-radius: 6px; background: #FDECEC; color: #B42318; font-size: 14px">✗ {{ fv.qtdMsg }}</div>
+            </sc-if>
+
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <span style="font-size: 14px; font-weight: 600">Período de vendas</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <button onClick="{{ periodoVenda }}" style="{{ fv.periodoVendaStyle }}">Segue a abertura da venda de ingressos</button>
+                <button onClick="{{ periodoProprio }}" style="{{ fv.periodoProprioStyle }}">Datas próprias</button>
+              </div>
+              <sc-if value="{{ fv.periodoSegue }}" hint-placeholder-val="{{ true }}">
+                <span style="font-size: 13px; color: #5F6C88">Abre e fecha junto com a venda de ingressos do evento (por botão ou data, no Painel do evento).</span>
+              </sc-if>
+              <sc-if value="{{ fv.periodoProprio }}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Início das vendas
+                    <input value="18/10/2026 10:00" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Fim das vendas
+                    <input value="Início de cada sessão" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                </div>
+              </sc-if>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <span style="font-size: 14px; font-weight: 600">Visibilidade</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <button onClick="{{ setVisivel }}" style="{{ fv.visStyle }}">Visível na página</button>
+                <button onClick="{{ setOculto }}" style="{{ fv.ocultoStyle }}">Oculto (só com link)</button>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; border-top: 1px solid #DDE5F2; padding-top: 16px">
+              <button onClick="{{ closeForm }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+              <button onClick="{{ saveTicket }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Salvar ingresso</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px">
+            <caption style="text-align: left; padding: 12px 16px 4px; font-weight: 600">Resumo por sessão</caption>
+            <thead><tr style="background: #F4F7FC; text-align: left; color: #5F6C88">
+              <th style="padding: 12px 16px; font-weight: 600">Sessão</th><th style="padding: 12px 16px; font-weight: 600">Capacidade</th><th style="padding: 12px 16px; font-weight: 600">Ingressos à venda</th><th style="padding: 12px 16px; font-weight: 600">Meias (máx.)</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ resumoSessoes }}" as="r" hint-placeholder-count="2">
+                <tr style="border-top: 1px solid #DDE5F2"><td style="padding: 12px 16px; font-weight: 500">{{ r.sessao }}</td><td style="padding: 12px 16px">{{ r.cap }}</td><td style="{{ r.qtdStyle }}">{{ r.qtd }}</td><td style="padding: 12px 16px">{{ r.meias }}</td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+          <p style="margin: 0; padding: 12px 16px; border-top: 1px solid #DDE5F2; color: #5F6C88; font-size: 13px">Cada sessão tem o próprio estoque. Inteira e Meia dividem os mesmos lugares, sem lugar marcado. Os limites se combinam: a venda para quando chega a capacidade da sessão ou o máximo de Meias, o que vier primeiro. O máximo de Meias não reserva lugares para a Meia.</p>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+      <section style="display: flex; flex-wrap: wrap; gap: 20px">
+        <div style="flex: 999 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+          <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 26px">Revisar e publicar</h1>
+          <div style="display: flex; gap: 16px; align-items: flex-start">
+            <div style="{{ capaThumb }}">{{ imgCountShort }}</div>
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #5F6C88">
+              <strong style="font-size: 17px; color: #0B1533">Festival Expressar 2026 — Além da Terra do Nunca</strong>
+              <span>{{ sessResumo }} · {{ locResumo }}</span>
+              <span>{{ ticketSummary }}</span>
+            </div>
+          </div>
+          <div style="border: 1px solid #DDE5F2; border-radius: 8px; overflow: hidden">
+            <sc-for list="{{ priceRows }}" as="p" hint-placeholder-count="2">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #DDE5F2; font-size: 14px">
+                <span>{{ p.tipo }}</span>
+                <span><span style="{{ p.baseStyle }}">{{ p.base }}</span> <strong style="color: #047857">{{ p.final }}</strong> <span style="font-size: 12px; color: #5F6C88">{{ p.nota }}</span></span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button onClick="{{ go1 }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Editar básico</button>
+            <button onClick="{{ go2 }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Editar data e local</button>
+            <button onClick="{{ go3 }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Editar ingressos</button>
+          </div>
+          <div style="border-top: 1px solid #DDE5F2; padding-top: 16px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 14px; font-weight: 600">Promoção (opcional)</span>
+            <sc-if value="{{ noCoupon }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ openCupom }}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px dashed #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Criar cupom de lançamento</button>
+            </sc-if>
+            <sc-if value="{{ hasCoupon }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 6px; background: #E6EDFA; font-size: 14px; color: #1E3A8A"><span style="flex: 1 1 260px"><strong>{{ couponCode }}</strong> · 10% · vale para {{ valeLabel }} · sem limite de usos</span>
+                <button onClick="{{ openCupom }}" style="min-height: 36px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0">Editar cupom</button></div>
+            </sc-if>
+          </div>
+          <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px">
+            <legend style="font-weight: 600; margin-bottom: 6px">Publicação</legend>
+            <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="pub" checked> Agora</label>
+            <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="pub"> Agendar</label>
+          </fieldset>
+          <div style="border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+            <strong style="font-size: 15px">Depois de publicar · cada parte tem o próprio estado (HU-181)</strong>
+            <sc-for list="{{ estados }}" as="es" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 1px solid #EEF2F8">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px"><strong>{{ es.t }}</strong><span style="{{ es.badge }}">{{ es.estado }}</span></div>
+                <span style="color: #5F6C88; font-size: 13px">{{ es.det }}</span>
+                <sc-if value="{{ es.temBloq }}" hint-placeholder-val="{{ false }}"><span style="color: #B54708; font-size: 13px; font-weight: 500">! {{ es.bloq }}</span></sc-if>
+              </div>
+            </sc-for>
+            <span style="font-size: 13px; color: #5F6C88"><sc-if value="{{ sugestaoDatas }}" hint-placeholder-val="{{ true }}">Sugestão de datas: kits abrem 90 dias antes da 1ª sessão por 30 dias; ingressos abrem 30 a 40 dias antes. </sc-if>Agendada = abre sozinha na data; Aberta = à venda agora; Fechada = não vende.</span>
+          </div>
+        </div>
+        <aside style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px; align-self: flex-start">
+          <h2 style="margin: 0; font-size: 16px">Checklist</h2>
+          <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88">Para publicar</span>
+          <sc-for list="{{ checks }}" as="c" hint-placeholder-count="5">
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+              <span style="{{ c.style }}">{{ c.icon }} {{ c.label }}</span>
+              <sc-if value="{{ c.pending }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ c.fix }}" style="align-self: flex-start; min-height: 36px; padding: 0 10px; margin-left: 20px; border: 0; border-radius: 6px; background: #FDECEC; color: #B42318; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ c.action }}</button>
+              </sc-if>
+            </div>
+          </sc-for>
+          <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88; margin-top: 6px">Para abrir as vendas</span>
+          <span style="font-size: 13px; color: #5F6C88">Não bloqueiam a publicação. Cada venda só abre quando os itens dela estiverem prontos.</span>
+          <div style="font-size: 14px; display: flex; flex-direction: column; gap: 4px">
+            <span style="{{ bankCheck.style }}">{{ bankCheck.icon }} Conta de recebimento · kits e ingressos pagos</span>
+            <sc-if value="{{ bankCheck.pending }}" hint-placeholder-val="{{ false }}">
+              <a href="Configuracoes.dc.html" onClick="{{ setBank }}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; margin-left: 20px; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font-size: 13px; font-weight: 600; text-decoration: none">Abrir Configurações › Conta</a>
+            </sc-if>
+          </div>
+          <div style="font-size: 14px; display: flex; flex-direction: column; gap: 4px">
+            <span style="{{ kitCheck.style }}">{{ kitCheck.icon }} Ao menos 1 kit · venda de kits</span>
+            <a href="Kits.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; margin-left: 20px; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font-size: 13px; font-weight: 600; text-decoration: none">Criar kit (também depois de publicar)</a>
+          </div>
+          <sc-if value="{{ dataLocalPend }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 14px; display: flex; flex-direction: column; gap: 4px">
+              <span style="color: #B54708; font-weight: 500">! Data, local e capacidade · venda de ingressos</span>
+              <button onClick="{{ go2 }}" style="align-self: flex-start; min-height: 36px; padding: 0 10px; margin-left: 20px; border: 0; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Corrigir em Data e local (também depois de publicar)</button>
+            </div>
+          </sc-if>
+          <div style="font-size: 14px; display: flex; flex-direction: column; gap: 4px">
+            <span style="{{ tktCheck.style }}">{{ tktCheck.icon }} Ao menos 1 ingresso · venda de ingressos</span>
+            <sc-if value="{{ tktCheck.pending }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ go3 }}" style="align-self: flex-start; min-height: 36px; padding: 0 10px; margin-left: 20px; border: 0; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ir para Ingresso</button>
+            </sc-if>
+          </div>
+          <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88; margin-top: 6px">Recomendados</span>
+          <div style="font-size: 14px; color: #B54708">! Descrição com menos de 200 caracteres
+            <button onClick="{{ go1 }}" style="display: block; min-height: 36px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0 0 0 14px">Ir para Básico</button></div>
+          <sc-if value="{{ altFaltando }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 14px; color: #B54708">! {{ altMsg }}
+              <button onClick="{{ go1 }}" style="display: block; min-height: 36px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0 0 0 14px">Ir para Básico</button></div>
+          </sc-if>
+        </aside>
+      </section>
+    </sc-if>
+
+    <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px">
+      <sc-if value="{{ notFirst }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ back }}" style="min-height: 48px; padding: 0 20px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">← Voltar</button>
+      </sc-if>
+      <div style="flex: 1"></div>
+      <button onClick="{{ openPreview }}" style="min-height: 48px; padding: 0 20px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Pré-visualizar</button>
+      <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ next }}" style="min-height: 48px; padding: 0 24px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Próximo →</button>
+      </sc-if>
+      <sc-if value="{{ canPublish }}" hint-placeholder-val="{{ false }}">
+        <a href="Publicado.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 6px; background: #047857; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">Publicar evento</a>
+      </sc-if>
+      <sc-if value="{{ blocked }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+          <button disabled style="min-height: 48px; padding: 0 24px; border: 0; border-radius: 6px; background: #CBD5E1; color: #5F6C88; font: inherit; font-size: 15px; font-weight: 600">Publicar evento</button>
+          <span style="font-size: 13px; color: #B42318">{{ blockedMsg }}</span>
+        </div>
+      </sc-if>
+    </footer>
+  </main>
+
+  <sc-if value="{{ cupom }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; justify-content: flex-end">
+      <div role="dialog" aria-label="Novo cupom" style="width: 100%; max-width: 420px; background: #FFFFFF; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px">Novo cupom</h2>
+          <button onClick="{{ closeCupom }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+        <span style="font-size: 14px; color: #047857">✓ Evento: Festival Expressar 2026 — {{ sessCurta }}</span>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Código *
+          <span style="display: flex; gap: 8px"><input value="{{ couponCode }}" style="flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; text-transform: uppercase"><button onClick="{{ genCode }}" style="min-height: 44px; padding: 0 12px; border: 1px solid #1D4ED8; border-radius: 8px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Gerar código</button></span></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Desconto (%) *
+          <input value="10" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px"></label>
+        <div role="radiogroup" aria-label="Vale para" style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 14px; font-weight: 600">Vale para *</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button onClick="{{ valeAmbas }}" role="radio" aria-checked="{{ valeAmbasAria }}" style="{{ valeAmbasStyle }}">Inteira e Meia</button>
+            <button onClick="{{ valeInteira }}" role="radio" aria-checked="{{ valeInteiraAria }}" style="{{ valeInteiraStyle }}">Só Inteira</button>
+            <button onClick="{{ valeMeia }}" role="radio" aria-checked="{{ valeMeiaAria }}" style="{{ valeMeiaStyle }}">Só Meia</button>
+          </div>
+        </div>
+        <div style="background: #F4F7FC; border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 1.5">{{ couponTexto }}<br><strong>{{ couponExemplo }}</strong><br><span style="color: #B54708">! Sem limite de usos.</span></div>
+        <div style="flex: 1"></div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button onClick="{{ closeCupom }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+          <button onClick="{{ saveCupom }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Salvar cupom</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ preview }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: #FFFFFF; display: flex; flex-direction: column">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; background: #FFF4D6; border-bottom: 1px solid #E8D9A8; font-size: 14px; font-weight: 600; color: #6B4E00">PRÉ-VISUALIZAÇÃO — NÃO PUBLICADO
+        <span style="display: flex; gap: 6px"><button onClick="{{ prevDesk }}" aria-pressed="{{ prevDeskAria }}" style="{{ prevDeskStyle }}">Computador</button><button onClick="{{ prevMob }}" aria-pressed="{{ prevMobAria }}" style="{{ prevMobStyle }}">Celular</button></span>
+        <button onClick="{{ closePreview }}" style="min-height: 40px; padding: 0 16px; border: 1px solid #6B4E00; border-radius: 8px; background: transparent; color: #6B4E00; font: inherit; font-weight: 600; cursor: pointer">Fechar prévia</button></div>
+      <div style="{{ prevFrame }}">
+      <div style="{{ previewHero }}">
+        <span style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.7); font-size: 26px; font-weight: 800">{{ heroLabel }}</span>
+        <span style="position: absolute; top: 16px; right: 24px; padding: 4px 10px; border-radius: 999px; background: rgba(11,21,51,0.6); color: #FFFFFF; font-size: 12px; font-weight: 600">{{ heroPos }}</span>
+        <button onClick="{{ prevImg }}" aria-label="Imagem anterior" style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); color: #0B1533; font-size: 24px; cursor: pointer">‹</button>
+        <button onClick="{{ nextImg }}" aria-label="Próxima imagem" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); color: #0B1533; font-size: 24px; cursor: pointer">›</button>
+        <h1 style="{{ prevH1 }}">{{ nomeVal }}</h1>
+        <div style="position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px">
+          <sc-for list="{{ dots }}" as="d" hint-placeholder-count="4">
+            <button onClick="{{ d.go }}" aria-label="{{ d.label }}" style="{{ d.style }}"><span style="{{ d.dot }}"></span></button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="max-width: 960px; width: 100%; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px">
+        <div style="flex: 999 1 400px; font-size: 15px; color: #5F6C88; line-height: 1.6"><p style="margin: 0 0 8px"><strong style="color: #0B1533">{{ sessPreview }}</strong> · {{ locCidade }}</p><p style="margin: 0 0 16px">Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.</p><section aria-label="Política de cancelamento" style="padding: 14px 16px; border: 1px solid #DDE5F2; border-radius: 8px; font-size: 14px; color: #0B1533"><strong style="display: block; margin-bottom: 4px">Política de cancelamento</strong><span style="color: #5F6C88">Reembolso em até 7 dias da compra e até 48 h antes da sessão. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.)</span></section></div>
+        <div style="flex: 1 1 260px; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong>Ingressos</strong>
+          <span role="status" style="padding: 8px 10px; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font-size: 13px">{{ prevSale }}</span>
+          <sc-if value="{{ comData }}" hint-placeholder-val="{{ true }}">
+          <span style="font-size: 13px; font-weight: 600; color: #5F6C88">1. Escolha a sessão</span>
+          <sc-for list="{{ prevSess }}" as="ps" hint-placeholder-count="2">
+            <div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid #DDE5F2; border-radius: 6px"><span>{{ ps.label }}</span><span style="color: #047857; font-weight: 600">{{ ps.livre }}</span></div>
+          </sc-for>
+          <span style="font-size: 13px; font-weight: 600; color: #5F6C88">2. Inteira ou Meia</span>
+          <sc-for list="{{ priceRows }}" as="p" hint-placeholder-count="2">
+            <div style="display: flex; justify-content: space-between; gap: 8px"><span>{{ p.tipoCurto }}</span><span><span style="{{ p.baseStyle }}">{{ p.base }}</span> <strong style="color: #047857">{{ p.final }}</strong></span></div>
+          </sc-for>
+          <sc-if value="{{ hasCoupon }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; color: #1E3A8A">Com o cupom {{ couponCode }} (vale para {{ valeLabel }})</span>
+          </sc-if>
+          </sc-if>
+          <sc-if value="{{ semData }}" hint-placeholder-val="{{ false }}"><span style="color: #5F6C88; line-height: 1.45">A compra de ingressos abre depois que a data e o local forem definidos. Quem comprou kit recebe um e-mail.</span></sc-if>
+          <sc-if value="{{ noTickets }}" hint-placeholder-val="{{ false }}"><span style="color: #5F6C88">Nenhum ingresso cadastrado</span></sc-if>
+          <span style="font-size: 13px; color: #5F6C88; line-height: 1.45">Crianças até 2 anos não pagam e não precisam de ingresso (no colo do responsável).</span>
+          <button disabled style="min-height: 48px; border: 0; border-radius: 6px; background: #CBD5E1; color: #5F6C88; font: inherit; font-weight: 600">Comprar (desativado na prévia)</button></div>
+      </div>
+      </div>
+    </div>
+  </sc-if>
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; border-top: 1px solid #DDE5F2; background: #FFFFFF; font-size: 13px; color: #5F6C88"><span style="display: flex; align-items: center; gap: 10px"><strong style="color: #0D1B4B">Gestão de Shows</strong><span>um projeto</span><span style="padding: 10px; margin: -10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144.10 40.54" height="28" style="height:28px;width:auto;display:block" focusable="false" role="img" aria-label="M&amp;S do Brasil"><g transform="scale(0.8445) translate(-4,-8)"><path fill-rule="evenodd" d="M26.59 55.41 L26.89 55.66 L27.23 55.85 L27.61 55.96 L28 56 L28.39 55.96 L28.77 55.85 L29.11 55.66 L29.41 55.41 L38.59 46.24 L35.76 43.41 L28 51.17 L8.83 32 L28 12.83 L47.17 32 L41.41 37.76 L44.24 40.59 L51.41 33.41 L51.66 33.11 L51.85 32.77 L51.96 32.39 L52 32 L51.96 31.61 L51.85 31.23 L51.66 30.89 L51.41 30.59 L29.41 8.59 L29.11 8.34 L28.77 8.15 L28.39 8.04 L28 8 L27.61 8.04 L27.23 8.15 L26.89 8.34 L26.59 8.59 L4.59 30.59 L4.34 30.89 L4.15 31.23 L4.04 31.61 L4 32 L4.04 32.39 L4.15 32.77 L4.34 33.11 L4.59 33.41 Z" fill="#0D1B4B"/><path fill-rule="evenodd" d="M50.59 55.41 L50.89 55.66 L51.23 55.85 L51.61 55.96 L52 56 L52.39 55.96 L52.77 55.85 L53.11 55.66 L53.41 55.41 L75.41 33.41 L75.66 33.11 L75.85 32.77 L75.96 32.39 L76 32 L75.96 31.61 L75.85 31.23 L75.66 30.89 L75.41 30.59 L53.41 8.59 L53.11 8.34 L52.77 8.15 L52.39 8.04 L52 8 L51.61 8.04 L51.23 8.15 L50.89 8.34 L50.59 8.59 L41.41 17.76 L44.24 20.59 L52 12.83 L71.17 32 L52 51.17 L32.83 32 L38.59 26.24 L35.76 23.41 L28.59 30.59 L28.34 30.89 L28.15 31.23 L28.04 31.61 L28 32 L28.04 32.39 L28.15 32.77 L28.34 33.11 L28.59 33.41 Z" fill="#0891B2"/></g><g transform="translate(70.80,0)"><g transform="translate(0,24.74)"><path d="M2.06 0H6.38V-12.62C6.38 -14.28 6.29 -16.85 6.24 -19.29C7.11 -16.62 7.94 -14.06 8.45 -12.62L13.2 0H16.78L21.5 -12.62C22.03 -14.13 22.88 -16.85 23.76 -19.64C23.69 -17.1 23.61 -14.36 23.61 -12.62V0H27.92V-24.74H21.58L16.85 -11.74C16.4 -10.36 15.61 -7.89 15.02 -5.96C14.44 -7.89 13.65 -10.36 13.18 -11.74L8.37 -24.74H2.06Z" fill="#0D1B4B"/><path transform="translate(29.98)" d="M9.16 0.35C11.49 0.35 13.86 -0.43 15.52 -1.83L17.12 0H21.73L18.11 -4.25C19.57 -6.21 20.25 -8.77 20.25 -11.57H16.58C16.58 -10.03 16.19 -8.57 15.51 -7.3L10.94 -12.67L12.55 -13.83C14.73 -15.42 15.84 -17.32 15.84 -19.44C15.84 -22.63 13.33 -25.02 9.58 -25.02C5.71 -25.02 3.1 -22.5 3.1 -18.99C3.1 -17 3.97 -15.42 5.73 -13.2C2.32 -10.74 1.05 -9.13 1.05 -6.57C1.05 -2.56 4.25 0.35 9.16 0.35ZM13.18 -4.52C12.04 -3.64 10.69 -3.12 9.35 -3.12C7.02 -3.12 5.21 -4.73 5.21 -6.72C5.21 -8.04 5.98 -9.01 7.54 -10.18L7.99 -10.51ZM8.75 -15.27C7.45 -16.88 6.91 -17.83 6.91 -18.91C6.91 -20.5 8.05 -21.55 9.58 -21.55C11.14 -21.55 12.19 -20.49 12.19 -19.22C12.19 -18.29 11.65 -17.3 10.41 -16.42Z" fill="#0891B2"/><path transform="translate(51.55)" d="M11.01 0.4C16.87 0.4 20.54 -2.52 20.54 -7.14C20.54 -10.77 18.23 -12.92 13.1 -14.06L10.59 -14.64C7.37 -15.39 6.09 -16.32 6.09 -17.98C6.09 -20 8.04 -21.42 10.77 -21.42C13.66 -21.42 15.56 -19.84 15.74 -17.23H19.91C19.76 -22.15 16.32 -25.13 10.79 -25.13C5.33 -25.13 1.69 -22.18 1.69 -17.76C1.69 -14.29 3.97 -12.12 8.92 -10.99L11.57 -10.39C14.88 -9.63 16.17 -8.62 16.17 -6.87C16.17 -4.7 14.13 -3.3 11.04 -3.3C7.6 -3.3 5.54 -5.08 5.51 -8.07H1.21C1.21 -2.77 4.88 0.4 11.01 0.4Z" fill="#0D1B4B"/></g><path transform="translate(0.80,40.54)" d="M3.35 0C5.68 0 7.05 -1.44 7.05 -3.83C7.05 -6.2 5.68 -7.64 3.4 -7.64H0.77V0ZM2.14 -1.18V-6.45H3.32C4.89 -6.45 5.7 -5.58 5.7 -3.83C5.7 -2.07 4.89 -1.18 3.29 -1.18ZM13.67 0.1C15.67 0.1 17.18 -1.35 17.18 -3.81C17.18 -6.29 15.67 -7.74 13.67 -7.74C11.67 -7.74 10.16 -6.29 10.16 -3.81C10.16 -1.35 11.67 0.1 13.67 0.1ZM13.67 -1.12C12.42 -1.12 11.54 -2.08 11.54 -3.81C11.54 -5.56 12.42 -6.52 13.67 -6.52C14.92 -6.52 15.8 -5.57 15.8 -3.81C15.8 -2.07 14.92 -1.12 13.67 -1.12ZM25.22 0H28.3C30.05 0 30.91 -0.89 30.91 -2.08C30.91 -3.24 30.09 -3.91 29.28 -3.95V-4.03C30.02 -4.2 30.61 -4.73 30.61 -5.66C30.61 -6.79 29.8 -7.64 28.14 -7.64H25.22ZM26.59 -1.14V-3.39H28.13C28.99 -3.39 29.52 -2.87 29.52 -2.18C29.52 -1.58 29.1 -1.14 28.09 -1.14ZM26.59 -4.38V-6.5H28C28.82 -6.5 29.24 -6.07 29.24 -5.48C29.24 -4.8 28.69 -4.38 27.97 -4.38ZM34.2 0H35.56V-2.8H36.99L38.49 0H40.03L38.37 -3.04C39.27 -3.39 39.74 -4.16 39.74 -5.19C39.74 -6.65 38.81 -7.64 37.05 -7.64H34.2ZM35.56 -3.94V-6.49H36.84C37.88 -6.49 38.34 -6.01 38.34 -5.19C38.34 -4.38 37.88 -3.94 36.85 -3.94ZM42.58 0H44.08L44.71 -1.89H47.56L48.21 0H49.72L46.99 -7.64H45.25ZM45.07 -2.99 45.39 -3.97C45.6 -4.65 45.84 -5.51 46.11 -6.57C46.39 -5.52 46.63 -4.67 46.86 -3.97L47.19 -2.99ZM55.47 0.12C57.29 0.12 58.36 -0.8 58.36 -2.14C58.36 -3.48 57.25 -4.07 56.12 -4.34L55.4 -4.52C54.78 -4.68 54.1 -4.93 54.1 -5.57C54.1 -6.15 54.62 -6.58 55.48 -6.58C56.31 -6.58 56.86 -6.2 56.93 -5.55H58.26C58.22 -6.82 57.14 -7.74 55.51 -7.74C53.91 -7.74 52.72 -6.84 52.72 -5.49C52.72 -4.41 53.47 -3.77 54.75 -3.44L55.61 -3.21C56.44 -3 56.99 -2.75 56.99 -2.15C56.99 -1.5 56.36 -1.05 55.46 -1.05C54.6 -1.05 53.92 -1.44 53.85 -2.25H52.51C52.57 -0.74 53.69 0.12 55.47 0.12ZM63.04 -7.64H61.67V0H63.04ZM66.63 0H71.37V-1.15H68V-7.64H66.63Z" fill="#0D1B4B"/></g></svg>
+</span></span><span>Protótipo · identidade M&amp;S v0.7 (aprovada)</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2200}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const clone = o => JSON.parse(JSON.stringify(o));
+    this.BASE = { nome: 'Ingresso do espetáculo', desc: 'Acesso a uma sessão, em qualquer lugar da plateia', inteira: 80, meia: true, tipos: ['estudante', 'idoso', 'pcd', 'jovem'], regra: '50', fixo: 40, meiaQtd: null, qtd: 600, limite: 6, periodo: 'venda', visivel: true };
+    this.state = {
+      step: 1, imgSel: 0, auto: true,
+      imgs: [
+        { label: 'Cartaz', cor: '#1E3A8A', alt: 'Cartaz do Festival Expressar 2026: Peter Pan voando sobre Londres' },
+        { label: 'Ensaio 1', cor: '#0891B2', alt: 'Bailarinas ensaiando a coreografia de abertura' },
+        { label: 'Ensaio 2', cor: '#7C3AED', alt: 'Ensaio do número dos piratas' },
+        { label: 'Elenco', cor: '#B45309', alt: 'Elenco completo reunido no palco' }],
+      locais: [
+        { id: 'unifemm', nome: 'UNIFEMM — Auditório principal', end: 'Av. Marechal Castelo Branco, 2765 — Santo Antônio', cidade: 'Sete Lagoas/MG', cap: 600 },
+        { id: 'sede', nome: 'Sede da Expressar — Sala de espetáculos', end: 'Rua das Acácias, 120 — Centro', cidade: 'Sete Lagoas/MG', cap: 120 }],
+      sessSel: 0, newLocal: false, capLoc: { unifemm: 520, sede: 100 },
+      sessions: [
+        { data: 'Sáb 19/12/2026', ini: '16:30', fim: '18:30', port: '15:45', local: 'unifemm' },
+        { data: 'Dom 20/12/2026', ini: '16:30', fim: '18:30', port: '15:45', local: 'sede' }],
+      tickets: [clone(this.BASE)], form: null, modelo: 'inteiraMeia',
+      semData: false, kitUsos: 0, pub: false, vendidos: [412, 365], nome: 'Festival Expressar 2026 — Além da Terra do Nunca', cat: 'Base', fix: false, imgFail: false, prevMobile: false, kitOk: false, kitTbd: '',
+      cupom: false, preview: false, bank: false, coupon: null, code: 'EXPR10-K7P2', vale: 'ambas'
+    };
+  }
+  renderVals() {
+    const s = this.state, set = o => this.setState(o);
+    const clone = o => JSON.parse(JSON.stringify(o));
+    const fmt = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+    const CHIP_ON = 'min-height:40px;padding:0 14px;border:1px solid #1D4ED8;border-radius:999px;background:#E6EDFA;color:#1E3A8A;font:inherit;font-size:14px;font-weight:600;cursor:pointer';
+    const CHIP_OFF = 'min-height:40px;padding:0 14px;border:1px solid #CBD5E1;border-radius:999px;background:#FFFFFF;color:#0B1533;font:inherit;font-size:14px;cursor:pointer';
+    const chip = on => on ? CHIP_ON : CHIP_OFF;
+    const ARROW = on => 'width:40px;min-height:40px;border:1px solid #CBD5E1;border-radius:8px;background:#FFFFFF;font:inherit;font-size:15px;cursor:' + (on ? 'pointer;color:#0B1533' : 'default;color:#CBD5E1');
+    const grad = c => 'linear-gradient(135deg,' + c + ' 0%,#0B1533 100%)';
+
+    // Etapas
+    const labels = ['Básico', 'Data e local', 'Ingresso', 'Revisar e publicar'];
+    const steps = labels.map((label, i) => {
+      const n = i + 1, active = n === s.step, done = n < s.step;
+      return {
+        label, mark: done ? '✓' : String(n),
+        go: () => this.setState({ step: n }),
+        style: 'width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:6px;border:0;cursor:pointer;font:inherit;font-size:14px;font-weight:' + (active ? '700' : '500') + ';background:' + (active ? '#E6EDFA' : 'transparent') + ';color:' + (active ? '#1E3A8A' : '#5F6C88'),
+        dot: 'width:26px;height:26px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:' + (active ? '#1D4ED8' : done ? '#047857' : '#DDE5F2') + ';color:' + (active || done ? '#FFFFFF' : '#5F6C88')
+      };
+    });
+
+    // Etapa 1 · imagens do carrossel
+    const imgs = s.imgs, nImg = imgs.length, sel = Math.max(0, Math.min(s.imgSel, nImg - 1)), cur = imgs[sel] || { label: 'Sem imagem', cor: '#5F6C88' };
+    const move = (i, j) => { if (j < 0 || j >= nImg) return; const a = imgs.slice(); const t = a[i]; a[i] = a[j]; a[j] = t; set({ imgs: a, imgSel: j }); };
+    const PALETA = ['#047857', '#B42318', '#1D4ED8', '#0891B2', '#7C3AED', '#B45309'];
+    const imgRows = imgs.map((im, i) => ({
+      pos: String(i + 1), label: im.label, alt: im.alt,
+      thumb: 'width:112px;height:64px;flex:none;border-radius:6px;display:flex;align-items:flex-end;padding:6px 8px;box-sizing:border-box;color:#FFFFFF;font-size:12px;font-weight:700;background:' + grad(im.cor),
+      isCapa: i === 0, notCapa: i !== 0, noAlt: !im.alt,
+      up: () => move(i, i - 1), down: () => move(i, i + 1),
+      upStyle: ARROW(i > 0), downStyle: ARROW(i < nImg - 1),
+      capa: () => { const a = imgs.slice(); a.unshift(a.splice(i, 1)[0]); set({ imgs: a, imgSel: 0 }); },
+      del: () => set({ imgs: imgs.filter((_, k) => k !== i), imgSel: 0 })
+    }));
+    const dots = imgs.map((im, i) => ({
+      label: 'Ir para a imagem ' + (i + 1) + ' (' + im.label + ')', go: () => set({ imgSel: i }),
+      style: 'width:28px;height:28px;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer',
+      dot: 'display:block;width:' + (i === sel ? '22px' : '10px') + ';height:10px;border-radius:999px;background:' + (i === sel ? '#FFFFFF' : 'rgba(255,255,255,0.55)')
+    }));
+    const semAlt = imgs.filter(im => !im.alt).length;
+
+    // Etapa 2 · local e sessões
+    // Local por sessão; a capacidade é só do local (usuário, 09/12/2026)
+    const locDe = se => s.locais.find(l => l.id === se.local) || s.locais[0];
+    // Capacidade em dois níveis: máxima do local e do evento no local (usuário, 09/12/2026)
+    const capEv = l => s.capLoc[l.id] == null ? l.cap : s.capLoc[l.id];
+    const locUsados = s.locais.filter(l => s.sessions.some(se => locDe(se).id === l.id));
+    const capOver = locUsados.filter(l => capEv(l) > l.cap);
+    const capRows = locUsados.map(l => {
+      const v = capEv(l), over = v > l.cap;
+      return {
+        nome: l.nome, valor: String(v), max: String(l.cap), over, aria: over ? 'true' : 'false',
+        msg: 'Capacidade ' + v + ' acima do limite do local (' + l.cap + ' lugares no ' + l.nome.split(' — ')[0] + '). Reduza para até ' + l.cap + '.',
+        set: e => { const n = parseInt(txt(e), 10); const m = Object.assign({}, s.capLoc); m[l.id] = isNaN(n) ? null : n; set({ capLoc: m }); },
+        input: 'width:110px;min-height:44px;padding:0 12px;border-radius:6px;border:' + (over ? '2px solid #B42318;background:#FFF8F8' : '1px solid #CBD5E1'),
+        box: 'display:flex;flex-direction:column;gap:6px;padding:12px 16px;border-radius:8px;border:' + (over ? '2px solid #B42318;background:#FFF8F8' : '1px solid #DDE5F2')
+      };
+    });
+    const selIdx = Math.max(0, Math.min(s.sessSel, s.sessions.length - 1));
+    const loc = locDe(s.sessions[selIdx]);
+    const setLocal = id => { const a = s.sessions.map((o, k) => k === selIdx ? Object.assign({}, o, { local: id }) : o); set({ sessions: a }); };
+    const locRows = s.locais.map(l => {
+      const on = l.id === loc.id;
+      return {
+        nome: l.nome, linha: l.end + ' · ' + l.cidade, cap: l.cap + ' lugares', aria: on ? 'true' : 'false', pick: () => setLocal(l.id),
+        style: 'width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;border-radius:8px;font:inherit;cursor:pointer;border:' + (on ? '2px solid #1D4ED8;background:#F4F7FC' : '1px solid #DDE5F2;background:#FFFFFF'),
+        radio: 'width:18px;height:18px;flex:none;border-radius:50%;box-sizing:border-box;border:' + (on ? '6px solid #1D4ED8' : '2px solid #CBD5E1')
+      };
+    });
+    const sessKey = se => se.data + ' ' + se.ini;
+    const sessRows = s.sessions.map((se, i) => {
+      const first = s.sessions.findIndex(o => sessKey(o) === sessKey(se)), dup = first !== i, sl = locDe(se), cap = Math.min(capEv(sl), sl.cap), isSel = i === selIdx;
+      const vend = s.pub ? (s.vendidos[i] || 0) : 0, falta = s.pub && cap < vend;
+      return {
+        titulo: 'Sessão ' + (i + 1), locNome: sl.nome, locCap: cap + ' lugares', selAria: isSel ? 'true' : 'false',
+        editLoc: () => set({ sessSel: i }), editLocLbl: isSel ? 'Escolhendo o local acima' : 'Trocar local',
+        editLocStyle: 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid ' + (isSel ? '#1D4ED8;background:#E6EDFA;color:#1E3A8A' : '#CBD5E1;background:#FFFFFF;color:#1D4ED8'),
+        data: se.data, ini: se.ini, fim: se.fim || '', port: se.port || '',
+        dup, dupMsg: 'Mesma data e horário da Sessão ' + (first + 1) + ': altere a data ou o horário, ou remova esta sessão.',
+        box: 'display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:8px;border:' + (falta ? '2px solid #B42318;background:#FFF8F8' : dup ? '1px solid #B42318;background:#FFF8F8' : isSel ? '2px solid #1D4ED8' : '1px solid #DDE5F2'),
+        canDel: s.sessions.length > 1,
+        vendTxt: s.pub ? vend + ' ingressos já comprados nesta sessão' : '', temVend: s.pub, falta,
+        faltaMsg: 'AVISO IMPORTANTE · A capacidade do evento no local da sessão (' + cap + ' em ' + sl.nome + ') é menor que os ' + vend + ' ingressos já comprados nesta sessão: ' + (vend - cap) + ' compradores a mais. O sistema não cancela, não remaneja e não reembolsa: trate fora do sistema antes de salvar.',
+        dupl: () => { const a = s.sessions.slice(); a.splice(i + 1, 0, Object.assign({}, se)); set({ sessions: a }); },
+        del: () => { if (s.sessions.length <= 1) return; set({ sessions: s.sessions.filter((_, k) => k !== i), sessSel: 0 }); }
+      };
+    });
+    const hasDup = sessRows.some(r => r.dup);
+    const NOVAS = ['Seg 21/12/2026', 'Ter 22/12/2026', 'Qua 23/12/2026', 'Sáb 26/12/2026', 'Dom 27/12/2026'];
+    const curta = d => d.slice(0, 9);
+    const sessList = s.sessions.map(se => curta(se.data)).join(' e ');
+    const sessResumo = s.sessions.length + (s.sessions.length === 1 ? ' sessão: ' : ' sessões: ') + s.sessions.map(se => curta(se.data) + ' ' + se.ini).join(' e ');
+    const caps = s.sessions.map(se => capEv(locDe(se))), capMin = Math.min.apply(null, caps), capMax = Math.max.apply(null, caps);
+    const locResumo = s.sessions.map(se => curta(se.data) + ' ' + locDe(se).nome.split(' — ')[0] + ' (' + capEv(locDe(se)) + ')').join(' · ');
+
+    // Etapa 3 · ingressos
+    const precoInteira = t => t.inteira;
+    const precoMeia = t => t.regra === 'fixo' ? t.fixo : precoInteira(t) / 2;
+    const ticketRows = s.tickets.map((t, i) => ({
+      nome: t.nome,
+      precos: precoInteira(t) === 0 ? 'Gratuito' : 'Inteira ' + fmt(precoInteira(t)) + (t.meia ? ' · Meia ' + fmt(precoMeia(t)) : ' · sem meia-entrada'),
+      detalhe: t.qtd + ' por sessão' + (t.meia ? (t.meiaQtd == null ? ' · meia sem limite' : ' · até ' + t.meiaQtd + ' meias') : '') + ' · até ' + t.limite + ' por pedido',
+      vis: t.visivel ? 'Visível' : 'Oculto',
+      visStyle: 'display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;background:' + (t.visivel ? '#E5F5EC;color:#047857' : '#F4F7FC;color:#5F6C88'),
+      edit: () => set({ form: Object.assign(clone(t), { idx: i, origem: 'Editando ingresso salvo' }) }),
+      dup: () => set({ tickets: s.tickets.concat([Object.assign(clone(t), { nome: t.nome + ' (cópia)' })]) }),
+      del: () => set({ tickets: s.tickets.filter((_, k) => k !== i) })
+    }));
+    const MODELOS = {
+      gratuito: Object.assign(clone(this.BASE), { nome: 'Ingresso gratuito', desc: 'Entrada franca, com retirada do ingresso no site', inteira: 0, meia: false, tipos: [], meiaQtd: 0, origem: 'Preenchido pelo modelo Gratuito' }),
+      inteiraMeia: Object.assign(clone(this.BASE), { origem: 'Preenchido pelo modelo Inteira + Meia' }),
+      soInteira: Object.assign(clone(this.BASE), { meia: false, tipos: [], meiaQtd: 0, origem: 'Preenchido pelo modelo Só inteira' })
+    };
+    const f = s.form || Object.assign(clone(this.BASE), { origem: '' });
+    const upd = o => set({ form: Object.assign({}, f, o) });
+    const fMeiaP = f.regra === 'fixo' ? f.fixo : precoInteira(f) / 2;
+    const semLim = f.meiaQtd == null, meiaMin = Math.ceil(f.qtd * 0.4), meiaPct = f.qtd && !semLim ? Math.round(f.meiaQtd / f.qtd * 100) : 0;
+    const TIPOS = [{ k: 'estudante', l: 'Estudante' }, { k: 'idoso', l: 'Idoso (60+)' }, { k: 'pcd', l: 'PCD e acompanhante' }, { k: 'jovem', l: 'ID Jovem' }, { k: 'professor', l: 'Professor da rede pública' }];
+    const meiaTipos = TIPOS.map(tp => {
+      const on = f.tipos.indexOf(tp.k) >= 0;
+      return { l: tp.l, mark: on ? '✓' : '+', aria: on ? 'true' : 'false', style: chip(on), toggle: () => upd({ tipos: on ? f.tipos.filter(x => x !== tp.k) : f.tipos.concat([tp.k]) }) };
+    });
+    const INPUT = 'min-height:48px;padding:0 14px;border-radius:6px;border:1px solid ';
+    const fv = {
+      titulo: f.idx != null ? 'Editar ingresso' : 'Novo ingresso', origem: f.origem || '',
+      nome: f.nome, desc: f.desc, inteira: precoInteira(f).toFixed(2).replace('.', ','),
+      meia: f.meia, semMeia: !f.meia, meiaAria: f.meia ? 'true' : 'false',
+      meiaSwitchLbl: f.meia ? 'Ligada' : 'Desligada',
+      meiaSwitch: 'min-width:110px;min-height:40px;padding:0 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1px solid ' + (f.meia ? '#047857;background:#E5F5EC;color:#047857' : '#CBD5E1;background:#FFFFFF;color:#5F6C88'),
+      regra50Style: chip(f.regra !== 'fixo'), regraFixoStyle: chip(f.regra === 'fixo'),
+      meiaPreco: fMeiaP.toFixed(2).replace('.', ','),
+      meiaPrecoStyle: 'min-height:44px;padding:0 12px;border:1px solid #CBD5E1;border-radius:6px;' + (f.regra === 'fixo' ? '' : 'background:#F4F7FC;color:#5F6C88'),
+      meiaQtd: semLim ? '' : String(f.meiaQtd), temLimMeia: !semLim,
+      meiaBaixa: f.meia && !semLim && f.meiaQtd < meiaMin, meiaOk: f.meia && (semLim || f.meiaQtd >= meiaMin),
+      meiaMsg: semLim ? 'Sem limite de meias: Inteira e Meia dividem os ' + f.qtd + ' lugares da sessão · Meia ' + fmt(fMeiaP) + ' · ' + f.tipos.length + ' tipos aceitos' : f.meiaQtd < meiaMin
+        ? 'Meias abaixo de 40% (' + f.meiaQtd + ' de ' + f.qtd + ', ' + meiaPct + '%). A Lei 12.933/2013 pede no mínimo ' + meiaMin + ' por sessão; o alerta não impede salvar.'
+        : 'Até ' + f.meiaQtd + ' meias de ' + f.qtd + ' por sessão (' + meiaPct + '%) · Meia ' + fmt(fMeiaP) + ' · ' + f.tipos.length + ' tipos aceitos',
+      qtd: String(f.qtd), qtdOver: false,
+      qtdStyle: INPUT + '#CBD5E1',
+      qtdHint: 'Limite deste ingresso em cada sessão. A sessão vende até a capacidade do evento no seu local (' + capMin + (capMin !== capMax ? ' a ' + capMax : '') + ' lugares) · Inteira e Meia dividem esta quantidade',
+      qtdMsg: '',
+      limite: String(f.limite),
+      periodoVendaStyle: chip(f.periodo !== 'proprio'), periodoProprioStyle: chip(f.periodo === 'proprio'),
+      periodoSegue: f.periodo !== 'proprio', periodoProprio: f.periodo === 'proprio',
+      visStyle: chip(f.visivel), ocultoStyle: chip(!f.visivel)
+    };
+    const fill = k => set({ form: clone(MODELOS[k]), modelo: k });
+    const txt = e => typeof e === 'string' || typeof e === 'number' ? String(e) : e && e.target ? String(e.target.value) : '';
+    const resumoSessoes = s.sessions.map(se => {
+      const cap = capEv(locDe(se)), qtd = Math.min(cap, s.tickets.reduce((a, t) => a + t.qtd, 0)), meiaSem = s.tickets.some(t => t.meia && t.meiaQtd == null), meias = s.tickets.reduce((a, t) => a + (t.meia && t.meiaQtd != null ? t.meiaQtd : 0), 0);
+      return { sessao: curta(se.data) + ' · ' + se.ini + ' · ' + locDe(se).nome.split(' — ')[0], cap: String(cap), qtd: String(qtd), meias: meiaSem ? 'Sem limite' : meias ? String(meias) : '—', qtdStyle: 'padding:12px 16px;' + (qtd > cap ? 'color:#B42318;font-weight:700' : '') };
+    });
+    const hasT = s.tickets.length > 0;
+
+    // Etapa 4 · cupom (vale para) e resumo
+    const VALE = { ambas: 'Inteira e Meia', inteira: 'Só Inteira', meia: 'Só Meia' };
+    const aplica = tipo => !!s.coupon && (s.vale === 'ambas' || s.vale === tipo);
+    const priceRows = [];
+    s.tickets.forEach(t => {
+      const linhas = [['inteira', 'Inteira', precoInteira(t)]];
+      if (t.meia) linhas.push(['meia', 'Meia', precoMeia(t)]);
+      linhas.forEach(([k, rot, base]) => {
+        const off = aplica(k) && base > 0;
+        priceRows.push({
+          tipo: t.nome + ' — ' + rot, tipoCurto: rot + (s.tickets.length > 1 ? ' · ' + t.nome : ''),
+          base: base === 0 ? 'Gratuito' : fmt(base), final: off ? fmt(base * 0.9) : '',
+          baseStyle: off ? 'text-decoration:line-through;color:#5F6C88' : 'font-weight:600',
+          nota: s.coupon ? (off ? 'com ' + s.coupon : 'cupom não vale') : ''
+        });
+      });
+    });
+    const inteiraEx = hasT ? precoInteira(s.tickets[0]) : 80, meiaEx = hasT ? precoMeia(s.tickets[0]) : 40;
+    const ex = (k, rot, v) => rot + ' ' + fmt(v) + ((s.vale === 'ambas' || s.vale === k) ? ' → ' + fmt(v * 0.9) : ' (sem desconto)');
+    const BADGE = k => 'display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;' + ({ ok: 'background:#E5F5EC;color:#047857', ag: 'background:#E6EDFA;color:#1E3A8A', off: 'background:#FFF4E0;color:#6B3E00' })[k];
+    const semData = !!s.semData;
+    const sessOk = semData || (s.sessions.length > 0 && !hasDup && !capOver.length);
+    const sessProb = hasDup ? 'data e horário repetidos' : capOver.length ? 'capacidade do evento no ' + capOver[0].nome.split(' — ')[0] + ' acima da capacidade do local' : 'nenhuma sessão';
+    const checks = [
+      { label: !s.nome.trim() ? 'Nome do evento: falta preencher' : 'Nome do evento', ok: !!s.nome.trim(), action: 'Corrigir em Básico', fix: () => this.setState({ step: 1, fix: true }) },
+      { label: nImg > 0 ? 'Ao menos 1 imagem' : semData ? 'Imagem: pode ser adicionada depois (fase de kits)' : 'Imagem: nenhuma imagem no carrossel', ok: nImg > 0 || semData, action: 'Enviar imagem em Básico', fix: () => this.setState({ step: 1, fix: true }) },
+      { label: semData ? 'Data e local: a definir (não bloqueia a página)' : sessOk ? 'Sessões e locais' : 'Sessões: ' + sessProb, ok: sessOk, action: 'Corrigir em Data e local', fix: () => this.setState({ step: 2, fix: true }) }
+    ].map(c => Object.assign({}, c, { pending: !c.ok, icon: c.ok ? '✓' : '✗', style: 'color:' + (c.ok ? '#047857' : '#B42318') + ';font-weight:500' }));
+    const pend = checks.filter(c => c.pending).length;
+    const ready = pend === 0;
+    const tOk = hasT;
+    const bankCheck = { pending: !s.bank, icon: s.bank ? '✓' : '!', style: 'color:' + (s.bank ? '#047857' : '#B54708') + ';font-weight:500' };
+    const kitCheck = { icon: s.kitOk ? '✓' : '!', style: 'color:' + (s.kitOk ? '#047857' : '#B54708') + ';font-weight:500' };
+    const tktCheck = { pending: !tOk, icon: tOk ? '✓' : '!', style: 'color:' + (tOk ? '#047857' : '#B54708') + ';font-weight:500' };
+
+    const opt = on => 'flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; min-height: 64px; padding: 12px 16px; border-radius: 8px; font: inherit; font-size: 15px; color: #0B1533; cursor: pointer; background: ' + (on ? '#E6EDFA; border: 2px solid #1D4ED8' : '#FFFFFF; border: 1px solid #CBD5E1');
+    const capTotal = s.sessions.reduce((a, se) => a + capEv(locDe(se)), 0);
+    return {
+      semData, comData: !semData, escolhaData: !s.pub, escolherSemData: () => set({ semData: true }), escolherComData: () => set({ semData: false }),
+      semDataStyle: opt(semData), comDataStyle: opt(!semData), semDataAria: semData ? 'true' : 'false', comDataAria: semData ? 'false' : 'true',
+      kitUsosAviso: s.kitUsos > 0, kitUsosTxt: 'Usos de cupons disponíveis: ' + s.kitUsos.toLocaleString('pt-BR') + ' · capacidade total das sessões: ' + capTotal.toLocaleString('pt-BR'),
+      sugestaoDatas: !semData, dataLocalPend: semData,
+      nomeVal: s.nome, setNome: e => set({ nome: txt(e) }), nomeErr: !s.nome.trim(), nomeInvalid: s.nome.trim() ? 'false' : 'true',
+      nomeStyle: 'min-height:48px;padding:0 14px;border-radius:6px;border:' + (s.nome.trim() ? '1px solid #CBD5E1' : '2px solid #B42318'),
+      fixBanner: s.fix && s.step < 4, fixMsg: ready ? 'Tudo certo para publicar.' : 'Falta ' + pend + (pend === 1 ? ' item' : ' itens') + ' para publicar.',
+      backReview: () => set({ step: 4, fix: false }),
+      imgFail: s.imgFail, retryImg: () => set({ imgFail: false, imgs: imgs.concat([{ label: 'Bastidores', cor: '#047857', alt: '' }]) }), dropFail: () => set({ imgFail: false }),
+      steps, s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4,
+      notFirst: s.step > 1, notLast: s.step < 4,
+      canPublish: s.step === 4 && ready, blocked: s.step === 4 && !ready,
+      blockedMsg: 'Resolva ' + pend + (pend === 1 ? ' item obrigatório' : ' itens obrigatórios') + ' para publicar.',
+      next: () => this.setState({ step: Math.min(4, s.step + 1), fix: s.step + 1 >= 4 ? false : s.fix }),
+      back: () => this.setState({ step: Math.max(1, s.step - 1) }),
+      go1: () => this.setState({ step: 1 }), go2: () => this.setState({ step: 2 }), go3: () => this.setState({ step: 3 }),
+      // etapa 1
+      imgRows, dots, imgCount: nImg + ' de 10 imagens', imgCountShort: nImg + (nImg === 1 ? ' imagem' : ' imagens'),
+      addImg: () => { if (nImg >= 10) return; set({ imgs: imgs.concat([{ label: 'Imagem ' + (nImg + 1), cor: PALETA[nImg % PALETA.length], alt: '' }]) }); },
+      prevImg: () => set({ imgSel: (sel - 1 + nImg) % Math.max(1, nImg) }), nextImg: () => set({ imgSel: (sel + 1) % Math.max(1, nImg) }),
+      heroLabel: cur.label, heroPos: (sel + 1) + ' / ' + nImg + (sel === 0 ? ' · capa' : ''),
+      heroStyle: 'position:relative;height:240px;border-radius:8px;overflow:hidden;background:' + grad(cur.cor),
+      previewHero: 'position:relative;height:320px;display:flex;align-items:flex-end;box-sizing:border-box;padding:0 0 28px;background:' + grad(cur.cor),
+      capaThumb: 'width:120px;height:80px;flex:none;border-radius:8px;display:flex;align-items:flex-end;padding:6px 8px;box-sizing:border-box;color:#FFFFFF;font-size:12px;font-weight:700;background:' + grad((imgs[0] || cur).cor),
+      toggleAuto: () => set({ auto: !s.auto }), autoAria: s.auto ? 'true' : 'false',
+      autoLabel: s.auto ? 'Troca automática: ligada (5 s)' : 'Troca automática: desligada', autoStyle: chip(s.auto),
+      altFaltando: semAlt > 0, altMsg: semAlt + (semAlt === 1 ? ' imagem sem texto alternativo' : ' imagens sem texto alternativo'),
+      // etapa 2
+      locRows, newLocal: s.newLocal, openLocal: () => set({ newLocal: true }), closeLocal: () => set({ newLocal: false }),
+      saveLocal: () => {
+        const novo = { id: 'novo', nome: 'Teatro do Centro Cultural', end: 'Rua Exemplo, 100 — Centro', cidade: 'Sete Lagoas/MG', cap: 350 };
+        const a = s.sessions.map((o, k) => k === selIdx ? Object.assign({}, o, { local: 'novo' }) : o);
+        set({ locais: s.locais.some(l => l.id === 'novo') ? s.locais : s.locais.concat([novo]), sessions: a, newLocal: false });
+      },
+      locNome: loc.nome, locCap: String(loc.cap), locCidade: loc.cidade,
+      locInfo: 'Cada sessão vende até a capacidade do evento no seu local. Não há lugar marcado: o público senta em qualquer lugar.',
+      selTitulo: 'Sessão ' + (selIdx + 1), locResumo, capRows,
+      headTitle: (s.pub || s.kitUsos) ? 'Editar evento · Festival Expressar 2026' : 'Novo evento', pubAviso: s.pub, sessRows, sessCount: String(s.sessions.length), sessResumo, sessCurta: sessList,
+      sessPreview: s.sessions.map(se => se.data + ' às ' + se.ini + ' — ' + locDe(se).nome).join(' · '),
+      addSessao: () => {
+        const usadas = s.sessions.map(se => se.data);
+        const d = NOVAS.find(x => usadas.indexOf(x) < 0) || 'Defina a data';
+        const ult = s.sessions[s.sessions.length - 1];
+        set({ sessions: s.sessions.concat([{ data: d, ini: '16:30', fim: '18:30', port: '15:45', local: ult ? ult.local : s.locais[0].id }]), sessSel: s.sessions.length });
+      },
+      // etapa 3
+      ticketRows, ticketCount: String(s.tickets.length), noTickets: !hasT, tickets: s.tickets,
+      hasMeia: s.tickets.some(t => t.meia),
+      chipGratuito: chip(s.modelo === 'gratuito'), chipInteiraMeia: chip(s.modelo === 'inteiraMeia'), chipSoInteira: chip(s.modelo === 'soInteira'),
+      modelGratuito: () => fill('gratuito'), addTicket: () => fill('inteiraMeia'), modelSoInteira: () => fill('soInteira'),
+      newTicket: () => set({ form: { nome: '', desc: '', inteira: 0, meia: true, tipos: this.BASE.tipos.slice(), regra: '50', fixo: 0, meiaQtd: null, qtd: capMin, limite: 6, periodo: 'venda', visivel: true, origem: 'Em branco' }, modelo: '' }),
+      formOpen: !!s.form, fv, meiaTipos, resumoSessoes,
+      toggleMeia: () => upd(f.meia ? { meia: false } : { meia: true, tipos: f.tipos.length ? f.tipos : this.BASE.tipos.slice() }),
+      regra50: () => upd({ regra: '50' }), regraFixo: () => upd({ regra: 'fixo', fixo: f.fixo || precoInteira(f) / 2 }),
+      meiaMenos: () => upd({ meiaQtd: f.meiaQtd == null ? null : (f.meiaQtd - 30 <= 0 ? null : f.meiaQtd - 30) }), meiaMais: () => upd({ meiaQtd: Math.min(f.qtd, (f.meiaQtd == null ? 0 : f.meiaQtd) + 30) }),
+      meiaSemLimite: () => upd({ meiaQtd: null }),
+      periodoVenda: () => upd({ periodo: 'venda' }), periodoProprio: () => upd({ periodo: 'proprio' }),
+      setVisivel: () => upd({ visivel: true }), setOculto: () => upd({ visivel: false }),
+      closeForm: () => set({ form: null }),
+      saveTicket: () => {
+        const t = Object.assign({}, f); const idx = t.idx; delete t.idx; delete t.origem;
+        if (!t.nome) t.nome = 'Ingresso ' + (s.tickets.length + 1);
+        const a = s.tickets.slice(); if (idx != null && idx < a.length) a[idx] = t; else a.push(t);
+        set({ tickets: a, form: null });
+      },
+      // etapa 4
+      ticketSummary: hasT ? s.tickets.map(t => t.nome).join(', ') + (s.sessions.length === 1 ? ' · 1 sessão' : ' · vale igual para as ' + s.sessions.length + ' sessões') : 'Nenhum ingresso cadastrado',
+      prevSess: s.sessions.map(se => ({ label: curta(se.data) + ' · ' + se.ini, livre: capEv(locDe(se)) + ' lugares · ' + locDe(se).nome.split(' — ')[0] })),
+      prevSale: tOk ? 'Ingressos a partir de 10/11/2026 às 10:00 · Kits à venda de 20/09 a 20/10' : 'Vendas em breve · Kits à venda de 20/09 a 20/10',
+      estados: (() => {
+        const bKit = [!s.kitOk && 'nenhum kit cadastrado (crie em Kits)', !s.bank && 'conta de recebimento não testada'].filter(Boolean);
+        // kitTbd = nome do kit com desconto a definir: bloqueia a venda de ingressos até o desconto ser definido (K03)
+        const bTkt = [semData && 'data e local a definir', semData && !nImg && 'nenhuma imagem do evento', !tOk && 'nenhum ingresso cadastrado', !s.bank && hasT && s.tickets.some(t => precoInteira(t) > 0) && 'conta de recebimento não testada', s.kitOk && s.kitTbd && s.kitTbd + ' com desconto a definir — defina em Kits'].filter(Boolean);
+        return [
+          { t: 'Página do evento', estado: ready ? 'Publica agora' : 'Bloqueada', badge: BADGE(ready ? 'ok' : 'off'), det: ready ? 'Ao clicar em Publicar, a página fica no ar com as vendas no estado abaixo.' : 'Resolva os itens de "Para publicar".', temBloq: false, bloq: '' },
+          { t: 'Venda de kits', estado: bKit.length ? 'Fechada' : semData ? 'Pronta para abrir' : 'Agendada', badge: BADGE(bKit.length ? 'off' : 'ag'), det: semData ? 'Manual: sem data do evento, não há sugestão de datas. Abra no painel do evento ou digite as datas.' : 'Por data: 20/09/2026 10:00 a 20/10/2026 23:59.', temBloq: bKit.length > 0, bloq: 'Não pode abrir: ' + bKit.join('; ') + '.' },
+          { t: 'Venda de ingressos', estado: bTkt.length ? 'Fechada' : 'Agendada', badge: BADGE(bTkt.length ? 'off' : 'ag'), det: semData ? 'Não pode ser agendada até haver data e local. A página mostra "Data e local a definir".' : 'Por data: a partir de 10/11/2026 10:00, até o início de cada sessão. Fechada, a página mostra "Vendas em breve".', temBloq: bTkt.length > 0, bloq: 'Não pode abrir: ' + bTkt.join('; ') + '.' }
+        ];
+      })(),
+      priceRows, checks, kitCheck, tktCheck, bankCheck, setBank: () => this.setState({ bank: true }), tktSaleTxt: tOk ? 'Por data · 10/11/2026 10:00 até o início de cada sessão' : 'Fechada · aguardando o cadastro do ingresso',
+      cupom: s.cupom, openCupom: () => this.setState({ cupom: true }), closeCupom: () => this.setState({ cupom: false }),
+      saveCupom: () => this.setState({ cupom: false, coupon: s.code }),
+      genCode: () => this.setState({ code: 'EXPR10-' + Math.random().toString(36).slice(2, 6).toUpperCase() }),
+      couponCode: s.coupon || s.code, hasCoupon: !!s.coupon, noCoupon: !s.coupon,
+      valeLabel: VALE[s.vale] || VALE.ambas,
+      valeAmbas: () => set({ vale: 'ambas' }), valeInteira: () => set({ vale: 'inteira' }), valeMeia: () => set({ vale: 'meia' }),
+      valeAmbasStyle: chip(s.vale === 'ambas'), valeInteiraStyle: chip(s.vale === 'inteira'), valeMeiaStyle: chip(s.vale === 'meia'),
+      valeAmbasAria: s.vale === 'ambas' ? 'true' : 'false', valeInteiraAria: s.vale === 'inteira' ? 'true' : 'false', valeMeiaAria: s.vale === 'meia' ? 'true' : 'false',
+      couponTexto: '10% de desconto ' + (s.vale === 'inteira' ? 'só na Inteira' : s.vale === 'meia' ? 'só na Meia' : 'na Inteira e na Meia') + ' do Festival Expressar 2026, nas ' + s.sessions.length + ' sessões, válido até o fim das vendas.',
+      couponExemplo: ex('inteira', 'Inteira', inteiraEx) + ' · ' + ex('meia', 'Meia', meiaEx),
+      prevDesk: () => set({ prevMobile: false }), prevMob: () => set({ prevMobile: true }),
+      prevDeskAria: s.prevMobile ? 'false' : 'true', prevMobAria: s.prevMobile ? 'true' : 'false',
+      prevDeskStyle: 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #6B4E00;' + (s.prevMobile ? 'background:transparent;color:#6B4E00' : 'background:#6B4E00;color:#FFFFFF'),
+      prevMobStyle: 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #6B4E00;' + (s.prevMobile ? 'background:#6B4E00;color:#FFFFFF' : 'background:transparent;color:#6B4E00'),
+      prevFrame: s.prevMobile ? 'width:390px;margin:16px auto;border:8px solid #0B1533;border-radius:28px;overflow:hidden;position:relative;background:#FFFFFF' : 'position:relative',
+      prevH1: 'margin:0 0 ' + (s.prevMobile ? '30px' : '18px') + ';padding:0 ' + (s.prevMobile ? '20px' : '56px') + ';color:#FFFFFF;font-family:Inter, Arial, sans-serif;font-size:' + (s.prevMobile ? '22px' : '40px') + ';line-height:1.2',
+      preview: s.preview, openPreview: () => this.setState({ preview: true }), closePreview: () => this.setState({ preview: false }),
+      // Evento só idealizado (HU-015, 10/12/2026): sem sessão, os resumos dizem "Data e local a definir".
+      ...(semData ? {
+        sessResumo: 'Data e local a definir', locResumo: 'a venda de ingressos só abre depois de informar data, local e capacidade', sessCurta: 'data e local a definir',
+        sessPreview: 'Data e local a definir', locCidade: 'A data e o local serão anunciados depois da venda dos kits.',
+        prevSess: [{ label: 'Data e local a definir', livre: 'Você recebe um e-mail quando forem definidos' }],
+        prevSale: 'Kits à venda · Ingressos depois que data e local forem definidos',
+        ticketSummary: hasT ? s.tickets.map(t => t.nome).join(', ') + ' · vale para as sessões cadastradas depois' : 'Nenhum ingresso cadastrado (pode ser depois)',
+        tktSaleTxt: 'Fechada · data e local a definir'
+      } : {})
+    };
+  }
+}
+</script>
+</body>
+</html>

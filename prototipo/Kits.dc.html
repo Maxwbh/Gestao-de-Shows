@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Kits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+h1{font-weight:800;letter-spacing:-0.01em}
+:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+body{margin:0;background:#F4F7FC}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+input,select{font:inherit;font-size:15px;color:#0B1533}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B1533; background: #F4F7FC; min-height: 980px; position: relative">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; background: #FFFFFF; border-bottom: 1px solid #DDE5F2">
+    <a href="Main.dc.html" style="color: #0D1B4B; text-decoration: none; font-weight: 800; font-size: 20px; letter-spacing: -0.01em">Gestão de Shows</a>
+    <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
+      <a href="Main.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Eventos</a>
+      <a href="Cupons.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Cupons</a>
+      <a href="Kits.dc.html" aria-current="page" style="padding: 10px 14px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font-weight: 600; font-size: 14px; text-decoration: none">Kits</a>
+      <a href="Cadastros.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Cadastros</a>
+      <a href="Financeiro.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Financeiro</a>
+      <a href="Relatorios.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Relatórios</a>
+      <a href="Configuracoes.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Configurações</a>
+    </nav>
+    <span style="font-size: 14px; color: #5F6C88">Expressar</span>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 28px 32px">
+    <sc-if value="{{ listView }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px">
+        <div>
+          <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 32px">Kits do evento</h1>
+          <p style="margin: 6px 0 0; font-size: 14px; color: #5F6C88; max-width: 760px">Pacotes de cupons de desconto vendidos na página do evento. Cada kit comprado gera 1 cupom por item, com uma quantidade de usos; cada uso vale 1 ingresso Inteira, em qualquer sessão, na compra do ingresso · <a href="PainelEvento.dc.html">painel do evento</a></p>
+        </div>
+        <span style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button onClick="{{ openCup }}" style="min-height: 44px; padding: 0 18px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Buscar cupom</button>
+          <button onClick="{{ openNew }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">+ Criar kit</button>
+        </span>
+      </div>
+
+      <div role="group" aria-label="Ver cenário (protótipo)" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 10px; font-size: 12px; color: #5F6C88">Ver cenário<sc-for list="{{ cenarios }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button></sc-for></div>
+      <sc-if value="{{ cenTxt }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 10px 14px; margin-bottom: 16px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5">{{ cenTxt }}</div>
+      </sc-if>
+
+      <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; margin-bottom: 16px; border-radius: 8px; background: #E5F5EC; border: 1px solid #A7DDBF; color: #065F46; font-size: 14px">
+          <span><strong>✓ </strong>{{ toast }}</span>
+          <span style="display: flex; align-items: center; gap: 6px">
+            <sc-if value="{{ toastHidden }}" hint-placeholder-val="{{ false }}"><button onClick="{{ clearFilters }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #047857; border-radius: 6px; background: #FFFFFF; color: #065F46; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Mostrar com todos os filtros</button></sc-if>
+            <button onClick="{{ closeToast }}" aria-label="Fechar aviso" style="width: 40px; height: 40px; border: 0; background: none; color: #065F46; font: inherit; font-size: 18px; cursor: pointer">×</button>
+          </span>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; padding: 14px 16px; margin-bottom: 16px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px">
+        <div>
+          <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin-bottom: 6px">Evento</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ evtFilters }}" as="f" hint-placeholder-count="3">
+              <button onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div>
+          <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin-bottom: 6px">Situação</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ sitFilters }}" as="f" hint-placeholder-count="4">
+              <button onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{ filtered }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ clearFilters }}" style="min-height: 40px; padding: 0 4px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline">Limpar filtros</button>
+        </sc-if>
+        <span style="margin-left: auto; font-size: 13px; color: #5F6C88">{{ filterNote }}</span>
+      </div>
+
+      <sc-for list="{{ pendList }}" as="pb" hint-placeholder-count="1">
+        <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin-bottom: 16px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px">
+          <span><strong>! Desconto pendente · {{ pb.name }}. </strong>{{ pb.text }}</span>
+          <button onClick="{{ pb.open }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #B54708; border-radius: 6px; background: #FFFFFF; color: #6B3E00; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Definir desconto</button>
+        </div>
+      </sc-for>
+
+      <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin-bottom: 8px">{{ statsCaption }}</span>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px">
+        <sc-for list="{{ stats }}" as="k" hint-placeholder-count="4">
+          <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px">
+            <span style="display: block; font-size: 13px; color: #5F6C88">{{ k.label }}</span>
+            <strong style="display: block; font-family: Inter, Arial, sans-serif; font-size: 24px; margin-top: 4px">{{ k.value }}</strong>
+            <span style="display: block; font-size: 12px; color: #5F6C88">{{ k.hint }}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
+        <table style="width: 100%; min-width: 960px; border-collapse: collapse; font-size: 14px">
+          <thead><tr style="text-align: left; color: #5F6C88; background: #F4F7FC">
+            <th style="padding: 12px 14px; font-weight: 600">Kit</th><th style="padding: 12px 14px; font-weight: 600">Composição e validade</th><th style="padding: 12px 14px; font-weight: 600">Preço</th><th style="padding: 12px 14px; font-weight: 600">Vendidos</th><th style="padding: 12px 14px; font-weight: 600">Usos dos cupons</th><th style="padding: 12px 14px; font-weight: 600">Situação</th><th style="padding: 12px 14px"><span style="position: absolute; left: -9999px">Ações</span></th></tr></thead>
+          <tbody>
+            <sc-for list="{{ viewRows }}" as="r" hint-placeholder-count="2">
+              <tr style="border-top: 1px solid #DDE5F2; vertical-align: top">
+                <td style="padding: 12px 14px; font-weight: 600">{{ r.name }}<span style="display: block; font-size: 12px; font-weight: 400; color: #5F6C88">{{ r.evtName }}</span></td>
+                <td style="padding: 12px 14px; color: #0B1533; line-height: 1.45">{{ r.comp }}<span style="display: block; font-size: 12px; color: #5F6C88">{{ r.valid }}</span></td>
+                <td style="padding: 12px 14px; white-space: nowrap">{{ r.priceTxt }}</td>
+                <td style="padding: 12px 14px; white-space: nowrap">{{ r.soldTxt }}</td>
+                <td style="padding: 12px 14px; white-space: nowrap">{{ r.usedTxt }}<span style="display: block; font-size: 12px; color: #5F6C88">{{ r.usedHint }}</span></td>
+                <td style="padding: 12px 14px"><span style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><span style="{{ r.badge }}">{{ r.status }}</span><sc-if value="{{ r.pend }}" hint-placeholder-val="{{ false }}"><span style="{{ r.pendBadge }}">Desconto pendente</span></sc-if></span><span style="display: block; margin-top: 4px; font-size: 12px; color: #5F6C88">{{ r.statusHint }}</span></td>
+                <td style="padding: 6px 14px; text-align: right">
+                  <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+                    <sc-if value="{{ r.pend }}" hint-placeholder-val="{{ false }}">
+                      <button onClick="{{ r.openDef }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #B54708; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Definir desconto</button>
+                      <span style="font-size: 12px; color: #6B3E00; white-space: nowrap">{{ r.pendHint }}</span>
+                    </sc-if>
+                    <button onClick="{{ r.edit }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Editar</button>
+                    <button onClick="{{ r.toggle }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">{{ r.toggleLabel }}</button>
+                    <button onClick="{{ r.gift }}" style="min-height: 36px; padding: 0 4px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Emitir sem cobrança</button>
+                  </span>
+                </td>
+              </tr>
+            </sc-for>
+            <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}">
+              <tr style="border-top: 1px solid #DDE5F2"><td colspan="7" style="padding: 28px 14px; text-align: center; color: #5F6C88"><span>{{ emptyText }}</span> <button onClick="{{ clearFilters }}" style="min-height: 40px; padding: 0 8px; border: 0; background: none; color: #1D4ED8; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline">Limpar filtros</button></td></tr>
+            </sc-if>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size: 13px; color: #5F6C88; margin: 12px 0 0">{{ foot }}</p>
+    </sc-if>
+
+    <!-- K08 · Buscar cupom de kit e regerar (HU-183) -->
+    <sc-if value="{{ cupView }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ closeCup }}" style="min-height: 40px; padding: 0; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">← Kits do evento</button>
+      <h1 style="margin: 6px 0 4px; font-family: Inter, Arial, sans-serif; font-size: 30px">Buscar cupom de kit</h1>
+      <p style="margin: 0 0 16px; font-size: 14px; color: #5F6C88; max-width: 760px">Veja titular, usos e situação de um cupom. Se o código vazou, use <strong>Regerar</strong>: o código antigo deixa de aceitar usos e o titular recebe um novo com os usos restantes. Administrador ou Produtor pode regerar.</p>
+      <sc-if value="{{ regToast }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="padding: 12px 16px; margin-bottom: 16px; border-radius: 8px; background: #E5F5EC; border: 1px solid #A7DDBF; color: #065F46; font-size: 14px; line-height: 1.5"><strong>✓ Registrado na auditoria. </strong>{{ regToast }}</div>
+      </sc-if>
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 14px 16px; margin-bottom: 8px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px">
+        <label style="flex: 1; min-width: 240px; max-width: 360px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Código do cupom<input value="{{ cupCode }}" onInput="{{ setCupCode }}" placeholder="Ex.: EXPR26-A3F8L" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; box-sizing: border-box; width: 100%; font-family: 'JetBrains Mono', monospace; text-transform: uppercase"></label>
+        <button onClick="{{ cupSearch }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Buscar</button>
+      </div>
+      <p style="margin: 0 0 16px; font-size: 12px; color: #5F6C88">Situações: <strong>Disponível</strong> · <strong>Desconto a definir</strong> (aguarda o X%) · <strong>Esgotado</strong> (todos os usos feitos) · <strong>Expirado</strong> (fim das vendas; usos não feitos expiram) · <strong>Finalizado</strong> (substituído por outro código; não aceita novos usos) · <strong>Cancelado</strong> (kit estornado)</p>
+      <sc-if value="{{ cupMissing }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="padding: 12px 14px; border-radius: 8px; background: #FFF8F8; border: 1px solid #F3B8B2; color: #B42318; font-size: 14px; font-weight: 500">✗ {{ cupMissing }}</div>
+      </sc-if>
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <sc-for list="{{ cupCards }}" as="c" hint-placeholder-count="1">
+          <section style="{{ c.box }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><strong style="font-family: 'JetBrains Mono', monospace; font-size: 20px">{{ c.code }}</strong><span style="{{ c.badge }}">{{ c.sit }}</span></span>
+              <sc-if value="{{ c.canRegen }}" hint-placeholder-val="{{ false }}"><button onClick="{{ c.regen }}" style="min-height: 44px; padding: 0 18px; border: 1px solid #B54708; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Regerar</button></sc-if>
+            </div>
+            <sc-if value="{{ c.sitNote }}" hint-placeholder-val="{{ false }}"><span style="{{ c.sitNoteStyle }}">{{ c.sitNote }}</span></sc-if>
+            <dl style="margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 14px">
+              <sc-for list="{{ c.facts }}" as="f" hint-placeholder-count="4">
+                <div><dt style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #5F6C88">{{ f.k }}</dt><dd style="margin: 2px 0 0; font-weight: 600">{{ f.v }}</dd><dd style="margin: 2px 0 0; font-size: 13px; color: #5F6C88">{{ f.h }}</dd></div>
+              </sc-for>
+            </dl>
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+              <thead><tr style="text-align: left; color: #5F6C88; background: #F4F7FC"><th style="padding: 8px 12px; font-weight: 600">Data</th><th style="padding: 8px 12px; font-weight: 600">Quem usou</th><th style="padding: 8px 12px; font-weight: 600">Sessão</th><th style="padding: 8px 12px; font-weight: 600">Pedido</th><th style="padding: 8px 12px; font-weight: 600">Situação do pedido</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ c.uses }}" as="u" hint-placeholder-count="2">
+                  <tr style="border-top: 1px solid #DDE5F2"><td style="padding: 8px 12px">{{ u.date }}</td><td style="padding: 8px 12px">{{ u.who }}</td><td style="padding: 8px 12px">{{ u.sess }}</td><td style="padding: 8px 12px">{{ u.order }}</td><td style="padding: 8px 12px">{{ u.st }}</td></tr>
+                </sc-for>
+                <sc-if value="{{ c.noUses }}" hint-placeholder-val="{{ false }}"><tr style="border-top: 1px solid #DDE5F2"><td colspan="5" style="padding: 10px 12px; color: #5F6C88">Nenhum uso ainda.</td></tr></sc-if>
+              </tbody>
+            </table>
+          </section>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ close }}" style="min-height: 40px; padding: 0; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">← Kits do evento <span style="font-weight: 400; color: #5F6C88">({{ backNote }})</span></button>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 18px; padding: 16px 18px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px">
+        <div>
+          <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 28px">{{ formTitle }}</h1>
+          <sc-if value="{{ hasEvt }}" hint-placeholder-val="{{ true }}">
+            <span style="display: block; margin-top: 4px; font-size: 15px"><strong>{{ evtName }}</strong> · {{ evtWhen }} · {{ evtPlace }}</span>
+            <span style="display: block; margin-top: 2px; font-size: 13px; color: #5F6C88">{{ evtOrigin }}</span>
+          </sc-if>
+          <sc-if value="{{ needEvt }}" hint-placeholder-val="{{ false }}">
+            <span style="display: block; margin-top: 4px; font-size: 15px; color: #5F6C88">Evento ainda não escolhido</span>
+          </sc-if>
+        </div>
+        <sc-if value="{{ canSwap }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ swapEvt }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Trocar evento</button>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ needEvt }}" hint-placeholder-val="{{ false }}">
+        <section aria-labelledby="k-evt" style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px">
+          <h2 id="k-evt" style="margin: 0; font-size: 20px">Para qual evento é este kit?</h2>
+          <p style="margin: 4px 0 14px; font-size: 14px; color: #5F6C88">O kit é do evento: os cupons valem em qualquer sessão dele. Escolha o evento para liberar o formulário (você abriu pela lista geral de kits).</p>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{ evtChoices }}" as="ev" hint-placeholder-count="2">
+              <button onClick="{{ ev.pick }}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; text-align: left; cursor: pointer">
+                <strong style="font-size: 16px; color: #0B1533">{{ ev.name }}</strong>
+                <span style="font-size: 14px; color: #0B1533">{{ ev.when }} · {{ ev.place }}</span>
+                <span style="font-size: 13px; color: #5F6C88">{{ ev.status }}</span>
+                <span style="font-size: 13px; color: #5F6C88">{{ ev.kits }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+        <div style="margin-top: 14px; padding: 28px; border: 1px dashed #CBD5E1; border-radius: 8px; color: #5F6C88; font-size: 14px; text-align: center">Dados do kit, composição e validade aparecem depois de escolher o evento.</div>
+      </sc-if>
+
+      <sc-if value="{{ showForm }}" hint-placeholder-val="{{ true }}">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <sc-if value="{{ lockSale }}" hint-placeholder-val="{{ false }}">
+              <div role="note" style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5"><strong style="display: block">! Kit com vendas: só o nome muda. Preço, quantidade, descrição, período de venda, cupons, usos e desconto ficam como estão. Para outra condição, crie um novo kit.</strong>{{ lockNote }}</div>
+            </sc-if>
+            <section aria-labelledby="k-dados" style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px 20px">
+              <h2 id="k-dados" style="margin: 0 0 12px; font-size: 18px">Dados do kit</h2>
+              <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; font-size: 13px; font-weight: 600; color: #5F6C88">
+                <label style="display: flex; flex-direction: column; gap: 4px">Nome do kit *<input value="{{ fName }}" onInput="{{ setName }}" placeholder="Ex.: Kit Expressar 2026" style="{{ nameStyle }}"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px">Prefixo dos cupons *<input value="{{ fPrefix }}" onInput="{{ setPrefix }}" disabled="{{ priceOff }}" placeholder="Ex.: EXPR26" style="{{ prefixStyle }}"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px">Preço do kit (R$) *<input value="{{ fPrice }}" onInput="{{ setPrice }}" disabled="{{ priceOff }}" inputmode="decimal" placeholder="Ex.: 400,00" style="{{ priceStyle }}"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px">Kits à venda *<input value="{{ fCap }}" onInput="{{ setCap }}" disabled="{{ priceOff }}" inputmode="numeric" placeholder="Ex.: 150" style="{{ capStyle }}"></label>
+              </div>
+              <label style="display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13px; font-weight: 600; color: #5F6C88">Descrição (aparece na página do evento)<input value="{{ fDesc }}" onInput="{{ setDesc }}" disabled="{{ priceOff }}" placeholder="Ex.: 5 ingressos gratuitos e 20% em mais 10" style="{{ descStyle }}"></label>
+            </section>
+
+            <section aria-labelledby="k-comp" style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+                <div>
+                  <h2 id="k-comp" style="margin: 0; font-size: 18px">Composição</h2>
+                  <span style="font-size: 13px; color: #5F6C88">Cada linha é 1 cupom por kit vendido, com os usos da linha; cada uso vale 1 ingresso Inteira, em qualquer sessão.</span>
+                </div>
+                <sc-if value="{{ canEditComp }}" hint-placeholder-val="{{ true }}"><button onClick="{{ useModel }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #1D4ED8; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Usar modelo Expressar (100% × 5 usos + X% × 10 usos)</button></sc-if>
+              </div>
+              <sc-for list="{{ lines }}" as="ln" hint-placeholder-count="2">
+                <div style="{{ ln.box }}">
+                  <div style="display: grid; grid-template-columns: 176px minmax(0, 1fr) 132px 44px; gap: 10px; align-items: end; font-size: 13px; font-weight: 600; color: #5F6C88">
+                    <div style="display: flex; flex-direction: column; gap: 4px"><span>Usos do cupom</span>
+                      <div style="display: flex; gap: 6px"><input value="{{ ln.qty }}" onInput="{{ ln.setQty }}" disabled="{{ ln.qtyOff }}" placeholder="{{ ln.qtyPh }}" inputmode="numeric" aria-label="{{ ln.qtyAria }}" style="{{ ln.qtyStyle }}"><button onClick="{{ ln.toggleUnl }}" disabled="{{ ln.lockOff }}" aria-pressed="{{ ln.unlOn }}" style="{{ ln.unlStyle }}">Ilimitado</button></div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 4px"><span>Tipo de desconto</span>
+                      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                        <sc-for list="{{ ln.types }}" as="t" hint-placeholder-count="3">
+                          <button onClick="{{ t.pick }}" disabled="{{ t.off }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }}</button>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <label style="display: flex; flex-direction: column; gap: 4px">{{ ln.valLabel }}<input value="{{ ln.val }}" onInput="{{ ln.setVal }}" disabled="{{ ln.valOff }}" placeholder="{{ ln.valPh }}" inputmode="decimal" style="{{ ln.valStyle }}"></label>
+                    <button onClick="{{ ln.remove }}" disabled="{{ ln.lockOff }}" aria-label="{{ ln.removeAria }}" style="{{ ln.removeStyle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+                  </div>
+                  <span style="{{ ln.hintStyle }}">{{ ln.hint }}</span>
+                </div>
+              </sc-for>
+              <sc-if value="{{ noLines }}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 14px; border: 1px dashed #F04438; border-radius: 8px; color: #B42318; font-size: 14px">Adicione pelo menos um cupom.</div>
+              </sc-if>
+              <sc-if value="{{ canEditComp }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                <button onClick="{{ addLine }}" style="min-height: 40px; padding: 0 14px; border: 1px dashed #1D4ED8; border-radius: 8px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Adicionar cupom</button>
+                <span style="font-size: 12px; color: #5F6C88">Outros exemplos:</span>
+                <sc-for list="{{ examples }}" as="x" hint-placeholder-count="4">
+                  <button onClick="{{ x.pick }}" style="min-height: 40px; padding: 0 8px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline">{{ x.label }}</button>
+                </sc-for>
+              </div></sc-if>
+              <sc-if value="{{ hasTbd }}" hint-placeholder-val="{{ false }}">
+                <div style="{{ tbdBox }}">
+                  <strong>{{ tbdPrazo }}</strong>
+                  <span>{{ tbdNote }}</span>
+                </div>
+              </sc-if>
+            </section>
+
+            <section aria-labelledby="k-val" style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+              <h2 id="k-val" style="margin: 0; font-size: 18px">Validade</h2>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+                <fieldset style="margin: 0; padding: 12px 14px; border: 1px solid #DDE5F2; border-radius: 8px; min-width: 0">
+                  <legend style="padding: 0 4px; font-size: 14px; font-weight: 700">Período de venda do kit</legend>
+                  <span style="display: block; font-size: 12px; color: #5F6C88; margin-bottom: 8px">Quando o kit pode ser comprado na página do evento.</span>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; font-weight: 600; color: #5F6C88">
+                    <label style="display: flex; flex-direction: column; gap: 4px">Início *<input value="{{ fSaleIni }}" onInput="{{ setSaleIni }}" disabled="{{ priceOff }}" placeholder="dd/mm/aaaa" aria-invalid="{{ saleBad }}" style="{{ saleStyle }}"></label>
+                    <label style="display: flex; flex-direction: column; gap: 4px">Fim *<input value="{{ fSaleFim }}" onInput="{{ setSaleFim }}" disabled="{{ priceOff }}" placeholder="dd/mm/aaaa" aria-invalid="{{ saleBad }}" style="{{ saleStyle }}"></label>
+                  </div>
+                  <sc-if value="{{ saleErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display: block; margin-top: 6px; font-size: 13px; font-weight: 600; color: #B42318">! {{ saleErr }}</span></sc-if>
+                </fieldset>
+                <fieldset style="margin: 0; padding: 12px 14px; border: 1px solid #DDE5F2; border-radius: 8px; min-width: 0">
+                  <legend style="padding: 0 4px; font-size: 14px; font-weight: 700">Período de uso dos cupons</legend>
+                  <span style="display: block; font-size: 12px; color: #5F6C88; margin-bottom: 8px">{{ useHelp }}</span>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px">
+                    <sc-for list="{{ useModes }}" as="u" hint-placeholder-count="2">
+                      <button onClick="{{ u.pick }}" disabled="{{ u.off }}" aria-pressed="{{ u.on }}" style="{{ u.style }}">{{ u.label }}</button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ useDates }}" hint-placeholder-val="{{ false }}">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; font-weight: 600; color: #5F6C88">
+                      <label style="display: flex; flex-direction: column; gap: 4px">Início *<input value="{{ fUseIni }}" onInput="{{ setUseIni }}" disabled="{{ useOff }}" placeholder="dd/mm/aaaa" aria-invalid="{{ useBad }}" style="{{ useStyle }}"></label>
+                      <label style="display: flex; flex-direction: column; gap: 4px">Fim *<input value="{{ fUseFim }}" onInput="{{ setUseFim }}" disabled="{{ useOff }}" placeholder="dd/mm/aaaa" aria-invalid="{{ useBad }}" style="{{ useStyle }}"></label>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ useErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display: block; margin-top: 6px; font-size: 13px; font-weight: 600; color: #B42318">! {{ useErr }}</span></sc-if>
+                </fieldset>
+              </div>
+              <span style="font-size: 13px; color: #5F6C88">Usos não feitos até o fim das vendas expiram, sem reembolso nem crédito. Reembolso de kit: só do kit inteiro e só se nenhum uso foi feito.</span>
+            </section>
+          </div>
+
+          <aside aria-labelledby="k-res" style="position: sticky; top: 16px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+            <h2 id="k-res" style="margin: 0; font-size: 18px">Resumo do kit</h2>
+            <div style="padding: 12px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A">
+              <strong style="display: block; font-size: 22px">{{ sumCoupons }}</strong>
+              <span style="display: block; font-size: 13px">{{ sumCouponsHint }}</span>
+            </div>
+            <dl style="margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+              <sc-for list="{{ sumItems }}" as="si" hint-placeholder-count="5">
+                <div style="border-top: 1px solid #DDE5F2; padding-top: 10px">
+                  <dt style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #5F6C88">{{ si.k }}</dt>
+                  <dd style="margin: 2px 0 0; font-weight: 600">{{ si.v }}</dd>
+                  <dd style="margin: 2px 0 0; font-size: 13px; color: #5F6C88">{{ si.h }}</dd>
+                </div>
+              </sc-for>
+            </dl>
+            <sc-if value="{{ hasTbd }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #B54708">! Desconto a definir: a venda de ingressos só abre depois que o desconto for definido.</span></sc-if>
+            <sc-if value="{{ cannotReview }}" hint-placeholder-val="{{ false }}">
+              <div role="status" style="padding: 10px 12px; border-radius: 8px; background: #FEF3F2; border: 1px solid #FDA29B; color: #7A271A; font-size: 13px">
+                <strong style="display: block; margin-bottom: 2px">Para salvar, corrija:</strong>
+                <sc-for list="{{ reasons }}" as="rs" hint-placeholder-count="1"><span style="display: block">• {{ rs.t }}</span></sc-for>
+                <span style="display: block; margin-top: 4px; color: #5F6C88">A composição e os outros campos continuam preenchidos.</span>
+              </div>
+            </sc-if>
+            <button onClick="{{ goReview }}" disabled="{{ cannotReview }}" style="{{ reviewBtnStyle }}">{{ reviewLbl }}</button>
+            <button onClick="{{ close }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+          </aside>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showReview }}" hint-placeholder-val="{{ false }}">
+        <section aria-labelledby="k-rev" style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+          <div>
+            <h2 id="k-rev" style="margin: 0; font-size: 20px">Revisar antes de disponibilizar</h2>
+            <span style="font-size: 14px; color: #5F6C88">Confira o kit. Salvar não abre a venda: escolha abaixo se a venda fica fechada ou abre agora.</span>
+          </div>
+          <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; font-size: 14px">
+            <sc-for list="{{ revItems }}" as="ri" hint-placeholder-count="8">
+              <div style="border-top: 1px solid #DDE5F2; padding: 10px 0">
+                <dt style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #5F6C88">{{ ri.k }}</dt>
+                <dd style="margin: 2px 0 0; font-weight: 600">{{ ri.v }}</dd>
+                <dd style="margin: 2px 0 0; font-size: 13px; color: #5F6C88">{{ ri.h }}</dd>
+              </div>
+            </sc-for>
+          </dl>
+          <div style="padding: 12px 14px; border-radius: 8px; background: #F4F7FC; font-size: 14px; line-height: 1.5">
+            <strong>Como o cupom é usado.</strong> O kit não reserva lugar. Cada kit comprado gera códigos próprios para o comprador. Quem tem o código compra ingressos Inteira na tela de compra, com a própria conta, e informa o código em cada Inteira: cada ingresso gasta 1 uso (100% → R$ 0,00). Os usos podem ser gastos em várias compras, até acabar; pedido não pago devolve os usos. Na Meia, ou com outro cupom no mesmo ingresso, aparece "Cupom não disponível para esta compra"; ingressos diferentes do pedido podem ter cupons diferentes.
+          </div>
+          <div style="display: grid; grid-template-columns: auto 1fr 1fr; gap: 12px; align-items: start">
+            <button onClick="{{ backEdit }}" style="min-height: 48px; padding: 0 18px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">← Voltar e editar</button>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <button onClick="{{ saveClosed }}" style="min-height: 48px; padding: 0 18px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-weight: 600; cursor: pointer">Salvar kit</button>
+              <span style="font-size: 13px; color: #5F6C88">A venda do kit fica fechada. Abra depois pela lista de kits ou pelo painel do evento.</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <button onClick="{{ saveOpen }}" disabled="{{ cannotOpen }}" style="{{ openBtnStyle }}">Salvar e abrir venda de kits</button>
+              <span style="{{ openNoteStyle }}">{{ openNote }}</span>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{ defOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 48px 24px">
+      <div role="dialog" aria-label="Definir desconto" style="width: 100%; max-width: 600px; background: #FFFFFF; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div>
+          <h2 style="margin: 0; font-size: 20px">Definir desconto · {{ defName }}</h2>
+          <span style="display: block; margin-top: 4px; font-size: 14px; color: #6B3E00; font-weight: 600">{{ defPrazo }}</span>
+        </div>
+        <sc-if value="{{ defAviso }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="padding: 10px 12px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5"><strong>! </strong>{{ defAviso }}</div>
+        </sc-if>
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px">
+          <sc-for list="{{ defOpts }}" as="o" hint-placeholder-count="4">
+            <button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.label }}</button>
+          </sc-for>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Outro (%)<input value="{{ defPick }}" onInput="{{ setDefPick }}" inputmode="numeric" placeholder="%" style="{{ defInputStyle }}"></label>
+        </div>
+        <sc-if value="{{ defErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 600; color: #B42318">! {{ defErr }}</span></sc-if>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+          <div style="padding: 12px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A">
+            <span style="display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em">Cupons afetados</span>
+            <strong style="display: block; font-size: 22px">{{ defCount }}</strong>
+            <span style="display: block; font-size: 13px">{{ defCountHint }}</span>
+          </div>
+          <div style="padding: 12px; border-radius: 8px; background: #F4F7FC; color: #0B1533">
+            <span style="display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #5F6C88">Prévia por ingresso Inteira</span>
+            <strong style="display: block; font-size: 22px">{{ defPreview }}</strong>
+            <span style="display: block; font-size: 13px; color: #5F6C88">{{ defPreviewHint }}</span>
+          </div>
+        </div>
+        <div>
+          <strong style="display: block; font-size: 14px; margin-bottom: 4px">Recebem o valor</strong>
+          <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55">
+            <sc-for list="{{ defGets }}" as="g" hint-placeholder-count="2"><li>{{ g.t }}</li></sc-for>
+          </ul>
+        </div>
+        <div>
+          <strong style="display: block; font-size: 14px; margin-bottom: 4px">Não mudam</strong>
+          <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55; color: #5F6C88">
+            <sc-for list="{{ defKeeps }}" as="g" hint-placeholder-count="3"><li>{{ g.t }}</li></sc-for>
+          </ul>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button onClick="{{ closeDef }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+          <button onClick="{{ confirmDef }}" disabled="{{ defBad }}" style="{{ defBtnStyle }}">{{ defBtn }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ regOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 48px 24px">
+      <div role="dialog" aria-label="Regerar cupom" style="width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div>
+          <h2 style="margin: 0; font-size: 20px">Regerar cupom <span style="font-family: 'JetBrains Mono', monospace">{{ regCode }}</span></h2>
+          <span style="display: block; margin-top: 4px; font-size: 14px; color: #5F6C88">{{ regSub }}</span>
+        </div>
+        <div>
+          <strong style="display: block; font-size: 14px; margin-bottom: 4px">O que acontece</strong>
+          <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55">
+            <sc-for list="{{ regWhat }}" as="g" hint-placeholder-count="3"><li>{{ g.t }}</li></sc-for>
+          </ul>
+        </div>
+        <div role="note" style="padding: 10px 12px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 13px; line-height: 1.5">{{ regPend }}</div>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Motivo *<input value="{{ regMotivo }}" onInput="{{ setRegMotivo }}" placeholder="Ex.: código divulgado em grupo de WhatsApp" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; box-sizing: border-box; width: 100%"><span style="font-weight: 400">Fica na auditoria e no histórico do cupom.</span></label>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button onClick="{{ closeReg }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+          <button onClick="{{ confirmReg }}" disabled="{{ regBad }}" style="{{ regBtnStyle }}">Regerar cupom</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ giftOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(23,22,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 48px 24px">
+      <div role="dialog" aria-label="Emitir kit sem cobrança" style="width: 100%; max-width: 520px; background: #FFFFFF; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div>
+          <h2 style="margin: 0; font-size: 20px">Emitir sem cobrança · {{ giftName }}</h2>
+          <span style="display: block; margin-top: 4px; font-size: 14px; color: #5F6C88">O kit vai para a conta de um comprador. Valor R$ 0,00.</span>
+        </div>
+        <div style="display: flex; align-items: flex-end; gap: 8px">
+          <label style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">E-mail da conta do comprador *<input value="{{ giftEmail }}" onInput="{{ setGiftEmail }}" type="email" placeholder="email@exemplo.com" style="{{ giftEmailStyle }}"></label>
+          <button onClick="{{ giftSearch }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Buscar</button>
+        </div>
+        <sc-if value="{{ giftFound }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 12px 14px; border-radius: 8px; background: #E5F5EC; border: 1px solid #A7DDBF; color: #065F46; font-size: 14px; line-height: 1.5"><strong>✓ {{ giftHolder }}</strong><span style="display: block">CPF {{ giftCpf }} · dados da conta</span></div>
+        </sc-if>
+        <sc-if value="{{ giftMissing }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="padding: 12px 14px; border-radius: 8px; background: #FFF8F8; border: 1px solid #F3B8B2; color: #B42318; font-size: 14px; font-weight: 500; line-height: 1.5">✗ Não há conta de comprador com este e-mail. Peça para a pessoa criar a conta no site.</div>
+        </sc-if>
+        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 10px">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Quantidade<input value="1" disabled style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #F4F7FC; color: #5F6C88; box-sizing: border-box; width: 100%"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Motivo (opcional)<input value="{{ giftMotivo }}" onInput="{{ setGiftMotivo }}" placeholder="Ex.: apoio ao festival" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; box-sizing: border-box; width: 100%"></label>
+        </div>
+        <div style="padding: 10px 12px; border-radius: 8px; background: #F4F7FC; font-size: 13px; line-height: 1.5">{{ giftStock }}</div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px">
+          <button onClick="{{ closeGift }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+          <button onClick="{{ confirmGift }}" disabled="{{ giftBad }}" style="{{ giftBtnStyle }}">Emitir kit · R$ 0,00</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; border-top: 1px solid #DDE5F2; background: #FFFFFF; font-size: 13px; color: #5F6C88"><span style="display: flex; align-items: center; gap: 10px"><strong style="color: #0D1B4B">Gestão de Shows</strong><span>um projeto</span><span style="padding: 10px; margin: -10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144.10 40.54" height="28" style="height:28px;width:auto;display:block" focusable="false" role="img" aria-label="M&amp;S do Brasil"><g transform="scale(0.8445) translate(-4,-8)"><path fill-rule="evenodd" d="M26.59 55.41 L26.89 55.66 L27.23 55.85 L27.61 55.96 L28 56 L28.39 55.96 L28.77 55.85 L29.11 55.66 L29.41 55.41 L38.59 46.24 L35.76 43.41 L28 51.17 L8.83 32 L28 12.83 L47.17 32 L41.41 37.76 L44.24 40.59 L51.41 33.41 L51.66 33.11 L51.85 32.77 L51.96 32.39 L52 32 L51.96 31.61 L51.85 31.23 L51.66 30.89 L51.41 30.59 L29.41 8.59 L29.11 8.34 L28.77 8.15 L28.39 8.04 L28 8 L27.61 8.04 L27.23 8.15 L26.89 8.34 L26.59 8.59 L4.59 30.59 L4.34 30.89 L4.15 31.23 L4.04 31.61 L4 32 L4.04 32.39 L4.15 32.77 L4.34 33.11 L4.59 33.41 Z" fill="#0D1B4B"/><path fill-rule="evenodd" d="M50.59 55.41 L50.89 55.66 L51.23 55.85 L51.61 55.96 L52 56 L52.39 55.96 L52.77 55.85 L53.11 55.66 L53.41 55.41 L75.41 33.41 L75.66 33.11 L75.85 32.77 L75.96 32.39 L76 32 L75.96 31.61 L75.85 31.23 L75.66 30.89 L75.41 30.59 L53.41 8.59 L53.11 8.34 L52.77 8.15 L52.39 8.04 L52 8 L51.61 8.04 L51.23 8.15 L50.89 8.34 L50.59 8.59 L41.41 17.76 L44.24 20.59 L52 12.83 L71.17 32 L52 51.17 L32.83 32 L38.59 26.24 L35.76 23.41 L28.59 30.59 L28.34 30.89 L28.15 31.23 L28.04 31.61 L28 32 L28.04 32.39 L28.15 32.77 L28.34 33.11 L28.59 33.41 Z" fill="#0891B2"/></g><g transform="translate(70.80,0)"><g transform="translate(0,24.74)"><path d="M2.06 0H6.38V-12.62C6.38 -14.28 6.29 -16.85 6.24 -19.29C7.11 -16.62 7.94 -14.06 8.45 -12.62L13.2 0H16.78L21.5 -12.62C22.03 -14.13 22.88 -16.85 23.76 -19.64C23.69 -17.1 23.61 -14.36 23.61 -12.62V0H27.92V-24.74H21.58L16.85 -11.74C16.4 -10.36 15.61 -7.89 15.02 -5.96C14.44 -7.89 13.65 -10.36 13.18 -11.74L8.37 -24.74H2.06Z" fill="#0D1B4B"/><path transform="translate(29.98)" d="M9.16 0.35C11.49 0.35 13.86 -0.43 15.52 -1.83L17.12 0H21.73L18.11 -4.25C19.57 -6.21 20.25 -8.77 20.25 -11.57H16.58C16.58 -10.03 16.19 -8.57 15.51 -7.3L10.94 -12.67L12.55 -13.83C14.73 -15.42 15.84 -17.32 15.84 -19.44C15.84 -22.63 13.33 -25.02 9.58 -25.02C5.71 -25.02 3.1 -22.5 3.1 -18.99C3.1 -17 3.97 -15.42 5.73 -13.2C2.32 -10.74 1.05 -9.13 1.05 -6.57C1.05 -2.56 4.25 0.35 9.16 0.35ZM13.18 -4.52C12.04 -3.64 10.69 -3.12 9.35 -3.12C7.02 -3.12 5.21 -4.73 5.21 -6.72C5.21 -8.04 5.98 -9.01 7.54 -10.18L7.99 -10.51ZM8.75 -15.27C7.45 -16.88 6.91 -17.83 6.91 -18.91C6.91 -20.5 8.05 -21.55 9.58 -21.55C11.14 -21.55 12.19 -20.49 12.19 -19.22C12.19 -18.29 11.65 -17.3 10.41 -16.42Z" fill="#0891B2"/><path transform="translate(51.55)" d="M11.01 0.4C16.87 0.4 20.54 -2.52 20.54 -7.14C20.54 -10.77 18.23 -12.92 13.1 -14.06L10.59 -14.64C7.37 -15.39 6.09 -16.32 6.09 -17.98C6.09 -20 8.04 -21.42 10.77 -21.42C13.66 -21.42 15.56 -19.84 15.74 -17.23H19.91C19.76 -22.15 16.32 -25.13 10.79 -25.13C5.33 -25.13 1.69 -22.18 1.69 -17.76C1.69 -14.29 3.97 -12.12 8.92 -10.99L11.57 -10.39C14.88 -9.63 16.17 -8.62 16.17 -6.87C16.17 -4.7 14.13 -3.3 11.04 -3.3C7.6 -3.3 5.54 -5.08 5.51 -8.07H1.21C1.21 -2.77 4.88 0.4 11.01 0.4Z" fill="#0D1B4B"/></g><path transform="translate(0.80,40.54)" d="M3.35 0C5.68 0 7.05 -1.44 7.05 -3.83C7.05 -6.2 5.68 -7.64 3.4 -7.64H0.77V0ZM2.14 -1.18V-6.45H3.32C4.89 -6.45 5.7 -5.58 5.7 -3.83C5.7 -2.07 4.89 -1.18 3.29 -1.18ZM13.67 0.1C15.67 0.1 17.18 -1.35 17.18 -3.81C17.18 -6.29 15.67 -7.74 13.67 -7.74C11.67 -7.74 10.16 -6.29 10.16 -3.81C10.16 -1.35 11.67 0.1 13.67 0.1ZM13.67 -1.12C12.42 -1.12 11.54 -2.08 11.54 -3.81C11.54 -5.56 12.42 -6.52 13.67 -6.52C14.92 -6.52 15.8 -5.57 15.8 -3.81C15.8 -2.07 14.92 -1.12 13.67 -1.12ZM25.22 0H28.3C30.05 0 30.91 -0.89 30.91 -2.08C30.91 -3.24 30.09 -3.91 29.28 -3.95V-4.03C30.02 -4.2 30.61 -4.73 30.61 -5.66C30.61 -6.79 29.8 -7.64 28.14 -7.64H25.22ZM26.59 -1.14V-3.39H28.13C28.99 -3.39 29.52 -2.87 29.52 -2.18C29.52 -1.58 29.1 -1.14 28.09 -1.14ZM26.59 -4.38V-6.5H28C28.82 -6.5 29.24 -6.07 29.24 -5.48C29.24 -4.8 28.69 -4.38 27.97 -4.38ZM34.2 0H35.56V-2.8H36.99L38.49 0H40.03L38.37 -3.04C39.27 -3.39 39.74 -4.16 39.74 -5.19C39.74 -6.65 38.81 -7.64 37.05 -7.64H34.2ZM35.56 -3.94V-6.49H36.84C37.88 -6.49 38.34 -6.01 38.34 -5.19C38.34 -4.38 37.88 -3.94 36.85 -3.94ZM42.58 0H44.08L44.71 -1.89H47.56L48.21 0H49.72L46.99 -7.64H45.25ZM45.07 -2.99 45.39 -3.97C45.6 -4.65 45.84 -5.51 46.11 -6.57C46.39 -5.52 46.63 -4.67 46.86 -3.97L47.19 -2.99ZM55.47 0.12C57.29 0.12 58.36 -0.8 58.36 -2.14C58.36 -3.48 57.25 -4.07 56.12 -4.34L55.4 -4.52C54.78 -4.68 54.1 -4.93 54.1 -5.57C54.1 -6.15 54.62 -6.58 55.48 -6.58C56.31 -6.58 56.86 -6.2 56.93 -5.55H58.26C58.22 -6.82 57.14 -7.74 55.51 -7.74C53.91 -7.74 52.72 -6.84 52.72 -5.49C52.72 -4.41 53.47 -3.77 54.75 -3.44L55.61 -3.21C56.44 -3 56.99 -2.75 56.99 -2.15C56.99 -1.5 56.36 -1.05 55.46 -1.05C54.6 -1.05 53.92 -1.44 53.85 -2.25H52.51C52.57 -0.74 53.69 0.12 55.47 0.12ZM63.04 -7.64H61.67V0H63.04ZM66.63 0H71.37V-1.15H68V-7.64H66.63Z" fill="#0D1B4B"/></g></svg>
+</span></span><span>Protótipo · identidade M&amp;S v0.7 (aprovada)</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+// kits da demonstração. def = desconto "a definir" já definido pelo ADM (valor e data); vale a partir dessa data
+function kitRows() {
+  return [
+    // um kit só por condição. free = emitidos sem cobrança (entram em sold, não no valor pago)
+    { id: 'k1', evt: 'e26', name: 'Kit Expressar 2026', prefix: 'EXPR26', desc: '5 ingressos Inteira gratuitos e desconto em mais 10 ingressos Inteira, em qualquer sessão.', price: 400, cap: 180, sold: 151, free: 0, open: false,
+      lines: [{ qty: 5, type: 'pct', val: 100 }, { qty: 10, type: 'tbd', val: 0 }], used: [541, 168], def: { val: 20, on: '05/11/2026' },
+      saleIni: '20/09/2026', saleFim: '20/10/2026', useMode: 'fim', useIni: '', useFim: '', note: '' }
+  ];
+}
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      // lista (K01): filtros ficam no estado e não mudam ao abrir/fechar o formulário
+      // cenário (protótipo): hoje = 04/12, venda de ingressos aberta; nov01 = 01/11, antes da abertura (agendada 10/11 10:00)
+      cen: 'hoje', fEvt: 'all', fSit: 'all', toast: '', toastId: '', seq: 3,
+      // formulário (K02): drawer = formulário aberto; sem fromList = aberto pelo painel do evento (evento preenchido)
+      // editId = kit existente em edição (K02-editar); com vendas, só dados de venda mudam
+      drawer: false, fromList: false, evt: 'e26', review: false, editId: '',
+      fName: 'Kit Família 2026', fPrefix: 'FAM26', fDesc: '', fPrice: '250,00', fCap: '40',
+      lines: [{ qty: '2', type: 'pct', val: '100' }, { qty: '6', type: 'pct', val: '20' }],
+      fSaleIni: '20/09/2026', fSaleFim: '20/10/2026', useMode: 'fim', fUseIni: '10/11/2026', fUseFim: '20/12/2026',
+      // diálogo Definir desconto (K03)
+      defOpen: false, defKit: 'k1', defPick: '',
+      // diálogo Emitir sem cobrança: sempre para uma conta de comprador existente
+      giftOpen: false, giftKit: 'k1', giftEmail: '', giftSearched: false, giftMotivo: '',
+      // K08 · buscar cupom de kit; regerar (HU-183): regOpen = diálogo, regDone = já regerado
+      cupView: false, cupCode: '', cupSearched: false, regOpen: false, regMotivo: '', regDone: false,
+      rows: kitRows()
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const nov = s.cen === 'nov01';
+    const TODAY = nov ? Date.UTC(2026, 10, 1) : Date.UTC(2026, 11, 4);
+    const todayStr = nov ? '01/11/2026' : '04/12/2026';
+    const EVTS = {
+      e26: { name: 'Festival Expressar 2026', when: 'Sáb 19/12 e Dom 20/12/2026 · 16:30', place: 'UNIFEMM — Auditório principal', sessions: 'Sáb 19/12/2026 · 16:30 e Dom 20/12/2026 · 16:30', inteira: 80, tktOpen: '10/11/2026', tktAt: '10/11 às 10:00', tktIsOpen: !nov, pub: true, status: nov ? 'Publicado · venda de ingressos agendada para 10/11 às 10:00 · Inteira R$ 80,00' : 'Publicado · venda de ingressos aberta desde 10/11/2026 · Inteira R$ 80,00' },
+      // Evento só idealizado (usuário, 10/12/2026): publicado só com o nome; data, local e ingresso vêm depois da venda dos kits.
+      e27: { name: 'Festival Expressar 2027', when: 'Data e local a definir', place: 'definidos depois da venda dos kits', sessions: 'Data e local a definir; os cupons valem em qualquer sessão cadastrada depois', inteira: null, tktOpen: '', tktAt: '', tktIsOpen: false, pub: true, status: 'Publicado só com o nome · venda de kits pode abrir · ingresso ainda não cadastrado (valor em reais calculado quando o ingresso for cadastrado)' }
+    };
+    const txt = e => typeof e === 'string' || typeof e === 'number' ? String(e) : e && e.target ? String(e.target.value) : '';
+    const int = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const brl = n => { const c = Math.round(n * 100); return 'R$ ' + int(Math.floor(c / 100)) + ',' + String(c % 100).padStart(2, '0'); };
+    const brl0 = n => 'R$ ' + int(n);
+    const num = v => { const t = String(v == null ? '' : v).replace(/[^\d,.]/g, '').replace(/\./g, '').replace(',', '.'); return t === '' ? NaN : Number(t); };
+    const pctTxt = v => String(v).replace('.', ',') + '%';
+    const parseD = v => { const m = String(v || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return null; const d = +m[1], mo = +m[2], y = +m[3]; const t = Date.UTC(y, mo - 1, d); const dt = new Date(t); return dt.getUTCDate() === d && dt.getUTCMonth() === mo - 1 ? t : null; };
+    const range = (a, b) => a.slice(6) === b.slice(6) ? a.slice(0, 5) + ' a ' + b : a + ' a ' + b;
+    const pill = (on) => 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
+    const badge = (bg, fg) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + bg + ';color:' + fg;
+    const inp = (bad, off) => 'min-height:44px;padding:0 10px;border-radius:8px;font-size:15px;box-sizing:border-box;width:100%;min-width:0;border:' + (bad ? '2px solid #D92D20' : '1px solid #CBD5E1') + ';background:' + (off ? '#F4F7FC' : '#FFFFFF') + ';color:' + (off ? '#5F6C88' : '#0B1533');
+    const primary = (off) => 'min-height:48px;padding:0 18px;border:0;border-radius:6px;font:inherit;font-weight:600;cursor:' + (off ? 'not-allowed' : 'pointer') + ';background:' + (off ? '#CBD5E1' : '#1D4ED8') + ';color:' + (off ? '#5F6C88' : '#FFFFFF');
+
+    // ---------- cupons: rótulos e valores ----------
+    const short = l => l.type === 'tbd' ? 'X% a definir' : l.type === 'fix' ? brl(l.val) : pctTxt(l.val);
+    // 1 cupom por item do kit, com N usos (ou ilimitado); cada uso = 1 ingresso Inteira
+    const usesTxt = l => l.unl ? 'usos ilimitados' : l.qty + (l.qty > 1 ? ' usos' : ' uso');
+    const cupTxt = l => (l.type === 'tbd' ? 'X% a definir' : l.type === 'fix' ? brl(l.val) : l.val === 100 ? '100% (ingresso gratuito)' : pctTxt(l.val)) + ' × ' + usesTxt(l);
+    const longTxt = l => 'cupom ' + (l.type === 'tbd' ? 'com X% a definir' : 'de ' + (l.type === 'fix' ? brl(l.val) : l.val === 100 ? '100% (ingresso gratuito)' : pctTxt(l.val))) + ', ' + usesTxt(l);
+    const compOf = ls => ls.length + (ls.length > 1 ? ' cupons por kit: ' : ' cupom por kit: ') + ls.map(cupTxt).join(' + ');
+    const totU = (l, n) => l.unl ? (n ? Infinity : 0) : n * l.qty;
+    const intU = n => n === Infinity ? 'ilimitados' : int(n);
+    const perTicket = (l, inteira) => l.type === 'tbd' ? 0 : l.type === 'fix' ? Math.min(l.val, inteira) : inteira * l.val / 100;
+    const useTxt = r => r.useMode === 'fim' ? 'até o fim da venda de ingressos' : 'de ' + range(r.useIni, r.useFim);
+    const pendOf = r => r.lines.some(l => l.type === 'tbd');
+    const tbdCup = r => r.lines.filter(l => l.type === 'tbd').length;
+    const tbdUses = (r, n) => r.lines.reduce((a, l) => a + (l.type === 'tbd' ? totU(l, n) : 0), 0);
+    const daysTo = d => { const t = parseD(d); return t == null ? null : Math.round((t - TODAY) / 86400000); };
+    // regra: com desconto a definir, a venda de ingressos do evento não abre (manual ou agendada); prazo = abertura da venda de ingressos
+    const prazoOf = evt => 'até a abertura da venda de ingressos (' + (EVTS[evt].tktAt || 'ainda sem data') + ')';
+    const blockTxt = evt => EVTS[evt].tktAt ? 'A venda de ingressos (agendada para ' + EVTS[evt].tktAt + ') só abre depois que este desconto for definido.' : 'A venda de ingressos só abre depois que este desconto for definido.';
+    const defOn = r => !!(r.def && parseD(r.def.on) != null && parseD(r.def.on) <= TODAY);
+    const eff = r => { const d = defOn(r); return { ...r,
+      lines: d ? r.lines.map(l => l.type === 'tbd' ? { ...l, type: 'pct', val: r.def.val } : l) : r.lines,
+      used: nov ? r.used.map(() => 0) : r.used, note: d ? 'X definido pelo ADM em ' + r.def.on.slice(0, 5) : r.note }; };
+    const R = s.rows.map(eff);
+    const CEN = { hoje: ['Hoje (04/12)', ''], nov01: ['Antes da abertura da venda de ingressos (01/11)', 'Cenário de 01/11/2026: venda de kits encerrada em 20/10, venda de ingressos agendada para 10/11 às 10:00 e o Kit Expressar 2026 com o X% ainda a definir (definido em 05/11: 20%). Nenhum uso de cupom ainda.'] };
+    const cenarios = Object.keys(CEN).map(k => ({ label: CEN[k][0], on: s.cen === k ? 'true' : 'false', pick: () => this.setState({ cen: k, rows: kitRows(), defOpen: false, toast: '' }),
+      style: 'min-height:32px;padding:0 10px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer;border:1px solid ' + (s.cen === k ? '#1D4ED8' : '#DDE5F2') + ';background:' + (s.cen === k ? '#E6EDFA' : '#FFFFFF') + ';color:' + (s.cen === k ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (s.cen === k ? '600' : '500') }));
+
+    // ---------- K01: lista ----------
+    const SIT = { open: 'À venda', closed: 'Venda fechada', pend: 'Desconto pendente' };
+    const matchEvt = r => s.fEvt === 'all' || r.evt === s.fEvt;
+    const matchSit = r => s.fSit === 'all' || (s.fSit === 'open' ? r.open : s.fSit === 'closed' ? !r.open : pendOf(r));
+    const evtRows = R.filter(matchEvt);
+    const openDef = id => this.setState({ defOpen: true, defKit: id, defPick: '' });
+    const viewRows = evtRows.filter(matchSit).map(r => {
+      const E = EVTS[r.evt]; const usesAll = r.lines.reduce((a, l) => a + totU(l, r.sold), 0);
+      const usedTot = r.used.reduce((a, b) => a + b, 0);
+      return {
+        name: r.name, evtName: E.name,
+        comp: compOf(r.lines),
+        valid: 'Venda do kit: ' + range(r.saleIni, r.saleFim) + ' · usos: Inteira, qualquer sessão, ' + useTxt(r) + (r.note ? ' · ' + r.note : ''),
+        priceTxt: brl(r.price), soldTxt: r.sold + ' / ' + r.cap + (r.free ? ' · ' + r.free + ' sem cobrança' : ''),
+        usedTxt: int(usedTot) + ' / ' + intU(usesAll) + ' usos',
+        usedHint: r.sold ? int(r.sold * r.lines.length) + ' cupons · ' + r.lines.map((l, i) => short(l) + ': ' + int(r.used[i]) + ' / ' + intU(totU(l, r.sold))).join(' · ') : 'nenhum kit vendido',
+        status: r.open ? SIT.open : SIT.closed,
+        badge: r.open ? badge('#E5F5EC', '#047857') : badge('#F4F7FC', '#5F6C88'),
+        statusHint: r.open ? 'aparece na página do evento' : (parseD(r.saleFim) != null && parseD(r.saleFim) < TODAY ? 'período terminou em ' + r.saleFim.slice(0, 5) : 'abra pela lista ou pelo painel'),
+        pend: pendOf(r), pendBadge: badge('#FFF4E0', '#6B3E00'),
+        pendHint: (EVTS[r.evt].tktAt ? 'até ' + EVTS[r.evt].tktAt.slice(0, 5) : 'até abrir os ingressos') + ' · ' + int(r.sold * tbdCup(r)) + ' cupons · ' + intU(tbdUses(r, r.sold)) + ' usos',
+        openDef: () => openDef(r.id),
+        edit: () => this.setState({ drawer: true, fromList: true, editId: r.id, evt: r.evt, review: false, toast: '', fName: r.name, fPrefix: r.prefix || '', fDesc: r.desc || '', fPrice: brl(r.price).slice(3), fCap: String(r.cap),
+          lines: r.lines.map(l => ({ qty: l.unl ? '' : String(l.qty), unl: !!l.unl, type: l.type, val: l.type === 'tbd' ? '' : l.type === 'fix' ? brl(l.val).slice(3) : String(l.val) })),
+          fSaleIni: r.saleIni, fSaleFim: r.saleFim, useMode: r.useMode, fUseIni: r.useIni, fUseFim: r.useFim }),
+        gift: () => this.setState({ giftOpen: true, giftKit: r.id, giftEmail: '', giftSearched: false, giftMotivo: '' }),
+        toggleLabel: r.open ? 'Fechar venda' : 'Abrir venda',
+        toggle: () => {
+          if (!r.open && !EVTS[r.evt].pub) return this.setState({ toast: 'Venda do "' + r.name + '" continua fechada: publique o ' + EVTS[r.evt].name + ' antes de abrir a venda de kits.', toastId: r.id });
+          this.setState({ rows: s.rows.map(x => x.id === r.id ? { ...x, open: !x.open } : x), toast: '"' + r.name + '": ' + (r.open ? 'venda fechada. Os cupons já vendidos continuam valendo.' : 'venda aberta agora (manual). O kit aparece na página do evento.'), toastId: r.id });
+        }
+      };
+    });
+    const countSit = k => evtRows.filter(r => k === 'all' || (k === 'open' ? r.open : k === 'closed' ? !r.open : pendOf(r))).length;
+    const evtFilters = [['all', 'Todos os eventos'], ['e26', EVTS.e26.name], ['e27', EVTS.e27.name + ' (data e local a definir)']].map(([id, label]) => ({ label: label + ' · ' + s.rows.filter(r => id === 'all' || r.evt === id).length, on: s.fEvt === id, style: pill(s.fEvt === id), pick: () => this.setState({ fEvt: id }) }));
+    const sitFilters = [['all', 'Todas'], ['open', SIT.open], ['closed', SIT.closed], ['pend', SIT.pend]].map(([id, label]) => ({ label: label + ' · ' + countSit(id), on: s.fSit === id, style: pill(s.fSit === id), pick: () => this.setState({ fSit: id }) }));
+    const filtered = s.fEvt !== 'all' || s.fSit !== 'all';
+    const clearFilters = () => this.setState({ fEvt: 'all', fSit: 'all' });
+
+    // números do evento filtrado (fecham com as linhas)
+    const sold = evtRows.reduce((a, r) => a + r.sold, 0);
+    const cap = evtRows.reduce((a, r) => a + r.cap, 0);
+    const freeN = evtRows.reduce((a, r) => a + (r.free || 0), 0);
+    const paid = evtRows.reduce((a, r) => a + (r.sold - (r.free || 0)) * r.price, 0);
+    const priceGroups = {}; evtRows.forEach(r => { if (r.sold - (r.free || 0)) priceGroups[r.price] = (priceGroups[r.price] || 0) + r.sold - (r.free || 0); });
+    const groups = {}; const order = [];
+    evtRows.forEach(r => r.lines.forEach((l, i) => {
+      const k = short(l); if (!groups[k]) { groups[k] = { total: 0, used: 0, unit: perTicket(l, EVTS[r.evt].inteira || 0), tbd: l.type === 'tbd' }; order.push(k); }
+      groups[k].total += totU(l, r.sold); groups[k].used += r.used[i];
+    }));
+    const cTotal = order.reduce((a, k) => a + groups[k].total, 0);
+    const cUsed = order.reduce((a, k) => a + groups[k].used, 0);
+    const nCup = evtRows.reduce((a, r) => a + r.sold * r.lines.length, 0);
+    const tbdOpen = order.filter(k => groups[k].tbd).reduce((a, k) => a + groups[k].total - groups[k].used, 0);
+    const discGroups = order.filter(k => groups[k].used && !groups[k].tbd);
+    const disc = discGroups.reduce((a, k) => a + groups[k].used * groups[k].unit, 0);
+    const evtLabel = s.fEvt === 'all' ? 'todos os eventos' : EVTS[s.fEvt].name;
+    const stats = [
+      { label: 'Kits vendidos', value: int(sold), hint: 'de ' + int(cap) + ' à venda' + (evtRows.length > 1 ? ' (' + evtRows.map(r => r.cap).join(' + ') + ')' : '') + (freeN ? ' · inclui ' + freeN + ' sem cobrança' : '') },
+      { label: 'Valor pago de kits', value: brl0(paid), hint: (Object.keys(priceGroups).map(p => priceGroups[p] + ' × ' + brl(+p)).join(' + ') || 'nenhum kit vendido') + (freeN ? ' + ' + freeN + ' sem cobrança (R$ 0,00)' : '') + ' · sem reembolsos · taxas do banco: ver extrato' },
+      { label: 'Usos de cupom', value: int(cUsed) + ' / ' + intU(cTotal), hint: intU(cTotal - cUsed) + ' restantes' + (tbdOpen ? ' (' + intU(tbdOpen) + ' aguardam o X%)' : '') + ' · ' + int(nCup) + ' cupons' },
+      { label: 'Desconto concedido', value: brl0(disc), hint: cUsed ? 'em ' + int(cUsed) + ' Inteiras com cupom · ' + discGroups.map(k => k + ': ' + int(groups[k].used) + ' × ' + brl0(groups[k].unit) + ' = ' + brl0(groups[k].used * groups[k].unit)).join(' · ') : 'nenhum uso de cupom' }
+    ];
+    const foot = 'Usos restantes dos cupons de kit (' + evtLabel + '): ' + (order.length ? order.map(k => intU(groups[k].total - groups[k].used) + (groups[k].tbd ? ' com X% a definir' : ' de ' + k)).join(' · ') : 'nenhum') + '. Total ' + intU(cTotal - cUsed) + ' de ' + intU(cTotal) + ' usos, em ' + int(nCup) + ' cupons (1 por item do kit, por kit vendido). Cada uso vale 1 ingresso Inteira, em qualquer sessão; não vale na Meia. Quem tem o código usa com a própria conta, em uma ou várias compras; o titular vê o saldo e quem usou. O cupom só dá desconto na compra: não há lugar marcado. Usos não feitos até o fim das vendas expiram, sem reembolso nem crédito. Reembolso de kit: só do kit inteiro e só se nenhum uso foi feito. Valores de exemplo.';
+    const pendList = evtRows.filter(pendOf).map(r => ({ name: r.name, open: () => openDef(r.id),
+      text: int(r.sold * tbdCup(r)) + ' cupons com X% a definir (' + tbdCup(r) + ' por kit × ' + r.sold + ' kits · ' + intU(tbdUses(r, r.sold)) + ' usos). Os outros cupons do kit já valem. ' + blockTxt(r.evt) }));
+    const toastRow = s.rows.find(r => r.id === s.toastId);
+    // contas de comprador da demonstração (o CPF vem da conta, mascarado)
+    const ACCOUNTS = { 'maria.silva@email.com': { nome: 'Maria Silva', cpf: '***.***.789-**' }, 'ana.souza@email.com': { nome: 'Ana Souza', cpf: '***.***.412-**' } };
+    const gr = s.rows.find(r => r.id === s.giftKit);
+    const gAcc = s.giftSearched ? ACCOUNTS[s.giftEmail.trim().toLowerCase()] : null;
+    const gLeft = gr ? gr.cap - gr.sold : 0;
+
+    // ---------- K02: formulário ----------
+    const E = EVTS[s.evt] || null;
+    // edição de kit existente: com vendas, só o nome muda
+    const editRow = s.editId ? s.rows.find(r => r.id === s.editId) : null;
+    const lock = !!(editRow && editRow.sold > 0);
+    const offS = off => off ? ';cursor:not-allowed;opacity:0.55' : '';
+    const needEvt = !!(s.drawer && !E);
+    const L = s.lines.map(l => ({ qty: l.unl ? null : num(l.qty), unl: !!l.unl, type: l.type, val: l.type === 'tbd' ? 0 : num(l.val) }));
+    const qtyOk = l => l.unl || (Number.isInteger(l.qty) && l.qty >= 1);
+    const lineErr = L.map(l => !qtyOk(l) ? 'Informe os usos do cupom (1 ou mais) ou marque Ilimitado' : l.type === 'pct' && !(l.val > 0 && l.val <= 100) ? 'Informe o % de desconto (de 1 a 100)' : l.type === 'fix' && !(l.val > 0) ? 'Informe o valor do desconto em R$' : '');
+    const upd = (i, patch) => this.setState({ lines: s.lines.map((x, j) => j === i ? { ...x, ...patch } : x) });
+    const inteira = E && E.inteira;
+    const TYPES = [['pct', '%'], ['fix', 'R$'], ['tbd', 'A definir']];
+    const lines = s.lines.map((l, i) => {
+      const P = L[i]; const err = lineErr[i];
+      const hint = err ? '! Cupom ' + (i + 1) + ': ' + err : 'Cupom ' + (i + 1) + ': ' + cupTxt(P) + (P.unl ? ' (vale em quantas Inteiras o comprador quiser, até o fim das vendas)' : '') + ' — ' + (P.type === 'tbd' ? 'o ADM define o % ' + (E ? prazoOf(s.evt) : 'antes da abertura da venda de ingressos') : inteira ? 'Inteira ' + brl(inteira) + ' → paga ' + brl(inteira - perTicket(P, inteira)) + ' por uso' + (P.type === 'fix' && P.val > inteira ? ' (desconto limitado ao preço da Inteira)' : '') : 'prévia em R$ quando o ingresso do evento for cadastrado');
+      return {
+        lockOff: lock, qty: l.unl ? '' : l.qty, qtyOff: !!l.unl || lock, qtyPh: l.unl ? '∞' : 'Ex.: 5', unlOn: l.unl ? 'true' : 'false',
+        unlStyle: pill(!!l.unl) + offS(lock), toggleUnl: () => lock ? null : upd(i, { unl: !l.unl, qty: l.unl && !l.qty ? '1' : l.qty }),
+        val: l.type === 'tbd' ? '' : l.val, valOff: l.type === 'tbd' || lock,
+        valLabel: l.type === 'fix' ? 'Valor (R$)' : 'Valor (%)', valPh: l.type === 'tbd' ? 'a definir' : l.type === 'fix' ? 'Ex.: 70,00' : 'Ex.: 20',
+        qtyAria: 'Usos do cupom ' + (i + 1), removeAria: 'Remover cupom ' + (i + 1),
+        qtyStyle: inp(err && !qtyOk(P), !!l.unl || lock) + ';width:64px', valStyle: inp(err && qtyOk(P), l.type === 'tbd' || lock),
+        box: 'border:1px solid ' + (err ? '#FDA29B' : l.type === 'tbd' ? '#F3D19C' : '#DDE5F2') + ';border-radius:8px;padding:12px;background:' + (err ? '#FFFBFA' : l.type === 'tbd' ? '#FFFCF5' : '#FFFFFF'),
+        hint, hintStyle: 'display:block;margin-top:8px;font-size:13px;' + (err ? 'color:#B42318;font-weight:600' : 'color:#5F6C88'),
+        setQty: e => upd(i, { qty: txt(e) }), setVal: e => upd(i, { val: txt(e) }),
+        types: TYPES.map(([id, label]) => ({ label, off: lock, on: l.type === id, style: pill(l.type === id) + offS(lock), pick: () => lock ? null : upd(i, { type: id, val: id === l.type ? l.val : id === 'tbd' ? '' : id === 'pct' ? (num(l.val) > 0 && num(l.val) <= 100 ? l.val : '') : l.val }) })),
+        removeStyle: 'width:44px;height:44px;border:1px solid #CBD5E1;border-radius:8px;background:#FFFFFF;cursor:pointer' + offS(lock),
+        remove: () => lock ? null : this.setState({ lines: s.lines.filter((_, j) => j !== i) })
+      };
+    });
+    const per = L.length;
+    const usesPer = L.reduce((a, l) => a + (!l.unl && Number.isInteger(l.qty) && l.qty > 0 ? l.qty : 0), 0);
+    const anyUnl = L.some(l => l.unl);
+    const hasTbd = L.some(l => l.type === 'tbd');
+    const capN = num(s.fCap); const priceN = num(s.fPrice);
+    const prefixN = String(s.fPrefix || '').trim().toUpperCase(); const prefixBad = !/^[A-Z0-9]{3,8}$/.test(prefixN);
+    const nameBad = !String(s.fName).trim(); const priceBad = !String(s.fPrice).trim() || !(priceN >= 0); const capBad = !(Number.isInteger(capN) && capN >= 1);
+    // datas: venda do kit e uso do cupom são independentes
+    const sI = parseD(s.fSaleIni), sF = parseD(s.fSaleFim);
+    const saleErr = sI == null || sF == null ? 'Informe início e fim da venda no formato dd/mm/aaaa.' : sF < sI ? 'Datas invertidas: o fim da venda (' + s.fSaleFim + ') é antes do início (' + s.fSaleIni + ').' : '';
+    const uI = parseD(s.fUseIni), uF = parseD(s.fUseFim);
+    const useErr = s.useMode !== 'datas' ? '' : uI == null || uF == null ? 'Informe início e fim do uso no formato dd/mm/aaaa.' : uF < uI ? 'Datas invertidas: o fim do uso (' + s.fUseFim + ') é antes do início (' + s.fUseIni + ').' : '';
+    const saleShow = saleErr && (s.fSaleIni || s.fSaleFim) ? saleErr : '';
+    const useShow = useErr && (s.fUseIni || s.fUseFim) ? useErr : '';
+    const tbdBlocked = !!(hasTbd && E && E.tktIsOpen && !lock);
+    const capLow = !!(editRow && !capBad && capN < editRow.sold);
+    const dupName = !!(E && !nameBad && s.rows.some(r => r.id !== s.editId && r.evt === s.evt && r.name.toLowerCase() === String(s.fName).trim().toLowerCase()));
+    const reasons = [];
+    if (!E) reasons.push('Escolha o evento do kit');
+    if (nameBad) reasons.push('Informe o nome do kit');
+    else if (dupName) reasons.push('Já existe um kit com este nome neste evento');
+    if (priceBad) reasons.push('Informe o preço do kit (R$ 0,00 ou mais)');
+    if (prefixBad) reasons.push('Informe o prefixo dos cupons: 3 a 8 letras ou números');
+    if (capBad) reasons.push('Informe quantos kits ficam à venda');
+    else if (capLow) reasons.push('Kits à venda: no mínimo ' + editRow.sold + ' (já vendidos)');
+    if (!L.length) reasons.push('Adicione pelo menos um cupom');
+    lineErr.forEach((e, i) => { if (e) reasons.push('Composição, cupom ' + (i + 1) + ': ' + e.toLowerCase()); });
+    if (tbdBlocked) reasons.push('Desconto a definir: a venda de ingressos deste evento já está aberta; informe o %');
+    if (saleErr) reasons.push('Período de venda do kit: ' + (sF != null && sI != null ? 'fim antes do início' : 'datas incompletas'));
+    if (useErr) reasons.push('Período de uso dos cupons: ' + (uF != null && uI != null ? 'fim antes do início' : 'datas incompletas'));
+    const cannotReview = reasons.length > 0;
+    const valid = L.length && lineErr.every(e => !e);
+    const maxDisc = valid && inteira ? L.reduce((a, l) => a + (l.unl ? 0 : l.qty * perTicket(l, inteira)), 0) : 0;
+    const tbdN = L.reduce((a, l) => a + (l.type === 'tbd' && !l.unl && l.qty > 0 ? l.qty : 0), 0);
+    const tbdC = L.filter(l => l.type === 'tbd').length;
+    const tbdUsesTxt = L.filter(l => l.type === 'tbd').map(usesTxt).join(' + ');
+    const unlDisc = L.filter(l => l.unl && l.type !== 'tbd');
+    const compTxt = valid ? L.map(l => short(l) + ' (' + usesTxt(l) + ')').join(' + ') : 'composição incompleta';
+    const discItem = !E ? { k: 'Desconto máximo por kit', v: '—', h: '' } : !inteira ? { k: 'Desconto máximo por kit', v: 'Depende do preço da Inteira', h: 'O ingresso deste evento ainda não foi cadastrado.' } : !valid ? { k: 'Desconto máximo por kit', v: '—', h: 'Complete a composição.' } : {
+      k: 'Desconto máximo por kit', v: brl(maxDisc) + (tbdN ? ' + ' + tbdN + ' usos com X%' : '') + (unlDisc.length ? ' + usos ilimitados de ' + unlDisc.map(short).join(', ') : ''),
+      h: 'Inteira ' + brl(inteira) + ': ' + (L.filter(l => l.type !== 'tbd' && !l.unl).map(l => l.qty + ' usos × ' + brl(perTicket(l, inteira))).join(' + ') || 'só cupom ilimitado') + (tbdN ? ' · cada 10% de X soma ' + brl(tbdN * inteira * 0.1) : '') + (unlDisc.length ? ' · o cupom ilimitado vale em quantas Inteiras o comprador quiser' : '') };
+    const saleTxt = saleErr ? 'Corrija as datas' : range(s.fSaleIni, s.fSaleFim);
+    const useSum = s.useMode === 'fim' ? 'Até o fim da venda de ingressos' : useErr ? 'Corrija as datas' : 'De ' + range(s.fUseIni, s.fUseFim);
+    const useHint = E && E.tktOpen ? 'O cupom é usado na compra do ingresso; a venda de ingressos ' + (E.tktIsOpen ? 'está aberta desde ' : 'abre em ') + E.tktOpen + '.' : 'O cupom é usado na compra do ingresso; a venda de ingressos deste evento ainda não tem data.';
+    const sumItems = [
+      { k: 'Códigos dos cupons', v: prefixBad ? '—' : prefixN + '-XXXXX', h: prefixBad ? '' : 'Ex.: ' + prefixN + '-G4T7K · 1 código por item, por kit vendido' },
+      { k: 'Preço do kit', v: priceBad ? '—' : brl(priceN), h: priceBad || capBad ? '' : int(capN) + ' kits à venda · até ' + brl(priceN * capN) + ' se todos venderem' },
+      { k: 'Composição', v: compTxt, h: valid && !capBad ? int(capN * per) + ' cupons e ' + (usesPer ? int(capN * usesPer) + ' usos' : '') + (anyUnl ? (usesPer ? ' + ' : '') + 'usos ilimitados' : '') + ' se os ' + int(capN) + ' kits venderem' : '' },
+      discItem,
+      { k: 'Venda do kit', v: saleTxt, h: 'A venda fica fechada até você abrir (botão ou data).' },
+      { k: 'Uso dos cupons', v: useSum, h: useHint + ' Usos não feitos expiram no fim das vendas.' }
+    ];
+    const formErrBorder = (bad) => inp(bad);
+    const evtOpenOk = E && E.pub;
+    const revItems = E ? [
+      { k: 'Evento', v: E.name, h: E.place },
+      { k: 'Sessões elegíveis', v: 'Qualquer sessão do evento', h: E.sessions + ' · conforme a disponibilidade de cada sessão' },
+      { k: 'Códigos dos cupons', v: prefixBad ? '—' : prefixN + '-XXXXX', h: prefixBad ? '' : 'Ex.: ' + prefixN + '-G4T7K · 1 código por item, por kit vendido' },
+      { k: 'Preço do kit', v: priceBad ? '—' : brl(priceN), h: capBad ? '' : int(capN) + ' kits à venda' },
+      { k: 'Composição', v: per + (per === 1 ? ' cupom por kit' : ' cupons por kit'), h: valid ? L.map(longTxt).join(' + ') + ' · cada uso vale 1 ingresso Inteira; o código serve para várias compras, de qualquer conta, até acabar os usos' : '' },
+      { k: discItem.k, v: discItem.v, h: discItem.h },
+      { k: 'Janela de venda do kit', v: saleTxt, h: 'Pagamento à vista: Pix ou cartão de crédito em até 12x (meios configurados em Configurações).' },
+      { k: 'Uso dos cupons', v: useSum, h: useHint },
+      { k: 'Desconto a definir', v: hasTbd ? tbdC + (tbdC > 1 ? ' cupons' : ' cupom') + ' por kit com X% (' + tbdUsesTxt + ') · prazo: ' + prazoOf(s.evt) : 'Nenhum', h: hasTbd ? 'A venda de ingressos só abre depois que o ADM definir o %.' : 'Todos os descontos já estão definidos.' }
+    ] : [];
+    const save = (open) => {
+      if (cannotReview || (open && !evtOpenOk)) return;
+      const id = 'k' + s.seq;
+      const row = { id, evt: s.evt, name: String(s.fName).trim(), prefix: prefixN, desc: String(s.fDesc || '').trim(), price: priceN, cap: capN, sold: 0, free: 0, open: !!open, lines: L.map(l => ({ ...l })), used: L.map(() => 0),
+        saleIni: s.fSaleIni, saleFim: s.fSaleFim, useMode: s.useMode, useIni: s.fUseIni, useFim: s.fUseFim, note: '' };
+      this.setState({ rows: s.rows.concat([row]), seq: s.seq + 1, drawer: false, review: false, toastId: id,
+        toast: 'Kit "' + row.name + '" salvo no ' + E.name + ' · ' + (open ? 'À venda: a venda foi aberta agora e o kit aparece na página do evento.' : 'Venda fechada: abra quando quiser pela lista (Abrir venda) ou pelo painel do evento.') + (hasTbd ? ' Desconto pendente: defina o X% ' + prazoOf(s.evt) + '; até lá a venda de ingressos não abre.' : '') });
+    };
+    const saveEdit = () => {
+      if (cannotReview || !editRow) return;
+      const patch = { name: String(s.fName).trim() };
+      if (!lock) Object.assign(patch, { prefix: prefixN, desc: String(s.fDesc || '').trim(), cap: capN, saleIni: s.fSaleIni, saleFim: s.fSaleFim, price: priceN, lines: L.map(l => ({ ...l })), used: L.map(() => 0), useMode: s.useMode, useIni: s.fUseIni, useFim: s.fUseFim });
+      this.setState({ rows: s.rows.map(r => r.id === editRow.id ? { ...r, ...patch } : r), drawer: false, review: false, editId: '', toastId: editRow.id,
+        toast: '"' + patch.name + '": alterações salvas' + (lock ? ' (só o nome). O resto do kit continua o mesmo.' : '.') + ' Registrado na auditoria.' });
+    };
+    const blank = { editId: '', fName: '', fPrefix: '', fDesc: '', fPrice: '', fCap: '', lines: [{ qty: '1', unl: false, type: 'pct', val: '' }], fSaleIni: '', fSaleFim: '', useMode: 'fim', fUseIni: '', fUseFim: '' };
+    const EX = [['100% × 5 + 10% ilimitado', [['5', 'pct', '100'], ['', 'pct', '10', true]]], ['R$ 70 × 4 usos', [['4', 'fix', '70,00']]], ['100% × 2 usos', [['2', 'pct', '100']]], ['R$ 70 × 2 + R$ 50 × 2', [['2', 'fix', '70,00'], ['2', 'fix', '50,00']]]];
+    const kitsOf = id => { const n = s.rows.filter(r => r.evt === id).length; return n ? n + (n > 1 ? ' kits cadastrados' : ' kit cadastrado') : 'Nenhum kit cadastrado'; };
+
+    // ---------- K03: definir desconto ----------
+    const dr = R.find(r => r.id === s.defKit) || R[0];
+    const dE = EVTS[dr.evt]; const dIn = dE.inteira || 0;
+    const dc = tbdCup(dr); const dX = num(s.defPick);
+    const dUnl = dr.lines.some(l => l.type === 'tbd' && l.unl);
+    const dUsesPer = dr.lines.filter(l => l.type === 'tbd').map(usesTxt).join(' + ');
+    const defBad = !(dX > 0 && dX <= 100) || !pendOf(dr);
+    const dDisc = defBad ? 0 : dIn * dX / 100;
+    const usedTbd = dr.lines.reduce((a, l, i) => a + (l.type === 'tbd' ? dr.used[i] : 0), 0);
+    const dLeft = tbdUses(dr, dr.sold) - usedTbd; const dLeftTxt = intU(dLeft) + ' usos';
+    const others = R.filter(r => r.evt === dr.evt && r.id !== dr.id);
+    const otherPend = others.filter(pendOf);
+    const defKeeps = [
+      { t: 'Nenhuma compra usou cupom de X%: com desconto a definir, a venda de ingressos não abre.' }
+    ].concat(dr.lines.filter(l => l.type !== 'tbd').map(l => { const i = dr.lines.indexOf(l); return { t: 'Cupons de ' + short(l) + ' deste kit: ' + int(dr.sold) + ' (' + intU(totU(l, dr.sold)) + ' usos, ' + int(dr.used[i]) + ' feitos) continuam com ' + short(l) + '.' }; }))
+      .concat(others.map(r => ({ t: r.name + ': ' + (r.sold ? r.lines.map(l => int(r.sold) + ' cupons ' + (l.type === 'tbd' ? 'com X% a definir' : 'de ' + short(l)) + ' (' + intU(totU(l, r.sold)) + ' usos)').join(' + ') : 'nenhum kit vendido') + ' — não muda.' })))
+      .concat([{ t: 'Cupom de kit continua valendo só na Inteira, em qualquer sessão; na Meia não vale.' }]);
+    const defEmpty = !String(s.defPick || '').trim();
+    const defGets = defBad ? [{ t: defEmpty ? 'Escolha o desconto para ver quem recebe.' : 'Escolha um % de 1 a 100.' }] : [
+      { t: int(dr.sold * dc) + ' cupons de X% do ' + dr.name + ' (' + dc + ' por kit × ' + dr.sold + ' kits vendidos · ' + dLeftTxt + ' restantes) passam a valer ' + pctTxt(dX) + ' em cada uso: 1 ingresso Inteira, qualquer sessão.' },
+      { t: dr.cap - dr.sold > 0 ? 'Os ' + (dr.cap - dr.sold) + ' kits ainda não vendidos já saem com ' + pctTxt(dX) + ' se a venda reabrir.' : 'Todos os kits à venda foram vendidos.' },
+      { t: 'Os ' + dr.sold + ' titulares do kit recebem e-mail com o novo desconto. Depois do primeiro uso com desconto, o valor não pode mais mudar.' },
+      { t: otherPend.length ? 'A venda de ingressos continua bloqueada: ainda falta definir o desconto de ' + otherPend.map(r => r.name).join(', ') + '.' : 'A venda de ingressos do ' + dE.name + ' fica liberada' + (dE.tktAt && !dE.tktIsOpen ? ' e abre na data agendada (' + dE.tktAt + ').' : '.') }
+    ];
+
+    // ---------- K08: buscar cupom e regerar ----------
+    const CUP = { code: 'EXPR26-A3F8L', kit: 'Kit Expressar 2026', order: 'pedido #47177 · pago em 02/10/2026', holder: 'Carlos Lima', mail: 'c***.l***@exemplo.com', what: '100% · Inteira gratuita', total: 5,
+      uses: [['12/11/2026 19:04', 'Carlos Lima (titular)', 'Dom 20/12 · 16:30', '#48262', 'Pago · ingresso emitido'],
+        ['04/12/2026 10:12', 'Rafael Souza · r***@exemplo.com', 'Sáb 19/12 · 16:30', '#48433', 'Aguardando pagamento (Pix vence 10:20)']] };
+    const NEW_CODE = 'EXPR26-Q7M4T'; const ADM = 'Ana Prado';
+    const cpUsed = CUP.uses.length, cpLeft = CUP.total - cpUsed;
+    const cpPend = CUP.uses.filter(u => /^Aguardando/.test(u[4])).length;
+    const SITB = { disp: ['Disponível', badge('#E5F5EC', '#047857')], fin: ['Finalizado', badge('#E4E7EC', '#344054')], esg: ['Esgotado', badge('#FFF4E0', '#6B3E00')], canc: ['Cancelado', badge('#FEF3F2', '#B42318')] };
+    const motivo = String(s.regMotivo || '').trim();
+    const q = String(s.cupCode || '').trim().toUpperCase();
+    const cupHit = s.cupSearched && (q === CUP.code || (s.regDone && q === NEW_CODE));
+    const cardBox = on => 'background:#FFFFFF;border:1px solid ' + (on ? '#B9D2F5' : '#DDE5F2') + ';border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px';
+    const mapUses = us => us.map(u => ({ date: u[0], who: u[1], sess: u[2], order: u[3], st: u[4] }));
+    const oldCard = { code: CUP.code, sit: s.regDone ? SITB.fin[0] : SITB.disp[0], badge: s.regDone ? SITB.fin[1] : SITB.disp[1], box: cardBox(!s.regDone),
+      sitNote: s.regDone ? 'Finalizado · substituído por ' + NEW_CODE + ' em 04/12/2026 por ' + ADM + ' (motivo: ' + (motivo || 'não informado') + '). Não aceita novos usos; os usos feitos e os ingressos emitidos continuam válidos.' : '',
+      sitNoteStyle: 'display:block;padding:8px 12px;border-radius:6px;background:#F4F7FC;color:#344054;font-size:13px;line-height:1.5',
+      canRegen: !s.regDone, regen: () => this.setState({ regOpen: true }),
+      facts: [{ k: 'Kit', v: CUP.kit, h: CUP.order }, { k: 'Titular', v: CUP.holder, h: CUP.mail }, { k: 'Desconto', v: CUP.what, h: 'cada uso = 1 Inteira, qualquer sessão' },
+        { k: 'Usos', v: cpUsed + ' de ' + CUP.total + ' usados · ' + (s.regDone ? 'restantes foram para ' + NEW_CODE : 'restam ' + cpLeft), h: cpPend ? cpPend + ' em pedido aguardando pagamento' : '' }],
+      uses: mapUses(CUP.uses), noUses: false };
+    const newCard = { code: NEW_CODE, sit: SITB.disp[0], badge: SITB.disp[1], box: cardBox(true),
+      sitNote: 'Disponível · 0 de ' + cpLeft + ' usados. Gerado em 04/12/2026 a partir de ' + CUP.code + ' e enviado para a conta e o e-mail de ' + CUP.holder + '.',
+      sitNoteStyle: 'display:block;padding:8px 12px;border-radius:6px;background:#E5F5EC;color:#065F46;font-size:13px;line-height:1.5',
+      canRegen: false, regen: () => {},
+      facts: [{ k: 'Kit', v: CUP.kit, h: CUP.order }, { k: 'Titular', v: CUP.holder, h: CUP.mail }, { k: 'Desconto', v: CUP.what, h: 'cada uso = 1 Inteira, qualquer sessão' },
+        { k: 'Usos', v: '0 de ' + cpLeft + ' usados · restam ' + cpLeft, h: cpPend ? '+' + cpPend + ' se o pedido pendente não for pago' : '' }],
+      uses: [], noUses: true };
+    const cupCards = cupHit ? (s.regDone ? [oldCard, newCard] : [oldCard]) : [];
+
+    return {
+      // K08
+      cupView: s.cupView && !s.drawer, openCup: () => this.setState({ cupView: true, toast: '' }), closeCup: () => this.setState({ cupView: false, regOpen: false }),
+      cupCode: s.cupCode, setCupCode: e => this.setState({ cupCode: txt(e).toUpperCase(), cupSearched: false }), cupSearch: () => this.setState({ cupSearched: true }),
+      cupMissing: s.cupSearched && q && !cupHit ? 'Nenhum cupom de kit com o código ' + q + '. Confira o código (ex.: EXPR26-A3F8L).' : '',
+      cupCards,
+      regToast: s.cupView && s.regDone ? CUP.code + ' está Finalizado e ' + NEW_CODE + ' foi enviado para ' + CUP.holder + ' com ' + cpLeft + ' usos.' : '',
+      regOpen: s.cupView && s.regOpen && !s.regDone, regCode: CUP.code, regSub: CUP.kit + ' · titular ' + CUP.holder + ' · ' + cpUsed + ' de ' + CUP.total + ' usados · restam ' + cpLeft,
+      regWhat: [
+        { t: CUP.code + ' fica Finalizado e não aceita novos usos.' },
+        { t: 'Os ' + cpUsed + ' usos já feitos e os ingressos emitidos continuam válidos.' },
+        { t: 'Um novo código com os ' + cpLeft + ' usos restantes vai para a conta do titular (' + CUP.holder.split(' ')[0] + '), com e-mail.' }
+      ],
+      regPend: 'Pedidos aguardando pagamento com o código antigo: ' + cpPend + ' — se não forem pagos, o uso volta para o novo código.',
+      regMotivo: s.regMotivo, setRegMotivo: e => this.setState({ regMotivo: txt(e) }),
+      regBad: !motivo, regBtnStyle: primary(!motivo).replace('min-height:48px', 'min-height:44px'),
+      closeReg: () => this.setState({ regOpen: false }),
+      confirmReg: () => { if (motivo) this.setState({ regOpen: false, regDone: true, cupCode: CUP.code, cupSearched: true }); },
+      // lista
+      listView: !s.drawer && !s.cupView, viewRows, noRows: viewRows.length === 0,
+      emptyText: evtRows.length ? 'Nenhum kit "' + SIT[s.fSit] + '" em ' + evtLabel + '.' : 'Nenhum kit cadastrado em ' + evtLabel + '. Use "+ Criar kit".',
+      evtFilters, sitFilters, filtered, clearFilters,
+      filterNote: 'Mostrando ' + viewRows.length + ' de ' + s.rows.length + ' kits',
+      cenarios, cenTxt: CEN[s.cen][1], pendList, stats, statsCaption: 'Números ' + (s.fEvt === 'all' ? 'de ' : 'do ') + evtLabel, foot,
+      toast: s.toast, toastHidden: !!(toastRow && !(matchEvt(toastRow) && matchSit(toastRow))),
+      closeToast: () => this.setState({ toast: '' }),
+      // Emitir sem cobrança
+      giftOpen: s.giftOpen && !!gr, giftName: gr ? gr.name : '', giftEmail: s.giftEmail, giftMotivo: s.giftMotivo,
+      setGiftEmail: e => this.setState({ giftEmail: txt(e), giftSearched: false }), setGiftMotivo: e => this.setState({ giftMotivo: txt(e) }),
+      giftSearch: () => this.setState({ giftSearched: true }),
+      giftFound: !!gAcc, giftMissing: s.giftSearched && !gAcc && !!s.giftEmail.trim(),
+      giftHolder: gAcc ? gAcc.nome : '', giftCpf: gAcc ? gAcc.cpf : '',
+      giftEmailStyle: inp(s.giftSearched && !gAcc && !!s.giftEmail.trim(), false),
+      giftStock: gr ? (gLeft > 0 ? 'Usa 1 dos ' + gr.cap + ' kits à venda (' + gr.sold + ' já vendidos ou emitidos; restam ' + (gLeft - 1) + ' depois desta emissão). Conta em Kits vendidos, não no valor pago. Os cupons do kit (1 por item, com os usos de cada um) vão para a conta e valem como os de um kit vendido. Fica registrado na auditoria.' : 'Kit esgotado: os ' + gr.cap + ' kits já foram vendidos ou emitidos.') : '',
+      giftBad: !gAcc || gLeft <= 0, giftBtnStyle: primary(!gAcc || gLeft <= 0),
+      closeGift: () => this.setState({ giftOpen: false }),
+      confirmGift: () => {
+        if (!gAcc || gLeft <= 0) return;
+        this.setState({ giftOpen: false, toastId: gr.id, rows: s.rows.map(x => x.id === gr.id ? { ...x, sold: x.sold + 1, free: (x.free || 0) + 1 } : x),
+          toast: '"' + gr.name + '" emitido sem cobrança para ' + gAcc.nome + ' (R$ 0,00). Os cupons já estão na conta ' + s.giftEmail.trim() + '. Usou 1 dos ' + gr.cap + ' kits à venda. Registrado na auditoria' + (s.giftMotivo.trim() ? ' com o motivo "' + s.giftMotivo.trim() + '"' : '') + '.' });
+      },
+      openNew: () => this.setState({ drawer: true, fromList: true, evt: '', review: false, toast: '', ...blank }),
+      // formulário
+      drawer: s.drawer, needEvt, hasEvt: !!E, showForm: !!(s.drawer && E && !s.review), showReview: !!(s.drawer && E && s.review),
+      formTitle: editRow ? 'Editar kit' : s.review ? 'Revisar novo kit' : 'Novo kit',
+      lockSale: lock, canEditComp: !lock, priceOff: lock,
+      lockNote: lock ? editRow.sold + ' kits vendidos. Abrir e fechar a venda continua pela lista de kits.' : '',
+      fDesc: s.fDesc, setDesc: e => this.setState({ fDesc: txt(e) }), descStyle: inp(false, lock),
+      reviewLbl: editRow ? 'Salvar alterações' : 'Revisar e salvar',
+      backNote: filtered ? 'filtros mantidos: ' + [s.fEvt !== 'all' ? EVTS[s.fEvt].name : '', s.fSit !== 'all' ? SIT[s.fSit] : ''].filter(Boolean).join(' · ') : 'voltar à lista',
+      evtName: E ? E.name : '', evtWhen: E ? E.when : '', evtPlace: E ? E.place : '',
+      evtOrigin: E ? (s.fromList ? 'Evento escolhido na lista de kits · ' : 'Aberto pelo painel do evento: evento já preenchido · ') + E.status : '',
+      canSwap: !!(s.fromList && E && !editRow), swapEvt: () => this.setState({ evt: '', review: false }),
+      evtChoices: Object.keys(EVTS).map(id => ({ name: EVTS[id].name, when: EVTS[id].when, place: EVTS[id].place, status: EVTS[id].status, kits: kitsOf(id), pick: () => this.setState({ evt: id }) })),
+      fName: s.fName, fPrice: s.fPrice, fCap: s.fCap,
+      nameStyle: formErrBorder(dupName), priceStyle: inp(false, lock), capStyle: lock ? inp(false, true) : formErrBorder(capLow),
+      tbdBox: 'display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:8px;font-size:13px;line-height:1.5;' + (tbdBlocked ? 'background:#FEF3F2;border:1px solid #FDA29B;color:#7A271A' : 'background:#FFF4E0;border:1px solid #F3D19C;color:#6B3E00'),
+      tbdPrazo: tbdBlocked ? 'Não pode ficar a definir' : 'Prazo para definir o X%: ' + (E ? prazoOf(s.evt) : 'até a abertura da venda de ingressos'),
+      setName: e => this.setState({ fName: txt(e) }), fPrefix: s.fPrefix || '', setPrefix: e => lock ? null : this.setState({ fPrefix: txt(e).toUpperCase() }), prefixStyle: inp(false, lock), setPrice: e => lock ? null : this.setState({ fPrice: txt(e) }), setCap: e => this.setState({ fCap: txt(e) }),
+      lines, noLines: !s.lines.length, hasTbd,
+      tbdNote: tbdBlocked ? 'A venda de ingressos do ' + E.name + ' já está aberta: com ela aberta, nenhum cupom pode ficar com desconto a definir. Informe o % no cupom.' : tbdC + (tbdC > 1 ? ' cupons' : ' cupom') + ' por kit com X% a definir (' + tbdUsesTxt + '). Você define o % depois, em "Definir desconto" na lista. Enquanto houver desconto a definir, a venda de ingressos do evento não abre (nem manual, nem na data agendada).',
+      addLine: () => this.setState({ lines: s.lines.concat([{ qty: '1', unl: false, type: 'pct', val: '' }]) }),
+      useModel: () => this.setState({ lines: [{ qty: '5', type: 'pct', val: '100' }, { qty: '10', type: 'tbd', val: '' }], fName: s.fName || 'Kit Expressar', fPrefix: s.fPrefix || 'EXPR26', fPrice: s.fPrice || '400,00' }),
+      examples: EX.map(([label, ls]) => ({ label, pick: () => this.setState({ lines: ls.map(([qty, type, val, unl]) => ({ qty, type, val, unl: !!unl })) }) })),
+      fSaleIni: s.fSaleIni, fSaleFim: s.fSaleFim, fUseIni: s.fUseIni, fUseFim: s.fUseFim,
+      setSaleIni: e => this.setState({ fSaleIni: txt(e) }), setSaleFim: e => this.setState({ fSaleFim: txt(e) }),
+      setUseIni: e => this.setState({ fUseIni: txt(e) }), setUseFim: e => this.setState({ fUseFim: txt(e) }),
+      // datas vazias: motivo só no resumo; erro junto ao campo quando há algo digitado (ex.: datas invertidas)
+      saleErr: saleShow, useErr: useShow, saleBad: !!saleShow, useBad: !!useShow, saleStyle: inp(!!saleShow, lock), useStyle: inp(!!useShow, lock), useOff: lock,
+      useHelp: 'Quando o cupom pode ser usado na compra do ingresso. Independe do período de venda do kit.',
+      useModes: [['fim', 'Até o fim da venda de ingressos'], ['datas', 'Definir início e fim']].map(([id, label]) => ({ label, off: lock, on: s.useMode === id, style: pill(s.useMode === id) + offS(lock), pick: () => lock ? null : this.setState({ useMode: id }) })),
+      useDates: s.useMode === 'datas',
+      sumCoupons: 'Gera ' + per + (per === 1 ? ' cupom por kit' : ' cupons por kit'),
+      sumCouponsHint: (valid ? compTxt + ' · ' : '') + 'cada uso vale 1 ingresso Inteira, em qualquer sessão',
+      sumItems, reasons: reasons.map(t => ({ t })), cannotReview,
+      reviewBtnStyle: primary(cannotReview), goReview: () => { if (cannotReview) return; if (editRow) saveEdit(); else this.setState({ review: true }); },
+      revItems, backEdit: () => this.setState({ review: false }),
+      saveClosed: () => save(false), saveOpen: () => save(true), cannotOpen: !evtOpenOk,
+      openBtnStyle: primary(!evtOpenOk),
+      openNote: evtOpenOk ? 'O kit aparece na página do evento e pode ser comprado agora (conta de recebimento configurada).' : 'Indisponível: o ' + (E ? E.name : 'evento') + ' ainda é rascunho. Publique o evento para abrir a venda de kits; por enquanto use "Salvar kit".',
+      openNoteStyle: 'font-size:13px;color:' + (evtOpenOk ? '#5F6C88' : '#B42318'),
+      close: () => this.setState({ drawer: false, review: false, editId: '' }),
+      // definir desconto
+      defOpen: s.defOpen, defName: dr.name, defPick: s.defPick,
+      defPrazo: pendOf(dr) ? 'Prazo: ' + prazoOf(dr.evt) + (daysTo(dE.tktOpen) > 0 ? ' · faltam ' + daysTo(dE.tktOpen) + ' dias' : '') : 'Desconto já definido',
+      defAviso: pendOf(dr) ? blockTxt(dr.evt) : '',
+      defOpts: ['10', '15', '20', '25'].map(v => ({ label: v + '%', on: s.defPick === v, style: pill(s.defPick === v) + ';min-width:72px', pick: () => this.setState({ defPick: v }) })),
+      setDefPick: e => this.setState({ defPick: txt(e).replace(/[^\d,]/g, '') }),
+      defInputStyle: inp(defBad && !defEmpty) + ';width:110px',
+      defErr: !defEmpty && !(dX > 0 && dX <= 100) ? 'Informe um % de 1 a 100.' : '',
+      defCount: int(dr.sold * dc) + ' cupons',
+      defCountHint: dc + (dc > 1 ? ' cupons' : ' cupom') + ' de X% por kit × ' + dr.sold + ' kits vendidos · ' + dUsesPer + ' cada = ' + dLeftTxt + ' · só deste kit',
+      defPreview: defBad ? '—' : brl(dIn - dDisc),
+      defPreviewHint: defEmpty ? 'Escolha o desconto para ver a prévia.' : defBad ? '' : 'Inteira ' + brl(dIn) + ' − ' + pctTxt(dX) + ' (' + brl(dDisc) + ')' + (dUnl ? '' : ' · até ' + brl(dLeft * dDisc) + ' de desconto se todos os usos forem feitos'),
+      defGets, defKeeps, defBad,
+      defBtn: defBad ? 'Confirmar desconto' : 'Confirmar ' + pctTxt(dX) + ' para ' + int(dr.sold * dc) + ' cupons (' + dLeftTxt + ')',
+      defBtnStyle: primary(defBad).replace('min-height:48px', 'min-height:44px'),
+      closeDef: () => this.setState({ defOpen: false }),
+      confirmDef: () => {
+        if (defBad) return;
+        this.setState({ defOpen: false, toastId: dr.id,
+          rows: s.rows.map(r => r.id === dr.id ? { ...r, def: { val: dX, on: todayStr } } : r),
+          toast: 'Desconto do "' + dr.name + '" definido: ' + pctTxt(dX) + ' em ' + int(dr.sold * dc) + ' cupons (' + dLeftTxt + '); ' + dr.sold + ' titulares avisados por e-mail.' + (others.length ? ' ' + others.map(r => '"' + r.name + '"').join(', ') + (others.length > 1 ? ' não mudaram.' : ' não mudou.') : '') + (otherPend.length ? ' A venda de ingressos continua bloqueada por outro desconto a definir.' : ' Venda de ingressos liberada' + (dE.tktAt && !dE.tktIsOpen ? ': abre em ' + dE.tktAt + ' (agendada).' : '.')) });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Meus eventos — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Meus eventos</h1>
+  <a class="botao" href="{% url 'eventos:novo' %}">Criar evento</a>
+</div>
+<form method="get" class="busca" role="search">
+  <label for="q" class="oculto">Buscar evento ou local</label>
+  <input type="search" id="q" name="q" value="{{ q }}" placeholder="Buscar evento ou local">
+  <button class="botao-secundario">Buscar</button>
+</form>
+{% if linhas %}
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Evento</th><th>Sessões</th><th>Local</th><th>Status</th><th>Ações</th></tr></thead>
+  <tbody>
+  {% for li in linhas %}
+    <tr>
+      <td>{{ li.evento.nome }}
+        {% if li.evento.status == "rascunho" %}<br><small class="apoio">Parou em: {{ li.etapa }} · salvo em {{ li.evento.atualizado_em|date:"d/m H:i" }}</small>{% endif %}
+      </td>
+      <td>{% for s in li.sessoes %}{{ s.inicio|date:"D d/m/Y · H:i" }}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="apoio">Data e local a definir</span>{% endfor %}</td>
+      <td>{{ li.locais|join:", "|default:"—" }}</td>
+      <td><span class="selo selo-{{ li.evento.status }}">{{ li.evento.get_status_display }}</span>
+        {% if li.evento.status == "rascunho" and li.evento.publicar_em %}<br><small class="apoio">Publica em {{ li.evento.publicar_em|date:"d/m H:i" }}</small>{% endif %}</td>
+      <td>
+        {% if li.evento.status == "rascunho" %}
+          <a class="botao-secundario" href="{{ li.continuar }}">Continuar rascunho</a>
+        {% else %}<a class="botao-secundario" href="{{ li.continuar }}">Revisar e vendas</a>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% elif q %}
+<p>Nenhum evento encontrado para “{{ q }}”.</p>
+{% else %}
+<p>Nenhum evento ainda. Use <strong>Criar evento</strong> para começar pelo assistente.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+@startuml estados-reembolso
+!include estilo.iuml
+title Estados — Reembolso (HU-063, HU-082)
+hide empty description
+
+state "Solicitado" as solicitado
+state "Aprovado" as aprovado
+state "Em processamento" as processando
+state "Fazer no banco\n(cartão)" as banco
+state "Concluído" as concluido
+state "Recusado" as recusado
+state "Falhou" as falhou
+
+[*] --> solicitado : comprador, adiamento, cancelamento,\nmanual ou pago após expirar
+solicitado --> aprovado : dentro das regras\n(automático nos 7 dias)
+solicitado --> recusado : motivo enviado ao comprador
+aprovado --> processando : Pix: devolução pela API
+aprovado --> banco : cartão (API sem estorno)
+processando --> concluido : API confirma
+processando --> falhou : API recusa
+falhou --> processando : tentar de novo
+banco --> concluido : comprovante anexado
+concluido --> [*]
+recusado --> [*]
+
+note right of solicitado
+  Kit: só o kit inteiro e só
+  se nenhum uso dos cupons foi feito.
+end note
+@enduml

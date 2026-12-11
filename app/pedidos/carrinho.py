@@ -1,0 +1,275 @@
+"""Carrinho do comprador (HU-050, HU-052, HU-165, B02/B03/B10).
+
+Um carrinho por conta; o visitante tem um carrinho guardado na sessão do
+navegador, que passa para a conta ao entrar. O carrinho não reserva lugar: a
+reserva começa ao continuar (``compra.continuar``). Cada linha é 1 ingresso.
+O desconto do cupom mostrado aqui é previsto; o uso só é reservado no pedido.
+"""
+import secrets
+from collections import OrderedDict
+from dataclasses import dataclass, field
+from decimal import Decimal
+
+from django.db import transaction
+
+from cupons.models import Cupom, UsoCupom
+from cupons.servicos import CupomRecusado, calcular_desconto, validar_para
+from eventos import publicacao
+from eventos.models import Evento, JanelaVenda, Sessao
+from ingressos.servicos import preco_da_meia
+
+from .models import Carrinho, ItemCarrinho
+
+CHAVE = "carrinho_id"
+
+
+def brl(valor):
+    texto = f"{valor:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"R$ {texto}"
+
+
+# --- Carrinho da sessão ou da conta ---
+
+def obter(request, criar=False):
+    """Carrinho da conta (logado) ou do visitante (sessão do navegador)."""
+    if request.user.is_authenticated:
+        carrinho = Carrinho.objects.filter(usuario=request.user).first()
+        if carrinho is None and criar:
+            carrinho, _ = Carrinho.objects.get_or_create(usuario=request.user)
+        return carrinho
+    carrinho = Carrinho.objects.filter(pk=request.session.get(CHAVE), usuario=None).first()
+    if carrinho is None and criar:
+        carrinho = Carrinho.objects.create(chave_sessao=secrets.token_hex(16))
+        request.session[CHAVE] = carrinho.pk
+    return carrinho
+
+
+def juntar_ao_entrar(request, usuario):
+    """Ao entrar, os ingressos do visitante passam para o carrinho da conta (HU-001)."""
+    visitante = Carrinho.objects.filter(pk=request.session.get(CHAVE), usuario=None).first()
+    if visitante is None:
+        return
+    with transaction.atomic():
+        conta, _ = Carrinho.objects.get_or_create(usuario=usuario)
+        visitante.itens.update(carrinho=conta)
+        visitante.delete()
+    request.session.pop(CHAVE, None)
+
+
+def quantidade(request):
+    carrinho = obter(request)
+    return carrinho.itens.count() if carrinho else 0
+
+
+# --- Preço e venda aberta ---
+
+def preco(tipo_ingresso, tipo_entrada):
+    if tipo_entrada.eh_meia_entrada:
+        return preco_da_meia(tipo_ingresso.preco_inteira, tipo_ingresso.meia_regra,
+                             tipo_ingresso.meia_percentual, tipo_ingresso.meia_valor)
+    return tipo_ingresso.preco_inteira
+
+
+def motivo_fora_de_venda(sessao, tipo_ingresso, tipo_entrada, agora):
+    """None se pode vender; senão o motivo em texto."""
+    evento = sessao.evento
+    if evento.status != Evento.Status.PUBLICADO:
+        return "Evento indisponível"
+    if not sessao.ativa or sessao.inicio <= agora:
+        return "Sessão encerrada"
+    if tipo_ingresso.evento_id != evento.pk or not (tipo_ingresso.ativo and tipo_ingresso.visivel):
+        return "Ingresso indisponível"
+    if not tipo_ingresso.tipos_entrada.filter(pk=tipo_entrada.pk).exists():
+        return "Tipo de entrada indisponível"
+    if tipo_ingresso.venda_inicio or tipo_ingresso.venda_fim:
+        if (tipo_ingresso.venda_inicio and agora < tipo_ingresso.venda_inicio) or (
+                tipo_ingresso.venda_fim and agora >= tipo_ingresso.venda_fim):
+            return "Fora do período de venda deste ingresso"
+    elif not publicacao.aberta(evento, publicacao.janela(evento, JanelaVenda.Tipo.INGRESSOS), agora):
+        return "Vendas fechadas"
+    return None
+
+
+def opcoes_de_compra(evento, agora):
+    """Quadro de ingressos da página do evento: sessões à venda e preços por tipo de entrada (B02)."""
+    from ingressos.models import TipoIngresso
+
+    sessoes = [s for s in Sessao.objects.filter(evento_local__evento=evento, ativa=True, inicio__gt=agora)
+               .select_related("evento_local__local").order_by("inicio")]
+    for s in sessoes:
+        s.disponiveis = max(s.evento_local.capacidade - s.ocupados, 0)
+        s.situacao = "Esgotado" if s.disponiveis == 0 else ("Últimos ingressos" if s.disponiveis <= 20 else "Disponível")
+    linhas = []
+    tipos = list(TipoIngresso.objects.filter(evento=evento, ativo=True, visivel=True).order_by("ordem"))
+    for t in tipos:
+        for e in t.tipos_entrada.order_by("eh_meia_entrada", "nome"):
+            valor = preco(t, e)
+            if valor is None:
+                continue
+            linhas.append({"campo": f"q-{t.pk}-{e.pk}", "ingresso": t, "entrada": e, "preco": valor,
+                           "preco_brl": brl(valor), "limite": t.limite_por_pedido,
+                           "com_nome": len(tipos) > 1})
+    return sessoes, linhas
+
+
+# --- Alterações ---
+
+class ForaDeVenda(Exception):
+    pass
+
+
+def adicionar(carrinho, sessao, escolhas, agora):
+    """``escolhas``: [(tipo_ingresso, tipo_entrada, quantidade)]. Levanta ForaDeVenda com o motivo."""
+    total = 0
+    with transaction.atomic():
+        for tipo, entrada, n in escolhas:
+            if n <= 0:
+                continue
+            motivo = motivo_fora_de_venda(sessao, tipo, entrada, agora)
+            if motivo:
+                raise ForaDeVenda(motivo)
+            ja = carrinho.itens.filter(tipo_ingresso=tipo).count()
+            if ja + n > tipo.limite_por_pedido:
+                raise ForaDeVenda(f"Até {tipo.limite_por_pedido} ingressos “{tipo.nome}” por pedido")
+            ItemCarrinho.objects.bulk_create(
+                [ItemCarrinho(carrinho=carrinho, sessao=sessao, tipo_ingresso=tipo, tipo_entrada=entrada) for _ in range(n)]
+            )
+            total += n
+    if not total:
+        raise ForaDeVenda("Escolha ao menos 1 ingresso")
+    return total
+
+
+def _cupom(codigo):
+    return Cupom.objects.filter(codigo_normalizado=codigo.strip().upper()).first()
+
+
+def motivo_do_cupom(cupom, item, usuario, agora):
+    """Mesma regra do pedido, sem reservar uso (HU-052). None = vale."""
+    if cupom is None:
+        return "Cupom não encontrado"
+    if cupom.situacao != Cupom.Situacao.ATIVO:
+        return "Cupom indisponível"
+    if cupom.limite_usos is not None and cupom.usos_feitos >= cupom.limite_usos:
+        return "Cupom esgotado"
+    try:
+        validar_para(cupom, item, usuario, agora)
+    except CupomRecusado as erro:
+        return str(erro)
+    if cupom.usos_por_cpf and UsoCupom.objects.filter(cupom=cupom, usuario=usuario).exclude(
+            situacao="devolvido").count() >= cupom.usos_por_cpf:
+        return "Você já usou este cupom o máximo de vezes"
+    return None
+
+
+def _regra_prevista(cupom):
+    """Faixa com vaga agora, ou o próprio cupom (HU-132). O pedido confirma a faixa ao reservar."""
+    for faixa in cupom.faixas.order_by("ordem"):
+        if UsoCupom.objects.filter(faixa=faixa).exclude(situacao="devolvido").count() < faixa.quantidade:
+            return faixa
+    return cupom
+
+
+def aplicar_codigo(carrinho, codigo, usuario, agora):
+    """Aplica o código em cada ingresso elegível ainda sem cupom (um cupom por ingresso, HU-052).
+
+    Devolve (quantos receberam, motivo de recusa ou None).
+    """
+    cupom = _cupom(codigo)
+    sem_cupom = list(carrinho.itens.filter(codigo_cupom="").select_related("sessao__evento_local__evento", "tipo_entrada"))
+    if not sem_cupom:
+        return 0, "Todos os ingressos já têm cupom. Remova um para usar outro código."
+    aplicados, motivo = [], None
+    restante = None if cupom is None or cupom.limite_usos is None else cupom.limite_usos - cupom.usos_feitos
+    for item in sem_cupom:
+        motivo_item = motivo_do_cupom(cupom, item, usuario, agora)
+        if motivo_item:
+            motivo = motivo or motivo_item
+            continue
+        if restante is not None and len(aplicados) >= restante:
+            motivo = motivo or "O cupom não tem usos para todos os ingressos"
+            continue
+        aplicados.append(item.pk)
+    if aplicados:
+        ItemCarrinho.objects.filter(pk__in=aplicados).update(codigo_cupom=cupom.codigo)
+    return len(aplicados), (None if aplicados else motivo)
+
+
+def remover_cupom(carrinho, codigo):
+    return carrinho.itens.filter(codigo_cupom__iexact=codigo).update(codigo_cupom="")
+
+
+def remover_item(carrinho, item_pk):
+    return carrinho.itens.filter(pk=item_pk).delete()[0]
+
+
+# --- Leitura para a tela ---
+
+@dataclass
+class Linha:
+    item: ItemCarrinho
+    preco: Decimal
+    desconto: Decimal = Decimal("0")
+    motivo_cupom: str = ""
+    fora_de_venda: str = ""
+
+    @property
+    def valor(self):
+        return self.preco - self.desconto
+
+
+@dataclass
+class Resumo:
+    grupos: list = field(default_factory=list)  # [(evento, sessão, [Linha])]
+    cupons: list = field(default_factory=list)  # [(código, n, desconto)]
+    subtotal: Decimal = Decimal("0")
+    desconto: Decimal = Decimal("0")
+    problemas: list = field(default_factory=list)
+
+    @property
+    def total(self):
+        return self.subtotal - self.desconto
+
+    @property
+    def quantidade(self):
+        return sum(len(linhas) for _, _, linhas in self.grupos)
+
+
+def resumo(carrinho, usuario, agora, limpar_cupons_invalidos=False):
+    """Linhas do carrinho com preço atual, desconto previsto e o que impede continuar (HU-050)."""
+    r = Resumo()
+    if carrinho is None:
+        return r
+    itens = list(carrinho.itens.select_related(
+        "sessao__evento_local__evento", "sessao__evento_local__local", "tipo_ingresso", "tipo_entrada"
+    ).order_by("sessao__inicio", "sessao_id", "tipo_ingresso__ordem", "tipo_entrada__eh_meia_entrada", "pk"))
+    grupos = OrderedDict()
+    cupons = OrderedDict()
+    for item in itens:
+        valor = preco(item.tipo_ingresso, item.tipo_entrada) or Decimal("0")
+        linha = Linha(item, valor, fora_de_venda=motivo_fora_de_venda(item.sessao, item.tipo_ingresso, item.tipo_entrada, agora) or "")
+        if item.codigo_cupom:
+            logado = usuario is not None and usuario.is_authenticated
+            cupom = _cupom(item.codigo_cupom)
+            motivo = motivo_do_cupom(cupom, item, usuario, agora) if logado else ""
+            if motivo:
+                linha.motivo_cupom = motivo
+                if limpar_cupons_invalidos:
+                    ItemCarrinho.objects.filter(pk=item.pk).update(codigo_cupom="")
+            elif logado:
+                regra = _regra_prevista(cupom)
+                linha.desconto = calcular_desconto(regra.tipo_desconto, regra.valor_desconto, valor)
+                n, d = cupons.get(cupom.codigo, (0, Decimal("0")))
+                cupons[cupom.codigo] = (n + 1, d + linha.desconto)
+        grupos.setdefault((item.sessao.evento.pk, item.sessao_id), []).append(linha)
+        r.subtotal += linha.preco
+        r.desconto += linha.desconto
+        if linha.fora_de_venda:
+            r.problemas.append(f"{item.tipo_ingresso.nome} ({item.tipo_entrada.nome}): {linha.fora_de_venda}")
+    r.grupos = [(linhas[0].item.sessao.evento, linhas[0].item.sessao, linhas) for linhas in grupos.values()]
+    r.cupons = [(c, n, d) for c, (n, d) in cupons.items()]
+    return r
+
+
+def eventos(carrinho):
+    return Evento.objects.filter(pk__in=carrinho.itens.values("sessao__evento_local__evento")).order_by("nome") if carrinho else []

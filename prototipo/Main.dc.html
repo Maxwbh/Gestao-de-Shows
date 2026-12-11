@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meus eventos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+h1{font-weight:800;letter-spacing:-0.01em}
+:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+body{margin:0;background:#F4F7FC}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B1533; background: #F4F7FC; min-height: 820px">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; background: #FFFFFF; border-bottom: 1px solid #DDE5F2">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <div style="width: 32px; height: 32px; border-radius: 8px; background: #1D4ED8; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"></path><path d="M13 6v12" stroke-dasharray="2 2"></path></svg>
+      </div>
+      <a href="Main.dc.html" style="color: #0D1B4B; text-decoration: none; font-weight: 800; font-size: 20px; letter-spacing: -0.01em">Gestão de Shows</a>
+    </div>
+    <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
+      <a href="Main.dc.html" aria-current="page" style="padding: 10px 14px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font-weight: 600; font-size: 14px; text-decoration: none">Eventos</a>
+      <a href="Cupons.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Cupons</a>
+      <a href="Kits.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Kits</a>
+      <a href="Cadastros.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Cadastros</a>
+      <a href="Financeiro.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Financeiro</a>
+      <a href="Relatorios.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Relatórios</a>
+      <a href="Configuracoes.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Configurações</a>
+    </nav>
+    <button style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #DDE5F2; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; color: #0B1533; cursor: pointer">Expressar
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+    </button>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px">
+      <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 32px; font-weight: 700">Meus eventos</h1>
+      <a href="Assistente.dc.html" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font-weight: 600; font-size: 15px; text-decoration: none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Criar evento</a>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px">
+      <label style="display: flex; flex: 0 1 320px; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F6C88" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <span style="position: absolute; left: -9999px">Buscar evento</span>
+        <input placeholder="Buscar evento" style="border: 0; outline: 0; font: inherit; font-size: 14px; flex: 1; background: transparent">
+      </label>
+      <div role="group" aria-label="Filtrar por status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><span style="font-size: 14px; color: #5F6C88; margin-right: 2px">Status</span>
+        <sc-for list="{{ filtros }}" as="f" hint-placeholder-count="6"><button onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.label }}</button></sc-for>
+      </div>
+    </div>
+    <p style="margin: 0 0 16px; font-size: 13px; color: #5F6C88">Rascunho → Publicado → Vendas encerradas → Realizado. Cancelado vale a partir de qualquer status.</p>
+
+    <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow: hidden">
+      <div style="display: grid; grid-template-columns: 88px minmax(0, 1fr) 170px 220px; gap: 16px; padding: 10px 16px; background: #F4F7FC; font-size: 13px; font-weight: 600; color: #5F6C88"><span></span><span>Evento</span><span>Status</span><span></span></div>
+      <sc-for list="{{ eventos }}" as="e" hint-placeholder-count="5">
+        <article style="display: grid; grid-template-columns: 88px minmax(0, 1fr) 170px 220px; gap: 16px; align-items: start; padding: 16px; border-top: 1px solid #DDE5F2">
+          <div style="{{ e.capa }}">{{ e.capaTxt }}</div>
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600">{{ e.nome }}</h2>
+            <span style="font-size: 13px; color: #5F6C88; line-height: 1.45">{{ e.meta }}</span>
+            <sc-if value="{{ e.rasc }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 6px; max-width: 520px">
+                <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><strong>{{ e.etapa }}</strong><span style="color: #5F6C88; white-space: nowrap">{{ e.feito }}</span></div>
+                <div style="height: 6px; border-radius: 3px; background: #DDE5F2"><div style="{{ e.barra }}"></div></div>
+                <div role="status" style="{{ e.salvoStyle }}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="{{ e.icone }}"></path></svg>
+                  <span style="flex: 1 1 160px">{{ e.salvo }}</span>
+                  <sc-if value="{{ e.falha }}" hint-placeholder-val="{{ false }}"><button onClick="{{ e.tentar }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #B42318; border-radius: 6px; background: #FFFFFF; color: #B42318; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Tentar novamente</button></sc-if>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ e.pub }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 6px; max-width: 520px">
+                <div aria-label="Situação da página e das vendas" style="font-size: 13px; line-height: 1.6"><sc-for list="{{ partes }}" as="pt" hint-placeholder-count="3"><span style="white-space: nowrap">{{ pt.sep }}<span style="color: #5F6C88">{{ pt.nome }}</span> <strong style="{{ pt.cor }}">{{ pt.estado }}</strong>{{ pt.quando }}</span> </sc-for></div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px"><span>777 de 1.200 vendidos · Sáb 19/12: 412 / 600 · Dom 20/12: 365 / 600</span><span style="color: #047857; font-weight: 600">65%</span></div>
+                <div style="height: 6px; border-radius: 3px; background: #DDE5F2"><div style="width: 65%; height: 6px; border-radius: 3px; background: #047857"></div></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ e.hasInfo }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px">{{ e.info }}</span></sc-if>
+          </div>
+          <span style="{{ e.badge }}">{{ e.status }}</span>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <a href="{{ e.href }}" aria-describedby="{{ e.id }}" style="{{ e.btn }}">{{ e.acao }}</a>
+            <sc-if value="{{ e.rasc }}" hint-placeholder-val="{{ false }}"><span id="{{ e.id }}" style="font-size: 12px; color: #5F6C88; text-align: center">{{ e.abre }}</span></sc-if>
+          </div>
+        </article>
+      </sc-for>
+      <sc-if value="{{ vazio }}" hint-placeholder-val="{{ false }}"><div style="padding: 20px 16px; border-top: 1px solid #DDE5F2; font-size: 14px; color: #5F6C88">Nenhum evento com o status {{ fLabel }}.</div></sc-if>
+    </div>
+    <button onClick="{{ simularFalha }}" style="margin-top: 8px; min-height: 36px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: #5F6C88; cursor: pointer; text-align: left">(protótipo) simular falha ao salvar o rascunho: {{ falhaLabel }}</button>
+  </main>
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; border-top: 1px solid #DDE5F2; background: #FFFFFF; font-size: 13px; color: #5F6C88"><span style="display: flex; align-items: center; gap: 10px"><strong style="color: #0D1B4B">Gestão de Shows</strong><span>um projeto</span><span style="padding: 10px; margin: -10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144.10 40.54" height="28" style="height:28px;width:auto;display:block" focusable="false" role="img" aria-label="M&amp;S do Brasil"><g transform="scale(0.8445) translate(-4,-8)"><path fill-rule="evenodd" d="M26.59 55.41 L26.89 55.66 L27.23 55.85 L27.61 55.96 L28 56 L28.39 55.96 L28.77 55.85 L29.11 55.66 L29.41 55.41 L38.59 46.24 L35.76 43.41 L28 51.17 L8.83 32 L28 12.83 L47.17 32 L41.41 37.76 L44.24 40.59 L51.41 33.41 L51.66 33.11 L51.85 32.77 L51.96 32.39 L52 32 L51.96 31.61 L51.85 31.23 L51.66 30.89 L51.41 30.59 L29.41 8.59 L29.11 8.34 L28.77 8.15 L28.39 8.04 L28 8 L27.61 8.04 L27.23 8.15 L26.89 8.34 L26.59 8.59 L4.59 30.59 L4.34 30.89 L4.15 31.23 L4.04 31.61 L4 32 L4.04 32.39 L4.15 32.77 L4.34 33.11 L4.59 33.41 Z" fill="#0D1B4B"/><path fill-rule="evenodd" d="M50.59 55.41 L50.89 55.66 L51.23 55.85 L51.61 55.96 L52 56 L52.39 55.96 L52.77 55.85 L53.11 55.66 L53.41 55.41 L75.41 33.41 L75.66 33.11 L75.85 32.77 L75.96 32.39 L76 32 L75.96 31.61 L75.85 31.23 L75.66 30.89 L75.41 30.59 L53.41 8.59 L53.11 8.34 L52.77 8.15 L52.39 8.04 L52 8 L51.61 8.04 L51.23 8.15 L50.89 8.34 L50.59 8.59 L41.41 17.76 L44.24 20.59 L52 12.83 L71.17 32 L52 51.17 L32.83 32 L38.59 26.24 L35.76 23.41 L28.59 30.59 L28.34 30.89 L28.15 31.23 L28.04 31.61 L28 32 L28.04 32.39 L28.15 32.77 L28.34 33.11 L28.59 33.41 Z" fill="#0891B2"/></g><g transform="translate(70.80,0)"><g transform="translate(0,24.74)"><path d="M2.06 0H6.38V-12.62C6.38 -14.28 6.29 -16.85 6.24 -19.29C7.11 -16.62 7.94 -14.06 8.45 -12.62L13.2 0H16.78L21.5 -12.62C22.03 -14.13 22.88 -16.85 23.76 -19.64C23.69 -17.1 23.61 -14.36 23.61 -12.62V0H27.92V-24.74H21.58L16.85 -11.74C16.4 -10.36 15.61 -7.89 15.02 -5.96C14.44 -7.89 13.65 -10.36 13.18 -11.74L8.37 -24.74H2.06Z" fill="#0D1B4B"/><path transform="translate(29.98)" d="M9.16 0.35C11.49 0.35 13.86 -0.43 15.52 -1.83L17.12 0H21.73L18.11 -4.25C19.57 -6.21 20.25 -8.77 20.25 -11.57H16.58C16.58 -10.03 16.19 -8.57 15.51 -7.3L10.94 -12.67L12.55 -13.83C14.73 -15.42 15.84 -17.32 15.84 -19.44C15.84 -22.63 13.33 -25.02 9.58 -25.02C5.71 -25.02 3.1 -22.5 3.1 -18.99C3.1 -17 3.97 -15.42 5.73 -13.2C2.32 -10.74 1.05 -9.13 1.05 -6.57C1.05 -2.56 4.25 0.35 9.16 0.35ZM13.18 -4.52C12.04 -3.64 10.69 -3.12 9.35 -3.12C7.02 -3.12 5.21 -4.73 5.21 -6.72C5.21 -8.04 5.98 -9.01 7.54 -10.18L7.99 -10.51ZM8.75 -15.27C7.45 -16.88 6.91 -17.83 6.91 -18.91C6.91 -20.5 8.05 -21.55 9.58 -21.55C11.14 -21.55 12.19 -20.49 12.19 -19.22C12.19 -18.29 11.65 -17.3 10.41 -16.42Z" fill="#0891B2"/><path transform="translate(51.55)" d="M11.01 0.4C16.87 0.4 20.54 -2.52 20.54 -7.14C20.54 -10.77 18.23 -12.92 13.1 -14.06L10.59 -14.64C7.37 -15.39 6.09 -16.32 6.09 -17.98C6.09 -20 8.04 -21.42 10.77 -21.42C13.66 -21.42 15.56 -19.84 15.74 -17.23H19.91C19.76 -22.15 16.32 -25.13 10.79 -25.13C5.33 -25.13 1.69 -22.18 1.69 -17.76C1.69 -14.29 3.97 -12.12 8.92 -10.99L11.57 -10.39C14.88 -9.63 16.17 -8.62 16.17 -6.87C16.17 -4.7 14.13 -3.3 11.04 -3.3C7.6 -3.3 5.54 -5.08 5.51 -8.07H1.21C1.21 -2.77 4.88 0.4 11.01 0.4Z" fill="#0D1B4B"/></g><path transform="translate(0.80,40.54)" d="M3.35 0C5.68 0 7.05 -1.44 7.05 -3.83C7.05 -6.2 5.68 -7.64 3.4 -7.64H0.77V0ZM2.14 -1.18V-6.45H3.32C4.89 -6.45 5.7 -5.58 5.7 -3.83C5.7 -2.07 4.89 -1.18 3.29 -1.18ZM13.67 0.1C15.67 0.1 17.18 -1.35 17.18 -3.81C17.18 -6.29 15.67 -7.74 13.67 -7.74C11.67 -7.74 10.16 -6.29 10.16 -3.81C10.16 -1.35 11.67 0.1 13.67 0.1ZM13.67 -1.12C12.42 -1.12 11.54 -2.08 11.54 -3.81C11.54 -5.56 12.42 -6.52 13.67 -6.52C14.92 -6.52 15.8 -5.57 15.8 -3.81C15.8 -2.07 14.92 -1.12 13.67 -1.12ZM25.22 0H28.3C30.05 0 30.91 -0.89 30.91 -2.08C30.91 -3.24 30.09 -3.91 29.28 -3.95V-4.03C30.02 -4.2 30.61 -4.73 30.61 -5.66C30.61 -6.79 29.8 -7.64 28.14 -7.64H25.22ZM26.59 -1.14V-3.39H28.13C28.99 -3.39 29.52 -2.87 29.52 -2.18C29.52 -1.58 29.1 -1.14 28.09 -1.14ZM26.59 -4.38V-6.5H28C28.82 -6.5 29.24 -6.07 29.24 -5.48C29.24 -4.8 28.69 -4.38 27.97 -4.38ZM34.2 0H35.56V-2.8H36.99L38.49 0H40.03L38.37 -3.04C39.27 -3.39 39.74 -4.16 39.74 -5.19C39.74 -6.65 38.81 -7.64 37.05 -7.64H34.2ZM35.56 -3.94V-6.49H36.84C37.88 -6.49 38.34 -6.01 38.34 -5.19C38.34 -4.38 37.88 -3.94 36.85 -3.94ZM42.58 0H44.08L44.71 -1.89H47.56L48.21 0H49.72L46.99 -7.64H45.25ZM45.07 -2.99 45.39 -3.97C45.6 -4.65 45.84 -5.51 46.11 -6.57C46.39 -5.52 46.63 -4.67 46.86 -3.97L47.19 -2.99ZM55.47 0.12C57.29 0.12 58.36 -0.8 58.36 -2.14C58.36 -3.48 57.25 -4.07 56.12 -4.34L55.4 -4.52C54.78 -4.68 54.1 -4.93 54.1 -5.57C54.1 -6.15 54.62 -6.58 55.48 -6.58C56.31 -6.58 56.86 -6.2 56.93 -5.55H58.26C58.22 -6.82 57.14 -7.74 55.51 -7.74C53.91 -7.74 52.72 -6.84 52.72 -5.49C52.72 -4.41 53.47 -3.77 54.75 -3.44L55.61 -3.21C56.44 -3 56.99 -2.75 56.99 -2.15C56.99 -1.5 56.36 -1.05 55.46 -1.05C54.6 -1.05 53.92 -1.44 53.85 -2.25H52.51C52.57 -0.74 53.69 0.12 55.47 0.12ZM63.04 -7.64H61.67V0H63.04ZM66.63 0H71.37V-1.15H68V-7.64H66.63Z" fill="#0D1B4B"/></g></svg>
+</span></span><span>Protótipo · identidade M&amp;S v0.7 (aprovada)</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+const ETAPAS = ['Básico', 'Data e local', 'Ingresso', 'Revisar e publicar'];
+const CHECK = 'M20 6 9 17l-5-5', ALERTA = 'M12 8v5M12 16.5v.5M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z';
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    // falha: simula a gravação automática do rascunho "Mostra de Inverno" falhando (as alterações ficam no navegador)
+    this.state = { falha: false, salvoMostra: '09:15', fSt: 'Todos' };
+  }
+  renderVals() {
+    const s = this.state;
+    const ST = { 'Rascunho': ['#F4F7FC', '#5F6C88'], 'Publicado': ['#E5F5EC', '#047857'], 'Vendas encerradas': ['#E6EDFA', '#1E3A8A'], 'Realizado': ['#FDE7DA', '#8A3A0E'], 'Cancelado': ['#FDECEA', '#B42318'] };
+    // id, nome, dados, status, capa, ação; rascunhos: etapa atual (1–4), salvo às, falhou
+    const E = [
+      { id: 'r1', nome: 'Festival Expressar 2027', meta: 'Sem data e sem local ainda · 2 imagens', st: 'Rascunho', capa: ['#1E3A8A', 'EXPR 2027'], et: 2, hora: '14:32', falha: false },
+      { id: 'r2', nome: 'Mostra de Inverno Expressar 2027', meta: 'Sáb 03/07/2027 · 19:00 · Sede da Expressar — Sala de espetáculos · 1 sessão, 120 lugares', st: 'Rascunho', capa: ['#0891B2', 'MOSTRA 2027'], et: 3, hora: s.salvoMostra, falha: s.falha },
+      { id: 'p1', nome: 'Festival Expressar 2026 — Além da Terra do Nunca', meta: 'Sáb 19/12 e Dom 20/12/2026 · 16:30 · UNIFEMM — Auditório principal', st: 'Publicado', capa: ['#0B1533', 'EXPR 2026'], pub: true, acao: 'Abrir painel', href: 'PainelEvento.dc.html' },
+      { id: 'c1', nome: 'Ensaio aberto Expressar', meta: 'Sáb 15/08/2026 · 10:00 · Sede da Expressar — Sala de espetáculos', st: 'Cancelado', capa: ['#94A3B8', 'ENSAIO'], info: 'Cancelado em 01/08/2026 · 38 pedidos reembolsados', acao: 'Abrir painel', href: 'PainelEvento.dc.html' },
+      { id: 'x1', nome: 'Festival Expressar 2025', meta: '13/12/2025 · UNIFEMM — Auditório principal', st: 'Realizado', capa: ['#CBD5E1', 'EXPR 2025'], info: '1.104 de 1.200 vendidos · 92%', acao: 'Relatório', href: 'Relatorios.dc.html' }
+    ];
+    const btn = (primary) => 'display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:6px;font-weight:600;font-size:14px;text-decoration:none;' + (primary ? 'background:#1D4ED8;color:#FFFFFF' : 'border:1px solid #CBD5E1;color:#0B1533;background:#FFFFFF');
+    const fSt = s.fSt || 'Todos';
+    const eventos = E.filter(e => fSt === 'Todos' || e.st === fSt).map(e => { const rasc = e.st === 'Rascunho';
+      return { id: 'abre-' + e.id, nome: e.nome, meta: e.meta, status: e.st, rasc, pub: !!e.pub, info: e.info || '', hasInfo: !!e.info,
+        badge: 'justify-self:start;display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + ST[e.st][0] + ';color:' + ST[e.st][1] + (rasc ? ';border:1px solid #DDE5F2' : ''),
+        capa: 'height:56px;border-radius:6px;background:' + e.capa[0] + ';display:flex;align-items:flex-end;padding:6px;box-sizing:border-box;font-family:Inter,Arial,sans-serif;font-weight:700;color:#FFFFFF;font-size:11px;line-height:1.1',
+        capaTxt: e.capa[1],
+        acao: rasc ? 'Continuar rascunho' : e.acao, href: rasc ? 'Assistente.dc.html' : e.href, btn: btn(rasc),
+        etapa: rasc ? 'Etapa ' + e.et + ' de 4 · ' + ETAPAS[e.et - 1] : '', feito: rasc ? (e.et - 1) + ' de 4 concluídas' : '',
+        barra: 'width:' + (rasc ? (e.et - 1) / 4 * 100 : 0) + '%;height:6px;border-radius:3px;background:#1D4ED8',
+        falha: !!e.falha,
+        salvo: e.falha ? 'Falha ao salvar às 14:35 · as alterações estão neste navegador' : 'Salvo às ' + e.hora + ' de hoje',
+        icone: e.falha ? ALERTA : CHECK,
+        salvoStyle: 'display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;font-size:13px;line-height:1.45;' + (e.falha ? 'padding:8px 10px;border-radius:6px;background:#FDECEA;border:1px solid #F2B8B5;color:#8A1C14' : 'color:#047857'),
+        tentar: () => this.setState({ falha: false, salvoMostra: '14:36' }),
+        abre: rasc ? 'Abre na etapa ' + e.et + ' · ' + ETAPAS[e.et - 1] : '' }; });
+    const filtros = ['Todos', 'Rascunho', 'Publicado', 'Vendas encerradas', 'Realizado', 'Cancelado'].map(k => { const n = k === 'Todos' ? E.length : E.filter(e => e.st === k).length; const on = fSt === k;
+      return { label: k + ' · ' + n, on: on ? 'true' : 'false', pick: () => this.setState({ fSt: k }),
+        style: 'min-height:40px;padding:0 12px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500') }; });
+    const partes = [['Página', 'publicada', '', true], ['Kits:', 'fechada', ' (20/09–20/10)', false], ['Ingressos:', 'aberta', ' desde 10/11', true]]
+      .map(([nome, estado, quando, ok], i) => ({ sep: i ? '· ' : '', nome, estado, quando, cor: ok ? 'color:#047857' : 'color:#0B1533' }));
+    return {
+      eventos, filtros, vazio: eventos.length === 0, fLabel: fSt, partes,
+      falhaLabel: s.falha ? 'sim' : 'não',
+      simularFalha: () => this.setState({ falha: !s.falha })
+    };
+  }
+}
+</script>
+</body>
+</html>

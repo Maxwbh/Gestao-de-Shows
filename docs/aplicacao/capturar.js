@@ -1,0 +1,183 @@
+// Prints das telas reais da aplicação para a documentação (docs/aplicacao/README.md).
+// Pré-requisito: servidor com os dados de `python manage.py dados_demo` (banco vazio).
+// Uso: node docs/aplicacao/capturar.js http://localhost:8000 <pasta de saída>
+// Depois: python3 prototipo/capturas/otimizar.py <pasta de saída> docs/assets/app
+const { chromium } = require('playwright');
+
+const [base, saida] = process.argv.slice(2);
+
+(async () => {
+  const navegador = await chromium.launch({ args: ['--lang=pt-BR'] });
+  const contexto = await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' });
+  const p = await contexto.newPage();
+  const foto = (nome) => p.screenshot({ path: `${saida}/${nome}.png`, fullPage: true });
+  const evento = async (nome) => {
+    await p.goto(base + '/painel/eventos/');
+    const linha = p.locator('tr', { hasText: nome });
+    return (await linha.locator('a').getAttribute('href')).match(/eventos\/(\d+)\//)[1];
+  };
+
+  await p.goto(base + '/entrar/?next=/painel/eventos/');
+  await foto('APP-01-entrar');
+  await p.fill('#id_username', 'ana@expressar.test');
+  await p.fill('#id_password', 'senha-demo-123');
+  await p.click('button[type=submit]');
+  await foto('APP-02-meus-eventos');
+
+  const festival = await evento('Festival Expressar 2026');
+  await p.goto(`${base}/painel/eventos/${festival}/assistente/1/`);
+  await foto('APP-03-basico');
+
+  await p.goto(`${base}/painel/eventos/${festival}/assistente/2/`);
+  await foto('APP-04-data-e-local');
+
+  // Erros: sessão repetida e capacidade acima do local.
+  await p.click('button[value=adicionar]');
+  await p.fill('#s2-data', '2026-12-19');
+  await p.fill('#s2-inicio', '16:30');
+  await p.selectOption('#s2-local', { label: 'Sede da Expressar — Sala de espetáculos · Sete Lagoas/MG · 120 lugares' });
+  await p.fill('input[name^=capacidade-]', '650');
+  await p.press('input[name^=capacidade-]', 'Enter'); // Enter salva (botão padrão do formulário)
+  await p.waitForLoadState();
+  await foto('APP-05-data-e-local-erros');
+
+  await p.goto(`${base}/painel/eventos/${festival}/assistente/2/`);
+  await p.click('button[value=novo-local]');
+  await p.locator('fieldset.novo-local').scrollIntoViewIfNeeded();
+  await foto('APP-06-novo-local');
+
+  await p.goto(`${base}/painel/eventos/${festival}/assistente/3/`);
+  await foto('APP-07-ingresso');
+  await p.click('button[value=modelo-inteira_meia]');
+  await foto('APP-08-ingresso-modelo');
+  await p.fill('#preco_inteira', '');
+  await p.fill('#quantidade_por_sessao', '700');
+  await p.click('.botao[value=salvar-ingresso]');
+  await foto('APP-09-ingresso-erros');
+
+  // Etapa 4: revisão, cupom, prévia e correção a partir do checklist.
+  await p.goto(`${base}/painel/eventos/${festival}/assistente/4/`);
+  await foto('APP-12-revisar');
+  // Efeito da publicação atualizado pelo HTMX ao escolher "Abrir ao publicar" (sem salvar).
+  const efeitoAtualizado = p.waitForResponse((r) => r.url().includes('/efeito/'));
+  await p.check('input[name=ingressos_escolha][value=abrir]');
+  await efeitoAtualizado;
+  await p.locator('.acoes').last().scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${saida}/APP-33-efeito-da-publicacao.png` });
+  await p.goto(`${base}/painel/eventos/${festival}/assistente/4/cupom/`);
+  await p.check('input[name=vale_para][value=so_inteira]');
+  await p.click('button.botao-secundario[value=atualizar]');
+  await foto('APP-13-cupom');
+  await p.goto(`${base}/painel/eventos/${festival}/previa/`);
+  await foto('APP-14-previa');
+  await p.goto(`${base}/painel/eventos/${festival}/previa/?modo=celular`);
+  await foto('APP-15-previa-celular');
+  const rascunho = await evento('Festival Expressar 2027');
+  await p.goto(`${base}/painel/eventos/${rascunho}/assistente/1/?revisao=1`);
+  await foto('APP-16-corrigir-pela-revisao');
+  await p.goto(`${base}/painel/eventos/${rascunho}/assistente/3/`);
+  await foto('APP-32-ingresso-agora-ou-depois');
+  // Evento só idealizado na venda dos kits: Definir depois, checklist só com o nome e página publicada.
+  await p.goto(`${base}/painel/eventos/${rascunho}/assistente/2/`);
+  await foto('APP-34-definir-depois');
+  await p.click('button[value=definir-depois]');
+  await p.goto(`${base}/painel/eventos/${rascunho}/assistente/4/`);
+  await foto('APP-35-revisar-sem-data-e-local');
+  await p.click('button[value=publicar]');
+  await p.goto(await p.inputValue('#link'));
+  await foto('APP-36-pagina-data-e-local-a-definir');
+
+  // Cadastros › Locais (HU-020): lista e local em uso, com a confirmação de inativar.
+  await p.goto(base + '/painel/cadastros/locais/');
+  await foto('APP-37-locais');
+  await p.locator('tr', { hasText: 'UNIFEMM' }).locator('text=Editar').click();
+  await p.click('button[value=inativar]');
+  await foto('APP-38-local-em-uso');
+  // Novo local: o CEP preenche endereço, bairro, cidade/UF e fuso (BrasilAPI; precisa de rede).
+  await p.goto(base + '/painel/cadastros/locais/novo/');
+  await p.fill('#nome', 'Teatro Municipal de Sete Lagoas');
+  await p.fill('#cep', '35701-242');
+  await p.click('#buscar-cep');
+  await foto('APP-39-local-pelo-cep');
+  // Configurações › Produtora (HU-003), com os dados fictícios da demonstração.
+  await p.goto(base + '/painel/configuracoes/produtora/');
+  await foto('APP-40-produtora');
+
+  // Publicar o festival e abrir a página pública.
+  await p.goto(`${base}/painel/eventos/${festival}/assistente/4/`);
+  await p.click('button[value=publicar]');
+  await foto('APP-17-publicado');
+  await p.goto(await p.inputValue('#link'));
+  await foto('APP-18-pagina-do-evento');
+
+  // Celular (360 px).
+  await p.setViewportSize({ width: 360, height: 800 });
+  await p.goto(base + '/painel/eventos/');
+  await foto('APP-10-celular-meus-eventos');
+  await p.goto(`${base}/painel/eventos/${festival}/assistente/3/`);
+  await foto('APP-11-celular-ingresso');
+  await p.goto(`${base}/painel/eventos/${festival}/assistente/4/`);
+  await foto('APP-19-celular-revisar');
+
+  // Comprador (marco 1): vitrine, carrinho, conta, participantes e Pix (banco simulado).
+  const visitante = await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' });
+  const c = await visitante.newPage();
+  const tela = (nome) => c.screenshot({ path: `${saida}/${nome}.png`, fullPage: true });
+  await c.goto(base + '/');
+  await tela('APP-20-vitrine');
+  await c.click('text=Mostra de Dança Contemporânea Expressar');
+  const quantidades = c.locator('.linha-qtd input');
+  await quantidades.nth(0).fill('2');
+  await quantidades.nth(1).fill('1');
+  await tela('APP-21-pagina-com-compra');
+  await c.click('text=Adicionar ao carrinho');
+  await c.fill('#codigo', 'MOSTRA20');
+  await c.click('button[value=cupom]');
+  await tela('APP-22-entrar-para-usar-cupom');
+  await c.fill('#id_username', 'maria@exemplo.test');
+  await c.fill('#id_password', 'senha-demo-123');
+  await c.click('button[type=submit]');
+  await c.click('button[value=cupom]');
+  await tela('APP-23-carrinho-com-cupom');
+  await c.click('button[value=continuar]');
+  const nomes = c.locator('input[name^=nome-]');
+  const emails = c.locator('input[name^=email-]');
+  await nomes.nth(1).fill('João Lima');
+  await emails.nth(1).fill('joao@exemplo.test');
+  await nomes.nth(2).fill('Ana Clara Souza');
+  await emails.nth(2).fill('anaclara@exemplo.test');
+  await c.check('input[name^=politica-]');
+  await tela('APP-24-participantes');
+  await c.click('button[value=pagar]');
+  await tela('APP-25-pagamento');
+  await c.click('button[value=pix]');
+  await tela('APP-26-pix');
+  await c.click('button[value=simular]');
+  await tela('APP-27-compra-confirmada');
+  await c.goto(base + '/meus-ingressos/');
+  await tela('APP-28-meus-ingressos');
+
+  // Celular: Pix de um segundo pedido.
+  await c.setViewportSize({ width: 360, height: 800 });
+  await c.goto(base + '/');
+  await c.click('text=Mostra de Dança Contemporânea Expressar');
+  await c.locator('.linha-qtd input').nth(0).fill('1');
+  await c.click('text=Adicionar ao carrinho');
+  await c.click('button[value=continuar]');
+  await c.check('input[name^=politica-]');
+  await c.click('button[value=pagar]');
+  await c.click('button[value=pix]');
+  await tela('APP-29-celular-pix');
+
+  // Celular: ingresso para entrada (do primeiro pedido, já emitido).
+  await c.goto(base + '/meus-ingressos/');
+  await c.locator('text=Abrir ingresso').first().click();
+  await tela('APP-31-celular-ingresso');
+
+  // Criar conta (visitante).
+  const novo = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
+  await novo.goto(base + '/criar-conta/?next=/carrinho/');
+  await novo.screenshot({ path: `${saida}/APP-30-criar-conta.png`, fullPage: true });
+
+  await navegador.close();
+})();

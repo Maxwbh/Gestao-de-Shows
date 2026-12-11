@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Pagamento — pedido #{{ pedido.numero }}{% endblock %}
+{% block conteudo %}
+<h1>Pagamento</h1>
+{% include "pedidos/_etapas.html" %}
+<div class="compra-grade">
+  <section class="cartao" aria-labelledby="resumo-titulo">
+    <h2 id="resumo-titulo">Resumo · pedido #{{ pedido.numero }}</h2>
+    {% include "pedidos/_resumo.html" %}
+  </section>
+
+  <section class="cartao pagar" aria-labelledby="pagar-titulo">
+    {% if pedido.total == 0 %}
+      <h2 id="pagar-titulo">Confirmar ingresso</h2>
+      {% include "pedidos/_cronometro.html" with fim=pedido.reserva_expira_em texto="Reservado" %}
+      <p>Total de R$ 0,00: não é preciso pagar.</p>
+      <form method="post">{% csrf_token %}
+        <div class="linha-botoes">
+          <button class="botao" name="acao" value="confirmar">Confirmar ingresso{{ linhas|length|pluralize }}</button>
+          <button class="botao-secundario" name="acao" value="voltar">Voltar</button>
+        </div>
+      </form>
+    {% elif pedido.situacao == "aguardando" and cobranca %}
+      <h2 id="pagar-titulo">Pix</h2>
+      {% include "pedidos/_pix.html" %}
+    {% else %}
+      <h2 id="pagar-titulo">Forma de pagamento</h2>
+      {% include "pedidos/_cronometro.html" with fim=pedido.reserva_expira_em texto="Reservado" %}
+      {% if erro_pix == "recusa" %}
+        <div class="aviso aviso-error" role="alert"><p><strong>Não foi possível gerar o Pix.</strong> Tente de novo; se continuar, fale com a produtora.</p></div>
+      {% elif erro_pix == "falha" or cobranca %}
+        <div class="aviso aviso-warning" role="status"><p><strong>Gerando o Pix…</strong> O banco não respondeu. Tente de novo: a cobrança é a mesma, sem duplicar.</p></div>
+      {% endif %}
+      {% if pix_disponivel %}
+      <form method="post">{% csrf_token %}
+        <fieldset class="meios">
+          <legend class="oculto">Meio de pagamento</legend>
+          <label class="opcao"><input type="radio" name="meio" value="pix" checked> <strong>Pix</strong> — confirmação logo após o pagamento</label>
+        </fieldset>
+        <p class="apoio">Depois de gerar o Pix, você tem 15 minutos para pagar.</p>
+        <div class="linha-botoes">
+          <button class="botao" name="acao" value="pix">{% if erro_pix or cobranca %}Tentar de novo{% else %}Gerar Pix{% endif %}</button>
+          <button class="botao-secundario" name="acao" value="voltar">Voltar</button>
+        </div>
+      </form>
+      {% else %}
+        <p class="aviso aviso-error" role="alert">Pagamento indisponível no momento. Tente mais tarde.</p>
+      {% endif %}
+    {% endif %}
+  </section>
+</div>
+<script src="{% static 'compra.js' %}" defer></script>
+{% endblock %}

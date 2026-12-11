@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DER — modelo de dados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+body{margin:0;background:#F4F7FC}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B1533; background: #F4F7FC; min-height: 1000px">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 32px; background: #FFFFFF; border-bottom: 1px solid #DDE5F2">
+    <span style="color: #0D1B4B; font-weight: 800; font-size: 20px; letter-spacing: -0.01em">Gestão de Shows · DER e UML do MVP</span>
+    <nav aria-label="Tipos de diagrama" style="display: flex; flex-wrap: wrap; gap: 4px"><a href="DER.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; background: #E6EDFA; color: #1E3A8A; font-weight: 600">DER</a><a href="UMLClasses.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Classes</a><a href="UMLCasosDeUso.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Casos de uso</a><a href="UMLSequencia.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Sequência</a><a href="UMLEstados.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Estados</a><a href="UMLAtividades.dc.html" style="padding: 10px 14px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #5F6C88; font-weight: 500">Atividades</a></nav>
+  </header>
+  <main style="display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; padding: 24px 32px">
+    <aside style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 10px; align-self: start">
+      <h1 style="margin: 4px 8px 4px; font-size: 18px; font-weight: 800">DER — modelo de dados</h1>
+      <p style="margin: 0 8px 10px; font-size: 13px; color: #5F6C88; line-height: 1.45">Tabelas do PostgreSQL geradas dos modelos Django (gerar_der.py). Imagem PNG do Mermaid do modelo de dados.</p>
+      <sc-for list="{{ itens }}" as="d" hint-placeholder-count="7">
+        <button onClick="{{ d.abrir }}" style="{{ d.estilo }}"><span>{{ d.titulo }}</span><span style="font-size: 12px; color: #5F6C88; font-weight: 500">{{ d.hus }}</span></button>
+      </sc-for>
+    </aside>
+    <section style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px; min-width: 0">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 700">{{ atual.titulo }}</h2>
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{ ajustar }}" style="{{ estiloAjustar }}">Ajustar à largura</button>
+          <button onClick="{{ real }}" style="{{ estiloReal }}">Tamanho real</button>
+          <a href="{{ atual.svg }}" target="_blank" rel="noopener" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none">Abrir imagem</a>
+        </div>
+      </div>
+      <div style="{{ caixa }}">
+        <img src="{{ atual.svg }}" alt="{{ atual.titulo }}" style="{{ imagem }}">
+      </div>
+      <p style="margin: 12px 0 0; font-size: 12px; color: #5F6C88">Fonte: {{ atual.fonte }}</p>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+
+const D = [{"nome": "geral", "titulo": "DER geral (núcleo)", "hus": "visão resumida", "fonte": "docs/planejamento/modelo-de-dados/README.md (Mermaid)", "svg": "../docs/planejamento/modelo-de-dados/der/geral.png"}, {"nome": "contas", "titulo": "Contas e configurações", "hus": "contas, configuracoes, cadastros", "fonte": "docs/planejamento/modelo-de-dados/README.md (Mermaid)", "svg": "../docs/planejamento/modelo-de-dados/der/contas.png"}, {"nome": "evento", "titulo": "Evento, sessões e ingressos", "hus": "eventos, ingressos", "fonte": "docs/planejamento/modelo-de-dados/README.md (Mermaid)", "svg": "../docs/planejamento/modelo-de-dados/der/evento.png"}, {"nome": "kits-cupons", "titulo": "Kits e cupons", "hus": "kits, cupons", "fonte": "docs/planejamento/modelo-de-dados/README.md (Mermaid)", "svg": "../docs/planejamento/modelo-de-dados/der/kits-cupons.png"}, {"nome": "pedidos", "titulo": "Pedidos, pagamentos e reembolsos", "hus": "pedidos, pagamentos, financeiro", "fonte": "docs/planejamento/modelo-de-dados/README.md (Mermaid)", "svg": "../docs/planejamento/modelo-de-dados/der/pedidos.png"}, {"nome": "portaria", "titulo": "Portaria", "hus": "portaria", "fonte": "docs/planejamento/modelo-de-dados/README.md (Mermaid)", "svg": "../docs/planejamento/modelo-de-dados/der/portaria.png"}, {"nome": "comunicacao-lgpd", "titulo": "Comunicação, auditoria e LGPD", "hus": "comunicacao, privacidade", "fonte": "docs/planejamento/modelo-de-dados/README.md (Mermaid)", "svg": "../docs/planejamento/modelo-de-dados/der/comunicacao-lgpd.png"}];
+const lado = (on) => 'display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:8px;text-align:left;font:inherit;font-size:14px;cursor:pointer;background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
+const pill = (on) => 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, real: false }; }
+  renderVals() {
+    const s = this.state;
+    const atual = D[s.i];
+    return {
+      itens: D.map((d, i) => ({ titulo: d.titulo, hus: d.hus, estilo: lado(i === s.i), abrir: () => this.setState({ i }) })),
+      atual,
+      ajustar: () => this.setState({ real: false }),
+      real: () => this.setState({ real: true }),
+      estiloAjustar: pill(!s.real),
+      estiloReal: pill(s.real),
+      caixa: 'border:1px solid #EEF2F8;border-radius:6px;background:#FFFFFF;overflow:auto;max-height:770px',
+      imagem: s.real ? 'display:block;max-width:none' : 'display:block;width:100%;height:auto;max-height:770px;object-fit:contain'
+    };
+  }
+}
+</script>
+</body>
+</html>

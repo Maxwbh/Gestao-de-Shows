@@ -1,0 +1,52 @@
+@startuml sequencia-cupom-kit-gratuito
+!include estilo.iuml
+title Sequência — Ingresso com cupom de kit que zera o pedido (HU-165, HU-120)
+autonumber
+
+actor Comprador
+participant "Site" as Site
+participant "Cupons" as Cup
+participant "Pedidos" as Ped
+database "PostgreSQL" as DB
+participant "Worker" as W
+participant "E-mail" as Mail
+
+Comprador -> Site : escolhe 1 Inteira e informa o código\n(etapa Ingressos, com login)
+Site -> Cup : validarPara(item): só leitura
+Cup -> DB : busca por codigo_normalizado
+Cup -> Cup : origem kit → só Inteira; vale para o evento;\ndentro da validade; 1 cupom por ingresso
+Cup --> Site : desconto previsto no resumo
+Comprador -> Site : continuar (reserva começa aqui, HU-050)
+Site -> Ped : reservar(itens)
+group mesma transação
+  Ped -> DB : Pedido(reservado) e lugares da sessão
+  Ped -> Cup : aplicar_cupom(item)
+  Cup -> DB : SELECT cupom FOR UPDATE;\nreservar_uso: UPDATE … usos_feitos + 1\nWHERE situacao = 'ativo'\nAND (limite_usos IS NULL OR usos_feitos < limite_usos)
+end
+alt uso reservado
+  Cup -> DB : UsoCupom(reservado)
+  Cup --> Site : desconto aplicado
+else esgotado, pausado ou disputado
+  Cup --> Site : motivo (esgotado, outra sessão, só Inteira...)
+  Site --> Comprador : volta ao carrinho com o cupom recusado\ne o total atualizado, sem desconto
+  note right of Site : Não segue para a confirmação gratuita:\no comprador revê o total e escolhe pagar.
+end
+
+Comprador -> Site : confirmar
+Site -> Ped : fechar pedido (chave de idempotência)
+Ped -> DB : recalcula o total com os UsoCupom(reservado)\nválidos: subtotal − desconto + taxa
+alt total recalculado = R$ 0,00
+  group mesma transação
+    Ped -> DB : Pedido reservado → confirmado sem cobrança\nUPDATE … WHERE situacao = 'reservado'\nAND reserva_expira_em > agora AND total = 0\n(0 linha: reserva expirou → "Sua reserva expirou")
+    Ped -> DB : UsoCupom(confirmado)
+    Ped -> DB : Ingresso(emitindo) por item\n(registro durável da emissão)
+  end
+  Ped -> W : on_commit: enfileirar emissão
+  Site --> Comprador : "Pedido confirmado"
+  W -> DB : Ingresso(emitindo → disponível)\ncódigo curto + token do QR
+  W -> Mail : e-mail com o ingresso
+else total > R$ 0,00
+  Ped --> Site : total mudou
+  Site --> Comprador : volta ao carrinho com o total atualizado\npara escolher o pagamento (HU-053)
+end
+@enduml

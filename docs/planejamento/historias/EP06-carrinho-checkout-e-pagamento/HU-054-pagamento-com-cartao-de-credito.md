@@ -1,0 +1,29 @@
+# HU-054 — Pagamento com cartão de crédito · M · SY
+
+[Índice das HUs](../README.md) · [EP06 — Carrinho, Checkout e Pagamento](README.md)
+
+**Como** comprador, **quero** pagar com cartão em até 12x, **para** caber no meu orçamento.
+
+<!-- telas -->
+**Tela no protótipo:** S02 Conta de recebimento · K07 Compra com cartão parcelado
+
+<a href="../../../assets/telas/S02.png"><img src="../../../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
+
+<a href="../../../assets/telas/K07.png"><img src="../../../assets/telas/K07.png" alt="K07 · Compra com cartão parcelado" width="720"></a>
+
+<!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S02 Conta de recebimento
+
+<a href="../../../assets/telas/adm/S02.png"><img src="../../../assets/telas/adm/S02.png" alt="S02 · Conta de recebimento (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
+**Critérios de aceite**
+- Só aparece se o cartão estiver ativo na conta de recebimento para a venda em curso, kit ou ingresso ([HU-007](../EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)), o que exige o banco único no **C6 Bank** (cartão só por link de pagamento do C6).
+- O comprador escolhe as parcelas no checkout, de 1x até o máximo configurado (1 a 12), vendo quais são sem juros (até o "sem juros até", de 0 a 12; padrão 1x a 6x) e quais têm acréscimo (padrão 7x a 12x). Com "sem juros até" 0, todas têm acréscimo.
+- Antes de pagar, para cada N o comprador vê o valor da parcela, o acréscimo e o total (CDC): "6× de R$ 13,33 sem juros" ou "7× de R$ 13,02 · total R$ 91,12 (acréscimo de 13,90%)" para um pedido de R$ 80,00, calculado com as taxas do contrato ([HU-007](../EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)). O botão de pagar mostra o total com acréscimo.
+- O pagamento é feito no **link do banco (C6)** gerado pela Cobranca-API, sempre com `juros_por` = `loja` e `parcelas_fixas` = N escolhido; acima do "sem juros até", o valor do link já inclui o acréscimo calculado. Por isso a parcela é escolhida antes, na tela de compra (ver [HU-007](../EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)). O comprador volta ao site por uma página de retorno.
+- Dados do cartão nunca passam pelo Gestão de Shows.
+- O link é cancelado quando o prazo para pagar expira (padrão 15 minutos, [HU-050](HU-050-reserva-temporaria-no-carrinho.md)) (usuário, 09/12/2026); a confirmação vem pelo aviso de pagamento da Cobranca-API ([HU-121](../EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md)).

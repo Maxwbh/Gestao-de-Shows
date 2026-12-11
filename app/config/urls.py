@@ -1,0 +1,36 @@
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.contrib.auth import views as auth
+from django.urls import include, path
+
+from comum import views
+from contas import views as contas
+from eventos import views as eventos
+from pagamentos import views as pagamentos
+
+admin.site.site_header = "Gestão de Shows — suporte"
+
+urlpatterns = [
+    path("", views.inicio, name="inicio"),
+    path("saude/", views.saude, name="saude"),
+    path("entrar/", contas.Entrar.as_view(), name="login"),
+    path("sair/", auth.LogoutView.as_view(), name="logout"),
+    path("criar-conta/", contas.criar_conta, name="criar_conta"),
+    path("conta/confirmar/<str:token>/", contas.confirmar_email, name="confirmar_email"),
+    path("conta/reenviar-confirmacao/", contas.reenviar_confirmacao, name="reenviar_confirmacao"),
+    # Recuperação de senha: link de 1 hora e uso único (HU-002).
+    path("senha/", auth.PasswordResetView.as_view(), name="password_reset"),
+    path("senha/enviada/", auth.PasswordResetDoneView.as_view(), name="password_reset_done"),
+    path("senha/<uidb64>/<token>/", auth.PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
+    path("senha/pronta/", auth.PasswordResetCompleteView.as_view(), name="password_reset_complete"),
+    path("painel/eventos/", include("eventos.urls")),
+    path("painel/cadastros/", include("cadastros.urls")),
+    path("painel/configuracoes/", include("configuracoes.urls")),
+    path("e/<slug:slug>/", eventos.pagina, name="pagina_evento"),
+    path("", include("pedidos.urls")),
+    path("pagamentos/aviso/pix/", pagamentos.aviso_pix, name="aviso_pix"),
+    path("suporte/", admin.site.urls),
+]
+# Imagens enviadas: em desenvolvimento o Django serve; em produção, o servidor web (ou armazenamento externo).
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

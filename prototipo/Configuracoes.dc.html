@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Configurações</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+h1{font-weight:800;letter-spacing:-0.01em}
+:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+body{margin:0;background:#F4F7FC}
+a{color:#1D4ED8}a:hover{color:#1E40AF}
+input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B1533; background: #F4F7FC; min-height: 1100px; position: relative">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; background: #FFFFFF; border-bottom: 1px solid #DDE5F2">
+    <a href="Main.dc.html" style="color: #0D1B4B; text-decoration: none; font-weight: 800; font-size: 20px; letter-spacing: -0.01em">Gestão de Shows</a>
+    <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
+      <a href="Main.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Eventos</a>
+      <a href="Cupons.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Cupons</a>
+      <a href="Kits.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Kits</a>
+      <a href="Cadastros.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Cadastros</a>
+      <a href="Financeiro.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Financeiro</a>
+      <a href="Relatorios.dc.html" style="padding: 10px 14px; border-radius: 8px; color: #5F6C88; font-weight: 500; font-size: 14px; text-decoration: none">Relatórios</a>
+      <a href="Configuracoes.dc.html" aria-current="page" style="padding: 10px 14px; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font-weight: 600; font-size: 14px; text-decoration: none">Configurações</a>
+    </nav>
+    <span style="font-size: 14px; color: #5F6C88">Expressar · Ana (Administrador)</span>
+  </header>
+
+  <main style="max-width: 1240px; margin: 0 auto; padding: 28px 32px; display: flex; gap: 24px; align-items: flex-start">
+    <nav aria-label="Configurações" style="flex: 0 0 230px; background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88; padding: 6px 12px">Configurações</span>
+      <sc-for list="{{ secs }}" as="m" hint-placeholder-count="8">
+        <button onClick="{{ m.go }}" style="{{ m.style }}"><span>{{ m.label }}</span><span style="font-size: 12px; color: #5F6C88; font-weight: 500">{{ m.code }}</span></button>
+      </sc-for>
+    </nav>
+
+    <section style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+      <!-- S01 Produtora -->
+      <div style="{{ v.s1 }}">
+        <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Produtora</h1>
+        <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 18px">Aparece no site, nos ingressos, nos e-mails e nos documentos. Uma única produtora por instalação.</p>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Razão social *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="Expressar Escola de Dança Ltda"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Nome fantasia *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="Expressar"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">CNPJ *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="98.765.432/0001-10"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Inscrição municipal<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="1.234.567-8"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">E-mail de contato * <span style="font-weight: 500">recebe avisos críticos</span><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="contato@expressar.com.br"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Telefone / WhatsApp<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="(31) 99999-0000"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">CEP<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="35700-000"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Endereço<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="Rua das Acácias, 250 · Centro · Sete Lagoas/MG"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Site<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="expressar.com.br"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Instagram<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="@expressar"></label>
+          <div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding-top: 6px; border-top: 1px solid #DDE5F2">
+            <div style="width: 96px; height: 96px; border: 1px dashed #CBD5E1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #0D1B4B">LOGO</div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><button style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Trocar logo</button><span style="font-size: 13px; color: #5F6C88">PNG ou SVG até 1 MB</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5F6C88">Cor de destaque
+              <div style="display: flex; gap: 8px"><sc-for list="{{ colors }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.pick }}" aria-label="{{ c.name }}" style="{{ c.style }}"></button></sc-for></div></div>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px"><button style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer" onClick="{{ saved }}">Salvar</button></div>
+      </div>
+
+      <!-- S02 Conta de recebimento -->
+      <div style="{{ v.s2 }}">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+          <div><h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Conta de recebimento</h1>
+          <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 0">Um único banco recebe Pix e cartão. O dinheiro cai direto na conta da produtora pela Cobranca-API, sem repasse.</p></div>
+          <span style="{{ acc.badge }}">{{ acc.label }}</span>
+        </div>
+        <div style="{{ acc.boxStyle }}; margin-top: 16px">{{ acc.msg }}</div>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">Banco</h2>
+          <span style="font-size: 13px; color: #5F6C88">Só bancos com API na Cobranca-API (conexão online com o banco). O mesmo banco e a mesma credencial servem para Pix e cartão.</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ banks }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+          <div style="{{ bankWarn }}; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">Cartão só disponível no C6 Bank (link de pagamento). Com {{ bank }}, a venda fica só com Pix.</div>
+          <h3 style="margin: 6px 0 0; font-size: 14px; font-weight: 700">Dados da conta</h3>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Agência *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="0001"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Conta * <span style="font-weight: 500">com dígito</span><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="1234567-8"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Convênio * <span style="font-weight: 500">código de cobrança do banco</span><input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="229385"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Chave Pix *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="CNPJ · 98.765.432/0001-10"></label>
+          </div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">Credenciais (conexão com o banco)</h2>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Client ID *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="exp-7f3a2c91"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Client secret *<input type="password" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="segredo-ficticio"></label>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Certificado da aplicação *<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ certModes }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
+          <div style="{{ certCrt }}; gap: 14px; flex-wrap: wrap">
+            <button onClick="{{ pickCrt }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Escolher .crt · {{ crtName }}</button>
+            <button onClick="{{ pickKey }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Escolher .key · {{ keyName }}</button>
+          </div>
+          <div style="{{ certPfx }}; gap: 14px; flex-wrap: wrap; align-items: flex-end">
+            <button onClick="{{ pickPfx }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Escolher .pfx · {{ pfxName }}</button>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; min-width: 220px">Senha do .pfx *<input type="password" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="senha-ficticia"></label>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Ambiente<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ ambs }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="{{ cred.badge }}">{{ cred.label }}</span><span style="font-size: 13px; color: #5F6C88">{{ cred.msg }}</span></div>
+          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">As credenciais vão uma única vez para a Cobranca-API, que devolve um token. O Gestão de Shows guarda só o token: client secret, chave e certificado não ficam no banco de dados.</div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 16px 20px; margin-top: 16px">
+          <h2 style="margin: 0 0 4px; font-size: 16px; font-weight: 700">Meios de pagamento aceitos</h2>
+          <p style="margin: 0 0 12px; font-size: 13px; color: #5F6C88">Escolha separadamente para a venda de kits e para a venda de ingressos (ao menos 1 em cada). O banco e as parcelas do cartão são os mesmos nas duas.</p>
+          <div style=""><h3 style="margin: 0 0 2px; font-size: 14px; font-weight: 700">Venda de kits</h3><span style="display: block; font-size: 12px; color: #5F6C88; margin-bottom: 8px">pagamento do kit na página do evento</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 24px"><sc-for list="{{ meiosKit }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.toggle }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ m.track }}"><span style="{{ m.knob }}"></span></span><span><strong style="display: block">{{ m.label }}</strong><span style="font-size: 12px; color: #5F6C88">{{ m.hint }}</span></span></button></sc-for></div>
+          <div style="{{ meioErrKit }}; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; color: #8A1C14; font-size: 14px; line-height: 1.5; margin-top: 10px">Pelo menos um meio de pagamento precisa ficar ativo na venda de kits.</div></div>
+          <div style="border-top: 1px solid #DDE5F2; margin-top: 14px; padding-top: 14px"><h3 style="margin: 0 0 2px; font-size: 14px; font-weight: 700">Venda de ingressos</h3><span style="display: block; font-size: 12px; color: #5F6C88; margin-bottom: 8px">compra de Inteira e Meia, com ou sem cupom</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 24px"><sc-for list="{{ meiosTkt }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.toggle }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ m.track }}"><span style="{{ m.knob }}"></span></span><span><strong style="display: block">{{ m.label }}</strong><span style="font-size: 12px; color: #5F6C88">{{ m.hint }}</span></span></button></sc-for></div>
+          <div style="{{ meioErrTkt }}; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; color: #8A1C14; font-size: 14px; line-height: 1.5; margin-top: 10px">Pelo menos um meio de pagamento precisa ficar ativo na venda de ingressos.</div></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 16px">
+          <div style="{{ pixShow }}"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700">Pix</h2>
+            <span style="font-size: 13px; color: #5F6C88; line-height: 1.5">{{ pixMsg }}</span>
+          </div></div>
+          <div style="{{ cardShow }}"><div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700">Cartão de crédito · link do C6</h2>
+            <span style="font-size: 13px; color: #5F6C88">O comprador paga num link de pagamento do C6 (checkout hospedado). O cartão não passa pelo Gestão de Shows.</span>
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Parcelas no máximo<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ maxParc }}" as="o" hint-placeholder-count="12"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Sem juros até<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ semJuros }}" as="o" hint-placeholder-count="7"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
+            <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px"><sc-for list="{{ parcGrid }}" as="g" hint-placeholder-count="12"><span style="{{ g.style }}">{{ g.n }}<span style="display: block; font-size: 10px; font-weight: 500">{{ g.t }}</span></span></sc-for></div>
+            <span style="font-size: 13px; color: #5F6C88">{{ parcMsg }}</span>
+            <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid #DDE5F2">
+              <strong style="font-size: 14px">Taxas do seu contrato com o C6</strong>
+              <span style="font-size: 12px; color: #5F6C88; line-height: 1.5">Copie os valores do seu contrato com o C6. Servem só para calcular o acréscimo que o comprador paga nas parcelas com juros. Os padrões são os "a partir de" publicados pelo banco.</span>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Taxa base do crédito parcelado (%)<input inputmode="decimal" onInput="{{ setTxBase }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ txBaseTxt }}"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Adicional por parcela (%)<input inputmode="decimal" onInput="{{ setTxParc }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ txParcTxt }}"></label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Tarifa por venda (R$)<input inputmode="decimal" onInput="{{ setTarifa }}" style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ tarifaTxt }}"></label>
+              </div>
+              <button onClick="{{ repasse.toggle }}" style="min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{ repasse.track }}"><span style="{{ repasse.knob }}"></span></span><span><strong style="display: block">Repassar a tarifa ao comprador</strong><span style="font-size: 12px; color: #5F6C88">{{ repasse.hint }}</span></span></button>
+              <span style="{{ txErr }}; font-size: 13px; color: #B42318">Use números entre 0 e 100 nas taxas (vírgula para decimais), e a taxa da maior parcela precisa ficar abaixo de 100%.</span>
+              <div style="{{ jurosShow }}">
+                <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin-bottom: 6px">Exemplo: ingresso Inteira de R$ 80,00 · "Total" é o valor pago pelo comprador</span>
+                <div style="font-size: 13px">
+                  <div style="display: grid; grid-template-columns: 0.7fr 0.8fr 1.6fr 1.6fr; gap: 8px; padding: 6px 8px; border-bottom: 1px solid #DDE5F2; color: #5F6C88; font-weight: 600"><span>Parcelas</span><span>Taxa</span><span>Total</span><span>Parcela</span></div>
+                  <sc-for list="{{ jurosTab }}" as="r" hint-placeholder-count="6"><div style="display: grid; grid-template-columns: 0.7fr 0.8fr 1.6fr 1.6fr; gap: 8px; padding: 6px 8px; border-bottom: 1px solid #F4F7FC"><strong>{{ r.n }}</strong><span>{{ r.taxa }}</span><span>{{ r.total }} <span style="color: #6B3E00">{{ r.acr }}</span></span><span>{{ r.parc }}</span></div></sc-for>
+                </div>
+              </div>
+            </div>
+            <div style="{{ parcMix }}; padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5">Como funciona com a Cobranca-API: o link do C6 sai sempre com juros por conta da loja e as parcelas fixas que o comprador escolheu na tela de compra. Até o "sem juros até", o link vai com o valor do pedido (a produtora absorve a taxa do C6). Acima dele, o Gestão de Shows soma o acréscimo calculado com as taxas acima: total = (pedido + tarifa) ÷ (1 − taxa base − adicional × parcelas). O comprador vê parcela, acréscimo e total antes de pagar. O caixa do Gestão de Shows mostra o valor pago pelo comprador; taxas e descontos do banco ficam no extrato do C6 (fora do sistema).</div>
+          </div></div>
+        </div>
+        <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5; margin-top: 16px">Só o perfil Administrador vê esta tela; cada alteração pede a senha de novo e entra na auditoria.</div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px">
+          <button onClick="{{ test }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{ testLabel }}</button>
+          <button onClick="{{ saveAcc }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar</button>
+        </div>
+      </div>
+
+      <!-- S03 Regras de venda -->
+      <div style="{{ v.s3 }}">
+        <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Regras de venda</h1>
+        <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 18px">Padrões herdados por todos os eventos. Os marcados com "pode mudar no evento" podem ser ajustados em cada evento.</p>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 0">
+          <sc-for list="{{ params }}" as="p" hint-placeholder-count="6">
+            <div style="display: grid; grid-template-columns: 260px 1fr 170px; gap: 16px; align-items: center; padding: 16px 20px; border-bottom: 1px solid #DDE5F2">
+              <div><strong style="display: block; font-size: 14px">{{ p.label }}</strong><span style="font-size: 13px; color: #5F6C88">{{ p.hint }}</span></div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ p.opts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+              <span style="{{ p.evtStyle }}">{{ p.evt }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5; margin-top: 14px">{{ paramSummary }}</div>
+        <div style="display: flex; justify-content: flex-end; margin-top: 14px"><button style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer" onClick="{{ saved }}">Salvar parâmetros</button></div>
+      </div>
+
+      <!-- S04 Políticas -->
+      <div style="{{ v.s4 }}">
+        <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Políticas e textos legais</h1>
+        <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 18px">Cada texto tem versões. O pedido guarda a versão aceita pelo comprador.</p>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px"><thead><tr><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Texto</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Versão em vigor</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Publicada em</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Usada em</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px"></th></tr></thead>
+          <tbody><sc-for list="{{ pols }}" as="r" hint-placeholder-count="5"><tr>
+            <td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; font-weight: 600">{{ r.name }}<span style="display: block; font-weight: 400; font-size: 12px; color: #5F6C88">{{ r.note }}</span></td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ r.ver }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ r.date }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ r.use }}</td>
+            <td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; text-align: right; white-space: nowrap"><button onClick="{{ r.open }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Nova versão</button> <button style="min-height: 36px; padding: 0 6px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Histórico</button></td></tr></sc-for></tbody></table>
+        </div>
+      </div>
+
+      <!-- S05 Modelos de e-mail -->
+      <div style="{{ v.s5 }}">
+        <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Modelos de e-mail</h1>
+        <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 18px">Modelos do sistema podem ser editados, não excluídos. Use as variáveis entre chaves.</p>
+        <div style="display: grid; grid-template-columns: 260px 1fr; gap: 16px">
+          <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 2px">
+            <sc-for list="{{ tpls }}" as="t" hint-placeholder-count="14"><button onClick="{{ t.go }}" style="{{ t.style }}"><span>{{ t.name }}</span><span style="font-size: 12px; color: #5F6C88; font-weight: 500">{{ t.when }}</span></button></sc-for>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700; margin: 0">{{ tpl.name }}</h2><span style="{{ tpl.badge }}">{{ tpl.st }}</span></div>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Assunto<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" value="{{ tpl.subject }}"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Mensagem<textarea style="min-height: 120px; padding: 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; min-height: 170px">{{ tpl.text }}</textarea></label>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center"><span style="font-size: 13px; color: #5F6C88">Variáveis:</span><sc-for list="{{ vars }}" as="x" hint-placeholder-count="7"><code style="padding: 4px 8px; border-radius: 6px; background: #F4F7FC; border: 1px solid #DDE5F2; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ x }}</code></sc-for></div>
+            <div style="background: #F4F7FC; border-radius: 8px; padding: 14px; font-size: 14px; line-height: 1.6"><strong style="display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #5F6C88; margin-bottom: 6px">Pré-visualização com dados de exemplo</strong>{{ tpl.preview }}</div>
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px">
+              <button style="min-height: 36px; padding: 0 6px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Restaurar texto padrão</button>
+              <div style="display: flex; gap: 10px"><button onClick="{{ sendTest }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Enviar teste para mim</button><button style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer" onClick="{{ saved }}">Salvar modelo</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S06 Equipe -->
+      <div style="{{ v.s6 }}">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px">
+          <div><h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Equipe</h1><p style="font-size: 14px; color: #5F6C88; margin: 4px 0 0">Quem usa o sistema e com qual perfil. Suspender corta o acesso na hora, sem apagar o histórico.</p></div>
+          <button onClick="{{ openInvite }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Convidar pessoa</button>
+        </div>
+        <div style="{{ lastAdminShow }}; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; color: #8A1C14; font-size: 14px; line-height: 1.5; margin-bottom: 12px">Não é possível suspender a Ana: ela é a única pessoa com perfil Administrador ativa. Dê o perfil a outra pessoa antes.</div>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 860px"><thead><tr><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Pessoa</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Perfil</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Eventos</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Último acesso</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Situação</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px"></th></tr></thead>
+          <tbody><sc-for list="{{ team }}" as="u" hint-placeholder-count="6"><tr>
+            <td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><strong>{{ u.name }}</strong><span style="display: block; font-size: 12px; color: #5F6C88">{{ u.email }}</span></td>
+            <td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ u.role }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ u.events }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ u.last }}</td>
+            <td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><span style="{{ u.badge }}">{{ u.st }}</span></td>
+            <td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; text-align: right; white-space: nowrap"><button onClick="{{ u.act }}" style="min-height: 36px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ u.actLabel }}</button></td></tr></sc-for></tbody></table>
+        </div>
+      </div>
+
+      <!-- S07 Perfis -->
+      <div style="{{ v.s7 }}">
+        <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Perfis de acesso</h1>
+        <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 18px">Perfis fixos no MVP. Qualquer perfil pode ser restrito a eventos específicos.</p>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 860px"><thead><tr><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Pode…</th><sc-for list="{{ roles }}" as="r" hint-placeholder-count="5"><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px; text-align: center">{{ r }}</th></sc-for></tr></thead>
+          <tbody><sc-for list="{{ matrix }}" as="m" hint-placeholder-count="9"><tr><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ m.what }}</td><sc-for list="{{ m.cells }}" as="c" hint-placeholder-count="5"><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; text-align: center"><span style="{{ c.style }}">{{ c.v }}</span></td></sc-for></tr></sc-for></tbody></table>
+        </div>
+      </div>
+
+      <!-- S08 Auditoria e LGPD -->
+      <div style="{{ v.s8 }}">
+        <h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Auditoria e LGPD</h1>
+        <p style="font-size: 14px; color: #5F6C88; margin: 4px 0 14px">Registros não podem ser editados nem apagados. Guardados por 5 anos.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: flex-end">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; flex: 1 1 160px">Período<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>Últimos 30 dias</option><option>Este evento</option></select></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88; flex: 1 1 160px">Pessoa<select style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%"><option>Todas</option><option>Ana</option><option>Bruno</option></select></label>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; flex: 3 1 360px"><sc-for list="{{ audF }}" as="f" hint-placeholder-count="5"><button onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.label }}</button></sc-for></div>
+          <button style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Exportar CSV</button>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 860px"><thead><tr><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Quando</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Quem</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Ação</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Objeto</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Antes → depois</th></tr></thead>
+          <tbody><sc-for list="{{ audit }}" as="a" hint-placeholder-count="7"><tr><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; white-space: nowrap">{{ a.when }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ a.who }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><span style="{{ a.badge }}">{{ a.act }}</span></td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ a.obj }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{ a.diff }}</td></tr></sc-for></tbody></table>
+        </div>
+        <h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 700; margin-top: 20px">Pedidos de titulares (LGPD)</h2>
+        <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px"><thead><tr><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Recebido</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Titular</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Pedido</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Prazo</th><th style="text-align: left; padding: 10px 14px; color: #5F6C88; background: #F4F7FC; font-weight: 600; font-size: 13px">Situação</th></tr></thead>
+          <tbody><sc-for list="{{ lgpd }}" as="l" hint-placeholder-count="2"><tr><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ l.when }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ l.who }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ l.what }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top">{{ l.due }}</td><td style="padding: 10px 14px; border-top: 1px solid #DDE5F2; vertical-align: top"><span style="{{ l.badge }}">{{ l.st }}</span></td></tr></sc-for></tbody></table>
+        </div>
+      </div>
+
+      <div role="status" style="{{ toastStyle }}">{{ toast }}</div>
+    </section>
+  </main>
+
+  <sc-if value="{{ invite }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(11,21,51,0.45); display: flex; justify-content: flex-end; z-index: 5">
+      <div role="dialog" aria-label="Convidar pessoa" style="width: 100%; max-width: 560px; background: #FFFFFF; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; font-weight: 700">Convidar pessoa</h2><button onClick="{{ closeInvite }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Nome *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: Carla Souza"></label>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">E-mail *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="nome@exemplo.com"></label>
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Perfil *<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ rolePick }}" as="r" hint-placeholder-count="5"><button onClick="{{ r.pick }}" style="{{ r.style }}">{{ r.label }}</button></sc-for></div></div>
+        <span style="font-size: 13px; color: #5F6C88">{{ roleHint }}</span>
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Eventos<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ evPick }}" as="e" hint-placeholder-count="3"><button onClick="{{ e.pick }}" style="{{ e.style }}">{{ e.label }}</button></sc-for></div></div>
+        <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">O convite vale 7 dias e pode ser reenviado ou cancelado. A pessoa cria a própria senha.</div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button onClick="{{ closeInvite }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Cancelar</button><button onClick="{{ sendInvite }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Enviar convite</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ polOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(11,21,51,0.45); display: flex; justify-content: flex-end; z-index: 5">
+      <div role="dialog" aria-label="Nova versão" style="width: 100%; max-width: 560px; background: #FFFFFF; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-width: 680px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; font-weight: 700">Nova versão · {{ polName }}</h2><button onClick="{{ closePol }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+        <textarea style="min-height: 120px; padding: 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; min-height: 300px">1. Arrependimento: o comprador pode desistir em até 7 dias da compra, desde que antes do evento, com reembolso integral (CDC art. 49).
+2. Adiamento: os ingressos valem para a nova data; quem não puder ir pode pedir reembolso em até 30 dias do aviso.
+3. Cancelamento do evento: reembolso integral automático, no mesmo meio de pagamento.
+4. Transferência: o ingresso não pode ser transferido para outra pessoa.
+5. Meia-entrada: apresentar o documento na entrada; sem documento, pagar a diferença.</textarea>
+        <div style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5">O item 1 (arrependimento de 7 dias) é obrigatório e não pode ser retirado.</div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button onClick="{{ closePol }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Cancelar</button><button onClick="{{ pubPol }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Publicar versão</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; border-top: 1px solid #DDE5F2; background: #FFFFFF; font-size: 13px; color: #5F6C88"><span style="display: flex; align-items: center; gap: 10px"><strong style="color: #0D1B4B">Gestão de Shows</strong><span>um projeto</span><span style="padding: 10px; margin: -10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144.10 40.54" height="28" style="height:28px;width:auto;display:block" focusable="false" role="img" aria-label="M&amp;S do Brasil"><g transform="scale(0.8445) translate(-4,-8)"><path fill-rule="evenodd" d="M26.59 55.41 L26.89 55.66 L27.23 55.85 L27.61 55.96 L28 56 L28.39 55.96 L28.77 55.85 L29.11 55.66 L29.41 55.41 L38.59 46.24 L35.76 43.41 L28 51.17 L8.83 32 L28 12.83 L47.17 32 L41.41 37.76 L44.24 40.59 L51.41 33.41 L51.66 33.11 L51.85 32.77 L51.96 32.39 L52 32 L51.96 31.61 L51.85 31.23 L51.66 30.89 L51.41 30.59 L29.41 8.59 L29.11 8.34 L28.77 8.15 L28.39 8.04 L28 8 L27.61 8.04 L27.23 8.15 L26.89 8.34 L26.59 8.59 L4.59 30.59 L4.34 30.89 L4.15 31.23 L4.04 31.61 L4 32 L4.04 32.39 L4.15 32.77 L4.34 33.11 L4.59 33.41 Z" fill="#0D1B4B"/><path fill-rule="evenodd" d="M50.59 55.41 L50.89 55.66 L51.23 55.85 L51.61 55.96 L52 56 L52.39 55.96 L52.77 55.85 L53.11 55.66 L53.41 55.41 L75.41 33.41 L75.66 33.11 L75.85 32.77 L75.96 32.39 L76 32 L75.96 31.61 L75.85 31.23 L75.66 30.89 L75.41 30.59 L53.41 8.59 L53.11 8.34 L52.77 8.15 L52.39 8.04 L52 8 L51.61 8.04 L51.23 8.15 L50.89 8.34 L50.59 8.59 L41.41 17.76 L44.24 20.59 L52 12.83 L71.17 32 L52 51.17 L32.83 32 L38.59 26.24 L35.76 23.41 L28.59 30.59 L28.34 30.89 L28.15 31.23 L28.04 31.61 L28 32 L28.04 32.39 L28.15 32.77 L28.34 33.11 L28.59 33.41 Z" fill="#0891B2"/></g><g transform="translate(70.80,0)"><g transform="translate(0,24.74)"><path d="M2.06 0H6.38V-12.62C6.38 -14.28 6.29 -16.85 6.24 -19.29C7.11 -16.62 7.94 -14.06 8.45 -12.62L13.2 0H16.78L21.5 -12.62C22.03 -14.13 22.88 -16.85 23.76 -19.64C23.69 -17.1 23.61 -14.36 23.61 -12.62V0H27.92V-24.74H21.58L16.85 -11.74C16.4 -10.36 15.61 -7.89 15.02 -5.96C14.44 -7.89 13.65 -10.36 13.18 -11.74L8.37 -24.74H2.06Z" fill="#0D1B4B"/><path transform="translate(29.98)" d="M9.16 0.35C11.49 0.35 13.86 -0.43 15.52 -1.83L17.12 0H21.73L18.11 -4.25C19.57 -6.21 20.25 -8.77 20.25 -11.57H16.58C16.58 -10.03 16.19 -8.57 15.51 -7.3L10.94 -12.67L12.55 -13.83C14.73 -15.42 15.84 -17.32 15.84 -19.44C15.84 -22.63 13.33 -25.02 9.58 -25.02C5.71 -25.02 3.1 -22.5 3.1 -18.99C3.1 -17 3.97 -15.42 5.73 -13.2C2.32 -10.74 1.05 -9.13 1.05 -6.57C1.05 -2.56 4.25 0.35 9.16 0.35ZM13.18 -4.52C12.04 -3.64 10.69 -3.12 9.35 -3.12C7.02 -3.12 5.21 -4.73 5.21 -6.72C5.21 -8.04 5.98 -9.01 7.54 -10.18L7.99 -10.51ZM8.75 -15.27C7.45 -16.88 6.91 -17.83 6.91 -18.91C6.91 -20.5 8.05 -21.55 9.58 -21.55C11.14 -21.55 12.19 -20.49 12.19 -19.22C12.19 -18.29 11.65 -17.3 10.41 -16.42Z" fill="#0891B2"/><path transform="translate(51.55)" d="M11.01 0.4C16.87 0.4 20.54 -2.52 20.54 -7.14C20.54 -10.77 18.23 -12.92 13.1 -14.06L10.59 -14.64C7.37 -15.39 6.09 -16.32 6.09 -17.98C6.09 -20 8.04 -21.42 10.77 -21.42C13.66 -21.42 15.56 -19.84 15.74 -17.23H19.91C19.76 -22.15 16.32 -25.13 10.79 -25.13C5.33 -25.13 1.69 -22.18 1.69 -17.76C1.69 -14.29 3.97 -12.12 8.92 -10.99L11.57 -10.39C14.88 -9.63 16.17 -8.62 16.17 -6.87C16.17 -4.7 14.13 -3.3 11.04 -3.3C7.6 -3.3 5.54 -5.08 5.51 -8.07H1.21C1.21 -2.77 4.88 0.4 11.01 0.4Z" fill="#0D1B4B"/></g><path transform="translate(0.80,40.54)" d="M3.35 0C5.68 0 7.05 -1.44 7.05 -3.83C7.05 -6.2 5.68 -7.64 3.4 -7.64H0.77V0ZM2.14 -1.18V-6.45H3.32C4.89 -6.45 5.7 -5.58 5.7 -3.83C5.7 -2.07 4.89 -1.18 3.29 -1.18ZM13.67 0.1C15.67 0.1 17.18 -1.35 17.18 -3.81C17.18 -6.29 15.67 -7.74 13.67 -7.74C11.67 -7.74 10.16 -6.29 10.16 -3.81C10.16 -1.35 11.67 0.1 13.67 0.1ZM13.67 -1.12C12.42 -1.12 11.54 -2.08 11.54 -3.81C11.54 -5.56 12.42 -6.52 13.67 -6.52C14.92 -6.52 15.8 -5.57 15.8 -3.81C15.8 -2.07 14.92 -1.12 13.67 -1.12ZM25.22 0H28.3C30.05 0 30.91 -0.89 30.91 -2.08C30.91 -3.24 30.09 -3.91 29.28 -3.95V-4.03C30.02 -4.2 30.61 -4.73 30.61 -5.66C30.61 -6.79 29.8 -7.64 28.14 -7.64H25.22ZM26.59 -1.14V-3.39H28.13C28.99 -3.39 29.52 -2.87 29.52 -2.18C29.52 -1.58 29.1 -1.14 28.09 -1.14ZM26.59 -4.38V-6.5H28C28.82 -6.5 29.24 -6.07 29.24 -5.48C29.24 -4.8 28.69 -4.38 27.97 -4.38ZM34.2 0H35.56V-2.8H36.99L38.49 0H40.03L38.37 -3.04C39.27 -3.39 39.74 -4.16 39.74 -5.19C39.74 -6.65 38.81 -7.64 37.05 -7.64H34.2ZM35.56 -3.94V-6.49H36.84C37.88 -6.49 38.34 -6.01 38.34 -5.19C38.34 -4.38 37.88 -3.94 36.85 -3.94ZM42.58 0H44.08L44.71 -1.89H47.56L48.21 0H49.72L46.99 -7.64H45.25ZM45.07 -2.99 45.39 -3.97C45.6 -4.65 45.84 -5.51 46.11 -6.57C46.39 -5.52 46.63 -4.67 46.86 -3.97L47.19 -2.99ZM55.47 0.12C57.29 0.12 58.36 -0.8 58.36 -2.14C58.36 -3.48 57.25 -4.07 56.12 -4.34L55.4 -4.52C54.78 -4.68 54.1 -4.93 54.1 -5.57C54.1 -6.15 54.62 -6.58 55.48 -6.58C56.31 -6.58 56.86 -6.2 56.93 -5.55H58.26C58.22 -6.82 57.14 -7.74 55.51 -7.74C53.91 -7.74 52.72 -6.84 52.72 -5.49C52.72 -4.41 53.47 -3.77 54.75 -3.44L55.61 -3.21C56.44 -3 56.99 -2.75 56.99 -2.15C56.99 -1.5 56.36 -1.05 55.46 -1.05C54.6 -1.05 53.92 -1.44 53.85 -2.25H52.51C52.57 -0.74 53.69 0.12 55.47 0.12ZM63.04 -7.64H61.67V0H63.04ZM66.63 0H71.37V-1.15H68V-7.64H66.63Z" fill="#0D1B4B"/></g></svg>
+</span></span><span>Protótipo · identidade M&amp;S v0.7 (aprovada)</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+
+const pill = (on) => 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
+const badge = (k) => 'display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;' + ({ ok: 'background:#E5F5EC;color:#047857', warn: 'background:#FFF4E0;color:#6B3E00', err: 'background:#FDECEA;color:#B42318', neu: 'background:#F4F7FC;color:#5F6C88', inf: 'background:#E6F3FA;color:#0369A1', blue: 'background:#E6EDFA;color:#1E3A8A' })[k];
+const sideBtn = (on) => 'display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:8px;text-align:left;font:inherit;font-size:14px;cursor:pointer;background:' + (on ? '#E6EDFA' : 'transparent') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
+const tabBtn = (on) => 'min-height:44px;padding:0 14px;border:0;border-bottom:3px solid ' + (on ? '#1D4ED8' : 'transparent') + ';background:none;font:inherit;font-size:14px;cursor:pointer;color:' + (on ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (on ? '700' : '500');
+const sw = (on) => ({ track: 'flex:none;width:44px;height:26px;border-radius:999px;position:relative;background:' + (on ? '#1D4ED8' : '#CBD5E1'), knob: 'position:absolute;top:3px;left:' + (on ? '21px' : '3px') + ';width:20px;height:20px;border-radius:50%;background:#FFFFFF' });
+const show = (on) => on ? 'display:block' : 'display:none';
+const parseNum = (t) => { const x = String(t).trim().replace(/\./g, '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(x) ? Number(x) : null; };
+const brl = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
+const pct = (v) => v.toFixed(2).replace('.', ',') + '%';
+// Regra de juros (contrato C6): taxa(N) = base + adicional × N; total = (pedido + tarifa) ÷ (1 − taxa); parcela arredondada, ajuste na última.
+const calcJuros = (valor, n, s) => { const taxa = s.txBase + s.txParc * n; if (taxa >= 100) return null; const total = Math.round((valor + (s.repassa ? s.tarifa : 0)) / (1 - taxa / 100) * 100) / 100; const parc = Math.round(total / n * 100) / 100; const last = Math.round((total - parc * (n - 1)) * 100) / 100; return { taxa, total, parc, last, acr: (total / valor - 1) * 100 }; };
+const showf = (on) => on ? 'display:flex' : 'display:none';
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { sec: 's2', color: 0, acc: 'untested', toast: '', meios: { kit: { pix: true, card: true }, tkt: { pix: true, card: true } }, meioErr: { kit: false, tkt: false }, maxP: 12, freeP: 6, txBase: 2.79, txParc: 1.29, tarifa: 0.35, txBaseTxt: '2,79', txParcTxt: '1,29', tarifaTxt: '0,35', repassa: true, txErr: false,
+      bank: 'C6 Bank', certMode: 'crt', amb: 'Produção', credSaved: false, crt: '', key: '', pfx: '',
+      reserva: '5 min', prazoPag: '15 min', porPedido: '6',
+      tpl: 0, invite: false, role: 'Portaria', evs: ['Festival Expressar 2026'], lastAdmin: false,
+      team: [
+        { name: 'Ana Ribeiro', email: 'ana@expressar.com.br', role: 'Administrador', events: 'Todos', last: 'agora', st: 'on' },
+        { name: 'Bruno Costa', email: 'bruno@expressar.com.br', role: 'Produtor', events: 'Todos', last: 'hoje 09:12', st: 'on' },
+        { name: 'Carla Souza', email: 'carla@expressar.com.br', role: 'Financeiro', events: 'Todos', last: 'ontem', st: 'on' },
+        { name: 'Eva Martins', email: 'eva@gmail.com', role: 'Portaria', events: 'Festival Expressar 2026', last: '—', st: 'inv' },
+        { name: 'Fábio Reis', email: 'fabio@gmail.com', role: 'Portaria', events: 'Festival Expressar 2025', last: '10/08', st: 'off' }
+      ], polOpen: false, polName: '', audF: 'Todas' };
+  }
+  renderVals() {
+    const s = this.state;
+    const SECS = [['s1', 'Produtora', 'S01'], ['s2', 'Conta de recebimento', 'S02'], ['s3', 'Regras de venda', 'S03'], ['s4', 'Políticas e textos legais', 'S04'], ['s5', 'Modelos de e-mail', 'S05'], ['s6', 'Equipe', 'S06'], ['s7', 'Perfis de acesso', 'S07'], ['s8', 'Auditoria e LGPD', 'S08']];
+    const v = {}; SECS.forEach(([k]) => v[k] = show(s.sec === k));
+    const say = (t) => this.setState({ toast: t });
+    const setNum = (e, k, max) => { const txt = typeof e === 'string' || typeof e === 'number' ? String(e) : e && e.target ? String(e.target.value) : ''; const v = parseNum(txt); const ok = v !== null && v >= 0 && v <= max; this.setState(ok ? { [k + 'Txt']: txt, [k]: v, txErr: false } : { [k + 'Txt']: txt, txErr: true }); };
+    const API = ['C6 Bank', 'Sicoob', 'Inter', 'Itaú'];
+    const cardOk = s.bank === 'C6 Bank';
+    // Meios de pagamento separados: venda de kits e venda de ingressos (ao menos 1 em cada); banco e parcelas do cartão são os mesmos.
+    const noCard = (m) => m.pix ? { ...m, card: false } : { ...m, card: false, pix: true };
+    const anyM = (k) => s.meios.kit[k] || s.meios.tkt[k];
+    const meiosDe = (g) => [['pix', 'Pix', 'confirmação na hora'], ['card', 'Cartão de crédito', cardOk ? 'link do C6, até ' + s.maxP + 'x' : 'só no C6 Bank'], ['boleto', 'Boleto', 'Release 2 · indisponível']].map(([k, l, h]) => ({ label: l, hint: h, ...sw(!!s.meios[g][k]), toggle: () => { if (k === 'boleto') return this.setState({ toast: 'Boleto fica para a Release 2.' }); if (k === 'card' && !cardOk) return this.setState({ toast: 'Cartão só disponível no C6 Bank.' }); const m = { ...s.meios[g], [k]: !s.meios[g][k] }; if (!m.pix && !m.card) return this.setState({ meioErr: { ...s.meioErr, [g]: true } }); this.setState({ meios: { ...s.meios, [g]: m }, meioErr: { ...s.meioErr, [g]: false } }); } }));
+    const ACC = {
+      untested: ['Configurada, não testada', 'warn', 'warn', 'Dados preenchidos, mas a conexão ainda não foi testada. Eventos com ingressos pagos não podem ser publicados até o teste passar.'],
+      testing: ['Testando…', 'inf', 'info', 'Criando uma cobrança Pix de teste de R$ 0,01 pela Cobranca-API e cancelando em seguida…'],
+      ok: ['Conectada', 'ok', 'okbox', 'Conexão testada em 03/12/2026 às 14:52. Cobrança de teste criada e cancelada. Vendas pagas liberadas.']
+    }[s.acc];
+    const opt = (key, list) => list.map(o => ({ label: o, style: pill(s[key] === o), pick: () => this.setState({ [key]: o }) }));
+    const params = [
+      { label: 'Reserva do carrinho', hint: 'Lugares seguros enquanto o comprador preenche o pedido', opts: opt('reserva', ['5 min', '10 min', '15 min']), evt: 'Fixo para todos', ev: false },
+      { label: 'Prazo para pagar (Pix/cartão)', hint: 'Conta ao gerar o Pix ou o link do cartão; os lugares ficam seguros até o fim. Sem pagamento, o pedido é cancelado.', opts: opt('prazoPag', ['10 min', '15 min', '30 min']), evt: 'Fixo para todos', ev: false },
+      { label: 'Ingressos por pedido', hint: 'Máximo em uma compra', opts: opt('porPedido', ['4', '6', '10']), evt: 'Pode mudar no evento', ev: true },
+      { label: 'Arrependimento', hint: 'CDC art. 49: não pode ser menor', opts: [{ label: '7 dias da compra', style: pill(true), pick: () => say('O prazo de arrependimento de 7 dias é exigido por lei e não pode ser reduzido.') }], evt: 'Fixo por lei', ev: false }
+    ].map(p => ({ ...p, evtStyle: p.ev ? badge('blue') : badge('neu') }));
+    const TPL = [
+      ['Confirmação do pedido', 'após o pagamento', 'Seu ingresso para {evento}', 'Olá, {nome}! Seu pedido {codigo_pedido} está confirmado. Seu ingresso para {evento}, em {data}, no {local}, está aqui: {link_ingresso}.', 'Olá, Maria! Seu pedido #48213 está confirmado. Seu ingresso para Festival Expressar 2026, em Sáb 19/12/2026 às 16:30, no UNIFEMM — Auditório principal, está aqui: link do ingresso.'],
+      ['Aguardando pagamento', 'pedido criado', 'Falta pouco: pague o Pix', 'Olá, {nome}! Pague o Pix em até {prazo} para garantir seus ingressos de {evento}.', 'Olá, Maria! Pague o Pix em até 15 minutos para garantir seus ingressos de Festival Expressar 2026.'],
+      ['Pix expirado', 'prazo para pagar acabou', 'Sua reserva expirou', 'Olá, {nome}. O tempo para pagar acabou e os lugares foram liberados. Ainda dá tempo: {link_evento}.', 'Olá, Maria. O tempo para pagar acabou e os lugares foram liberados. Ainda dá tempo: link do evento.'],
+      ['Lembrete do evento', '2 dias antes', 'É depois de amanhã: {evento}', 'Olá, {nome}! {evento} é em {data}, no {local}. Leve seu ingresso: {link_ingresso}.', 'Olá, Maria! Festival Expressar 2026 é em Sáb 19/12/2026 às 16:30, no UNIFEMM — Auditório principal. Leve seu ingresso.'],
+      ['Evento adiado', 'ao adiar', '{evento} tem nova data', 'Olá, {nome}. {evento} foi adiado para {nova_data}. Seu ingresso continua válido. Se não puder ir, peça reembolso até {prazo_reembolso}: {link_reembolso}.', 'Olá, Maria. Festival Expressar 2026 foi adiado para 09/01/2027. Seu ingresso continua válido.'],
+      ['Evento cancelado', 'ao cancelar', '{evento} foi cancelado', 'Olá, {nome}. Infelizmente {evento} foi cancelado. O reembolso integral do pedido {codigo_pedido} já foi iniciado.', 'Olá, Maria. Infelizmente Festival Expressar 2026 foi cancelado. O reembolso integral do pedido #48213 já foi iniciado.'],
+      ['Reembolso concluído', 'ao reembolsar', 'Reembolso concluído', 'Olá, {nome}. O reembolso de {valor} do pedido {codigo_pedido} foi concluído.', 'Olá, Maria. O reembolso de R$ 160,00 do pedido #48213 foi concluído.'],
+      ['Cupons do kit', 'após comprar kit', 'Seus cupons do kit {kit}', 'Olá, {nome}! Aqui estão os cupons do kit {kit}, com os usos de cada um: {cupons}. Cada uso vale 1 ingresso Inteira; acompanhe o saldo em Meus kits.', 'Olá, Maria! Aqui estão os cupons do Kit Expressar 2026: EXPR26-A3F8L (100%, 5 usos) e EXPR26-D9W2M (20%, 10 usos). Cada uso vale 1 ingresso Inteira.'],
+      ['Desconto do kit definido', 'ao definir desconto', 'Seu cupom do kit {kit} tem desconto', 'Olá, {nome}! O desconto dos cupons do kit {kit} foi definido: {desconto}.', 'Olá, Maria! O desconto dos cupons do Kit Expressar 2026 foi definido: 20%.'],
+      ['Data e local definidos (titulares de kit)', 'ao cadastrar a 1ª sessão de evento publicado, uma vez', '{evento}: data e local definidos', 'Olá, {nome}. O {evento}, que o seu kit ajudou a montar, já tem data e local: {sessoes}. A venda de ingressos abre em breve. Avisaremos quando você puder usar os cupons do seu kit.', 'Olá, Maria Souza. O Festival Expressar 2027, que o seu kit ajudou a montar, já tem data e local: 20/03/2027 às 19:00 · UNIFEMM — Auditório principal; 21/03/2027 às 17:00 · UNIFEMM — Auditório principal. A venda de ingressos abre em breve. Avisaremos quando você puder usar os cupons do seu kit. Vai a todos os titulares de kit, uma vez, quando o evento publicado só com o nome recebe as sessões; se o envio falhar, o sistema tenta de novo a cada 5 minutos, até 5 vezes.'],
+      ['Venda de ingressos aberta (titulares de kit)', 'na 1ª abertura da venda de ingressos, uma vez, só a quem tem usos', '{evento}: a venda de ingressos abriu', 'Olá, {nome}. A venda de ingressos do {evento} abriu. Sessões: {sessoes}. Cupons do seu kit (cada uso vale 1 Inteira): {cupons_restantes}. Comprar com o cupom: {link_compra}', 'Olá, Maria Souza. A venda de ingressos do Festival Expressar 2027 abriu. Sessões: 20/03/2027 às 19:00 · UNIFEMM — Auditório principal; 21/03/2027 às 17:00 · UNIFEMM — Auditório principal. Cupons do seu kit (cada uso vale 1 Inteira): EXPR27-A3F8L: 3 uso(s) restante(s); EXPR27-D9W2M: usos ilimitados. Comprar com o cupom: expressar.gestaodeshows.com.br/e/festival-expressar-2027/?cupom=EXPR27-A3F8L (o código fica preenchido no carrinho). Abrir a venda de novo depois de fechada não manda outro e-mail; se o envio falhar, o sistema tenta de novo a cada 5 minutos, até 5 vezes.'],
+      ['Lembrete de usos restantes do kit', '7 e 1 dia antes do fim das vendas', 'Seus cupons do kit {kit} ainda têm usos', 'Olá, {nome}! As vendas de {evento} terminam em {fim_vendas}. Seus cupons ainda têm usos: {cupons_restantes}. Usos não feitos expiram no fim das vendas. Use em {link_compra}.', 'Olá, Maria! As vendas de Festival Expressar 2026 terminam em 19/12/2026 às 16:30. Seus cupons ainda têm usos: EXPR26-A3F8L (100%, 3 de 5 usos) e EXPR26-D9W2M (20%, 8 de 10 usos). Usos não feitos expiram no fim das vendas.'],
+      ['Cupom de cortesia', 'ao emitir cupom de cortesia', 'Você ganhou um ingresso para {evento}', 'Olá, {nome}! Você ganhou 1 ingresso Inteira para {evento}. Entre com este e-mail e use o cupom {cupom} na compra (R$ 0,00, qualquer sessão, uso único): {link_compra}.', 'Olá, João! Você ganhou 1 ingresso Inteira para Festival Expressar 2026. Entre com este e-mail e use o cupom CORT-7K2P na compra (R$ 0,00, qualquer sessão, uso único).'],
+      ['Convite da equipe', 'ao convidar', 'Convite para a equipe da {produtora}', 'Olá, {nome}! Você foi convidado para a equipe da {produtora} com o perfil {perfil}. Aceite em até 7 dias: {link_convite}.', 'Olá, Eva! Você foi convidado para a equipe da Expressar com o perfil Portaria.']
+    ];
+    const t = TPL[s.tpl];
+    const ST = { on: ['Ativo', 'ok', 'Suspender'], inv: ['Convite enviado', 'inf', 'Reenviar'], off: ['Suspenso', 'neu', 'Reativar'] };
+    const team = s.team.map((u, i) => ({ ...u, st: ST[u.st][0], badge: badge(ST[u.st][1]), actLabel: ST[u.st][2],
+      act: () => {
+        if (u.st === 'inv') return say('Convite reenviado para ' + u.email + '. Vale mais 7 dias.');
+        if (u.st === 'on' && u.role === 'Administrador') return this.setState({ lastAdmin: true });
+        this.setState({ lastAdmin: false, team: s.team.map((x, j) => j === i ? { ...x, st: x.st === 'on' ? 'off' : 'on' } : x), toast: (u.st === 'on' ? 'Acesso de ' + u.name + ' suspenso na hora.' : u.name + ' reativado.') + ' Registrado na auditoria.' });
+      } }));
+    const ROLES = ['Administrador', 'Produtor', 'Financeiro', 'Portaria'];
+    const HINT = { Administrador: 'Tudo, inclusive conta de recebimento e equipe.', Produtor: 'Eventos, cadastros, cupons, kits, participantes e check-in.', Financeiro: 'Financeiro, reembolsos, conciliação e relatórios. Não edita evento.', Portaria: 'Só o check-in dos eventos escolhidos, pelo celular. Acesso termina 24 h depois do evento.' };
+    const M = [['Configurações, conta de recebimento, equipe', '✓---'], ['Cadastros (locais, tipos de entrada…)', '✓✓--'], ['Criar, publicar, adiar e cancelar evento', '✓✓--'], ['Cupons e kits', '✓✓--'], ['Participantes e cortesias', '✓✓v-'], ['Financeiro, reembolsos, conciliação', '✓v✓-'], ['Relatórios com dados pessoais', '✓✓✓-'], ['Check-in', '✓✓-✓'], ['Auditoria', '✓-v-']];
+    const cell = (c) => c === '✓' ? { v: '✓', style: 'color:#047857;font-weight:700' } : c === 'v' ? { v: 'ver', style: badge('neu') } : { v: '—', style: 'color:#CBD5E1' };
+    const AUD = [
+      ['03/12 14:52', 'Ana', 'Conta de recebimento', 'Teste de conexão', 'não testada → conectada', 'Conta'],
+      ['03/12 11:20', 'Bruno', 'Preço', 'Ingresso do espetáculo — Inteira', 'R$ 75,00 → R$ 80,00', 'Preço'],
+      ['02/12 18:03', 'Carla', 'Reembolso', 'Pedido #48190', 'aprovado · Pix R$ 80,00', 'Financeiro'],
+      ['02/12 16:40', 'Ana', 'Equipe', 'Eva Martins', 'convidada · Portaria', 'Equipe'],
+      ['02/12 10:15', 'Bruno', 'Cupom de cortesia', 'CORT-7K2P · João Pires', 'emitido e enviado por e-mail', 'Evento'],
+      ['01/12 21:05', 'Carla', 'Exportação', 'Participantes · Festival Expressar 2026', 'CSV com dados pessoais', 'Dados'],
+      ['01/12 09:30', 'Ana', 'Parâmetro', 'Tempo de reserva', '15 min → 5 min', 'Conta']
+    ];
+    const AF = ['Todas', 'Conta', 'Preço', 'Financeiro', 'Equipe', 'Dados'];
+    const audit = AUD.filter(a => s.audF === 'Todas' || a[5] === s.audF).map(a => ({ when: a[0], who: a[1], act: a[2], obj: a[3], diff: a[4], badge: badge(a[5] === 'Dados' ? 'warn' : a[5] === 'Conta' ? 'err' : 'neu') }));
+    const COLORS = [['Azul M&S', '#1D4ED8'], ['Marinho', '#0D1B4B'], ['Ciano', '#0891B2'], ['Verde', '#047857'], ['Vinho', '#9F1239']];
+    return {
+      v, secs: SECS.map(([k, l, c]) => ({ label: l, code: c, style: sideBtn(s.sec === k), go: () => this.setState({ sec: k, toast: '', lastAdmin: false }) })),
+      colors: COLORS.map(([n, c], i) => ({ name: n, pick: () => this.setState({ color: i }), style: 'width:36px;height:36px;border-radius:50%;cursor:pointer;background:' + c + ';border:3px solid ' + (s.color === i ? '#0B1533' : '#FFFFFF') + ';box-shadow:0 0 0 1px #CBD5E1' })),
+      saved: () => say('Alterações salvas e registradas na auditoria.'),
+      acc: { label: ACC[0], badge: badge(ACC[1]), boxStyle: { warn: 'padding:12px 14px;border-radius:8px;background:#FFF4E0;border:1px solid #F3D19C;color:#6B3E00;font-size:14px', info: 'padding:12px 14px;border-radius:8px;background:#E6F3FA;border:1px solid #B9DDF0;color:#0B3B5C;font-size:14px', okbox: 'padding:12px 14px;border-radius:8px;background:#E5F5EC;border:1px solid #A6D9BC;color:#035C42;font-size:14px' }[ACC[2]], msg: ACC[3] },
+      test: () => { this.setState({ acc: 'testing' }); setTimeout(() => this.setState({ acc: 'ok', credSaved: true }), 1200); },
+      saveAcc: () => this.setState({ credSaved: true, toast: 'Credenciais enviadas à Cobranca-API. Token guardado; alteração registrada na auditoria.' }),
+      banks: API.map(b => ({ label: b === 'C6 Bank' ? 'C6 Bank · com cartão' : b, style: pill(s.bank === b), pick: () => this.setState({ bank: b, acc: 'untested', credSaved: false, meios: b === 'C6 Bank' ? s.meios : { kit: noCard(s.meios.kit), tkt: noCard(s.meios.tkt) } }) })),
+      bank: s.bank, bankWarn: show(!cardOk),
+      certModes: [['crt', 'Arquivo .crt + .key'], ['pfx', 'Arquivo .pfx + senha']].map(([k, l]) => ({ label: l, style: pill(s.certMode === k), pick: () => this.setState({ certMode: k }) })),
+      certCrt: showf(s.certMode === 'crt'), certPfx: showf(s.certMode === 'pfx'),
+      crtName: s.crt || 'nenhum', keyName: s.key || 'nenhum', pfxName: s.pfx || 'nenhum',
+      pickCrt: () => this.setState({ crt: 'expressar-app.crt' }), pickKey: () => this.setState({ key: 'expressar-app.key' }), pickPfx: () => this.setState({ pfx: 'expressar-app.pfx' }),
+      ambs: ['Sandbox', 'Produção'].map(a => ({ label: a, style: pill(s.amb === a), pick: () => this.setState({ amb: a, credSaved: false }) })),
+      cred: s.credSaved ? { label: 'Conectado', badge: badge('ok'), msg: 'Token guardado · ' + s.amb + ' · certificado válido até 15/11/2027 (CNPJ 98.765.432/0001-10). Avisamos 30 dias antes de vencer.' } : { label: 'Não enviadas', badge: badge('neu'), msg: 'Ao salvar, as credenciais vão para a Cobranca-API, que devolve o token.' },
+      testLabel: s.acc === 'ok' ? 'Testar de novo' : 'Testar conexão',
+      meiosKit: meiosDe('kit'), meiosTkt: meiosDe('tkt'),
+      pixMsg: 'Pix no ' + s.bank + ', com a chave Pix da conta acima. O banco avisa o pagamento na hora. O comprador tem ' + s.prazoPag + ' para pagar depois de gerar o QR.',
+      meioErrKit: show(s.meioErr.kit), meioErrTkt: show(s.meioErr.tkt), pixShow: show(anyM('pix')), cardShow: show(anyM('card')), reserva: s.reserva,
+      maxParc: Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ label: n + 'x', style: pill(s.maxP === n), pick: () => this.setState({ maxP: n, freeP: Math.min(s.freeP, n) }) })),
+      semJuros: Array.from({ length: 13 }, (_, i) => i).filter(n => n <= s.maxP).map(n => ({ label: n === 0 ? '0 · todas com juros' : n + 'x', style: pill(s.freeP === n), pick: () => this.setState({ freeP: n }) })),
+      parcGrid: Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ n: n + 'x', t: n > s.maxP ? '—' : n <= s.freeP ? 'sem juros' : 'com acréscimo', style: 'text-align:center;padding:6px 0;border-radius:6px;font-size:13px;font-weight:700;' + (n > s.maxP ? 'background:#F4F7FC;color:#CBD5E1' : n <= s.freeP ? 'background:#E5F5EC;color:#047857' : 'background:#FFF4E0;color:#6B3E00') })),
+      parcMsg: (s.freeP === 0 ? (s.maxP === 1 ? 'Só 1x, com o acréscimo da taxa do cartão pago pelo comprador.' : 'De 1x a ' + s.maxP + 'x, todas com o acréscimo da taxa do cartão, pago pelo comprador.')
+        : s.freeP === s.maxP ? (s.maxP === 1 ? 'Só à vista (1x), sem juros.' : 'De 1x a ' + s.maxP + 'x, todas sem juros: a produtora absorve a taxa do C6.')
+        : 'De 1x a ' + s.freeP + 'x sem juros (a produtora absorve a taxa); de ' + (s.freeP + 1) + 'x a ' + s.maxP + 'x com acréscimo calculado pelas taxas do contrato, pago pelo comprador.') + ' O comprador escolhe as parcelas no checkout e o link do C6 já vai com esse limite.',
+      parcMix: show(s.freeP < s.maxP),
+      txBaseTxt: s.txBaseTxt, txParcTxt: s.txParcTxt, tarifaTxt: s.tarifaTxt, txErr: show(s.txErr),
+      setTxBase: (e) => setNum(e, 'txBase', 100), setTxParc: (e) => setNum(e, 'txParc', 100), setTarifa: (e) => setNum(e, 'tarifa', 1000),
+      repasse: { ...sw(s.repassa), hint: s.repassa ? 'a tarifa de ' + brl(s.tarifa) + ' entra no total das parcelas com acréscimo' : 'a produtora absorve a tarifa de ' + brl(s.tarifa), toggle: () => this.setState({ repassa: !s.repassa }) },
+      jurosShow: show(s.freeP < s.maxP),
+      jurosTab: Array.from({ length: s.maxP - s.freeP }, (_, i) => s.freeP + 1 + i).map(n => { const c = calcJuros(80, n, s); return c ? { n: n + 'x', taxa: pct(c.taxa), total: brl(c.total), acr: '(+' + pct(c.acr) + ')', parc: c.last !== c.parc ? brl(c.parc) + ' (última ' + brl(c.last) + ')' : brl(c.parc) } : { n: n + 'x', taxa: '—', total: 'taxa ≥ 100%', acr: '', parc: '—' }; }),
+      params, paramSummary: 'Resumo: reserva de ' + s.reserva + ' · ' + s.prazoPag + ' para pagar depois de gerar o Pix ou o link · até ' + s.porPedido + ' ingressos por pedido · sem limite por CPF. Meios de pagamento e parcelas, em Conta de recebimento. Vale para pedidos novos.',
+      pols: [
+        { name: 'Termos de Uso', note: 'aceite obrigatório no checkout', ver: 'v3', date: '01/11/2026', use: 'todos os pedidos' },
+        { name: 'Política de Privacidade', note: 'LGPD', ver: 'v2', date: '01/11/2026', use: 'todos os pedidos' },
+        { name: 'Política de cancelamento e reembolso', note: 'inclui arrependimento de 7 dias', ver: 'v2', date: '15/11/2026', use: 'padrão dos eventos' },
+        { name: 'Meia-entrada', note: 'grupos e documentos vêm dos tipos de entrada', ver: 'v1', date: '01/11/2026', use: 'página do evento' }
+      ].map(r => ({ ...r, open: () => this.setState({ polOpen: true, polName: r.name }) })),
+      polOpen: s.polOpen, polName: s.polName, closePol: () => this.setState({ polOpen: false }),
+      pubPol: () => this.setState({ polOpen: false, toast: 'Nova versão publicada. Pedidos novos passam a registrar esta versão; os antigos guardam a anterior.' }),
+      tpls: TPL.map((x, i) => ({ name: x[0], when: x[1], style: sideBtn(s.tpl === i), go: () => this.setState({ tpl: i }) })),
+      tpl: { name: t[0], subject: t[2], text: t[3], preview: t[4], st: 'Modelo do sistema', badge: badge('neu') },
+      vars: ['{nome}', '{evento}', '{data}', '{local}', '{sessoes}', '{link_ingresso}', '{codigo_pedido}', '{cupons}', '{cupons_restantes}', '{fim_vendas}', '{link_compra}'],
+      sendTest: () => say('Teste enviado para ana@expressar.com.br.'),
+      team, lastAdminShow: show(s.lastAdmin),
+      openInvite: () => this.setState({ invite: true }), closeInvite: () => this.setState({ invite: false }),
+      invite: s.invite,
+      rolePick: ROLES.map(r => ({ label: r, style: pill(s.role === r), pick: () => this.setState({ role: r }) })), roleHint: HINT[s.role],
+      evPick: ['Todos os eventos', 'Festival Expressar 2026', 'Festival Expressar 2027'].map(e => ({ label: e, style: pill(s.evs.includes(e)), pick: () => this.setState({ evs: e === 'Todos os eventos' ? [e] : s.evs.filter(x => x !== 'Todos os eventos').includes(e) ? s.evs.filter(x => x !== e && x !== 'Todos os eventos') : s.evs.filter(x => x !== 'Todos os eventos').concat([e]) }) })),
+      sendInvite: () => this.setState({ invite: false, team: [{ name: 'Nova pessoa', email: 'nova@exemplo.com', role: s.role, events: s.evs.join(', ') || 'Nenhum', last: '—', st: 'inv' }].concat(s.team), toast: 'Convite enviado. Vale 7 dias.' }),
+      roles: ROLES, matrix: M.map(([w, c]) => ({ what: w, cells: c.split('').map(cell) })),
+      audF: AF.map(f => ({ label: f, style: pill(s.audF === f), pick: () => this.setState({ audF: f }) })), audit,
+      lgpd: [
+        { when: '01/12/2026', who: 'Maria Silva · CPF ***.456.789-**', what: 'Cópia dos meus dados', due: '16/12/2026', st: 'Em andamento', badge: badge('warn') },
+        { when: '20/11/2026', who: 'Pedro Alves · CPF ***.111.222-**', what: 'Baixar meus dados', due: '05/12/2026', st: 'Concluído (arquivo enviado)', badge: badge('ok') }
+      ],
+      toast: s.toast, toastStyle: s.toast ? 'padding:12px 14px;border-radius:8px;background:#0D1B4B;color:#FFFFFF;font-size:14px' : 'display:none'
+    };
+  }
+}
+</script>
+</body>
+</html>

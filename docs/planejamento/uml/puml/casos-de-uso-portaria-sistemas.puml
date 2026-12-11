@@ -1,0 +1,41 @@
+@startuml casos-de-uso-portaria-sistemas
+!include estilo.iuml
+title Casos de uso — Portaria e sistemas externos (MVP)
+left to right direction
+
+actor "Operador da portaria" as Op
+actor "API de cobrança\n(banco)" as API <<sistema>>
+actor "Agendador\n(worker)" as Worker <<sistema>>
+actor "Serviço de e-mail" as Mail <<sistema>>
+
+rectangle "Portaria" {
+  usecase "Check-in por QR\n(HU-070)" as UC70
+  usecase "Check-in manual\n(HU-071)" as UC71
+  usecase "Conferir meia-entrada\n(HU-074)" as UC74
+  usecase "Registrar ocorrência" as UCoc
+  usecase "Ver painel de entradas\n(HU-075)" as UC75
+}
+
+rectangle "Processos do sistema" {
+  usecase "Receber aviso de pagamento\n(HU-121)" as UC121
+  usecase "Expirar reservas e cobranças\n(HU-050)" as UCexp
+  usecase "Abrir / fechar vendas por data\n(HU-147, HU-181)" as UCjan
+  usecase "Emitir ingressos e enviar\n(HU-056, HU-122)" as UC56
+  usecase "Comunicações agendadas\n(HU-091)" as UC91
+}
+
+Op --> UC70
+Op --> UC71
+Op --> UC75
+UC70 ..> UC74 : <<include>>\n(se Meia)
+UCoc ..> UC70 : <<extend>>\n(recusa)
+UCoc ..> UC71 : <<extend>>
+
+API --> UC121
+Worker --> UCexp
+Worker --> UCjan
+Worker --> UC91
+UC121 ..> UC56 : <<include>>
+UC56 --> Mail
+UC91 --> Mail
+@enduml

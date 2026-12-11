@@ -1,0 +1,150 @@
+"""Dados fictícios para homologação e para os prints da documentação.
+
+Uso: python manage.py dados_demo   (não roda em produção)
+"""
+import io
+import math
+from datetime import date, datetime, time
+from zoneinfo import ZoneInfo
+
+from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+from django.utils import timezone
+from PIL import Image, ImageDraw, ImageFont
+
+from cadastros.models import Local, TextoLegal, VersaoTextoLegal
+from configuracoes.models import ContaRecebimento, Produtora
+from contas.models import MembroEquipe, Perfil, Usuario
+from cupons import rapido
+from eventos import imagens, publicacao
+from eventos import servicos as ev
+from eventos.models import Evento, JanelaVenda
+from ingressos import servicos as ing
+
+SENHA = "senha-demo-123"
+
+
+def cartaz(nome, titulo, cor_de, cor_ate, semente):
+    """Imagem fictícia 1600×800: degradê, estrelas e título (sem arte de terceiros).
+
+    A fonte padrão do Pillow não tem acentos: use títulos sem acento."""
+    img = Image.new("RGB", (1600, 800))
+    d = ImageDraw.Draw(img)
+    for y in range(800):
+        t = y / 799
+        d.line([(0, y), (1600, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(cor_de, cor_ate, strict=True)))
+    for i in range(60):
+        x, y = (semente * 97 + i * 263) % 1600, (semente * 53 + i * 151) % 520
+        r = 2 + (i % 4)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 244, 214))
+    d.ellipse([1180, 90, 1420, 330], fill=(255, 236, 179))
+    for k in range(5):
+        x0 = 120 + k * 300
+        d.polygon([(x0, 800), (x0 + 150, 560 - 40 * math.sin(k + semente)), (x0 + 300, 800)], fill=(20, 32, 60))
+    fonte = ImageFont.load_default(size=64)
+    d.text((80, 80), titulo, font=fonte, fill=(255, 255, 255))
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    return SimpleUploadedFile(nome, buf.getvalue(), content_type="image/png")
+
+
+class Command(BaseCommand):
+    help = "Cria dados fictícios de demonstração (Escola de Dança Expressar)."
+
+    @transaction.atomic
+    def handle(self, *args, **opcoes):
+        if not settings.DEBUG:
+            raise CommandError("Só em desenvolvimento (DEBUG=True).")
+        if Evento.objects.exists():
+            raise CommandError("O banco já tem eventos; use um banco vazio.")
+        ana = Usuario.objects.create_user("ana@expressar.test", SENHA, nome="Ana (Administradora)")
+        MembroEquipe.objects.create(usuario=ana, perfil=Perfil.ADMINISTRADOR)
+        # Produtora fictícia (HU-003): CNPJ inventado, com dígitos verificadores válidos.
+        Produtora.objects.update_or_create(pk=1, defaults=dict(
+            razao_social="Escola de Dança Expressar Ltda. (fictícia)", nome_fantasia="Expressar Sete Lagoas",
+            cnpj="12345678000195", email_contato="contato@expressar.test", telefone="(31) 3771-0000",
+            cep="35700-000", logradouro="Rua das Acácias", numero="120", bairro="Centro", cidade="Sete Lagoas",
+            uf="MG", cor_destaque="#0891B2"))
+        unifemm = Local.objects.create(
+            nome="UNIFEMM — Auditório principal", cep="35701-242", logradouro="Av. Marechal Castelo Branco, 2765",
+            bairro="Santo Antônio", cidade="Sete Lagoas", uf="MG", capacidade_maxima=600,
+        )
+        sede = Local.objects.create(
+            nome="Sede da Expressar — Sala de espetáculos", cep="35700-000", logradouro="Rua das Acácias, 120",
+            bairro="Centro", cidade="Sete Lagoas", uf="MG", capacidade_maxima=120,
+        )
+        agora = datetime(2026, 12, 1, tzinfo=ZoneInfo("America/Sao_Paulo"))
+
+        festival = ev.criar_evento(ana, "Festival Expressar 2026 — Além da Terra do Nunca", descricao=(
+            "Espetáculo de fim de ano da Escola de Dança Expressar, inspirado em Peter Pan. "
+            "Mais de 200 alunos, do baby class ao adulto, em balé, jazz, contemporâneo e danças urbanas. "
+            "Duração aproximada de 2 horas, com intervalo. Dados fictícios de demonstração."))
+        ev.salvar_data_e_local(
+            festival,
+            [ev.SessaoInformada(date(2026, 12, 19), time(16, 30), unifemm.pk, termino=time(18, 30), abertura_portoes=time(15, 45)),
+             ev.SessaoInformada(date(2026, 12, 20), time(16, 30), unifemm.pk, termino=time(18, 30), abertura_portoes=time(15, 45))],
+            {unifemm.pk: 520}, agora,
+        )
+        form = {**ing.formulario_do_modelo(festival, "inteira_meia"), "preco_inteira": "80,00",
+                "descricao": "Acesso a uma sessão, em qualquer lugar da plateia"}
+        ing.salvar(festival, ing.validar(festival, form))
+        imagens.enviar(festival, [
+            cartaz("capa.png", "Terra do Nunca", (24, 40, 92), (88, 60, 140), 1),
+            cartaz("palco.png", "Festival Expressar 2026", (12, 70, 90), (30, 130, 140), 2),
+            cartaz("bastidores.png", "19 e 20/12 - UNIFEMM", (90, 30, 70), (190, 90, 90), 3),
+        ])
+        imagens.salvar_textos(festival, {im.pk: alt for im, alt in zip(festival.imagens.all(), [
+            "Cartaz com céu estrelado, lua e o título Terra do Nunca",
+            "Cartaz em tons de verde-azulado com o nome do festival",
+        ], strict=False)})
+        cupom = rapido.validar(festival, {"codigo": "EXPR10-K7P2", "valor": "10", "tipo_desconto": "percentual",
+                                          "vale_para": "so_inteira"})
+        rapido.salvar(festival, cupom, ana)
+        festival.etapa_assistente = 4
+        festival.save()
+
+        recital = ev.criar_evento(ana, "Recital Infantil Expressar 2026")
+        ev.salvar_data_e_local(recital, [ev.SessaoInformada(date(2026, 12, 18), time(19, 0), sede.pk)], {sede.pk: 100}, agora)
+        gratuito = {**ing.formulario_do_modelo(recital, "gratuito"), "nome": "Entrada do recital"}
+        ing.salvar(recital, ing.validar(recital, gratuito))
+        imagens.enviar(recital, [cartaz("recital.png", "Recital Infantil 2026", (60, 90, 160), (240, 170, 120), 4)])
+        cfg = publicacao.validar(recital, {**publicacao.formulario(recital), "ingressos_escolha": "abrir"}, agora)
+        publicacao.salvar(recital, cfg, ana)
+        publicacao.publicar(recital, ana, agora)
+
+        # Compra (marco 1): conta de recebimento no sandbox, política padrão e um espetáculo pago à venda.
+        ContaRecebimento.objects.create(situacao=ContaRecebimento.Situacao.CONECTADA, chave_pix="pix@expressar.test",
+                                        testado_em=agora)
+        VersaoTextoLegal.objects.create(
+            tipo=TextoLegal.POLITICA_EVENTO, versao=1, titulo="Política dos eventos da Expressar", situacao="publicada",
+            publicada_em=agora, publicada_por=ana, texto=(
+                "Cancelamento: até 7 dias após a compra e até 48 horas antes da sessão, com devolução integral.\n"
+                "Meia-entrada: apresente o documento que comprova o direito na entrada.\n"
+                "Crianças até 2 anos não pagam e entram no colo do responsável."))
+        mostra = ev.criar_evento(ana, "Mostra de Dança Contemporânea Expressar", descricao=(
+            "Coreografias autorais das turmas avançadas e do grupo de competição. Duração de 1h20, sem intervalo. "
+            "Dados fictícios de demonstração."))
+        ev.salvar_data_e_local(mostra, [
+            ev.SessaoInformada(date(2027, 3, 13), time(20, 0), sede.pk, abertura_portoes=time(19, 30)),
+            ev.SessaoInformada(date(2027, 3, 14), time(18, 0), sede.pk, abertura_portoes=time(17, 30)),
+        ], {sede.pk: 110}, agora)
+        form = {**ing.formulario_do_modelo(mostra, "inteira_meia"), "preco_inteira": "50,00",
+                "descricao": "Acesso a uma sessão, lugar livre"}
+        ing.salvar(mostra, ing.validar(mostra, form))
+        imagens.enviar(mostra, [cartaz("mostra.png", "Mostra Contemporanea", (20, 20, 30), (150, 40, 60), 5)])
+        imagens.salvar_textos(mostra, {mostra.imagens.get().pk: "Cartaz em vermelho e preto com o nome da mostra"})
+        cupom = rapido.validar(mostra, {"codigo": "MOSTRA20", "valor": "20", "tipo_desconto": "percentual",
+                                        "vale_para": "so_inteira"})
+        rapido.salvar(mostra, cupom, ana)
+        publicacao.publicar(mostra, ana, agora)
+        JanelaVenda.objects.update_or_create(evento=mostra, tipo=JanelaVenda.Tipo.INGRESSOS,
+                                             defaults={"estado_manual": JanelaVenda.Manual.ABERTA})
+
+        Usuario.objects.create_user("maria@exemplo.test", SENHA, nome="Maria Souza", cpf="52998224725",
+                                    celular="31987654321", email_confirmado_em=timezone.now())
+
+        ev.criar_evento(ana, "Festival Expressar 2027")
+        self.stdout.write(self.style.SUCCESS(
+            f"Pronto. Equipe: ana@expressar.test · Comprador: maria@exemplo.test · senha {SENHA}"))

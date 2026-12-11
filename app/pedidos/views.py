@@ -1,0 +1,294 @@
+"""Telas do comprador: carrinho, participantes, pagamento, pedido e Meus ingressos
+(B02, B03, B05 a B08, B10). Funcionam sem JavaScript; o Pix confere a situação
+sozinho com HTMX e tem o botão "Atualizar" como alternativa.
+"""
+from urllib.parse import urlencode
+
+import segno
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from comunicacao.models import EnvioEmail
+from eventos.models import Evento, Sessao
+from ingressos.models import TipoIngresso
+from pagamentos.cobranca_api import obter_api, simulacao_ligada
+
+from . import carrinho as cart
+from . import compra, emissao
+from .models import Ingresso, Pedido
+
+PASSOS = ("Ingressos", "Participantes", "Pagamento")
+
+
+def _login(request, motivo, proximo):
+    return redirect(f"{reverse('login')}?{urlencode({'next': proximo, 'motivo': motivo})}")
+
+
+@require_POST
+def adicionar(request, slug):
+    """B02/B03: escolhe a sessão e as quantidades e põe no carrinho. Visitante também pode (HU-001)."""
+    evento = get_object_or_404(Evento, slug=slug, status=Evento.Status.PUBLICADO)
+    agora = timezone.now()
+    sessao = Sessao.objects.filter(pk=request.POST.get("sessao") or 0, evento_local__evento=evento).select_related(
+        "evento_local__evento").first()
+    if sessao is None:
+        messages.error(request, "Escolha a sessão.")
+        return redirect("pagina_evento", slug=slug)
+    escolhas = []
+    for tipo in TipoIngresso.objects.filter(evento=evento):
+        for entrada in tipo.tipos_entrada.all():
+            try:
+                n = int(request.POST.get(f"q-{tipo.pk}-{entrada.pk}") or 0)
+            except ValueError:
+                n = 0
+            if n > 0:
+                escolhas.append((tipo, entrada, min(n, 50)))
+    try:
+        n = cart.adicionar(cart.obter(request, criar=True), sessao, escolhas, agora)
+    except cart.ForaDeVenda as erro:
+        messages.error(request, str(erro))
+        return redirect("pagina_evento", slug=slug)
+    messages.success(request, f"{n} ingresso{'s' if n > 1 else ''} no carrinho.")
+    return redirect("pedidos:carrinho")
+
+
+def carrinho(request):
+    """B10: ingressos por evento e sessão, cupons e Continuar (HU-050, HU-052)."""
+    agora = timezone.now()
+    c = cart.obter(request)
+    if request.method == "POST":
+        acao = request.POST.get("acao", "")
+        if c is None:
+            return redirect("pedidos:carrinho")
+        if acao.startswith("remover-"):
+            cart.remover_item(c, acao.removeprefix("remover-"))
+            messages.success(request, "Ingresso removido.")
+        elif acao.startswith("tirar-cupom-"):
+            cart.remover_cupom(c, acao.removeprefix("tirar-cupom-"))
+            messages.success(request, "Cupom removido.")
+        elif acao == "cupom":
+            codigo = request.POST.get("codigo", "").strip()
+            if not request.user.is_authenticated:
+                request.session["codigo_cupom"] = codigo
+                return _login(request, "cupom", reverse("pedidos:carrinho"))
+            if not codigo:
+                messages.error(request, "Informe o código do cupom.")
+            else:
+                n, motivo = cart.aplicar_codigo(c, codigo, request.user, agora)
+                if motivo:
+                    messages.error(request, f"{motivo}.")
+                else:
+                    messages.success(request, f"Cupom {codigo.upper()} aplicado a {n} ingresso{'s' if n > 1 else ''}.")
+        elif acao == "continuar":
+            if not request.user.is_authenticated:
+                return _login(request, "continuar", reverse("pedidos:carrinho"))
+            try:
+                pedido = compra.continuar(request.user, c, agora)
+            except compra.NaoPodeContinuar as erro:
+                messages.error(request, str(erro))
+            else:
+                return redirect("pedidos:participantes", numero=pedido.numero)
+        return redirect("pedidos:carrinho")
+    codigo = request.session.pop("codigo_cupom", "") if request.user.is_authenticated else ""
+    abertos = Pedido.objects.filter(comprador=request.user, situacao__in=compra.ABERTOS).order_by("-criado_em") \
+        if request.user.is_authenticated else []
+    return render(request, "pedidos/carrinho.html", {
+        "resumo": cart.resumo(c, request.user, agora), "codigo": codigo, "passo": 1, "passos": PASSOS,
+        "abertos": abertos, "confirmar_email": request.user.is_authenticated and request.user.email_confirmado_em is None,
+    })
+
+
+def _pedido(request, numero):
+    pedido = get_object_or_404(Pedido, numero=numero, comprador=request.user, tipo=Pedido.Tipo.INGRESSOS)
+    return compra.atualizar(pedido, timezone.now(), obter_api())
+
+
+def _linhas(pedido):
+    return list(pedido.itens.filter(tipo="ingresso").select_related(
+        "sessao__evento_local__evento", "sessao__evento_local__local", "tipo_ingresso", "tipo_entrada", "ingresso"
+    ).prefetch_related("usos_cupom__cupom").order_by("pk"))
+
+
+def _encerrado(request, pedido):
+    """Telas da finalização com o pedido fora de reservado/aguardando."""
+    if pedido.situacao == Pedido.Situacao.CONFIRMADO:
+        return redirect("pedidos:pedido", numero=pedido.numero)
+    return render(request, "pedidos/expirado.html", {"pedido": pedido}, status=200)
+
+
+@login_required
+def participantes(request, numero):
+    """B05: nome e e-mail por ingresso e aceite das políticas (HU-051, HU-019)."""
+    pedido = _pedido(request, numero)
+    if pedido.situacao == Pedido.Situacao.AGUARDANDO_PAGAMENTO:
+        return redirect("pedidos:pagamento", numero=numero)
+    if pedido.situacao != Pedido.Situacao.RESERVADO:
+        return _encerrado(request, pedido)
+    linhas = _linhas(pedido)
+    politicas = compra.politicas(pedido)
+    erros = {}
+    if request.method == "POST":
+        if request.POST.get("acao") == "voltar":
+            compra.voltar(pedido, obter_api())
+            messages.success(request, "Reserva desfeita. Seus ingressos voltaram ao carrinho.")
+            return redirect("pedidos:carrinho")
+        valores, erros = compra.ler_participantes(pedido, request.POST)
+        if not erros:
+            compra.salvar_participantes(pedido, valores, [v for _, v in politicas], request.META.get("REMOTE_ADDR"), timezone.now())
+            return redirect("pedidos:pagamento", numero=numero)
+        for linha in linhas:
+            linha.participante_nome, linha.participante_email = valores[linha.pk]
+        marcadas = {v.pk for _, v in politicas if request.POST.get(f"politica-{v.pk}")}
+    else:
+        marcadas = set(pedido.aceites.values_list("versao_id", flat=True))
+        if linhas and not linhas[0].participante_nome:
+            # "Usar meus dados" no primeiro ingresso (HU-051).
+            linhas[0].participante_nome, linhas[0].participante_email = request.user.nome, request.user.email
+    for linha in linhas:
+        linha.erro_nome, linha.erro_email = erros.get(f"nome-{linha.pk}"), erros.get(f"email-{linha.pk}")
+    politicas = [(e, v, v.pk in marcadas, erros.get(f"politica-{v.pk}")) for e, v in politicas]
+    return render(request, "pedidos/participantes.html", {
+        "pedido": pedido, "linhas": linhas, "politicas": politicas, "erros": erros, "passo": 2, "passos": PASSOS,
+    })
+
+
+@login_required
+def pagamento(request, numero):
+    """B06: resumo, Pix ou Confirmar ingresso (HU-053, HU-120)."""
+    pedido = _pedido(request, numero)
+    if pedido.situacao not in compra.ABERTOS:
+        return _encerrado(request, pedido)
+    if pedido.situacao == Pedido.Situacao.RESERVADO and not compra.participantes_completos(pedido):
+        return redirect("pedidos:participantes", numero=numero)
+    agora = timezone.now()
+    erro_pix = None
+    if request.method == "POST":
+        acao = request.POST.get("acao")
+        if acao == "voltar" and pedido.situacao == Pedido.Situacao.RESERVADO:
+            return redirect("pedidos:participantes", numero=numero)
+        if acao == "confirmar":
+            if compra.confirmar_gratuito(pedido, agora):
+                return redirect("pedidos:pedido", numero=numero)
+            messages.error(request, "Não foi possível confirmar: o total não é R$ 0,00 ou a reserva venceu.")
+            return redirect("pedidos:pagamento", numero=numero)
+        if acao == "pix":
+            if not compra.pix_disponivel():
+                messages.error(request, "Pagamento indisponível no momento. Tente mais tarde.")
+                return redirect("pedidos:pagamento", numero=numero)
+            _, erro_pix = compra.gerar_pix(pedido, obter_api(), agora)
+            if erro_pix is None:
+                return redirect("pedidos:pagamento", numero=numero)
+            pedido.refresh_from_db()
+        if acao == "simular" and simulacao_ligada():
+            compra.simular_pagamento(pedido, agora)
+            return redirect("pedidos:pedido", numero=numero)
+    return render(request, "pedidos/pagamento.html", _contexto_pagamento(pedido, erro_pix))
+
+
+def _contexto_pagamento(pedido, erro_pix=None):
+    cobranca = compra.cobranca_aberta(pedido)
+    qr = None
+    if cobranca and cobranca.pix_copia_e_cola:
+        qr = segno.make(cobranca.pix_copia_e_cola, error="m").svg_inline(scale=5, title="QR Code do Pix")
+    return {
+        "pedido": pedido, "linhas": _linhas(pedido), "cobranca": cobranca, "qr": qr, "erro_pix": erro_pix,
+        "pix_disponivel": compra.pix_disponivel(), "simular": simulacao_ligada(), "passo": 3, "passos": PASSOS,
+    }
+
+
+@login_required
+def situacao(request, numero):
+    """Fragmento do Pix consultado a cada 5 s; confirmado, leva ao pedido (HU-053)."""
+    pedido = _pedido(request, numero)
+    if pedido.situacao != Pedido.Situacao.AGUARDANDO_PAGAMENTO:
+        resposta = HttpResponse(status=204)
+        resposta["HX-Redirect"] = reverse("pedidos:pedido", args=[numero]) if pedido.situacao == Pedido.Situacao.CONFIRMADO \
+            else reverse("pedidos:pagamento", args=[numero])
+        return resposta
+    return render(request, "pedidos/_pix.html", _contexto_pagamento(pedido))
+
+
+@login_required
+def pedido(request, numero):
+    """B07: compra confirmada, ou a situação do pedido (HU-056, HU-120)."""
+    p = _pedido(request, numero)
+    if request.method == "POST" and request.POST.get("acao") == "refazer":
+        if compra.refazer(p):
+            messages.success(request, "Os ingressos voltaram ao carrinho. Confira e continue.")
+        return redirect("pedidos:carrinho")
+    if p.situacao in compra.ABERTOS:
+        return redirect("pedidos:pagamento" if p.situacao == Pedido.Situacao.AGUARDANDO_PAGAMENTO else "pedidos:participantes",
+                        numero=numero)
+    if p.situacao != Pedido.Situacao.CONFIRMADO:
+        return _encerrado(request, p)
+    return render(request, "pedidos/confirmado.html", {"pedido": p, "linhas": _linhas(p)})
+
+
+@login_required
+def meus_ingressos(request):
+    """B08: pedidos do comprador e a situação de cada ingresso (HU-060)."""
+    agora = timezone.now()
+    api = obter_api()
+    pedidos = []
+    for p in Pedido.objects.filter(comprador=request.user, tipo=Pedido.Tipo.INGRESSOS).exclude(
+            situacao=Pedido.Situacao.CANCELADO).order_by("-criado_em")[:50]:
+        compra.atualizar(p, agora, api)
+        if p.situacao == Pedido.Situacao.EXPIRADO:
+            continue
+        linhas = _linhas(p)
+        falhou = set(EnvioEmail.objects.filter(pedido=p, situacao=EnvioEmail.Situacao.FALHOU).values_list("ingresso_id", flat=True))
+        for linha in linhas:
+            linha.email_falhou = getattr(linha, "ingresso", None) is not None and linha.ingresso.pk in falhou
+        pedidos.append((p, linhas))
+    return render(request, "pedidos/meus_ingressos.html", {"pedidos": pedidos})
+
+
+def _ingresso(request, codigo):
+    """O comprador logado ou quem tem o link do e-mail (participante sem conta) (HU-056)."""
+    ingresso = Ingresso.objects.select_related(
+        "item__pedido__comprador", "item__tipo_entrada", "sessao__evento_local__evento", "sessao__evento_local__local",
+    ).filter(codigo_curto=codigo).first()
+    if ingresso is None:
+        raise Http404
+    chave = request.GET.get("a", "")
+    dono = request.user.is_authenticated and ingresso.item.pedido.comprador_id == request.user.pk
+    if not dono and not emissao.acesso_valido(ingresso, chave):
+        if not request.user.is_authenticated:
+            return None, chave, False
+        raise Http404
+    return ingresso, chave, dono
+
+
+def ingresso(request, codigo):
+    """B09: Ingresso para entrada, com o QR grande, a situação em texto e "1 de 3" (HU-056)."""
+    ing, chave, dono = _ingresso(request, codigo)
+    if ing is None:
+        return redirect(f"{reverse('login')}?{urlencode({'next': request.get_full_path()})}")
+    irmaos = list(Ingresso.objects.filter(item__pedido=ing.item.pedido).order_by("item_id").values_list("codigo_curto", flat=True)) \
+        if dono else [ing.codigo_curto]
+    pos = irmaos.index(ing.codigo_curto)
+    qr = segno.make(ing.qr_token, error="q").svg_inline(scale=8, border=2, title="QR Code do ingresso") \
+        if emissao.mostra_qr(ing) else None
+    return render(request, "pedidos/ingresso.html", {
+        "ing": ing, "d": emissao.detalhes(ing), "situacao": emissao.situacao_texto(ing), "qr": qr, "chave": chave,
+        "posicao": pos + 1, "total": len(irmaos), "anterior": irmaos[pos - 1] if pos else None,
+        "proximo": irmaos[pos + 1] if pos + 1 < len(irmaos) else None, "dono": dono,
+    })
+
+
+def ingresso_pdf(request, codigo):
+    """Baixar PDF: o mesmo conteúdo da tela, para imprimir ou abrir sem internet (HU-056)."""
+    ing, _, _ = _ingresso(request, codigo)
+    if ing is None:
+        return redirect(f"{reverse('login')}?{urlencode({'next': request.get_full_path()})}")
+    if ing.situacao in (Ingresso.Situacao.EMITINDO, Ingresso.Situacao.FALHA_EMISSAO):
+        raise Http404
+    resposta = HttpResponse(emissao.pdf(ing), content_type="application/pdf")
+    resposta["Content-Disposition"] = f'attachment; filename="ingresso-{ing.codigo_curto}.pdf"'
+    resposta["Cache-Control"] = "private, no-store"
+    return resposta

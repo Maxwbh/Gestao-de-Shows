@@ -1,0 +1,27 @@
+# HU-082 — Gestão de reembolsos · M · NV
+
+[Índice das HUs](../README.md) · [EP09 — Financeiro e Recebimentos](README.md)
+
+**Como** produtor/financeiro, **quero** aprovar ou recusar pedidos de reembolso e reembolsar pedidos manualmente, **para** tratar exceções.
+
+<!-- telas -->
+**Tela no protótipo:** F02 Reembolsos
+
+<a href="../../../assets/telas/F02.png"><img src="../../../assets/telas/F02.png" alt="F02 · Reembolsos" width="720"></a>
+
+<!-- /telas -->
+
+<!-- telas-adm -->
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): F02 Reembolsos
+
+<a href="../../../assets/telas/adm/F02.png"><img src="../../../assets/telas/adm/F02.png" alt="F02 · Reembolsos (administracao.html)" width="720"></a>
+
+<!-- /telas-adm -->
+
+**Critérios de aceite**
+- Fila com origem (pedido do comprador, adiamento, cancelamento do evento, manual), prazo do CDC art. 49 (7 dias da compra) e situação: Solicitado · Aprovado · Em processamento · Concluído · Recusado · Falhou.
+- Reembolso parcial (por ingresso) e total. Ao reembolsar, o ingresso é cancelado e volta à venda.
+- **Ingresso pago com cupom de kit** (usuário, 09/12/2026): o uso volta ao cupom se a venda de ingressos ainda estiver aberta; depois do fim das vendas, o uso não volta (os usos não gastos expiram, [HU-164](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)).
+- Pix devolvido pela Cobranca-API. **Cartão:** a Cobranca-API ainda não tem estorno; até existir, o reembolso de cartão é marcado como "Fazer no banco" e concluído manualmente com comprovante.
+- Recusa exige motivo, enviado ao comprador.
+- Kit: reembolso do kit inteiro só se nenhum uso dos cupons do kit foi feito (usuário, 04/12/2026; mantido em 09/12/2026, também dentro dos 7 dias de arrependimento). Com algum uso, não há reembolso, nem parcial.
