@@ -46,7 +46,7 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 |  | [HU-052](historias/EP06-carrinho-checkout-e-pagamento/HU-052-aplicar-cupom.md) Aplicar cupom | K06 (cupom de kit) · W · B06 |
 |  | [HU-053](historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md) Pagamento via PIX | S02 |
 |  | [HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md) Pagamento com cartão de crédito | S02 · K07 |
-|  | [HU-055](historias/EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md) Taxa de conveniência (opcional) | S01 |
+|  | [HU-055](historias/EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md) Taxa de conveniência (fora do produto, 11/12/2026) | — |
 |  | [HU-056](historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md) Confirmação do pedido e envio do ingresso | B09 · K06-confirmado |
 |  | [HU-057](historias/EP06-carrinho-checkout-e-pagamento/HU-057-pagamento-via-boleto.md) Pagamento via boleto (Release 2) | S02 |
 | EP07 | [HU-060](historias/EP07-area-do-participante/HU-060-meus-ingressos.md) Meus ingressos | B08 |
@@ -97,7 +97,7 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 Lado do comprador, nesta ordem:
 1. Cadastro de comprador e login ([HU-001](historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md), [HU-002](historias/EP01-contas-e-permissoes/HU-002-login-e-recuperacao-de-senha.md)).
 2. Página do evento completa: descrição, local, sessões e kits juntos ([HU-042](historias/EP05-vitrine-e-descoberta/HU-042-pagina-do-evento.md), [HU-168](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md)).
-3. Checkout pago sem cupom: Pix e cartão para ingresso avulso ([HU-050](historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) a [HU-055](historias/EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md)).
+3. Checkout pago sem cupom: Pix e cartão para ingresso avulso ([HU-050](historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) a [HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md)).
 4. Cancelamento e reembolso pelo comprador ([HU-063](historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md)).
 
 ## 4. Não alterar (decisões do usuário)
@@ -108,7 +108,7 @@ Lado do comprador, nesta ordem:
 | Reserva | 5 min, configurável ([HU-112](historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)) |
 | Cartão | Link do banco pela Cobranca-API; parcelas e "sem juros até" configuráveis ([HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md), [HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)) |
 | Meios de pagamento | Configurados separadamente para kits e para ingressos ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)) |
-| Taxa de conveniência | No cadastro da produtora: R$, % ou não cobrar; não se aplica a cortesias e cupom de kit ([HU-055](historias/EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md)) |
+| Taxa de conveniência | Fora do produto: o produto não cobra taxa (usuário, 11/12/2026; [HU-055](historias/EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md)) |
 | Check-in offline | Release 2 ([HU-072](historias/EP08-check-in-e-credenciamento/HU-072-consulta-offline-na-portaria.md)) |
 | Local | Exemplo UNIFEMM, 600 lugares por sessão, sem setores; cadastro de local completo ([HU-020](historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md)) |
 | Porte | 2 eventos de 2 sessões, cerca de 400 ingressos vendidos por sessão |

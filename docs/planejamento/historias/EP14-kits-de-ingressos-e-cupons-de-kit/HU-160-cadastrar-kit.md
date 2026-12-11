@@ -30,7 +30,6 @@
 
 **Critérios de aceite**
 - Campos do kit: nome, **prefixo dos cupons** (3 a 8 letras ou números, ex.: EXPR26 gera EXPR26-G4T7K, [HU-164](HU-164-cupons-do-kit.md)), descrição, evento, **preço do kit** (R$ 0,00 ou mais), quantidade de kits disponíveis e período de venda do kit (a venda de kits do evento abre e fecha manualmente ou por data, [HU-181](HU-181-abrir-e-fechar-a-venda-de-kits.md)). O kit é sempre **público** (aparece na página do evento, [HU-168](HU-168-kits-na-pagina-do-evento.md)).
-- **Sem taxa de conveniência** no kit (decisão do negócio).
 - O kit tem um ou mais **itens**. Cada item gera um cupom e define os usos (quantidade ou ilimitado, cada uso = 1 Inteira), a regra de desconto e a validade ([HU-161](HU-161-regras-de-desconto-e-validade-por-item.md)). O cupom vale só na Inteira.
 - Não há quantidade fixa de kits nem modelos obrigatórios: qualquer combinação dos elementos configuráveis é aceita, desde que passe nas validações.
 - O cadastro precisa montar o **Kit Expressar** (item 100% com 5 usos + item X% com 10 usos, com X informado ou a definir) e os 5 exemplos adicionais.

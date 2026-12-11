@@ -11,7 +11,7 @@
 <!-- /app -->
 
 **Critérios de aceite**
-- Exibir preço com e sem taxa de conveniência, se houver, de forma transparente.
+- Exibir o preço final do ingresso, sem taxas adicionais (o produto não cobra taxa de conveniência).
 - Metadados Open Graph para compartilhamento em redes sociais.
 - Página responsiva e com tempo de carregamento < 2,5 s (LCP) em 4G.
 - Mostra o estado de cada venda em texto ("Kits à venda até DD/MM", "Ingressos a partir de DD/MM às HH:MM", "Vendas encerradas") ([HU-181](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)), a seção "Kits e pacotes" ([HU-168](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md)) e as sessões com a disponibilidade, antes da escolha entre Inteira e Meia ([HU-015](../EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)).

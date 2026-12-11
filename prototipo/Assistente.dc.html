@@ -406,11 +406,6 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           </table>
           <p style="margin: 0; padding: 12px 16px; border-top: 1px solid #DDE5F2; color: #5F6C88; font-size: 13px">Cada sessão tem o próprio estoque. Inteira e Meia dividem os mesmos lugares, sem lugar marcado. Os limites se combinam: a venda para quando chega a capacidade da sessão ou o máximo de Meias, o que vier primeiro. O máximo de Meias não reserva lugares para a Meia.</p>
         </div>
-        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px">
-          <legend style="font-weight: 600; margin-bottom: 8px">Taxa de conveniência</legend>
-          <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="taxa" checked> Não cobrar (padrão da Expressar)</label>
-          <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="taxa"> Cobrar do comprador</label>
-        </fieldset>
       </section>
     </sc-if>
 
@@ -580,7 +575,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         </div>
       </div>
       <div style="max-width: 960px; width: 100%; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px">
-        <div style="flex: 999 1 400px; font-size: 15px; color: #5F6C88; line-height: 1.6"><p style="margin: 0 0 8px"><strong style="color: #0B1533">{{ sessPreview }}</strong> · {{ locCidade }}</p><p style="margin: 0 0 16px">Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.</p><section aria-label="Política de cancelamento" style="padding: 14px 16px; border: 1px solid #DDE5F2; border-radius: 8px; font-size: 14px; color: #0B1533"><strong style="display: block; margin-bottom: 4px">Política de cancelamento</strong><span style="color: #5F6C88">Reembolso em até 7 dias da compra e até 48 h antes da sessão, com a taxa de conveniência. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.)</span></section></div>
+        <div style="flex: 999 1 400px; font-size: 15px; color: #5F6C88; line-height: 1.6"><p style="margin: 0 0 8px"><strong style="color: #0B1533">{{ sessPreview }}</strong> · {{ locCidade }}</p><p style="margin: 0 0 16px">Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.</p><section aria-label="Política de cancelamento" style="padding: 14px 16px; border: 1px solid #DDE5F2; border-radius: 8px; font-size: 14px; color: #0B1533"><strong style="display: block; margin-bottom: 4px">Política de cancelamento</strong><span style="color: #5F6C88">Reembolso em até 7 dias da compra e até 48 h antes da sessão. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.)</span></section></div>
         <div style="flex: 1 1 260px; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong>Ingressos</strong>
           <span role="status" style="padding: 8px 10px; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font-size: 13px">{{ prevSale }}</span>
           <sc-if value="{{ comData }}" hint-placeholder-val="{{ true }}">

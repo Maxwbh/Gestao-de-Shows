@@ -185,8 +185,6 @@ Regras gerais do assistente:
 │ Sessão (local)        Capacidade  À venda   Meias (máx.)         │
 │ Sáb 19/12 16:30 UNIFEMM   520       520     sem limite           │
 │ Dom 20/12 16:30 Sede      100       100     sem limite           │
-│                                                                  │
-│ Taxa de conveniência: (•) Não cobrar (padrão)  ( ) Cobrar        │
 ├──────────────────────────────────────────────────────────────────┤
 │ [← Voltar]                 [Pré-visualizar]        [Próximo →]   │
 └──────────────────────────────────────────────────────────────────┘
@@ -452,7 +450,7 @@ flowchart TD
 └──────────────────────────────────────────────┘
 ```
 - Só eventos publicados, públicos e com data futura. Busca ignora acentos e maiúsculas.
-- Preço exibido "a partir de", já informando se há taxa de conveniência.
+- Preço exibido "a partir de"; é o preço final, sem taxa de conveniência (o produto não cobra taxa).
 
 ### B02 · Página do evento (HU-042)
 
@@ -466,18 +464,17 @@ flowchart TD
 │ Ingresso do espetáculo · lugar livre         │
 │ Inteira                  R$ 80,00  [− 1 +]   │
 │ Meia-entrada             R$ 40,00  [− 1 +]   │
-│   + taxa de conveniência de 10%              │
 │ Cupom aplicado: VIP20 (−20%)      [Remover]  │
 ├──────────────────────────────────────────────┤
 │ Sobre · Local · Política · Produtor          │
 ├──────────────────────────────────────────────┤
-│ 2 ingressos · R$ 108,00          [Continuar] │
+│ 2 ingressos · R$ 96,00           [Continuar] │
 └──────────────────────────────────────────────┘
 ```
 - Situação do ingresso por texto (Disponível, Últimos ingressos, Esgotado), não só por cor.
 - **Continuar** valida a disponibilidade e inicia a reserva quando o comprador está conectado. Para o visitante, abre **Entrar ou criar conta**.
 - Um link com `?cupom=` preenche o código. O desconto aparece após a validação na conta do comprador.
-- O exemplo supõe taxa de conveniência de 10% configurada na produtora (S01). Sem taxa, o padrão da Expressar, a linha da taxa não aparece.
+- Sem taxa de conveniência: o produto não cobra taxa (usuário, 11/12/2026).
 
 ### B03 · Ingressos
 
@@ -518,7 +515,7 @@ flowchart TD
 - O comprador chega aqui logado ([HU-001](historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)): entrou com e-mail e senha ou login social, ou criou a conta. `[x] Usar meus dados` preenche com os dados da conta.
 - Por ingresso: nome e e-mail do participante; o CPF fica vinculado ao do comprador e não é pedido ([HU-051](historias/EP06-carrinho-checkout-e-pagamento/HU-051-dados-dos-participantes.md)). Cada participante recebe o próprio ingresso.
 
-### B06 · Pagamento (HU-052 a HU-055)
+### B06 · Pagamento (HU-052 a HU-054)
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -527,18 +524,17 @@ flowchart TD
 │ Resumo                                       │
 │ Inteira                       R$  80,00      │
 │ Meia-entrada                  R$  40,00      │
-│ Taxa de conveniência          R$  12,00      │
 │ Cupom VIP20                  −R$  24,00      │
-│ Total                         R$ 108,00      │
+│ Total                         R$  96,00      │
 │ [Tenho um cupom]                             │
 ├──────────────────────────────────────────────┤
 │ (•) Pix — confirmação após o pagamento                │
 │ ( ) Cartão de crédito — até 12x              │
-│     Parcelas: [ 7x de R$ 17,55 ▾]            │
-│     7 parcelas de cerca de R$ 17,55 · total R$ 122,87         │
+│     Parcelas: [ 7x de R$ 15,60 ▾]            │
+│     7 parcelas de cerca de R$ 15,60 · total R$ 109,22         │
 │     (acréscimo de 13,77%)                    │
-│     1x–6x sem juros (ex.: 3x de R$ 36,00)    │
-│     7x–12x com acréscimo (12x: R$ 132,57)    │
+│     1x–6x sem juros (ex.: 3x de R$ 32,00)    │
+│     7x–12x com acréscimo (12x: R$ 117,84)    │
 │     [Pagar no site do banco (C6)]            │
 │                                              │
 │ [Voltar]                       [Gerar Pix]                                  │
@@ -549,7 +545,6 @@ flowchart TD
 │   novo] [Pagar com cartão])                  │
 └──────────────────────────────────────────────┘
 ```
-- Como na B02, o exemplo supõe taxa de conveniência de 10%. Sem taxa (padrão da Expressar), a linha não aparece.
 - Cupom inválido, expirado ou esgotado (inclusive o último uso levado por outra compra): mensagem com o motivo, o cupom sai e a tela mostra o **total recalculado**. Não há confirmação gratuita com cupom recusado: com total acima de R$ 0,00, o comprador escolhe o pagamento.
 - Pix: o vencimento é o prazo para pagar do pedido (`pagamento_expira_em`, padrão 15 min depois de gerar o Pix, configurável nas regras de venda, [HU-050](historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) e [HU-112](historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)). A tela mostra o horário ("pague até 16:47") e a contagem regressiva. Até o QR chegar, o pedido segue reservado e vale a contagem da reserva. Recusa: "Não foi possível gerar o Pix" com **Tentar de novo** ou outro meio. Sem resposta do banco: "Gerando o Pix…" com **Tentar de novo**, que repete a mesma cobrança, sem duplicar ([HU-053](historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md)).
 - Cupom de kit com outro cupom, ou na Meia: "Cupom não disponível para esta compra"; o cupom de kit não é aplicado ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)).
@@ -623,7 +618,7 @@ Veja as [decisões da jornada do comprador](revisao-comprador.md) e o [comparati
 
 ## 4. Kits de ingressos (EP14)
 
-Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K07 · Kits (comprador)", na faixa "Venda de kits". A K07 é uma variação da tela Compra com desconto percentual e cartão em 10x. A opção **5 ingressos** na K06 simula cinco Inteiras de R$ 80,00 no mesmo pedido, com o cupom de 100% em três ingressos, o de 20% em um e um ingresso sem cupom: subtotal R$ 400,00, descontos R$ 256,00, total R$ 144,00, sem taxa de conveniência no exemplo. As capturas `K07-meia` (cupom de kit na Meia) e `K07-deslogado` (comprador sem login) mostram outros estados da mesma tela.
+Protótipo: quadros "K01–K03 · Kits (administrador)" e "K04–K07 · Kits (comprador)", na faixa "Venda de kits". A K07 é uma variação da tela Compra com desconto percentual e cartão em 10x. A opção **5 ingressos** na K06 simula cinco Inteiras de R$ 80,00 no mesmo pedido, com o cupom de 100% em três ingressos, o de 20% em um e um ingresso sem cupom: subtotal R$ 400,00, descontos R$ 256,00, total R$ 144,00. As capturas `K07-meia` (cupom de kit na Meia) e `K07-deslogado` (comprador sem login) mostram outros estados da mesma tela.
 
 A venda de kits abre antes da venda de ingressos; cada uma abre e fecha separada, por botão ou por data ([HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)). Exemplo 2026: kits de 20/09 a 20/10; ingressos a partir de 10/11.
 
@@ -693,7 +688,7 @@ stateDiagram-v2
 | K01 · Kits do evento | Lista de kits com vendidos, usos gastos e restantes, status e indicadores (só informação; cada cupom vale para qualquer sessão) | [HU-167](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-167-painel-de-kits.md) |
 | K02 · Novo kit (painel lateral) | Cadastro livre de itens, com atalho opcional "Preencher com um exemplo" (o primeiro é o Kit Expressar), itens com quantidade, tipo de desconto, validade e "desconto extra" (cupom só na Inteira), resumo em texto | [HU-160](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md), [HU-161](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-161-regras-de-desconto-e-validade-por-item.md) |
 | K03 · Definir desconto pendente | Alerta de desconto pendente (ex.: X% do Kit Expressar) e confirmação do valor; a venda de ingressos só abre depois da definição | [HU-162](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md) |
-| K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra logado e sem taxa de conveniência | [HU-163](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md), [HU-168](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md) |
+| K04 · Kits e pacotes (comprador) | Cartões dos kits na página do evento, compra logado | [HU-163](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md), [HU-168](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md) |
 | K05 · Meus kits | Um cupom por item do kit com o saldo de usos ("2 de 5 usados · restam 3"), quem usou, copiar código ou link, usar, enviar | [HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) |
 | K06 · Compra de ingressos | Compra em 3 etapas (Ingressos → Participantes → Pagamento) com total visível e Voltar; o visitante monta o carrinho, e cupom ou continuar pedem login (carrinho gravado, sem reserva até continuar); campo de cupom (código ou link que já preenche), desconto em R$ ou %, R$ 0,00 com cupom de 100%, erros de cupom (não há cupom a definir: a venda de ingressos só abre com os descontos definidos) | [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) |
 | K07 · Compra com cartão parcelado | A mesma tela com cupom de % e cartão em 10x: parcela, acréscimo e total antes de pagar no link do C6 | [HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) |

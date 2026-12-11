@@ -93,8 +93,6 @@ package "eventos" {
     data_local_definidos_em : DataHora[0..1]
     etapa_assistente : Integer
     usa_politica_padrao : Boolean
-    taxa_conveniencia_tipo : String
-    taxa_conveniencia_valor : Dinheiro[0..1]
     limite_ingressos_por_pedido : Integer[0..1]
     cancelado_em : DataHora[0..1]
     motivo_cancelamento : Texto

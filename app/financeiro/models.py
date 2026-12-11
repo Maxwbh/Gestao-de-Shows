@@ -31,9 +31,8 @@ class Reembolso(ModeloBase):
     situacao = models.CharField(max_length=16, choices=Situacao.choices, default=Situacao.SOLICITADO)
     total = models.BooleanField(default=True, help_text="Falso = parcial, por ingresso")
     valor = Dinheiro()
-    # Arrependimento em 7 dias (CDC art. 49): devolve também a taxa (HU-055, HU-063).
+    # Arrependimento em 7 dias (CDC art. 49) (HU-063).
     dentro_do_arrependimento = models.BooleanField(default=False)
-    inclui_taxa_conveniencia = models.BooleanField(default=False)
     solicitado_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     decidido_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     decidido_em = models.DateTimeField(null=True, blank=True)

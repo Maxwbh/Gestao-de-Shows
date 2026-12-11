@@ -36,7 +36,7 @@
 **Critérios de aceite**
 ```gherkin
 Cenário: Comprar cinco ingressos em um único pedido com quatro cupons
-Dada a sessão de domingo disponível e a Inteira a R$ 80,00, sem taxa de conveniência
+Dada a sessão de domingo disponível e a Inteira a R$ 80,00
 Quando o comprador seleciona cinco Inteiras na tela Compra
 E aplica o cupom de 100% em três ingressos e o cupom de 20% em um, deixando o quinto ingresso sem cupom
 Então o resumo mostra subtotal de R$ 400,00, desconto de R$ 256,00 e total de R$ 144,00
@@ -48,7 +48,7 @@ Dado a venda de ingressos aberta e a Inteira a R$ 80,00
 E um cupom de kit de R$ 70,00, ainda não usado
 Quando a compradora escolhe na tela de compra a sessão e 1 Inteira
 E inclui o código do cupom no campo "Cupom"
-Então o resumo mostra R$ 80,00 − R$ 70,00 = R$ 10,00, sem taxa de conveniência
+Então o resumo mostra R$ 80,00 − R$ 70,00 = R$ 10,00
 E ao confirmar o pagamento o cupom fica "Esgotado" (1 de 1 uso), com o uso vinculado ao pedido e ao participante
 
 Cenário: Comprar ingresso com cupom gratuito do Kit Expressar
@@ -94,7 +94,7 @@ E o ingresso 1 continua só com "EXPR10-K7P2"
 Cenário: Comprar ingresso com cupom de X% do Kit Expressar
 Dado um cupom de 20% do Kit Expressar, ainda não usado
 Quando a compradora escolhe 1 Inteira (R$ 80,00) na tela de compra e inclui o cupom
-Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
+Então o resumo mostra R$ 80,00 − 20% = R$ 64,00
 ```
 - **Resumo por cupom** (usuário, 09/12/2026): abaixo dos ingressos, cada código mostra "Cupom aplicado a N ingressos", os usos consumidos e o saldo depois da compra, com **Remover** (tira o código de todos os ingressos). Referências: Sympla (cupom fácil de achar no quadro de ingressos) e Shotgun (desconto junto dos ingressos escolhidos).
 - A tela **Compra** atende pedidos com ou sem cupons. Cada ingresso pode receber um cupom elegível distinto ou permanecer sem cupom no mesmo pedido. O link do cupom abre essa tela com o código já preenchido.
@@ -116,5 +116,4 @@ Então o resumo mostra R$ 80,00 − 20% = R$ 64,00, sem taxa de conveniência
 - Pedido não pago ou expirado devolve os usos ao cupom.
 - O participante do ingresso comprado com cupom pode ser diferente do titular do kit.
 - O cupom vale para qualquer sessão do evento ([HU-015](../EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)): com mais de uma sessão, quem compra escolhe a sessão na tela de compra.
-- Ingresso comprado com cupom de kit **não tem taxa de conveniência**, qualquer que seja o desconto.
 - Sem reserva de lugar: o titular compra junto com o público e senta em qualquer lugar.

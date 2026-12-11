@@ -123,7 +123,7 @@ def reservar_pedido(comprador, itens, numero, agora, prazo_reserva=timedelta(min
         for cupom_id, _, item in com_cupom:
             uso = aplicar_cupom(cupom_id, item, comprador, agora)
             ItemPedido.objects.filter(pk=item.pk).update(
-                desconto=uso.valor_desconto, valor_final=F("preco_unitario") - uso.valor_desconto + F("taxa_conveniencia")
+                desconto=uso.valor_desconto, valor_final=F("preco_unitario") - uso.valor_desconto
             )
 
         subtotal = sum((i.preco for i in itens), Decimal("0"))
