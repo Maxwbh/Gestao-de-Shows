@@ -9,13 +9,27 @@ A aplicação fala com a API só por este contrato:
 
 ``ApiSimulada`` atende desenvolvimento, testes e demonstração: gera um código
 Pix no formato do BR Code, sem banco. O pagamento simulado entra pelo mesmo
-``processar_aviso`` que trata o aviso assinado do banco. O cliente do C6 entra
-quando houver as credenciais do sandbox.
+``processar_aviso`` que trata o aviso assinado do banco.
+
+``ApiCobranca`` fala com a Cobranca-API real (``COBRANCA_API=on``), caminho On:
+``POST /pix`` com o txid (o gateway faz ``PUT /cob/{txid}`` no banco) e
+``PATCH /pix/{txid}`` com o status de removida para cancelar. Sandbox ou
+produção é só configuração: a URL do gateway, o tenant e o token ``bapi_`` da
+credencial do banco cadastrada no gateway (``POST /credenciais``).
 """
+import json
+import logging
 import secrets
+import urllib.error
+import urllib.parse
+import urllib.request
 
 from django.conf import settings
 from django.utils import timezone
+
+from .servicos import FalhaTemporaria, RecusaDaApi
+
+log = logging.getLogger(__name__)
 
 
 def _campo(id_, valor):
@@ -61,9 +75,89 @@ class ApiSimulada:
         self.cancelados.append(txid)
 
 
+class ApiCobranca:
+    """Cliente HTTP da Cobranca-API (gateway em https://github.com/Maxwbh/cobranca-api).
+
+    Banco, chave Pix e token vêm da conta de recebimento (HU-007); enquanto a
+    tela não existe, ``COBRANCA_API_TOKEN`` e ``COBRANCA_CHAVE_PIX`` suprem.
+    4xx = ``RecusaDaApi`` (dados ou credencial); 408, 429, 5xx e rede =
+    ``FalhaTemporaria`` (repetir com o mesmo txid é seguro).
+    """
+
+    REMOVIDA = "REMOVIDA_PELO_USUARIO_RECEBEDOR"
+
+    def __init__(self, url, tenant_id, token, banco, chave_pix, timeout=10):
+        self.url, self.tenant_id, self.token = url.rstrip("/"), tenant_id, token
+        self.banco, self.chave_pix, self.timeout = banco, chave_pix, timeout
+
+    @classmethod
+    def da_configuracao(cls):
+        from configuracoes.models import ContaRecebimento
+
+        conta = ContaRecebimento.objects.filter(pk=1).first()
+        token = (conta.token_cobranca_api if conta else "") or settings.COBRANCA_API_TOKEN
+        chave = (conta.chave_pix if conta else "") or settings.COBRANCA_CHAVE_PIX
+        faltam = [n for n, v in (("COBRANCA_API_URL", settings.COBRANCA_API_URL), ("token bapi_", token),
+                                 ("chave Pix", chave)) if not v]
+        if faltam:
+            raise RuntimeError("Cobranca-API sem configuração: " + ", ".join(faltam))
+        return cls(settings.COBRANCA_API_URL, settings.COBRANCA_TENANT_ID, token,
+                   conta.banco if conta else "c6", chave, settings.COBRANCA_API_TIMEOUT)
+
+    def _chamar(self, metodo, caminho, corpo=None, consulta=None, chave_idempotencia=None):
+        url = self.url + caminho + ("?" + urllib.parse.urlencode(consulta) if consulta else "")
+        cabecalhos = {"Accept": "application/json", "Authorization": f"Bearer {self.token}",
+                      "User-Agent": "gestao-de-shows"}
+        dados = None
+        if corpo is not None:
+            dados = json.dumps(corpo).encode()
+            cabecalhos["Content-Type"] = "application/json"
+        if chave_idempotencia:
+            cabecalhos["Idempotency-Key"] = chave_idempotencia
+        pedido = urllib.request.Request(url, data=dados, headers=cabecalhos, method=metodo)
+        try:
+            with urllib.request.urlopen(pedido, timeout=self.timeout) as resposta:  # noqa: S310 (URL da configuração)
+                return json.loads(resposta.read().decode("utf-8") or "{}")
+        except urllib.error.HTTPError as erro:
+            detalhe = erro.read().decode("utf-8", "replace")[:300]
+            if erro.code in (408, 429) or erro.code >= 500:
+                raise FalhaTemporaria(f"Cobranca-API {erro.code}: {detalhe}") from erro
+            raise RecusaDaApi(f"Cobranca-API {erro.code}: {detalhe}") from erro
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as erro:
+            raise FalhaTemporaria(f"Cobranca-API fora do ar: {erro}") from erro
+        except ValueError as erro:
+            raise FalhaTemporaria("Cobranca-API respondeu algo que não é JSON") from erro
+
+    def _consulta(self):
+        return {"tenant_id": self.tenant_id, "provider": "on", "banco": self.banco}
+
+    def criar_pix(self, txid, valor, expira_em):
+        segundos = max(60, int((expira_em - timezone.now()).total_seconds()))
+        corpo = {
+            "tenant_id": self.tenant_id, "provider": "on", "banco": self.banco,
+            "account_config": {"chave_pix": self.chave_pix},
+            "pix": {"txid": txid, "valor": f"{valor:.2f}", "expiracao_segundos": segundos},
+        }
+        dados = self._chamar("POST", "/pix", corpo, chave_idempotencia=txid)
+        copia_e_cola = dados.get("pix_copia_cola")
+        if not copia_e_cola:
+            raise FalhaTemporaria("Cobranca-API não devolveu o copia e cola")
+        return {"copia_e_cola": copia_e_cola}
+
+    def cancelar(self, txid):
+        """Remove o Pix não pago. Roda depois do commit: falha só vai para o log
+        (o Pix expira sozinho no prazo do calendário)."""
+        try:
+            self._chamar("PATCH", f"/pix/{urllib.parse.quote(txid)}", {"status": self.REMOVIDA}, self._consulta())
+        except (RecusaDaApi, FalhaTemporaria) as erro:
+            log.warning("cancelar Pix %s falhou: %s", txid, erro)
+
+
 def obter_api():
     if settings.COBRANCA_API == "simulada":
         return ApiSimulada()
+    if settings.COBRANCA_API == "on":
+        return ApiCobranca.da_configuracao()
     raise RuntimeError(f"Cobranca-API não configurada: {settings.COBRANCA_API}")
 
 

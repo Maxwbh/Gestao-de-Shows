@@ -148,9 +148,16 @@ VIACEP_URL = env("VIACEP_URL", "https://viacep.com.br").rstrip("/")
 CEP_TIMEOUT = float(env("CEP_TIMEOUT", "4"))
 
 # Cobranca-API do banco (HU-053, HU-121). "simulada" gera o QR sem banco: desenvolvimento,
-# testes e demonstração. O cliente do C6 entra com as credenciais do sandbox.
+# testes e demonstração. "on" usa o gateway real; sandbox ou produção é só a configuração
+# abaixo e a credencial do banco cadastrada no gateway.
 COBRANCA_API = env("COBRANCA_API", "simulada")
-# Segredo do HMAC do aviso de pagamento (cabeçalho X-Assinatura).
+COBRANCA_API_URL = env("COBRANCA_API_URL", "")
+COBRANCA_TENANT_ID = env("COBRANCA_TENANT_ID", "expressar")
+COBRANCA_API_TIMEOUT = float(env("COBRANCA_API_TIMEOUT", "10"))
+# Enquanto a tela da conta de recebimento (HU-007) não existe, o token bapi_ e a chave Pix vêm daqui.
+COBRANCA_API_TOKEN = env("COBRANCA_API_TOKEN", "")
+COBRANCA_CHAVE_PIX = env("COBRANCA_CHAVE_PIX", "")
+# Segredo do HMAC dos eventos que o gateway envia (EVENT_WEBHOOK_SECRET lá; cabeçalho X-Signature).
 COBRANCA_AVISO_SEGREDO = env("COBRANCA_AVISO_SEGREDO", "")
 
 # Sessão do administrador expira em 8 h (requisitos não funcionais).
