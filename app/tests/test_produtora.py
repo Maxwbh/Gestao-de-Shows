@@ -37,6 +37,15 @@ class ValidarCnpj(Base):
         self.assertFalse(cnpj.valido("11.111.111/1111-11"))
         self.assertFalse(cnpj.valido("123"))
 
+    def test_alfanumerico(self):
+        """Exemplo oficial da Receita (IN RFB 2.229/2024): letras valem ASCII − 48."""
+        self.assertTrue(cnpj.valido("12.ABC.345/01DE-35"))
+        self.assertTrue(cnpj.valido("12abc34501de35"))
+        self.assertFalse(cnpj.valido("12.ABC.345/01DE-36"))
+        self.assertFalse(cnpj.valido("12.ABC.345/01DE-3A"))  # dígitos verificadores são números
+        self.assertEqual(cnpj.normalizar("12.abc.345/01de-35"), "12ABC34501DE35")
+        self.assertEqual(cnpj.formatar("12abc34501de35"), "12.ABC.345/01DE-35")
+
 
 class TelaDaProdutora(Base):
     def setUp(self):
@@ -61,6 +70,18 @@ class TelaDaProdutora(Base):
         self.client.post(self.url, DADOS | {"nome_fantasia": "Expressar"})
         self.assertEqual(list(RegistroAuditoria.objects.filter(objeto_tipo="produtora").values_list("acao", flat=True)
                               .order_by("em")), ["produtora.criar", "produtora.alterar"])
+
+    def test_salvar_cnpj_alfanumerico(self):
+        self.assertRedirects(self.client.post(self.url, DADOS | {"cnpj": "12.abc.345/01de-35"}), self.url)
+        self.assertEqual(Produtora.objects.get(pk=1).cnpj, "12ABC34501DE35")
+        self.assertContains(self.client.get(self.url), 'value="12.ABC.345/01DE-35"')
+
+    def test_banco_recusa_cnpj_fora_do_formato(self):
+        from django.db import IntegrityError, transaction
+
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Produtora.objects.create(razao_social="X", nome_fantasia="X", cnpj="12abc34501de35",
+                                     email_contato="x@x.test", cep="35700-000", logradouro="R", cidade="C", uf="MG")
 
     def test_erros_junto_ao_campo(self):
         r = self.client.post(self.url, DADOS | {"cnpj": "12.345.678/0001-96", "email_contato": "x", "site": "expressar",
