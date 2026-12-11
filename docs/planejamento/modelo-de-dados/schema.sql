@@ -293,7 +293,7 @@ CREATE TABLE public.configuracoes_produtora (
     cor_destaque character varying(7) NOT NULL,
     taxa_conveniencia_tipo character varying(12) NOT NULL,
     taxa_conveniencia_valor numeric(12,2) NOT NULL,
-    CONSTRAINT cnpj_so_digitos CHECK (((cnpj)::text ~ '^[0-9]{14}$'::text)),
+    CONSTRAINT cnpj_formato CHECK (((cnpj)::text ~ '^[A-Z0-9]{12}[0-9]{2}$'::text)),
     CONSTRAINT configuracoes_produtora_id_check CHECK ((id >= 0)),
     CONSTRAINT produtora_linha_unica CHECK ((id = 1))
 );

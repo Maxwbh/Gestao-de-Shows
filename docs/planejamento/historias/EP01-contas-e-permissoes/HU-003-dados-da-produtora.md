@@ -26,7 +26,7 @@
 
 **Critérios de aceite**
 - A instalação tem **uma única produtora**; não há cadastro de outras organizações.
-- Campos: razão social*, nome fantasia*, CNPJ* (validado), inscrição municipal, e-mail de contato*, telefone/WhatsApp, endereço com CEP, site e redes sociais, logo (PNG/SVG até 1 MB) e cor de destaque.
+- Campos: razão social*, nome fantasia*, CNPJ* (validado; numérico ou alfanumérico, IN RFB 2.229/2024 — usuário, 11/12/2026), inscrição municipal, e-mail de contato*, telefone/WhatsApp, endereço com CEP, site e redes sociais, logo (PNG/SVG até 1 MB) e cor de destaque.
 - O nome fantasia e o logo aparecem no cabeçalho do site, no ingresso em PDF e no rodapé dos e-mails.
 - E-mail de contato recebe cópia de avisos críticos (falha de pagamento, falha de entrega, conta de recebimento com erro).
 - **Taxa de conveniência** ([HU-055](../EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md)): Não cobrar (padrão) · R$ por ingresso · % sobre o preço do ingresso. Cada evento pode mudar o padrão.
