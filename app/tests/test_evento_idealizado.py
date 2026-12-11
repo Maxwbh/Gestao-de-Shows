@@ -1,10 +1,11 @@
-"""Evento só idealizado na venda dos kits (HU-010, 012, 015, 143, 181; EP14).
+"""Evento só idealizado na venda dos kits e avisos aos titulares (HU-010, 012, 015, 143, 164, 181; EP14).
 
 O kit financia a produção: o evento é publicado só com o nome, vende os kits, e
 data, local e capacidade entram depois, dimensionados pelos usos de cupons.
 """
-from datetime import date, time
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
+from unittest import mock
 
 from django.core import mail
 from django.urls import reverse
@@ -13,13 +14,15 @@ from comunicacao import avisos
 from comunicacao.models import EnvioEmail
 from contas.models import Usuario
 from cupons.models import Cupom
-from eventos import publicacao
+from eventos import imagens, publicacao
 from eventos import servicos as ev
 from eventos.models import Evento
 from eventos.servicos import SessaoInformada
+from ingressos import servicos as ing
 from kits.models import ItemKit, Kit
 from pedidos.models import ItemPedido, Pedido
-from tests.test_eventos import AGORA, Base
+from tests.test_eventos import AGORA, SP, Base
+from tests.test_publicacao import foto
 
 
 class ComEventoIdealizado(Base):
@@ -141,3 +144,93 @@ class TelasDoEventoIdealizado(ComEventoIdealizado):
         vitrine = self.client.get("/").content.decode()
         self.assertLess(vitrine.index("Recital de inverno"), vitrine.index("Festival Expressar 2027"))
         self.assertIn("Data e local a definir", vitrine)
+
+
+class AvisoVendaDeIngressosAberta(ComEventoIdealizado):
+    """HU-164/HU-181: na 1ª abertura da venda de ingressos, cada titular com usos recebe os códigos e o link."""
+
+    def setUp(self):
+        super().setUp()
+        ItemKit.objects.filter(pk=self.item.pk).update(tipo_desconto="percentual", valor_desconto=Decimal("50"))
+        self.sessoes()
+        dados = {**ing.formulario_do_modelo(self.e, "gratuito"), "nome": "Entrada"}
+        ing.salvar(self.e, ing.validar(self.e, dados))
+        imagens.enviar(self.e, [foto()])
+        self.assertEqual(publicacao.publicar(self.e, self.adm, AGORA), [])
+        self.e.refresh_from_db()
+        self.bia = self.titular("bia@exemplo.test", usos=4, usados=1)
+        self.titular("caio@exemplo.test", usos=4, usados=4)  # sem usos: não recebe
+
+    def configurar(self, **mudancas):
+        cfg = publicacao.validar(self.e, {**publicacao.formulario(self.e), **mudancas}, AGORA)
+        self.assertEqual(cfg.erros, {})
+        with self.captureOnCommitCallbacks(execute=True):
+            publicacao.salvar(self.e, cfg, self.adm, AGORA)
+
+    def test_abrir_pelo_botao_avisa_uma_vez_quem_tem_usos(self):
+        self.configurar(ingressos_escolha="abrir")
+        self.assertEqual([m.to for m in mail.outbox], [["bia@exemplo.test"]])
+        email = mail.outbox[0]
+        self.assertEqual(email.subject, "Festival Expressar 2027: a venda de ingressos abriu")
+        self.assertIn(f"- {self.bia.codigo}: 3 uso(s) restante(s)", email.body)
+        self.assertIn(f"/e/{self.e.slug}/?cupom={self.bia.codigo}", email.body)
+        self.assertIsNotNone(publicacao.janela(self.e, "ingressos").primeira_abertura_em)
+        self.configurar(ingressos_escolha="fechada")
+        self.configurar(ingressos_escolha="abrir")
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_abrir_por_data_avisa_pela_varredura(self):
+        self.configurar(ingressos_escolha="por_data", ingressos_inicio="2026-12-10T10:00", ingressos_fim="")
+        self.assertEqual(mail.outbox, [])
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(publicacao.abrir_vendas_agendadas(datetime(2026, 12, 9, 10, 0, tzinfo=SP)), [])
+            self.assertEqual(publicacao.abrir_vendas_agendadas(datetime(2026, 12, 10, 10, 1, tzinfo=SP)), [self.e.pk])
+            self.assertEqual(publicacao.abrir_vendas_agendadas(datetime(2026, 12, 10, 10, 2, tzinfo=SP)), [])
+        self.assertEqual([m.to for m in mail.outbox], [["bia@exemplo.test"]])
+
+    def test_link_do_email_preenche_o_cupom_no_carrinho(self):
+        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]) + f"?cupom={self.bia.codigo}")
+        self.assertContains(r, f"Cupom <strong>{self.bia.codigo}</strong>: fica preenchido no carrinho")
+        self.assertEqual(self.client.session["codigo_cupom"], self.bia.codigo)
+
+
+class RetomadaDosAvisos(ComEventoIdealizado):
+    """Envio que falha fica registrado e a varredura do beat tenta de novo, até 5 vezes."""
+
+    def setUp(self):
+        super().setUp()
+        self.titular("bia@exemplo.test")
+        publicacao.publicar(self.e, self.adm, AGORA)
+        self.e.refresh_from_db()
+
+    def test_falha_e_retomada(self):
+        with mock.patch("comunicacao.avisos.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
+            with self.captureOnCommitCallbacks(execute=True):
+                self.sessoes()
+        envio = EnvioEmail.objects.get()
+        self.assertEqual((envio.situacao, envio.tentativas, envio.erro), ("falhou", 1, "OSError: SMTP fora do ar"))
+        self.assertEqual(avisos.retomar(), 1)
+        envio.refresh_from_db()
+        self.assertEqual((envio.situacao, envio.tentativas, envio.erro), ("enviado", 2, ""))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(avisos.retomar(), 0)
+
+    def test_para_depois_de_5_tentativas(self):
+        with mock.patch("comunicacao.avisos.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
+            with self.captureOnCommitCallbacks(execute=True):
+                self.sessoes()
+            for _ in range(6):
+                avisos.retomar()
+        self.assertEqual(EnvioEmail.objects.get().tentativas, avisos.MAX_TENTATIVAS)
+
+    def test_pendente_parado_e_retomado(self):
+        with mock.patch("comunicacao.avisos.transaction.on_commit"):  # worker caiu antes de mandar
+            self.sessoes()
+        modelo = avisos._modelo(avisos.DATA_LOCAL)
+        envio = EnvioEmail.objects.create(
+            modelo=modelo, destinatario_email="bia@exemplo.test", usuario=Usuario.objects.get(email="bia@exemplo.test"),
+            evento=self.e, assunto="x", chave_idempotencia=f"data_local_definidos:evento:{self.e.pk}:usuario:0")
+        self.assertEqual(avisos.retomar(), 0)  # pendente há menos de 2 minutos
+        EnvioEmail.objects.filter(pk=envio.pk).update(criado_em=AGORA - timedelta(minutes=5))
+        self.assertEqual(avisos.retomar(), 1)
+        self.assertIn("data e local definidos", mail.outbox[0].subject)

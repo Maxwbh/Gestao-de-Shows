@@ -20,7 +20,7 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Na etapa 4, cada venda (kits e ingressos) fica fechada, aberta ou por data, com selo Aberta/Agendada/Fechada e "Não pode abrir: …" com o motivo. Requisitos: kit e conta testada para kits; ingresso ativo, nenhum kit com desconto a definir e conta para ingresso pago. Cada mudança vai para a auditoria. Faltam os cartões do painel do evento (E01) e o e-mail aos titulares de kit.
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Na etapa 4, cada venda (kits e ingressos) fica fechada, aberta ou por data, com selo Aberta/Agendada/Fechada e "Não pode abrir: …" com o motivo. Requisitos: kit e conta testada para kits; ingresso ativo, nenhum kit com desconto a definir e conta para ingresso pago. Cada mudança vai para a auditoria. Faltam os cartões do painel do evento (E01) e o e-mail aos titulares de kit. Em 11/12/2026: a venda de ingressos também exige data, local e capacidade e ao menos 1 imagem. A 1ª abertura da venda de ingressos (pelo botão, ao publicar ou na data, conferida a cada minuto pelo worker) é registrada uma vez e manda a cada titular de kit com usos restantes o e-mail "Venda de ingressos aberta", com os códigos, os usos e o link de compra.
 
 <a href="../../../assets/app/APP-12-revisar.png"><img src="../../../assets/app/APP-12-revisar.png" alt="Vendas na etapa Revisar e publicar" width="720"></a>
 <!-- /app -->

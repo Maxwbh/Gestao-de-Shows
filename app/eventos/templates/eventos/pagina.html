@@ -60,6 +60,7 @@
     <aside class="caixa quadro-ingressos" aria-labelledby="ingressos-titulo">
       <h2 id="ingressos-titulo">Ingressos</h2>
       <p class="situacao-vendas">{{ vendas.linhas|join:" · " }}</p>
+      {% if cupom_do_link %}<p class="aviso">Cupom <strong>{{ cupom_do_link }}</strong>: fica preenchido no carrinho; aplique para ver o desconto.</p>{% endif %}
       {% if venda_linhas and venda_sessoes %}
       <form method="post" action="{% url 'pedidos:adicionar' evento.slug %}" class="quadro-compra">
         {% csrf_token %}

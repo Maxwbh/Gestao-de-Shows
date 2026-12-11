@@ -23,6 +23,10 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (11/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): só o e-mail "Venda de ingressos aberta", na 1ª abertura da venda de ingressos, a cada titular com usos restantes: códigos Disponíveis, usos restantes e o link da página do evento com o cupom, que fica preenchido no carrinho. Envio que falha é retomado pelo worker a cada 5 minutos, até 5 tentativas. Meus kits e a geração dos cupons ficam para o marco 2.
+<!-- /app -->
+
 **Critérios de aceite**
 - **Um cupom por item do kit, com usos** (usuário, 04/12/2026): código único por kit vendido, com a quantidade de usos do item ou ilimitado (o Kit Expressar gera 2: 100% com 5 usos e X% com 10 usos). Cada uso vale **um** ingresso Inteira. Os usos podem ser gastos no mesmo pedido (vários ingressos com o mesmo código) ou em várias compras, até acabarem. Outro comprador do mesmo kit recebe outros códigos.
 - Antes de abrir a venda de ingressos, mostrar **Aguardando abertura da venda de ingressos** em Meus kits. Se ainda não houver sessão, informar **Data e local a definir**. O titular pode consultar e compartilhar o código nesse período, e o uso fica disponível quando a venda de ingressos abrir.
