@@ -1,11 +1,13 @@
-// Busca o endereço ao sair do CEP com 8 dígitos e endereço vazio (HU-020).
-// Sem JavaScript, o botão "Buscar endereço" faz o mesmo.
+// Busca ao sair do campo, sem precisar do botão (HU-003, HU-020). Sem JavaScript,
+// os botões "Buscar endereço" e "Buscar CNPJ" fazem o mesmo.
 document.addEventListener('DOMContentLoaded', () => {
-  const cep = document.getElementById('cep');
-  const botao = document.getElementById('buscar-cep');
-  const endereco = document.getElementById('logradouro');
-  if (!cep || !botao || !endereco) return;
-  cep.addEventListener('change', () => {
-    if (cep.value.replace(/\D/g, '').length === 8 && !endereco.value.trim()) botao.click();
-  });
+  const ligar = (campo, botao, vazio, tamanho) => {
+    const c = document.getElementById(campo), b = document.getElementById(botao), v = document.getElementById(vazio);
+    if (!c || !b || !v) return;
+    c.addEventListener('change', () => {
+      if (c.value.replace(/\D/g, '').length === tamanho && !v.value.trim()) b.click();
+    });
+  };
+  ligar('cep', 'buscar-cep', 'logradouro', 8);
+  ligar('cnpj', 'buscar-cnpj', 'razao_social', 14);
 });

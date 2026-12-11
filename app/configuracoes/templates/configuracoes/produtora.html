@@ -1,0 +1,64 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block titulo %}Dados da produtora — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<h1>Dados da produtora</h1>
+<p class="apoio">Aparecem no site, nos ingressos e nos e-mails. Informe o CNPJ e use <strong>Buscar CNPJ</strong> para trazer os dados da Receita Federal.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {# Enter em qualquer campo salva; as buscas só pelos botões. #}
+  <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
+  <div class="campo campo-cep"><label for="cnpj">CNPJ *</label>
+    <span class="cep-busca"><input id="cnpj" name="cnpj" value="{{ dados.cnpj }}" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00" {% if erros.cnpj %}aria-invalid="true"{% endif %} {% if foco == "cnpj" or nova and not foco %}autofocus{% endif %}>
+      <button class="botao-secundario" name="acao" value="buscar-cnpj" id="buscar-cnpj">Buscar CNPJ</button></span>
+    {% if erros.cnpj %}<p class="erro">{{ erros.cnpj }}</p>{% else %}<small class="apoio">Preenche razão social e endereço; nome fantasia, telefone e e-mail só se estiverem vazios.</small>{% endif %}</div>
+  <div class="grade-2">
+    <div class="campo"><label for="razao_social">Razão social *</label>
+      <input id="razao_social" name="razao_social" value="{{ dados.razao_social }}" maxlength="160" {% if erros.razao_social %}aria-invalid="true"{% endif %}>
+      {% if erros.razao_social %}<p class="erro">{{ erros.razao_social }}</p>{% endif %}</div>
+    <div class="campo"><label for="nome_fantasia">Nome fantasia *</label>
+      <input id="nome_fantasia" name="nome_fantasia" value="{{ dados.nome_fantasia }}" maxlength="120" {% if erros.nome_fantasia %}aria-invalid="true"{% endif %} {% if foco == "nome_fantasia" %}autofocus{% endif %}>
+      {% if erros.nome_fantasia %}<p class="erro">{{ erros.nome_fantasia }}</p>{% else %}<small class="apoio">O nome que o público vê no site, no ingresso e nos e-mails.</small>{% endif %}</div>
+  </div>
+  <div class="grade-3">
+    <div class="campo"><label for="email_contato">E-mail de contato *</label>
+      <input id="email_contato" name="email_contato" type="email" value="{{ dados.email_contato }}" {% if erros.email_contato %}aria-invalid="true"{% endif %}>
+      {% if erros.email_contato %}<p class="erro">{{ erros.email_contato }}</p>{% else %}<small class="apoio">Recebe cópia dos avisos críticos.</small>{% endif %}</div>
+    <div class="campo"><label for="telefone">Telefone/WhatsApp</label><input id="telefone" name="telefone" value="{{ dados.telefone }}" maxlength="20" inputmode="tel"></div>
+    <div class="campo"><label for="inscricao_municipal">Inscrição municipal</label><input id="inscricao_municipal" name="inscricao_municipal" value="{{ dados.inscricao_municipal }}" maxlength="30"></div>
+  </div>
+  <h2>Endereço</h2>
+  <div class="campo campo-cep"><label for="cep">CEP *</label>
+    <span class="cep-busca"><input id="cep" name="cep" value="{{ dados.cep }}" inputmode="numeric" maxlength="9" placeholder="35700-000" autocomplete="postal-code" {% if erros.cep %}aria-invalid="true"{% endif %} {% if foco == "cep" %}autofocus{% endif %}>
+      <button class="botao-secundario" name="acao" value="buscar-cep" id="buscar-cep">Buscar endereço</button></span>
+    {% if erros.cep %}<p class="erro">{{ erros.cep }}</p>{% endif %}</div>
+  <div class="campo"><label for="logradouro">Endereço *</label>
+    <input id="logradouro" name="logradouro" value="{{ dados.logradouro }}" maxlength="160" {% if erros.logradouro %}aria-invalid="true"{% endif %}>
+    {% if erros.logradouro %}<p class="erro">{{ erros.logradouro }}</p>{% endif %}</div>
+  <div class="grade-3">
+    <div class="campo"><label for="numero">Número</label><input id="numero" name="numero" value="{{ dados.numero }}" maxlength="20" {% if foco == "numero" %}autofocus{% endif %}></div>
+    <div class="campo"><label for="complemento">Complemento</label><input id="complemento" name="complemento" value="{{ dados.complemento }}" maxlength="80"></div>
+    <div class="campo"><label for="bairro">Bairro</label><input id="bairro" name="bairro" value="{{ dados.bairro }}" maxlength="80"></div>
+  </div>
+  <div class="grade-2">
+    <div class="campo"><label for="cidade">Cidade *</label>
+      <input id="cidade" name="cidade" value="{{ dados.cidade }}" maxlength="80" {% if erros.cidade %}aria-invalid="true"{% endif %}>
+      {% if erros.cidade %}<p class="erro">{{ erros.cidade }}</p>{% endif %}</div>
+    <div class="campo"><label for="uf">UF *</label>
+      <select id="uf" name="uf" {% if erros.uf %}aria-invalid="true"{% endif %}><option value="">—</option>
+        {% for uf in ufs %}<option {% if uf == dados.uf %}selected{% endif %}>{{ uf }}</option>{% endfor %}</select>
+      {% if erros.uf %}<p class="erro">{{ erros.uf }}</p>{% endif %}</div>
+  </div>
+  <h2>Na internet</h2>
+  <div class="grade-2">
+    <div class="campo"><label for="site">Site</label>
+      <input id="site" name="site" value="{{ dados.site }}" inputmode="url" placeholder="https://" {% if erros.site %}aria-invalid="true"{% endif %}>
+      {% if erros.site %}<p class="erro">{{ erros.site }}</p>{% endif %}</div>
+    <div class="campo"><label for="cor_destaque">Cor de destaque</label>
+      <input id="cor_destaque" name="cor_destaque" value="{{ dados.cor_destaque }}" maxlength="7" placeholder="#1D4ED8" {% if erros.cor_destaque %}aria-invalid="true"{% endif %}>
+      {% if erros.cor_destaque %}<p class="erro">{{ erros.cor_destaque }}</p>{% endif %}</div>
+  </div>
+  <div class="acoes"><span></span><button class="botao">Salvar</button></div>
+</form>
+<script src="{% static 'cep.js' %}" defer></script>
+{% endblock %}
