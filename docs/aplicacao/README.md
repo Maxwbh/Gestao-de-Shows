@@ -24,9 +24,10 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Evento só idealizado na venda dos kits: publica só com o nome, `Definir depois` na etapa Data e local, "Data e local a definir" na página, na lista e na vitrine, usos de cupons disponíveis ao escolher o local, e-mails "Data e local definidos" e "Venda de ingressos aberta" aos titulares de kit, com nova tentativa pelo worker ([HU-015](../planejamento/historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md), [HU-143](../planejamento/historias/EP02-gestao-de-eventos/HU-143-checklist-de-publicacao.md), [HU-164](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-181](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)) | Feito |
 | 1 | Cadastros › Locais ([HU-020](../planejamento/historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md), [HU-177](../planejamento/historias/EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md)): lista com busca por nome e cidade e filtro por situação, cadastro completo, capacidade máxima que não fica abaixo da usada por um evento, inativar ou excluir com confirmação (em uso, só inativa), reativar revalida, auditoria, busca do endereço pelo CEP (BrasilAPI, com ViaCEP de reserva). No evento, só se escolhe o local e a capacidade do evento nele | Feito, sem foto e mapa |
 | 1 | Configurações › Produtora ([HU-003](../planejamento/historias/EP01-contas-e-permissoes/HU-003-dados-da-produtora.md)), só para o Administrador: razão social, nome fantasia, CNPJ validado, contato, endereço, site e cor de destaque, com auditoria. `Buscar CNPJ` traz os dados da Receita Federal pela BrasilAPI e `Buscar endereço` usa o CEP | Feito, sem logo e redes sociais |
-| 1 | Cliente do C6 no sandbox, salvamento automático, conta de recebimento e painel do evento | A fazer |
+| 1 | Cliente real da Cobranca-API (`COBRANCA_API=on`): Pix pelo `POST /pix` com o txid, cancelamento pelo `PATCH`, evento assinado do gateway (`X-Signature`), só `pix.*` liquidado e confirmado pelo banco confirma o pedido. Sandbox do C6 ou produção é só configuração (`.env.exemplo`) | Feito, falta configurar o sandbox |
+| 1 | Salvamento automático, conta de recebimento e painel do evento | A fazer |
 
-São 255 testes automáticos, todos passando no CI.
+São 265 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -227,7 +228,7 @@ O painel, o assistente e a compra se ajustam à largura do celular; tabelas larg
 | `/pedido/<número>/participantes/`, `pagamento/`, `/pedido/<número>/` | Participantes, Pagamento e pedido confirmado |
 | `/meus-ingressos/` | Meus ingressos |
 | `/ingresso/<código>/`, `/ingresso/<código>/pdf/` | Ingresso para entrada e PDF, do dono ou com o link assinado do e-mail (`?a=`) |
-| `/pagamentos/aviso/pix/` | Aviso de pagamento do banco, com assinatura HMAC no cabeçalho `X-Assinatura` |
+| `/pagamentos/aviso/pix/` | Evento de pagamento da Cobranca-API, com assinatura HMAC no cabeçalho `X-Signature: sha256=…` (no gateway, `EVENT_WEBHOOK_URL` aponta para cá) |
 | `/saude/` | Situação da aplicação, para o monitoramento |
 | `/suporte/` | Admin do Django, só para suporte técnico |
 
