@@ -87,6 +87,13 @@ const [base, saida] = process.argv.slice(2);
   await p.goto(await p.inputValue('#link'));
   await foto('APP-36-pagina-data-e-local-a-definir');
 
+  // Cadastros › Locais (HU-020): lista e local em uso, com a confirmação de inativar.
+  await p.goto(base + '/painel/cadastros/locais/');
+  await foto('APP-37-locais');
+  await p.locator('tr', { hasText: 'UNIFEMM' }).locator('text=Editar').click();
+  await p.click('button[value=inativar]');
+  await foto('APP-38-local-em-uso');
+
   // Publicar o festival e abrir a página pública.
   await p.goto(`${base}/painel/eventos/${festival}/assistente/4/`);
   await p.click('button[value=publicar]');

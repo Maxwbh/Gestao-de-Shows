@@ -219,3 +219,7 @@ details.mais-opcoes { margin-top: 12px; border-top: 1px solid var(--ms-linha); p
 details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--ms-acao); }
 .campo > .pilula { justify-self: start; width: auto; }
 .pilula input { width: auto; min-height: auto; }
+/* Cadastros › Locais (HU-020) */
+.busca.filtros { max-width: 560px; flex-wrap: wrap; }
+.busca.filtros select { width: auto; }
+.secao-situacao { margin-top: 24px; }
