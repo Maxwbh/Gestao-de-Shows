@@ -104,6 +104,30 @@ class Cancelar(ComGateway):
             self.api.cancelar("T")
 
 
+class RegistrarCredenciais(ComGateway):
+    def test_envia_credenciais_sem_token_e_devolve_token_e_certificado(self):
+        Gateway.respostas = [(201, {"token": "bapi_novo", "certificado": {"titular": "EXPRESSAR", "valido_ate": "2027-12-01"}})]
+        api = cobranca_api.ApiCobranca(self.url, "expressar", "", "c6", "", timeout=2)
+        r = api.registrar_credenciais({"client_id": "id", "client_secret": "segredo"})
+        self.assertEqual(r["token"], "bapi_novo")
+        self.assertEqual(r["certificado"]["titular"], "EXPRESSAR")
+        chamada = Gateway.chamadas[0]
+        self.assertEqual((chamada["metodo"], chamada["caminho"]), ("POST", "/credenciais"))
+        self.assertEqual(chamada["corpo"], {"tenant_id": "expressar", "provider": "on", "banco": "c6",
+                                            "credentials": {"client_id": "id", "client_secret": "segredo"}})
+        self.assertNotIn("Authorization", chamada["cabecalhos"])
+
+    def test_sem_token_bapi_e_falha_temporaria(self):
+        Gateway.respostas = [(200, {"token": "outro"})]
+        with self.assertRaises(FalhaTemporaria):
+            self.api.registrar_credenciais({})
+
+    def test_credencial_recusada(self):
+        Gateway.respostas = [(422, {"detail": "certificado inválido"})]
+        with self.assertRaises(RecusaDaApi):
+            self.api.registrar_credenciais({})
+
+
 class Configuracao(TestCase):
     @override_settings(COBRANCA_API="on", COBRANCA_API_URL="https://gateway.test", COBRANCA_API_TOKEN="bapi_env",
                        COBRANCA_CHAVE_PIX="pix@env.test")

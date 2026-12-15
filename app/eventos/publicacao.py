@@ -57,6 +57,7 @@ class Item:
     falta: str = ""
     etapa: str = ""  # rota do assistente que corrige ("basico", "data_e_local", "ingresso"); vazio = fora do assistente
     corrigir: str = ""
+    link: str = ""  # nome de rota fora do assistente (ex.: a conta de recebimento)
 
 
 def _sessoes(evento):
@@ -126,7 +127,8 @@ def checklist(evento, agora):
     kits = [
         Item("Ao menos 1 kit", tem_kit, "Sem kit, só a venda de kits fica fechada (cadastro de kits: próxima entrega)"),
         Item("Conta de recebimento configurada e testada", conta_pronta(),
-             "Configure e teste a conta em Configurações (próxima entrega)"),
+             "Configure e teste a conta de recebimento", corrigir="Configurar conta de recebimento",
+             link="configuracoes:conta_recebimento"),
     ]
     ingressos = [
         Item("Data, local e capacidade", definido, f"{TEXTO_A_DEFINIR}: informe data, local e capacidade",
@@ -138,7 +140,8 @@ def checklist(evento, agora):
         ingressos.insert(1, item_imagem)
     if TipoIngresso.objects.filter(evento=evento, ativo=True, preco_inteira__gt=0).exists():
         ingressos.append(Item("Conta de recebimento configurada e testada", conta_pronta(),
-                              "Ingresso pago: configure e teste a conta em Configurações (próxima entrega)"))
+                              "Ingresso pago: configure e teste a conta de recebimento",
+                              corrigir="Configurar conta de recebimento", link="configuracoes:conta_recebimento"))
     if tem_kit:
         a_definir = kits_a_definir(evento)
         ingressos.append(Item("Nenhum kit com desconto a definir", not a_definir,

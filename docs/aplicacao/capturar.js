@@ -102,6 +102,9 @@ const [base, saida] = process.argv.slice(2);
   // Configurações › Produtora (HU-003), com os dados fictícios da demonstração.
   await p.goto(base + '/painel/configuracoes/produtora/');
   await foto('APP-40-produtora');
+  // Configurações › Conta de recebimento (HU-007): conectada, com a grade do cartão.
+  await p.goto(base + '/painel/configuracoes/conta-de-recebimento/');
+  await foto('APP-41-conta-de-recebimento');
 
   // Publicar o festival e abrir a página pública.
   await p.goto(`${base}/painel/eventos/${festival}/assistente/4/`);

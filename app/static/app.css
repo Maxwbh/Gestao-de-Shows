@@ -228,3 +228,19 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .campo-cep { max-width: 440px; }
 .grade-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
 @media (max-width: 420px) { .grade-3 { grid-template-columns: minmax(0, 1fr); } }
+/* Conta de recebimento (S02, HU-007) */
+.titulo-com-selo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cartao-secao { border: 1px solid var(--ms-linha); border-radius: 12px; padding: 16px 20px; margin-top: 16px; display: grid; gap: 12px; }
+.cartao-secao h2, .cartao-secao h3 { margin: 0; }
+.opcoes { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.opcoes legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.opcoes .erro { flex-basis: 100%; }
+.pilula[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
+.grade-parcelas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.grade-parcelas li { padding: 6px; border-radius: 6px; text-align: center; font-size: .85em; background: var(--ms-nevoa); }
+.grade-parcelas strong { display: block; }
+.grade-parcelas .parcela-sem-juros { background: #E7F6EF; color: var(--ms-sucesso); }
+.grade-parcelas .parcela-com-acrescimo { background: #FEF3E2; color: #8A5300; }
+.selo-conta-conectada { background: #E7F6EF; color: var(--ms-sucesso); }
+.selo-conta-nao_testada { background: #FEF3E2; color: #8A5300; }
+.selo-conta-com_erro { background: #FDECEC; color: var(--ms-erro); }

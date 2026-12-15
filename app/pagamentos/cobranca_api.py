@@ -23,6 +23,7 @@ import secrets
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import timedelta
 
 from django.conf import settings
 from django.utils import timezone
@@ -106,8 +107,9 @@ class ApiCobranca:
 
     def _chamar(self, metodo, caminho, corpo=None, consulta=None, chave_idempotencia=None):
         url = self.url + caminho + ("?" + urllib.parse.urlencode(consulta) if consulta else "")
-        cabecalhos = {"Accept": "application/json", "Authorization": f"Bearer {self.token}",
-                      "User-Agent": "gestao-de-shows"}
+        cabecalhos = {"Accept": "application/json", "User-Agent": "gestao-de-shows"}
+        if self.token:
+            cabecalhos["Authorization"] = f"Bearer {self.token}"
         dados = None
         if corpo is not None:
             dados = json.dumps(corpo).encode()
@@ -144,6 +146,14 @@ class ApiCobranca:
             raise FalhaTemporaria("Cobranca-API não devolveu o copia e cola")
         return {"copia_e_cola": copia_e_cola}
 
+    def registrar_credenciais(self, credenciais):
+        """``POST /credenciais``: as credenciais vão uma única vez; volta o token ``bapi_`` e o certificado."""
+        corpo = {"tenant_id": self.tenant_id, "provider": "on", "banco": self.banco, "credentials": credenciais}
+        dados = self._chamar("POST", "/credenciais", corpo)
+        if not str(dados.get("token", "")).startswith("bapi_"):
+            raise FalhaTemporaria("Cobranca-API não devolveu o token bapi_")
+        return {"token": dados["token"], "certificado": dados.get("certificado") or {}}
+
     def cancelar(self, txid):
         """Remove o Pix não pago. Roda depois do commit: falha só vai para o log
         (o Pix expira sozinho no prazo do calendário)."""
@@ -151,6 +161,25 @@ class ApiCobranca:
             self._chamar("PATCH", f"/pix/{urllib.parse.quote(txid)}", {"status": self.REMOVIDA}, self._consulta())
         except (RecusaDaApi, FalhaTemporaria) as erro:
             log.warning("cancelar Pix %s falhou: %s", txid, erro)
+
+
+def registrar_credenciais(banco, credenciais):
+    """Cadastra as credenciais do banco na Cobranca-API e devolve ``{"token", "certificado"}``.
+
+    Nada das credenciais fica no Gestão de Shows: só o token e os metadados do certificado (HU-007).
+    """
+    if settings.COBRANCA_API == "simulada":
+        hoje = timezone.localdate()
+        return {"token": f"bapi_simulado_{secrets.token_hex(8)}", "certificado": {
+            "situacao": "ok", "titular": f"SIMULADO-baas-api-sandbox.{banco}.test", "cnpj": "",
+            "valido_ate": (hoje + timedelta(days=365)).isoformat(), "dias_restantes": 365}}
+    if settings.COBRANCA_API == "on":
+        if not settings.COBRANCA_API_URL:
+            raise RuntimeError("Cobranca-API sem configuração: COBRANCA_API_URL")
+        api = ApiCobranca(settings.COBRANCA_API_URL, settings.COBRANCA_TENANT_ID, "", banco, "",
+                          settings.COBRANCA_API_TIMEOUT)
+        return api.registrar_credenciais(credenciais)
+    raise RuntimeError(f"Cobranca-API não configurada: {settings.COBRANCA_API}")
 
 
 def obter_api():

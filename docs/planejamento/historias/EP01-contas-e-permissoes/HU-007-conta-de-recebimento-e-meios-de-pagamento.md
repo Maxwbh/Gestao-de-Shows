@@ -11,6 +11,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (15/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Configurações › Conta de recebimento, só para o Administrador: banco, dados da conta, chave Pix, credenciais enviadas uma vez à Cobranca-API (fica só o token `bapi_`), meios por venda de kits e de ingressos, cartão só no C6 com a tabela de exemplo, senha para salvar, `Testar conexão` com Pix de R$ 0,01 e auditoria. Ainda sem o checkout do cartão e sem boleto (Release 2).
+
+<a href="../../../assets/app/APP-41-conta-de-recebimento.png"><img src="../../../assets/app/APP-41-conta-de-recebimento.png" alt="Conta de recebimento" width="720"></a>
+<!-- /app -->
+
 <!-- telas-adm -->
 **Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S02 Conta de recebimento
 
