@@ -123,6 +123,7 @@ class SessaoInformada:
 class Resultado:
     erros: dict = field(default_factory=dict)
     avisos: list = field(default_factory=list)  # (texto, importante)
+    ids: list = field(default_factory=list)  # id de cada sessão gravada, na ordem recebida
 
     @property
     def ok(self):
@@ -227,8 +228,9 @@ def salvar_data_e_local(evento, sessoes, capacidades, agora):
                 if antes.ocupados and (antes.inicio != inicio or antes.evento_local.local_id != s.local_id):
                     r.avisos.append((f"A Sessão {n} tem ingressos vendidos: avise os compradores da mudança", False))
                 Sessao.objects.filter(pk=s.id).update(**campos)
+                r.ids.append(s.id)
             else:
-                Sessao.objects.create(**campos)
+                r.ids.append(Sessao.objects.create(**campos).pk)
 
         EventoLocal.objects.filter(evento=evento).exclude(pk__in=[el.pk for el in por_local.values()]).delete()
         if evento.etapa_assistente < 3:

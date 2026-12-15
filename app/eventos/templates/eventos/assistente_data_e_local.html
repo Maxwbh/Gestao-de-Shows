@@ -1,6 +1,7 @@
 {% extends "painel/assistente.html" %}
+{% load static %}
 {% block conteudo %}
-<form method="post" novalidate>
+<form method="post" novalidate{% if evento.status == "rascunho" %} data-autosalvar{% if request.method == "POST" %} data-pendente{% endif %}{% endif %}>
   {% csrf_token %}
   {% if revisao %}<input type="hidden" name="revisao" value="1">{% endif %}
   <input type="hidden" name="n_sessoes" value="{{ linhas|length }}">
@@ -107,12 +108,14 @@
     {% endif %}
     <p class="aviso"><strong>1 ingresso do espetáculo, em qualquer lugar.</strong> Cada sessão vende até a capacidade do evento no seu local. Não há lugar marcado.</p>
   </div>
-  <div class="acoes">
-    <a class="botao-secundario" href="{% url 'eventos:basico' evento.pk %}">← Voltar</a>
+  <div class="acoes acoes-fixas">
+    <span><a class="botao-secundario" href="{% url 'eventos:basico' evento.pk %}">← Voltar</a>
+      {% if evento.status == "rascunho" %}{% include "eventos/_estado_salvamento.html" %}{% endif %}</span>
     <span>
       <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
       {% if revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao" name="acao" value="proximo">Próximo →</button>{% endif %}
     </span>
   </div>
 </form>
+<script src="{% static 'rascunho.js' %}" defer></script>
 {% endblock %}

@@ -10,7 +10,11 @@ const [base, saida] = process.argv.slice(2);
   const navegador = await chromium.launch({ args: ['--lang=pt-BR'] });
   const contexto = await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' });
   const p = await contexto.newPage();
-  const foto = (nome) => p.screenshot({ path: `${saida}/${nome}.png`, fullPage: true });
+  // Na página inteira, a barra de ações fixa (rodapé) ficaria no meio da imagem: solta antes do print.
+  const foto = async (nome) => {
+    await p.addStyleTag({ content: '.acoes-fixas { position: static !important; }' });
+    await p.screenshot({ path: `${saida}/${nome}.png`, fullPage: true });
+  };
   const evento = async (nome) => {
     await p.goto(base + '/painel/eventos/');
     const linha = p.locator('tr', { hasText: nome });
