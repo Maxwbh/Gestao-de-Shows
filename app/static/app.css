@@ -133,6 +133,7 @@ details summary { cursor: pointer; min-height: 44px; display: flex; align-items:
 .pagina-evento { max-width: 1100px; margin: 0 auto; }
 .pagina-evento.moldura-celular { max-width: 390px; border: 8px solid var(--ms-tinta); border-radius: 24px; overflow: hidden; background: var(--ms-branco); }
 .moldura-celular .pagina-grade { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+.moldura-celular .quadro-ingressos { grid-row: auto; }
 .carrossel { position: relative; }
 .carrossel-trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; border-radius: 12px; }
 .carrossel-trilho figure { position: relative; flex: 0 0 100%; margin: 0; scroll-snap-align: start; }
@@ -144,9 +145,10 @@ details summary { cursor: pointer; min-height: 44px; display: flex; align-items:
 .pontos a { display: grid; place-items: center; width: 24px; height: 24px; }
 .pontos a::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ms-linha); }
 .pagina-grade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; padding: 16px 0; align-items: start; }
-.quadro-ingressos { background: var(--ms-branco); margin: 0; }
+.quadro-ingressos { background: var(--ms-branco); margin: 0; grid-row: span 2; }
+.pagina-mais { grid-column: 1; }
 .situacao-vendas { font-weight: 600; color: var(--ms-tinta); }
-@media (max-width: 720px) { .pagina-grade { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) { .pagina-grade { grid-template-columns: minmax(0, 1fr); } .quadro-ingressos { grid-row: auto; } }
 
 /* Compra (B02 a B10) */
 .contador { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--ms-acao); color: var(--ms-branco); font-size: .85em; }
@@ -244,3 +246,16 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .selo-conta-conectada { background: #E7F6EF; color: var(--ms-sucesso); }
 .selo-conta-nao_testada { background: #FEF3E2; color: #8A5300; }
 .selo-conta-com_erro { background: #FDECEC; color: var(--ms-erro); }
+
+/* Página do evento: quantidade com − e +, total, formas de pagamento e seções (B02) */
+.quadro-compra .passos { display: inline-flex; align-items: center; gap: 6px; }
+.quadro-compra .passos input { width: 52px; }
+.quadro-compra .passo { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--ms-linha); background: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.quadro-compra .passo:not(:disabled) { border-color: var(--ms-azul, #1d4ed8); color: var(--ms-azul, #1d4ed8); }
+.quadro-compra .passo:disabled { opacity: .45; cursor: default; }
+.total-compra { margin: 12px 0 8px; font-size: 1.05rem; }
+.total-compra .valor { font-size: 1.3rem; }
+.formas-pagamento { margin-top: 12px; font-size: .95rem; }
+.secao-evento { border-top: 1px solid var(--ms-linha); margin-top: 24px; padding-top: 8px; }
+.quadro-compra .passos input::-webkit-outer-spin-button, .quadro-compra .passos input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.quadro-compra .passos input { -moz-appearance: textfield; appearance: textfield; }

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block titulo %}{% if previa %}Prévia: {% endif %}{{ evento.nome }}{% endblock %}
 {% block topo %}
 {% if previa %}
@@ -50,11 +51,12 @@
       <p><strong>Data e local a definir</strong><br><span class="apoio">A data e o local serão anunciados depois da venda dos kits.</span></p>
       {% endif %}
       {% for el in locais %}
-      <p><strong>{{ el.local.nome }}</strong><br>{{ el.local.logradouro }}{% if el.local.numero %}, {{ el.local.numero }}{% endif %}{% if el.local.bairro %} — {{ el.local.bairro }}{% endif %}, {{ el.local.cidade }}/{{ el.local.uf }}</p>
+      <p><strong>{{ el.local.nome }}</strong> · {{ el.local.cidade }}/{{ el.local.uf }} · <a href="#local-titulo">endereço e mapa</a></p>
       {% endfor %}
       <p class="apoio">Classificação: {{ evento.get_classificacao_display }}</p>
       {% if evento.descricao %}<div class="descricao">{{ evento.descricao|linebreaks }}</div>{% endif %}
       <p class="apoio">Crianças até 2 anos não pagam: entram no colo do responsável, sem ingresso.</p>
+
     </div>
 
     <aside class="caixa quadro-ingressos" aria-labelledby="ingressos-titulo">
@@ -76,14 +78,18 @@
           {% for l in venda_linhas %}
           <div class="linha-qtd">
             <label for="{{ l.campo }}">{% if l.com_nome %}{{ l.ingresso.nome }} · {% endif %}{{ l.entrada.nome }}<br><strong>{% if l.preco %}{{ l.preco_brl }}{% else %}Gratuito{% endif %}</strong></label>
-            <input type="number" id="{{ l.campo }}" name="{{ l.campo }}" min="0" max="{{ l.limite }}" value="0" inputmode="numeric">
+            <input type="number" id="{{ l.campo }}" name="{{ l.campo }}" min="0" max="{{ l.limite }}" value="0" inputmode="numeric"
+                   data-preco="{{ l.preco|stringformat:'s' }}" data-tipo="{{ l.ingresso.pk }}" data-nome="{{ l.entrada.nome }}">
           </div>
           {% endfor %}
         </fieldset>
         <p class="apoio">Até {{ venda_linhas.0.limite }} ingressos por pedido. Os lugares só ficam reservados ao continuar, no carrinho.</p>
         {% if cupom %}<p class="apoio">Cupom de lançamento: {{ cupom.codigo }} — aplique no carrinho.</p>{% endif %}
+        <p class="total-compra" id="total-compra" hidden aria-live="polite" data-parcelas="{{ pagamento.parcelamento }}">
+          Total <strong class="valor">R$ 0,00</strong> <span class="apoio parcelas"></span></p>
         <button class="botao botao-largo">Adicionar ao carrinho</button>
       </form>
+      {% include "eventos/_pagamento.html" %}
       {% else %}
       <p class="rotulo">1. Sessão</p>
       <ul class="lista-simples">
@@ -97,9 +103,38 @@
       {% if cupom %}<p class="apoio">Com o cupom {{ cupom.codigo }}</p>{% endif %}
       {% else %}<p class="apoio">Ingressos em breve.</p>{% endif %}
       <button class="botao" disabled>Comprar</button>
+      {% include "eventos/_pagamento.html" %}
       <p class="apoio">{% if previa %}A prévia não permite compra.{% else %}A compra abre quando as vendas de ingressos começarem.{% endif %}</p>
       {% endif %}
     </aside>
+
+    <div class="pagina-mais">
+      {% if politica %}
+      <section class="secao-evento" aria-labelledby="politica-titulo">
+        <h2 id="politica-titulo">Política do evento</h2>
+        <div class="descricao">{{ politica.texto|linebreaks }}</div>
+      </section>
+      {% endif %}
+
+      {% if locais %}
+      <section class="secao-evento" aria-labelledby="local-titulo">
+        <h2 id="local-titulo">Local</h2>
+        {% for el in locais %}
+        <p><strong>{{ el.local.nome }}</strong><br>{{ el.endereco }}</p>
+        <p><a class="botao-secundario" href="{{ el.mapa }}" target="_blank" rel="noopener">Ver no mapa<span class="oculto"> (abre em nova aba)</span></a></p>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      {% if produtora %}
+      <section class="secao-evento" aria-labelledby="produtor-titulo">
+        <h2 id="produtor-titulo">Sobre o produtor</h2>
+        <p><strong>{{ produtora.nome_fantasia }}</strong>{% if produtora.cidade %}<br><span class="apoio">{{ produtora.cidade }}/{{ produtora.uf }}</span>{% endif %}</p>
+        <p>Contato: <a href="mailto:{{ produtora.email_contato }}">{{ produtora.email_contato }}</a>{% if produtora.telefone %} · {{ produtora.telefone }}{% endif %}{% if produtora.site %} · <a href="{{ produtora.site }}" target="_blank" rel="noopener">site<span class="oculto"> (abre em nova aba)</span></a>{% endif %}</p>
+      </section>
+      {% endif %}
+    </div>
   </div>
 </div>
+<script src="{% static 'pagina.js' %}" defer></script>
 {% endblock %}

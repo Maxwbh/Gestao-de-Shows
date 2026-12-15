@@ -1,0 +1,63 @@
+"""Página do evento (HU-042, B02): total, quantidade, política, local com mapa, produtor e formas de pagamento."""
+from django.urls import reverse
+
+from cadastros.models import TextoLegal, VersaoTextoLegal
+from configuracoes import conta
+from configuracoes.models import ContaRecebimento, Produtora
+from tests.test_compra import Comprador
+
+
+class Parcelamento(Comprador):
+    def test_so_o_maior_numero_de_parcelas(self):
+        self.assertEqual(conta.texto_parcelamento(12), "em até 12x")
+        self.assertEqual(conta.texto_parcelamento(6), "em até 6x")
+        self.assertEqual(conta.texto_parcelamento(1), "à vista")
+
+    def test_meios_vem_do_cadastro_por_venda(self):
+        c = ContaRecebimento(banco="c6", ingressos_pix=True, ingressos_cartao=True, ingressos_boleto=True,
+                             kits_pix=True, kits_cartao=False, cartao_parcelas_max=10, cartao_sem_juros_ate=6)
+        self.assertEqual(conta.pagamento_da_venda(c), {"meios": ["Pix", "Cartão de crédito", "Boleto"],
+                                                        "parcelamento": "em até 10x"})
+        self.assertEqual(conta.pagamento_da_venda(c, "kits"), {"meios": ["Pix"], "parcelamento": ""})
+        self.assertIsNone(conta.pagamento_da_venda(None))
+
+
+class Pagina(Comprador):
+    def abrir(self):
+        return self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+
+    def test_formas_de_pagamento_do_cadastro(self):
+        r = self.abrir()
+        self.assertContains(r, "Formas de pagamento")
+        self.assertNotContains(r, "Cartão de crédito")
+        ContaRecebimento.objects.update(banco="c6", ingressos_cartao=True, cartao_parcelas_max=12, cartao_sem_juros_ate=6)
+        r = self.abrir()
+        self.assertContains(r, "Cartão de crédito em até 12x")
+        self.assertNotContains(r, "sem juros")
+        self.assertContains(r, 'data-parcelas="em até 12x"')
+
+    def test_total_e_quantidade_preparados_para_o_script(self):
+        r = self.abrir()
+        self.assertContains(r, 'id="total-compra" hidden')
+        self.assertContains(r, 'data-preco="80.00"')
+        self.assertContains(r, "pagina.js")
+
+    def test_politica_local_com_mapa_e_produtor(self):
+        VersaoTextoLegal.objects.create(tipo=TextoLegal.POLITICA_EVENTO, versao=1, titulo="Política", situacao="publicada",
+                                        texto="Cancelamento até 7 dias após a compra.")
+        Produtora.objects.create(razao_social="Escola Expressar Ltda.", nome_fantasia="Expressar Sete Lagoas",
+                                 cnpj="12345678000195", email_contato="contato@expressar.test", cidade="Sete Lagoas", uf="MG")
+        r = self.abrir()
+        self.assertContains(r, "Política do evento")
+        self.assertContains(r, "Cancelamento até 7 dias após a compra.")
+        self.assertContains(r, "https://www.google.com/maps/search/?api=1&amp;query=UNIFEMM")
+        self.assertContains(r, "Ver no mapa")
+        self.assertContains(r, "Sobre o produtor")
+        self.assertContains(r, "Expressar Sete Lagoas")
+        self.assertContains(r, "mailto:contato@expressar.test")
+
+    def test_previa_mostra_as_mesmas_informacoes(self):
+        self.client.force_login(self.adm)
+        r = self.client.get(reverse("eventos:previa", args=[self.e.pk]))
+        self.assertContains(r, "Ver no mapa")
+        self.assertContains(r, "Formas de pagamento")
