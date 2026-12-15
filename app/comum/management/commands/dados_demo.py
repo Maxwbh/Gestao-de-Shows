@@ -4,7 +4,7 @@ Uso: python manage.py dados_demo   (não roda em produção)
 """
 import io
 import math
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -115,8 +115,10 @@ class Command(BaseCommand):
         publicacao.publicar(recital, ana, agora)
 
         # Compra (marco 1): conta de recebimento no sandbox, política padrão e um espetáculo pago à venda.
-        ContaRecebimento.objects.create(situacao=ContaRecebimento.Situacao.CONECTADA, chave_pix="pix@expressar.test",
-                                        testado_em=agora)
+        ContaRecebimento.objects.create(
+            situacao=ContaRecebimento.Situacao.CONECTADA, chave_pix="pix@expressar.test", testado_em=agora,
+            agencia="0001", conta="1234567-8", convenio="229385", token_cobranca_api="bapi_simulado_demo",
+            certificado_cn="SIMULADO-baas-api-sandbox.c6.test", certificado_valido_ate=agora.date() + timedelta(days=365))
         VersaoTextoLegal.objects.create(
             tipo=TextoLegal.POLITICA_EVENTO, versao=1, titulo="Política dos eventos da Expressar", situacao="publicada",
             publicada_em=agora, publicada_por=ana, texto=(

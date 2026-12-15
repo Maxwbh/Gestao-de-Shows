@@ -1,11 +1,12 @@
-"""Configurações › Produtora (S01, HU-003). Só o Administrador (HU-005)."""
+"""Configurações › Produtora (S01, HU-003) e Conta de recebimento (S02, HU-007). Só o Administrador (HU-005)."""
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
 from cadastros.servicos import UFS
 from contas.permissoes import exige
+from pagamentos.servicos import FalhaTemporaria, RecusaDaApi
 
-from . import servicos
+from . import conta, servicos
 
 
 @exige("configuracoes")
@@ -37,4 +38,43 @@ def produtora(request):
                 return redirect("configuracoes:produtora")
     return render(request, "configuracoes/produtora.html", {
         "dados": dados, "erros": erros, "foco": foco, "ufs": UFS, "nova": atual is None, "menu": "produtora",
+    })
+
+
+@exige("configuracoes")
+def conta_recebimento(request):
+    """S02 (HU-007): salvar pede a senha de novo; testar cria e cancela um Pix de R$ 0,01."""
+    atual = conta.atual()
+    dados, erros = conta.dados_de(atual), {}
+    if request.method == "POST":
+        acao = request.POST.get("acao")
+        if acao == "testar":
+            atual, erro = conta.testar(request.user)
+            if erro:
+                messages.error(request, erro)
+            else:
+                messages.success(request, "Conexão testada: Pix de R$ 0,01 criado e cancelado. Conta conectada.")
+            return redirect("configuracoes:conta_recebimento")
+        dados = conta.ler(request.POST, request.FILES)
+        if acao == "salvar":
+            erros = conta.validar(dados, atual)
+            if not request.user.check_password(request.POST.get("senha_atual", "")):
+                erros["senha_atual"] = "Senha incorreta. Toda alteração da conta pede a sua senha."
+            if not erros:
+                try:
+                    salvo = conta.salvar(dados, request.user)
+                except (RecusaDaApi, FalhaTemporaria, RuntimeError) as e:
+                    erros["certificado"] = f"A Cobranca-API não aceitou as credenciais: {e}"
+                else:
+                    if salvo.situacao == salvo.Situacao.NAO_TESTADA:
+                        messages.success(request, "Conta salva. Agora use Testar conexão.")
+                    else:
+                        messages.success(request, "Conta salva.")
+                    return redirect("configuracoes:conta_recebimento")
+    situacoes, linhas = conta.grade(dados)
+    linha_certificado, certificado_atencao = conta.certificado(atual)
+    return render(request, "configuracoes/conta_recebimento.html", {
+        "dados": dados, "erros": erros, "conta": atual, "bancos": conta.BANCOS, "ambientes": conta.AMBIENTES,
+        "situacoes": situacoes, "linhas": linhas, "exemplo": conta.EXEMPLO, "parcelas": range(1, 13),
+        "linha_certificado": linha_certificado, "certificado_atencao": certificado_atencao, "menu": "conta",
     })
