@@ -259,3 +259,8 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .secao-evento { border-top: 1px solid var(--ms-linha); margin-top: 24px; padding-top: 8px; }
 .quadro-compra .passos input::-webkit-outer-spin-button, .quadro-compra .passos input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .quadro-compra .passos input { -moz-appearance: textfield; appearance: textfield; }
+
+/* Salvamento automático do rascunho (HU-141) */
+.estado-salvamento { display: inline-flex; align-items: center; gap: 8px; color: var(--ms-apoio); font-size: .9rem; }
+.estado-salvamento [hidden] { display: none; }
+.acoes-fixas { position: sticky; bottom: 0; z-index: 5; background: var(--ms-nevoa); padding: 12px 0; border-top: 1px solid var(--ms-linha); align-items: center; }

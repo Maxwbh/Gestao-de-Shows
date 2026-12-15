@@ -1,6 +1,7 @@
 {% extends "painel/assistente.html" %}
+{% load static %}
 {% block conteudo %}
-<form method="post" enctype="multipart/form-data" novalidate>
+<form method="post" enctype="multipart/form-data" novalidate{% if not evento or evento.status == "rascunho" %} data-autosalvar{% endif %}>
   {% csrf_token %}
   {% if revisao %}<input type="hidden" name="revisao" value="1">{% endif %}
   {# Enter num campo salva e continua (o primeiro botão do formulário é o padrão). #}
@@ -71,12 +72,16 @@
       {% endif %}
     </section>
   </div>
-  <div class="acoes">
-    <span></span>
+  <div class="acoes acoes-fixas">
+    <span class="estado-salvamento">
+      <span class="estado-texto" role="status">{% if evento and evento.status == "rascunho" %}Salvo às {{ evento.atualizado_em|date:"H:i" }}{% endif %}</span>
+      <button type="button" class="botao-secundario tentar-de-novo" hidden>Tentar novamente</button>
+    </span>
     <span>
       <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
       {% if revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao" name="acao" value="proximo">Próximo →</button>{% endif %}
     </span>
   </div>
 </form>
+<script src="{% static 'rascunho.js' %}" defer></script>
 {% endblock %}

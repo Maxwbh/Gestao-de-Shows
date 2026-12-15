@@ -13,6 +13,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (15/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): na etapa Básico, o rascunho salva sozinho 2,5 s depois de cada alteração e mostra "Salvo às HH:MM" no rodapé fixo; se falhar, "Não foi possível salvar" com `Tentar novamente`, sem perder o que foi digitado. A lista mostra os rascunhos com a etapa, a hora do último salvamento e `Continuar rascunho`. Evento publicado não salva sozinho. Data e local e Ingresso ainda salvam pelos botões.
+
+<a href="../../../assets/app/APP-42-rascunho-falha-ao-salvar.png"><img src="../../../assets/app/APP-42-rascunho-falha-ao-salvar.png" alt="Falha ao salvar o rascunho" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 ```gherkin
 Dado que preenchi a etapa "Básico" do assistente

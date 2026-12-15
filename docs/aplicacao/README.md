@@ -26,9 +26,10 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Configurações › Produtora ([HU-003](../planejamento/historias/EP01-contas-e-permissoes/HU-003-dados-da-produtora.md)), só para o Administrador: razão social, nome fantasia, CNPJ validado, contato, endereço, site e cor de destaque, com auditoria. `Buscar CNPJ` traz os dados da Receita Federal pela BrasilAPI e `Buscar endereço` usa o CEP | Feito, sem logo e redes sociais |
 | 1 | Cliente real da Cobranca-API (`COBRANCA_API=on`): Pix pelo `POST /pix` com o txid, cancelamento pelo `PATCH`, evento assinado do gateway (`X-Signature`), só `pix.*` liquidado e confirmado pelo banco confirma o pedido. Sandbox do C6 ou produção é só configuração (`.env.exemplo`) | Feito, falta configurar o sandbox |
 | 1 | Configurações › Conta de recebimento ([HU-007](../planejamento/historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)), só para o Administrador: banco (C6, Sicoob, Inter, Itaú), agência, conta, convênio e chave Pix; credenciais (client ID, client secret e certificado .crt + .key ou .pfx + senha) enviadas uma vez à Cobranca-API, que devolve o token `bapi_`; meios por venda de kits e de ingressos; cartão só no C6, com parcelas, sem juros até, taxas do contrato e a tabela de exemplo; salvar pede a senha; `Testar conexão` cria e cancela um Pix de R$ 0,01; aviso do certificado a 30 dias do vencimento; auditoria | Feito, sem o checkout do cartão e o boleto (Release 2) |
-| 1 | Salvamento automático e painel do evento | A fazer |
+| 1 | Salvamento automático do rascunho na etapa Básico ([HU-141](../planejamento/historias/EP02-gestao-de-eventos/HU-141-salvamento-automatico-de-rascunho.md)): salva os textos 2,5 s depois de cada alteração, "Salvo às HH:MM", "Não foi possível salvar" com `Tentar novamente` e o texto mantido na tela; rascunhos na lista com a etapa e `Continuar rascunho` | Feito na etapa Básico; Data e local e Ingresso salvam pelos botões |
+| 1 | Painel do evento | A fazer |
 
-São 292 testes automáticos, todos passando no CI.
+São 297 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -51,6 +52,10 @@ Nome, classificação, descrição e as imagens do carrossel. Ao salvar, o event
 As imagens: até 10, JPG, PNG ou WebP, até 5 MB, mínimo 1200×600. Arquivo recusado aparece com o motivo (ex.: "8,4 MB, acima de 5 MB") e os botões `Enviar outra versão` e `Descartar`; os outros são enviados. Cada imagem tem `Definir como capa`, setas ↑ ↓, `Excluir` e texto alternativo. O sistema reduz e regrava em WebP.
 
 ![Etapa Básico com três imagens](../assets/app/APP-03-basico.png)
+
+**Salvamento automático (HU-141).** Num rascunho, a etapa Básico salva sozinha o nome, a classificação, a descrição e os textos alternativos 2,5 s depois da última alteração (as imagens continuam no `Enviar imagens`). Só o nome é obrigatório: sem ele, o rodapé avisa e nada é salvo. No primeiro salvamento de um evento novo, o rascunho é criado e o endereço da página passa a ser o dele, para não criar outro. A barra de ações fica fixa no rodapé com "Salvo às HH:MM"; se o salvamento falhar (sem conexão, servidor fora), mostra "Não foi possível salvar" com `Tentar novamente`, mantém o que foi digitado e avisa ao fechar a página com alterações não salvas. Evento publicado não salva sozinho, para a página no ar não mudar enquanto se digita. As etapas Data e local e Ingresso continuam salvando pelos botões. Sem JavaScript, tudo funciona pelos botões.
+
+![Falha ao salvar o rascunho, com Tentar novamente](../assets/app/APP-42-rascunho-falha-ao-salvar.png)
 
 ### Assistente — 2. Data e local
 
@@ -277,6 +282,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_cobranca_api.py`](../../app/tests/test_cobranca_api.py) | Cliente real contra um gateway falso local: Pix, cancelamento, recusas e falhas temporárias, cadastro das credenciais (`POST /credenciais`), prioridade da conta sobre o ambiente |
 | [`test_conta_recebimento.py`](../../app/tests/test_conta_recebimento.py) | Só Administrador, senha para salvar, obrigatórios, credenciais .crt + .key ou .pfx + senha, token sem segredo guardado, situações, teste de conexão, certificado vencido e a vencer, cartão só no C6, meios por venda, cálculo das parcelas da HU, link do checklist |
 | [`test_pagina_evento.py`](../../app/tests/test_pagina_evento.py) | Formas de pagamento e parcelamento vindos da Conta de recebimento (só o maior número de parcelas), total preparado para o script, política, local com mapa e produtor na página e na prévia |
+| [`test_rascunho.py`](../../app/tests/test_rascunho.py) | Salvamento automático: cria o rascunho e depois atualiza o mesmo, sem nome não salva, publicado não salva sozinho, hora e script na tela, rascunhos na lista com `Continuar rascunho` |
 | [`test_publicacao.py`](../../app/tests/test_publicacao.py) | Imagens (recusa com motivo, máximo, capa e ordem), pendências por ação, efeito da publicação, publicar e agendar com o worker, janelas de venda (requisitos, por data, fechamento manual, auditoria), cupom de lançamento, telas da etapa 4, prévia e página pública |
 
 ## Como atualizar os prints
@@ -291,4 +297,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/assets/app
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-41` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-42` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
