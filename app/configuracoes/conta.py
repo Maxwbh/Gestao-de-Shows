@@ -270,3 +270,24 @@ def certificado(conta, hoje=None):
     if dias < 0:
         return f"Certificado vencido em {data}", True
     return f"Certificado válido até {data} ({dias} dia{'s' if dias != 1 else ''})", dias <= AVISO_CERTIFICADO_DIAS
+
+
+# --- Página do evento (HU-042): meios e parcelamento vêm deste cadastro ---
+
+
+def texto_parcelamento(maximo):
+    """Só o maior número de parcelas, sem dizer com ou sem juros (usuário, 15/12/2026)."""
+    return f"em até {maximo}x" if maximo > 1 else "à vista"
+
+
+def pagamento_da_venda(conta, venda="ingressos"):
+    """Meios ativos para a venda (kits ou ingressos) e o parcelamento do cartão, para mostrar ao comprador."""
+    if conta is None:
+        return None
+    meios = [nome for campo, nome in (("pix", "Pix"), ("cartao", "Cartão de crédito"), ("boleto", "Boleto"))
+             if getattr(conta, f"{venda}_{campo}")]
+    cartao = getattr(conta, f"{venda}_cartao")
+    return {
+        "meios": meios,
+        "parcelamento": texto_parcelamento(conta.cartao_parcelas_max) if cartao else "",
+    }

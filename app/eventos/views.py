@@ -6,6 +6,7 @@ e a tela volta com o que foi digitado. O HTMX entra depois, só
 para evitar recarregar a página inteira.
 """
 from datetime import date, datetime, time
+from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from django.contrib import messages
@@ -547,13 +548,30 @@ def publicado(request, pk):
     return render(request, "eventos/publicado.html", {"evento": evento, "link": link})
 
 
+def _endereco(local):
+    partes = [local.logradouro + (f", {local.numero}" if local.numero else ""), local.bairro,
+              f"{local.cidade}/{local.uf}", local.cep]
+    return " — ".join(p for p in partes if p)
+
+
 def _pagina(request, evento, previa):
+    """Contexto comum da página pública e da prévia: política, local com mapa, produtora e meios de pagamento."""
+    from configuracoes import conta
+    from configuracoes.models import Produtora
+    from pedidos.compra import politica_vigente
+
     agora = timezone.now()
-    return {
+    contexto = {
         "evento": evento, "previa": previa, "celular": request.GET.get("modo") == "celular",
         "vendas": publicacao.situacao_vendas(evento, agora, publicado=True if previa else None),
+        "politica": politica_vigente(evento), "produtora": Produtora.objects.first(),
+        "pagamento": conta.pagamento_da_venda(conta.atual()),
         **_resumo(evento, agora),
     }
+    for el in contexto["locais"]:
+        el.endereco = _endereco(el.local)
+        el.mapa = "https://www.google.com/maps/search/?" + urlencode({"api": 1, "query": f"{el.local.nome}, {el.endereco}"})
+    return contexto
 
 
 @exige("eventos")

@@ -28,7 +28,7 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Configurações › Conta de recebimento ([HU-007](../planejamento/historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)), só para o Administrador: banco (C6, Sicoob, Inter, Itaú), agência, conta, convênio e chave Pix; credenciais (client ID, client secret e certificado .crt + .key ou .pfx + senha) enviadas uma vez à Cobranca-API, que devolve o token `bapi_`; meios por venda de kits e de ingressos; cartão só no C6, com parcelas, sem juros até, taxas do contrato e a tabela de exemplo; salvar pede a senha; `Testar conexão` cria e cancela um Pix de R$ 0,01; aviso do certificado a 30 dias do vencimento; auditoria | Feito, sem o checkout do cartão e o boleto (Release 2) |
 | 1 | Salvamento automático e painel do evento | A fazer |
 
-São 286 testes automáticos, todos passando no CI.
+São 292 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -166,7 +166,7 @@ A vitrine lista os eventos publicados, públicos e com sessão futura, por data.
 
 ![Vitrine](../assets/app/APP-20-vitrine.png)
 
-Na página do evento, o comprador escolhe a sessão e a quantidade de cada tipo de entrada. A sessão mostra a situação em texto (Disponível, Últimos ingressos, Esgotado). Até o limite por pedido.
+Na página do evento, o comprador escolhe a sessão e a quantidade de cada tipo de entrada, com os botões − e + (sem JavaScript, o campo numérico continua valendo). A sessão mostra a situação em texto (Disponível, Últimos ingressos, Esgotado). Até o limite por pedido: o + para no limite. O total muda a cada alteração e o botão diz quantos ingressos entram no carrinho ("Adicionar 3 ingressos"). Abaixo do botão, as formas de pagamento vêm da Conta de recebimento: só os meios ativados para ingressos (Pix, Cartão de crédito, Boleto) e, com o cartão, só o maior número de parcelas ("em até 12x"), sem dizer com ou sem juros (usuário, 15/12/2026). A página também mostra a política do evento, o local com o endereço completo e `Ver no mapa` (link de busca do Google Maps com o nome e o endereço) e "Sobre o produtor", com os dados da Produtora. No celular, a caixa de compra vem logo após a descrição.
 
 ![Página do evento com a escolha de sessão e quantidades](../assets/app/APP-21-pagina-com-compra.png)
 
@@ -276,6 +276,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_evento_idealizado.py`](../../app/tests/test_evento_idealizado.py) | Evento só idealizado: usos de cupons disponíveis, e-mail "Data e local definidos" uma vez por titular (só com o evento publicado), "Venda de ingressos aberta" pelo botão e pela data (só a quem tem usos, uma vez), link com o cupom, retomada dos envios que falharam ou ficaram pendentes (até 5 tentativas), `Definir depois`, "Data e local a definir" na página, lista, revisão e vitrine |
 | [`test_cobranca_api.py`](../../app/tests/test_cobranca_api.py) | Cliente real contra um gateway falso local: Pix, cancelamento, recusas e falhas temporárias, cadastro das credenciais (`POST /credenciais`), prioridade da conta sobre o ambiente |
 | [`test_conta_recebimento.py`](../../app/tests/test_conta_recebimento.py) | Só Administrador, senha para salvar, obrigatórios, credenciais .crt + .key ou .pfx + senha, token sem segredo guardado, situações, teste de conexão, certificado vencido e a vencer, cartão só no C6, meios por venda, cálculo das parcelas da HU, link do checklist |
+| [`test_pagina_evento.py`](../../app/tests/test_pagina_evento.py) | Formas de pagamento e parcelamento vindos da Conta de recebimento (só o maior número de parcelas), total preparado para o script, política, local com mapa e produtor na página e na prévia |
 | [`test_publicacao.py`](../../app/tests/test_publicacao.py) | Imagens (recusa com motivo, máximo, capa e ordem), pendências por ação, efeito da publicação, publicar e agendar com o worker, janelas de venda (requisitos, por data, fechamento manual, auditoria), cupom de lançamento, telas da etapa 4, prévia e página pública |
 
 ## Como atualizar os prints
