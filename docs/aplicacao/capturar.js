@@ -122,6 +122,17 @@ const [base, saida] = process.argv.slice(2);
   await p.goto(`${base}/painel/eventos/${festival}/assistente/4/`);
   await foto('APP-19-celular-revisar');
 
+  // Salvamento automático (HU-141): rascunho salvo sozinho e, sem conexão, a falha com Tentar novamente.
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await p.goto(base + '/painel/eventos/novo/');
+  await p.fill('#nome', 'Mostra de Inverno');
+  await p.waitForSelector('text=/Salvo às \\d\\d:\\d\\d/');
+  await p.route('**/assistente/1/', (r) => (r.request().method() === 'POST' ? r.abort() : r.continue()));
+  await p.fill('#descricao', 'Turmas de inverno, com apresentação aberta às famílias.');
+  await p.waitForSelector('text=Não foi possível salvar');
+  await p.screenshot({ path: `${saida}/APP-42-rascunho-falha-ao-salvar.png` });
+  await p.unroute('**/assistente/1/');
+
   // Comprador (marco 1): vitrine, carrinho, conta, participantes e Pix (banco simulado).
   const visitante = await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' });
   const c = await visitante.newPage();

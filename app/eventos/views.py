@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 from django.contrib import messages
 from django.db.models import Max, Min, Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -85,6 +86,8 @@ def basico(request, pk=None):
         dados = {k: request.POST.get(k, "") for k in dados}
         if dados["classificacao"] not in Evento.Classificacao.values:
             dados["classificacao"] = Evento.Classificacao.LIVRE
+        if request.POST.get("acao") == "autosalvar":
+            return _autosalvar_basico(request, evento, dados)
         acao, alvo = _acao_com_alvo(request.POST.get("acao", "proximo"))
         erros = servicos.validar_basico(dados["nome"])
         if not erros:
@@ -129,6 +132,26 @@ def basico(request, pk=None):
          "imagens": lista_imagens, "recusadas": recusadas, "maximo": imagens.MAXIMO, "revisao": revisao,
          **_passos(1, evento)},
     )
+
+
+def _autosalvar_basico(request, evento, dados):
+    """Salvamento automático do rascunho (HU-141): só textos, sem imagens; responde em JSON.
+
+    Evento publicado não salva sozinho, para a página no ar não mudar enquanto se digita.
+    """
+    if evento and evento.status != Evento.Status.RASCUNHO:
+        return JsonResponse({"ok": False, "erro": "Evento publicado: use Salvar."}, status=409)
+    if servicos.validar_basico(dados["nome"]):
+        return JsonResponse({"ok": False, "erro": "Informe o nome do evento para salvar o rascunho."}, status=422)
+    if evento:
+        servicos.atualizar_basico(evento, **dados)
+    else:
+        evento = servicos.criar_evento(request.user, **dados)
+    textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdigit()}
+    imagens.salvar_textos(evento, textos)
+    evento.refresh_from_db(fields=["atualizado_em"])
+    return JsonResponse({"ok": True, "hora": timezone.localtime(evento.atualizado_em).strftime("%H:%M"),
+                         "url": reverse("eventos:basico", args=[evento.pk])})
 
 
 def _passos(atual, evento):
