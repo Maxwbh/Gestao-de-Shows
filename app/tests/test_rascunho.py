@@ -1,5 +1,6 @@
 """Salvamento automático do rascunho na etapa Básico (HU-141)."""
 from django.urls import reverse
+from django.utils import timezone
 
 from eventos.models import Evento
 from tests.test_eventos import Base
@@ -55,3 +56,77 @@ class Autosalvar(Base):
         r = self.client.get(reverse("eventos:lista"))
         self.assertContains(r, "Continuar rascunho", count=2)
         self.assertContains(r, "Parou em:")
+
+
+class AutosalvarEtapas2e3(Base):
+    def setUp(self):
+        from eventos import servicos as ev
+        self.client.force_login(self.adm)
+        self.e = ev.criar_evento(self.adm, "Mostra de Inverno")
+        self.url2 = reverse("eventos:data_e_local", args=[self.e.pk])
+        self.url3 = reverse("eventos:ingresso", args=[self.e.pk])
+
+    def sessoes(self, *linhas):
+        dados = {"acao": "autosalvar", "n_sessoes": str(len(linhas))}
+        for n, li in enumerate(linhas, start=1):
+            for campo in ("id", "data", "inicio", "termino", "abertura_portoes", "local"):
+                dados[f"sessao-{n}-{campo}"] = li.get(campo, "")
+        return self.client.post(self.url2, dados)
+
+    def test_sessao_nova_volta_com_id_e_nao_duplica(self):
+        from eventos.models import Sessao
+        linha = {"data": "2027-03-13", "inicio": "20:00", "local": str(self.sede.pk)}
+        r = self.sessoes(linha, {"local": str(self.sede.pk)})  # 2ª linha vazia fica de fora
+        self.assertEqual(r.status_code, 200, r.content)
+        campos = r.json()["campos"]
+        sessao = Sessao.objects.get()
+        self.assertEqual(campos, {"sessao-1-id": str(sessao.pk)})
+        self.assertEqual(sessao.evento_local.capacidade, self.sede.capacidade_maxima)
+        r = self.sessoes({**linha, "id": campos["sessao-1-id"], "inicio": "19:00"})
+        self.assertTrue(r.json()["ok"])
+        self.assertEqual(Sessao.objects.count(), 1)
+        self.assertEqual(Sessao.objects.get().inicio.astimezone(timezone.get_current_timezone()).hour, 19)
+
+    def test_sessao_incompleta_diz_qual_e_nao_salva(self):
+        from eventos.models import Sessao
+        r = self.sessoes({"data": "2027-03-13", "local": str(self.sede.pk)})
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("Sessão 1, início", r.json()["erro"])
+        self.assertFalse(Sessao.objects.exists())
+
+    def test_ingresso_aberto_salva_e_volta_com_id(self):
+        from ingressos import servicos as ing
+        from ingressos.models import TipoIngresso
+        dados = ing.formulario_do_modelo(self.e, "inteira_meia")
+        dados.update(preco_inteira="50,00", quantidade_por_sessao="100", tem_meia="1", visivel="1",
+                     acao="autosalvar", form_aberto="1", editando="")
+        r = self.client.post(self.url3, dados)
+        self.assertEqual(r.status_code, 200, r.content)
+        tipo = TipoIngresso.objects.get()
+        self.assertEqual(r.json()["campos"], {"editando": str(tipo.pk)})
+        dados.update(editando=str(tipo.pk), preco_inteira="60,00")
+        self.client.post(self.url3, dados)
+        self.assertEqual(TipoIngresso.objects.count(), 1)
+        tipo.refresh_from_db()
+        self.assertEqual(tipo.preco_inteira, 60)
+
+    def test_ingresso_invalido_nao_salva(self):
+        from ingressos import servicos as ing
+        from ingressos.models import TipoIngresso
+        dados = {**ing.formulario_vazio(self.e), "acao": "autosalvar", "form_aberto": "1", "preco_inteira": "",
+                 "quantidade_por_sessao": "10", "visivel": "1"}
+        dados.pop("tem_meia")
+        r = self.client.post(self.url3, dados)
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("Ingresso não salvo", r.json()["erro"])
+        self.assertFalse(TipoIngresso.objects.exists())
+
+    def test_telas_ligam_o_salvamento_so_no_rascunho(self):
+        self.assertContains(self.client.get(self.url2), "data-autosalvar")
+        self.assertNotContains(self.client.get(self.url3), "data-autosalvar")  # sem ingresso aberto
+        self.assertContains(self.client.get(self.url3 + "?configurar=1"), "rascunho.js")
+        r = self.client.post(self.url2, {"acao": "adicionar", "n_sessoes": "1", "sessao-1-local": str(self.sede.pk)})
+        self.assertContains(r, "data-pendente")
+        Evento.objects.filter(pk=self.e.pk).update(status=Evento.Status.PUBLICADO)
+        self.assertNotContains(self.client.get(self.url2), "data-autosalvar")
+        self.assertEqual(self.sessoes({"data": "2027-03-13", "inicio": "20:00", "local": str(self.sede.pk)}).status_code, 409)

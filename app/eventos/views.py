@@ -134,23 +134,33 @@ def basico(request, pk=None):
     )
 
 
+def _salvo(campos=None):
+    return JsonResponse({"ok": True, "hora": timezone.localtime().strftime("%H:%M"), "campos": campos or {}})
+
+
+def _nao_salvo(texto, status=422):
+    return JsonResponse({"ok": False, "erro": texto}, status=status)
+
+
+PUBLICADO_NAO_AUTOSALVA = "Evento publicado: as mudanças só valem ao usar os botões de salvar."
+
+
 def _autosalvar_basico(request, evento, dados):
     """Salvamento automático do rascunho (HU-141): só textos, sem imagens; responde em JSON.
 
     Evento publicado não salva sozinho, para a página no ar não mudar enquanto se digita.
     """
     if evento and evento.status != Evento.Status.RASCUNHO:
-        return JsonResponse({"ok": False, "erro": "Evento publicado: use Salvar."}, status=409)
+        return _nao_salvo(PUBLICADO_NAO_AUTOSALVA, 409)
     if servicos.validar_basico(dados["nome"]):
-        return JsonResponse({"ok": False, "erro": "Informe o nome do evento para salvar o rascunho."}, status=422)
+        return _nao_salvo("Informe o nome do evento para salvar o rascunho.")
     if evento:
         servicos.atualizar_basico(evento, **dados)
     else:
         evento = servicos.criar_evento(request.user, **dados)
     textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdigit()}
     imagens.salvar_textos(evento, textos)
-    evento.refresh_from_db(fields=["atualizado_em"])
-    return JsonResponse({"ok": True, "hora": timezone.localtime(evento.atualizado_em).strftime("%H:%M"),
+    return JsonResponse({"ok": True, "hora": timezone.localtime().strftime("%H:%M"),
                          "url": reverse("eventos:basico", args=[evento.pk])})
 
 
@@ -222,6 +232,41 @@ def _para_servico(linhas):
     return sessoes, erros
 
 
+ROTULOS_SESSAO = {"data": "data", "inicio": "início", "termino": "término", "abertura_portoes": "abertura dos portões",
+                  "local": "local"}
+
+
+def _autosalvar_data_e_local(request, evento):
+    """Salvamento automático da etapa 2 (HU-141). Sessões ainda vazias ficam de fora; as novas
+    voltam com o id, que a tela guarda para o próximo salvamento não criar outra."""
+    if evento.status != Evento.Status.RASCUNHO:
+        return _nao_salvo(PUBLICADO_NAO_AUTOSALVA, 409)
+    linhas, capacidades = _linhas_do_post(request.POST)
+    numeradas = [(n, li) for n, li in enumerate(linhas, start=1)
+                 if li["id"] or any(li[c] for c in ("data", "inicio", "termino", "abertura_portoes"))]
+    if not numeradas:
+        return _nao_salvo("Preencha a data e o horário de uma sessão para salvar o rascunho.")
+    sessoes, erros = _para_servico([li for _, li in numeradas])
+    caps = {int(k): v for k, v in capacidades.items() if k.isdigit()}
+    for s in sessoes:
+        # Local escolhido agora ainda não tem o campo de capacidade na tela: vale a capacidade máxima.
+        if s.local_id and s.local_id not in caps:
+            local = Local.objects.filter(pk=s.local_id).first()
+            if local:
+                caps[s.local_id] = str(local.capacidade_maxima)
+    r = None
+    if not erros:
+        r = servicos.salvar_data_e_local(evento, sessoes, caps, timezone.now())
+        erros = r.erros
+    if erros:
+        chave, texto = next(iter(erros.items()))
+        partes = chave.split("-")
+        if partes[0] == "sessao" and len(partes) == 3:
+            texto = f"Sessão {numeradas[int(partes[1]) - 1][0]}, {ROTULOS_SESSAO.get(partes[2], partes[2])}: {texto}"
+        return _nao_salvo(f"Rascunho não salvo. {texto}.".replace("..", "."))
+    return _salvo({f"sessao-{n}-id": str(i) for (n, _), i in zip(numeradas, r.ids, strict=True)})
+
+
 @exige("eventos")
 def data_e_local(request, pk):
     evento = _evento(request, pk)
@@ -232,8 +277,10 @@ def data_e_local(request, pk):
         if revisao:
             erros = publicacao.problemas_de_sessoes(evento, timezone.now())
     else:
-        linhas, capacidades = _linhas_do_post(request.POST)
         acao = request.POST.get("acao", "salvar")
+        if acao == "autosalvar":
+            return _autosalvar_data_e_local(request, evento)
+        linhas, capacidades = _linhas_do_post(request.POST)
         if acao == "adicionar":
             linhas.append(_linha_vazia(local=linhas[-1]["local"] if linhas else ""))
         elif acao.startswith("duplicar-"):
@@ -346,6 +393,22 @@ def _ler_formulario_ingresso(request, evento, tipos):
     return form, editando, {}, tipo
 
 
+def _autosalvar_ingresso(request, evento, tipos):
+    """Salvamento automático do ingresso aberto na etapa 3 (HU-141); o novo volta com o id em "editando"."""
+    from ingressos import servicos as ing
+
+    if evento.status != Evento.Status.RASCUNHO:
+        return _nao_salvo(PUBLICADO_NAO_AUTOSALVA, 409)
+    if not request.POST.get("form_aberto"):
+        return _salvo()
+    editando = tipos.filter(pk=request.POST.get("editando") or None).first()
+    leitura = ing.validar(evento, {**request.POST.dict(), "tipos_meia": request.POST.getlist("tipos_meia")})
+    if not leitura.ok:
+        return _nao_salvo(f"Ingresso não salvo. {next(iter(leitura.erros.values()))}.".replace("..", "."))
+    tipo = ing.salvar(evento, leitura, editando)
+    return _salvo({"editando": str(tipo.pk)})
+
+
 @exige("eventos")
 def ingresso(request, pk):
     """Etapa 3: ingressos do evento (T04; HU-030, 032, 144). Começa com Configurar ingressos ou Configurar depois."""
@@ -359,6 +422,8 @@ def ingresso(request, pk):
     configurando = bool(request.GET.get("configurar"))
     if request.method == "POST":
         acao = request.POST.get("acao", "")
+        if acao == "autosalvar":
+            return _autosalvar_ingresso(request, evento, tipos)
         configurando = True
         alvo = None
         if "-" in acao and acao.rsplit("-", 1)[1].isdigit():
