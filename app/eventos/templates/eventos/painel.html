@@ -1,0 +1,139 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block titulo %}Painel — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'eventos:lista' %}">← Meus eventos</a></p>
+<div class="cabecalho painel-topo">
+  <h1>{{ evento.nome }} <span class="selo selo-{{ evento.status }}">{{ evento.get_status_display }}</span></h1>
+</div>
+<p class="apoio" id="painel-atualizado" data-atualizar="60">
+  {{ total.vendidos }} de {{ total.capacidade }} lugares vendidos{% if varias %} em {{ chips|length }} sessões{% endif %} ·
+  atualizado às {{ agora|time:"H:i" }} · atualiza a cada minuto
+</p>
+
+{% if varias %}
+<nav class="linha-botoes chips-sessao" aria-label="Sessão">
+  {% for c in chips %}
+  <a class="pilula" href="?sessao={{ c.sessao.pk }}" aria-pressed="{% if escolhida == c.sessao %}true{% else %}false{% endif %}">{{ c.sessao.inicio|date:"D d/m · H:i" }} · {{ c.texto }}</a>
+  {% endfor %}
+  <a class="pilula" href="?" aria-pressed="{% if escolhida %}false{% else %}true{% endif %}">Todas · {{ total.vendidos }}/{{ total.capacidade }}</a>
+</nav>
+{% endif %}
+
+<p class="linha-botoes">
+  <a class="botao-secundario" href="{% url 'eventos:basico' evento.pk %}">Editar evento</a>
+  <a class="botao-secundario" href="{% url 'eventos:revisar' evento.pk %}">Vendas e checklist</a>
+  <a class="botao-secundario" href="{% url 'eventos:cupom' evento.pk %}">Novo cupom</a>
+  <a class="botao-secundario" href="{{ link }}" target="_blank" rel="noopener">Ver página</a>
+</p>
+
+<h2>Página e vendas</h2>
+<div class="painel-cartoes">
+  <section class="cartao-secao">
+    <h3>Página do evento <span class="selo selo-{{ evento.status }}">{{ evento.get_status_display }}</span></h3>
+    <p>{% if evento.status == "publicado" %}Aberta ao público{% if evento.publicado_em %} desde {{ evento.publicado_em|date:"d/m/Y \à\s H:i" }}{% endif %}{% else %}{{ evento.get_status_display }}{% endif %}</p>
+    <p class="apoio">{% if evento.visibilidade == "privado" %}Só por link (fora da vitrine){% else %}Visibilidade pública{% endif %} · {{ link }}</p>
+  </section>
+  {% for c in cartoes %}
+  <section class="cartao-secao">
+    <h3>{{ c.rotulo }} <span class="selo selo-{{ c.selo|lower }}">{{ c.selo }}</span></h3>
+    {% if c.linha != c.selo %}<p>{{ c.linha }}</p>{% endif %}
+    {% if c.janela %}<p class="apoio">Modo: {% if c.janela.estado_manual %}{{ c.janela.get_estado_manual_display|lower }}{% else %}{{ c.janela.get_modo_display|lower }}{% endif %}</p>{% endif %}
+    {% if c.motivos and not c.aberta %}<p class="aviso aviso-warning">Não pode abrir: {{ c.motivos|join:"; " }}</p>{% endif %}
+    {% if evento.status == "publicado" %}
+    <form method="post">
+      {% csrf_token %}
+      {% if escolhida %}<input type="hidden" name="sessao" value="{{ escolhida.pk }}">{% endif %}
+      <button class="botao-secundario" name="acao" value="{% if c.aberta %}fechar{% else %}abrir{% endif %}-{{ c.tipo }}">{{ c.botao }}</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+
+<h2>{% if escolhida %}Sessão de {{ escolhida.inicio|date:"D d/m · H:i" }}{% else %}Evento todo{% endif %}</h2>
+<div class="indicadores">
+  <section class="indicador">
+    <h3>Ingressos vendidos</h3>
+    <p class="indicador-valor">{{ ind.vendidos }} / {{ ind.capacidade }}</p>
+    <p class="apoio">{{ ind.percentual|floatformat:1 }}% · +{{ ind.vendidos_hoje }} hoje</p>
+  </section>
+  <section class="indicador">
+    <h3>Valor pago</h3>
+    <p class="indicador-valor">{{ ind.valor_pago }}</p>
+    <p class="apoio">{% if escolhida %}ingressos desta sessão{% else %}ingressos + kits{% endif %}, pagos − reembolsos{% if ind.devolvido %} ({{ ind.devolvido }} devolvidos){% endif %}</p>
+  </section>
+  <section class="indicador">
+    <h3>Aguardando pagamento</h3>
+    <p class="indicador-valor">{{ ind.aguardando }}</p>
+    <p class="apoio">Pix com reserva ativa</p>
+  </section>
+  <section class="indicador">
+    <h3>Cupons de cortesia</h3>
+    <p class="indicador-valor">{{ ind.cortesias.usadas }} usado{{ ind.cortesias.usadas|pluralize }}</p>
+    <p class="apoio">de {{ ind.cortesias.emitidas }} emitido{{ ind.cortesias.emitidas|pluralize }} · {{ ind.cortesias.enviadas }} enviado{{ ind.cortesias.enviadas|pluralize }} · já nos vendidos</p>
+  </section>
+  <section class="indicador">
+    <h3>Check-ins</h3>
+    <p class="indicador-valor">{{ ind.entradas }} / {{ ind.vendidos }}</p>
+    <p class="apoio">{{ ind.entradas_hoje }} hoje</p>
+  </section>
+  {% if ind.kit %}
+  <section class="indicador">
+    <h3>Usos de cupom de kit restantes</h3>
+    <p class="indicador-valor">{{ ind.kit.restantes }}</p>
+    <p class="apoio">{{ ind.kit.feitos }} usos feitos · {{ ind.kit.cupons }} cupons{% if ind.kit.ilimitados %} ({{ ind.kit.ilimitados }} ilimitados){% endif %} · sem lugar reservado</p>
+  </section>
+  {% endif %}
+</div>
+
+<div class="painel-graficos">
+  <section class="cartao-secao">
+    <h3>Vendas por dia · últimos 14 dias</h3>
+    {% if grafico.total %}
+    <ol class="grafico-barras" aria-label="Ingressos vendidos por dia">
+      {% for d in grafico.dias %}
+      <li{% if d.hoje %} class="hoje"{% endif %}>
+        <span class="barra-valor">{{ d.n }}</span>
+        <span class="barra" style="height: {{ d.altura }}%"></span>
+        <span class="barra-dia">{{ d.dia|date:"d/m" }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="apoio">Nenhuma venda nos últimos 14 dias.</p>
+    {% endif %}
+  </section>
+  <section class="cartao-secao">
+    <h3>Ocupação por sessão</h3>
+    {% for li in ocupacao %}
+    <div class="ocupacao">
+      <p><strong>{{ li.sessao.inicio|date:"D d/m · H:i" }}</strong> <span class="apoio">{{ li.sessao.evento_local.local.nome }}</span></p>
+      <p class="apoio">{{ li.vendidos }} vendidos{% if li.reservados %} · {{ li.reservados }} em reserva{% endif %} · {{ li.disponiveis }} disponíveis de {{ li.capacidade }}</p>
+      <div class="barra-ocupacao" role="progressbar" aria-valuenow="{{ li.percentual }}" aria-valuemin="0" aria-valuemax="100" aria-label="Ocupação"><span style="width: {{ li.percentual }}%"></span></div>
+    </div>
+    {% empty %}
+    <p class="apoio">Sem sessões (evento idealizado).</p>
+    {% endfor %}
+  </section>
+</div>
+
+<section class="cartao-secao">
+  <h3>Vendas por ingresso</h3>
+  {% if ingressos %}
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <thead><tr><th>Ingresso</th><th>Entrada</th><th>Vendidos</th><th>Com cupom</th><th>Valor</th></tr></thead>
+    <tbody>
+    {% for li in ingressos %}
+      <tr><td>{{ li.tipo_ingresso__nome }}</td><td>{{ li.tipo_entrada__nome }}</td><td>{{ li.n }}</td><td>{{ li.cupom }}</td><td>{{ li.valor }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="apoio">Nenhum ingresso vendido ainda.</p>
+  {% endif %}
+</section>
+<script src="{% static 'painel_evento.js' %}" defer></script>
+{% endblock %}

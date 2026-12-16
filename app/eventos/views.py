@@ -64,6 +64,8 @@ def lista(request):
         locais = sorted({el.local.nome for el in e.locais.all()})
         etapa = 4 if e.status != Evento.Status.RASCUNHO else min(max(e.etapa_assistente, 1), 4)
         rota = ["eventos:basico", "eventos:data_e_local", "eventos:ingresso", "eventos:revisar"][etapa - 1]
+        if e.status != Evento.Status.RASCUNHO:
+            rota = "eventos:painel"
         linhas.append({"evento": e, "sessoes": sessoes, "locais": locais, "etapa": ETAPAS[etapa - 1],
                        "continuar": reverse(rota, args=[e.pk])})
     return render(request, "eventos/lista.html", {"linhas": linhas, "q": q, "menu": "eventos"})
@@ -621,6 +623,46 @@ def cupom(request, pk, cupom_pk=None):
         "vale_para": rapido.Cupom.ValePara.choices,
         "efeito": rapido.efeito(evento, form["tipo_desconto"], valor, form["vale_para"]), "validade": validade,
         **_passos(4, evento),
+    })
+
+
+@exige("eventos")
+def painel(request, pk):
+    """E01: painel do evento publicado — vendas, indicadores e ocupação (HU-100, HU-181)."""
+    from . import painel as pn
+    from .models import JanelaVenda
+
+    evento = _evento(request, pk)
+    if evento.status == Evento.Status.RASCUNHO:
+        return _ir("revisar", evento)
+    agora = timezone.now()
+    if request.method == "POST":
+        acao, tipo = (request.POST.get("acao", "").split("-", 1) + [""])[:2]
+        if acao in ("abrir", "fechar") and tipo in JanelaVenda.Tipo.values:
+            rotulo = JanelaVenda.Tipo(tipo).label
+            motivos = pn.alternar_venda(evento, tipo, acao == "abrir", request.user, agora)
+            if motivos:
+                messages.error(request, f"{rotulo} não abriu: " + "; ".join(motivos) + ".")
+            else:
+                messages.success(request, f"{rotulo} {'aberta' if acao == 'abrir' else 'fechada'}.")
+        url = reverse("eventos:painel", args=[evento.pk])
+        sessao = request.POST.get("sessao", "")
+        return redirect(f"{url}?sessao={sessao}" if sessao.isdigit() else url)
+    todas_sessoes = publicacao._sessoes(evento)
+    escolhida = next((s for s in todas_sessoes if str(s.pk) == request.GET.get("sessao")), None)
+    sessoes = [escolhida] if escolhida else todas_sessoes
+    vendidos = pn.ocupacao(todas_sessoes)
+    chips = [{"sessao": li["sessao"], "texto": f"{li['vendidos']}/{li['capacidade']}"} for li in vendidos]
+    total = {"vendidos": sum(li["vendidos"] for li in vendidos), "capacidade": sum(li["capacidade"] for li in vendidos)}
+    return render(request, "eventos/painel.html", {
+        "evento": evento, "menu": "eventos", "agora": agora,
+        "chips": chips, "total": total, "escolhida": escolhida, "varias": len(todas_sessoes) > 1,
+        "ind": pn.indicadores(evento, sessoes, escolhida is None, agora),
+        "grafico": pn.vendas_por_dia(evento, sessoes, agora),
+        "ocupacao": [li for li in vendidos if escolhida is None or li["sessao"] == escolhida],
+        "ingressos": pn.por_ingresso(sessoes),
+        "cartoes": pn.janelas(evento, agora),
+        "link": request.build_absolute_uri(reverse("pagina_evento", args=[evento.slug])),
     })
 
 
