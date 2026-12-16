@@ -16,6 +16,8 @@ ACOES = {
     "cadastros": {Perfil.ADMINISTRADOR, Perfil.PRODUTOR},
     "eventos": {Perfil.ADMINISTRADOR, Perfil.PRODUTOR},
     "cupons_kits": {Perfil.ADMINISTRADOR, Perfil.PRODUTOR},
+    "participantes": {Perfil.ADMINISTRADOR, Perfil.PRODUTOR, Perfil.FINANCEIRO},
+    "exportar_dados": {Perfil.ADMINISTRADOR, Perfil.PRODUTOR, Perfil.FINANCEIRO},
     "financeiro": {Perfil.ADMINISTRADOR, Perfil.FINANCEIRO},
     "checkin": {Perfil.ADMINISTRADOR, Perfil.PRODUTOR, Perfil.PORTARIA},
     "auditoria": {Perfil.ADMINISTRADOR},

@@ -15,6 +15,7 @@ urlpatterns = [
     path("<int:pk>/assistente/4/cupom/", views.cupom, name="cupom"),
     path("<int:pk>/assistente/4/cupom/<int:cupom_pk>/", views.cupom, name="editar_cupom"),
     path("<int:pk>/painel/", views.painel, name="painel"),
+    path("<int:pk>/painel/participantes/", views.participantes, name="participantes"),
     path("<int:pk>/publicado/", views.publicado, name="publicado"),
     path("<int:pk>/previa/", views.previa, name="previa"),
 ]

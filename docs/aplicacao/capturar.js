@@ -202,6 +202,8 @@ const [base, saida] = process.argv.slice(2);
   const mostra = await evento('Mostra de Dança Contemporânea Expressar');
   await p.goto(`${base}/painel/eventos/${mostra}/painel/`);
   await foto('APP-43-painel-do-evento');
+  await p.click('.abas a:has-text("Participantes")');
+  await foto('APP-44-participantes');
 
   await navegador.close();
 })();

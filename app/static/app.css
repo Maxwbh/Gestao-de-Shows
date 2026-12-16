@@ -289,3 +289,19 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .painel-topo .selo, .cartao-secao h3 .selo { font-size: .8rem; vertical-align: middle; white-space: nowrap; }
 .painel-cartoes h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .chips-sessao .pilula { text-decoration: none; }
+
+/* Abas do painel do evento e participantes (E02, HU-101) */
+.abas { display: flex; gap: 4px; border-bottom: 1px solid var(--ms-linha); margin: 16px 0; overflow-x: auto; }
+.abas a { padding: 10px 14px; color: var(--ms-apoio); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+.abas a[aria-current="page"] { color: var(--ms-acao); border-bottom-color: var(--ms-acao); font-weight: 600; }
+.filtros-participantes { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 12px; }
+.filtros-participantes .campo { margin: 0; }
+.filtros-participantes .campo-busca { flex: 1 1 260px; }
+.filtros-participantes .campo-botoes { display: flex; gap: 12px; align-items: center; }
+.filtros-participantes .exportar { margin-left: auto; }
+.tabela-participantes form { margin: 0; }
+.selo-origem-kit { background: #E6EEFD; color: var(--ms-acao); }
+.selo-origem-cortesia { background: #EEF0FF; color: #3B3F99; }
+.selo-participante-pago, .selo-participante-presente { background: #E7F6EF; color: var(--ms-sucesso); }
+.selo-participante-aguardando { background: #FEF3E2; color: #8A5300; }
+.selo-participante-cancelado { background: var(--ms-nevoa); color: var(--ms-apoio); }
