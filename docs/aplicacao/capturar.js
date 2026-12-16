@@ -197,5 +197,11 @@ const [base, saida] = process.argv.slice(2);
   await novo.goto(base + '/criar-conta/?next=/carrinho/');
   await novo.screenshot({ path: `${saida}/APP-30-criar-conta.png`, fullPage: true });
 
+  // Painel do evento (E01): a Mostra com as compras acima (1 pedido pago, 1 Pix aguardando).
+  await p.setViewportSize({ width: 1280, height: 800 });
+  const mostra = await evento('Mostra de Dança Contemporânea Expressar');
+  await p.goto(`${base}/painel/eventos/${mostra}/painel/`);
+  await foto('APP-43-painel-do-evento');
+
   await navegador.close();
 })();

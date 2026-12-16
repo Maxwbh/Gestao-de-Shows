@@ -27,9 +27,9 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Cliente real da Cobranca-API (`COBRANCA_API=on`): Pix pelo `POST /pix` com o txid, cancelamento pelo `PATCH`, evento assinado do gateway (`X-Signature`), só `pix.*` liquidado e confirmado pelo banco confirma o pedido. Sandbox do C6 ou produção é só configuração (`.env.exemplo`) | Feito, falta configurar o sandbox |
 | 1 | Configurações › Conta de recebimento ([HU-007](../planejamento/historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)), só para o Administrador: banco (C6, Sicoob, Inter, Itaú), agência, conta, convênio e chave Pix; credenciais (client ID, client secret e certificado .crt + .key ou .pfx + senha) enviadas uma vez à Cobranca-API, que devolve o token `bapi_`; meios por venda de kits e de ingressos; cartão só no C6, com parcelas, sem juros até, taxas do contrato e a tabela de exemplo; salvar pede a senha; `Testar conexão` cria e cancela um Pix de R$ 0,01; aviso do certificado a 30 dias do vencimento; auditoria | Feito, sem o checkout do cartão e o boleto (Release 2) |
 | 1 | Salvamento automático do rascunho nas etapas Básico, Data e local e Ingresso ([HU-141](../planejamento/historias/EP02-gestao-de-eventos/HU-141-salvamento-automatico-de-rascunho.md)): salva os textos 2,5 s depois de cada alteração, "Salvo às HH:MM", "Não foi possível salvar" com `Tentar novamente` e o texto mantido na tela; rascunhos na lista com a etapa e `Continuar rascunho` | Feito |
-| 1 | Painel do evento | A fazer |
+| 1 | Painel do evento ([HU-100](../planejamento/historias/EP11-relatorios-e-paineis/HU-100-painel-do-evento.md)): filtro por sessão, abrir e fechar a venda de kits e de ingressos, indicadores (vendidos, valor pago, aguardando, cortesias, check-ins, usos de cupom de kit), vendas por dia, ocupação por sessão e vendas por ingresso, atualizado a cada minuto | Feito, sem as abas Participantes, Cortesias e Portaria |
 
-São 302 testes automáticos, todos passando no CI.
+São 310 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -163,6 +163,12 @@ Sem sessão, a página mostra "Data e local a definir" e "A data e o local serã
 
 ![Página de evento com data e local a definir](../assets/app/APP-36-pagina-data-e-local-a-definir.png)
 
+### Painel do evento
+
+Em Meus eventos, o evento publicado (ou encerrado) abre o painel; o rascunho continua no assistente. Os botões no topo filtram por sessão, cada um com vendidos/capacidade. Os cartões mostram a página e as duas vendas, cada uma com `Abrir` ou `Fechar` na hora: abrir confere os requisitos (ex.: "nenhum kit cadastrado") e toda mudança vai para a auditoria. Vendido é o ingresso ativo de pedido pago; o valor pago soma ingressos e kits pagos menos os reembolsos concluídos (com uma sessão escolhida, só os ingressos dela). Aguardando pagamento conta os pedidos com Pix e reserva ativa; a ocupação mostra também os lugares em reserva. A página recarrega a cada minuto enquanto está visível e ninguém está digitando.
+
+![Painel do evento](../assets/app/APP-43-painel-do-evento.png)
+
 ### Compra
 
 A jornada do comprador, do jeito da [seção 3 do fluxo de telas](../planejamento/fluxo-de-telas.md#3-visão-do-comprador). Os prints usam a Mostra de Dança Contemporânea (Inteira R$ 50,00, meias R$ 25,00 e o cupom MOSTRA20, 20% só na Inteira).
@@ -231,6 +237,7 @@ O painel, o assistente e a compra se ajustam à largura do celular; tabelas larg
 | `/painel/eventos/<id>/assistente/4/efeito/` | Quadro do efeito da publicação, atualizado pelo HTMX (só POST) |
 | `/painel/eventos/<id>/assistente/4/cupom/` | Novo cupom de lançamento (`cupom/<id>/` edita) |
 | `/painel/eventos/<id>/previa/` | Prévia, só para a equipe (`?modo=celular`) |
+| `/painel/eventos/<id>/painel/` | Painel do evento publicado: vendas, indicadores e ocupação |
 | `/painel/eventos/<id>/publicado/` | Evento publicado ou agendado |
 | `/e/<slug>/` | Página pública do evento publicado, com a compra quando as vendas estão abertas |
 | `/` | Vitrine |
@@ -282,6 +289,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_cobranca_api.py`](../../app/tests/test_cobranca_api.py) | Cliente real contra um gateway falso local: Pix, cancelamento, recusas e falhas temporárias, cadastro das credenciais (`POST /credenciais`), prioridade da conta sobre o ambiente |
 | [`test_conta_recebimento.py`](../../app/tests/test_conta_recebimento.py) | Só Administrador, senha para salvar, obrigatórios, credenciais .crt + .key ou .pfx + senha, token sem segredo guardado, situações, teste de conexão, certificado vencido e a vencer, cartão só no C6, meios por venda, cálculo das parcelas da HU, link do checklist |
 | [`test_pagina_evento.py`](../../app/tests/test_pagina_evento.py) | Formas de pagamento e parcelamento vindos da Conta de recebimento (só o maior número de parcelas), total preparado para o script, política, local com mapa e produtor na página e na prévia |
+| [`test_painel_evento.py`](../../app/tests/test_painel_evento.py) | Painel do evento: vendidos, valor pago com reembolso, aguardando, cortesias e check-ins; vendas por dia, ocupação e vendas por ingresso; lista leva ao painel e rascunho volta ao assistente; fechar e abrir venda com auditoria, kit sem cadastro não abre; filtro por sessão |
 | [`test_rascunho.py`](../../app/tests/test_rascunho.py) | Salvamento automático: cria o rascunho e depois atualiza o mesmo; sessão e ingresso novos voltam com o id e não duplicam; sessão incompleta e ingresso inválido não salvam; sem nome não salva, publicado não salva sozinho, hora e script na tela, rascunhos na lista com `Continuar rascunho` |
 | [`test_publicacao.py`](../../app/tests/test_publicacao.py) | Imagens (recusa com motivo, máximo, capa e ordem), pendências por ação, efeito da publicação, publicar e agendar com o worker, janelas de venda (requisitos, por data, fechamento manual, auditoria), cupom de lançamento, telas da etapa 4, prévia e página pública |
 
@@ -297,4 +305,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/assets/app
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-42` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-43` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.

@@ -264,3 +264,28 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .estado-salvamento { display: inline-flex; align-items: center; gap: 8px; color: var(--ms-apoio); font-size: .9rem; }
 .estado-salvamento [hidden] { display: none; }
 .acoes-fixas { position: sticky; bottom: 0; z-index: 5; background: var(--ms-nevoa); padding: 12px 0; border-top: 1px solid var(--ms-linha); align-items: center; }
+
+/* Painel do evento (E01, HU-100) */
+.painel-cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.painel-cartoes .cartao-secao { margin-top: 0; align-content: start; }
+.painel-cartoes p, .indicador p, .ocupacao p { margin: 0; }
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.indicador { border: 1px solid var(--ms-linha); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.indicador h3 { margin: 0; font-size: .95em; font-weight: 400; color: var(--ms-apoio); }
+.indicador-valor { font-size: 1.7em; font-weight: 700; color: var(--ms-tinta); }
+.painel-graficos { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; }
+.grafico-barras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; height: 180px; align-items: end; }
+.grafico-barras li { display: flex; flex-direction: column; align-items: center; justify-content: end; height: 100%; font-size: .75em; color: var(--ms-apoio); }
+.grafico-barras .barra { width: 100%; min-height: 2px; background: var(--ms-acao); border-radius: 4px 4px 0 0; }
+.grafico-barras .hoje .barra { background: var(--ms-azul); }
+.grafico-barras .barra-dia { margin-top: 4px; }
+.ocupacao { display: grid; gap: 4px; }
+.barra-ocupacao { height: 10px; border-radius: 999px; background: var(--ms-nevoa); overflow: hidden; }
+.barra-ocupacao span { display: block; height: 100%; background: var(--ms-acao); }
+@media (max-width: 900px) {
+  .painel-cartoes, .painel-graficos { grid-template-columns: 1fr; }
+  .grafico-barras .barra-dia { writing-mode: vertical-rl; transform: rotate(180deg); }
+}
+.painel-topo .selo, .cartao-secao h3 .selo { font-size: .8rem; vertical-align: middle; white-space: nowrap; }
+.painel-cartoes h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.chips-sessao .pilula { text-decoration: none; }

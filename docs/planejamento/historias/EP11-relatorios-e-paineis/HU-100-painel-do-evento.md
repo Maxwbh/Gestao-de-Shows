@@ -20,6 +20,12 @@
 
 <!-- /telas-adm -->
 
+<!-- app -->
+**Na aplicação** (16/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): em Meus eventos, o evento publicado abre o `Painel do evento`. O topo filtra por sessão (vendidos/capacidade em cada uma ou Todas). Os cartões Página do evento, Venda de kits e Venda de ingressos mostram a situação e abrem ou fecham cada venda na hora, com os requisitos e a auditoria. Indicadores: ingressos vendidos / capacidade (+ hoje), valor pago (ingressos + kits pagos − reembolsos concluídos), aguardando pagamento, cupons de cortesia usados e check-ins (hoje); os usos restantes dos cupons de kit aparecem só como informação. Vendas por dia dos últimos 14 dias, ocupação por sessão e vendas por ingresso. A tela se atualiza a cada minuto. Atalhos: editar evento, vendas e checklist, novo cupom e ver página; participantes, cortesias, kits, adiar/cancelar e portaria entram com as suas telas.
+
+<a href="../../../assets/app/APP-43-painel-do-evento.png"><img src="../../../assets/app/APP-43-painel-do-evento.png" alt="Painel do evento na aplicação" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Indicadores: ingressos vendidos / capacidade, valor pago (pagos − reembolsos), pedidos aguardando pagamento, cortesias, check-ins (no dia do evento).
 - Vendas por dia (gráfico) e ocupação por sessão (vendidos e disponíveis da capacidade). Os cupons de kit não usados aparecem só como informação.
