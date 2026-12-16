@@ -7,11 +7,13 @@ para evitar recarregar a página inteira.
 """
 from datetime import date, datetime, time
 from urllib.parse import urlencode
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db.models import Max, Min, Q
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -648,22 +650,100 @@ def painel(request, pk):
         url = reverse("eventos:painel", args=[evento.pk])
         sessao = request.POST.get("sessao", "")
         return redirect(f"{url}?sessao={sessao}" if sessao.isdigit() else url)
-    todas_sessoes = publicacao._sessoes(evento)
-    escolhida = next((s for s in todas_sessoes if str(s.pk) == request.GET.get("sessao")), None)
-    sessoes = [escolhida] if escolhida else todas_sessoes
-    vendidos = pn.ocupacao(todas_sessoes)
-    chips = [{"sessao": li["sessao"], "texto": f"{li['vendidos']}/{li['capacidade']}"} for li in vendidos]
-    total = {"vendidos": sum(li["vendidos"] for li in vendidos), "capacidade": sum(li["capacidade"] for li in vendidos)}
+    topo = _topo_painel(request, evento, agora)
+    sessoes = topo.pop("sessoes")
+    escolhida = topo["escolhida"]
     return render(request, "eventos/painel.html", {
-        "evento": evento, "menu": "eventos", "agora": agora,
-        "chips": chips, "total": total, "escolhida": escolhida, "varias": len(todas_sessoes) > 1,
+        **topo,
         "ind": pn.indicadores(evento, sessoes, escolhida is None, agora),
         "grafico": pn.vendas_por_dia(evento, sessoes, agora),
-        "ocupacao": [li for li in vendidos if escolhida is None or li["sessao"] == escolhida],
+        "ocupacao": [li for li in topo["ocupacao_todas"] if escolhida is None or li["sessao"] == escolhida],
         "ingressos": pn.por_ingresso(sessoes),
         "cartoes": pn.janelas(evento, agora),
-        "link": request.build_absolute_uri(reverse("pagina_evento", args=[evento.slug])),
     })
+
+
+@exige("participantes")
+def participantes(request, pk):
+    """E02: participantes do evento, com busca, filtros, reenvio e CSV (HU-101)."""
+    from django.core.paginator import Paginator
+    from django.http import HttpResponse
+
+    from cadastros.models import TipoEntrada
+    from contas.permissoes import pode
+    from pedidos import emissao
+
+    from . import participantes as pt
+
+    evento = _evento(request, pk)
+    if evento.status == Evento.Status.RASCUNHO:
+        raise Http404
+    agora = timezone.now()
+    url = reverse("eventos:participantes", args=[evento.pk])
+    if request.method == "POST":
+        if not pode(request.user, "eventos"):
+            raise PermissionDenied
+        acao, alvo = _acao_com_alvo(request.POST.get("acao", ""))
+        if acao == "reenviar" and alvo:
+            item = get_object_or_404(pt.consulta(publicacao._sessoes(evento)), pk=alvo)
+            li = pt.linha(item)
+            if not li["pode_reenviar"]:
+                messages.error(request, "Este ingresso não pode ser reenviado.")
+            else:
+                situacao = emissao.enviar(li["ingresso"].pk, chave=f"reenvio:{uuid4().hex}")
+                publicacao.auditar(request.user, "ingresso.reenviar", evento, {"ingresso": li["ingresso"].codigo_curto,
+                                                                                   "email": li["email"]})
+                if situacao == "enviado":
+                    messages.success(request, f"Ingresso reenviado para {li['email']}.")
+                else:
+                    messages.error(request, "Não foi possível enviar agora. O envio será tentado de novo.")
+        volta = request.POST.get("volta", "")
+        return redirect(f"{url}?{volta}" if volta else url)
+
+    topo = _topo_painel(request, evento, agora)
+    sessoes = topo.pop("sessoes")
+    filtros = {k: request.GET.get(k, "") for k in ("q", "situacao", "origem", "entrada")}
+    itens = pt.filtrar(pt.consulta(sessoes), **filtros)
+    if request.GET.get("exportar") == "csv":
+        if not pode(request.user, "exportar_dados"):
+            raise PermissionDenied
+        publicacao.auditar(request.user, "participantes.exportar", evento,
+                           {"formato": "csv", "linhas": itens.count(), "filtros": {k: v for k, v in filtros.items() if v},
+                            "sessao": topo["escolhida"].pk if topo["escolhida"] else None})
+        resposta = HttpResponse(pt.csv_texto(itens, publicacao._fuso(evento)), content_type="text/csv; charset=utf-8")
+        resposta["Content-Disposition"] = f'attachment; filename="participantes-{evento.slug}.csv"'
+        return resposta
+    pagina = Paginator(itens, pt.POR_PAGINA).get_page(request.GET.get("pagina"))
+    consulta = request.GET.copy()
+    consulta.pop("pagina", None)
+    exportar = consulta.copy()
+    exportar["exportar"] = "csv"
+    return render(request, "eventos/participantes.html", {
+        **topo, "filtros": filtros, "pagina": pagina, "linhas": [pt.linha(i) for i in pagina],
+        "situacoes": pt.SITUACOES.items(), "origens": pt.ORIGENS.items(),
+        "entradas": TipoEntrada.objects.filter(pk__in=pt.consulta(sessoes).values("tipo_entrada")).order_by("nome"),
+        "consulta": consulta.urlencode(), "exportar": exportar.urlencode(),
+        "pode_exportar": pode(request.user, "exportar_dados"),
+    })
+
+
+def _topo_painel(request, evento, agora):
+    """Cabeçalho comum às abas do painel: sessões com vendidos/capacidade e a sessão escolhida."""
+    from contas.permissoes import pode
+
+    from . import painel as pn
+
+    todas = publicacao._sessoes(evento)
+    escolhida = next((s for s in todas if str(s.pk) == request.GET.get("sessao")), None)
+    ocupacao = pn.ocupacao(todas)
+    return {
+        "evento": evento, "menu": "eventos", "agora": agora, "escolhida": escolhida, "varias": len(todas) > 1,
+        "sessoes": [escolhida] if escolhida else todas, "ocupacao_todas": ocupacao,
+        "chips": [{"sessao": li["sessao"], "texto": f"{li['vendidos']}/{li['capacidade']}"} for li in ocupacao],
+        "total": {"vendidos": sum(li["vendidos"] for li in ocupacao), "capacidade": sum(li["capacidade"] for li in ocupacao)},
+        "pode_editar": pode(request.user, "eventos"),
+        "link": request.build_absolute_uri(reverse("pagina_evento", args=[evento.slug])),
+    }
 
 
 @exige("eventos")

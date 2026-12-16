@@ -213,8 +213,10 @@ def _preencher(texto, valores):
     return texto
 
 
-def enviar(ingresso_id):
-    """Manda o ingresso ao participante, uma vez (HU-056). Devolve a situação do envio."""
+def enviar(ingresso_id, chave="confirmacao"):
+    """Manda o ingresso ao participante, uma vez por chave (HU-056). Devolve a situação do envio.
+
+    ``chave`` distingue o envio da confirmação dos reenvios pedidos pela equipe (HU-101)."""
     ingresso = _carregar(ingresso_id)
     if ingresso.situacao != Ingresso.Situacao.DISPONIVEL:
         return None
@@ -224,7 +226,7 @@ def enviar(ingresso_id):
                "aviso_meia": "\nLeve o documento que comprova a meia-entrada.\n" if d["meia"] else ""}
     assunto = _preencher(modelo.assunto, valores)[:200]
     envio, _ = EnvioEmail.objects.get_or_create(
-        chave_idempotencia=f"ingresso:{ingresso.pk}:confirmacao",
+        chave_idempotencia=f"ingresso:{ingresso.pk}:{chave}",
         defaults={"modelo": modelo, "destinatario_email": ingresso.participante_email, "usuario": ingresso.item.pedido.comprador,
                   "evento": ingresso.sessao.evento, "pedido": ingresso.item.pedido, "ingresso": ingresso, "assunto": assunto},
     )
