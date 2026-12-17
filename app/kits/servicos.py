@@ -353,10 +353,10 @@ def resumo_formulario(evento, f, agora):
         "potencial": brl(preco * quantidade) if preco is not None and quantidade else "",
         "quantidade": quantidade,
         "maximo": desconto_maximo(itens, inteira), "inteira": brl(inteira) if inteira is not None else None,
-        "venda": (f"{f.venda_inicio.replace('T', ' ')} a {f.venda_fim.replace('T', ' ')}"
+        "venda": (f"{f.venda_inicio} a {f.venda_fim}"
                   if f.venda_inicio and f.venda_fim else "Segue a venda de kits do evento"),
         "uso": "Até o fim da venda de ingressos" if f.uso != "entre" else
-               f"{f.uso_de.replace('T', ' ') or 'desde já'} a {f.uso_ate.replace('T', ' ') or 'o fim das vendas'}",
+               f"{f.uso_de or 'desde já'} a {f.uso_ate or 'o fim das vendas'}",
         "ingressos_abertos": venda_ingressos_aberta(evento, agora),
         "ingressos_em": publicacao._dmh(janela.inicio, evento) if janela and janela.inicio and not janela.estado_manual else "",
         "a_definir": any(t == "a_definir" for t, _, _ in itens),

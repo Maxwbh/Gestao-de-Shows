@@ -46,7 +46,7 @@
       <h1>{{ evento.nome }}</h1>
       {% if sessoes %}
       <p>
-        {% for s in sessoes %}{{ s.inicio|date:"D d/m/Y \à\s H:i" }}{% if not forloop.last %} · {% endif %}{% endfor %}
+        {% for s in sessoes %}{{ s.inicio|date:"d/m/Y H:i" }}{% if not forloop.last %} · {% endif %}{% endfor %}
       </p>
       {% else %}
       <p><strong>Data e local a definir</strong><br><span class="apoio">A data e o local serão anunciados depois da venda dos kits.</span></p>
@@ -107,7 +107,7 @@
           <legend class="rotulo">1. Sessão</legend>
           {% for s in venda_sessoes %}
           <label class="opcao"><input type="radio" name="sessao" value="{{ s.pk }}" {% if forloop.first and s.disponiveis %}checked{% endif %} {% if not s.disponiveis %}disabled{% endif %}>
-            {{ s.inicio|date:"D d/m · H:i" }} <span class="apoio">· {{ s.situacao }}{% if s.vendas_ate %} · Vendas até {{ s.vendas_ate }}{% endif %}</span></label>
+            {{ s.inicio|date:"d/m/Y H:i" }} <span class="apoio">· {{ s.situacao }}{% if s.vendas_ate %} · Vendas até {{ s.vendas_ate }}{% endif %}</span></label>
           {% endfor %}
         </fieldset>
         <fieldset class="meios">
@@ -130,7 +130,7 @@
       {% else %}
       <p class="rotulo">1. Sessão</p>
       <ul class="lista-simples">
-        {% for s in sessoes %}<li>{{ s.inicio|date:"D d/m · H:i" }}<span class="apoio"> · {% if s.disponiveis %}{{ s.disponiveis }} lugares{% else %}Esgotado{% endif %}{% if s.vendas_ate %} · Vendas até {{ s.vendas_ate }}{% endif %}</span></li>{% empty %}<li class="apoio">Data e local a definir</li>{% endfor %}
+        {% for s in sessoes %}<li>{{ s.inicio|date:"d/m/Y H:i" }}<span class="apoio"> · {% if s.disponiveis %}{{ s.disponiveis }} lugares{% else %}Esgotado{% endif %}{% if s.vendas_ate %} · Vendas até {{ s.vendas_ate }}{% endif %}</span></li>{% empty %}<li class="apoio">Data e local a definir</li>{% endfor %}
       </ul>
       <p class="rotulo">2. Inteira ou Meia</p>
       {% if precos %}

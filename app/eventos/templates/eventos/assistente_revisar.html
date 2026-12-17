@@ -8,13 +8,13 @@
   <div class="cartao">
     <div class="linha-titulo">
       <h1>Revisar e publicar</h1>
-      {% if publicado %}<span class="selo selo-publicado">Publicado em {{ evento.publicado_em|date:"d/m/Y \à\s H:i" }}</span>
+      {% if publicado %}<span class="selo selo-publicado">Publicado em {{ evento.publicado_em|date:"d/m/Y H:i" }}</span>
       {% elif evento.publicar_em %}<span class="selo">Agendado</span>{% else %}<span class="selo">Rascunho</span>{% endif %}
     </div>
 
     {% if evento.publicar_em and not publicado %}
     <div class="aviso aviso-warning linha-titulo">
-      <span>Publicação agendada para {{ evento.publicar_em|date:"d/m/Y \à\s H:i" }}.</span>
+      <span>Publicação agendada para {{ evento.publicar_em|date:"d/m/Y H:i" }}.</span>
       <button class="botao-secundario" name="acao" value="cancelar-agendamento">Cancelar agendamento</button>
     </div>
     {% endif %}
@@ -30,7 +30,7 @@
         {% if sessoes %}
         <p>
           {{ sessoes|length }} sessão(ões):
-          {% for s in sessoes %}{{ s.inicio|date:"D d/m · H:i" }}{% if not forloop.last %}; {% endif %}{% endfor %}
+          {% for s in sessoes %}{{ s.inicio|date:"d/m/Y H:i" }}{% if not forloop.last %}; {% endif %}{% endfor %}
           <br>{% for el in locais %}{{ el.local.nome }} ({{ el.capacidade }} lugares){% if not forloop.last %} · {% endif %}{% endfor %}
         </p>
         {% else %}
@@ -108,7 +108,7 @@
       <label class="pilula"><input type="radio" name="publicacao" value="agendar" {% if dados.publicacao == "agendar" %}checked{% endif %}> Agendar</label>
       <div class="campo campo-curto" data-mostrar-se="publicacao=agendar">
         <label for="publicar_em">Data e hora da publicação agendada</label>
-        <input type="datetime-local" id="publicar_em" name="publicar_em" value="{{ dados.publicar_em }}" {% if erros.publicar_em %}aria-invalid="true" aria-describedby="publicar_em-erro"{% endif %}>
+        <input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="publicar_em" name="publicar_em" value="{{ dados.publicar_em }}" {% if erros.publicar_em %}aria-invalid="true" aria-describedby="publicar_em-erro"{% endif %}>
         {% if erros.publicar_em %}<p class="erro" id="publicar_em-erro">{{ erros.publicar_em }}</p>{% endif %}
       </div>
     </fieldset>

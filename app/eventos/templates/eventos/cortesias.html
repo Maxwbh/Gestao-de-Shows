@@ -47,7 +47,7 @@
     <tr>
       <td><strong>{{ li.cupom.destinatario_nome }}</strong><br><small class="apoio">{{ li.cupom.destinatario_email }}</small></td>
       <td><code>{{ li.cupom.codigo }}</code></td>
-      <td>{{ li.cupom.criado_em|date:"d/m/Y H:i" }}{% if li.cupom.enviado_em %}<br><small class="apoio">enviada {{ li.cupom.enviado_em|date:"d/m H:i" }}</small>{% endif %}</td>
+      <td>{{ li.cupom.criado_em|date:"d/m/Y H:i" }}{% if li.cupom.enviado_em %}<br><small class="apoio">enviada {{ li.cupom.enviado_em|date:"d/m/Y H:i" }}</small>{% endif %}</td>
       <td><span class="selo selo-cortesia-{{ li.situacao }}">{{ li.situacao_texto }}</span></td>
       <td>{% if li.uso %}Pedido #{{ li.uso.pedido.numero }}{% if li.uso.item %}<br><small class="apoio">{{ li.uso.item.participante_nome }}</small>{% endif %}{% else %}—{% endif %}</td>
       {% if pode_emitir %}

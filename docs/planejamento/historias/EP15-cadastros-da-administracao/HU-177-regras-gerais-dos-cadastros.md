@@ -17,6 +17,7 @@
 
 **Critérios de aceite**
 - Situação Ativo / Inativo. Registro em uso (por evento, pedido, cupom ou kit) **não é excluído**, só inativado; inativo não aparece para novas escolhas, mas continua nos históricos.
+- Data e hora sempre em **dd/mm/aaaa hh:mm** (24 h), em campo de texto com máscara; só data em dd/mm/aaaa e só hora em hh:mm ([requisitos não funcionais](../../requisitos-nao-funcionais.md), usuário, 17/12/2026).
 - Nome único por cadastro (sem diferenciar maiúsculas e acentos).
 - Lista com busca, filtro por situação e ordenação; formulário em painel lateral; "Salvar" só habilitado com os obrigatórios preenchidos; mensagem de erro junto ao campo.
 - Criação, alteração e inativação registradas na auditoria ([HU-113](../EP12-administracao-do-sistema-e-lgpd/HU-113-trilha-de-auditoria.md)).

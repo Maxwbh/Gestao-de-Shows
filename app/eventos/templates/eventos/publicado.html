@@ -14,7 +14,7 @@
     <a class="botao-secundario" href="https://wa.me/?text={{ link|urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
   </p>
   {% elif evento.publicar_em %}
-  <h1>Seu evento será publicado em {{ evento.publicar_em|date:"d/m \à\s H:i" }}</h1>
+  <h1>Seu evento será publicado em {{ evento.publicar_em|date:"d/m/Y H:i" }}</h1>
   <p>{{ evento.nome }}. Até lá ele continua como rascunho, fora da vitrine.</p>
   <form method="post">
     {% csrf_token %}

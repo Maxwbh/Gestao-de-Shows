@@ -20,7 +20,7 @@
 <div class="painel-cartoes">
   <section class="cartao-secao">
     <h3>Página do evento <span class="selo selo-{{ evento.status }}">{{ evento.get_status_display }}</span></h3>
-    <p>{% if evento.status == "publicado" %}Aberta ao público{% if evento.publicado_em %} desde {{ evento.publicado_em|date:"d/m/Y \à\s H:i" }}{% endif %}{% else %}{{ evento.get_status_display }}{% endif %}</p>
+    <p>{% if evento.status == "publicado" %}Aberta ao público{% if evento.publicado_em %} desde {{ evento.publicado_em|date:"d/m/Y H:i" }}{% endif %}{% else %}{{ evento.get_status_display }}{% endif %}</p>
     <p class="apoio">{% if evento.visibilidade == "privado" %}Só por link (fora da vitrine){% else %}Visibilidade pública{% endif %}</p>
   </section>
   {% for c in cartoes %}
@@ -54,7 +54,7 @@
   <a class="botao-secundario" href="{% url 'eventos:ingresso' evento.pk %}">Editar ingressos</a>
 </div>
 <section class="cartao-secao">
-  <h3>Vendas por ingresso{% if escolhida %} · sessão de {{ escolhida.inicio|date:"D d/m · H:i" }}{% endif %}</h3>
+  <h3>Vendas por ingresso{% if escolhida %} · sessão de {{ escolhida.inicio|date:"d/m/Y H:i" }}{% endif %}</h3>
   {% if ingressos %}
   <div class="tabela-rolagem">
   <table class="tabela">

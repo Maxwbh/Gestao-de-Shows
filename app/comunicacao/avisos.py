@@ -101,7 +101,7 @@ def _linhas_sessoes(evento):
     fuso = ZoneInfo(evento.fuso_horario)
     sessoes = Sessao.objects.filter(evento_local__evento=evento).select_related("evento_local__local").order_by("inicio")
     return "\n".join(
-        f"- {s.inicio.astimezone(fuso).strftime('%d/%m/%Y às %H:%M')} · {s.evento_local.local.nome}" for s in sessoes
+        f"- {s.inicio.astimezone(fuso).strftime('%d/%m/%Y %H:%M')} · {s.evento_local.local.nome}" for s in sessoes
     )
 
 

@@ -284,11 +284,11 @@ class AssistenteNasTelas(Base):
         self.assertContains(lista, "Festival Expressar 2030")
         self.assertContains(lista, "Parou em: Ingresso")
         self.assertContains(lista, "Continuar rascunho")
-        self.assertContains(lista, "19/12/2030 · 16:30")
+        self.assertContains(lista, "19/12/2030 16:30")
 
         # Voltar à etapa 2 mostra o que foi salvo.
         tela = self.client.get(reverse("eventos:data_e_local", args=[e.pk]))
-        self.assertContains(tela, 'value="2030-12-20"')
+        self.assertContains(tela, 'value="20/12/2030"')
         self.assertContains(tela, 'value="520"')
 
     def test_nome_vazio_mostra_erro_no_campo(self):

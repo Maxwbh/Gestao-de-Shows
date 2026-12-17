@@ -45,7 +45,7 @@
   {% for li in linhas %}
     <tr>
       <td><strong>{{ li.nome }}</strong><br><small class="apoio">{{ li.email }}{% if li.cpf %} · CPF {{ li.cpf }}{% endif %}</small></td>
-      <td>{{ li.sessao.inicio|date:"D d/m · H:i" }}</td>
+      <td>{{ li.sessao.inicio|date:"d/m/Y H:i" }}</td>
       <td>{{ li.tipo }}</td>
       <td><span class="selo selo-origem-{{ li.origem }}">{{ li.origem_texto }}</span></td>
       <td>#{{ li.pedido }}</td>

@@ -18,7 +18,7 @@
   <ul class="lista-ingressos">
     {% for i in linhas %}
     <li>
-      <strong>{{ i.sessao.evento.nome }}</strong> · {{ i.sessao.inicio|date:"D d/m · H:i" }} · {{ i.tipo_entrada.nome }}<br>
+      <strong>{{ i.sessao.evento.nome }}</strong> · {{ i.sessao.inicio|date:"d/m/Y H:i" }} · {{ i.tipo_entrada.nome }}<br>
       <span class="apoio">{{ i.participante_nome|default:"Participante a informar" }}</span>
       {% if p.situacao == "confirmado" %}
         {% if i.ingresso.situacao == "disponivel" or i.ingresso.situacao == "usado" %}

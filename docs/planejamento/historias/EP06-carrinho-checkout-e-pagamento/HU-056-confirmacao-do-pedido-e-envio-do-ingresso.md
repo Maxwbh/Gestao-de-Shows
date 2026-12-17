@@ -29,12 +29,12 @@
 - QR Code assinado (não adivinhável), um por ingresso.
 - Cada participante recebe seu próprio ingresso no e-mail informado.
 - **Ingresso para entrada** (Abrir ingresso, em "Meus ingressos" ou pelo link do e-mail): tela própria para o celular, com o QR Code grande e centralizado, nome do participante, evento, sessão (data, hora e abertura dos portões), local, tipo (Inteira ou Meia) e código curto do ingresso para a busca manual ([HU-071](../EP08-check-in-e-credenciamento/HU-071-check-in-manual.md)). Com Meia, o aviso "Leve o documento que comprova a meia-entrada".
-- A tela mostra a situação em texto: "Válido para a entrada", "Usado em DD/MM às HH:MM" ou "Cancelado". Ingresso cancelado não mostra o QR Code.
+- A tela mostra a situação em texto: "Válido para a entrada", "Usado em dd/mm/aaaa hh:mm" ou "Cancelado". Ingresso cancelado não mostra o QR Code.
 - Com vários ingressos no pedido, o comprador passa de um para outro na mesma tela, com a indicação "1 de 3".
 - **Baixar PDF** fica disponível assim que o ingresso é emitido, antes do dia do evento, com a dica "Baixe o PDF para abrir sem internet". O PDF tem o mesmo conteúdo, para imprimir ou abrir sem conexão.
 - **Ingresso salvo no aparelho (sem internet)** (usuário, 04/12/2026): os dados da tela "Ingresso para entrada" (QR Code assinado, participante, evento, sessão, local, tipo, código curto e situação) ficam gravados localmente no celular do comprador, para abrir na portaria mesmo sem conexão.
   - A gravação acontece quando o comprador abre "Meus ingressos" ou o ingresso com internet, depois da emissão; não é preciso fazer nada além disso.
-  - Sem conexão, "Meus ingressos" e "Ingresso para entrada" abrem com os ingressos salvos e a linha "Salvo neste aparelho · atualizado em DD/MM às HH:MM".
+  - Sem conexão, "Meus ingressos" e "Ingresso para entrada" abrem com os ingressos salvos e a linha "Salvo neste aparelho · atualizado em dd/mm/aaaa hh:mm".
   - A situação mostrada offline é a da última atualização. A validação vale na portaria, pelo QR assinado ([HU-070](../EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md)): ingresso cancelado ou já usado depois da gravação é recusado na leitura.
   - Ao voltar a conexão, a tela atualiza a situação e os dados salvos. Ao sair da conta (Sair), os ingressos salvos no aparelho são apagados.
   - Só os ingressos ficam salvos. O Comprovante de pagamento, os pedidos aguardando pagamento e os pedidos anteriores precisam de conexão (usuário, 04/12/2026).

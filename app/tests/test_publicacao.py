@@ -143,7 +143,7 @@ class Checklist(ComEvento):
         depois = datetime(2026, 12, 19, 17, 0, tzinfo=SP)
         item = {i.texto: i for i in publicacao.checklist(self.e, depois)["publicar"]}["Sessões e local"]
         self.assertFalse(item.ok)
-        self.assertEqual(item.falta, "A Sessão 1 (19/12 às 16:30) já passou")
+        self.assertEqual(item.falta, "A Sessão 1 (19/12/2026 16:30) já passou")
         self.assertEqual(item.etapa, "data_e_local")
 
     def test_sem_sessao_publica_so_com_o_nome(self):
@@ -241,8 +241,8 @@ class EfeitoDaPublicacao(ComEvento):
         ef = self.efeito(publicacao="agendar", publicar_em="2026-12-03T10:00", visibilidade="privado",
                          ingressos_escolha="por_data", ingressos_inicio="2026-12-05T10:00", ingressos_fim="")
         self.assertEqual(ef["titulo"], "Ao agendar")
-        self.assertEqual(ef["linhas"][0], "Em 03/12 às 10:00, a página ficará visível só para quem tiver o link.")
-        self.assertIn("A venda de ingressos abre em 05/12 às 10:00.", ef["linhas"])
+        self.assertEqual(ef["linhas"][0], "Em 03/12/2026 10:00, a página ficará visível só para quem tiver o link.")
+        self.assertIn("A venda de ingressos abre em 05/12/2026 10:00.", ef["linhas"])
         self.assertEqual(ef["final"], "Ninguém poderá comprar ainda: a página só informa o evento.")
 
 
@@ -308,7 +308,7 @@ class JanelasDeVenda(ComEvento):
         self.assertEqual(publicacao.sugestao(self.e)["ingressos"], (datetime(2026, 11, 10, 10, 0, tzinfo=SP), None))
         dados = publicacao.formulario(self.e)
         self.assertEqual((dados["kits_escolha"], dados["ingressos_escolha"]), ("fechada", "por_data"))
-        self.assertEqual(dados["ingressos_inicio"], "2026-11-10T10:00")
+        self.assertEqual(dados["ingressos_inicio"], "10/11/2026 10:00")
 
     def test_abrir_exige_ingresso_e_conta_para_ingresso_pago(self):
         self.imagem()
@@ -332,12 +332,12 @@ class JanelasDeVenda(ComEvento):
         self.ingresso()
         self.conta()
         self.imagem()
-        self.configurar(ingressos_escolha="por_data", ingressos_inicio="2026-11-10T10:00", ingressos_fim="")
+        self.configurar(ingressos_escolha="por_data", ingressos_inicio="10/11/2026 10:00", ingressos_fim="")
         j = publicacao.janela(self.e, "ingressos")
         antes = datetime(2026, 11, 1, tzinfo=SP)
         self.assertEqual(publicacao.estado(self.e, j, antes, publicado=True)["linha"],
-                         "Fechada · abre em 10/11 às 10:00 (agendada)")
-        self.assertEqual(publicacao.situacao_vendas(self.e, antes, publicado=True)["linhas"], ["Ingressos a partir de 10/11 às 10:00"])
+                         "Fechada · abre em 10/11/2026 10:00 (agendada)")
+        self.assertEqual(publicacao.situacao_vendas(self.e, antes, publicado=True)["linhas"], ["Ingressos a partir de 10/11/2026 10:00"])
         # Data chegou com o evento ainda em rascunho: só abre quando publicar (HU-147).
         self.assertFalse(publicacao.aberta(self.e, j, AGORA))
         publicacao.publicar(self.e, self.adm, AGORA)
@@ -352,7 +352,7 @@ class JanelasDeVenda(ComEvento):
         self.imagem()
         publicacao.publicar(self.e, self.adm, AGORA)
         self.e.refresh_from_db()
-        self.configurar(ingressos_escolha="por_data", ingressos_inicio="2026-11-10T10:00", ingressos_fim="")
+        self.configurar(ingressos_escolha="por_data", ingressos_inicio="10/11/2026 10:00", ingressos_fim="")
         j = publicacao.janela(self.e, "ingressos")
         self.assertTrue(publicacao.aberta(self.e, j, AGORA))
         j.estado_manual = JanelaVenda.Manual.FECHADA
@@ -373,8 +373,8 @@ class JanelasDeVenda(ComEvento):
         })
 
     def test_mudancas_vao_para_a_auditoria(self):
-        self.configurar(ingressos_escolha="por_data", ingressos_inicio="2026-11-10T10:00", ingressos_fim="")
-        self.configurar(ingressos_escolha="por_data", ingressos_inicio="2026-11-10T10:00", ingressos_fim="")
+        self.configurar(ingressos_escolha="por_data", ingressos_inicio="10/11/2026 10:00", ingressos_fim="")
+        self.configurar(ingressos_escolha="por_data", ingressos_inicio="10/11/2026 10:00", ingressos_fim="")
         acoes = list(RegistroAuditoria.objects.filter(evento=self.e).values_list("acao", flat=True))
         self.assertEqual(acoes, ["venda.fechar", "venda.agendar"])
 

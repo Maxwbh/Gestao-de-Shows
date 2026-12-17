@@ -10,12 +10,12 @@
   <div class="grade-2" data-mostrar-se="{{ tipo }}_escolha=por_data">
     <div class="campo">
       <label for="{{ tipo }}_inicio">Abre em</label>
-      <input type="datetime-local" id="{{ tipo }}_inicio" name="{{ tipo }}_inicio" value="{{ inicio }}" {% if erro_inicio %}aria-invalid="true"{% endif %}>
+      <input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="{{ tipo }}_inicio" name="{{ tipo }}_inicio" value="{{ inicio }}" {% if erro_inicio %}aria-invalid="true"{% endif %}>
       {% if erro_inicio %}<p class="erro">{{ erro_inicio }}</p>{% endif %}
     </div>
     <div class="campo">
       <label for="{{ tipo }}_fim">Fecha em</label>
-      <input type="datetime-local" id="{{ tipo }}_fim" name="{{ tipo }}_fim" value="{{ fim }}" {% if erro_fim %}aria-invalid="true"{% endif %}>
+      <input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="{{ tipo }}_fim" name="{{ tipo }}_fim" value="{{ fim }}" {% if erro_fim %}aria-invalid="true"{% endif %}>
       {% if erro_fim %}<p class="erro">{{ erro_fim }}</p>{% elif ajuda_fim %}<p class="apoio">{{ ajuda_fim }}</p>{% endif %}
     </div>
   </div>

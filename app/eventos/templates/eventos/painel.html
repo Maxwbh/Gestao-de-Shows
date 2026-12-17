@@ -5,7 +5,7 @@
 {% include "eventos/_painel_topo.html" with aba="visao" %}
 
 <section class="faixa" aria-labelledby="faixa-titulo">
-  <h2 id="faixa-titulo" class="oculto">{% if escolhida %}Sessão de {{ escolhida.inicio|date:"D d/m · H:i" }}{% else %}Evento todo{% endif %}</h2>
+  <h2 id="faixa-titulo" class="oculto">{% if escolhida %}Sessão de {{ escolhida.inicio|date:"d/m/Y H:i" }}{% else %}Evento todo{% endif %}</h2>
   <div class="faixa-item">
     <h3>Vendidos</h3>
     <p class="faixa-valor">{{ ind.vendidos }} <span class="faixa-de">de {{ ind.capacidade }}</span></p>
@@ -27,7 +27,7 @@
     <p class="apoio">{% if escolhida %}ingressos desta sessão{% else %}ingressos + kits{% endif %}, pagos − reembolsos{% if ind.devolvido %} ({{ ind.devolvido }} devolvidos){% endif %}</p>
   </div>
 </section>
-<p class="apoio faixa-legenda" id="painel-atualizado" data-atualizar="60">{% if escolhida %}Sessão de {{ escolhida.inicio|date:"D d/m · H:i" }}{% else %}Evento todo{% endif %} · atualizado às {{ agora|time:"H:i" }} · atualiza a cada minuto</p>
+<p class="apoio faixa-legenda" id="painel-atualizado" data-atualizar="60">{% if escolhida %}Sessão de {{ escolhida.inicio|date:"d/m/Y H:i" }}{% else %}Evento todo{% endif %} · atualizado às {{ agora|time:"H:i" }} · atualiza a cada minuto</p>
 
 <p class="situacao-vendas">
   <span>Página <span class="selo selo-{{ evento.status }}">{{ evento.get_status_display }}</span>{% if evento.visibilidade == "privado" %} só por link{% endif %}</span>
@@ -64,7 +64,7 @@
       <li{% if d.hoje %} class="hoje"{% endif %}>
         <span class="barra-valor">{{ d.n }}</span>
         <span class="barra" style="height: {{ d.altura }}%"></span>
-        <span class="barra-dia">{{ d.dia|date:"d/m" }}</span>
+        <span class="barra-dia">{{ d.dia|date:"d/m/Y" }}</span>
       </li>
       {% endfor %}
     </ol>

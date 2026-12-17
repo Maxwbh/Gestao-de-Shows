@@ -137,12 +137,12 @@
       <div class="grade-2">
         <div class="campo">
           <label for="venda_inicio">Início das vendas</label>
-          <input type="datetime-local" id="venda_inicio" name="venda_inicio" value="{{ form.venda_inicio }}" {% if erros.venda_inicio %}aria-invalid="true"{% endif %}>
+          <input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="venda_inicio" name="venda_inicio" value="{{ form.venda_inicio }}" {% if erros.venda_inicio %}aria-invalid="true"{% endif %}>
           {% if erros.venda_inicio %}<p class="erro">{{ erros.venda_inicio }}</p>{% endif %}
         </div>
         <div class="campo">
           <label for="venda_fim">Fim das vendas</label>
-          <input type="datetime-local" id="venda_fim" name="venda_fim" value="{{ form.venda_fim }}" {% if erros.venda_fim %}aria-invalid="true"{% endif %}>
+          <input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="venda_fim" name="venda_fim" value="{{ form.venda_fim }}" {% if erros.venda_fim %}aria-invalid="true"{% endif %}>
           {% if erros.venda_fim %}<p class="erro">{{ erros.venda_fim }}</p>{% endif %}
         </div>
       </div>
@@ -169,7 +169,7 @@
         <thead><tr><th>Sessão</th><th>Local</th><th>Capacidade</th><th>Ingressos à venda</th><th>Meias (máx.)</th></tr></thead>
         <tbody>
         {% for r in resumo %}
-          <tr><td>{{ r.sessao.inicio|date:"D d/m · H:i" }}</td><td>{{ r.local.nome }}</td><td>{{ r.capacidade }}</td><td>{{ r.a_venda }}</td><td>{{ r.meias }}</td></tr>
+          <tr><td>{{ r.sessao.inicio|date:"d/m/Y H:i" }}</td><td>{{ r.local.nome }}</td><td>{{ r.capacidade }}</td><td>{{ r.a_venda }}</td><td>{{ r.meias }}</td></tr>
         {% endfor %}
         </tbody>
       </table>

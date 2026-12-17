@@ -37,7 +37,7 @@
         </div>
         <div class="campo">
           <label for="valido_ate">Válido até</label>
-          <input type="datetime-local" id="valido_ate" name="valido_ate" value="{{ form.valido_ate }}" {% if erros.valido_ate %}aria-invalid="true"{% endif %}>
+          <input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="valido_ate" name="valido_ate" value="{{ form.valido_ate }}" {% if erros.valido_ate %}aria-invalid="true"{% endif %}>
           {% if erros.valido_ate %}<p class="erro">{{ erros.valido_ate }}</p>{% else %}<p class="apoio">Vazio = até o fim das vendas</p>{% endif %}
         </div>
       </div>

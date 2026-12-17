@@ -26,7 +26,7 @@
     <select id="filtro-sessao" name="sessao">
       <option value=""{% if not escolhida %} selected{% endif %}>Todas as sessões · {{ lugares.vendidos }}/{{ lugares.capacidade }} vendidos</option>
       {% for c in chips %}
-      <option value="{{ c.sessao.pk }}"{% if escolhida == c.sessao %} selected{% endif %}>{{ c.sessao.inicio|date:"D d/m · H:i" }} · {{ c.texto }} vendidos</option>
+      <option value="{{ c.sessao.pk }}"{% if escolhida == c.sessao %} selected{% endif %}>{{ c.sessao.inicio|date:"d/m/Y H:i" }} · {{ c.texto }} vendidos</option>
       {% endfor %}
     </select>
     <button class="botao-secundario filtro-sessao-ver">Ver</button>

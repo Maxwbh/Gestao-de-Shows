@@ -17,7 +17,7 @@
   <p><a class="botao" href="{% url 'pedidos:meus_ingressos' %}">Ver meus ingressos</a></p>
 
   {% for g in grupos %}
-  <h2 class="confirmado-sessao">{{ g.sessao.evento.nome }}<br><span class="apoio">{{ g.sessao.inicio|date:"D d/m · H:i" }} · {{ g.sessao.local.nome }}</span></h2>
+  <h2 class="confirmado-sessao">{{ g.sessao.evento.nome }}<br><span class="apoio">{{ g.sessao.inicio|date:"d/m/Y H:i" }} · {{ g.sessao.local.nome }}</span></h2>
   <ul class="lista-ingressos">
     {% for i in g.itens %}
     <li class="cartao">

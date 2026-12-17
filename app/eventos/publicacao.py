@@ -15,6 +15,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from comum import datas
 from configuracoes.models import ContaRecebimento
 from ingressos.models import TipoIngresso
 from kits.models import Kit
@@ -33,11 +34,11 @@ def _fuso(evento):
 
 
 def _dm(dt, evento):
-    return dt.astimezone(_fuso(evento)).strftime("%d/%m")
+    return datas.exibir_data(dt, _fuso(evento))
 
 
 def _dmh(dt, evento):
-    return dt.astimezone(_fuso(evento)).strftime("%d/%m às %H:%M")
+    return datas.exibir(dt, _fuso(evento))
 
 
 def auditar(usuario, acao, evento, depois=None, antes=None):
@@ -264,14 +265,11 @@ ESCOLHAS_VENDA = ("fechada", "abrir", "por_data")
 
 
 def _local(dt, evento):
-    return dt.astimezone(_fuso(evento)).strftime("%Y-%m-%dT%H:%M") if dt else ""
+    return datas.exibir(dt, _fuso(evento))
 
 
 def _ler_data_hora(texto, evento):
-    try:
-        return datetime.fromisoformat(texto).replace(tzinfo=_fuso(evento)) if texto else None
-    except ValueError:
-        return None
+    return datas.ler_data_hora(texto, _fuso(evento))
 
 
 def formulario(evento):

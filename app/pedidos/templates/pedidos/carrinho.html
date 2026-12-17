@@ -20,7 +20,7 @@
     {% for evento, sessao, linhas in resumo.grupos %}
     <section class="cartao grupo-carrinho" aria-labelledby="g{{ forloop.counter }}">
       <h2 id="g{{ forloop.counter }}">{{ evento.nome }}</h2>
-      <p class="apoio">{{ sessao.inicio|date:"l, d/m/Y · H:i" }} · {{ sessao.local.nome }}</p>
+      <p class="apoio">{{ sessao.inicio|date:"d/m/Y H:i" }} · {{ sessao.local.nome }}</p>
       <ul class="lista-itens">
         {% for l in linhas %}
         <li>

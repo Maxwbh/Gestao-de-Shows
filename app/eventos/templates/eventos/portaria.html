@@ -6,7 +6,7 @@
 <section class="cartao-secao">
   <h2>Equipe da portaria neste evento</h2>
   {% if fim %}
-  <p class="apoio">O acesso de cada pessoa termina 24 h depois da última sessão: {{ fim|date:"D d/m/Y \à\s H:i" }}. Revogar vale na próxima leitura, mesmo com a tela aberta. No MVP há uma entrada; portões ficam para a Release 2.</p>
+  <p class="apoio">O acesso de cada pessoa termina 24 h depois da última sessão: {{ fim|date:"d/m/Y H:i" }}. Revogar vale na próxima leitura, mesmo com a tela aberta. No MVP há uma entrada; portões ficam para a Release 2.</p>
   {% else %}
   <p class="aviso aviso-warning">Defina a data e o local do evento para montar a equipe da portaria.</p>
   {% endif %}
@@ -21,9 +21,9 @@
         <td><strong>{{ li.acesso.usuario.nome }}</strong><br><small class="apoio">{{ li.acesso.usuario.email }}</small></td>
         <td>{{ li.acesso.portao|default:"Entrada principal" }}</td>
         <td>
-          {% if li.situacao == "ativo" %}<span class="selo selo-aberta">Ativo</span><br><small class="apoio">até {{ li.acesso.valido_ate|date:"d/m H:i" }}</small>
-          {% elif li.situacao == "expirado" %}<span class="selo">Expirado</span><br><small class="apoio">em {{ li.acesso.valido_ate|date:"d/m H:i" }}</small>
-          {% else %}<span class="selo selo-cancelado">Revogado</span><br><small class="apoio">{{ li.acesso.revogado_em|date:"d/m H:i" }}{% if li.acesso.revogado_por %} por {{ li.acesso.revogado_por.nome }}{% endif %}</small>{% endif %}
+          {% if li.situacao == "ativo" %}<span class="selo selo-aberta">Ativo</span><br><small class="apoio">até {{ li.acesso.valido_ate|date:"d/m/Y H:i" }}</small>
+          {% elif li.situacao == "expirado" %}<span class="selo">Expirado</span><br><small class="apoio">em {{ li.acesso.valido_ate|date:"d/m/Y H:i" }}</small>
+          {% else %}<span class="selo selo-cancelado">Revogado</span><br><small class="apoio">{{ li.acesso.revogado_em|date:"d/m/Y H:i" }}{% if li.acesso.revogado_por %} por {{ li.acesso.revogado_por.nome }}{% endif %}</small>{% endif %}
         </td>
         <td>
           {% if li.situacao == "ativo" %}
@@ -63,10 +63,10 @@
 
 <section class="cartao-secao">
   <h2>Entrada por sessão</h2>
-  <p class="apoio">Válidos = ingressos emitidos e aptos. Recusas (outra sessão, já utilizado, cancelado, inválido, meia recusada) não somam na presença. Atualizado às {{ agora|time:"H:i:s" }}.</p>
+  <p class="apoio">Válidos = ingressos emitidos e aptos. Recusas (outra sessão, já utilizado, cancelado, inválido, meia recusada) não somam na presença. Atualizado às {{ agora|time:"H:i" }}.</p>
   {% for li in presenca %}
   <div class="ocupacao">
-    <p><strong>{{ li.sessao.inicio|date:"D d/m · H:i" }}</strong> <span class="apoio">{{ li.sessao.evento_local.local.nome }}</span></p>
+    <p><strong>{{ li.sessao.inicio|date:"d/m/Y H:i" }}</strong> <span class="apoio">{{ li.sessao.evento_local.local.nome }}</span></p>
     <p class="apoio">{{ li.presentes }} presente{{ li.presentes|pluralize }} de {{ li.validos }} válido{{ li.validos|pluralize }} · {{ li.faltam }} ainda não entr{{ li.faltam|pluralize:"ou,aram" }} · {{ li.recusas }} recusa{{ li.recusas|pluralize }}</p>
     <div class="barra-ocupacao" role="progressbar" aria-valuenow="{{ li.percentual }}" aria-valuemin="0" aria-valuemax="100" aria-label="Presença"><span style="width: {{ li.percentual }}%"></span></div>
   </div>
@@ -84,8 +84,8 @@
     <tbody>
     {% for o in ocorrencias %}
       <tr>
-        <td>{{ o.ocorrida_em|date:"d/m H:i:s" }}</td>
-        <td>{{ o.sessao.inicio|date:"D d/m · H:i" }}</td>
+        <td>{{ o.ocorrida_em|date:"d/m/Y H:i" }}</td>
+        <td>{{ o.sessao.inicio|date:"d/m/Y H:i" }}</td>
         <td>{% if o.ingresso %}<code>{{ o.ingresso.codigo_curto }}</code>{% else %}—{% endif %}</td>
         <td>{{ o.get_motivo_display }}{% if o.detalhe %}<br><small class="apoio">{{ o.detalhe }}</small>{% endif %}</td>
         <td>{{ o.operador.nome }}{% if o.leitor %}<br><small class="apoio">{{ o.leitor.nome }}</small>{% endif %}</td>

@@ -25,7 +25,7 @@
 - **Regerar** abre um diálogo com o efeito: o código antigo fica **Finalizado** e não aceita novos usos; os usos já feitos e os ingressos emitidos continuam válidos; um código novo, com os usos restantes, vai para a conta do titular, que recebe e-mail.
 - **Motivo** obrigatório; sem ele, o botão "Regerar cupom" fica desativado.
 - Uso em pedido aguardando pagamento já conta como usado (fica reservado). Com o código antigo: se o pedido for pago, o uso vale; se expirar, o uso volta para o código novo.
-- O código antigo mostra "Finalizado · substituído por <novo código> em DD/MM por <usuário>"; em "Meus kits" ([HU-164](HU-164-cupons-do-kit.md)) o titular vê o antigo como Finalizado e o novo como Disponível.
+- O código antigo mostra "Finalizado · substituído por <novo código> em dd/mm/aaaa por <usuário>"; em "Meus kits" ([HU-164](HU-164-cupons-do-kit.md)) o titular vê o antigo como Finalizado e o novo como Disponível.
 - Só cupom com usos restantes pode ser regerado; Esgotado, Expirado, Cancelado e Finalizado não mostram o botão.
 - A regeração fica na auditoria ([HU-113](../EP12-administracao-do-sistema-e-lgpd/HU-113-trilha-de-auditoria.md)) com quem fez, a hora, o motivo, o código antigo e o novo.
 

@@ -58,9 +58,9 @@ Então o pedido sai por R$ 0,00 e a etapa Pagamento mostra só o resumo e o bot�
 E o ingresso de domingo aparece "Disponível" em Meus ingressos, com "Abrir ingresso"
 
 Cenário: Link do cupom antes da abertura da venda de ingressos
-Dado a venda de ingressos agendada para 10/11 às 10:00
+Dado a venda de ingressos agendada para 10/11/2026 10:00
 Quando o titular abre o link do cupom em 25/10
-Então a tela mostra "A venda de ingressos abre em 10/11 às 10:00; use o cupom na tela de compra"
+Então a tela mostra "A venda de ingressos abre em 10/11/2026 10:00; use o cupom na tela de compra"
 E o cupom continua Disponível
 
 Cenário: Link do cupom sem estar logado

@@ -11,7 +11,7 @@
     {% for s in sessoes %}
     <label class="opcao-sessao">
       <input type="radio" name="sessao" value="{{ s.pk }}"{% if s == sugerida %} checked{% endif %} required>
-      <span><strong>{{ s.inicio|date:"D d/m/Y · H:i" }}</strong><br><small class="apoio">{{ s.evento_local.local.nome }}{% if s.abertura_portoes %} · portões {{ s.abertura_portoes|date:"H:i" }}{% endif %}</small></span>
+      <span><strong>{{ s.inicio|date:"d/m/Y H:i" }}</strong><br><small class="apoio">{{ s.evento_local.local.nome }}{% if s.abertura_portoes %} · portões {{ s.abertura_portoes|date:"H:i" }}{% endif %}</small></span>
     </label>
     {% endfor %}
   </fieldset>

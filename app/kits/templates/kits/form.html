@@ -5,7 +5,7 @@
 <header class="cartao-secao">
   <h1>{% if kit %}{{ kit.nome }}{% else %}Novo kit{% endif %}</h1>
   <p><strong>{{ evento.nome }}</strong> ·
-    {% for li in sessoes_evento %}{{ li.sessao.inicio|date:"D d/m/Y H:i" }}{% if not forloop.last %} e {% endif %}{% empty %}Data e local a definir{% endfor %}
+    {% for li in sessoes_evento %}{{ li.sessao.inicio|date:"d/m/Y H:i" }}{% if not forloop.last %} e {% endif %}{% empty %}Data e local a definir{% endfor %}
     · {% if resumo.inteira %}Inteira {{ resumo.inteira }}{% else %}Ingresso ainda não cadastrado{% endif %}</p>
   <p class="apoio">{{ evento.get_status_display }} · venda de ingressos {% if resumo.ingressos_abertos %}aberta{% elif resumo.ingressos_em %}agendada para {{ resumo.ingressos_em }}{% else %}fechada{% endif %}</p>
 </header>
@@ -24,7 +24,7 @@
         <h2 id="titulo-revisao">Revisão antes de salvar</h2>
         <dl class="leitura-linhas">
           <div><dt>Evento</dt><dd>{{ evento.nome }}</dd></div>
-          <div><dt>Sessões</dt><dd>{% for li in sessoes_evento %}{{ li.sessao.inicio|date:"d/m H:i" }}{% if not forloop.last %}, {% endif %}{% empty %}Data e local a definir; os cupons valem em qualquer sessão cadastrada depois{% endfor %}</dd></div>
+          <div><dt>Sessões</dt><dd>{% for li in sessoes_evento %}{{ li.sessao.inicio|date:"d/m/Y H:i" }}{% if not forloop.last %}, {% endif %}{% empty %}Data e local a definir; os cupons valem em qualquer sessão cadastrada depois{% endfor %}</dd></div>
           <div><dt>Preço</dt><dd>{{ resumo.preco }} · {{ resumo.quantidade }} kits</dd></div>
           <div><dt>Cupons</dt><dd>{{ resumo.cupons }} por kit: {{ resumo.composicao }}</dd></div>
           {% if resumo.maximo %}<div><dt>Desconto máx.</dt><dd>{{ resumo.maximo }} por kit</dd></div>{% endif %}
@@ -119,16 +119,16 @@
           <fieldset class="kit-periodo"{% if com_vendas %} disabled{% endif %}>
             <legend>Período de venda do kit</legend>
             <p class="apoio">Opcional. Vazio = segue a venda de kits do evento.</p>
-            <div class="campo"><label for="venda_inicio">Início</label><input type="datetime-local" id="venda_inicio" name="venda_inicio" value="{{ f.venda_inicio }}"></div>
-            <div class="campo"><label for="venda_fim">Fim</label><input type="datetime-local" id="venda_fim" name="venda_fim" value="{{ f.venda_fim }}"></div>
+            <div class="campo"><label for="venda_inicio">Início</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="venda_inicio" name="venda_inicio" value="{{ f.venda_inicio }}"></div>
+            <div class="campo"><label for="venda_fim">Fim</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="venda_fim" name="venda_fim" value="{{ f.venda_fim }}"></div>
             {% if erros.venda %}<p class="erro">{{ erros.venda }}</p>{% endif %}
           </fieldset>
           <fieldset class="kit-periodo"{% if com_vendas %} disabled{% endif %}>
             <legend>Período de uso dos cupons</legend>
             <label class="pilula"><input type="radio" name="uso" value="sem_prazo"{% if f.uso != "entre" %} checked{% endif %}> Até o fim da venda de ingressos</label>
             <label class="pilula"><input type="radio" name="uso" value="entre"{% if f.uso == "entre" %} checked{% endif %}> Definir início e/ou fim</label>
-            <div class="campo"><label for="uso_de">De</label><input type="datetime-local" id="uso_de" name="uso_de" value="{{ f.uso_de }}"></div>
-            <div class="campo"><label for="uso_ate">Até</label><input type="datetime-local" id="uso_ate" name="uso_ate" value="{{ f.uso_ate }}"></div>
+            <div class="campo"><label for="uso_de">De</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="uso_de" name="uso_de" value="{{ f.uso_de }}"></div>
+            <div class="campo"><label for="uso_ate">Até</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="uso_ate" name="uso_ate" value="{{ f.uso_ate }}"></div>
             {% if erros.uso %}<p class="erro">{{ erros.uso }}</p>{% endif %}
           </fieldset>
         </div>

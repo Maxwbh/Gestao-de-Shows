@@ -5,7 +5,6 @@ ingresso: tipos de meia aceitos, regra de preço e máximo por sessão (vazio =
 sem limite). O ingresso vale igual para todas as sessões do evento.
 """
 from dataclasses import dataclass, field
-from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
 
@@ -13,6 +12,7 @@ from django.db import transaction
 from django.db.models import Max
 
 from cadastros.models import TipoEntrada
+from comum import datas
 from eventos.models import EventoLocal, Sessao
 
 from .models import EstoqueSessao, TipoIngresso, TipoIngressoEntrada
@@ -133,8 +133,8 @@ def formulario_do_ingresso(tipo):
         "quantidade_por_sessao": str(tipo.quantidade_por_sessao or ""),
         "limite_por_pedido": str(tipo.limite_por_pedido),
         "periodo": "datas" if tipo.venda_inicio or tipo.venda_fim else "janela",
-        "venda_inicio": tipo.venda_inicio.astimezone(fuso).strftime("%Y-%m-%dT%H:%M") if tipo.venda_inicio else "",
-        "venda_fim": tipo.venda_fim.astimezone(fuso).strftime("%Y-%m-%dT%H:%M") if tipo.venda_fim else "",
+        "venda_inicio": datas.exibir(tipo.venda_inicio, fuso),
+        "venda_fim": datas.exibir(tipo.venda_fim, fuso),
         "visivel": tipo.visivel,
     }
 
@@ -162,10 +162,7 @@ def _inteiro(texto, minimo=1):
 
 
 def _data_hora(texto, fuso):
-    try:
-        return datetime.fromisoformat(texto).replace(tzinfo=ZoneInfo(fuso))
-    except (TypeError, ValueError):
-        return None
+    return datas.ler_data_hora(texto, fuso)
 
 
 def validar(evento, form):

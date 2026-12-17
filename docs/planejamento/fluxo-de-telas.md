@@ -135,7 +135,7 @@ Regras gerais do assistente:
 │ │ Portões [15:45]  Local * [UNIFEMM ▾]  vende até 520          │ │
 │ └──────────────────────────────────────────────────────────────┘ │
 │ ┌ Sessão 2 ─────────────────────────────── [Duplicar] [Remover]┐ │
-│ │ Data * [Dom 20/12/2026] Início * [16:30] Término [18:30]     │ │
+│ │ Data * [20/12/2026] Início * [16:30] Término [18:30]         │ │
 │ │ Portões [15:45]  Local * [Sede ▾]  vende até 100             │ │
 │ └──────────────────────────────────────────────────────────────┘ │
 │ [+ Adicionar sessão]                                             │
@@ -182,9 +182,9 @@ Regras gerais do assistente:
 │ │                                  [Cancelar] [Salvar ingresso] ││
 │ └───────────────────────────────────────────────────────────────┘│
 │ Resumo por sessão                                                │
-│ Sessão (local)        Capacidade  À venda   Meias (máx.)         │
-│ Sáb 19/12 16:30 UNIFEMM   520       520     sem limite           │
-│ Dom 20/12 16:30 Sede      100       100     sem limite           │
+│ Sessão (local)            Cap.    À venda Meias (máx.)           │
+│ 19/12/2026 16:30 UNIFEMM  520     520     sem limite             │
+│ 20/12/2026 16:30 Sede     100     100     sem limite             │
 ├──────────────────────────────────────────────────────────────────┤
 │ [← Voltar]                 [Pré-visualizar]        [Próximo →]   │
 └──────────────────────────────────────────────────────────────────┘
@@ -204,7 +204,7 @@ Regras gerais do assistente:
 ├──────────────────────────────────────────────────────────────────┤
 │ Resumo                            Checklist (HU-143)             │
 │ [capa · 4 imagens] Festival 2026  Para publicar                  │
-│ 2 sessões: Sáb 19/12 e Dom 20/12  ✓ Nome e categoria             │
+│ 2 sessões: 19/12/2026 e 20/12/2026 ✓ Nome e categoria            │
 │ 16:30 · UNIFEMM (600 lugares)     ✓ Ao menos 1 imagem            │
 │ Inteira R$ 80,00 → R$ 72,00       ✓ Sessões e local              │
 │ Meia    R$ 40,00 (cupom não vale) Para abrir as vendas           │
@@ -244,8 +244,8 @@ Regras gerais do assistente:
 │ │ Festival Expressar 2026 — Além da Terra do Nunca             │ │
 │ │                        ▬ ● ● ●                               │ │
 │ └──────────────────────────────────────────────────────────────┘ │
-│ Sáb 19/12/2026 às 16:30 ·         ┌ Ingressos ──────────────────┐│
-│ Dom 20/12/2026 às 16:30           │ Ingressos a partir de 10/11 ││
+│ 19/12/2026 16:30 ·             ┌ Ingressos ──────────────────┐│
+│ 20/12/2026 16:30               │ A partir de 10/11/2026 10:00││
 │ UNIFEMM — Auditório principal,    │ 1. Sessão: (•) Sáb ( ) Dom  ││
 │ Sete Lagoas/MG                    │ 2. Inteira ou Meia          ││
 │ Espetáculo de fim de ano…         │ Inteira R$ 80,00 → R$ 72,00 ││
@@ -270,7 +270,7 @@ Regras gerais do assistente:
 │  [Criar cupom] [Criar kit] [Painel do evento] [Convidar equipe]  │
 └──────────────────────────────────────────────────────────────────┘
 ```
-- Se a publicação foi agendada: "Seu evento será publicado em DD/MM às HH:MM", com `[Cancelar agendamento]`.
+- Se a publicação foi agendada: "Seu evento será publicado em dd/mm/aaaa hh:mm", com `[Cancelar agendamento]`.
 
 ---
 
@@ -457,10 +457,10 @@ flowchart TD
 ```
 ┌──────────────────────────────────────────────┐
 │ [capa]  Show Banda Y — Turnê 2027            │
-│ Seg, 15/03/2027 · 21:00 · Arena Centro, BH   │
+│ 15/03/2027 21:00 · Arena Centro, BH          │
 │ [📅 Adicionar à agenda] [↗ Compartilhar]     │
 ├──────────────────────────────────────────────┤
-│ Sessão: [Seg 15/03 · 21:00 ▾]                │
+│ Sessão: [15/03/2027 21:00 ▾]                 │
 │ Ingresso do espetáculo · lugar livre         │
 │ Inteira                  R$ 80,00  [− 1 +]   │
 │ Meia-entrada             R$ 40,00  [− 1 +]   │
@@ -497,13 +497,13 @@ flowchart TD
 │ ⏱ Seus ingressos estão reservados por 04:32  │
 │ ① Ingressos ✓ · ② Participantes · ③ Pagamento               │
 ├──────────────────────────────────────────────┤
-│ Ingresso 1 · Inteira · 15/03 21:00           │
+│ Ingresso 1 · Inteira · 15/03/2027 21:00      │
 │ [x] Usar meus dados                          │
 │ Nome [Maria Souza____]                       │
 │ E-mail [maria@...____]                       │
 │ Tamanho da camiseta * [M ▾]   (pergunta do evento)│
 │                                              │
-│ Ingresso 2 · Meia-entrada · 15/03 21:00      │
+│ Ingresso 2 · Meia-entrada · 15/03/2027 21:00 │
 │ Nome [__________]                            │
 │ E-mail [__________]                          │
 │ ⚠ Meia-entrada: leve o documento que comprove│
@@ -561,7 +561,7 @@ flowchart TD
 │ Enviamos os ingressos para cada participante.│
 │                                              │
 │ ┌ Maria Souza · Inteira ───────────────────┐ │
-│ │ ▢▢▢ QR Code     Show Banda Y · 15/03 21h │ │
+│ │ ▢▢▢ QR Code Banda Y · 15/03/2027 21:00   │ │
 │ │ [Baixar PDF] [Adicionar à carteira]      │ │
 │ └──────────────────────────────────────────┘ │
 │ ┌ João Lima · Meia-entrada ────────────────┐ │

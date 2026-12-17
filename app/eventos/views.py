@@ -5,7 +5,6 @@ As telas funcionam sem JavaScript: cada botão envia o formulário com uma ``aca
 e a tela volta com o que foi digitado. O HTMX entra depois, só
 para evitar recarregar a página inteira.
 """
-from datetime import date, datetime, time
 from urllib.parse import urlencode
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -21,6 +20,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from cadastros.models import Local
+from comum import datas
 from comunicacao.avisos import cupons_de_kit_ilimitados, usos_de_cupons_disponiveis
 from contas.permissoes import eventos_visiveis, exige
 
@@ -186,7 +186,7 @@ def _linhas_do_banco(evento):
             linhas.append(
                 {
                     "id": str(s.pk),
-                    "data": ini.date().isoformat(),
+                    "data": datas.exibir_data(ini),
                     "inicio": ini.strftime("%H:%M"),
                     "termino": s.termino.astimezone(fuso).strftime("%H:%M") if s.termino else "",
                     "abertura_portoes": s.abertura_portoes.astimezone(fuso).strftime("%H:%M") if s.abertura_portoes else "",
@@ -212,10 +212,7 @@ def _linhas_do_post(post):
 
 
 def _ler(texto, tipo):
-    try:
-        return date.fromisoformat(texto) if tipo == "data" else time.fromisoformat(texto)
-    except ValueError:
-        return None
+    return datas.ler_data(texto) if tipo == "data" else datas.ler_hora(texto)
 
 
 def _para_servico(linhas):
@@ -616,10 +613,8 @@ def cupom(request, pk, cupom_pk=None):
                     messages.success(request, f"Cupom {salvo.codigo} salvo: {rapido.descricao(salvo)}.")
                     return _ir("revisar", evento)
     valor = None if erros.get("valor") else rapido.ing.ler_dinheiro(form["valor"])
-    try:
-        validade = datetime.fromisoformat(form["valido_ate"]).strftime("%d/%m/%Y às %H:%M") if form["valido_ate"] else ""
-    except ValueError:
-        validade = ""
+    lida = datas.ler_data_hora(form["valido_ate"], evento.fuso_horario)
+    validade = datas.exibir(lida) if lida else ""
     return render(request, "eventos/assistente_cupom.html", {
         "evento": evento, "form": form, "erros": erros, "existente": existente, "tipos": rapido.TIPOS.items(),
         "vale_para": rapido.Cupom.ValePara.choices,

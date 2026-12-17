@@ -41,7 +41,7 @@ const [base, saida] = process.argv.slice(2);
 
   // Erros: sessão repetida e capacidade acima do local.
   await p.click('button[value=adicionar]');
-  await p.fill('#s2-data', '2026-12-19');
+  await p.fill('#s2-data', '19/12/2026');
   await p.fill('#s2-inicio', '16:30');
   await p.selectOption('#s2-local', { label: 'Sede da Expressar — Sala de espetáculos · Sete Lagoas/MG · 120 lugares' });
   if (await p.locator('#limites[open]').count() === 0) await p.click('#limites > summary');
@@ -75,9 +75,9 @@ const [base, saida] = process.argv.slice(2);
   await p.screenshot({ path: `${saida}/APP-33-efeito-da-publicacao.png` });
   // Publicação agendada (HU-147) e Só por link (HU-148), sem salvar: o efeito acompanha pelo HTMX.
   const amanha = new Date(Date.now() + 86400000);
-  const dia = `${amanha.getFullYear()}-${String(amanha.getMonth() + 1).padStart(2, '0')}-${String(amanha.getDate()).padStart(2, '0')}`;
+  const dia = `${String(amanha.getDate()).padStart(2, '0')}/${String(amanha.getMonth() + 1).padStart(2, '0')}/${amanha.getFullYear()}`;
   await p.check('input[name=publicacao][value=agendar]');
-  await p.fill('#publicar_em', `${dia}T09:00`);
+  await p.fill('#publicar_em', `${dia} 09:00`);
   const efeitoAgendado = p.waitForResponse((r) => r.url().includes('/efeito/'));
   await p.check('input[name=visibilidade][value=privado]');
   await efeitoAgendado;

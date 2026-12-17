@@ -46,7 +46,7 @@ Esquema do Cenário: Sessões do evento no assistente
   Dado o local "UNIFEMM — Auditório principal" com capacidade máxima de 600
   E o local "Sede da Expressar — Sala de espetáculos" com capacidade máxima de 120
   E o evento com capacidade de 520 no UNIFEMM e de 100 na Sede
-  E a Sessão 1 em 19/12/2026 às 16:30 no UNIFEMM
+  E a Sessão 1 em 19/12/2026 16:30 no UNIFEMM
   Quando cadastro a sessão de "<data>" às "<inicio>" no local "<local>"
   Então vejo "<resultado>"
 

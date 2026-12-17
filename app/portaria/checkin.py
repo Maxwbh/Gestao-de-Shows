@@ -96,11 +96,11 @@ class Resultado:
 
 
 def _hora(dt):
-    return date_format(timezone.localtime(dt), "H:i:s")
+    return date_format(timezone.localtime(dt), "H:i")
 
 
 def _sessao_texto(sessao):
-    return date_format(timezone.localtime(sessao.inicio), "D d/m · H:i")
+    return date_format(timezone.localtime(sessao.inicio), "d/m/Y H:i")
 
 
 def _carregar(codigo):

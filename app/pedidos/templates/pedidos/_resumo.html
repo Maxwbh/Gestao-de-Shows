@@ -6,7 +6,7 @@
   <tr>
     <td>
       <strong>{{ i.tipo_ingresso.nome }} · {{ i.tipo_entrada.nome }}</strong><br>
-      <span class="apoio">{{ i.sessao.evento.nome }} · {{ i.sessao.inicio|date:"D d/m · H:i" }}</span>
+      <span class="apoio">{{ i.sessao.evento.nome }} · {{ i.sessao.inicio|date:"d/m/Y H:i" }}</span>
       {% if i.participante_nome %}<br><span class="apoio">{{ i.participante_nome }}</span>{% endif %}
       {% for u in i.usos_cupom.all %}<br><span class="apoio">Cupom {{ u.cupom.codigo }} −R$ {{ u.valor_desconto|floatformat:"2g" }}</span>{% endfor %}
     </td>

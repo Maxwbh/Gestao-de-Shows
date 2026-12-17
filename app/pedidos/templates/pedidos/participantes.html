@@ -12,7 +12,7 @@
     <div>
       {% for i in linhas %}
       <fieldset class="cartao participante">
-        <legend>Ingresso {{ forloop.counter }} · {{ i.tipo_entrada.nome }} · {{ i.sessao.inicio|date:"d/m H:i" }}</legend>
+        <legend>Ingresso {{ forloop.counter }} · {{ i.tipo_entrada.nome }} · {{ i.sessao.inicio|date:"d/m/Y H:i" }}</legend>
         <p class="apoio">{{ i.sessao.evento.nome }} · {{ i.tipo_ingresso.nome }}{% if forloop.first %} · preenchido com os dados da sua conta{% endif %}</p>
         <div class="grade-2">
           <div class="campo">

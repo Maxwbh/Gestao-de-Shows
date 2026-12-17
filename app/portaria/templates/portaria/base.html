@@ -15,7 +15,7 @@
   {% if evento and sessao %}
   <section class="portaria-cabecalho" aria-label="Sessão de trabalho">
     <p class="portaria-evento"><strong>{{ evento.nome }}</strong></p>
-    <p>{{ sessao.inicio|date:"D d/m · H:i" }} · {{ sessao.evento_local.local.nome }}
+    <p>{{ sessao.inicio|date:"d/m/Y H:i" }} · {{ sessao.evento_local.local.nome }}
       <a href="{% url 'portaria:sessao' evento.pk %}" class="portaria-trocar">Trocar sessão</a></p>
     {% if presenca %}
     <p class="portaria-presenca"><strong>{{ presenca.presentes }}</strong> presente{{ presenca.presentes|pluralize }} de {{ presenca.validos }} válidos · {{ presenca.percentual }}%</p>

@@ -114,11 +114,11 @@ class Validacao(ComSessoes):
         self.assertEqual(ing.validar(self.e, self.form(max_meias_por_sessao="208")).avisos, [])  # 40% de 520
 
     def test_datas_proprias(self):
-        r = ing.validar(self.e, self.form(periodo="datas", venda_inicio="2026-12-10T10:00", venda_fim="2026-12-09T10:00"))
+        r = ing.validar(self.e, self.form(periodo="datas", venda_inicio="10/12/2026 10:00", venda_fim="2026-12-09T10:00"))
         self.assertEqual(r.erros, {"venda_fim": "O fim das vendas precisa ser depois do início"})
-        r = ing.validar(self.e, self.form(periodo="datas", venda_inicio="2026-12-10T10:00", venda_fim="2026-12-19T12:00"))
+        r = ing.validar(self.e, self.form(periodo="datas", venda_inicio="10/12/2026 10:00", venda_fim="2026-12-19T12:00"))
         t = ing.salvar(self.e, r)
-        self.assertEqual(ing.formulario_do_ingresso(t)["venda_inicio"], "2026-12-10T10:00")
+        self.assertEqual(ing.formulario_do_ingresso(t)["venda_inicio"], "10/12/2026 10:00")
 
     def test_editar_tira_meia(self):
         t = ing.salvar(self.e, ing.validar(self.e, self.form()))

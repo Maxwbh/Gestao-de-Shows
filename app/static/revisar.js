@@ -18,10 +18,11 @@
     form.querySelectorAll("[data-selo]").forEach(function (selo) {
       var nome = selo.getAttribute("data-selo"), escolha = marcado(nome);
       var inicio = form.elements[nome.replace("_escolha", "_inicio")];
-      var jaComecou = inicio && inicio.value && new Date(inicio.value) <= new Date();
+      var m = inicio && /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)$/.exec(inicio.value);
+      var jaComecou = m && new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5]) <= new Date();
       var podeAbrir = !selo.hasAttribute("data-sem-abrir");
       var texto = escolha === "abrir" ? (podeAbrir ? "Aberta" : "Fechada")
-        : escolha === "por_data" ? (!inicio || !inicio.value ? "Fechada" : jaComecou ? (podeAbrir ? "Aberta" : "Fechada") : "Agendada")
+        : escolha === "por_data" ? (!m ? "Fechada" : jaComecou ? (podeAbrir ? "Aberta" : "Fechada") : "Agendada")
         : escolha ? "Fechada" : selo.textContent;
       selo.textContent = texto;
       selo.className = "selo selo-" + texto.toLowerCase();
@@ -40,5 +41,6 @@
       : kits ? "Publicar e abrir venda de kits" : "Publicar evento";
   }
   form.addEventListener("change", atualizar);
+  form.addEventListener("input", atualizar);
   atualizar();
 })();

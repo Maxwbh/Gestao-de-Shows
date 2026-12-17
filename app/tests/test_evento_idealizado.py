@@ -80,7 +80,7 @@ class AvisoDataELocalDefinidos(ComEventoIdealizado):
         self.assertIn(("Data e local definidos: os titulares de kit recebem um e-mail com a novidade", False), r.avisos)
         self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["bia@exemplo.test", "caio@exemplo.test"])
         self.assertEqual(mail.outbox[0].subject, "Festival Expressar 2027: data e local definidos")
-        self.assertIn("20/03/2027 às 19:00 · UNIFEMM", mail.outbox[0].body)
+        self.assertIn("20/03/2027 19:00 · UNIFEMM", mail.outbox[0].body)
         self.assertEqual(EnvioEmail.objects.filter(situacao=EnvioEmail.Situacao.ENVIADO).count(), 2)
 
         with self.captureOnCommitCallbacks(execute=True):

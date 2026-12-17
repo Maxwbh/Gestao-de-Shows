@@ -6,12 +6,11 @@ ficam em "Mais opções". O código é único sem diferenciar maiúsculas.
 """
 import secrets
 from dataclasses import dataclass, field
-from datetime import datetime
-from zoneinfo import ZoneInfo
 
 from django.db import IntegrityError, transaction
 from django.utils.text import slugify
 
+from comum import datas
 from comum.models import TipoDesconto
 from ingressos import servicos as ing
 
@@ -55,7 +54,7 @@ def formulario(evento, cupom=None):
         else ing.dinheiro(valor),
         "vale_para": cupom.vale_para,
         "limite_usos": str(cupom.limite_usos or ""),
-        "valido_ate": cupom.valido_ate.astimezone(ZoneInfo(evento.fuso_horario)).strftime("%Y-%m-%dT%H:%M")
+        "valido_ate": datas.exibir(cupom.valido_ate, evento.fuso_horario)
         if cupom.valido_ate else "",
     }
 
@@ -144,10 +143,9 @@ def validar(evento, form, cupom=None):
     ate = (form.get("valido_ate") or "").strip()
     d["valido_ate"] = None
     if ate:
-        try:
-            d["valido_ate"] = datetime.fromisoformat(ate).replace(tzinfo=ZoneInfo(evento.fuso_horario))
-        except ValueError:
-            erros["valido_ate"] = "Data inválida"
+        d["valido_ate"] = datas.ler_data_hora(ate, evento.fuso_horario)
+        if d["valido_ate"] is None:
+            erros["valido_ate"] = "Data inválida: use dd/mm/aaaa hh:mm"
     return Leitura(erros, d)
 
 

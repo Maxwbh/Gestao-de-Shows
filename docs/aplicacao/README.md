@@ -35,7 +35,9 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Portaria do evento ([HU-176](../planejamento/historias/EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md), [HU-075](../planejamento/historias/EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)): aba do painel com a equipe (perfil Portaria, portão opcional, acesso até 24 h após a última sessão, revogar com auditoria), entrada por sessão e ocorrências | Feito |
 | 1 | Tela de check-in ([HU-070](../planejamento/historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md), [HU-071](../planejamento/historias/EP08-check-in-e-credenciamento/HU-071-check-in-manual.md), [HU-074](../planejamento/historias/EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md)): no celular, confirmar a sessão, ler o QR (câmera, leitor ou código), verde ou vermelho com o motivo, já utilizado com leitor e hora, meia com documento conferido, busca manual, consultar resultado após falha de conexão e teste do leitor | Feito, sem fila offline (Release 2) |
 
-São 406 testes automáticos, todos passando no CI.
+São 410 testes automáticos, todos passando no CI.
+
+**Data e hora.** Todas as telas, e-mails, PDFs e exportações mostram data e hora como **dd/mm/aaaa hh:mm**, em 24 horas (só data: dd/mm/aaaa; só hora: hh:mm), no fuso do evento. Os campos de data são de texto com máscara (`static/datas.js`), não os campos nativos do navegador, que seguem o idioma do aparelho e mostravam mm/dd e AM/PM. O servidor lê esse formato e, por compatibilidade, o ISO (`comum/datas.py`).
 
 ## Telas
 
@@ -179,7 +181,7 @@ A página pública (`/e/<slug>/`) abre o evento publicado, público ou só por l
 
 ![Página pública do evento](../assets/app/APP-18-pagina-do-evento.png)
 
-Quando a venda de ingressos tem data de fim antes do início da sessão (janela por data com fim, ou o período próprio do ingresso; com vários ingressos, o fim mais tarde), cada sessão mostra "Vendas até 12/03 às 18:00". Sem fim marcado, a venda vai até a sessão começar e nada aparece.
+Quando a venda de ingressos tem data de fim antes do início da sessão (janela por data com fim, ou o período próprio do ingresso; com vários ingressos, o fim mais tarde), cada sessão mostra "Vendas até 12/03/2027 18:00". Sem fim marcado, a venda vai até a sessão começar e nada aparece.
 
 Sem sessão, a página mostra "Data e local a definir" e "A data e o local serão anunciados depois da venda dos kits."; a vitrine lista esses eventos depois dos que já têm data.
 
@@ -395,6 +397,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_pagamento.py`](../../app/tests/test_pagamento.py) | Confirmação × expiração, aviso de pagamento e criação do Pix, com disputa entre conexões ([HU-050](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md), [HU-053](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md)) |
 | [`test_eventos.py`](../../app/tests/test_eventos.py) | Perfis (com a página Acesso negado), Meus eventos, etapas Básico e Data e local (cenários da HU-015); revisão de UX de T02 e T03 (ordem dos campos, Mais opções e limite recolhido) |
 | [`test_ingressos.py`](../../app/tests/test_ingressos.py) | Tipos de entrada iniciais, dinheiro em pt-BR, modelos e o que cada um carrega, validação e lista de ingressos, etapa Ingresso na tela (configurar agora ou depois, continuar salvando o formulário aberto, Mais opções aberto no erro) |
+| [`test_datas.py`](../../app/tests/test_datas.py) | Formato único dd/mm/aaaa hh:mm: exibição no fuso do evento, leitura do formato brasileiro e do ISO, recusa de mm/dd e AM/PM, formato padrão do Django e nenhuma tela com campo nativo de data ou outro formato |
 | [`test_compra.py`](../../app/tests/test_compra.py) | CPF, criar conta, bloqueio do login, redefinir senha, vitrine, carrinho do visitante e da conta, cupom por ingresso, reserva, participantes e política, voltar, expiração, Pix (QR, recusa, banco sem resposta, aviso assinado), pedido gratuito, compra confirmada com a situação real dos ingressos e Meus ingressos; Tenho um cupom no Pagamento: aplicar e remover atualizam o total e os usos, código inválido, usos confirmados no pagamento, bloqueado depois do Pix, cupom de 100% vira Confirmar ingresso, reserva vencida devolve os usos |
 | [`test_emissao.py`](../../app/tests/test_emissao.py) | QR assinado (adulterado é recusado), emissão com PDF e um e-mail por participante, repetição sem duplicar, falha no e-mail e na emissão com retomada, fila fora do ar, pedido gratuito, tela Ingresso para entrada, link do e-mail e acesso de outra conta |
 | [`test_evento_idealizado.py`](../../app/tests/test_evento_idealizado.py) | Evento só idealizado: usos de cupons disponíveis, e-mail "Data e local definidos" uma vez por titular (só com o evento publicado), "Venda de ingressos aberta" pelo botão e pela data (só a quem tem usos, uma vez), link com o cupom, retomada dos envios que falharam ou ficaram pendentes (até 5 tentativas), `Definir depois`, "Data e local a definir" na página, lista, revisão e vitrine |
