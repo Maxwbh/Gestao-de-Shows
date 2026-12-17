@@ -35,7 +35,7 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Portaria do evento ([HU-176](../planejamento/historias/EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md), [HU-075](../planejamento/historias/EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)): aba do painel com a equipe (perfil Portaria, portão opcional, acesso até 24 h após a última sessão, revogar com auditoria), entrada por sessão e ocorrências | Feito |
 | 1 | Tela de check-in ([HU-070](../planejamento/historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md), [HU-071](../planejamento/historias/EP08-check-in-e-credenciamento/HU-071-check-in-manual.md), [HU-074](../planejamento/historias/EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md)): no celular, confirmar a sessão, ler o QR (câmera, leitor ou código), verde ou vermelho com o motivo, já utilizado com leitor e hora, meia com documento conferido, busca manual, consultar resultado após falha de conexão e teste do leitor | Feito, sem fila offline (Release 2) |
 
-São 395 testes automáticos, todos passando no CI.
+São 402 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -53,7 +53,7 @@ Lista os eventos que o perfil pode ver, com sessões, local e status. O rascunho
 
 ### Assistente — 1. Básico
 
-Nome, classificação, descrição e as imagens do carrossel. Ao salvar, o evento nasce como rascunho e o assistente avança.
+Nome primeiro, depois a capa e a descrição. A classificação etária fica em `Mais opções` (mostra o valor no resumo, "Livre" por padrão, e abre sozinha quando é outra). Com uma imagem, a seção se chama "Capa do evento"; com mais de uma, "Imagens do carrossel (n de 10)", e explica que a 1ª é a capa. Ao salvar, o evento nasce como rascunho e o assistente avança.
 
 As imagens: até 10, JPG, PNG ou WebP, até 5 MB, mínimo 1200×600. Arquivo recusado aparece com o motivo (ex.: "8,4 MB, acima de 5 MB") e os botões `Enviar outra versão` e `Descartar`; os outros são enviados. Cada imagem tem `Definir como capa`, setas ↑ ↓, `Excluir` e texto alternativo. O sistema reduz e regrava em WebP.
 
@@ -65,7 +65,7 @@ As imagens: até 10, JPG, PNG ou WebP, até 5 MB, mínimo 1200×600. Arquivo rec
 
 ### Assistente — 2. Data e local
 
-Cada sessão tem data, horário e local próprios; `Duplicar` copia a sessão e `Remover` só é aceito se ela não tiver vendas. Abaixo, a capacidade do evento em cada local, limitada à do local.
+Cada sessão começa pelo essencial, numa linha: data, horário e local. Logo abaixo, "Vende até N lugares (limite do evento neste local) · `Alterar limite`"; término e abertura dos portões ficam em `Mais opções` (abre se já preenchidos ou com erro). `Duplicar` copia a sessão e `Remover` só é aceito se ela não tiver vendas. O limite do evento em cada local fica recolhido em "Alterar limite do evento em cada local" e abre quando foi alterado (como no print, 520 de 600) ou tem erro.
 
 ![Etapa Data e local com duas sessões](../assets/app/APP-04-data-e-local.png)
 
@@ -250,7 +250,7 @@ A vitrine lista os eventos publicados, públicos e com sessão futura, por data.
 
 ![Vitrine](../assets/app/APP-20-vitrine.png)
 
-Na página do evento, o comprador escolhe a sessão e a quantidade de cada tipo de entrada, com os botões − e + (sem JavaScript, o campo numérico continua valendo). A sessão mostra a situação em texto (Disponível, Últimos ingressos, Esgotado). Até o limite por pedido: o + para no limite. O total muda a cada alteração e o botão diz quantos ingressos entram no carrinho ("Adicionar 3 ingressos"). Abaixo do botão, as formas de pagamento vêm da Conta de recebimento: só os meios ativados para ingressos (Pix, Cartão de crédito, Boleto) e, com o cartão, só o maior número de parcelas ("em até 12x"), sem dizer com ou sem juros (usuário, 15/12/2026). A página também mostra a política do evento, o local com o endereço completo e `Ver no mapa` (link de busca do Google Maps com o nome e o endereço) e "Sobre o produtor", com os dados da Produtora. No celular, a caixa de compra vem logo após a descrição.
+Na página do evento, o comprador escolhe a sessão e a quantidade de cada tipo de entrada, com os botões − e + (sem JavaScript, o campo numérico continua valendo). A sessão mostra a situação em texto (Disponível, Últimos ingressos, Esgotado). Até o limite por pedido: o + para no limite. O total muda a cada alteração e o botão diz quantos ingressos entram no carrinho ("Adicionar 3 ingressos"). Abaixo do botão, as formas de pagamento vêm da Conta de recebimento: só os meios ativados para ingressos (Pix, Cartão de crédito, Boleto) e, com o cartão, só o maior número de parcelas ("em até 12x"), sem dizer com ou sem juros (usuário, 15/12/2026). A página também mostra a política do evento, o local com o endereço completo e `Ver no mapa` (link de busca do Google Maps com o nome e o endereço) e "Sobre o produtor", com os dados da Produtora e o botão `Fale com a produtora pelo WhatsApp` (HU-116): abre o WhatsApp no número do campo Telefone/WhatsApp da Produtora, com a mensagem "Olá! Tenho uma dúvida sobre o evento <nome>: <link da página>". Sem número válido (DDD + número), o botão não aparece; na prévia também não. No celular, a caixa de compra vem logo após a descrição.
 
 ![Página do evento com a escolha de sessão e quantidades](../assets/app/APP-21-pagina-com-compra.png)
 
@@ -370,7 +370,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 |---|---|
 | [`test_regras.py`](../../app/tests/test_regras.py) | Regras que o banco garante: restrições, baixa atômica do estoque, vários cupons num pedido, reserva do pedido, kits, limites do ingresso por sessão, máximo de meias e limite por pedido |
 | [`test_pagamento.py`](../../app/tests/test_pagamento.py) | Confirmação × expiração, aviso de pagamento e criação do Pix, com disputa entre conexões ([HU-050](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md), [HU-053](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md)) |
-| [`test_eventos.py`](../../app/tests/test_eventos.py) | Perfis, Meus eventos, etapas Básico e Data e local (cenários da HU-015) |
+| [`test_eventos.py`](../../app/tests/test_eventos.py) | Perfis, Meus eventos, etapas Básico e Data e local (cenários da HU-015); revisão de UX de T02 e T03 (ordem dos campos, Mais opções e limite recolhido) |
 | [`test_ingressos.py`](../../app/tests/test_ingressos.py) | Tipos de entrada iniciais, dinheiro em pt-BR, modelos e o que cada um carrega, validação e lista de ingressos, etapa Ingresso na tela (configurar agora ou depois, continuar salvando o formulário aberto, Mais opções aberto no erro) |
 | [`test_compra.py`](../../app/tests/test_compra.py) | CPF, criar conta, bloqueio do login, redefinir senha, vitrine, carrinho do visitante e da conta, cupom por ingresso, reserva, participantes e política, voltar, expiração, Pix (QR, recusa, banco sem resposta, aviso assinado), pedido gratuito e Meus ingressos; Tenho um cupom no Pagamento: aplicar e remover atualizam o total e os usos, código inválido, usos confirmados no pagamento, bloqueado depois do Pix, cupom de 100% vira Confirmar ingresso, reserva vencida devolve os usos |
 | [`test_emissao.py`](../../app/tests/test_emissao.py) | QR assinado (adulterado é recusado), emissão com PDF e um e-mail por participante, repetição sem duplicar, falha no e-mail e na emissão com retomada, fila fora do ar, pedido gratuito, tela Ingresso para entrada, link do e-mail e acesso de outra conta |
@@ -378,7 +378,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_cobranca_api.py`](../../app/tests/test_cobranca_api.py) | Cliente real contra um gateway falso local: Pix, cancelamento, recusas e falhas temporárias, cadastro das credenciais (`POST /credenciais`), prioridade da conta sobre o ambiente |
 | [`test_cifra.py`](../../app/tests/test_cifra.py) | Token `bapi_` cifrado no banco e lido em claro, vazio continua vazio, texto legado lido e recifrado pelo comando, troca de chave, chave inválida e o aviso da checagem de produção |
 | [`test_conta_recebimento.py`](../../app/tests/test_conta_recebimento.py) | Só Administrador, senha para salvar, obrigatórios, credenciais .crt + .key ou .pfx + senha, token sem segredo guardado, situações, teste de conexão, certificado vencido e a vencer, cartão só no C6, meios por venda, cálculo das parcelas da HU, link do checklist |
-| [`test_pagina_evento.py`](../../app/tests/test_pagina_evento.py) | Formas de pagamento e parcelamento vindos da Conta de recebimento (só o maior número de parcelas), total preparado para o script, política, local com mapa e produtor na página e na prévia; Vendas até por sessão (janela por data, período do ingresso, sem fim ou fim depois da sessão não mostra) |
+| [`test_pagina_evento.py`](../../app/tests/test_pagina_evento.py) | Formas de pagamento e parcelamento vindos da Conta de recebimento (só o maior número de parcelas), total preparado para o script, política, local com mapa e produtor na página e na prévia; Vendas até por sessão (janela por data, período do ingresso, sem fim ou fim depois da sessão não mostra); Fale com a produtora pelo WhatsApp (link com mensagem, número normalizado, sem número não aparece) |
 | [`test_painel_evento.py`](../../app/tests/test_painel_evento.py) | Painel do evento: vendidos, valor pago com reembolso, aguardando, cortesias e check-ins; vendas por dia, ocupação e vendas por ingresso; lista leva ao painel e rascunho volta ao assistente; fechar e abrir venda com auditoria, kit sem cadastro não abre; filtro por sessão |
 | [`test_kits_tela.py`](../../app/tests/test_kits_tela.py) | Kits: revisar e salvar com dois cupons e o desconto máximo, validações, adicionar e remover cupom e ilimitado, modelo Expressar e a definir só com ingressos fechados, com vendas só o nome, pausar, retomar e duplicar com auditoria, à venda e esgotado; emitir sem cobrança com cupons, e-mail e auditoria, esgotado não emite, pagamento confirmado gera cupons uma vez, cupom de kit só na Inteira; definir desconto ativa cupons, avisa e libera a venda; Financeiro só vê, Portaria não entra |
 | [`test_kits_compra.py`](../../app/tests/test_kits_compra.py) | Venda do kit: seção na página, esgotado, pausado e venda fechada; login e volta ao kit, resumo e aceite, e-mail não confirmado, quantidade acima do estoque, reserva separa o estoque, cancelar devolve, outro comprador não vê; Pix pago gera os cupons e o e-mail, Meus kits com Usar cupom só com a venda de ingressos aberta, Pix vencido devolve o kit, simular pagamento, pedido de kit fora da tela de ingressos, kit emitido em Meus kits |

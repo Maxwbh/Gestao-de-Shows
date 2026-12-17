@@ -341,6 +341,7 @@ def data_e_local(request, pk):
             "local": lc,
             "valor": capacidades.get(str(lc.pk)) or str(lc.capacidade_maxima),
             "erro": erros.get(f"capacidade-{lc.pk}"),
+            "alterado": (capacidades.get(str(lc.pk)) or str(lc.capacidade_maxima)) != str(lc.capacidade_maxima),
         }
         for lc in usados
     ]
@@ -884,6 +885,12 @@ def _pagina(request, evento, previa):
     from pedidos.carrinho import marcar_vendas_ate
 
     marcar_vendas_ate(evento, contexto["sessoes"])
+    if contexto["produtora"] and not previa:
+        from configuracoes.servicos import link_whatsapp
+
+        pagina = request.build_absolute_uri(reverse("pagina_evento", args=[evento.slug]))
+        contexto["whatsapp"] = link_whatsapp(contexto["produtora"].telefone,
+                                             f"Olá! Tenho uma dúvida sobre o evento {evento.nome}: {pagina}")
     for el in contexto["locais"]:
         el.endereco = _endereco(el.local)
         el.mapa = "https://www.google.com/maps/search/?" + urlencode({"api": 1, "query": f"{el.local.nome}, {el.endereco}"})

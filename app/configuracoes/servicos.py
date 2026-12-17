@@ -128,3 +128,18 @@ def salvar(dados, usuario):
     RegistroAuditoria.objects.create(usuario=usuario, acao="produtora.alterar" if antes else "produtora.criar",
                                      objeto_tipo="produtora", objeto_id="1", antes=antes, depois=_foto(produtora))
     return produtora
+
+
+def link_whatsapp(telefone, texto=""):
+    """Link wa.me para o Telefone/WhatsApp da produtora (HU-116), ou "" se o número não serve.
+
+    Aceita o número com DDD (10 ou 11 dígitos, recebe o 55) ou já com o 55 (12 ou 13 dígitos).
+    """
+    from urllib.parse import quote
+
+    digitos = "".join(c for c in telefone or "" if c.isdigit()).lstrip("0")
+    if len(digitos) in (10, 11):
+        digitos = "55" + digitos
+    if not (len(digitos) in (12, 13) and digitos.startswith("55")):
+        return ""
+    return f"https://wa.me/{digitos}" + (f"?text={quote(texto)}" if texto else "")

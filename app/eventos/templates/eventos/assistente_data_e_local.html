@@ -34,37 +34,42 @@
         {% if linhas|length > 1 %}<button class="botao-secundario perigo" name="acao" value="remover-{{ li.n }}">Remover</button>{% endif %}
       </div>
       <input type="hidden" name="sessao-{{ li.n }}-id" value="{{ li.id }}">
-      <div class="grade-4">
+      <div class="grade-sessao">
         <div class="campo">
           <label for="s{{ li.n }}-data">Data *</label>
           <input type="date" id="s{{ li.n }}-data" name="sessao-{{ li.n }}-data" value="{{ li.data }}" {% if li.erros.data %}aria-invalid="true"{% endif %}>
           {% if li.erros.data %}<p class="erro">{{ li.erros.data }}</p>{% endif %}
         </div>
         <div class="campo">
-          <label for="s{{ li.n }}-inicio">Início *</label>
+          <label for="s{{ li.n }}-inicio">Horário *</label>
           <input type="time" id="s{{ li.n }}-inicio" name="sessao-{{ li.n }}-inicio" value="{{ li.inicio }}" {% if li.erros.inicio %}aria-invalid="true"{% endif %}>
           {% if li.erros.inicio %}<p class="erro">{{ li.erros.inicio }}</p>{% endif %}
         </div>
         <div class="campo">
-          <label for="s{{ li.n }}-termino">Término</label>
-          <input type="time" id="s{{ li.n }}-termino" name="sessao-{{ li.n }}-termino" value="{{ li.termino }}" {% if li.erros.termino %}aria-invalid="true"{% endif %}>
-          {% if li.erros.termino %}<p class="erro">{{ li.erros.termino }}</p>{% endif %}
-        </div>
-        <div class="campo">
-          <label for="s{{ li.n }}-abertura">Abertura dos portões</label>
-          <input type="time" id="s{{ li.n }}-abertura" name="sessao-{{ li.n }}-abertura_portoes" value="{{ li.abertura_portoes }}" {% if li.erros.abertura_portoes %}aria-invalid="true"{% endif %}>
-          {% if li.erros.abertura_portoes %}<p class="erro">{{ li.erros.abertura_portoes }}</p>{% endif %}
+          <label for="s{{ li.n }}-local">Local *</label>
+          <select id="s{{ li.n }}-local" name="sessao-{{ li.n }}-local" {% if li.erros.local %}aria-invalid="true"{% endif %}>
+            <option value="">Escolha o local</option>
+            {% for lc in locais %}<option value="{{ lc.pk }}" {% if li.local == lc.pk|stringformat:"s" %}selected{% endif %}>{{ lc.nome }} · {{ lc.cidade }}/{{ lc.uf }} · {{ lc.capacidade_maxima }} lugares</option>{% endfor %}
+          </select>
+          {% if li.erros.local %}<p class="erro">{{ li.erros.local }}</p>{% endif %}
         </div>
       </div>
-      <div class="campo">
-        <label for="s{{ li.n }}-local">Local *</label>
-        <select id="s{{ li.n }}-local" name="sessao-{{ li.n }}-local" {% if li.erros.local %}aria-invalid="true"{% endif %}>
-          <option value="">Escolha o local</option>
-          {% for lc in locais %}<option value="{{ lc.pk }}" {% if li.local == lc.pk|stringformat:"s" %}selected{% endif %}>{{ lc.nome }} · {{ lc.cidade }}/{{ lc.uf }} · {{ lc.capacidade_maxima }} lugares</option>{% endfor %}
-        </select>
-        {% if li.erros.local %}<p class="erro">{{ li.erros.local }}</p>
-        {% elif li.capacidade %}<p class="apoio">Vende até <strong>{{ li.capacidade }} lugares</strong> (capacidade do evento neste local)</p>{% endif %}
-      </div>
+      {% if li.capacidade and not li.erros.local %}<p class="apoio">Vende até <strong>{{ li.capacidade }} lugares</strong> (limite do evento neste local) · <a href="#limites">Alterar limite</a></p>{% endif %}
+      <details class="mais-opcoes"{% if li.termino or li.abertura_portoes or li.erros.termino or li.erros.abertura_portoes %} open{% endif %}>
+        <summary>Término e abertura dos portões</summary>
+        <div class="grade-2">
+          <div class="campo">
+            <label for="s{{ li.n }}-termino">Término</label>
+            <input type="time" id="s{{ li.n }}-termino" name="sessao-{{ li.n }}-termino" value="{{ li.termino }}" {% if li.erros.termino %}aria-invalid="true"{% endif %}>
+            {% if li.erros.termino %}<p class="erro">{{ li.erros.termino }}</p>{% endif %}
+          </div>
+          <div class="campo">
+            <label for="s{{ li.n }}-abertura">Abertura dos portões</label>
+            <input type="time" id="s{{ li.n }}-abertura" name="sessao-{{ li.n }}-abertura_portoes" value="{{ li.abertura_portoes }}" {% if li.erros.abertura_portoes %}aria-invalid="true"{% endif %}>
+            {% if li.erros.abertura_portoes %}<p class="erro">{{ li.erros.abertura_portoes }}</p>{% endif %}
+          </div>
+        </div>
+      </details>
     </fieldset>
     {% endfor %}
     <div class="linha-botoes">
@@ -95,16 +100,18 @@
     {% endif %}
 
     {% if capacidades %}
-    <h2>Capacidade do evento em cada local *</h2>
-    {% for c in capacidades %}
-    <div class="capacidade">
-      <label for="cap-{{ c.local.pk }}">{{ c.local.nome }}</label>
-      <span><input id="cap-{{ c.local.pk }}" name="capacidade-{{ c.local.pk }}" value="{{ c.valor }}" inputmode="numeric" size="6" {% if c.erro %}aria-invalid="true"{% endif %}>
-      lugares · máx. {{ c.local.capacidade_maxima }} do local</span>
-      {% if c.erro %}<p class="erro">{{ c.erro }}</p>{% endif %}
-    </div>
-    {% endfor %}
-    <p class="apoio">O local tem a capacidade máxima. O evento usa a sua capacidade em cada local (padrão: a do local; não pode passar dela), igual para todas as sessões ali, cada uma com estoque próprio.</p>
+    <details class="mais-opcoes limites" id="limites"{% for c in capacidades %}{% if c.erro or c.alterado %} open{% endif %}{% endfor %}>
+      <summary>Alterar limite do evento em cada local</summary>
+      <p class="apoio">Padrão: a capacidade do local. Diminua para vender menos lugares (ex.: palco avançado); não pode passar da capacidade do local. Vale para todas as sessões ali, cada uma com estoque próprio.</p>
+      {% for c in capacidades %}
+      <div class="capacidade">
+        <label for="cap-{{ c.local.pk }}">{{ c.local.nome }}</label>
+        <span><input id="cap-{{ c.local.pk }}" name="capacidade-{{ c.local.pk }}" value="{{ c.valor }}" inputmode="numeric" size="6" {% if c.erro %}aria-invalid="true"{% endif %}>
+        lugares · máx. {{ c.local.capacidade_maxima }} do local</span>
+        {% if c.erro %}<p class="erro">{{ c.erro }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </details>
     {% endif %}
     <p class="aviso"><strong>1 ingresso do espetáculo, em qualquer lugar.</strong> Cada sessão vende até a capacidade do evento no seu local. Não há lugar marcado.</p>
   </div>
