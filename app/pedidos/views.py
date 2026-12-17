@@ -171,6 +171,21 @@ def pagamento(request, numero):
         acao = request.POST.get("acao")
         if acao == "voltar" and pedido.situacao == Pedido.Situacao.RESERVADO:
             return redirect("pedidos:participantes", numero=numero)
+        if acao == "cupom":
+            codigo = request.POST.get("codigo", "").strip()
+            if not codigo:
+                messages.error(request, "Informe o código do cupom.")
+            else:
+                n, motivo = compra.aplicar_cupom_no_pedido(pedido, codigo, request.user, agora)
+                if motivo:
+                    messages.error(request, f"{motivo}.")
+                else:
+                    messages.success(request, f"Cupom {codigo.upper()} aplicado a {n} ingresso{'s' if n > 1 else ''}.")
+            return redirect("pedidos:pagamento", numero=numero)
+        if acao and acao.startswith("tirar-cupom-"):
+            if compra.tirar_cupom_do_pedido(pedido, acao.removeprefix("tirar-cupom-"), agora):
+                messages.success(request, "Cupom removido.")
+            return redirect("pedidos:pagamento", numero=numero)
         if acao == "confirmar":
             if compra.confirmar_gratuito(pedido, agora):
                 return redirect("pedidos:pedido", numero=numero)
@@ -192,12 +207,14 @@ def pagamento(request, numero):
 
 def _contexto_pagamento(pedido, erro_pix=None):
     cobranca = compra.cobranca_aberta(pedido)
+    pode_cupom = compra.pode_mudar_cupom(pedido, timezone.now())
     qr = None
     if cobranca and cobranca.pix_copia_e_cola:
         qr = segno.make(cobranca.pix_copia_e_cola, error="m").svg_inline(scale=5, title="QR Code do Pix")
     return {
         "pedido": pedido, "linhas": _linhas(pedido), "cobranca": cobranca, "qr": qr, "erro_pix": erro_pix,
         "pix_disponivel": compra.pix_disponivel(), "simular": simulacao_ligada(), "passo": 3, "passos": PASSOS,
+        "pode_cupom": pode_cupom, "cupons": compra.cupons_do_pedido(pedido) if pode_cupom else [],
         "url_situacao": reverse("pedidos:situacao", args=[pedido.numero]),
         "url_pagamento": reverse("pedidos:pagamento", args=[pedido.numero]),
     }

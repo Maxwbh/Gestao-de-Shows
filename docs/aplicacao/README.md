@@ -35,7 +35,7 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Portaria do evento ([HU-176](../planejamento/historias/EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md), [HU-075](../planejamento/historias/EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)): aba do painel com a equipe (perfil Portaria, portão opcional, acesso até 24 h após a última sessão, revogar com auditoria), entrada por sessão e ocorrências | Feito |
 | 1 | Tela de check-in ([HU-070](../planejamento/historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md), [HU-071](../planejamento/historias/EP08-check-in-e-credenciamento/HU-071-check-in-manual.md), [HU-074](../planejamento/historias/EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md)): no celular, confirmar a sessão, ler o QR (câmera, leitor ou código), verde ou vermelho com o motivo, já utilizado com leitor e hora, meia com documento conferido, busca manual, consultar resultado após falha de conexão e teste do leitor | Feito, sem fila offline (Release 2) |
 
-São 380 testes automáticos, todos passando no CI.
+São 386 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -256,7 +256,7 @@ O visitante monta o carrinho sem conta. Para usar cupom ou continuar, entra ou c
 
 ![Criar conta](../assets/app/APP-30-criar-conta.png)
 
-No carrinho, `Tenho um cupom` aplica o código em cada ingresso elegível que ainda não tem cupom: um cupom por ingresso. O desconto aparece por ingresso e no resumo. Nada fica reservado até `Continuar`. Para continuar, o e-mail da conta precisa estar confirmado.
+No carrinho, `Tenho um cupom` aplica o código em cada ingresso elegível que ainda não tem cupom: um cupom por ingresso. O desconto aparece por ingresso e no resumo. Nada fica reservado até `Continuar`. Para continuar, o e-mail da conta precisa estar confirmado. Na etapa Pagamento, `Tenho um cupom` aparece de novo abaixo do resumo: aplica o código nos ingressos elegíveis ainda sem cupom e reserva os usos na hora, ou remove um cupom aplicado, atualizando o total (com R$ 0,00, a tela passa a `Confirmar ingresso`). Depois de gerar o Pix o cupom não muda mais; se a reserva vencer, os usos voltam ao cupom.
 
 ![Carrinho com o cupom em 2 ingressos](../assets/app/APP-23-carrinho-com-cupom.png)
 
@@ -368,7 +368,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_pagamento.py`](../../app/tests/test_pagamento.py) | Confirmação × expiração, aviso de pagamento e criação do Pix, com disputa entre conexões ([HU-050](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md), [HU-053](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md)) |
 | [`test_eventos.py`](../../app/tests/test_eventos.py) | Perfis, Meus eventos, etapas Básico e Data e local (cenários da HU-015) |
 | [`test_ingressos.py`](../../app/tests/test_ingressos.py) | Tipos de entrada iniciais, dinheiro em pt-BR, modelos e o que cada um carrega, validação e lista de ingressos, etapa Ingresso na tela (configurar agora ou depois, continuar salvando o formulário aberto, Mais opções aberto no erro) |
-| [`test_compra.py`](../../app/tests/test_compra.py) | CPF, criar conta, bloqueio do login, redefinir senha, vitrine, carrinho do visitante e da conta, cupom por ingresso, reserva, participantes e política, voltar, expiração, Pix (QR, recusa, banco sem resposta, aviso assinado), pedido gratuito e Meus ingressos |
+| [`test_compra.py`](../../app/tests/test_compra.py) | CPF, criar conta, bloqueio do login, redefinir senha, vitrine, carrinho do visitante e da conta, cupom por ingresso, reserva, participantes e política, voltar, expiração, Pix (QR, recusa, banco sem resposta, aviso assinado), pedido gratuito e Meus ingressos; Tenho um cupom no Pagamento: aplicar e remover atualizam o total e os usos, código inválido, usos confirmados no pagamento, bloqueado depois do Pix, cupom de 100% vira Confirmar ingresso, reserva vencida devolve os usos |
 | [`test_emissao.py`](../../app/tests/test_emissao.py) | QR assinado (adulterado é recusado), emissão com PDF e um e-mail por participante, repetição sem duplicar, falha no e-mail e na emissão com retomada, fila fora do ar, pedido gratuito, tela Ingresso para entrada, link do e-mail e acesso de outra conta |
 | [`test_evento_idealizado.py`](../../app/tests/test_evento_idealizado.py) | Evento só idealizado: usos de cupons disponíveis, e-mail "Data e local definidos" uma vez por titular (só com o evento publicado), "Venda de ingressos aberta" pelo botão e pela data (só a quem tem usos, uma vez), link com o cupom, retomada dos envios que falharam ou ficaram pendentes (até 5 tentativas), `Definir depois`, "Data e local a definir" na página, lista, revisão e vitrine |
 | [`test_cobranca_api.py`](../../app/tests/test_cobranca_api.py) | Cliente real contra um gateway falso local: Pix, cancelamento, recusas e falhas temporárias, cadastro das credenciais (`POST /credenciais`), prioridade da conta sobre o ambiente |

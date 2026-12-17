@@ -19,6 +19,10 @@
 **Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Tenho um cupom` no carrinho aplica o código em cada ingresso elegível sem cupom (um por ingresso), mostra o desconto por ingresso e "Cupom X aplicado a N ingressos" com `Remover`. Visitante: "Entre para usar cupom" e o código volta preenchido. Se o cupom esgotar antes de continuar, ele sai do carrinho com o motivo e o novo total. Falta `Tenho um cupom` também no Pagamento.
 
 <a href="../../../assets/app/APP-23-carrinho-com-cupom.png"><img src="../../../assets/app/APP-23-carrinho-com-cupom.png" alt="Carrinho com o cupom em 2 ingressos" width="720"></a>
+
+Desde 17/12/2026, `Tenho um cupom` também na etapa Pagamento, abaixo do resumo, até gerar o Pix: aplicar reserva os usos e atualiza o total; `Remover` devolve os usos. Reserva vencida devolve os usos ao cupom.
+
+<a href="../../../assets/app/APP-25-pagamento.png"><img src="../../../assets/app/APP-25-pagamento.png" alt="Pagamento com Tenho um cupom" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**
