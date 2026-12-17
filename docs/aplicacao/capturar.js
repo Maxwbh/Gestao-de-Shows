@@ -161,8 +161,9 @@ const [base, saida] = process.argv.slice(2);
   const quantidades = c.locator('.linha-qtd input');
   await quantidades.nth(0).fill('2');
   await quantidades.nth(1).fill('1');
+  await c.waitForFunction(() => /3 ingressos/.test(document.querySelector('.quadro-compra button.botao-largo').textContent));
   await tela('APP-21-pagina-com-compra');
-  await c.click('.quadro-compra button.botao-largo');
+  await Promise.all([c.waitForNavigation(), c.click('.quadro-compra button.botao-largo')]);
   await c.fill('#codigo', 'MOSTRA20');
   await c.click('button[value=cupom]');
   await tela('APP-22-entrar-para-usar-cupom');
@@ -216,10 +217,13 @@ const [base, saida] = process.argv.slice(2);
   const mostra = await evento('Mostra de Dança Contemporânea Expressar');
   await p.goto(`${base}/painel/eventos/${mostra}/painel/`);
   await foto('APP-43-painel-do-evento');
+  await p.goto(`${base}/painel/eventos/${mostra}/painel/vendas/`);
+  await foto('APP-66-sessoes-e-ingressos');
   await p.click('.abas a:has-text("Participantes")');
   await foto('APP-44-participantes');
   // Cortesias (E03): duas emitidas, uma pausada.
-  await p.click('.abas a:has-text("Cortesias")');
+  await p.click('.abas a:has-text("Kits e cupons")');
+  await p.click('.sub-abas a:has-text("Cortesias")');
   for (const [nome, email] of [['João Pires', 'joao.pires@exemplo.test'], ['Rita Gomes', 'rita@exemplo.test']]) {
     await p.fill('#nome', nome);
     await p.fill('#email', email);
@@ -270,8 +274,13 @@ const [base, saida] = process.argv.slice(2);
 
   // Kits (K01, K02, K03): a Mostra com a venda de ingressos fechada, modelo Expressar com X a definir.
   const recital = await evento('Mostra de Dança Contemporânea Expressar');
-  await p.goto(`${base}/painel/eventos/${recital}/painel/`);
-  if (await p.locator('button[value=fechar-ingressos]').count()) await p.click('button[value=fechar-ingressos]');
+  // Abrir e fechar vendas ficam na aba Sessões e ingressos e pedem confirmação com o efeito.
+  await p.goto(`${base}/painel/eventos/${recital}/painel/vendas/`);
+  if (await p.locator('button[value=fechar-ingressos]').count()) {
+    await p.click('button[value=fechar-ingressos]');
+    await foto('APP-67-confirmar-fechar-venda');
+    await p.click('.confirmacao button[value=fechar-ingressos]');
+  }
   await p.goto(`${base}/painel/eventos/${recital}/painel/kits/novo/`);
   await p.click('button[value="exemplo:expressar"]');
   await p.fill('#preco', '150,00');
@@ -292,8 +301,11 @@ const [base, saida] = process.argv.slice(2);
   await foto('APP-55-kit-definir-desconto');
 
   // Venda do kit na página (K04) e Meus kits: a Maria compra 2 kits e paga pelo Pix simulado.
-  await p.goto(`${base}/painel/eventos/${recital}/painel/`);
-  if (await p.locator('button[value=abrir-kits]').count()) await p.click('button[value=abrir-kits]');
+  await p.goto(`${base}/painel/eventos/${recital}/painel/vendas/`);
+  if (await p.locator('button[value=abrir-kits]').count()) {
+    await p.click('button[value=abrir-kits]');
+    await p.click('.confirmacao button[value=abrir-kits]');
+  }
   await c.setViewportSize({ width: 1280, height: 800 });
   await c.goto(base + '/');
   await c.click('text=Mostra de Dança Contemporânea Expressar');

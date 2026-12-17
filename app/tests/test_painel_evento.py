@@ -112,33 +112,64 @@ class Tela(ComVendas):
 
     def test_painel_mostra_indicadores_grafico_e_atualizacao(self):
         self.pedido(2, 1)
+        type(self.sessao).objects.filter(pk=self.sessao.pk).update(ocupados=3)  # o pedido real ocupa os lugares
         r = self.abrir()
-        self.assertContains(r, "Ingressos vendidos")
-        self.assertContains(r, "3 / 520")
+        self.assertContains(r, '<p class="faixa-valor">3 <span class="faixa-de">de 520</span></p>', html=True)
+        self.assertContains(r, '<p class="faixa-valor">517</p>', html=True)  # disponíveis
+        self.assertContains(r, "Aguardando pagamento")
         self.assertContains(r, "R$ 200,00")
         self.assertContains(r, "Vendas por dia")
         self.assertContains(r, "Ocupação por sessão")
         self.assertContains(r, 'data-atualizar="60"')
         self.assertContains(r, "painel_evento.js")
+        # Abrir e fechar vendas saem da Visão geral e ficam na aba Sessões e ingressos.
+        self.assertNotContains(r, "Fechar venda de ingressos")
+        self.assertContains(r, reverse("eventos:vendas", args=[self.e.pk]))
+
+    def test_cabecalho_do_painel_sem_area_do_comprador(self):
+        r = self.abrir()
+        self.assertContains(r, "Painel da produtora")
+        self.assertContains(r, "Ver o site")
+        self.assertNotContains(r, "Meus ingressos")
+        self.assertNotContains(r, "Carrinho")
+        for aba in ("Visão geral", "Sessões e ingressos", "Kits e cupons", "Participantes", "Portaria"):
+            self.assertContains(r, aba)
+        self.assertContains(r, "Mais ações")
+
+    def test_aba_sessoes_e_ingressos(self):
+        self.pedido(2, 1)
+        self.client.force_login(self.adm)
+        r = self.client.get(reverse("eventos:vendas", args=[self.e.pk]))
         self.assertContains(r, "Fechar venda de ingressos")
+        self.assertContains(r, "Editar sessões")
+        self.assertContains(r, "Editar ingressos")
+        self.assertContains(r, '<td class="num">R$ 160,00</td>', html=True)
 
     def test_fechar_e_abrir_venda_com_auditoria(self):
         self.client.force_login(self.adm)
-        url = reverse("eventos:painel", args=[self.e.pk])
-        r = self.client.post(url, {"acao": "fechar-ingressos"}, follow=True)
+        url = reverse("eventos:vendas", args=[self.e.pk])
+        # 1º clique: pede confirmação com o efeito, sem mudar nada.
+        r = self.client.post(url, {"acao": "fechar-ingressos"})
+        self.assertContains(r, "Fechar venda de ingressos?")
+        self.assertContains(r, "Ninguém consegue comprar ingressos até você abrir de novo")
+        self.assertContains(r, "Sim, fechar venda de ingressos")
+        self.assertFalse(JanelaVenda.objects.filter(evento=self.e, tipo="ingressos", estado_manual="fechada").exists())
+        r = self.client.post(url, {"acao": "fechar-ingressos", "confirmar": "1"}, follow=True)
         self.assertContains(r, "Venda de ingressos fechada.")
         j = JanelaVenda.objects.get(evento=self.e, tipo="ingressos")
         self.assertEqual(j.estado_manual, JanelaVenda.Manual.FECHADA)
         self.assertTrue(RegistroAuditoria.objects.filter(evento=self.e, acao="venda.fechar").exists())
         self.assertContains(r, "Abrir venda de ingressos")
 
-        self.client.post(url, {"acao": "abrir-ingressos"})
+        r = self.client.post(url, {"acao": "abrir-ingressos"})
+        self.assertContains(r, "pode comprar ingressos a partir de agora")
+        self.client.post(url, {"acao": "abrir-ingressos", "confirmar": "1"})
         j.refresh_from_db()
         self.assertEqual(j.estado_manual, JanelaVenda.Manual.ABERTA)
 
     def test_kits_sem_kit_nao_abrem(self):
         self.client.force_login(self.adm)
-        r = self.client.post(reverse("eventos:painel", args=[self.e.pk]), {"acao": "abrir-kits"}, follow=True)
+        r = self.client.post(reverse("eventos:vendas", args=[self.e.pk]), {"acao": "abrir-kits", "confirmar": "1"}, follow=True)
         self.assertContains(r, "Venda de kits não abriu: nenhum kit cadastrado.")
         self.assertFalse(JanelaVenda.objects.filter(evento=self.e, tipo="kits", estado_manual="aberta").exists())
 
@@ -158,8 +189,8 @@ class Tela(ComVendas):
         segunda = Sessao.objects.exclude(pk=self.sessao.pk).get(evento_local__evento=self.e)
         self.pedido(2)
         r = self.abrir()
-        self.assertContains(r, "Todas · 2/1040")
+        self.assertContains(r, "Todas as sessões · 2/1040 vendidos")
         r = self.abrir(sessao=segunda.pk)
-        self.assertContains(r, "0 / 520")
+        self.assertContains(r, '<p class="faixa-valor">0 <span class="faixa-de">de 520</span></p>', html=True)
         self.assertEqual(r.context["escolhida"], segunda)
         self.assertEqual(self.e.status, Evento.Status.PUBLICADO)

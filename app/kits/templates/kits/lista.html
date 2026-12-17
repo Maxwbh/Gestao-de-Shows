@@ -78,7 +78,7 @@
 {% empty %}
 <p class="apoio">Nenhum kit nesta situação.</p>
 {% endfor %}
-<p class="apoio"><small>A venda de kits do evento abre e fecha na Visão geral; cada kit pode ser pausado e ter o próprio período. Usos não feitos até o fim das vendas expiram, sem reembolso nem crédito.</small></p>
+<p class="apoio"><small>A venda de kits do evento abre e fecha na aba <a href="{% url 'eventos:vendas' evento.pk %}">Sessões e ingressos</a>; cada kit pode ser pausado e ter o próprio período. Usos não feitos até o fim das vendas expiram, sem reembolso nem crédito.</small></p>
 {% else %}
 <section class="cartao-secao">
   <p>Nenhum kit cadastrado neste evento.</p>

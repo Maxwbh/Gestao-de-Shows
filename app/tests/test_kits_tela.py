@@ -252,3 +252,7 @@ class Perfis(ComKits):
         r = self.client.get(self.url())
         self.assertContains(r, "Nenhum kit cadastrado neste evento.")
         self.assertIsNotNone(ItemKit)
+        # Aba Kits e cupons, com Kits e Cortesias; o total de lugares do topo não é apagado pela contagem de kits.
+        self.assertContains(r, "Kits e cupons")
+        self.assertContains(r, reverse("eventos:cortesias", args=[self.e.pk]))
+        self.assertGreater(r.context["lugares"]["capacidade"], 0)

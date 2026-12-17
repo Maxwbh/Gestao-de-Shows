@@ -1,35 +1,53 @@
-<p><a href="{% url 'eventos:lista' %}">← Meus eventos</a></p>
-<div class="cabecalho painel-topo">
-  <h1>{{ evento.nome }} <span class="selo selo-{{ evento.status }}">{{ evento.get_status_display }}</span></h1>
+{% comment %}Topo das abas do painel do evento: fica fixo ao rolar, com o nome, o status, a sessão e as abas.{% endcomment %}
+<div class="evento-topo">
+  <div class="evento-topo-linha">
+    <div>
+      <p class="trilha"><a href="{% url 'eventos:lista' %}">Meus eventos</a> ›</p>
+      <h1>{{ evento.nome }} <span class="selo selo-{{ evento.status }}">{{ evento.get_status_display }}</span></h1>
+    </div>
+    <div class="evento-topo-acoes">
+      <a class="botao-secundario" href="{{ link }}" target="_blank" rel="noopener">Ver página<span class="oculto"> (abre em nova aba)</span></a>
+      {% if pode_editar %}
+      <details class="mais-acoes">
+        <summary class="botao-secundario">Mais ações</summary>
+        <div class="mais-acoes-lista">
+          <a href="{% url 'eventos:basico' evento.pk %}">Editar evento</a>
+          <a href="{% url 'eventos:revisar' evento.pk %}">Checklist e datas de venda</a>
+          <a href="{% url 'eventos:cupom' evento.pk %}">Novo cupom</a>
+        </div>
+      </details>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if varias %}
+  <form method="get" class="filtro-sessao" data-enviar-ao-mudar>
+    <label for="filtro-sessao">Sessão</label>
+    <select id="filtro-sessao" name="sessao">
+      <option value=""{% if not escolhida %} selected{% endif %}>Todas as sessões · {{ lugares.vendidos }}/{{ lugares.capacidade }} vendidos</option>
+      {% for c in chips %}
+      <option value="{{ c.sessao.pk }}"{% if escolhida == c.sessao %} selected{% endif %}>{{ c.sessao.inicio|date:"D d/m · H:i" }} · {{ c.texto }} vendidos</option>
+      {% endfor %}
+    </select>
+    <button class="botao-secundario filtro-sessao-ver">Ver</button>
+  </form>
+  {% endif %}
+
+  <nav class="abas" aria-label="Painel do evento">
+    {% with q=escolhida.pk|stringformat:"s" %}
+    {% if pode_editar %}<a href="{% url 'eventos:painel' evento.pk %}{% if escolhida %}?sessao={{ q }}{% endif %}"{% if aba == "visao" %} aria-current="page"{% endif %}>Visão geral</a>
+    <a href="{% url 'eventos:vendas' evento.pk %}{% if escolhida %}?sessao={{ q }}{% endif %}"{% if aba == "vendas" %} aria-current="page"{% endif %}>Sessões e ingressos</a>{% endif %}
+    <a href="{% url 'eventos:kits' evento.pk %}"{% if aba == "kits" or aba == "cortesias" %} aria-current="page"{% endif %}>Kits e cupons</a>
+    <a href="{% url 'eventos:participantes' evento.pk %}{% if escolhida %}?sessao={{ q }}{% endif %}"{% if aba == "participantes" %} aria-current="page"{% endif %}>Participantes</a>
+    {% if pode_editar %}<a href="{% url 'eventos:portaria' evento.pk %}{% if escolhida %}?sessao={{ q }}{% endif %}"{% if aba == "portaria" %} aria-current="page"{% endif %}>Portaria</a>{% endif %}
+    {% endwith %}
+  </nav>
 </div>
-<p class="apoio"{% if aba == "visao" %} id="painel-atualizado" data-atualizar="60"{% endif %}>
-  {{ total.vendidos }} de {{ total.capacidade }} lugares vendidos{% if varias %} em {{ chips|length }} sessões{% endif %}
-  {% if aba == "visao" %}· atualizado às {{ agora|time:"H:i" }} · atualiza a cada minuto{% endif %}
-</p>
 
-{% if varias %}
-<nav class="linha-botoes chips-sessao" aria-label="Sessão">
-  {% for c in chips %}
-  <a class="pilula" href="?sessao={{ c.sessao.pk }}" aria-pressed="{% if escolhida == c.sessao %}true{% else %}false{% endif %}">{{ c.sessao.inicio|date:"D d/m · H:i" }} · {{ c.texto }}</a>
-  {% endfor %}
-  <a class="pilula" href="?" aria-pressed="{% if escolhida %}false{% else %}true{% endif %}">Todas · {{ total.vendidos }}/{{ total.capacidade }}</a>
-</nav>
-{% endif %}
-
-{% if pode_editar %}
-<p class="linha-botoes">
-  <a class="botao-secundario" href="{% url 'eventos:basico' evento.pk %}">Editar evento</a>
-  <a class="botao-secundario" href="{% url 'eventos:revisar' evento.pk %}">Vendas e checklist</a>
-  <a class="botao-secundario" href="{% url 'eventos:cupom' evento.pk %}">Novo cupom</a>
-  <a class="botao-secundario" href="{{ link }}" target="_blank" rel="noopener">Ver página</a>
-</p>
-{% endif %}
-
-<nav class="abas" aria-label="Painel do evento">
-  {% if pode_editar %}<a href="{% url 'eventos:painel' evento.pk %}{% if escolhida %}?sessao={{ escolhida.pk }}{% endif %}"{% if aba == "visao" %} aria-current="page"{% endif %}>Visão geral</a>{% endif %}
-  <a href="{% url 'eventos:participantes' evento.pk %}{% if escolhida %}?sessao={{ escolhida.pk }}{% endif %}"{% if aba == "participantes" %} aria-current="page"{% endif %}>Participantes</a>
+{% if aba == "kits" or aba == "cortesias" %}
+<nav class="sub-abas" aria-label="Kits e cupons">
   <a href="{% url 'eventos:kits' evento.pk %}"{% if aba == "kits" %} aria-current="page"{% endif %}>Kits</a>
   <a href="{% url 'eventos:cortesias' evento.pk %}"{% if aba == "cortesias" %} aria-current="page"{% endif %}>Cortesias</a>
-  {% if pode_editar %}<a href="{% url 'eventos:portaria' evento.pk %}{% if escolhida %}?sessao={{ escolhida.pk }}{% endif %}"{% if aba == "portaria" %} aria-current="page"{% endif %}>Portaria</a>{% endif %}
+  {% if pode_editar %}<a href="{% url 'eventos:cupom' evento.pk %}">Novo cupom de desconto</a>{% endif %}
 </nav>
-
+{% endif %}

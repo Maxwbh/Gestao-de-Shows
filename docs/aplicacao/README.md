@@ -35,7 +35,7 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Portaria do evento ([HU-176](../planejamento/historias/EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md), [HU-075](../planejamento/historias/EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)): aba do painel com a equipe (perfil Portaria, portão opcional, acesso até 24 h após a última sessão, revogar com auditoria), entrada por sessão e ocorrências | Feito |
 | 1 | Tela de check-in ([HU-070](../planejamento/historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md), [HU-071](../planejamento/historias/EP08-check-in-e-credenciamento/HU-071-check-in-manual.md), [HU-074](../planejamento/historias/EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md)): no celular, confirmar a sessão, ler o QR (câmera, leitor ou código), verde ou vermelho com o motivo, já utilizado com leitor e hora, meia com documento conferido, busca manual, consultar resultado após falha de conexão e teste do leitor | Feito, sem fila offline (Release 2) |
 
-São 403 testes automáticos, todos passando no CI.
+São 405 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -187,9 +187,17 @@ Sem sessão, a página mostra "Data e local a definir" e "A data e o local serã
 
 ### Painel do evento
 
-Em Meus eventos, o evento publicado (ou encerrado) abre o painel; o rascunho continua no assistente. Os botões no topo filtram por sessão, cada um com vendidos/capacidade. Os cartões mostram a página e as duas vendas, cada uma com `Abrir` ou `Fechar` na hora: abrir confere os requisitos (ex.: "nenhum kit cadastrado") e toda mudança vai para a auditoria. Vendido é o ingresso ativo de pedido pago; o valor pago soma ingressos e kits pagos menos os reembolsos concluídos (com uma sessão escolhida, só os ingressos dela). Aguardando pagamento conta os pedidos com Pix e reserva ativa; a ocupação mostra também os lugares em reserva. A página recarrega a cada minuto enquanto está visível e ninguém está digitando.
+O painel da produtora tem o cabeçalho próprio, **Painel da produtora**, sem os atalhos do comprador (Meus ingressos e Carrinho), com `Ver o site`, o nome de quem entrou e `Sair`; o menu lateral agrupa Eventos, Cadastros e Configurações (revisão de UX, 17/12/2026).
+
+Em Meus eventos, o evento publicado (ou encerrado) abre o painel; o rascunho continua no assistente. O topo do evento fica fixo ao rolar: nome e status, `Ver página` e `Mais ações` (Editar evento, Checklist e datas de venda, Novo cupom), o seletor de sessão (Todas as sessões ou uma, com vendidos/capacidade) e as abas **Visão geral**, **Sessões e ingressos**, **Kits e cupons**, **Participantes** e **Portaria**. A Visão geral abre com uma faixa de leitura rápida: vendidos, disponíveis, aguardando pagamento e valor pago; logo abaixo, a situação da página e das duas vendas, com o atalho `Abrir ou fechar vendas`. Vendido é o ingresso ativo de pedido pago; o valor pago soma ingressos e kits pagos menos os reembolsos concluídos (com uma sessão escolhida, só os ingressos dela). Aguardando pagamento conta os pedidos com Pix e reserva ativa; a ocupação mostra também os lugares em reserva. A página recarrega a cada minuto enquanto está visível e ninguém está digitando.
 
 ![Painel do evento](../assets/app/APP-43-painel-do-evento.png)
+
+A aba **Sessões e ingressos** reúne as vendas, as sessões e os ingressos. Os cartões mostram a página e as duas vendas, cada uma com `Abrir` ou `Fechar` na hora. O clique pede confirmação com o efeito ("Ninguém consegue comprar ingressos até você abrir de novo; ... as compras já pagas não mudam."); abrir confere os requisitos (ex.: "nenhum kit cadastrado") e toda mudança vai para a auditoria. Abaixo, a ocupação por sessão com `Editar sessões` e as vendas por ingresso, com os números alinhados à direita, com `Editar ingressos`.
+
+![Sessões e ingressos](../assets/app/APP-66-sessoes-e-ingressos.png)
+
+![Confirmação de fechar a venda de ingressos](../assets/app/APP-67-confirmar-fechar-venda.png)
 
 A aba **Participantes** lista um participante por ingresso comprado na sessão escolhida no topo: nome, e-mail, CPF do comprador mascarado, sessão, tipo de entrada com o cupom usado, origem (Kit ou Cortesia pelo cupom do ingresso; senão Venda), pedido e situação. Presente = já entrou na portaria; Cancelado = item ou pedido cancelado ou reembolsado; reservas expiradas não aparecem. A busca aceita nome, e-mail, CPF (parte dos dígitos) ou nº do pedido, e os filtros são situação, origem e tipo de entrada, 50 por página. `Reenviar` manda de novo o e-mail com o PDF para o participante (um novo envio a cada clique) e registra na auditoria. `Exportar CSV` (separado por ponto e vírgula, abre no Excel) leva os filtros da tela e registra quem exportou, quantas linhas e os filtros. O Financeiro vê a lista e exporta, mas não reenvia.
 
@@ -199,7 +207,7 @@ A aba **Cortesias** emite cortesias via cupom: com o nome e o e-mail do convidad
 
 ![Cortesias do evento](../assets/app/APP-45-cortesias.png)
 
-A aba **Kits** lista os kits do evento com os totais (kits vendidos e quantos sem cobrança, valor pago, usos de cupom e descontos pendentes) e os filtros Todas, À venda, Venda fechada e Desconto pendente. Cada kit mostra a composição, preço, vendidos, valor pago, desconto máximo por kit, os usos de cada cupom e a situação da venda com o motivo (pausado, venda de kits do evento fechada, período do kit, esgotado). Administrador e Produtor editam, pausam, retomam, duplicam (a cópia nasce pausada) e emitem sem cobrança; o Financeiro só consulta.
+A aba **Kits e cupons** tem Kits, Cortesias e `Novo cupom de desconto`. Kits lista os kits do evento com os totais (kits vendidos e quantos sem cobrança, valor pago, usos de cupom e descontos pendentes) e os filtros Todas, À venda, Venda fechada e Desconto pendente. Cada kit mostra a composição, preço, vendidos, valor pago, desconto máximo por kit, os usos de cada cupom e a situação da venda com o motivo (pausado, venda de kits do evento fechada, período do kit, esgotado). Administrador e Produtor editam, pausam, retomam, duplicam (a cópia nasce pausada) e emitem sem cobrança; o Financeiro só consulta.
 
 `+ Novo kit` abre o cadastro (K02): dados, composição (1 linha por cupom: usos ou ilimitado; %, R$ por ingresso ou a definir), `Usar o modelo Expressar` e outros exemplos, período de venda do kit e período de uso dos cupons. O resumo ao lado acompanha cada envio, e `Revisar e salvar` mostra a revisão antes de `Salvar kit`. Desconto a definir só é aceito com a venda de ingressos fechada, e a venda de ingressos não abre enquanto houver pendência. Com vendas, só o nome muda; a tela do kit mostra as vendas com os cupons e usos.
 
@@ -325,6 +333,7 @@ O painel, o assistente e a compra se ajustam à largura do celular; tabelas larg
 | `/painel/eventos/<id>/assistente/4/cupom/` | Novo cupom de lançamento (`cupom/<id>/` edita) |
 | `/painel/eventos/<id>/previa/` | Prévia, só para a equipe (`?modo=celular`) |
 | `/painel/eventos/<id>/painel/` | Painel do evento publicado: vendas, indicadores e ocupação |
+| `/painel/eventos/<id>/painel/vendas/` | Sessões e ingressos: abrir e fechar vendas com confirmação, ocupação e vendas por ingresso |
 | `/painel/eventos/<id>/painel/participantes/` | Participantes, com busca, filtros, reenvio e `?exportar=csv` |
 | `/painel/eventos/<id>/painel/cortesias/` | Cortesias via cupom: emitir, reenviar, pausar, retomar e cancelar |
 | `/painel/eventos/<id>/painel/kits/` | Kits do evento: totais, filtros, pausar, retomar e duplicar |
@@ -393,7 +402,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_cifra.py`](../../app/tests/test_cifra.py) | Token `bapi_` cifrado no banco e lido em claro, vazio continua vazio, texto legado lido e recifrado pelo comando, troca de chave, chave inválida e o aviso da checagem de produção |
 | [`test_conta_recebimento.py`](../../app/tests/test_conta_recebimento.py) | Só Administrador, senha para salvar, obrigatórios, credenciais .crt + .key ou .pfx + senha, token sem segredo guardado, situações, teste de conexão, certificado vencido e a vencer, cartão só no C6, meios por venda, cálculo das parcelas da HU, link do checklist |
 | [`test_pagina_evento.py`](../../app/tests/test_pagina_evento.py) | Formas de pagamento e parcelamento vindos da Conta de recebimento (só o maior número de parcelas), total preparado para o script, política, local com mapa e produtor na página e na prévia; Vendas até por sessão (janela por data, período do ingresso, sem fim ou fim depois da sessão não mostra); Fale com a produtora pelo WhatsApp (link com mensagem, número normalizado, sem número não aparece) |
-| [`test_painel_evento.py`](../../app/tests/test_painel_evento.py) | Painel do evento: vendidos, valor pago com reembolso, aguardando, cortesias e check-ins; vendas por dia, ocupação e vendas por ingresso; lista leva ao painel e rascunho volta ao assistente; fechar e abrir venda com auditoria, kit sem cadastro não abre; filtro por sessão |
+| [`test_painel_evento.py`](../../app/tests/test_painel_evento.py) | Painel do evento: cabeçalho do painel sem a área do comprador, faixa de leitura rápida (disponíveis), aba Sessões e ingressos com confirmação antes de abrir ou fechar; vendidos, valor pago com reembolso, aguardando, cortesias e check-ins; vendas por dia, ocupação e vendas por ingresso; lista leva ao painel e rascunho volta ao assistente; fechar e abrir venda com auditoria, kit sem cadastro não abre; filtro por sessão |
 | [`test_kits_tela.py`](../../app/tests/test_kits_tela.py) | Kits: revisar e salvar com dois cupons e o desconto máximo, validações, adicionar e remover cupom e ilimitado, modelo Expressar e a definir só com ingressos fechados, com vendas só o nome, pausar, retomar e duplicar com auditoria, à venda e esgotado; emitir sem cobrança com cupons, e-mail e auditoria, esgotado não emite, pagamento confirmado gera cupons uma vez, cupom de kit só na Inteira; definir desconto ativa cupons, avisa e libera a venda; Financeiro só vê, Portaria não entra |
 | [`test_kits_compra.py`](../../app/tests/test_kits_compra.py) | Venda do kit: seção na página, esgotado, pausado e venda fechada; login e volta ao kit, resumo e aceite, e-mail não confirmado, quantidade acima do estoque, reserva separa o estoque, cancelar devolve, outro comprador não vê; Pix pago gera os cupons e o e-mail, Meus kits com Usar cupom só com a venda de ingressos aberta, Pix vencido devolve o kit, simular pagamento, pedido de kit fora da tela de ingressos, kit emitido em Meus kits |
 | [`test_cortesias.py`](../../app/tests/test_cortesias.py) | Cortesias: cupom gratuito, único e nominal com e-mail e auditoria; nome e e-mail obrigatórios; falha no e-mail fica Não enviado e `Reenviar` resolve; só a conta convidada usa e paga R$ 0,00, e a lista mostra Usado com o pedido; pausar, retomar e cancelar com confirmação; usada não cancela; Financeiro só vê, Portaria não entra |
@@ -415,4 +424,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/assets/app
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-65` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-67` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.

@@ -25,7 +25,7 @@ from comunicacao.avisos import cupons_de_kit_ilimitados, usos_de_cupons_disponiv
 from contas.permissoes import eventos_visiveis, exige
 
 from . import imagens, publicacao, servicos
-from .models import Evento, ImagemEvento
+from .models import Evento, ImagemEvento, JanelaVenda
 
 ETAPAS = ["Básico", "Data e local", "Ingresso", "Revisar e publicar"]
 
@@ -542,8 +542,6 @@ def _resumo(evento, agora):
 @exige("eventos")
 def revisar(request, pk):
     """Etapa 4: resumo, checklist, cupom opcional, publicação e vendas (HU-012, 130, 143, 147, 148, 181)."""
-    from eventos.models import JanelaVenda
-
     evento = _evento(request, pk)
     agora = timezone.now()
     dados, erros = publicacao.formulario(evento), {}
@@ -634,34 +632,76 @@ def cupom(request, pk, cupom_pk=None):
 def painel(request, pk):
     """E01: painel do evento publicado — vendas, indicadores e ocupação (HU-100, HU-181)."""
     from . import painel as pn
-    from .models import JanelaVenda
 
     evento = _evento(request, pk)
     if evento.status == Evento.Status.RASCUNHO:
         return _ir("revisar", evento)
     agora = timezone.now()
+    if request.method == "POST":  # os botões de abrir e fechar ficam na aba Sessões e ingressos
+        return redirect("eventos:vendas", evento.pk)
+    topo = _topo_painel(request, evento, agora)
+    sessoes = topo.pop("sessoes")
+    escolhida = topo["escolhida"]
+    ocupacao = [li for li in topo["ocupacao_todas"] if escolhida is None or li["sessao"] == escolhida]
+    return render(request, "eventos/painel.html", {
+        **topo,
+        "ind": pn.indicadores(evento, sessoes, escolhida is None, agora),
+        "disponiveis": sum(li["disponiveis"] for li in ocupacao),
+        "grafico": pn.vendas_por_dia(evento, sessoes, agora),
+        "ocupacao": ocupacao,
+        "cartoes": pn.janelas(evento, agora),
+    })
+
+
+def _efeito_da_venda(evento, tipo, abrir):
+    """Texto da confirmação de abrir ou fechar uma venda no painel: o que muda para o comprador."""
+    itens = "kits" if tipo == JanelaVenda.Tipo.KITS else "ingressos"
+    if abrir:
+        quem = "Quem tiver o link do evento" if evento.visibilidade == Evento.Visibilidade.PRIVADO else "Quem abrir a página do evento"
+        return (f"{quem} pode comprar {itens} a partir de agora. A venda fica aberta até você fechar aqui; "
+                "as datas de abertura e fechamento da etapa 4 deixam de valer.")
+    return (f"Ninguém consegue comprar {itens} até você abrir de novo; as datas de abertura e fechamento da etapa 4 "
+            "deixam de valer. A página continua no ar, e as compras já pagas não mudam.")
+
+
+@exige("eventos")
+def vendas(request, pk):
+    """Aba Sessões e ingressos do painel: abrir e fechar vendas com confirmação, ocupação e vendas por ingresso."""
+    from . import painel as pn
+
+    evento = _evento(request, pk)
+    if evento.status == Evento.Status.RASCUNHO:
+        return _ir("revisar", evento)
+    agora = timezone.now()
+    url = reverse("eventos:vendas", args=[evento.pk])
+    confirmacao = None
     if request.method == "POST":
         acao, tipo = (request.POST.get("acao", "").split("-", 1) + [""])[:2]
-        if acao in ("abrir", "fechar") and tipo in JanelaVenda.Tipo.values:
-            rotulo = JanelaVenda.Tipo(tipo).label
+        sessao = request.POST.get("sessao", "")
+        volta = f"{url}?sessao={sessao}" if sessao.isdigit() else url
+        if acao not in ("abrir", "fechar") or tipo not in JanelaVenda.Tipo.values or evento.status != Evento.Status.PUBLICADO:
+            return redirect(volta)
+        rotulo = JanelaVenda.Tipo(tipo).label
+        if request.POST.get("confirmar") != "1":
+            confirmacao = {"acao": acao, "tipo": tipo, "rotulo": rotulo,
+                           "titulo": f"{'Abrir' if acao == 'abrir' else 'Fechar'} {rotulo.lower()}?",
+                           "efeito": _efeito_da_venda(evento, tipo, acao == "abrir")}
+        else:
             motivos = pn.alternar_venda(evento, tipo, acao == "abrir", request.user, agora)
             if motivos:
                 messages.error(request, f"{rotulo} não abriu: " + "; ".join(motivos) + ".")
             else:
                 messages.success(request, f"{rotulo} {'aberta' if acao == 'abrir' else 'fechada'}.")
-        url = reverse("eventos:painel", args=[evento.pk])
-        sessao = request.POST.get("sessao", "")
-        return redirect(f"{url}?sessao={sessao}" if sessao.isdigit() else url)
+            return redirect(volta)
     topo = _topo_painel(request, evento, agora)
     sessoes = topo.pop("sessoes")
     escolhida = topo["escolhida"]
-    return render(request, "eventos/painel.html", {
+    return render(request, "eventos/vendas.html", {
         **topo,
-        "ind": pn.indicadores(evento, sessoes, escolhida is None, agora),
-        "grafico": pn.vendas_por_dia(evento, sessoes, agora),
+        "confirmacao": confirmacao,
+        "cartoes": pn.janelas(evento, agora),
         "ocupacao": [li for li in topo["ocupacao_todas"] if escolhida is None or li["sessao"] == escolhida],
         "ingressos": pn.por_ingresso(sessoes),
-        "cartoes": pn.janelas(evento, agora),
     })
 
 
@@ -842,7 +882,7 @@ def _topo_painel(request, evento, agora):
         "evento": evento, "menu": "eventos", "agora": agora, "escolhida": escolhida, "varias": len(todas) > 1,
         "sessoes": [escolhida] if escolhida else todas, "ocupacao_todas": ocupacao,
         "chips": [{"sessao": li["sessao"], "texto": f"{li['vendidos']}/{li['capacidade']}"} for li in ocupacao],
-        "total": {"vendidos": sum(li["vendidos"] for li in ocupacao), "capacidade": sum(li["capacidade"] for li in ocupacao)},
+        "lugares": {"vendidos": sum(li["vendidos"] for li in ocupacao), "capacidade": sum(li["capacidade"] for li in ocupacao)},
         "pode_editar": pode(request.user, "eventos"),
         "link": request.build_absolute_uri(reverse("pagina_evento", args=[evento.slug])),
     }
