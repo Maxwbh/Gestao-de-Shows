@@ -1,5 +1,7 @@
 from django.urls import path
 
+from kits import views_compra as kits
+
 from . import views
 
 app_name = "pedidos"
@@ -11,6 +13,10 @@ urlpatterns = [
     path("pedido/<int:numero>/pagamento/", views.pagamento, name="pagamento"),
     path("pedido/<int:numero>/situacao/", views.situacao, name="situacao"),
     path("pedido/<int:numero>/", views.pedido, name="pedido"),
+    path("e/<slug:slug>/kit/<int:kit>/comprar/", kits.comprar, name="kit_comprar"),
+    path("pedido-kit/<int:numero>/", kits.pedido, name="kit_pedido"),
+    path("pedido-kit/<int:numero>/situacao/", kits.situacao, name="kit_situacao"),
+    path("meus-kits/", kits.meus_kits, name="meus_kits"),
     path("meus-ingressos/", views.meus_ingressos, name="meus_ingressos"),
     path("ingresso/<str:codigo>/", views.ingresso, name="ingresso"),
     path("ingresso/<str:codigo>/pdf/", views.ingresso_pdf, name="ingresso_pdf"),

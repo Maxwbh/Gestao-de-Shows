@@ -20,9 +20,9 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Emitir sem cobrança` na aba Kits: pelo e-mail da conta de comprador (sem conta, a tela pede para a pessoa criar a conta), confirmação, pedido de kit confirmado por R$ 0,00 com quem emitiu, 1 kit do estoque, cupons gerados e e-mail ao titular; conta como vendido ("1 de 30 vendidos (1 sem cobrança)"). No pagamento confirmado de um pedido de kit os cupons também são gerados, uma vez só. A venda do kit na página do evento (K04) ainda não existe.
+**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Emitir sem cobrança` na aba Kits: pelo e-mail da conta de comprador (sem conta, a tela pede para a pessoa criar a conta), confirmação, pedido de kit confirmado por R$ 0,00 com quem emitiu, 1 kit do estoque, cupons gerados e e-mail ao titular; conta como vendido ("1 de 30 vendidos (1 sem cobrança)"). No pagamento confirmado de um pedido de kit os cupons também são gerados, uma vez só. Na página do evento, `Comprar kit` (logado) separa os kits do estoque e cria o pedido de kit com o aceite das regras; o pagamento é por Pix (o cartão no checkout fica para depois), com "Aguardando pagamento" e o prazo; vencido ou cancelado, o kit volta ao estoque. Pago, os cupons são gerados e a tela oferece `Ver meus cupons`.
 
-<a href="../../../assets/app/APP-56-kit-emitir.png"><img src="../../../assets/app/APP-56-kit-emitir.png" alt="Emitir kit sem cobrança" width="720"></a> <a href="../../../assets/app/APP-54-kits-do-evento.png"><img src="../../../assets/app/APP-54-kits-do-evento.png" alt="Kits do evento" width="720"></a>
+<a href="../../../assets/app/APP-59-kit-pix.png"><img src="../../../assets/app/APP-59-kit-pix.png" alt="Pix do kit" width="720"></a> <a href="../../../assets/app/APP-60-kit-pago.png"><img src="../../../assets/app/APP-60-kit-pago.png" alt="Kit pago" width="720"></a> <a href="../../../assets/app/APP-56-kit-emitir.png"><img src="../../../assets/app/APP-56-kit-emitir.png" alt="Emitir kit sem cobrança" width="720"></a> <a href="../../../assets/app/APP-54-kits-do-evento.png"><img src="../../../assets/app/APP-54-kits-do-evento.png" alt="Kits do evento" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

@@ -277,5 +277,25 @@ const [base, saida] = process.argv.slice(2);
   await p.click('button.pilula[value="20"]');
   await foto('APP-55-kit-definir-desconto');
 
+  // Venda do kit na página (K04) e Meus kits: a Maria compra 2 kits e paga pelo Pix simulado.
+  await p.goto(`${base}/painel/eventos/${recital}/painel/`);
+  if (await p.locator('button[value=abrir-kits]').count()) await p.click('button[value=abrir-kits]');
+  await c.setViewportSize({ width: 1280, height: 800 });
+  await c.goto(base + '/');
+  await c.click('text=Mostra de Dança Contemporânea Expressar');
+  await c.locator('#kits').scrollIntoViewIfNeeded();
+  await tela('APP-57-kits-na-pagina');
+  await c.click('#kits a:has-text("Comprar kit")');
+  await c.click('button[value=mais]');
+  await c.check('input[name=aceite]');
+  await tela('APP-58-comprar-kit');
+  await c.click('button[value=continuar]');
+  await c.click('button[value=pix]');
+  await tela('APP-59-kit-pix');
+  await c.click('button[value=simular]');
+  await tela('APP-60-kit-pago');
+  await c.goto(base + '/meus-kits/');
+  await tela('APP-61-meus-kits');
+
   await navegador.close();
 })();

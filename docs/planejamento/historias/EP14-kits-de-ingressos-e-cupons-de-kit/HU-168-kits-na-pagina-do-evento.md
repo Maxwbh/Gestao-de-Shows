@@ -23,6 +23,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): seção "Kits e pacotes" na página do evento com preço, cupons e usos, economia sobre a Inteira (só com ingresso cadastrado), janela de uso, "O kit não reserva lugar" e quantos restam; esgotado, fora do período ou venda fechada em texto. `Comprar kit` leva ao login e volta ao kit; a tela de compra tem quantidade (até 10 e até o estoque), total, aceite das regras (com "Data e local ainda não definidos" sem sessão) e os dados da conta. Pagamento só por Pix por enquanto.
+
+<a href="../../../assets/app/APP-57-kits-na-pagina.png"><img src="../../../assets/app/APP-57-kits-na-pagina.png" alt="Kits na página do evento" width="720"></a> <a href="../../../assets/app/APP-58-comprar-kit.png"><img src="../../../assets/app/APP-58-comprar-kit.png" alt="Comprar kit" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Seção "Kits e pacotes" com composição, preço, economia em relação aos ingressos avulsos e validade dos cupons.
 - O cartão do kit mostra o **preço total**, os **cupons com os usos** (Kit Expressar: "2 cupons: 100% para 5 ingressos + 20% para 10 ingressos"; com o percentual a definir, "desconto a definir antes da abertura da venda de ingressos") e a **janela de uso** dos cupons (da abertura da venda de ingressos até o fim das vendas) (matriz de UX do comprador, 04/12/2026).
