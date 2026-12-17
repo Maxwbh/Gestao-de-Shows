@@ -90,6 +90,34 @@ def motivo_fora_de_venda(sessao, tipo_ingresso, tipo_entrada, agora):
     return None
 
 
+def fim_das_vendas(evento):
+    """Data de fim da venda de ingressos do evento, ou None se não tem fim marcado.
+
+    Ingresso com período próprio usa o dele; os outros seguem a janela de ingressos
+    (só por data e sem estado manual). Com vários, vale o fim mais tarde; um sem fim
+    vende até a sessão começar.
+    """
+    from ingressos.models import TipoIngresso
+
+    tipos = list(TipoIngresso.objects.filter(evento=evento, ativo=True, visivel=True))
+    if not tipos:
+        return None
+    fins = []
+    j = publicacao.janela(evento, JanelaVenda.Tipo.INGRESSOS)
+    fim_janela = j.fim if j and j.modo == JanelaVenda.Modo.POR_DATA and not j.estado_manual else None
+    for t in tipos:
+        fins.append(t.venda_fim if (t.venda_inicio or t.venda_fim) else fim_janela)
+    return None if None in fins else max(fins)
+
+
+def marcar_vendas_ate(evento, sessoes):
+    """Põe ``vendas_ate`` ("12/03 às 18:00") nas sessões cuja venda acaba antes do início."""
+    fim = fim_das_vendas(evento)
+    for s in sessoes:
+        s.vendas_ate = publicacao._dmh(fim, evento) if fim and fim < s.inicio else ""
+    return sessoes
+
+
 def opcoes_de_compra(evento, agora):
     """Quadro de ingressos da página do evento: sessões à venda e preços por tipo de entrada (B02)."""
     from ingressos.models import TipoIngresso
@@ -99,6 +127,7 @@ def opcoes_de_compra(evento, agora):
     for s in sessoes:
         s.disponiveis = max(s.evento_local.capacidade - s.ocupados, 0)
         s.situacao = "Esgotado" if s.disponiveis == 0 else ("Últimos ingressos" if s.disponiveis <= 20 else "Disponível")
+    marcar_vendas_ate(evento, sessoes)
     linhas = []
     tipos = list(TipoIngresso.objects.filter(evento=evento, ativo=True, visivel=True).order_by("ordem"))
     for t in tipos:

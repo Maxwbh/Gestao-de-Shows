@@ -35,7 +35,7 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Portaria do evento ([HU-176](../planejamento/historias/EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md), [HU-075](../planejamento/historias/EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)): aba do painel com a equipe (perfil Portaria, portão opcional, acesso até 24 h após a última sessão, revogar com auditoria), entrada por sessão e ocorrências | Feito |
 | 1 | Tela de check-in ([HU-070](../planejamento/historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md), [HU-071](../planejamento/historias/EP08-check-in-e-credenciamento/HU-071-check-in-manual.md), [HU-074](../planejamento/historias/EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md)): no celular, confirmar a sessão, ler o QR (câmera, leitor ou código), verde ou vermelho com o motivo, já utilizado com leitor e hora, meia com documento conferido, busca manual, consultar resultado após falha de conexão e teste do leitor | Feito, sem fila offline (Release 2) |
 
-São 386 testes automáticos, todos passando no CI.
+São 389 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -164,6 +164,8 @@ Depois de publicar: link do evento, compartilhar no WhatsApp e próximos passos.
 A página pública (`/e/<slug>/`) abre o evento publicado, público ou só por link. Com as vendas fechadas, mostra os preços e o botão `Comprar` desativado; com as vendas abertas, a escolha de sessão e quantidades (veja [Compra](#compra)).
 
 ![Página pública do evento](../assets/app/APP-18-pagina-do-evento.png)
+
+Quando a venda de ingressos tem data de fim antes do início da sessão (janela por data com fim, ou o período próprio do ingresso; com vários ingressos, o fim mais tarde), cada sessão mostra "Vendas até 12/03 às 18:00". Sem fim marcado, a venda vai até a sessão começar e nada aparece.
 
 Sem sessão, a página mostra "Data e local a definir" e "A data e o local serão anunciados depois da venda dos kits."; a vitrine lista esses eventos depois dos que já têm data.
 
@@ -373,7 +375,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_evento_idealizado.py`](../../app/tests/test_evento_idealizado.py) | Evento só idealizado: usos de cupons disponíveis, e-mail "Data e local definidos" uma vez por titular (só com o evento publicado), "Venda de ingressos aberta" pelo botão e pela data (só a quem tem usos, uma vez), link com o cupom, retomada dos envios que falharam ou ficaram pendentes (até 5 tentativas), `Definir depois`, "Data e local a definir" na página, lista, revisão e vitrine |
 | [`test_cobranca_api.py`](../../app/tests/test_cobranca_api.py) | Cliente real contra um gateway falso local: Pix, cancelamento, recusas e falhas temporárias, cadastro das credenciais (`POST /credenciais`), prioridade da conta sobre o ambiente |
 | [`test_conta_recebimento.py`](../../app/tests/test_conta_recebimento.py) | Só Administrador, senha para salvar, obrigatórios, credenciais .crt + .key ou .pfx + senha, token sem segredo guardado, situações, teste de conexão, certificado vencido e a vencer, cartão só no C6, meios por venda, cálculo das parcelas da HU, link do checklist |
-| [`test_pagina_evento.py`](../../app/tests/test_pagina_evento.py) | Formas de pagamento e parcelamento vindos da Conta de recebimento (só o maior número de parcelas), total preparado para o script, política, local com mapa e produtor na página e na prévia |
+| [`test_pagina_evento.py`](../../app/tests/test_pagina_evento.py) | Formas de pagamento e parcelamento vindos da Conta de recebimento (só o maior número de parcelas), total preparado para o script, política, local com mapa e produtor na página e na prévia; Vendas até por sessão (janela por data, período do ingresso, sem fim ou fim depois da sessão não mostra) |
 | [`test_painel_evento.py`](../../app/tests/test_painel_evento.py) | Painel do evento: vendidos, valor pago com reembolso, aguardando, cortesias e check-ins; vendas por dia, ocupação e vendas por ingresso; lista leva ao painel e rascunho volta ao assistente; fechar e abrir venda com auditoria, kit sem cadastro não abre; filtro por sessão |
 | [`test_kits_tela.py`](../../app/tests/test_kits_tela.py) | Kits: revisar e salvar com dois cupons e o desconto máximo, validações, adicionar e remover cupom e ilimitado, modelo Expressar e a definir só com ingressos fechados, com vendas só o nome, pausar, retomar e duplicar com auditoria, à venda e esgotado; emitir sem cobrança com cupons, e-mail e auditoria, esgotado não emite, pagamento confirmado gera cupons uma vez, cupom de kit só na Inteira; definir desconto ativa cupons, avisa e libera a venda; Financeiro só vê, Portaria não entra |
 | [`test_kits_compra.py`](../../app/tests/test_kits_compra.py) | Venda do kit: seção na página, esgotado, pausado e venda fechada; login e volta ao kit, resumo e aceite, e-mail não confirmado, quantidade acima do estoque, reserva separa o estoque, cancelar devolve, outro comprador não vê; Pix pago gera os cupons e o e-mail, Meus kits com Usar cupom só com a venda de ingressos aberta, Pix vencido devolve o kit, simular pagamento, pedido de kit fora da tela de ingressos, kit emitido em Meus kits |
