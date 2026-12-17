@@ -198,6 +198,8 @@ def _contexto_pagamento(pedido, erro_pix=None):
     return {
         "pedido": pedido, "linhas": _linhas(pedido), "cobranca": cobranca, "qr": qr, "erro_pix": erro_pix,
         "pix_disponivel": compra.pix_disponivel(), "simular": simulacao_ligada(), "passo": 3, "passos": PASSOS,
+        "url_situacao": reverse("pedidos:situacao", args=[pedido.numero]),
+        "url_pagamento": reverse("pedidos:pagamento", args=[pedido.numero]),
     }
 
 

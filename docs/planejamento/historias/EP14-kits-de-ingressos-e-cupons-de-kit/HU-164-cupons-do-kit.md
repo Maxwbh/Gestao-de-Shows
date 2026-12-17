@@ -24,7 +24,9 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (11/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): só o e-mail "Venda de ingressos aberta", na 1ª abertura da venda de ingressos, a cada titular com usos restantes: códigos Disponíveis, usos restantes e o link da página do evento com o cupom, que fica preenchido no carrinho. Envio que falha é retomado pelo worker a cada 5 minutos, até 5 tentativas. Desde 17/12/2026, os cupons são gerados na confirmação do pagamento ou na emissão sem cobrança: 1 por item, com o prefixo do kit (ex.: `MOSTRA-Z2N2J`), os usos do item, só na Inteira, com o titular; o item a definir gera o cupom em "Desconto a definir", que não pode ser usado. O titular recebe o e-mail "Cupons do kit" com os códigos. Meus kits fica para depois.
+**Na aplicação** (11/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): só o e-mail "Venda de ingressos aberta", na 1ª abertura da venda de ingressos, a cada titular com usos restantes: códigos Disponíveis, usos restantes e o link da página do evento com o cupom, que fica preenchido no carrinho. Envio que falha é retomado pelo worker a cada 5 minutos, até 5 tentativas. Desde 17/12/2026, os cupons são gerados na confirmação do pagamento ou na emissão sem cobrança: 1 por item, com o prefixo do kit (ex.: `MOSTRA-Z2N2J`), os usos do item, só na Inteira, com o titular; o item a definir gera o cupom em "Desconto a definir", que não pode ser usado. O titular recebe o e-mail "Cupons do kit" com os códigos. **Meus kits** (17/12/2026) lista os kits pagos ou emitidos sem cobrança com os cupons, desconto, usos e situação (Disponível, Desconto a definir, Esgotado…); com a venda de ingressos aberta, `Usar cupom` abre a página do evento com o código preenchido.
+
+<a href="../../../assets/app/APP-61-meus-kits.png"><img src="../../../assets/app/APP-61-meus-kits.png" alt="Meus kits" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

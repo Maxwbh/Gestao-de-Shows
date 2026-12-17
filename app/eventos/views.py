@@ -869,6 +869,7 @@ def _pagina(request, evento, previa):
     """Contexto comum da página pública e da prévia: política, local com mapa, produtora e meios de pagamento."""
     from configuracoes import conta
     from configuracoes.models import Produtora
+    from kits import compra as kits_compra
     from pedidos.compra import politica_vigente
 
     agora = timezone.now()
@@ -877,6 +878,7 @@ def _pagina(request, evento, previa):
         "vendas": publicacao.situacao_vendas(evento, agora, publicado=True if previa else None),
         "politica": politica_vigente(evento), "produtora": Produtora.objects.first(),
         "pagamento": conta.pagamento_da_venda(conta.atual()),
+        "kits": kits_compra.cartoes(evento, agora),
         **_resumo(evento, agora),
     }
     for el in contexto["locais"]:
