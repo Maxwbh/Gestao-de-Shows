@@ -47,6 +47,7 @@ Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o có
 - Todas as telas do administrador usam o mesmo menu: Eventos · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações. O mapa menu × telas × HUs está nas [histórias de usuário](../docs/planejamento/historias/README.md#mapa-da-administração-menu--telas--hus).
 
 - Os arquivos `*.dc.html` são componentes do canvas de design (marcação `{{ }}`, `sc-for`, `sc-if` e uma classe `DCLogic`). Eles dependem do `support.js` do visualizador, que não faz parte deste repositório; por isso não abrem sozinhos no navegador. Use o link acima para navegar.
+- Data e hora sempre em **dd/mm/aaaa hh:mm** (24 h; só data: dd/mm/aaaa), como na aplicação ([requisitos não funcionais](../docs/planejamento/requisitos-nao-funcionais.md)). No protótipo autônomo, os campos de data são de texto com máscara, não os campos nativos do navegador (17/12/2026).
 - Dados, preços e nomes são de exemplo. Cada sessão tem 1 ingresso do espetáculo (Inteira R$ 80,00 · Meia R$ 40,00, valores fictícios), sem lugar marcado, com 600 lugares.
 - Mapa do espaço, setores e lugares numerados ficam para a Release 3; o material está na branch `release-3-mapa-setores`.
 - Fora do MVP (Release 2), conforme a revisão das HUs de 09/12/2026: boleto, perguntas de inscrição, busca e filtros da vitrine, categorias de evento (A07 marcada como Release 2 em `administracao.html`), quadro kanban de estágios e mensagem em massa.

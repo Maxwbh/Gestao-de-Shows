@@ -111,7 +111,7 @@ fieldset{border:1px solid var(--ms-linha);border-radius:8px;padding:12px 16px;ma
 <label>Código<input id="code" pattern="[A-Za-z0-9_\-]+" required placeholder="EXPRESSAR10"></label><button type="button" id="generate">Gerar código</button>
 <label>Vale para<select id="appliesTo"><option value="both">Inteira e Meia</option><option value="full">Só Inteira</option><option value="half">Só Meia</option></select></label>
 <div class="pair"><label>Tipo<select id="discountType"><option value="percent">Percentual</option><option value="fixed">Valor por ingresso</option></select></label><label>Desconto<input id="discount" required type="number" min=".01" max="100" step=".01" value="10"></label></div>
-<details><summary>Mais opções</summary><label>Válido até<input id="expiry" type="date"></label><label>Limite de usos<input id="limit" type="number" min="1" step="1" placeholder="Sem limite"></label></details><p class="error" id="couponError" role="alert"></p>
+<details><summary>Mais opções</summary><label>Válido até<input id="expiry" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" oninput="this.value = mascarar(this.value, 'dd/mm/aaaa')"></label><label>Limite de usos<input id="limit" type="number" min="1" step="1" placeholder="Sem limite"></label></details><p class="error" id="couponError" role="alert"></p>
 <div class="actions"><button type="button" id="cancel">Fechar</button><button class="primary">Salvar cupom</button></div></form></dialog>
 <dialog id="buyerDialog" aria-labelledby="buyerTitle"><h2 id="buyerTitle"></h2><div id="buyerContent"></div><form method="dialog" class="actions"><button>Voltar</button></form></dialog>
 <script>
@@ -159,7 +159,14 @@ function renderVenues() {
   select.value = venues.some(item => item.id === chosen) ? chosen : '';
 }
 const sessionCap = () => Number(value('sessionCapacity')) || venueCap();
-const dateLabel = iso => iso ? new Date(iso + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) : 'sem data';
+// Data e hora sempre em dd/mm/aaaa hh:mm (24 h): campos de texto com máscara, não os nativos do
+// navegador, que seguem o idioma do aparelho (mm/dd e AM/PM). Internamente a data fica em aaaa-mm-dd.
+const isoParaBr = iso => iso ? iso.split('-').reverse().join('/') : '';
+const brParaIso = br => /^\d\d\/\d\d\/\d{4}$/.test(br) ? br.split('/').reverse().join('-') : '';
+const MOLDES = { date: 'dd/mm/aaaa', time: 'hh:mm' };
+const mascarar = (valor, molde) => { const d = valor.replace(/\D/g, ''); let out = '', i = 0;
+  for (let p = 0; p < molde.length && i < d.length; p++) out += /[dmah]/.test(molde[p]) ? d[i++] : molde[p]; return out; };
+const dateLabel = iso => iso ? isoParaBr(iso) : 'sem data';
 function renderSessions() {
   const list = byId('sessionList');
   list.replaceChildren(...sessions.map((session, index) => {
@@ -172,8 +179,13 @@ function renderSessions() {
     [['date', 'Data', 'date', true], ['start', 'Início', 'time', true], ['end', 'Término', 'time'], ['gates', 'Portões', 'time']].forEach(([prop, text, type, required]) => {
       const label = document.createElement('label');
       const input = document.createElement('input');
-      input.type = type; input.value = session[prop] || ''; input.required = !!required; input.dataset.session = index; input.dataset.prop = prop;
-      input.oninput = () => { session[prop] = input.value; validateSessions(); render(); save(); };
+      input.type = 'text'; input.inputMode = 'numeric'; input.placeholder = MOLDES[type]; input.maxLength = MOLDES[type].length; input.autocomplete = 'off';
+      input.value = type === 'date' ? isoParaBr(session[prop]) : session[prop] || ''; input.required = !!required; input.dataset.session = index; input.dataset.prop = prop;
+      input.oninput = () => {
+        input.value = mascarar(input.value, MOLDES[type]);
+        session[prop] = type === 'date' ? brParaIso(input.value) : /^([01]\d|2[0-3]):[0-5]\d$/.test(input.value) ? input.value : '';
+        validateSessions(); render(); save();
+      };
       label.append(text, input);
       row.append(label);
     });
@@ -195,9 +207,11 @@ function validateSessions() {
   [...byId('sessionList').children].forEach((row, index) => {
     const session = sessions[index];
     const first = sessions.findIndex(other => other.date === session.date && other.start === session.start);
-    const message = session.date && session.date <= today ? 'A data precisa estar no futuro.'
+    const campoData = row.querySelector('[data-prop=date]');
+    const message = campoData.value && !session.date ? 'Data inválida: use dd/mm/aaaa.'
+      : session.date && session.date <= today ? 'A data precisa estar no futuro.'
       : first !== index ? 'Mesma data e horário da Sessão ' + (first + 1) + '.' : '';
-    row.querySelector('[data-prop=date]').setCustomValidity(message);
+    campoData.setCustomValidity(message);
     row.querySelector('.error').textContent = message;
   });
   const capField = byId('sessionCapacity');
@@ -339,7 +353,7 @@ byId('couponForm').onsubmit = event => {
     byId('couponError').textContent = 'Código já cadastrado. Escolha ou gere outro.';
     return;
   }
-  coupons.push({code, appliesTo:value('appliesTo'), type:value('discountType'), amount:Number(value('discount')), expiry:value('expiry'), limit:value('limit')});
+  coupons.push({code, appliesTo:value('appliesTo'), type:value('discountType'), amount:Number(value('discount')), expiry:brParaIso(value('expiry')), limit:value('limit')});
   render();
   save();
   byId('couponDialog').close();
@@ -397,7 +411,7 @@ function preview(buyer) {
   }
   const details = document.createElement('p');
   details.textContent = (later ? [TO_DEFINE, TO_DEFINE_PUBLIC, value('description')]
-    : [sessions.map(session => dateLabel(session.date) + ' às ' + (session.start || '')).join(' · '), venue()?.name, venue() && venue().address + ' · ' + venue().city, value('description')]).filter(Boolean).join(' · ');
+    : [sessions.map(session => dateLabel(session.date) + ' ' + (session.start || '')).join(' · '), venue()?.name, venue() && venue().address + ' · ' + venue().city, value('description')]).filter(Boolean).join(' · ');
   const total = document.createElement('p');
   total.className = 'callout';
   total.setAttribute('aria-live', 'polite');

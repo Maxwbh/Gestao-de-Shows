@@ -80,7 +80,7 @@ a{color:#1D4ED8}a:hover{color:#1E40AF}
             <sc-if value="{{ e.pub }}" hint-placeholder-val="{{ false }}">
               <div style="display: flex; flex-direction: column; gap: 6px; max-width: 520px">
                 <div aria-label="Situação da página e das vendas" style="font-size: 13px; line-height: 1.6"><sc-for list="{{ partes }}" as="pt" hint-placeholder-count="3"><span style="white-space: nowrap">{{ pt.sep }}<span style="color: #5F6C88">{{ pt.nome }}</span> <strong style="{{ pt.cor }}">{{ pt.estado }}</strong>{{ pt.quando }}</span> </sc-for></div>
-                <div style="display: flex; justify-content: space-between; font-size: 13px"><span>777 de 1.200 vendidos · Sáb 19/12: 412 / 600 · Dom 20/12: 365 / 600</span><span style="color: #047857; font-weight: 600">65%</span></div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px"><span>777 de 1.200 vendidos · 19/12/2026: 412 / 600 · 20/12/2026: 365 / 600</span><span style="color: #047857; font-weight: 600">65%</span></div>
                 <div style="height: 6px; border-radius: 3px; background: #DDE5F2"><div style="width: 65%; height: 6px; border-radius: 3px; background: #047857"></div></div>
               </div>
             </sc-if>
@@ -117,9 +117,9 @@ class Component extends DCLogic {
     // id, nome, dados, status, capa, ação; rascunhos: etapa atual (1–4), salvo às, falhou
     const E = [
       { id: 'r1', nome: 'Festival Expressar 2027', meta: 'Sem data e sem local ainda · 2 imagens', st: 'Rascunho', capa: ['#1E3A8A', 'EXPR 2027'], et: 2, hora: '14:32', falha: false },
-      { id: 'r2', nome: 'Mostra de Inverno Expressar 2027', meta: 'Sáb 03/07/2027 · 19:00 · Sede da Expressar — Sala de espetáculos · 1 sessão, 120 lugares', st: 'Rascunho', capa: ['#0891B2', 'MOSTRA 2027'], et: 3, hora: s.salvoMostra, falha: s.falha },
-      { id: 'p1', nome: 'Festival Expressar 2026 — Além da Terra do Nunca', meta: 'Sáb 19/12 e Dom 20/12/2026 · 16:30 · UNIFEMM — Auditório principal', st: 'Publicado', capa: ['#0B1533', 'EXPR 2026'], pub: true, acao: 'Abrir painel', href: 'PainelEvento.dc.html' },
-      { id: 'c1', nome: 'Ensaio aberto Expressar', meta: 'Sáb 15/08/2026 · 10:00 · Sede da Expressar — Sala de espetáculos', st: 'Cancelado', capa: ['#94A3B8', 'ENSAIO'], info: 'Cancelado em 01/08/2026 · 38 pedidos reembolsados', acao: 'Abrir painel', href: 'PainelEvento.dc.html' },
+      { id: 'r2', nome: 'Mostra de Inverno Expressar 2027', meta: '03/07/2027 19:00 · Sede da Expressar — Sala de espetáculos · 1 sessão, 120 lugares', st: 'Rascunho', capa: ['#0891B2', 'MOSTRA 2027'], et: 3, hora: s.salvoMostra, falha: s.falha },
+      { id: 'p1', nome: 'Festival Expressar 2026 — Além da Terra do Nunca', meta: '19/12/2026 e 20/12/2026 16:30 · UNIFEMM — Auditório principal', st: 'Publicado', capa: ['#0B1533', 'EXPR 2026'], pub: true, acao: 'Abrir painel', href: 'PainelEvento.dc.html' },
+      { id: 'c1', nome: 'Ensaio aberto Expressar', meta: '15/08/2026 10:00 · Sede da Expressar — Sala de espetáculos', st: 'Cancelado', capa: ['#94A3B8', 'ENSAIO'], info: 'Cancelado em 01/08/2026 · 38 pedidos reembolsados', acao: 'Abrir painel', href: 'PainelEvento.dc.html' },
       { id: 'x1', nome: 'Festival Expressar 2025', meta: '13/12/2025 · UNIFEMM — Auditório principal', st: 'Realizado', capa: ['#CBD5E1', 'EXPR 2025'], info: '1.104 de 1.200 vendidos · 92%', acao: 'Relatório', href: 'Relatorios.dc.html' }
     ];
     const btn = (primary) => 'display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:6px;font-weight:600;font-size:14px;text-decoration:none;' + (primary ? 'background:#1D4ED8;color:#FFFFFF' : 'border:1px solid #CBD5E1;color:#0B1533;background:#FFFFFF');
@@ -141,7 +141,7 @@ class Component extends DCLogic {
     const filtros = ['Todos', 'Rascunho', 'Publicado', 'Vendas encerradas', 'Realizado', 'Cancelado'].map(k => { const n = k === 'Todos' ? E.length : E.filter(e => e.st === k).length; const on = fSt === k;
       return { label: k + ' · ' + n, on: on ? 'true' : 'false', pick: () => this.setState({ fSt: k }),
         style: 'min-height:40px;padding:0 12px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500') }; });
-    const partes = [['Página', 'publicada', '', true], ['Kits:', 'fechada', ' (20/09–20/10)', false], ['Ingressos:', 'aberta', ' desde 10/11', true]]
+    const partes = [['Página', 'publicada', '', true], ['Kits:', 'fechada', ' (20/09/2026–20/10/2026)', false], ['Ingressos:', 'aberta', ' desde 10/11/2026', true]]
       .map(([nome, estado, quando, ok], i) => ({ sep: i ? '· ' : '', nome, estado, quando, cor: ok ? 'color:#047857' : 'color:#0B1533' }));
     return {
       eventos, filtros, vazio: eventos.length === 0, fLabel: fSt, partes,

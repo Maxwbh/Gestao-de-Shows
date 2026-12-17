@@ -204,7 +204,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                         <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 14px 16px; border-top: 1px solid #DDE5F2; background: #FFFBF3">
                           <svg viewBox="-2 -2 29 29" width="130" height="130" shape-rendering="crispEdges" role="img" aria-label="QR Code do Pix (fictício)" style="flex-shrink: 0"><rect x="-2" y="-2" width="29" height="29" fill="#FFFFFF"></rect><path d="{{ pixQr }}" fill="#0B1533"></path></svg>
                           <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; max-width: 520px">
-                            <strong>Pague R$ 80,00 com Pix até 04/12 às 18:40.</strong>
+                            <strong>Pague R$ 80,00 com Pix até 04/12/2026 18:40.</strong>
                             <span style="color: #5F6C88">Depois do prazo, o pedido é cancelado e nada é cobrado. O Ingresso para entrada é emitido quando o pagamento for confirmado.</span>
                             <span style="display: flex; flex-wrap: wrap; gap: 8px"><button onClick="{{ copyPix }}" class="b2">{{ pixLabel }}</button><button onClick="{{ simPay }}" class="b3">(demonstração) Simular pagamento</button></span>
                           </div>
@@ -256,7 +256,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
             <div><strong style="display: block; font-size: 17px; line-height: 1.25">Festival Expressar 2026</strong><span style="font-size: 14px; color: #5F6C88">Além da Terra do Nunca</span></div>
             <span style="{{ stBadge }}">{{ stLabel }}</span>
             <span style="align-self: center; font-size: 12px; color: #047857; text-align: center">{{ savedB09 }}</span>
-            <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><span role="note" style="padding: 8px 10px; border-radius: 6px; background: #F4F7FC; font-size: 12px; color: #5F6C88; line-height: 1.45; text-align: center">Situação da última atualização (04/12 às 14:32). A portaria confere o ingresso na leitura.</span></sc-if>
+            <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><span role="note" style="padding: 8px 10px; border-radius: 6px; background: #F4F7FC; font-size: 12px; color: #5F6C88; line-height: 1.45; text-align: center">Situação da última atualização (04/12/2026 14:32). A portaria confere o ingresso na leitura.</span></sc-if>
             <sc-if value="{{ showQr }}" hint-placeholder-val="{{ true }}">
               <div style="position: relative; align-self: center">
                 <svg viewBox="-2 -2 29 29" width="250" height="250" shape-rendering="crispEdges" role="img" aria-label="{{ qrAria }}" style="{{ qrStyle }}"><rect x="-2" y="-2" width="29" height="29" fill="#FFFFFF"></rect><path d="{{ qr }}" fill="#0B1533"></path></svg>
@@ -344,11 +344,11 @@ class Component extends DCLogic {
       { id: 'fest', name: 'Festival Expressar 2026 — Além da Terra do Nunca', where: 'UNIFEMM — Auditório principal · Sete Lagoas/MG', tag: 'Ingressos à venda', tagStyle: badge('#E5F5EC', '#047857'), onSale: true, soon: false, hasKits: true,
         prices: 'Inteira R$ 80,00 · Meia R$ 40,00', policy: 'reembolso em até 7 dias da compra e até 48 h antes da sessão. Se o evento for cancelado, devolvemos tudo.',
         posterTop: 'Festival Expressar 2026', posterTitle: 'Além da Terra do Nunca', poster: 'background:linear-gradient(150deg,#0D1B4B 0%,#1D4ED8 70%,#0891B2 100%);color:#FFFFFF',
-        sessions: [{ id: 'sab', label: 'Sáb 19/12/2026 · 16:30', gates: 'portões 15:45', free: '188 lugares' }, { id: 'dom', label: 'Dom 20/12/2026 · 16:30', gates: 'portões 15:45', free: '235 lugares' }] },
+        sessions: [{ id: 'sab', label: '19/12/2026 16:30', gates: 'portões 15:45', free: '188 lugares' }, { id: 'dom', label: '20/12/2026 16:30', gates: 'portões 15:45', free: '235 lugares' }] },
       { id: 'rec', name: 'Recital Infantil Expressar 2026', where: 'Sede da Expressar · Sete Lagoas/MG', tag: 'Ingressos à venda', tagStyle: badge('#E5F5EC', '#047857'), onSale: true, soon: false, hasKits: false,
         prices: 'Inteira R$ 30,00 · Meia R$ 15,00', policy: 'reembolso em até 7 dias da compra e até 24 h antes da sessão. Se o evento for cancelado, devolvemos tudo.',
         posterTop: 'Recital Infantil', posterTitle: 'Expressar 2026', poster: 'background:linear-gradient(150deg,#7C2D12 0%,#C2410C 70%,#F59E0B 100%);color:#FFFFFF',
-        sessions: [{ id: 'sex', label: 'Sex 18/12/2026 · 19:00', gates: 'portões 18:30', free: '84 lugares' }] },
+        sessions: [{ id: 'sex', label: '18/12/2026 19:00', gates: 'portões 18:30', free: '84 lugares' }] },
       { name: 'Mostra de Inverno Expressar 2027', where: 'Julho de 2027 · data e local a confirmar', tag: 'Em breve', tagStyle: badge('#F4F7FC', '#5F6C88'), onSale: false, soon: true,
         posterTop: 'Mostra de Inverno', posterTitle: 'Expressar 2027', poster: 'background:linear-gradient(150deg,#5F6C88 0%,#94A3B8 100%);color:#FFFFFF', sessions: [],
         soonText: 'A venda ainda não abriu.' }
@@ -363,30 +363,30 @@ class Component extends DCLogic {
     const sat = s.satPay;
     const satSt = sat === 'emit' ? 'emit' : sat === 'ok' ? 'ok' : 'wait';
     const ORD = [
-      { id: '48391', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: 'Sáb 19/12/2026 · 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '04/12/2026 às 18:10', up: true,
+      { id: '48391', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: '19/12/2026 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '04/12/2026 18:10', up: true,
         tickets: [{ name: 'Carlos Lima', type: 'Inteira', origin: 'Compra · R$ 80,00 · Pix', st: satSt, code: '5WD3-48391' }],
-        rc: sat === 'ok' || sat === 'emit' ? { items: [['1 × Inteira', 80]], discounts: [], total: 80, method: 'Pix · aprovado em 04/12/2026 às 18:21', tx: 'E00038166202612041821W5D3' } : null },
+        rc: sat === 'ok' || sat === 'emit' ? { items: [['1 × Inteira', 80]], discounts: [], total: 80, method: 'Pix · aprovado em 04/12/2026 18:21', tx: 'E00038166202612041821W5D3' } : null },
       // pedido que não foi pago em 15 min: lugares e usos de cupom liberados
-      { id: '48405', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: 'Dom 20/12/2026 · 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '08/12/2026 às 20:05', up: true, expAt: '08/12 às 20:20',
+      { id: '48405', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: '20/12/2026 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '08/12/2026 20:05', up: true, expAt: '08/12/2026 20:20',
         tickets: [
           { name: 'Carlos Lima', type: 'Inteira', origin: 'Cupom de kit EXPR26-D9W2M · R$ 64,00 · Pix', st: 'exp' },
           { name: 'Helena Lima', type: 'Inteira', origin: 'Compra · R$ 80,00 · Pix', st: 'exp' }], rc: null },
-      { id: '48262', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: 'Dom 20/12/2026 · 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '12/11/2026 às 10:14', up: true, emailFail: !s.mailRetry,
+      { id: '48262', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: '20/12/2026 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '12/11/2026 10:14', up: true, emailFail: !s.mailRetry,
         tickets: [
           { name: 'Carlos Lima', type: 'Inteira', origin: 'Cupom de kit EXPR26-A3F8L · R$ 0,00', st: 'ok', code: '7K2P-48262' },
           { name: 'Beatriz Lima', type: 'Inteira', origin: 'Cupom de kit EXPR26-A3F8L · R$ 0,00', st: 'ok', code: '3MF8-48262' },
           { name: 'Lucas Lima', type: 'Meia-entrada', origin: 'Meia-entrada · R$ 40,00 · Pix', st: 'ok', code: '9TQ5-48262' }],
-        rc: { items: [['2 × Inteira', 160], ['1 × Meia-entrada', 40]], discounts: [['Cupom de kit EXPR26-A3F8L (100%) · 2 usos', 160]], total: 40, method: 'Pix · aprovado em 12/11/2026 às 10:15', tx: 'E00038166202611121015K7P2' } },
-      { id: '39518', ev: 'Festival Expressar 2025', sess: 'Sáb 13/12/2025 · 16:00', local: 'UNIFEMM — Auditório principal', bought: '20/11/2025 às 20:03', up: false,
-        tickets: [{ name: 'Carlos Lima', type: 'Inteira', origin: 'Compra · R$ 70,00 · cartão', st: 'used', note: 'Usado em 13/12/2025 às 15:52' }],
-        rc: { items: [['1 × Inteira', 70]], discounts: [], total: 70, method: 'Cartão de crédito · 1x · aprovado em 20/11/2025 às 20:04', tx: 'C6-7713-0425' } },
-      { id: '44120', ev: 'Mostra de Inverno Expressar 2026', sess: 'Sáb 18/07/2026 · 19:00', local: 'UNIFEMM — Auditório principal', bought: '02/07/2026 às 09:40', up: false,
+        rc: { items: [['2 × Inteira', 160], ['1 × Meia-entrada', 40]], discounts: [['Cupom de kit EXPR26-A3F8L (100%) · 2 usos', 160]], total: 40, method: 'Pix · aprovado em 12/11/2026 10:15', tx: 'E00038166202611121015K7P2' } },
+      { id: '39518', ev: 'Festival Expressar 2025', sess: '13/12/2025 16:00', local: 'UNIFEMM — Auditório principal', bought: '20/11/2025 20:03', up: false,
+        tickets: [{ name: 'Carlos Lima', type: 'Inteira', origin: 'Compra · R$ 70,00 · cartão', st: 'used', note: 'Usado em 13/12/2025 15:52' }],
+        rc: { items: [['1 × Inteira', 70]], discounts: [], total: 70, method: 'Cartão de crédito · 1x · aprovado em 20/11/2025 20:04', tx: 'C6-7713-0425' } },
+      { id: '44120', ev: 'Mostra de Inverno Expressar 2026', sess: '18/07/2026 19:00', local: 'UNIFEMM — Auditório principal', bought: '02/07/2026 09:40', up: false,
         tickets: [{ name: 'Carlos Lima', type: 'Meia-entrada', origin: 'Meia-entrada · R$ 35,00 · Pix', st: 'cancel', note: 'Cancelado em 10/07/2026 a seu pedido' }],
-        rc: { items: [['1 × Meia-entrada', 35]], discounts: [], total: 35, method: 'Pix · aprovado em 02/07/2026 às 09:41', tx: 'E00038166202607020941Q2M8', refund: 'Reembolso de R$ 35,00 por Pix em 10/07/2026.' } }
+        rc: { items: [['1 × Meia-entrada', 35]], discounts: [], total: 35, method: 'Pix · aprovado em 02/07/2026 09:41', tx: 'E00038166202607020941Q2M8', refund: 'Reembolso de R$ 35,00 por Pix em 10/07/2026.' } }
     ];
     const ST = {
       ok: ['Disponível', badge('#E5F5EC', '#047857'), ''],
-      wait: ['Aguardando pagamento', badge('#FFF4E0', '#6B3E00'), 'Pix · pague até 04/12 às 18:40'],
+      wait: ['Aguardando pagamento', badge('#FFF4E0', '#6B3E00'), 'Pix · pague até 04/12/2026 18:40'],
       emit: ['Emitindo ingresso', badge('#E6EDFA', '#1E3A8A'), 'Estamos gerando seu ingresso; você não precisa fazer nada.'],
       used: ['Usado', badge('#F4F7FC', '#5F6C88'), ''],
       cancel: ['Cancelado', badge('#FDECEA', '#B42318'), ''],
@@ -394,10 +394,10 @@ class Component extends DCLogic {
     };
     // Ingresso para entrada fica salvo no aparelho (abre sem internet); "Aguardando pagamento" não é salvo
     const off = !!s.offline;
-    const SAVED = { '48262': '04/12 às 14:32', '48391': '04/12 às 18:21' };
+    const SAVED = { '48262': '04/12/2026 14:32', '48391': '04/12/2026 18:21' };
     const isSaved = (o) => o.up && o.tickets.some(t => t.st === 'ok');
     const ordV = (o) => ({ ...o,
-      saved: isSaved(o), savedLine: '✓ Salvo neste aparelho · abre sem internet · atualizado em ' + (SAVED[o.id] || '04/12 às 14:32'), sub: 'Pedido #' + o.id + ' · ' + o.tickets.length + (o.tickets.length > 1 ? ' ingressos' : ' ingresso') + ' · ' + (o.expAt ? 'pedido' : 'comprado') + ' em ' + o.bought,
+      saved: isSaved(o), savedLine: '✓ Salvo neste aparelho · abre sem internet · atualizado em ' + (SAVED[o.id] || '04/12/2026 14:32'), sub: 'Pedido #' + o.id + ' · ' + o.tickets.length + (o.tickets.length > 1 ? ' ingressos' : ' ingresso') + ' · ' + (o.expAt ? 'pedido' : 'comprado') + ' em ' + o.bought,
       expired: !!o.expAt && !off, rcNote: o.expAt ? 'Sem comprovante: nada foi cobrado' : 'Comprovante disponível após o pagamento',
       cardStyle: o.up ? '' : 'opacity:0.92', hasReceipt: !!o.rc && !off, offRc: !!o.rc && off, noReceipt: !o.rc, openReceipt: () => this.setState({ receipt: o.id }),
       pixOpen: o.id === '48391' && sat === 'pay', emitting: o.id === '48391' && sat === 'emit', emailFail: !!o.emailFail && !off,
@@ -419,11 +419,11 @@ class Component extends DCLogic {
     const ti = Math.max(0, Math.min(TK.length - 1, s.tk || 0));
     const t = TK[ti];
     const st = s.b09st;
-    const STB = { ok: ['Válido para a entrada', '#E5F5EC', '#047857'], used: ['Usado em 20/12 às 15:58', '#F4F7FC', '#5F6C88'], cancel: ['Cancelado', '#FDECEA', '#B42318'] }[st] || ['Válido para a entrada', '#E5F5EC', '#047857'];
+    const STB = { ok: ['Válido para a entrada', '#E5F5EC', '#047857'], used: ['Usado em 20/12/2026 15:58', '#F4F7FC', '#5F6C88'], cancel: ['Cancelado', '#FDECEA', '#B42318'] }[st] || ['Válido para a entrada', '#E5F5EC', '#047857'];
     // B10 · carrinho: ingressos de várias sessões e eventos num só pedido; um cupom por ingresso (HU-050, HU-052, HU-132)
     const CEV = { fest: { name: 'Festival Expressar 2026', where: 'UNIFEMM — Auditório principal', price: { int: 80, meia: 40 }, policy: EV[0].policy },
       rec: { name: 'Recital Infantil Expressar 2026', where: 'Sede da Expressar', price: { int: 30, meia: 15 }, policy: EV[1].policy } };
-    const CSESS = { sab: ['fest', 'Sáb 19/12/2026 · 16:30'], dom: ['fest', 'Dom 20/12/2026 · 16:30'], sex: ['rec', 'Sex 18/12/2026 · 19:00'] };
+    const CSESS = { sab: ['fest', '19/12/2026 16:30'], dom: ['fest', '20/12/2026 16:30'], sex: ['rec', '18/12/2026 19:00'] };
     // DESCONTO100: faixa de 100% nos 2 primeiros usos (1 já usado em outra compra), depois 20%
     const CPN = { DESCONTO100: { evs: ['fest'], pct: 20, faixa: { left: 1, total: 2, pct: 100 } }, DESCONTO20: { evs: ['fest', 'rec'], pct: 20 },
       'EXPR26-A3F8L': { evs: ['fest'], pct: 100, kit: true, left: 3, total: 5 } };
@@ -500,11 +500,11 @@ class Component extends DCLogic {
       showQr: st !== 'cancel', isUsed: st === 'used', isCancel: st === 'cancel', notCancel: st === 'ok',
       qr: qrPath(t.code), qrAria: 'QR Code do ingresso ' + t.code + (st === 'used' ? ' (já usado)' : ''), qrStyle: st === 'used' ? 'opacity:0.25;display:block' : 'display:block',
       code: t.code,
-      details: [['Sessão', 'Dom 20/12/2026 · 16:30'], ['Portões', '15:45'], ['Local', 'UNIFEMM — Auditório principal'], ['Participante', t.name], ['Tipo', t.type]].map(([k, v]) => ({ k, v })),
+      details: [['Sessão', '20/12/2026 16:30'], ['Portões', '15:45'], ['Local', 'UNIFEMM — Auditório principal'], ['Participante', t.name], ['Tipo', t.type]].map(([k, v]) => ({ k, v })),
       isMeia: t.type === 'Meia-entrada' && st !== 'cancel',
       offline: off, netOpts: [[false, 'Online'], [true, 'Sem internet']].map(([k, l]) => ({ label: l, style: pill(off === k), pick: () => this.setState({ offline: k, receipt: null }) })),
       b08Intro: off ? 'Sem internet você abre os ingressos salvos neste aparelho e mostra o QR Code na portaria.' : 'O Ingresso para entrada (QR Code) aparece aqui quando a compra é confirmada e fica salvo neste aparelho.',
-      savedB09: '✓ Salvo neste aparelho · abre sem internet · atualizado em 04/12 às 14:32',
+      savedB09: '✓ Salvo neste aparelho · abre sem internet · atualizado em 04/12/2026 14:32',
       pdfOff: off && !s.pdfDone, pdfTitle: off && !s.pdfDone ? 'Precisa de internet para baixar' : '', pdfStyle: off && !s.pdfDone ? 'opacity:0.5;cursor:not-allowed' : '', pdfStyle9: 'min-height:48px;font-size:15px' + (off && !s.pdfDone ? ';opacity:0.5;cursor:not-allowed' : ''),
       pdfHint: off && !s.pdfDone ? 'Sem internet: o PDF baixa quando a conexão voltar. O QR Code acima vale para a entrada.' : 'Esta tela abre sem internet neste aparelho. O PDF serve para imprimir ou usar em outro aparelho.',
       pdf: () => { if (!(off && !s.pdfDone)) this.setState({ pdfDone: true }); }, pdfLabel: s.pdfDone ? 'PDF baixado ✓' : 'Baixar PDF'

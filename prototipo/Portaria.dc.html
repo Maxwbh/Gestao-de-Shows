@@ -160,7 +160,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <sc-if value="{{ r.revNote }}" hint-placeholder-val="{{ false }}">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F5C2BC; color: #7A1A12; font-size: 14px; line-height: 1.5"><span>{{ r.revTxt }}</span><button onClick="{{ r.seeOp }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #B42318; border-radius: 6px; background: #FFFFFF; color: #B42318; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; flex: none">Ver como Eva</button></div>
           </sc-if>
-          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">Revogar bloqueia a próxima leitura, mesmo com a tela aberta. O acesso expira sozinho 24 h após o fim do evento (Dom 20/12 · 19:00). Para atribuir operadores: Painel do evento › Portaria (E06).</div>
+          <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">Revogar bloqueia a próxima leitura, mesmo com a tela aberta. O acesso expira sozinho 24 h após o fim do evento (20/12/2026 19:00). Para atribuir operadores: Painel do evento › Portaria (E06).</div>
         </sc-if>
 
         <sc-if value="{{ r.ocor }}" hint-placeholder-val="{{ false }}">
@@ -224,7 +224,7 @@ const alertBox = { warn: 'margin-top:6px;padding:12px;border-radius:8px;backgrou
 // Dados fictícios · Festival Expressar 2026 (UNIFEMM, 600 lugares por sessão)
 const T0 = 16 * 3600 + 14 * 60 + 5;
 const hms = (x) => [Math.floor(x / 3600), Math.floor(x % 3600 / 60), x % 60].map(n => String(n).padStart(2, '0')).join(':');
-const SESS = { sab: { label: 'Sáb 19/12 · 16:30', short: 'Sáb 19/12', val: 412, base: 286 }, dom: { label: 'Dom 20/12 · 16:30', short: 'Dom 20/12', val: 365, base: 0 } };
+const SESS = { sab: { label: '19/12/2026 16:30', short: '19/12/2026', val: 412, base: 286 }, dom: { label: '20/12/2026 16:30', short: '20/12/2026', val: 365, base: 0 } };
 const TK = {
   maria: { n: 'Maria Silva', s: 'sab', t: 'Inteira', ped: '#48213', code: 'EXP-48213-1', cpf: '***.482.136-**' },
   carlos: { n: 'Carlos Silva', s: 'sab', t: 'Inteira', ped: '#48213', code: 'EXP-48213-2', cpf: '***.731.904-**' },
@@ -241,29 +241,29 @@ const TT = {
   tdom: { n: 'Ingresso de teste 3', s: 'dom', t: 'Inteira', ped: 'TESTE-03' },
   tmeia: { n: 'Ingresso de teste 4', s: 'sab', t: 'Meia', ped: 'TESTE-04' }
 };
-const TE = { tused: { h: '15:30:00', op: 'Rui', dev: 'Leitor 2', orig: 'QR' } };
+const TE = { tused: { h: '15:30', op: 'Rui', dev: 'Leitor 2', orig: 'QR' } };
 const OC0 = [
-  ['16:02:10', 'EXP-48302-1 · Júlia Silva Rocha', 'Ingresso de outra sessão: Dom 20/12', 'Eva', 'QR', 'outra'],
-  ['16:04:33', 'EXP-48311-2 · Marcos Teixeira', 'Ingresso de outra sessão: Dom 20/12', 'Rui', 'busca', 'outra'],
-  ['16:05:12', 'EXP-48270-1 · Sandra Lima', 'Sem conexão · entrada não confirmada', 'Rui', 'QR', 'falha'],
-  ['16:07:51', 'EXP-48290-1 · Paula Antunes', 'Ingresso de outra sessão: Dom 20/12', 'Eva', 'QR', 'outra'],
-  ['16:09:02', 'EXP-48150-1 · Pedro Lima', 'Já utilizado · entrada às 15:58:02 no Leitor 1 (Eva)', 'Rui', 'QR', 'used'],
-  ['16:10:47', 'EXP-48177-2 · Teresa Gomes', 'Já utilizado · entrada às 16:01:15 no Leitor 2 (Rui)', 'Eva', 'QR', 'used'],
-  ['16:11:40', 'EXP-48001-1 · Luís Prado', 'Pedido cancelado (reembolsado)', 'Eva', 'QR', 'canc'],
-  ['16:13:15', 'QX-9F2 (não reconhecido)', 'Código inválido', 'Rui', 'QR', 'inval']
+  ['16:02', 'EXP-48302-1 · Júlia Silva Rocha', 'Ingresso de outra sessão: 20/12/2026', 'Eva', 'QR', 'outra'],
+  ['16:04', 'EXP-48311-2 · Marcos Teixeira', 'Ingresso de outra sessão: 20/12/2026', 'Rui', 'busca', 'outra'],
+  ['16:05', 'EXP-48270-1 · Sandra Lima', 'Sem conexão · entrada não confirmada', 'Rui', 'QR', 'falha'],
+  ['16:07', 'EXP-48290-1 · Paula Antunes', 'Ingresso de outra sessão: 20/12/2026', 'Eva', 'QR', 'outra'],
+  ['16:09', 'EXP-48150-1 · Pedro Lima', 'Já utilizado · entrada às 15:58 no Leitor 1 (Eva)', 'Rui', 'QR', 'used'],
+  ['16:10', 'EXP-48177-2 · Teresa Gomes', 'Já utilizado · entrada às 16:01 no Leitor 2 (Rui)', 'Eva', 'QR', 'used'],
+  ['16:11', 'EXP-48001-1 · Luís Prado', 'Pedido cancelado (reembolsado)', 'Eva', 'QR', 'canc'],
+  ['16:13', 'QX-9F2 (não reconhecido)', 'Código inválido', 'Rui', 'QR', 'inval']
 ].map(([h, code, mot, op, orig, cat]) => ({ h, sess: 'sab', code, mot, op: (op === 'Eva' ? 'Leitor 1 · ' : 'Leitor 2 · ') + op, orig, cat }));
 const CAT = [['outra', 'Outra sessão'], ['used', 'Já utilizado'], ['canc', 'Cancelado'], ['inval', 'Inválido']];
 const origL = (o) => o === 'busca' ? 'busca' : 'QR';
 const who = (e) => 'entrada às ' + e.h + ' no ' + e.dev + ' (' + e.op + ')';
 const ME = 'Leitor 1';
-const UNTIL = 'Seg 21/12 · 19:00';
+const UNTIL = '21/12/2026 19:00';
 
 class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { view: 'op', rtab: 'geral', rsess: 'sab', sess: 'sab', sessOk: true, pickSess: 'sab', tab: 'scan', res: null, resId: null, resOrig: 'QR', resTest: false, pick: null, docOk: false, tick: 0,
-      entries: { carlos: { h: '16:12:41', op: 'Rui', dev: 'Leitor 2', orig: 'busca' } }, added: { sab: 0, dom: 0 }, oc: OC0,
-      log: [['16:13:15', 'QX-9F2', 'err', 'QR'], ['16:12:41', 'Carlos Silva', 'ok', 'busca'], ['16:11:40', 'Luís Prado', 'err', 'QR']],
+      entries: { carlos: { h: '16:12', op: 'Rui', dev: 'Leitor 2', orig: 'busca' } }, added: { sab: 0, dom: 0 }, oc: OC0,
+      log: [['16:13', 'QX-9F2', 'err', 'QR'], ['16:12', 'Carlos Silva', 'ok', 'busca'], ['16:11', 'Luís Prado', 'err', 'QR']],
       rev: { eva: false, rui: false, davi: true }, revAt: { davi: '15:40 por Bruno' } };
   }
   renderVals() {

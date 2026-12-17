@@ -492,7 +492,7 @@ class Component extends DCLogic {
     super(p);
     this.state = {
       // lista (K01): filtros ficam no estado e não mudam ao abrir/fechar o formulário
-      // cenário (protótipo): hoje = 04/12, venda de ingressos aberta; nov01 = 01/11, antes da abertura (agendada 10/11 10:00)
+      // cenário (protótipo): hoje = 04/12/2026, venda de ingressos aberta; nov01 = 01/11/2026, antes da abertura (agendada 10/11/2026 10:00)
       cen: 'hoje', fEvt: 'all', fSit: 'all', toast: '', toastId: '', seq: 3,
       // formulário (K02): drawer = formulário aberto; sem fromList = aberto pelo painel do evento (evento preenchido)
       // editId = kit existente em edição (K02-editar); com vendas, só dados de venda mudam
@@ -515,7 +515,7 @@ class Component extends DCLogic {
     const TODAY = nov ? Date.UTC(2026, 10, 1) : Date.UTC(2026, 11, 4);
     const todayStr = nov ? '01/11/2026' : '04/12/2026';
     const EVTS = {
-      e26: { name: 'Festival Expressar 2026', when: 'Sáb 19/12 e Dom 20/12/2026 · 16:30', place: 'UNIFEMM — Auditório principal', sessions: 'Sáb 19/12/2026 · 16:30 e Dom 20/12/2026 · 16:30', inteira: 80, tktOpen: '10/11/2026', tktAt: '10/11 às 10:00', tktIsOpen: !nov, pub: true, status: nov ? 'Publicado · venda de ingressos agendada para 10/11 às 10:00 · Inteira R$ 80,00' : 'Publicado · venda de ingressos aberta desde 10/11/2026 · Inteira R$ 80,00' },
+      e26: { name: 'Festival Expressar 2026', when: '19/12/2026 e 20/12/2026 16:30', place: 'UNIFEMM — Auditório principal', sessions: '19/12/2026 16:30 e 20/12/2026 16:30', inteira: 80, tktOpen: '10/11/2026', tktAt: '10/11/2026 10:00', tktIsOpen: !nov, pub: true, status: nov ? 'Publicado · venda de ingressos agendada para 10/11/2026 10:00 · Inteira R$ 80,00' : 'Publicado · venda de ingressos aberta desde 10/11/2026 · Inteira R$ 80,00' },
       // Evento só idealizado (usuário, 10/12/2026): publicado só com o nome; data, local e ingresso vêm depois da venda dos kits.
       e27: { name: 'Festival Expressar 2027', when: 'Data e local a definir', place: 'definidos depois da venda dos kits', sessions: 'Data e local a definir; os cupons valem em qualquer sessão cadastrada depois', inteira: null, tktOpen: '', tktAt: '', tktIsOpen: false, pub: true, status: 'Publicado só com o nome · venda de kits pode abrir · ingresso ainda não cadastrado (valor em reais calculado quando o ingresso for cadastrado)' }
     };
@@ -555,7 +555,7 @@ class Component extends DCLogic {
       lines: d ? r.lines.map(l => l.type === 'tbd' ? { ...l, type: 'pct', val: r.def.val } : l) : r.lines,
       used: nov ? r.used.map(() => 0) : r.used, note: d ? 'X definido pelo ADM em ' + r.def.on.slice(0, 5) : r.note }; };
     const R = s.rows.map(eff);
-    const CEN = { hoje: ['Hoje (04/12)', ''], nov01: ['Antes da abertura da venda de ingressos (01/11)', 'Cenário de 01/11/2026: venda de kits encerrada em 20/10, venda de ingressos agendada para 10/11 às 10:00 e o Kit Expressar 2026 com o X% ainda a definir (definido em 05/11: 20%). Nenhum uso de cupom ainda.'] };
+    const CEN = { hoje: ['Hoje (04/12/2026)', ''], nov01: ['Antes da abertura da venda de ingressos (01/11/2026)', 'Cenário de 01/11/2026: venda de kits encerrada em 20/10/2026, venda de ingressos agendada para 10/11/2026 10:00 e o Kit Expressar 2026 com o X% ainda a definir (definido em 05/11/2026: 20%). Nenhum uso de cupom ainda.'] };
     const cenarios = Object.keys(CEN).map(k => ({ label: CEN[k][0], on: s.cen === k ? 'true' : 'false', pick: () => this.setState({ cen: k, rows: kitRows(), defOpen: false, toast: '' }),
       style: 'min-height:32px;padding:0 10px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer;border:1px solid ' + (s.cen === k ? '#1D4ED8' : '#DDE5F2') + ';background:' + (s.cen === k ? '#E6EDFA' : '#FFFFFF') + ';color:' + (s.cen === k ? '#1E3A8A' : '#5F6C88') + ';font-weight:' + (s.cen === k ? '600' : '500') }));
 
@@ -774,8 +774,8 @@ class Component extends DCLogic {
 
     // ---------- K08: buscar cupom e regerar ----------
     const CUP = { code: 'EXPR26-A3F8L', kit: 'Kit Expressar 2026', order: 'pedido #47177 · pago em 02/10/2026', holder: 'Carlos Lima', mail: 'c***.l***@exemplo.com', what: '100% · Inteira gratuita', total: 5,
-      uses: [['12/11/2026 19:04', 'Carlos Lima (titular)', 'Dom 20/12 · 16:30', '#48262', 'Pago · ingresso emitido'],
-        ['04/12/2026 10:12', 'Rafael Souza · r***@exemplo.com', 'Sáb 19/12 · 16:30', '#48433', 'Aguardando pagamento (Pix vence 10:20)']] };
+      uses: [['12/11/2026 19:04', 'Carlos Lima (titular)', '20/12/2026 16:30', '#48262', 'Pago · ingresso emitido'],
+        ['04/12/2026 10:12', 'Rafael Souza · r***@exemplo.com', '19/12/2026 16:30', '#48433', 'Aguardando pagamento (Pix vence 10:20)']] };
     const NEW_CODE = 'EXPR26-Q7M4T'; const ADM = 'Ana Prado';
     const cpUsed = CUP.uses.length, cpLeft = CUP.total - cpUsed;
     const cpPend = CUP.uses.filter(u => /^Aguardando/.test(u[4])).length;
