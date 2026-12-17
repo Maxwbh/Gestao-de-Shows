@@ -26,6 +26,12 @@
 
 <!-- /telas-adm -->
 
+<!-- app -->
+**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): aba `Portaria` do painel do evento, para Administrador e Produtor. Adiciona à equipe do evento quem tem o perfil Portaria, com o portão opcional, e mostra cada acesso como Ativo (com a validade), Expirado ou Revogado (com quem revogou). O acesso termina 24 h depois do término da última sessão (ou do início, sem término) e acompanha mudanças nas sessões. `Revogar` e adicionar vão para a auditoria; revogado pode ser readicionado. A aba também mostra a entrada por sessão ([HU-075](../EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)) e as ocorrências. Faltam a tela de check-in, o QR para abrir no celular e o teste do leitor.
+
+<a href="../../../assets/app/APP-46-portaria.png"><img src="../../../assets/app/APP-46-portaria.png" alt="Portaria na aplicação" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - No evento: lista de usuários com perfil Portaria ([HU-005](../EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)) e, se houver, o portão de cada um (portões: Release 2).
 - Acesso pelo link do evento + login do usuário; um QR na tela facilita abrir no celular.

@@ -29,5 +29,6 @@
   {% if pode_editar %}<a href="{% url 'eventos:painel' evento.pk %}{% if escolhida %}?sessao={{ escolhida.pk }}{% endif %}"{% if aba == "visao" %} aria-current="page"{% endif %}>Visão geral</a>{% endif %}
   <a href="{% url 'eventos:participantes' evento.pk %}{% if escolhida %}?sessao={{ escolhida.pk }}{% endif %}"{% if aba == "participantes" %} aria-current="page"{% endif %}>Participantes</a>
   <a href="{% url 'eventos:cortesias' evento.pk %}"{% if aba == "cortesias" %} aria-current="page"{% endif %}>Cortesias</a>
+  {% if pode_editar %}<a href="{% url 'eventos:portaria' evento.pk %}{% if escolhida %}?sessao={{ escolhida.pk }}{% endif %}"{% if aba == "portaria" %} aria-current="page"{% endif %}>Portaria</a>{% endif %}
 </nav>
 

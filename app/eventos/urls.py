@@ -17,6 +17,7 @@ urlpatterns = [
     path("<int:pk>/painel/", views.painel, name="painel"),
     path("<int:pk>/painel/participantes/", views.participantes, name="participantes"),
     path("<int:pk>/painel/cortesias/", views.cortesias, name="cortesias"),
+    path("<int:pk>/painel/portaria/", views.portaria, name="portaria"),
     path("<int:pk>/publicado/", views.publicado, name="publicado"),
     path("<int:pk>/previa/", views.previa, name="previa"),
 ]

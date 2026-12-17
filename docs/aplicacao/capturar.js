@@ -213,6 +213,11 @@ const [base, saida] = process.argv.slice(2);
   }
   await p.locator('button[value^=pausar-]').first().click();
   await foto('APP-45-cortesias');
+  // Portaria (E06): Eva entra na equipe do evento.
+  await p.click('.abas a:has-text("Portaria")');
+  await p.selectOption('#usuario', { label: 'Eva Martins · eva@expressar.test' });
+  await p.click('button[value=adicionar]');
+  await foto('APP-46-portaria');
 
   await navegador.close();
 })();
