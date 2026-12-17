@@ -39,6 +39,7 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: config.settings.prod
           DJANGO_SECRET_KEY: ci-chave-longa-so-para-a-checagem-de-producao-0123456789abcdef
+          DJANGO_CHAVES_CIFRA: Y2ktY2hhdmUtZmVybmV0LXNvLXBhcmEtY2hlY2FnZW0=
           DJANGO_ALLOWED_HOSTS: exemplo.test
         run: python manage.py check --deploy --fail-level WARNING
       - name: Testes (PostgreSQL 16)
