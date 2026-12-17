@@ -1,0 +1,10 @@
+{% if da_compra %}
+{% if compra %}
+<div class="acesso-compra" role="status">
+  {% if motivo == "cupom" and compra.codigo %}<p class="acesso-cupom">{% include "icones/tag.html" %} <span>Cupom <strong>{{ compra.codigo|upper }}</strong> guardado. Ele é validado e aplicado assim que você entrar.</span></p>{% endif %}
+  <p class="acesso-evento">{% include "icones/ticket.html" %} <span><strong>{{ compra.evento }}</strong><br>{{ compra.sessao }} · {{ compra.quantidade }} ingresso{{ compra.quantidade|pluralize }}</span></p>
+</div>
+{% else %}
+<p class="aviso" role="status">Seu carrinho está vazio: a seleção deste navegador expirou ou foi removida. Depois de entrar, escolha os ingressos de novo{% if motivo == "cupom" %} e use o cupom no carrinho{% endif %}.</p>
+{% endif %}
+{% endif %}

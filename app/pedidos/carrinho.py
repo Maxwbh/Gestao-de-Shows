@@ -302,3 +302,30 @@ def resumo(carrinho, usuario, agora, limpar_cupons_invalidos=False):
 
 def eventos(carrinho):
     return Evento.objects.filter(pk__in=carrinho.itens.values("sessao__evento_local__evento")).order_by("nome") if carrinho else []
+
+
+def contexto_da_compra(request):
+    """Evento, sessão e quantidade do carrinho do visitante, para a tela de acesso (APP-22, APP-30).
+
+    Devolve None se o carrinho do visitante está vazio (a seleção pode ter expirado).
+    """
+    from django.utils import timezone
+
+    from comum import datas
+
+    carrinho = Carrinho.objects.filter(pk=request.session.get(CHAVE), usuario=None).first()
+    if carrinho is None:
+        return None
+    itens = list(carrinho.itens.select_related("sessao__evento_local__evento", "sessao__evento_local__local").order_by("sessao__inicio"))
+    if not itens:
+        return None
+    sessoes = OrderedDict((i.sessao_id, i.sessao) for i in itens)
+    eventos = {s.evento.pk for s in sessoes.values()}
+    primeira = next(iter(sessoes.values()))
+    if len(eventos) > 1:
+        evento, sessao = f"{len(eventos)} eventos", f"{len(sessoes)} sessões"
+    else:
+        evento = primeira.evento.nome
+        quando = datas.exibir(timezone.localtime(primeira.inicio))
+        sessao = f"{quando} · {primeira.local.nome}" if len(sessoes) == 1 else f"{len(sessoes)} sessões"
+    return {"evento": evento, "sessao": sessao, "quantidade": len(itens), "codigo": request.session.get("codigo_cupom", "")}

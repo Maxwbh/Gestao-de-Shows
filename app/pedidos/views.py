@@ -95,6 +95,17 @@ def carrinho(request):
                 return redirect("pedidos:participantes", numero=pedido.numero)
         return redirect("pedidos:carrinho")
     codigo = request.session.pop("codigo_cupom", "") if request.user.is_authenticated else ""
+    if codigo and c is not None and c.itens.exists():
+        # Voltou da tela de acesso com o código guardado: valida e aplica já (APP-22).
+        n, motivo = cart.aplicar_codigo(c, codigo, request.user, agora)
+        if motivo:
+            messages.error(request, f"O cupom {codigo.upper()} ainda não foi aplicado: {motivo[0].lower()}{motivo[1:]}. "
+                                    "Confira o código e toque em Aplicar.")
+        else:
+            messages.success(request, f"Cupom {codigo.upper()} aplicado a {n} ingresso{'s' if n > 1 else ''}.")
+            codigo = ""
+    elif codigo:
+        messages.info(request, f"Seu carrinho está vazio: a seleção expirou. Escolha os ingressos de novo e use o cupom {codigo.upper()}.")
     abertos = Pedido.objects.filter(comprador=request.user, situacao__in=compra.ABERTOS).order_by("-criado_em") \
         if request.user.is_authenticated else []
     return render(request, "pedidos/carrinho.html", {

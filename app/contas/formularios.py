@@ -16,11 +16,13 @@ BLOQUEIO = timedelta(minutes=15)
 class CriarContaForm(forms.Form):
     nome = forms.CharField(max_length=150, label="Nome completo")
     email = forms.EmailField(label="E-mail")
-    cpf = forms.CharField(max_length=14, label="CPF")
+    cpf = forms.CharField(max_length=14, label="CPF", help_text=(
+        "O CPF fica na sua conta e vai em todos os seus ingressos. Nenhuma tela de compra pede o CPF de novo."))
     celular = forms.CharField(max_length=15, label="Celular com DDD")
-    senha = forms.CharField(widget=forms.PasswordInput, label="Senha", help_text="Mínimo de 8 caracteres")
+    senha = forms.CharField(widget=forms.PasswordInput, label="Senha", help_text=(
+        "Mínimo de 8 caracteres. Não use só números, uma senha comum ou algo parecido com seu nome ou e-mail."))
     aceite = forms.BooleanField(label="Li e aceito os Termos de Uso e a Política de Privacidade")
-    novidades = forms.BooleanField(required=False, label="Quero receber novidades por e-mail")
+    novidades = forms.BooleanField(required=False, label="Quero receber novidades por e-mail (opcional)")
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()

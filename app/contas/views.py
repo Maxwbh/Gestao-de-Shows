@@ -29,6 +29,24 @@ def _destino(request, padrao="inicio"):
     return reverse(padrao)
 
 
+def _da_compra(request):
+    """O acesso começou no carrinho? Então os botões dizem "e voltar à compra" (APP-22, APP-30)."""
+    proximo = request.POST.get("next") or request.GET.get("next") or ""
+    return proximo.startswith(reverse("pedidos:carrinho"))
+
+
+def _contexto_acesso(request):
+    from pedidos.carrinho import contexto_da_compra
+
+    proximo = request.POST.get("next") or request.GET.get("next") or ""
+    motivo = request.POST.get("motivo") or request.GET.get("motivo", "")
+    da_compra = _da_compra(request)
+    return {
+        "next": proximo, "motivo": motivo, "da_compra": da_compra,
+        "compra": contexto_da_compra(request) if da_compra else None,
+    }
+
+
 def _ip(request):
     return request.META.get("REMOTE_ADDR")
 
@@ -61,7 +79,7 @@ class Entrar(auth.LoginView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        contexto["motivo"] = self.request.GET.get("motivo", "")
+        contexto.update(_contexto_acesso(self.request))
         return contexto
 
 
@@ -82,7 +100,34 @@ def criar_conta(request):
         enviar_confirmacao(request, usuario)
         messages.success(request, f"Conta criada. Enviamos um link de confirmação para {usuario.email}.")
         return redirect(_destino(request))
-    return render(request, "contas/criar_conta.html", {"form": form, "next": request.GET.get("next", request.POST.get("next", ""))})
+    return render(request, "contas/criar_conta.html", {"form": form, **_contexto_acesso(request)})
+
+
+class EsqueciSenha(auth.PasswordResetView):
+    """Recuperar a senha sem perder a compra: guarda o destino na sessão do navegador (APP-22)."""
+
+    def dispatch(self, request, *args, **kwargs):
+        proximo = request.GET.get("next") or request.POST.get("next") or ""
+        if proximo and url_has_allowed_host_and_scheme(proximo, allowed_hosts={request.get_host()}):
+            request.session["voltar_para"] = proximo
+            request.session["voltar_motivo"] = request.GET.get("motivo") or request.POST.get("motivo") or ""
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto.update(_contexto_acesso(self.request))
+        return contexto
+
+
+class SenhaPronta(auth.PasswordResetCompleteView):
+    """Depois de trocar a senha, Entrar volta para a compra quando ela começou no carrinho."""
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto["next"] = self.request.session.get("voltar_para", "")
+        contexto["motivo"] = self.request.session.get("voltar_motivo", "")
+        contexto["da_compra"] = contexto["next"].startswith(reverse("pedidos:carrinho"))
+        return contexto
 
 
 def confirmar_email(request, token):

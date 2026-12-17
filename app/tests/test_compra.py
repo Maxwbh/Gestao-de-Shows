@@ -139,6 +139,20 @@ class CriarContaETela(ComEvento):
         self.assertContains(r, "Este CPF já tem uma conta.")
         self.assertFalse(Usuario.objects.filter(email="maria@exemplo.test").exists())
 
+    def test_cpf_explicado_no_campo_novidades_opcional_e_dados_mantidos_no_erro(self):
+        tela = self.client.get(reverse("criar_conta"))
+        self.assertContains(tela, 'aria-describedby="cpf-ajuda"')
+        self.assertContains(tela, "Nenhuma tela de compra pede o CPF de novo.")
+        self.assertContains(tela, "Quero receber novidades por e-mail (opcional)")
+        self.assertContains(tela, 'aria-label="Mostrar senha"')
+        self.assertContains(tela, "<legend>Obrigatório</legend>")
+        self.assertContains(tela, ">Criar conta</button>")
+        r = self.client.post(reverse("criar_conta"), self.dados(cpf="529.982.247-24"))
+        self.assertContains(r, 'value="Maria Souza"')
+        self.assertContains(r, 'value="(31) 98765-4321"')
+        self.assertContains(r, "digite a senha de novo")
+        self.assertNotContains(r, SENHA)
+
     def test_link_de_confirmacao_adulterado(self):
         r = self.client.get(reverse("confirmar_email", args=["abc:def"]))
         self.assertContains(r, "Link inválido.", status_code=400)
@@ -219,7 +233,7 @@ class PaginaECarrinho(Comprador):
         self.adicionar(2, 1)
         r = self.carrinho(acao="continuar")
         self.assertRedirects(r, reverse("login") + "?next=%2Fcarrinho%2F&motivo=continuar", fetch_redirect_response=False)
-        self.assertContains(self.client.get(r.url), "Seu carrinho fica guardado.")
+        self.assertContains(self.client.get(r.url), "Entre para continuar a compra")
         self.comprador()
         r = self.client.post(r.url, {"username": "maria@exemplo.test", "password": SENHA, "next": "/carrinho/"})
         self.assertRedirects(r, "/carrinho/", fetch_redirect_response=False)
@@ -232,7 +246,49 @@ class PaginaECarrinho(Comprador):
         r = self.carrinho(acao="cupom", codigo="EXPR10")
         self.assertIn("motivo=cupom", r.url)
         self.client.force_login(self.comprador())
-        self.assertContains(self.client.get(reverse("pedidos:carrinho")), 'value="EXPR10"')
+        tela = self.client.get(reverse("pedidos:carrinho"))
+        self.assertContains(tela, 'value="EXPR10"')
+        self.assertContains(tela, "ainda não foi aplicado")
+
+    def test_entrar_pelo_cupom_mostra_a_compra_e_aplica_o_cupom_ao_voltar(self):
+        Cupom.objects.create(codigo="EXPR10", origem="promocional", tipo_desconto="percentual",
+                             valor_desconto=Decimal("10"), vale_para=Cupom.ValePara.SO_INTEIRA).eventos.add(self.e)
+        self.adicionar(2, 1)
+        r = self.carrinho(acao="cupom", codigo="expr10")
+        tela = self.client.get(r.url)
+        self.assertContains(tela, "Entre para continuar a compra")
+        self.assertContains(tela, f"<strong>{self.e.nome}</strong>")
+        self.assertContains(tela, "3 ingressos")
+        self.assertContains(tela, "Cupom <strong>EXPR10</strong> guardado")
+        self.assertContains(tela, "Entrar e voltar à compra")
+        self.assertContains(tela, "/senha/?motivo=cupom&amp;next=/carrinho/")
+        self.assertContains(tela, "/criar-conta/?motivo=cupom&amp;next=/carrinho/")
+        self.comprador()
+        r = self.client.post(r.url, {"username": "maria@exemplo.test", "password": SENHA, "next": "/carrinho/"}, follow=True)
+        self.assertContains(r, "Cupom EXPR10 aplicado a 2 ingressos.")
+        self.assertEqual(ItemCarrinho.objects.filter(codigo_cupom="EXPR10").count(), 2)
+
+    def test_cupom_que_nao_vale_fica_no_campo_e_diz_que_nao_foi_aplicado(self):
+        self.adicionar(1, 0)
+        self.carrinho(acao="cupom", codigo="NAOEXISTE")
+        self.client.force_login(self.comprador())
+        tela = self.client.get(reverse("pedidos:carrinho"))
+        self.assertContains(tela, "O cupom NAOEXISTE ainda não foi aplicado")
+        self.assertContains(tela, 'value="NAOEXISTE"')
+
+    def test_carrinho_vazio_explica_antes_de_entrar(self):
+        tela = self.client.get(reverse("login") + "?next=/carrinho/&motivo=continuar")
+        self.assertContains(tela, "Seu carrinho está vazio: a seleção deste navegador expirou")
+
+    def test_criar_conta_e_recuperar_senha_mantem_a_compra(self):
+        self.adicionar(1, 0)
+        tela = self.client.get(reverse("criar_conta") + "?next=/carrinho/&motivo=continuar")
+        self.assertContains(tela, "Criar conta e voltar à compra")
+        self.assertContains(tela, f"<strong>{self.e.nome}</strong>")
+        self.client.get(reverse("password_reset") + "?next=/carrinho/&motivo=continuar")
+        tela = self.client.get(reverse("password_reset_complete"))
+        self.assertContains(tela, "Entrar e voltar à compra")
+        self.assertContains(tela, "next=/carrinho/")
 
     def test_email_nao_confirmado_nao_continua(self):
         self.client.force_login(self.comprador(confirmado=False))

@@ -172,7 +172,7 @@ const [base, saida] = process.argv.slice(2);
   await c.fill('#id_username', 'maria@exemplo.test');
   await c.fill('#id_password', 'senha-demo-123');
   await Promise.all([c.waitForNavigation(), c.click('button[type=submit]')]);
-  await Promise.all([c.waitForNavigation(), c.click('button[value=cupom]')]);
+  // Ao voltar da tela de acesso, o cupom guardado já é validado e aplicado.
   await tela('APP-23-carrinho-com-cupom');
   await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
   const nomes = c.locator('input[name^=nome-]');
@@ -211,7 +211,14 @@ const [base, saida] = process.argv.slice(2);
 
   // Criar conta (visitante).
   const novo = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
-  await novo.goto(base + '/criar-conta/?next=/carrinho/');
+  await novo.goto(base + '/');
+  await novo.click('text=Mostra de Dança Contemporânea Expressar');
+  await novo.locator('.linha-qtd input').nth(0).fill('2');
+  await novo.locator('.linha-qtd input').nth(0).press('Tab');
+  await novo.waitForFunction(() => /2 ingressos/.test(document.querySelector('.quadro-compra button.botao-largo').textContent));
+  await Promise.all([novo.waitForNavigation(), novo.click('.quadro-compra button.botao-largo')]);
+  await Promise.all([novo.waitForNavigation(), novo.click('button[value=continuar]')]);
+  await Promise.all([novo.waitForNavigation(), novo.click('text=Criar conta')]);
   await novo.screenshot({ path: `${saida}/APP-30-criar-conta.png`, fullPage: true });
 
   // Painel do evento (E01): a Mostra com as compras acima (1 pedido pago, 1 Pix aguardando).

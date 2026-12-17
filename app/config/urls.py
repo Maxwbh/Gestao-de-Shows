@@ -20,10 +20,10 @@ urlpatterns = [
     path("conta/confirmar/<str:token>/", contas.confirmar_email, name="confirmar_email"),
     path("conta/reenviar-confirmacao/", contas.reenviar_confirmacao, name="reenviar_confirmacao"),
     # Recuperação de senha: link de 1 hora e uso único (HU-002).
-    path("senha/", auth.PasswordResetView.as_view(), name="password_reset"),
+    path("senha/", contas.EsqueciSenha.as_view(), name="password_reset"),
     path("senha/enviada/", auth.PasswordResetDoneView.as_view(), name="password_reset_done"),
     path("senha/<uidb64>/<token>/", auth.PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
-    path("senha/pronta/", auth.PasswordResetCompleteView.as_view(), name="password_reset_complete"),
+    path("senha/pronta/", contas.SenhaPronta.as_view(), name="password_reset_complete"),
     path("painel/eventos/", include("eventos.urls")),
     path("portaria/", include("portaria.urls")),
     path("painel/cadastros/", include("cadastros.urls")),
