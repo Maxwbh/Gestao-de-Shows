@@ -254,5 +254,28 @@ const [base, saida] = process.argv.slice(2);
   await celular.click('a:has-text("Outra sessão")');
   await cel('APP-52-checkin-teste');
 
+  // Kits (K01, K02, K03): a Mostra com a venda de ingressos fechada, modelo Expressar com X a definir.
+  const recital = await evento('Mostra de Dança Contemporânea Expressar');
+  await p.goto(`${base}/painel/eventos/${recital}/painel/`);
+  if (await p.locator('button[value=fechar-ingressos]').count()) await p.click('button[value=fechar-ingressos]');
+  await p.goto(`${base}/painel/eventos/${recital}/painel/kits/novo/`);
+  await p.click('button[value="exemplo:expressar"]');
+  await p.fill('#preco', '150,00');
+  await p.fill('#quantidade', '30');
+  await p.fill('#descricao', '5 ingressos gratuitos e mais 10 com desconto');
+  await p.click('button[value=revisar]');
+  await p.waitForSelector('text=Revisão antes de salvar');
+  await foto('APP-53-kit-novo');
+  await p.click('button[value=salvar]');
+  await p.click('a:has-text("Emitir sem cobrança")');
+  await p.fill('#email', 'maria@exemplo.test');
+  await p.click('button:has-text("Continuar")');
+  await foto('APP-56-kit-emitir');
+  await p.click('button:has-text("Confirmar emissão")');
+  await foto('APP-54-kits-do-evento');
+  await p.click('a:has-text("Definir desconto")');
+  await p.click('button.pilula[value="20"]');
+  await foto('APP-55-kit-definir-desconto');
+
   await navegador.close();
 })();

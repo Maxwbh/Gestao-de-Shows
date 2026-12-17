@@ -26,6 +26,12 @@
 
 <!-- /telas-adm -->
 
+<!-- app -->
+**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): aba `Kits` do painel: totais (kits vendidos com os sem cobrança, valor pago, usos de cupom, descontos pendentes), filtros Todas, À venda, Venda fechada e Desconto pendente com contagem, e um cartão por kit com a composição, preço, vendidos, valor pago, desconto máximo, usos por cupom do item, selo da venda com o motivo (pausado, venda de kits fechada, período, esgotado) e `Definir desconto`. Ao abrir o kit, a lista de vendas mostra pedido, titular, data, situação (Pago, Sem cobrança, Aguardando pagamento) e os cupons com os usos. Sem CSV, busca de cupom e reenvio.
+
+<a href="../../../assets/app/APP-54-kits-do-evento.png"><img src="../../../assets/app/APP-54-kits-do-evento.png" alt="Kits do evento na aplicação" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Por kit: vendidos, valor pago, cupons gerados e usos (gerados, gastos, restantes, com desconto a definir e expirados), e desconto total concedido. Kit com mais de um item mostra o uso por item (ex.: Kit Expressar: usos do cupom de 100% e do cupom de X%).
 - Filtro por titular e exportação CSV. **Buscar cupom** pelo código leva à ficha do cupom ([HU-183](HU-183-regerar-cupom-de-kit-vazado.md)).

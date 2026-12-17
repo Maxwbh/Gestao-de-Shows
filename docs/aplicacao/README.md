@@ -29,11 +29,12 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Salvamento automático do rascunho nas etapas Básico, Data e local e Ingresso ([HU-141](../planejamento/historias/EP02-gestao-de-eventos/HU-141-salvamento-automatico-de-rascunho.md)): salva os textos 2,5 s depois de cada alteração, "Salvo às HH:MM", "Não foi possível salvar" com `Tentar novamente` e o texto mantido na tela; rascunhos na lista com a etapa e `Continuar rascunho` | Feito |
 | 1 | Painel do evento ([HU-100](../planejamento/historias/EP11-relatorios-e-paineis/HU-100-painel-do-evento.md)): filtro por sessão, abrir e fechar a venda de kits e de ingressos, indicadores (vendidos, valor pago, aguardando, cortesias, check-ins, usos de cupom de kit), vendas por dia, ocupação por sessão e vendas por ingresso, atualizado a cada minuto | Feito |
 | 1 | Participantes ([HU-101](../planejamento/historias/EP11-relatorios-e-paineis/HU-101-lista-de-participantes.md)): aba do painel com situação (Pago, Aguardando, Cancelado, Presente) e origem (Venda, Kit, Cortesia), busca por nome, CPF, e-mail ou pedido, filtros, `Reenviar` ingresso e `Exportar CSV` com auditoria; Financeiro só consulta | Feito, sem perguntas, corrigir nome, cancelar e XLSX |
-| 1 | Cortesias via cupom ([HU-035](../planejamento/historias/EP04-ingressos/HU-035-cortesias.md)): aba do painel para emitir e enviar o cupom nominal de 100% na Inteira, lista com a situação e o pedido de quem usou, reenviar, pausar, retomar e cancelar com auditoria; na compra, só a conta convidada usa | Feito, sem o kit emitido sem cobrança |
+| 1 | Cortesias via cupom ([HU-035](../planejamento/historias/EP04-ingressos/HU-035-cortesias.md)): aba do painel para emitir e enviar o cupom nominal de 100% na Inteira, lista com a situação e o pedido de quem usou, reenviar, pausar, retomar e cancelar com auditoria; na compra, só a conta convidada usa | Feito |
+| 1 | Kits do evento ([HU-160](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md), [HU-161](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-161-regras-de-desconto-e-validade-por-item.md), [HU-162](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md), [HU-163](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md), [HU-164](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-167](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-167-painel-de-kits.md)): aba do painel com totais, filtros e usos por cupom; cadastro com composição, modelo Expressar, X a definir, validade, resumo e revisão; com vendas só o nome muda; pausar, duplicar; definir desconto; emitir sem cobrança; cupons gerados no pagamento ou na emissão, com e-mail ao titular | Feito, sem a venda do kit na página (K04) e Meus kits |
 | 1 | Portaria do evento ([HU-176](../planejamento/historias/EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md), [HU-075](../planejamento/historias/EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)): aba do painel com a equipe (perfil Portaria, portão opcional, acesso até 24 h após a última sessão, revogar com auditoria), entrada por sessão e ocorrências | Feito |
 | 1 | Tela de check-in ([HU-070](../planejamento/historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md), [HU-071](../planejamento/historias/EP08-check-in-e-credenciamento/HU-071-check-in-manual.md), [HU-074](../planejamento/historias/EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md)): no celular, confirmar a sessão, ler o QR (câmera, leitor ou código), verde ou vermelho com o motivo, já utilizado com leitor e hora, meia com documento conferido, busca manual, consultar resultado após falha de conexão e teste do leitor | Feito, sem fila offline (Release 2) |
 
-São 350 testes automáticos, todos passando no CI.
+São 364 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -181,6 +182,21 @@ A aba **Cortesias** emite cortesias via cupom: com o nome e o e-mail do convidad
 
 ![Cortesias do evento](../assets/app/APP-45-cortesias.png)
 
+A aba **Kits** lista os kits do evento com os totais (kits vendidos e quantos sem cobrança, valor pago, usos de cupom e descontos pendentes) e os filtros Todas, À venda, Venda fechada e Desconto pendente. Cada kit mostra a composição, preço, vendidos, valor pago, desconto máximo por kit, os usos de cada cupom e a situação da venda com o motivo (pausado, venda de kits do evento fechada, período do kit, esgotado). Administrador e Produtor editam, pausam, retomam, duplicam (a cópia nasce pausada) e emitem sem cobrança; o Financeiro só consulta.
+
+`+ Novo kit` abre o cadastro (K02): dados, composição (1 linha por cupom: usos ou ilimitado; %, R$ por ingresso ou a definir), `Usar o modelo Expressar` e outros exemplos, período de venda do kit e período de uso dos cupons. O resumo ao lado acompanha cada envio, e `Revisar e salvar` mostra a revisão antes de `Salvar kit`. Desconto a definir só é aceito com a venda de ingressos fechada, e a venda de ingressos não abre enquanto houver pendência. Com vendas, só o nome muda; a tela do kit mostra as vendas com os cupons e usos.
+
+`Definir desconto` (K03) oferece 10, 15, 20 e 25% ou outro valor, mostra a prévia na Inteira e pede confirmação; os cupons do item passam a valer e os titulares recebem um e-mail. `Emitir sem cobrança` pede o e-mail de uma conta de comprador, confirma e cria o pedido de kit por R$ 0,00, que conta como vendido. Os cupons (1 por item, com o prefixo do kit, só na Inteira) são gerados na emissão e no pagamento confirmado de um pedido de kit, e o titular recebe o e-mail com os códigos. A venda do kit na página do evento e Meus kits ficam para a próxima etapa.
+
+![Kits do evento](../assets/app/APP-54-kits-do-evento.png)
+
+![Novo kit](../assets/app/APP-53-kit-novo.png)
+
+<p>
+<img src="../assets/app/APP-55-kit-definir-desconto.png" alt="Definir desconto" width="420">
+<img src="../assets/app/APP-56-kit-emitir.png" alt="Emitir kit sem cobrança" width="420">
+</p>
+
 A aba **Portaria** (só Administrador e Produtor) monta a equipe da portaria do evento: escolhe uma pessoa com o perfil Portaria e, se quiser, o portão. O acesso vale até 24 h depois do término da última sessão (ou do início, quando não há término) e acompanha mudanças nas sessões. Cada acesso aparece como Ativo, Expirado ou Revogado; `Revogar` vale na próxima leitura do operador e pode ser desfeito adicionando a pessoa de novo. Adicionar e revogar vão para a auditoria. Abaixo, a entrada por sessão (válidos, presentes, ainda não entraram e recusas à parte) e as últimas ocorrências da portaria. No fim da aba, o QR e o link da tela de check-in.
 
 ![Portaria do evento](../assets/app/APP-46-portaria.png)
@@ -279,6 +295,10 @@ O painel, o assistente e a compra se ajustam à largura do celular; tabelas larg
 | `/painel/eventos/<id>/painel/` | Painel do evento publicado: vendas, indicadores e ocupação |
 | `/painel/eventos/<id>/painel/participantes/` | Participantes, com busca, filtros, reenvio e `?exportar=csv` |
 | `/painel/eventos/<id>/painel/cortesias/` | Cortesias via cupom: emitir, reenviar, pausar, retomar e cancelar |
+| `/painel/eventos/<id>/painel/kits/` | Kits do evento: totais, filtros, pausar, retomar e duplicar |
+| `/painel/eventos/<id>/painel/kits/novo/` e `.../kits/<kit>/` | Novo kit e editar (com vendas, só o nome) |
+| `/painel/eventos/<id>/painel/kits/<kit>/definir/<item>/` | Definir o desconto a definir |
+| `/painel/eventos/<id>/painel/kits/<kit>/emitir/` | Emitir o kit sem cobrança |
 | `/painel/eventos/<id>/painel/portaria/` | Equipe da portaria do evento, entrada por sessão, ocorrências e o QR da tela de check-in |
 | `/portaria/` | Check-in: eventos do operador (um só vai direto) |
 | `/portaria/<id>/` | Confirmar a sessão de trabalho |
@@ -338,6 +358,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_conta_recebimento.py`](../../app/tests/test_conta_recebimento.py) | Só Administrador, senha para salvar, obrigatórios, credenciais .crt + .key ou .pfx + senha, token sem segredo guardado, situações, teste de conexão, certificado vencido e a vencer, cartão só no C6, meios por venda, cálculo das parcelas da HU, link do checklist |
 | [`test_pagina_evento.py`](../../app/tests/test_pagina_evento.py) | Formas de pagamento e parcelamento vindos da Conta de recebimento (só o maior número de parcelas), total preparado para o script, política, local com mapa e produtor na página e na prévia |
 | [`test_painel_evento.py`](../../app/tests/test_painel_evento.py) | Painel do evento: vendidos, valor pago com reembolso, aguardando, cortesias e check-ins; vendas por dia, ocupação e vendas por ingresso; lista leva ao painel e rascunho volta ao assistente; fechar e abrir venda com auditoria, kit sem cadastro não abre; filtro por sessão |
+| [`test_kits_tela.py`](../../app/tests/test_kits_tela.py) | Kits: revisar e salvar com dois cupons e o desconto máximo, validações, adicionar e remover cupom e ilimitado, modelo Expressar e a definir só com ingressos fechados, com vendas só o nome, pausar, retomar e duplicar com auditoria, à venda e esgotado; emitir sem cobrança com cupons, e-mail e auditoria, esgotado não emite, pagamento confirmado gera cupons uma vez, cupom de kit só na Inteira; definir desconto ativa cupons, avisa e libera a venda; Financeiro só vê, Portaria não entra |
 | [`test_cortesias.py`](../../app/tests/test_cortesias.py) | Cortesias: cupom gratuito, único e nominal com e-mail e auditoria; nome e e-mail obrigatórios; falha no e-mail fica Não enviado e `Reenviar` resolve; só a conta convidada usa e paga R$ 0,00, e a lista mostra Usado com o pedido; pausar, retomar e cancelar com confirmação; usada não cancela; Financeiro só vê, Portaria não entra |
 | [`test_portaria_equipe.py`](../../app/tests/test_portaria_equipe.py) | Portaria: só perfil Portaria entra na equipe, validade 24 h após a última sessão e que acompanha o término, revogar e readicionar com auditoria, evento encerrado não aceita equipe, só Administrador e Produtor; presença com válidos, presentes, faltam e recusas sem falha de conexão |
 | [`test_checkin.py`](../../app/tests/test_checkin.py) | Check-in: confirmar a sessão antes, leitor pelo cookie, liberado e já utilizado (neste e em outro leitor), mesma chave devolve Entrada confirmada, recusas de outra sessão, cancelado e inválido nas ocorrências, código digitado, meia com documento conferido ou recusada, busca por nome e pedido só na sessão, revogado e expirado bloqueados, perfis, login da Portaria vai ao check-in, teste do leitor sem gravar |
@@ -357,4 +378,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/assets/app
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-52` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-56` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.

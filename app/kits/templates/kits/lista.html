@@ -1,0 +1,89 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Kits — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="kits" %}
+
+<div class="titulo-com-selo">
+  <div>
+    <h2>Kits do evento</h2>
+    <p class="apoio">Pacotes de cupons vendidos na página do evento. Cada kit comprado gera 1 cupom por item, com os usos do item; cada uso vale 1 Inteira, em qualquer sessão, na compra do ingresso.{% if inteira %} Inteira: {{ inteira }}.{% else %} Ingresso ainda não cadastrado.{% endif %}</p>
+  </div>
+  {% if pode_gerir %}<a class="botao" href="{% url 'eventos:kit_novo' evento.pk %}">+ Novo kit</a>{% endif %}
+</div>
+
+{% if total %}
+<div class="indicadores">
+  <section class="indicador">
+    <h3>Kits vendidos</h3>
+    <p class="indicador-valor">{{ resumo.vendidos }} / {{ resumo.disponiveis }}</p>
+    <p class="apoio">{% if resumo.sem_cobranca %}{{ resumo.sem_cobranca }} sem cobrança{% else %}à venda no total{% endif %}</p>
+  </section>
+  <section class="indicador">
+    <h3>Valor pago de kits</h3>
+    <p class="indicador-valor">{{ resumo.pago }}</p>
+    <p class="apoio">sem cobrança entra com R$ 0,00</p>
+  </section>
+  <section class="indicador">
+    <h3>Usos de cupom</h3>
+    <p class="indicador-valor">{{ resumo.feitos }} / {{ resumo.limite }}</p>
+    <p class="apoio">{{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }}{% if resumo.ilimitados %} · {{ resumo.ilimitados }} ilimitado{{ resumo.ilimitados|pluralize }}{% endif %}</p>
+  </section>
+  <section class="indicador">
+    <h3>Desconto pendente</h3>
+    <p class="indicador-valor">{{ resumo.pendentes }}</p>
+    <p class="apoio">{% if resumo.pendentes %}a venda de ingressos não abre até definir{% else %}nenhum cupom a definir{% endif %}</p>
+  </section>
+</div>
+
+<nav class="chips-sessao" aria-label="Situação dos kits">
+  <a class="pilula" href="?"{% if not filtro %} aria-pressed="true"{% endif %}>Todas · {{ contagem.todas }}</a>
+  <a class="pilula" href="?situacao=a_venda"{% if filtro == "a_venda" %} aria-pressed="true"{% endif %}>À venda · {{ contagem.a_venda }}</a>
+  <a class="pilula" href="?situacao=fechada"{% if filtro == "fechada" %} aria-pressed="true"{% endif %}>Venda fechada · {{ contagem.fechada }}</a>
+  <a class="pilula" href="?situacao=pendente"{% if filtro == "pendente" %} aria-pressed="true"{% endif %}>Desconto pendente · {{ contagem.pendente }}</a>
+</nav>
+
+{% for li in linhas %}
+<section class="cartao-secao kit-linha">
+  <div class="titulo-com-selo">
+    <h3>{{ li.kit.nome }}</h3>
+    <p>
+      {% if li.a_venda %}<span class="selo selo-aberta">À venda</span>{% elif li.kit.pausado %}<span class="selo">Pausado</span>{% else %}<span class="selo">Venda fechada</span>{% endif %}
+      {% if li.pendentes %}<span class="selo selo-conta-nao_testada">Desconto pendente</span>{% endif %}
+    </p>
+  </div>
+  {% if not li.a_venda and li.motivo and not li.kit.pausado %}<p class="apoio">{{ li.motivo }}</p>{% endif %}
+  <p>{{ li.composicao }}</p>
+  <p class="apoio">Preço {{ li.preco }} · {{ li.vendidos }} de {{ li.kit.quantidade_disponivel }} vendidos{% if li.sem_cobranca %} ({{ li.sem_cobranca }} sem cobrança){% endif %} · {{ li.pago }} pagos{% if li.maximo %} · desconto máximo por kit {{ li.maximo }}{% endif %}</p>
+  {% if li.usos %}
+  <ul class="kit-usos">
+    {% for u in li.usos %}
+    <li>Cupom {{ forloop.counter }}: {{ u.texto }} — {% if u.cupons %}{{ u.feitos }}{% if u.total is not None %} de {{ u.total }}{% endif %} usos em {{ u.cupons }} cupo{{ u.cupons|pluralize:"m,ns" }}{% else %}nenhum gerado ainda{% endif %}
+      {% if u.item.tipo_desconto == "a_definir" and pode_gerir %} · <a href="{% url 'eventos:kit_definir' evento.pk li.kit.pk u.item.pk %}">Definir desconto</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if li.pendentes %}<p class="aviso aviso-warning">A venda de ingressos não abre enquanto este kit tiver desconto a definir.</p>{% endif %}
+  {% if pode_gerir %}
+  <form method="post" class="linha-botoes">
+    {% csrf_token %}
+    <a class="botao-secundario" href="{% url 'eventos:kit_editar' evento.pk li.kit.pk %}">{% if li.com_vendas %}Ver vendas e nome{% else %}Editar{% endif %}</a>
+    {% if li.kit.pausado %}<button class="botao-secundario" name="acao" value="retomar-{{ li.kit.pk }}">Retomar venda</button>
+    {% else %}<button class="botao-secundario" name="acao" value="pausar-{{ li.kit.pk }}">Pausar venda</button>{% endif %}
+    <button class="botao-secundario" name="acao" value="duplicar-{{ li.kit.pk }}">Duplicar</button>
+    <a class="botao-secundario" href="{% url 'eventos:kit_emitir' evento.pk li.kit.pk %}">Emitir sem cobrança</a>
+  </form>
+  {% endif %}
+</section>
+{% empty %}
+<p class="apoio">Nenhum kit nesta situação.</p>
+{% endfor %}
+<p class="apoio"><small>A venda de kits do evento abre e fecha na Visão geral; cada kit pode ser pausado e ter o próprio período. Usos não feitos até o fim das vendas expiram, sem reembolso nem crédito.</small></p>
+{% else %}
+<section class="cartao-secao">
+  <p>Nenhum kit cadastrado neste evento.</p>
+  <p class="apoio">O kit é vendido antes da venda de ingressos e pode ser cadastrado com o evento ainda sem data e local.</p>
+  {% if pode_gerir %}<p><a class="botao" href="{% url 'eventos:kit_novo' evento.pk %}">Cadastrar o primeiro kit</a></p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -22,6 +22,12 @@
 
 <!-- /telas-adm -->
 
+<!-- app -->
+**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): cada linha da composição tem os usos (ou ilimitado) e o tipo: percentual de 1 a 100, R$ por ingresso ou a definir, com a prévia "Inteira R$ 50,00 → paga R$ 40,00 por uso". O período de uso dos cupons é "Até o fim da venda de ingressos" (padrão) ou início e/ou fim, gravado em cada item (até, de … a … ou a partir de); fim antes do início, ou depois da última sessão, é recusado, e a lista "Para salvar, corrija:" reúne os erros. Os cupons gerados só valem na Inteira.
+
+<a href="../../../assets/app/APP-53-kit-novo.png"><img src="../../../assets/app/APP-53-kit-novo.png" alt="Composição e validade na aplicação" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Tipos de desconto: **Percentual (até 100%)**, **Valor fixo (R$) por ingresso** e **A definir** ([HU-162](HU-162-desconto-a-definir.md)). Cupom de 100% faz o pedido sair por R$ 0,00, mas continua sendo uma compra.
 - Um item pode ser marcado como **desconto extra** (ex.: o 10% do Exemplo 1): gera cupom adicional para comprar mais ingressos, fora da quantidade de ingressos do kit.

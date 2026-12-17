@@ -102,7 +102,6 @@ def processar_aviso(chave_evento, txid, valor_pago, payload, agora):
             elif Pedido.objects.confirmar_pagamento(pedido_id, agora):
                 Cobranca.objects.filter(pk=cobranca.pk).update(situacao="paga", pago_em=agora, valor_pago=valor_pago)
                 _efeitos_da_confirmacao(pedido_id)
-                # Pedido de kit: aqui entram os cupons do kit (HU-164), na mesma transação.
                 # transaction.on_commit(lambda: fila.enfileirar_emissao(pedido_id))
                 resultado = AvisoPagamento.Resultado.PROCESSADO
             elif Pedido.objects.registrar_pago_apos_expirar(pedido_id):
@@ -133,7 +132,14 @@ def _efeitos_da_confirmacao(pedido_id):
             participante_email=item.participante_email, eh_meia=item.tipo_entrada.eh_meia_entrada,
             **emissao.dados_novo_ingresso(),
         )
-    # Pedido de kit: aqui entram os cupons do kit (HU-164), na mesma transação.
+    # Pedido de kit: 1 cupom por item do kit, na mesma transação (HU-164); o e-mail vai depois do commit.
+    from kits import servicos as kits
+
+    itens_kit = list(Pedido.objects.get(pk=pedido_id).itens.filter(tipo="kit"))
+    for item in itens_kit:
+        kits.gerar_cupons(item)
+    if itens_kit:
+        transaction.on_commit(lambda: kits.enviar_cupons(pedido_id))
     emissao.agendar(pedido_id)
 
 
