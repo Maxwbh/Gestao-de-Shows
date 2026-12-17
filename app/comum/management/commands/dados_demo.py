@@ -61,6 +61,9 @@ class Command(BaseCommand):
             raise CommandError("O banco já tem eventos; use um banco vazio.")
         ana = Usuario.objects.create_user("ana@expressar.test", SENHA, nome="Ana (Administradora)")
         MembroEquipe.objects.create(usuario=ana, perfil=Perfil.ADMINISTRADOR)
+        # Equipe da portaria (HU-176): adicionada ao evento na aba Portaria.
+        for email, nome in [("eva@expressar.test", "Eva Martins"), ("bruno@expressar.test", "Bruno Costa")]:
+            MembroEquipe.objects.create(usuario=Usuario.objects.create_user(email, SENHA, nome=nome), perfil=Perfil.PORTARIA)
         # Produtora fictícia (HU-003): CNPJ inventado, com dígitos verificadores válidos.
         Produtora.objects.update_or_create(pk=1, defaults=dict(
             razao_social="Escola de Dança Expressar Ltda. (fictícia)", nome_fantasia="Expressar Sete Lagoas",

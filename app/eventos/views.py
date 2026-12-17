@@ -790,6 +790,40 @@ def cortesias(request, pk):
     })
 
 
+@exige("eventos")
+def portaria(request, pk):
+    """E06: equipe da portaria do evento, presença por sessão e ocorrências (HU-176, HU-075)."""
+    from portaria import equipe as eq
+
+    evento = _evento(request, pk)
+    if evento.status == Evento.Status.RASCUNHO:
+        raise Http404
+    agora = timezone.now()
+    todas = publicacao._sessoes(evento)
+    if request.method == "POST":
+        acao, alvo = _acao_com_alvo(request.POST.get("acao", ""))
+        try:
+            if acao == "adicionar":
+                usuario = request.POST.get("usuario", "")
+                acesso = eq.adicionar(evento, todas, int(usuario) if usuario.isdigit() else 0,
+                                      request.POST.get("portao", "").strip()[:40], request.user, agora)
+                messages.success(request, f"{acesso.usuario.nome} entrou na equipe da portaria deste evento.")
+            elif acao == "revogar" and alvo:
+                acesso = eq.revogar(evento, alvo, request.user, agora)
+                messages.success(request, f"Acesso de {acesso.usuario.nome} revogado. Vale na próxima leitura.")
+        except eq.AcessoRecusado as erro:
+            messages.error(request, str(erro))
+        return redirect("eventos:portaria", pk=evento.pk)
+    topo = _topo_painel(request, evento, agora)
+    sessoes = topo.pop("sessoes")
+    fim = eq.fim_do_acesso(todas)
+    return render(request, "eventos/portaria.html", {
+        **topo, "acessos": eq.acessos(evento, todas, agora), "disponiveis": eq.disponiveis(evento), "fim": fim,
+        "encerrado": fim is not None and fim <= agora,
+        "presenca": eq.presenca(sessoes), "ocorrencias": eq.ocorrencias(sessoes),
+    })
+
+
 def _topo_painel(request, evento, agora):
     """Cabeçalho comum às abas do painel: sessões com vendidos/capacidade e a sessão escolhida."""
     from contas.permissoes import pode
