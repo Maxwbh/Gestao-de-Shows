@@ -210,6 +210,10 @@ docker-compose.yml      web, PostgreSQL, Redis, worker e beat
 - **Odoo — módulo Eventos** — estágios, tipos de ingresso, perguntas de inscrição, comunicações agendadas e crachás
 - **[Cobranca-API](https://github.com/Maxwbh/cobranca-api)** — Pix, cartão (link C6) e boleto direto na conta da produtora
 
+## Autoria
+
+Desenvolvido por **[@maxwbh](https://github.com/maxwbh)** — **M&S DO BRASIL LTDA** · [www.msbrasil.inf.br](https://www.msbrasil.inf.br)
+
 ---
 
 <p>
