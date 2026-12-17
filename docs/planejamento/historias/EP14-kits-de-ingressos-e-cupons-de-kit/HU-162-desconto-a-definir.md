@@ -22,6 +22,12 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 
 <!-- /telas-adm -->
 
+<!-- app -->
+**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): item com desconto a definir só é aceito com a venda de ingressos fechada ("Desconto a definir: a venda de ingressos deste evento já está aberta; informe o %."). O kit aparece com o selo "Desconto pendente" e a venda de ingressos não abre. `Definir desconto` (K03) mostra o prazo, o que muda e o que não muda, opções 10, 15, 20 e 25% ou outro de 1 a 100, a prévia na Inteira e a confirmação; os cupons do item passam a Disponível com o valor, cada titular recebe um e-mail e a mudança vai para a auditoria. Sem os lembretes de 7 e 1 dia.
+
+<a href="../../../assets/app/APP-55-kit-definir-desconto.png"><img src="../../../assets/app/APP-55-kit-definir-desconto.png" alt="Definir desconto na aplicação" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - O item com desconto "a definir" gera os cupons normalmente, com status **"Desconto a definir"** (ex.: o cupom de X% com 10 usos do Kit Expressar; o de 100% fica "Disponível").
 - **Enquanto algum kit do evento tiver desconto a definir, a venda de ingressos não abre** (usuário, 04/12/2026). Vale para a abertura manual e para a agendada ([HU-181](HU-181-abrir-e-fechar-a-venda-de-kits.md)): o botão "Abrir venda" de ingressos fica desativado com o motivo ("Não pode abrir: Kit Expressar 2026 com desconto a definir — defina em Kits") e, na data agendada, a venda não abre e o painel avisa o administrador.

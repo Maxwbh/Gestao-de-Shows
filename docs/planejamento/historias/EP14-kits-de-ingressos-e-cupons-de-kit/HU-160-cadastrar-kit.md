@@ -28,6 +28,12 @@
 
 <!-- /telas-adm -->
 
+<!-- app -->
+**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `+ Novo kit` na aba `Kits` do painel do evento (Administrador e Produtor). Dados (nome, prefixo de 3 a 8 letras ou números, preço, quantidade, descrição), composição com 1 linha por cupom (usos ou ilimitado; %, R$ por ingresso ou a definir), `Usar o modelo Expressar (100% × 5 usos + X% × 10 usos)` e outros exemplos, período de venda do kit (opcional) e período de uso dos cupons. O resumo ao lado mostra cupons por kit, código de exemplo, preço e potencial, desconto máximo por kit com a Inteira do evento (ou "calculado quando o ingresso for cadastrado"), venda e uso. `Revisar e salvar` mostra a revisão e `Salvar kit` grava com auditoria; nome repetido é bloqueado. Com vendas, só o nome muda, com o aviso. `Pausar`, `Retomar` e `Duplicar` (a cópia nasce pausada) também ficam na auditoria. Sem a escolha do evento pela lista geral (o kit é criado dentro do evento) e sem o desconto extra.
+
+<a href="../../../assets/app/APP-53-kit-novo.png"><img src="../../../assets/app/APP-53-kit-novo.png" alt="Novo kit na aplicação" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Campos do kit: nome, **prefixo dos cupons** (3 a 8 letras ou números, ex.: EXPR26 gera EXPR26-G4T7K, [HU-164](HU-164-cupons-do-kit.md)), descrição, evento, **preço do kit** (R$ 0,00 ou mais), quantidade de kits disponíveis e período de venda do kit (a venda de kits do evento abre e fecha manualmente ou por data, [HU-181](HU-181-abrir-e-fechar-a-venda-de-kits.md)). O kit é sempre **público** (aparece na página do evento, [HU-168](HU-168-kits-na-pagina-do-evento.md)).
 - O kit tem um ou mais **itens**. Cada item gera um cupom e define os usos (quantidade ou ilimitado, cada uso = 1 Inteira), a regra de desconto e a validade ([HU-161](HU-161-regras-de-desconto-e-validade-por-item.md)). O cupom vale só na Inteira.
