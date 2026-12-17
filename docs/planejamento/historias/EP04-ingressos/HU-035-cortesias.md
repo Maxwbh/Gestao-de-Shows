@@ -28,6 +28,12 @@
 
 <!-- /telas-adm -->
 
+<!-- app -->
+**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): aba `Cortesias` do painel do evento. `Emitir e enviar` cria o cupom de cortesia (100% na Inteira, uso único, nominal ao nome e e-mail, código como `MOSTRA-CORT-K7P2`) e manda o e-mail com o código e o link da página com o cupom preenchido. Na compra, só a conta com o e-mail convidado usa o cupom; outra conta vê "Cupom de cortesia de outra pessoa". A lista mostra todas as cortesias do evento, inclusive usadas e canceladas, com a situação Enviado, Não enviado (falha no e-mail), Usado (com o pedido), Pausado, Cancelado ou Expirado. `Reenviar`, `Pausar`, `Retomar` e `Cancelar` (com confirmação, só enquanto não foi usada) vão para a auditoria. O Financeiro só consulta. Falta o kit emitido sem cobrança, que entra com a tela de Kits.
+
+<a href="../../../assets/app/APP-45-cortesias.png"><img src="../../../assets/app/APP-45-cortesias.png" alt="Cortesias na aplicação" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - **Via cupom:** a cortesia é um cupom de 100%, de uso único e nominal (nome, e-mail), na Inteira, válido em qualquer sessão. O convidado recebe o cupom por e-mail, entra com a conta de comprador ([HU-001](../EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)) e compra o ingresso por R$ 0,00 na tela de compra normal. O cupom de cortesia aparece também na lista de Cupons (C01), com o tipo "Cortesia", onde pode ser pausado ou cancelado. Todos os cupons de cortesia do evento aparecem, inclusive os já usados (usuário, 04/12/2026).
 - Situação do cupom de cortesia: **Enviado** (aguardando a compra do convidado), **Usado**, **Pausado**, **Cancelado** ou **Expirado** (usuário, 04/12/2026).

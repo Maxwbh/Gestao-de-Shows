@@ -727,6 +727,69 @@ def participantes(request, pk):
     })
 
 
+@exige("participantes")
+def cortesias(request, pk):
+    """E03: cortesias via cupom — emitir, enviar, pausar, retomar e cancelar (HU-035)."""
+    from contas.permissoes import pode
+    from cupons import cortesias as ct
+
+    evento = _evento(request, pk)
+    if evento.status == Evento.Status.RASCUNHO:
+        raise Http404
+    agora = timezone.now()
+    url = reverse("eventos:cortesias", args=[evento.pk])
+    form, erros, confirmar = {"nome": "", "email": ""}, {}, None
+    if request.method == "POST":
+        if not pode(request.user, "cupons_kits"):
+            raise PermissionDenied
+        acao, alvo = _acao_com_alvo(request.POST.get("acao", ""))
+        if acao == "emitir":
+            nome, email, erros = ct.validar(request.POST.get("nome", ""), request.POST.get("email", ""))
+            form = {"nome": nome, "email": email}
+            if not erros:
+                try:
+                    cupom, enviado = ct.emitir(evento, nome, email, request.user)
+                except ct.CortesiaRecusada as erro:
+                    messages.error(request, str(erro))
+                else:
+                    if enviado:
+                        messages.success(request, f"Cortesia {cupom.codigo} enviada para {email}.")
+                    else:
+                        messages.warning(request, f"Cortesia {cupom.codigo} criada, mas o e-mail não foi enviado. "
+                                                  "Use Reenviar.")
+                    return redirect(url)
+        elif alvo and acao == "reenviar":
+            cupom = get_object_or_404(ct.do_evento(evento), pk=alvo)
+            if not ct.linha(cupom, agora)["pode_reenviar"]:
+                messages.error(request, "Esta cortesia não pode ser reenviada.")
+            elif ct.enviar(cupom, evento, reenvio=True):
+                publicacao.auditar(request.user, "cortesia.reenviar", evento, {"cupom": cupom.codigo})
+                messages.success(request, f"Cortesia {cupom.codigo} reenviada para {cupom.destinatario_email}.")
+            else:
+                messages.error(request, "Não foi possível enviar agora. Tente de novo em instantes.")
+            return redirect(url)
+        elif alvo and acao in ("pausar", "retomar", "cancelar"):
+            alvo_cupom = get_object_or_404(ct.do_evento(evento), pk=alvo)
+            if acao == "cancelar" and request.POST.get("confirmar") != "1":
+                confirmar = alvo_cupom
+            else:
+                try:
+                    cupom = ct.mudar(evento, alvo, acao, request.user, agora)
+                except ct.CortesiaRecusada as erro:
+                    messages.error(request, str(erro))
+                else:
+                    feito = {"pausar": "pausada", "retomar": "retomada", "cancelar": "cancelada"}[acao]
+                    messages.success(request, f"Cortesia {cupom.codigo} {feito}.")
+                return redirect(url)
+    topo = _topo_painel(request, evento, agora)
+    topo.pop("sessoes")
+    cupons = list(ct.do_evento(evento))
+    return render(request, "eventos/cortesias.html", {
+        **topo, "linhas": [ct.linha(c, agora) for c in cupons], "resumo": ct.resumo(cupons, agora),
+        "form": form, "erros": erros, "confirmar": confirmar, "pode_emitir": pode(request.user, "cupons_kits"),
+    })
+
+
 def _topo_painel(request, evento, agora):
     """Cabeçalho comum às abas do painel: sessões com vendidos/capacidade e a sessão escolhida."""
     from contas.permissoes import pode
