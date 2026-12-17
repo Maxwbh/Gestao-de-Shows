@@ -8,6 +8,8 @@
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Visibilidade na etapa 4: Público (vitrine e busca) ou Só por link. A página abre pelo link nos dois casos; a vitrine ainda não existe ([HU-040](../EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md)).
+
+<a href="../../../assets/app/APP-63-agendar-e-so-por-link.png"><img src="../../../assets/app/APP-63-agendar-e-so-por-link.png" alt="Visibilidade Só por link na etapa 4" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

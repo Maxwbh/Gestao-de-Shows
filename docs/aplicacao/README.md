@@ -35,7 +35,7 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Portaria do evento ([HU-176](../planejamento/historias/EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md), [HU-075](../planejamento/historias/EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)): aba do painel com a equipe (perfil Portaria, portão opcional, acesso até 24 h após a última sessão, revogar com auditoria), entrada por sessão e ocorrências | Feito |
 | 1 | Tela de check-in ([HU-070](../planejamento/historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md), [HU-071](../planejamento/historias/EP08-check-in-e-credenciamento/HU-071-check-in-manual.md), [HU-074](../planejamento/historias/EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md)): no celular, confirmar a sessão, ler o QR (câmera, leitor ou código), verde ou vermelho com o motivo, já utilizado com leitor e hora, meia com documento conferido, busca manual, consultar resultado após falha de conexão e teste do leitor | Feito, sem fila offline (Release 2) |
 
-São 402 testes automáticos, todos passando no CI.
+São 403 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -44,6 +44,14 @@ São 402 testes automáticos, todos passando no CI.
 Login da equipe pelo e-mail. A sessão dura 8 horas.
 
 ![Tela de entrada do painel](../assets/app/APP-01-entrar.png)
+
+`Esqueci minha senha` pede o e-mail e envia um link que vale por 1 hora e só pode ser usado uma vez (HU-002).
+
+![Esqueci minha senha](../assets/app/APP-62-esqueci-minha-senha.png)
+
+Um perfil sem acesso à página (Financeiro, Portaria, membro suspenso ou comprador no painel) vê **Acesso negado**, com o e-mail de quem entrou e a orientação de pedir ao administrador da equipe; a mudança de perfil vale no próximo clique (HU-005).
+
+![Acesso negado para a Portaria no painel](../assets/app/APP-65-acesso-negado.png)
 
 ### Meus eventos
 
@@ -134,6 +142,10 @@ Erros de preço e de quantidade acima da capacidade. O alerta de 40% de meias da
 Junto ao botão, o **efeito da ação** responde "se eu publicar agora, alguém já pode comprar?": onde a página fica visível (vitrine ou só por link, agora ou na data agendada), o que acontece com cada venda (fechada, abre junto com a página, abre em tal data, ou fechada até resolver o motivo) e a frase final ("Ninguém poderá comprar ainda" ou "O público já poderá comprar ingressos"). O quadro é atualizado pelo HTMX ao mudar publicação, visibilidade ou vendas, sem salvar.
 
 ![Efeito da publicação junto ao botão](../assets/app/APP-33-efeito-da-publicacao.png)
+
+Publicação `Agendar`, com data e hora (HU-147), e visibilidade `Só por link`, fora da vitrine e da busca (HU-148); o efeito acompanha a escolha antes de salvar.
+
+![Publicação agendada e Só por link](../assets/app/APP-63-agendar-e-so-por-link.png)
 
 Evento só idealizado: para publicar basta o nome; data, local, imagem e ingresso ficam em **Para abrir a venda de ingressos**.
 
@@ -272,6 +284,8 @@ Em Pagamento, o resumo e o Pix. Com total de R$ 0,00 (ingresso gratuito ou cupom
 
 ![Pagamento](../assets/app/APP-25-pagamento.png)
 
+![Pedido gratuito com Confirmar ingresso](../assets/app/APP-64-confirmar-ingresso-gratuito.png)
+
 `Gerar Pix` grava a cobrança antes de chamar o banco e dá 15 minutos para pagar. A tela mostra o QR Code, o código copia e cola, o valor e o horário limite, com contagem regressiva, e consulta a situação a cada 5 segundos. Se o banco recusar, aparece "Não foi possível gerar o Pix" com `Tentar de novo`; se não responder, "Gerando o Pix…", e a nova tentativa usa a mesma cobrança. Em desenvolvimento, o banco é simulado e o botão `Simular pagamento` faz o papel do aviso.
 
 ![Pix aguardando pagamento](../assets/app/APP-26-pix.png)
@@ -370,7 +384,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 |---|---|
 | [`test_regras.py`](../../app/tests/test_regras.py) | Regras que o banco garante: restrições, baixa atômica do estoque, vários cupons num pedido, reserva do pedido, kits, limites do ingresso por sessão, máximo de meias e limite por pedido |
 | [`test_pagamento.py`](../../app/tests/test_pagamento.py) | Confirmação × expiração, aviso de pagamento e criação do Pix, com disputa entre conexões ([HU-050](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md), [HU-053](../planejamento/historias/EP06-carrinho-checkout-e-pagamento/HU-053-pagamento-via-pix.md)) |
-| [`test_eventos.py`](../../app/tests/test_eventos.py) | Perfis, Meus eventos, etapas Básico e Data e local (cenários da HU-015); revisão de UX de T02 e T03 (ordem dos campos, Mais opções e limite recolhido) |
+| [`test_eventos.py`](../../app/tests/test_eventos.py) | Perfis (com a página Acesso negado), Meus eventos, etapas Básico e Data e local (cenários da HU-015); revisão de UX de T02 e T03 (ordem dos campos, Mais opções e limite recolhido) |
 | [`test_ingressos.py`](../../app/tests/test_ingressos.py) | Tipos de entrada iniciais, dinheiro em pt-BR, modelos e o que cada um carrega, validação e lista de ingressos, etapa Ingresso na tela (configurar agora ou depois, continuar salvando o formulário aberto, Mais opções aberto no erro) |
 | [`test_compra.py`](../../app/tests/test_compra.py) | CPF, criar conta, bloqueio do login, redefinir senha, vitrine, carrinho do visitante e da conta, cupom por ingresso, reserva, participantes e política, voltar, expiração, Pix (QR, recusa, banco sem resposta, aviso assinado), pedido gratuito e Meus ingressos; Tenho um cupom no Pagamento: aplicar e remover atualizam o total e os usos, código inválido, usos confirmados no pagamento, bloqueado depois do Pix, cupom de 100% vira Confirmar ingresso, reserva vencida devolve os usos |
 | [`test_emissao.py`](../../app/tests/test_emissao.py) | QR assinado (adulterado é recusado), emissão com PDF e um e-mail por participante, repetição sem duplicar, falha no e-mail e na emissão com retomada, fila fora do ar, pedido gratuito, tela Ingresso para entrada, link do e-mail e acesso de outra conta |
@@ -401,4 +415,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/assets/app
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-61` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-65` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.

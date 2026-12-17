@@ -23,6 +23,10 @@ const [base, saida] = process.argv.slice(2);
 
   await p.goto(base + '/entrar/?next=/painel/eventos/');
   await foto('APP-01-entrar');
+  // Esqueci minha senha (HU-002): o link de 1 hora e uso único vai por e-mail.
+  await p.goto(base + '/senha/');
+  await foto('APP-62-esqueci-minha-senha');
+  await p.goto(base + '/entrar/?next=/painel/eventos/');
   await p.fill('#id_username', 'ana@expressar.test');
   await p.fill('#id_password', 'senha-demo-123');
   await p.click('button[type=submit]');
@@ -69,6 +73,15 @@ const [base, saida] = process.argv.slice(2);
   await efeitoAtualizado;
   await p.locator('.acoes').last().scrollIntoViewIfNeeded();
   await p.screenshot({ path: `${saida}/APP-33-efeito-da-publicacao.png` });
+  // Publicação agendada (HU-147) e Só por link (HU-148), sem salvar: o efeito acompanha pelo HTMX.
+  const amanha = new Date(Date.now() + 86400000);
+  const dia = `${amanha.getFullYear()}-${String(amanha.getMonth() + 1).padStart(2, '0')}-${String(amanha.getDate()).padStart(2, '0')}`;
+  await p.check('input[name=publicacao][value=agendar]');
+  await p.fill('#publicar_em', `${dia}T09:00`);
+  const efeitoAgendado = p.waitForResponse((r) => r.url().includes('/efeito/'));
+  await p.check('input[name=visibilidade][value=privado]');
+  await efeitoAgendado;
+  await p.locator('.cartao[hx-post*="efeito"]').screenshot({ path: `${saida}/APP-63-agendar-e-so-por-link.png` });
   await p.goto(`${base}/painel/eventos/${festival}/assistente/4/cupom/`);
   await p.check('input[name=vale_para][value=so_inteira]');
   await p.click('button.botao-secundario[value=atualizar]');
@@ -297,6 +310,24 @@ const [base, saida] = process.argv.slice(2);
   await tela('APP-60-kit-pago');
   await c.goto(base + '/meus-kits/');
   await tela('APP-61-meus-kits');
+
+  // Pedido gratuito (HU-120): total R$ 0,00 e `Confirmar ingresso`, sem meio de pagamento.
+  await c.goto(base + '/');
+  await c.click('text=Recital Infantil Expressar 2026');
+  await c.locator('.linha-qtd input').nth(0).fill('1');
+  await c.click('.quadro-compra button.botao-largo');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
+  await c.check('input[name^=politica-]');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await tela('APP-64-confirmar-ingresso-gratuito');
+
+  // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
+  const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
+  await portaria.goto(base + '/entrar/?next=/painel/eventos/');
+  await portaria.fill('#id_username', 'eva@expressar.test');
+  await portaria.fill('#id_password', 'senha-demo-123');
+  await Promise.all([portaria.waitForNavigation(), portaria.click('button[type=submit]')]);
+  await portaria.screenshot({ path: `${saida}/APP-65-acesso-negado.png`, fullPage: true });
 
   await navegador.close();
 })();

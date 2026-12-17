@@ -8,6 +8,8 @@
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Publicação agendada na etapa 4, com `Cancelar agendamento`; o worker publica a cada minuto os eventos com a hora chegada, se o checklist ainda deixar. Datas de venda sugeridas a partir da 1ª sessão (kits 90 dias antes por 30 dias; ingressos 39 dias antes). Venda por data que chega antes da publicação só abre quando o evento é publicado. Falta a notificação ao produtor.
+
+<a href="../../../assets/app/APP-63-agendar-e-so-por-link.png"><img src="../../../assets/app/APP-63-agendar-e-so-por-link.png" alt="Publicação agendada e Só por link na etapa 4" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

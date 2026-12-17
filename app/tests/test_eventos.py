@@ -217,6 +217,13 @@ class Permissoes(Base):
             self.client.force_login(usuario)
             self.assertEqual(self.client.get(url).status_code, esperado, usuario.email)
 
+    def test_acesso_negado_com_a_pagina_do_sistema(self):
+        self.client.force_login(membro("joao@expressar.test", Perfil.PORTARIA))
+        r = self.client.get(reverse("eventos:lista"))
+        self.assertContains(r, "Acesso negado", status_code=403)
+        self.assertContains(r, "joao@expressar.test", status_code=403)
+        self.assertContains(r, "peça ao administrador da equipe", status_code=403)
+
     def test_sem_login_vai_para_o_login(self):
         r = self.client.get(reverse("eventos:lista"))
         self.assertRedirects(r, reverse("login") + "?next=" + reverse("eventos:lista"))
