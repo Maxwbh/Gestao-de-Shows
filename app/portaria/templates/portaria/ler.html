@@ -1,0 +1,36 @@
+{% extends "portaria/base.html" %}
+{% load static %}
+{% block conteudo %}
+{% include "portaria/_resultado.html" %}
+
+<form method="post" action="{% url 'portaria:ler' evento.pk %}" class="portaria-leitura" data-leitura data-consultar="{% url 'portaria:consultar' evento.pk chave %}">
+  {% csrf_token %}
+  <input type="hidden" name="chave" value="{{ chave }}">
+  <div class="portaria-camera" data-camera hidden>
+    <video playsinline muted aria-label="Câmera para ler o QR"></video>
+  </div>
+  <div class="campo">
+    <label for="codigo">QR ou código do ingresso</label>
+    <input id="codigo" name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus
+           placeholder="Aponte o leitor ou digite o código" inputmode="text">
+  </div>
+  <button class="botao botao-largo">Validar</button>
+  <button type="button" class="botao-secundario botao-largo" data-abrir-camera hidden>Usar a câmera</button>
+  <p class="aviso aviso-error" data-sem-conexao hidden role="alert">Sem conexão · entrada não confirmada.
+    <a href="{% url 'portaria:consultar' evento.pk chave %}">Consultar resultado</a> quando a conexão voltar.</p>
+</form>
+
+<section class="cartao-secao portaria-ultimas">
+  <h2>Últimas leituras</h2>
+  {% if ultimas %}
+  <ul>
+    {% for quando, nome, origem, situacao in ultimas %}
+    <li><span>{{ quando|date:"H:i:s" }} · {{ nome }}</span> <small class="{% if situacao == 'Liberado' %}texto-sucesso{% else %}texto-erro{% endif %}">{{ situacao }}</small></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="apoio">Nenhuma leitura nesta sessão ainda.</p>
+  {% endif %}
+</section>
+<script src="{% static 'portaria.js' %}" defer></script>
+{% endblock %}

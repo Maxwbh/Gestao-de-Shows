@@ -1,0 +1,29 @@
+{% extends "portaria/base.html" %}
+{% block conteudo %}
+<p class="aviso aviso-warning portaria-modo-teste" role="status"><strong>Modo de teste</strong> · nada é gravado e não conta presença.</p>
+{% if resultado %}
+<section class="leitura leitura-{{ resultado.tipo }}" role="alert">
+  <p class="leitura-titulo">{% if resultado.tipo == "liberado" %}✓{% elif resultado.tipo == "meia" %}!{% else %}✕{% endif %} {{ resultado.titulo }}</p>
+  {% if resultado.detalhe %}<p class="leitura-detalhe">{{ resultado.detalhe }}</p>{% endif %}
+  <p>{{ resultado.explica }}</p>
+</section>
+{% endif %}
+<form method="post" class="portaria-leitura">
+  {% csrf_token %}
+  <div class="campo">
+    <label for="codigo">Leia um ingresso para testar o leitor</label>
+    <input id="codigo" name="codigo" autocomplete="off" autofocus>
+  </div>
+  <button class="botao botao-largo">Testar leitura</button>
+</form>
+<section class="cartao-secao">
+  <h2>Veja como cada resultado aparece</h2>
+  <p class="portaria-casos">
+    <a class="botao-secundario" href="?caso=valido">Válido</a>
+    <a class="botao-secundario" href="?caso=ja">Já utilizado</a>
+    <a class="botao-secundario" href="?caso=outra">Outra sessão</a>
+    <a class="botao-secundario" href="?caso=meia">Meia-entrada</a>
+  </p>
+</section>
+<p><a class="botao botao-largo" href="{% url 'portaria:ler' evento.pk %}">Sair do teste e começar o check-in</a></p>
+{% endblock %}

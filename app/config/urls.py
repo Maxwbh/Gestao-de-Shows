@@ -25,6 +25,7 @@ urlpatterns = [
     path("senha/<uidb64>/<token>/", auth.PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
     path("senha/pronta/", auth.PasswordResetCompleteView.as_view(), name="password_reset_complete"),
     path("painel/eventos/", include("eventos.urls")),
+    path("portaria/", include("portaria.urls")),
     path("painel/cadastros/", include("cadastros.urls")),
     path("painel/configuracoes/", include("configuracoes.urls")),
     path("e/<slug:slug>/", eventos.pagina, name="pagina_evento"),

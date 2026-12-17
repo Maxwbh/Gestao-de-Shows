@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
+import segno
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import Max, Min, Q
@@ -817,10 +818,13 @@ def portaria(request, pk):
     topo = _topo_painel(request, evento, agora)
     sessoes = topo.pop("sessoes")
     fim = eq.fim_do_acesso(todas)
+    link_checkin = request.build_absolute_uri(reverse("portaria:sessao", args=[evento.pk]))
     return render(request, "eventos/portaria.html", {
         **topo, "acessos": eq.acessos(evento, todas, agora), "disponiveis": eq.disponiveis(evento), "fim": fim,
         "encerrado": fim is not None and fim <= agora,
         "presenca": eq.presenca(sessoes), "ocorrencias": eq.ocorrencias(sessoes),
+        "link_checkin": link_checkin, "qr_checkin": segno.make(link_checkin, error="m").svg_inline(
+            scale=4, border=2, title="QR Code da tela de check-in"),
     })
 
 

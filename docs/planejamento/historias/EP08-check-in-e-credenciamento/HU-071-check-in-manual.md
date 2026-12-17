@@ -20,6 +20,12 @@
 
 <!-- /telas-adm -->
 
+<!-- app -->
+**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): aba `Buscar` da tela de check-in: nome, CPF ou nº do pedido, só na sessão confirmada, com o CPF mascarado e a situação (Apto, Apto · conferir documento, Já entrou às HH:MM:SS, Cancelado). `Confirmar entrada` grava com origem busca manual, com as mesmas regras do QR. O código curto digitado na leitura também conta como busca manual. O CPF mostrado é o do comprador (o participante não tem CPF próprio no MVP).
+
+<a href="../../../assets/app/APP-51-checkin-busca.png"><img src="../../../assets/app/APP-51-checkin-busca.png" alt="Busca manual" width="260"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Busca por nome, CPF ou nº do pedido, só na sessão confirmada; o CPF aparece mascarado nos resultados.
 - Antes de confirmar, a tela mostra nome do participante, sessão, tipo (Inteira ou Meia) e situação; a entrada só é registrada no botão **Confirmar entrada** (revisão da portaria, 04/12/2026).

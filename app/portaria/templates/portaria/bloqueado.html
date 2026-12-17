@@ -1,0 +1,7 @@
+{% extends "portaria/base.html" %}
+{% block conteudo %}
+<h1>Portaria</h1>
+<p class="aviso aviso-error" role="alert">{{ motivo }}</p>
+{% if evento %}<p class="apoio">{{ evento.nome }}</p>{% endif %}
+<p><a href="{% url 'portaria:lista' %}">Ver meus eventos</a></p>
+{% endblock %}

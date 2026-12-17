@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Portaria{% if evento %} — {{ evento.nome }}{% endif %} — Gestão de Shows{% endblock %}
+{% block topo %}
+<header class="topo topo-portaria">
+  <a href="{% url 'portaria:lista' %}" class="marca"><img src="{% static 'marca/assinatura.svg' %}" alt="M&amp;S do Brasil" height="28"></a>
+  <nav aria-label="Portaria">
+    <span class="apoio">{{ user.nome }}{% if leitor %} · {{ leitor.nome }}{% endif %}</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sair</button></form>
+  </nav>
+</header>
+{% endblock %}
+{% block corpo %}
+<div class="portaria">
+  {% if evento and sessao %}
+  <section class="portaria-cabecalho" aria-label="Sessão de trabalho">
+    <p class="portaria-evento"><strong>{{ evento.nome }}</strong></p>
+    <p>{{ sessao.inicio|date:"D d/m · H:i" }} · {{ sessao.evento_local.local.nome }}
+      <a href="{% url 'portaria:sessao' evento.pk %}" class="portaria-trocar">Trocar sessão</a></p>
+    {% if presenca %}
+    <p class="portaria-presenca"><strong>{{ presenca.presentes }}</strong> presente{{ presenca.presentes|pluralize }} de {{ presenca.validos }} válidos · {{ presenca.percentual }}%</p>
+    <div class="barra-ocupacao" role="img" aria-label="{{ presenca.percentual }}% presentes"><span style="width: {{ presenca.percentual }}%"></span></div>
+    {% endif %}
+  </section>
+  <nav class="abas portaria-abas" aria-label="Check-in">
+    <a href="{% url 'portaria:ler' evento.pk %}"{% if aba == "ler" %} aria-current="page"{% endif %}>Ler QR</a>
+    <a href="{% url 'portaria:buscar' evento.pk %}"{% if aba == "buscar" %} aria-current="page"{% endif %}>Buscar</a>
+    <a href="{% url 'portaria:teste' evento.pk %}"{% if aba == "teste" %} aria-current="page"{% endif %}>Testar leitor</a>
+  </nav>
+  {% endif %}
+  {% for m in messages %}<p class="aviso aviso-{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+  {% block conteudo %}{% endblock %}
+</div>
+{% endblock %}

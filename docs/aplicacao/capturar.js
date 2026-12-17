@@ -219,5 +219,40 @@ const [base, saida] = process.argv.slice(2);
   await p.click('button[value=adicionar]');
   await foto('APP-46-portaria');
 
+  // Tela de check-in (P01–P04) no celular da Eva. Códigos dos ingressos da Maria (1º pedido, emitido).
+  await c.goto(base + '/meus-ingressos/');
+  const ingressos = await c.locator('.lista-ingressos li', { has: c.locator('text=Abrir ingresso') }).evaluateAll((lis) =>
+    lis.map((li) => ({ meia: /Meia/.test(li.textContent), codigo: li.querySelector('a.botao').getAttribute('href').split('/').filter(Boolean).pop() })));
+  const inteira = ingressos.find((i) => !i.meia).codigo;
+  const meia = ingressos.find((i) => i.meia).codigo;
+  const celular = await (await navegador.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
+  const cel = (nome) => celular.screenshot({ path: `${saida}/${nome}.png`, fullPage: true });
+  await celular.goto(base + '/entrar/');
+  await celular.fill('#id_username', 'eva@expressar.test');
+  await celular.fill('#id_password', 'senha-demo-123');
+  await celular.click('button[type=submit]');
+  await celular.waitForSelector('text=Confirme a sessão');
+  await cel('APP-47-checkin-sessao');
+  await celular.click('text=Confirmar e começar');
+  await celular.fill('#codigo', inteira);
+  await celular.click('text=Validar');
+  await celular.waitForSelector('text=Entrada liberada');
+  await cel('APP-48-checkin-liberado');
+  await celular.fill('#codigo', inteira);
+  await celular.click('text=Validar');
+  await celular.waitForSelector('.leitura-recusado');
+  await cel('APP-49-checkin-ja-utilizado');
+  await celular.fill('#codigo', meia);
+  await celular.click('text=Validar');
+  await celular.waitForSelector('text=confira o documento');
+  await cel('APP-50-checkin-meia');
+  await celular.click('.portaria-abas a:has-text("Buscar")');
+  await celular.fill('#q', 'Souza');
+  await celular.click('text=Buscar nesta sessão');
+  await cel('APP-51-checkin-busca');
+  await celular.click('.portaria-abas a:has-text("Testar leitor")');
+  await celular.click('a:has-text("Outra sessão")');
+  await cel('APP-52-checkin-teste');
+
   await navegador.close();
 })();

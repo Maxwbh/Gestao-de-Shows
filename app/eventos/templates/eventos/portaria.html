@@ -98,6 +98,17 @@
   {% else %}
   <p class="apoio">Nenhuma recusa ou falha registrada.</p>
   {% endif %}
-  <p class="apoio">A tela de check-in (leitura do QR, busca manual e teste do leitor) é a próxima etapa da Portaria.</p>
+</section>
+
+<section class="cartao-secao">
+  <h2>Tela de check-in</h2>
+  <div class="portaria-qr">
+    {{ qr_checkin|safe }}
+    <div>
+      <p>A equipe abre no celular, entra com a própria conta e confirma a sessão antes da 1ª leitura. Antes de abrir os portões, use <strong>Testar leitor</strong>: nada é gravado.</p>
+      <p><a class="botao" href="{{ link_checkin }}">Abrir a tela de check-in</a></p>
+      <p class="apoio"><small>{{ link_checkin }}</small></p>
+    </div>
+  </div>
 </section>
 {% endblock %}

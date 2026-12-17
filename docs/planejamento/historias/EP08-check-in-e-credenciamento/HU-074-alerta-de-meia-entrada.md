@@ -20,6 +20,12 @@
 
 <!-- /telas-adm -->
 
+<!-- app -->
+**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): na leitura de uma meia-entrada, a tela fica laranja com "Meia-entrada · confira o documento" e nada é gravado até o operador escolher `Documento conferido · confirmar entrada` (a entrada guarda o documento conferido) ou `Recusar` (ocorrência Meia recusada). Na busca manual, a meia pede a caixa "Documento da meia-entrada conferido".
+
+<a href="../../../assets/app/APP-50-checkin-meia.png"><img src="../../../assets/app/APP-50-checkin-meia.png" alt="Alerta de meia-entrada" width="260"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Ingresso de Meia mostra o alerta "Meia-entrada · confira o documento" antes de registrar a entrada, na leitura por QR e na busca manual (revisão da portaria, 04/12/2026).
 - O operador escolhe **Documento conferido · confirmar entrada** ou **Recusar**; a presença só muda depois da conferência. A recusa fica em Ocorrências com o motivo.

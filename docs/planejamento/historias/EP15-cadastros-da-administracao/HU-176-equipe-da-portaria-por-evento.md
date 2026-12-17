@@ -27,9 +27,9 @@
 <!-- /telas-adm -->
 
 <!-- app -->
-**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): aba `Portaria` do painel do evento, para Administrador e Produtor. Adiciona à equipe do evento quem tem o perfil Portaria, com o portão opcional, e mostra cada acesso como Ativo (com a validade), Expirado ou Revogado (com quem revogou). O acesso termina 24 h depois do término da última sessão (ou do início, sem término) e acompanha mudanças nas sessões. `Revogar` e adicionar vão para a auditoria; revogado pode ser readicionado. A aba também mostra a entrada por sessão ([HU-075](../EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)) e as ocorrências. Faltam a tela de check-in, o QR para abrir no celular e o teste do leitor.
+**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): aba `Portaria` do painel do evento, para Administrador e Produtor. Adiciona à equipe do evento quem tem o perfil Portaria, com o portão opcional, e mostra cada acesso como Ativo (com a validade), Expirado ou Revogado (com quem revogou). O acesso termina 24 h depois do término da última sessão (ou do início, sem término) e acompanha mudanças nas sessões. `Revogar` e adicionar vão para a auditoria; revogado pode ser readicionado. A aba também mostra a entrada por sessão ([HU-075](../EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)) e as ocorrências. A aba tem o QR e o link da tela de check-in. Na tela, o acesso é conferido a cada leitura: revogado ou expirado bloqueia na hora ("Seu acesso foi revogado. Fale com o responsável."); quem tem o perfil Portaria entra direto no check-in depois do login. `Testar leitor` simula válido, já utilizado, outra sessão e meia, e lê um ingresso real sem gravar nada nem contar presença.
 
-<a href="../../../assets/app/APP-46-portaria.png"><img src="../../../assets/app/APP-46-portaria.png" alt="Portaria na aplicação" width="720"></a>
+<a href="../../../assets/app/APP-46-portaria.png"><img src="../../../assets/app/APP-46-portaria.png" alt="Portaria na aplicação" width="720"></a> <a href="../../../assets/app/APP-52-checkin-teste.png"><img src="../../../assets/app/APP-52-checkin-teste.png" alt="Teste do leitor" width="260"></a>
 <!-- /app -->
 
 **Critérios de aceite**

@@ -1,0 +1,12 @@
+{% extends "portaria/base.html" %}
+{% block conteudo %}
+<h1>Portaria</h1>
+{% if eventos %}
+<p class="apoio">Escolha o evento em que você está trabalhando.</p>
+<ul class="portaria-lista">
+  {% for e in eventos %}<li><a class="botao-secundario" href="{% url 'portaria:sessao' e.pk %}">{{ e.nome }}</a></li>{% endfor %}
+</ul>
+{% else %}
+<p class="aviso aviso-warning">Você não está na equipe da portaria de nenhum evento agora. Fale com o responsável.</p>
+{% endif %}
+{% endblock %}
