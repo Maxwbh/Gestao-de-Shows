@@ -8,6 +8,23 @@
   <section class="cartao" aria-labelledby="resumo-titulo">
     <h2 id="resumo-titulo">Resumo · pedido #{{ pedido.numero }}</h2>
     {% include "pedidos/_resumo.html" %}
+    {% if pode_cupom %}
+    <section class="cupom-pagamento" aria-labelledby="cupom-titulo">
+      <h3 id="cupom-titulo">Tenho um cupom</h3>
+      <form method="post" class="linha-cupom">{% csrf_token %}
+        <label for="codigo" class="oculto">Código do cupom</label>
+        <input id="codigo" name="codigo" autocomplete="off" placeholder="Código do cupom">
+        <button class="botao-secundario" name="acao" value="cupom">Aplicar</button>
+      </form>
+      <p class="apoio">Um cupom por ingresso. O código vale em cada ingresso elegível que ainda não tem cupom; o total é atualizado na hora.</p>
+      {% for codigo_aplicado, n, desconto in cupons %}
+      <form method="post" class="linha-cupom">{% csrf_token %}
+        <span>Cupom <strong>{{ codigo_aplicado }}</strong> aplicado a {{ n }} ingresso{{ n|pluralize }} · −R$ {{ desconto|floatformat:"2g" }}</span>
+        <button class="link" name="acao" value="tirar-cupom-{{ codigo_aplicado }}">Remover</button>
+      </form>
+      {% endfor %}
+    </section>
+    {% endif %}
   </section>
 
   <section class="cartao pagar" aria-labelledby="pagar-titulo">

@@ -538,3 +538,67 @@ class CodigoPix(ComEvento):
         self.assertEqual(cobranca_api._crc16("123456789"), "29B1")
         codigo = cobranca_api.br_code("pix@expressar.test", Decimal("80"), "abc123")
         self.assertEqual(codigo[-4:], cobranca_api._crc16(codigo[:-4]))
+
+
+class CupomNoPagamento(Comprador):
+    """Tenho um cupom também na etapa Pagamento, antes de gerar o Pix (HU-052)."""
+
+    def setUp(self):
+        super().setUp()
+        self.cupom = Cupom.objects.create(codigo="EXPR10", origem="promocional", tipo_desconto="percentual",
+                                          valor_desconto=Decimal("10"), vale_para=Cupom.ValePara.SO_INTEIRA)
+        self.cupom.eventos.add(self.e)
+        self.pedido = self.ate_pagamento(2, 1)
+        self.url = reverse("pedidos:pagamento", args=[self.pedido.numero])
+
+    def test_aplicar_e_remover_atualiza_o_total(self):
+        self.assertContains(self.client.get(self.url), "Tenho um cupom")
+        tela = self.client.post(self.url, {"acao": "cupom", "codigo": "expr10"}, follow=True)
+        self.assertContains(tela, "Cupom EXPR10 aplicado a 2 ingressos.")
+        self.assertContains(tela, "−R$ 16,00")
+        self.pedido.refresh_from_db()
+        self.assertEqual((self.pedido.subtotal, self.pedido.desconto, self.pedido.total),
+                         (Decimal("200"), Decimal("16"), Decimal("184")))
+        self.cupom.refresh_from_db()
+        self.assertEqual(self.cupom.usos_feitos, 2)
+        tela = self.client.post(self.url, {"acao": "cupom", "codigo": "EXPR10"}, follow=True)
+        self.assertContains(tela, "Cupom não disponível para esta compra: vale só na Inteira.")
+        tela = self.client.post(self.url, {"acao": "tirar-cupom-EXPR10"}, follow=True)
+        self.assertContains(tela, "Cupom removido.")
+        self.pedido.refresh_from_db()
+        self.cupom.refresh_from_db()
+        self.assertEqual((self.pedido.desconto, self.pedido.total, self.cupom.usos_feitos), (0, Decimal("200"), 0))
+        self.assertEqual(self.pedido.itens.filter(desconto__gt=0).count(), 0)
+
+    def test_codigo_invalido_e_vazio(self):
+        self.assertContains(self.client.post(self.url, {"acao": "cupom", "codigo": "NADA"}, follow=True), "Cupom não encontrado.")
+        self.assertContains(self.client.post(self.url, {"acao": "cupom", "codigo": ""}, follow=True), "Informe o código do cupom.")
+
+    def test_pagamento_confirmado_confirma_os_usos(self):
+        self.client.post(self.url, {"acao": "cupom", "codigo": "EXPR10"})
+        self.client.post(self.url, {"acao": "pix"})
+        cobranca = Cobranca.objects.get(pedido=self.pedido)
+        self.assertEqual(cobranca.valor_cobrado, Decimal("184"))
+        processar_aviso("ev-c", cobranca.id_externo, Decimal("184"), {}, timezone.now())
+        self.assertEqual(set(self.pedido.usos_cupom.values_list("situacao", flat=True)), {"confirmado"})
+
+    def test_depois_do_pix_nao_muda(self):
+        self.client.post(self.url, {"acao": "pix"})
+        self.assertNotContains(self.client.get(self.url), "Tenho um cupom")
+        tela = self.client.post(self.url, {"acao": "cupom", "codigo": "EXPR10"}, follow=True)
+        self.assertContains(tela, "o Pix já foi gerado")
+        self.pedido.refresh_from_db()
+        self.assertEqual(self.pedido.total, Decimal("200"))
+
+    def test_cupom_de_100_vira_confirmar_ingresso(self):
+        gratis = Cupom.objects.create(codigo="CORTESIA", origem="promocional", tipo_desconto="gratuito")
+        gratis.eventos.add(self.e)
+        tela = self.client.post(self.url, {"acao": "cupom", "codigo": "CORTESIA"}, follow=True)
+        self.assertContains(tela, "Total de R$ 0,00: não é preciso pagar.")
+
+    def test_reserva_vencida_devolve_os_usos(self):
+        self.client.post(self.url, {"acao": "cupom", "codigo": "EXPR10"})
+        Pedido.objects.filter(pk=self.pedido.pk).update(reserva_expira_em=timezone.now() - timedelta(seconds=1))
+        self.client.get(self.url)
+        self.cupom.refresh_from_db()
+        self.assertEqual(self.cupom.usos_feitos, 0)

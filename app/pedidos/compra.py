@@ -10,10 +10,12 @@ import secrets
 from datetime import timedelta
 
 from django.db import IntegrityError, transaction
+from django.db.models import Count, F, Sum
 
 from cadastros.models import TextoLegal, VersaoTextoLegal
 from configuracoes.models import ContaRecebimento, RegrasVenda
-from cupons.servicos import CupomRecusado
+from cupons.models import Cupom, UsoCupom
+from cupons.servicos import CupomRecusado, aplicar_cupom
 from pagamentos import servicos as pagamentos
 from pagamentos.models import Cobranca
 
@@ -225,3 +227,76 @@ def simular_pagamento(pedido, agora):
         return None
     return pagamentos.processar_aviso(chave_simulada(), cobranca.id_externo, cobranca.valor_cobrado,
                                       {"simulado": True}, agora)
+
+
+# --- Tenho um cupom no Pagamento (HU-052) ---
+
+def pode_mudar_cupom(pedido, agora):
+    """Só com a reserva vigente e antes de gerar o Pix (o valor da cobrança não muda depois)."""
+    return (pedido.tipo == Pedido.Tipo.INGRESSOS and pedido.situacao == Pedido.Situacao.RESERVADO
+            and pedido.reserva_expira_em > agora and not pedido.cobrancas.exists())
+
+
+def _recalcular(pedido_id):
+    pedido = Pedido.objects.get(pk=pedido_id)
+    desconto = UsoCupom.objects.filter(pedido_id=pedido_id).exclude(situacao="devolvido").aggregate(
+        s=Sum("valor_desconto"))["s"] or 0
+    Pedido.objects.filter(pk=pedido_id).update(desconto=desconto, total=pedido.subtotal - desconto)
+
+
+def cupons_do_pedido(pedido):
+    """[(código, ingressos, desconto)] dos cupons aplicados ao pedido."""
+    return [(u["cupom__codigo"], u["n"], u["s"]) for u in
+            UsoCupom.objects.filter(pedido=pedido).exclude(situacao="devolvido").values("cupom__codigo")
+            .annotate(n=Count("pk"), s=Sum("valor_desconto")).order_by("cupom__codigo")]
+
+
+def aplicar_cupom_no_pedido(pedido, codigo, usuario, agora):
+    """Aplica o código em cada ingresso elegível ainda sem cupom, reservando os usos.
+
+    Devolve (quantos receberam, motivo de recusa ou None)."""
+    if not pode_mudar_cupom(pedido, agora):
+        return 0, "Não é possível mudar o cupom: o Pix já foi gerado ou a reserva venceu"
+    cupom = cart._cupom(codigo)
+    if cupom is None:
+        return 0, "Cupom não encontrado"
+    com_cupom = UsoCupom.objects.filter(pedido=pedido).exclude(situacao="devolvido").values_list("item_id", flat=True)
+    sem_cupom = list(pedido.itens.filter(tipo="ingresso").exclude(pk__in=com_cupom)
+                     .select_related("sessao__evento_local__evento", "tipo_entrada").order_by("pk"))
+    if not sem_cupom:
+        return 0, "Todos os ingressos já têm cupom. Remova um para usar outro código"
+    n, motivo = 0, None
+    with transaction.atomic():
+        for item in sem_cupom:
+            motivo_item = cart.motivo_do_cupom(cupom, item, usuario, agora)
+            if motivo_item:
+                motivo = motivo or motivo_item
+                continue
+            try:
+                with transaction.atomic():
+                    uso = aplicar_cupom(cupom.pk, item, usuario, agora)
+            except CupomRecusado as erro:
+                motivo = motivo or str(erro)
+                continue
+            item.desconto, item.valor_final = uso.valor_desconto, item.preco_unitario - uso.valor_desconto
+            item.save(update_fields=["desconto", "valor_final", "atualizado_em"])
+            n += 1
+        if n:
+            _recalcular(pedido.pk)
+    return n, (None if n else motivo)
+
+
+def tirar_cupom_do_pedido(pedido, codigo, agora):
+    """Devolve os usos do código no pedido e o preço cheio aos ingressos."""
+    if not pode_mudar_cupom(pedido, agora):
+        return 0
+    with transaction.atomic():
+        usos = list(UsoCupom.objects.select_for_update().filter(
+            pedido=pedido, situacao="reservado", cupom__codigo_normalizado=codigo.strip().upper()))
+        for uso in usos:
+            UsoCupom.objects.filter(pk=uso.pk).update(situacao="devolvido")
+            Cupom.objects.devolver_uso(uso.cupom_id)
+            pedido.itens.filter(pk=uso.item_id).update(desconto=0, valor_final=F("preco_unitario"))
+        if usos:
+            _recalcular(pedido.pk)
+    return len(usos)
