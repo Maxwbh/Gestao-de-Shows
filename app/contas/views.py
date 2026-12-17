@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.core.mail import send_mail
 from django.db import transaction
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect, render, resolve_url
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -49,6 +49,15 @@ class Entrar(auth.LoginView):
 
     authentication_form = EntrarForm
     template_name = "registration/login.html"
+
+    def get_default_redirect_url(self):
+        """Sem ?next: a Portaria vai direto para a tela de check-in (P04)."""
+        from .models import Perfil
+        from .permissoes import perfil_de
+
+        if perfil_de(self.request.user) == Perfil.PORTARIA:
+            return resolve_url("portaria:lista")
+        return super().get_default_redirect_url()
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)

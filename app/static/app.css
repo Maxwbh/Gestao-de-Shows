@@ -313,3 +313,39 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .selo-cortesia-usado { background: #E7F6EF; color: var(--ms-sucesso); }
 .selo-cortesia-pausado, .selo-cortesia-nao_enviado { background: #FEF3E2; color: #8A5300; }
 .selo-cortesia-cancelado, .selo-cortesia-expirado { background: var(--ms-nevoa); color: var(--ms-apoio); }
+
+/* Portaria: tela de check-in no celular (P01–P04) */
+.topo-portaria { padding: 8px 16px; }
+.portaria { max-width: 560px; margin: 0 auto; padding: 0 16px 32px; }
+.portaria-cabecalho { background: #fff; border: 1px solid var(--ms-borda, #DDE1E8); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+.portaria-cabecalho p { margin: 2px 0; }
+.portaria-evento { font-size: 1.05rem; }
+.portaria-trocar { margin-left: 8px; white-space: nowrap; }
+.portaria-presenca { margin-top: 6px !important; }
+.portaria-abas { margin-bottom: 12px; }
+.portaria-leitura { display: grid; gap: 10px; margin: 12px 0; }
+.portaria-leitura input { font-size: 1.15rem; padding: 12px; }
+.portaria-camera video { width: 100%; max-height: 260px; border-radius: 12px; background: #000; object-fit: cover; }
+.portaria-lista, .portaria-achados, .portaria-ultimas ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.portaria-achados a { display: grid; gap: 2px; padding: 12px; border: 1px solid var(--ms-borda, #DDE1E8); border-radius: 10px; text-decoration: none; color: inherit; }
+.portaria-ultimas li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--ms-nevoa); padding: 4px 0; }
+.portaria-casos { display: flex; flex-wrap: wrap; gap: 8px; }
+.opcao-sessao { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--ms-borda, #DDE1E8); border-radius: 10px; margin-bottom: 8px; }
+.portaria-sessoes fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+.leitura { border-radius: 14px; padding: 16px; margin: 12px 0; color: #fff; }
+.leitura p { margin: 4px 0; }
+.leitura-liberado, .leitura-confirmado { background: var(--ms-sucesso); }
+.leitura-recusado { background: var(--ms-erro); }
+.leitura-meia { background: #FEF3E2; color: #5C3700; border: 2px solid var(--ms-alerta); }
+.leitura-titulo { font-size: 1.5rem; font-weight: 700; }
+.leitura-detalhe { font-size: 1.1rem; }
+.leitura-linhas { display: grid; gap: 2px; margin: 10px 0 0; }
+.leitura-linhas div { display: flex; gap: 8px; }
+.leitura-linhas dt { min-width: 72px; opacity: .85; }
+.leitura-linhas dd { margin: 0; font-weight: 600; }
+.cartao-secao .leitura-linhas { color: inherit; }
+.leitura-acoes { display: grid; gap: 8px; margin-top: 12px; }
+.texto-sucesso { color: var(--ms-sucesso); }
+.texto-erro { color: var(--ms-erro); }
+.portaria-qr { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.portaria-qr svg { width: 140px; height: 140px; }

@@ -32,6 +32,12 @@
 
 <!-- /telas-adm -->
 
+<!-- app -->
+**Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): tela de check-in em `/portaria/` no celular do operador. Antes da 1ª leitura, confirma a sessão de trabalho; o topo mostra evento, sessão, local e presentes de válidos. O QR (câmera do navegador, leitor Bluetooth ou o código digitado) é conferido pela assinatura e, na ordem: outro evento, outra sessão, cancelado, já utilizado (neste leitor ou em outro, com a hora e o operador da 1ª entrada) e não emitido. Liberado grava a entrada com leitor, operador, hora e origem; o banco aceita uma entrada por ingresso, então duas leituras ao mesmo tempo dão uma liberada e um "Já utilizado". Recusas vão para as ocorrências. Cada leitura leva uma chave: se a conexão cair, `Consultar resultado` (ou reenviar) mostra "Entrada confirmada" em vez de "Já utilizado". Cada celular vira um leitor ("Leitor 1", "Leitor 2") pelo cookie do aparelho. Sem fila offline (Release 2).
+
+<a href="../../../assets/app/APP-47-checkin-sessao.png"><img src="../../../assets/app/APP-47-checkin-sessao.png" alt="Confirmar a sessão" width="260"></a> <a href="../../../assets/app/APP-48-checkin-liberado.png"><img src="../../../assets/app/APP-48-checkin-liberado.png" alt="Entrada liberada" width="260"></a> <a href="../../../assets/app/APP-49-checkin-ja-utilizado.png"><img src="../../../assets/app/APP-49-checkin-ja-utilizado.png" alt="Já utilizado" width="260"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 ```gherkin
 Dado um ingresso válido e ainda não utilizado
