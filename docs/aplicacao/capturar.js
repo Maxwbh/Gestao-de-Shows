@@ -204,6 +204,15 @@ const [base, saida] = process.argv.slice(2);
   await foto('APP-43-painel-do-evento');
   await p.click('.abas a:has-text("Participantes")');
   await foto('APP-44-participantes');
+  // Cortesias (E03): duas emitidas, uma pausada.
+  await p.click('.abas a:has-text("Cortesias")');
+  for (const [nome, email] of [['João Pires', 'joao.pires@exemplo.test'], ['Rita Gomes', 'rita@exemplo.test']]) {
+    await p.fill('#nome', nome);
+    await p.fill('#email', email);
+    await p.click('button[value=emitir]');
+  }
+  await p.locator('button[value^=pausar-]').first().click();
+  await foto('APP-45-cortesias');
 
   await navegador.close();
 })();

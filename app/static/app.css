@@ -305,3 +305,11 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .selo-participante-pago, .selo-participante-presente { background: #E7F6EF; color: var(--ms-sucesso); }
 .selo-participante-aguardando { background: #FEF3E2; color: #8A5300; }
 .selo-participante-cancelado { background: var(--ms-nevoa); color: var(--ms-apoio); }
+
+/* Cortesias (E03, HU-035) */
+.cortesia-nova h2 { margin: 0; }
+.acoes-linha { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.selo-cortesia-enviado { background: #E6EEFD; color: var(--ms-acao); }
+.selo-cortesia-usado { background: #E7F6EF; color: var(--ms-sucesso); }
+.selo-cortesia-pausado, .selo-cortesia-nao_enviado { background: #FEF3E2; color: #8A5300; }
+.selo-cortesia-cancelado, .selo-cortesia-expirado { background: var(--ms-nevoa); color: var(--ms-apoio); }

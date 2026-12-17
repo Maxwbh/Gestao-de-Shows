@@ -39,6 +39,10 @@ def validar_para(cupom, item, usuario, agora):
         raise CupomRecusado("Cupom expirado")
     if not cupom.eventos.filter(pk=item.sessao.evento.pk).exists():
         raise CupomRecusado("Cupom não vale para este evento")
+    # Cortesia nominal (HU-035): só a conta com o e-mail convidado usa.
+    if cupom.origem == Cupom.Origem.CORTESIA and (
+            getattr(usuario, "email", "") or "").strip().lower() != cupom.destinatario_email.strip().lower():
+        raise CupomRecusado("Cupom de cortesia de outra pessoa: entre com a conta do e-mail que recebeu o convite")
     inteira = eh_inteira(item.tipo_entrada)
     if cupom.vale_para == Cupom.ValePara.SO_INTEIRA and not inteira:
         raise CupomRecusado("Cupom não disponível para esta compra: vale só na Inteira")

@@ -27,10 +27,11 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Cliente real da Cobranca-API (`COBRANCA_API=on`): Pix pelo `POST /pix` com o txid, cancelamento pelo `PATCH`, evento assinado do gateway (`X-Signature`), só `pix.*` liquidado e confirmado pelo banco confirma o pedido. Sandbox do C6 ou produção é só configuração (`.env.exemplo`) | Feito, falta configurar o sandbox |
 | 1 | Configurações › Conta de recebimento ([HU-007](../planejamento/historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)), só para o Administrador: banco (C6, Sicoob, Inter, Itaú), agência, conta, convênio e chave Pix; credenciais (client ID, client secret e certificado .crt + .key ou .pfx + senha) enviadas uma vez à Cobranca-API, que devolve o token `bapi_`; meios por venda de kits e de ingressos; cartão só no C6, com parcelas, sem juros até, taxas do contrato e a tabela de exemplo; salvar pede a senha; `Testar conexão` cria e cancela um Pix de R$ 0,01; aviso do certificado a 30 dias do vencimento; auditoria | Feito, sem o checkout do cartão e o boleto (Release 2) |
 | 1 | Salvamento automático do rascunho nas etapas Básico, Data e local e Ingresso ([HU-141](../planejamento/historias/EP02-gestao-de-eventos/HU-141-salvamento-automatico-de-rascunho.md)): salva os textos 2,5 s depois de cada alteração, "Salvo às HH:MM", "Não foi possível salvar" com `Tentar novamente` e o texto mantido na tela; rascunhos na lista com a etapa e `Continuar rascunho` | Feito |
-| 1 | Painel do evento ([HU-100](../planejamento/historias/EP11-relatorios-e-paineis/HU-100-painel-do-evento.md)): filtro por sessão, abrir e fechar a venda de kits e de ingressos, indicadores (vendidos, valor pago, aguardando, cortesias, check-ins, usos de cupom de kit), vendas por dia, ocupação por sessão e vendas por ingresso, atualizado a cada minuto | Feito, sem as abas Cortesias e Portaria |
+| 1 | Painel do evento ([HU-100](../planejamento/historias/EP11-relatorios-e-paineis/HU-100-painel-do-evento.md)): filtro por sessão, abrir e fechar a venda de kits e de ingressos, indicadores (vendidos, valor pago, aguardando, cortesias, check-ins, usos de cupom de kit), vendas por dia, ocupação por sessão e vendas por ingresso, atualizado a cada minuto | Feito, sem a aba Portaria |
 | 1 | Participantes ([HU-101](../planejamento/historias/EP11-relatorios-e-paineis/HU-101-lista-de-participantes.md)): aba do painel com situação (Pago, Aguardando, Cancelado, Presente) e origem (Venda, Kit, Cortesia), busca por nome, CPF, e-mail ou pedido, filtros, `Reenviar` ingresso e `Exportar CSV` com auditoria; Financeiro só consulta | Feito, sem perguntas, corrigir nome, cancelar e XLSX |
+| 1 | Cortesias via cupom ([HU-035](../planejamento/historias/EP04-ingressos/HU-035-cortesias.md)): aba do painel para emitir e enviar o cupom nominal de 100% na Inteira, lista com a situação e o pedido de quem usou, reenviar, pausar, retomar e cancelar com auditoria; na compra, só a conta convidada usa | Feito, sem o kit emitido sem cobrança |
 
-São 320 testes automáticos, todos passando no CI.
+São 329 testes automáticos, todos passando no CI.
 
 ## Telas
 
@@ -174,6 +175,10 @@ A aba **Participantes** lista um participante por ingresso comprado na sessão e
 
 ![Participantes do evento](../assets/app/APP-44-participantes.png)
 
+A aba **Cortesias** emite cortesias via cupom: com o nome e o e-mail do convidado, `Emitir e enviar` cria um cupom gratuito na Inteira, de uso único, válido em qualquer sessão, e manda o e-mail com o código e o link da página com o cupom preenchido. O cupom é nominal: só a conta de comprador com aquele e-mail consegue usá-lo, e a compra sai por R$ 0,00. A cortesia não reserva lugar. A lista traz todas as cortesias do evento, com a situação (Enviado, Não enviado quando o e-mail falhou, Usado com o nº do pedido, Pausado, Cancelado, Expirado). `Reenviar`, `Pausar`, `Retomar` e `Cancelar` só valem enquanto o cupom não foi usado; cancelar pede confirmação. Tudo vai para a auditoria. O Financeiro vê a lista, mas não emite nem altera.
+
+![Cortesias do evento](../assets/app/APP-45-cortesias.png)
+
 ### Compra
 
 A jornada do comprador, do jeito da [seção 3 do fluxo de telas](../planejamento/fluxo-de-telas.md#3-visão-do-comprador). Os prints usam a Mostra de Dança Contemporânea (Inteira R$ 50,00, meias R$ 25,00 e o cupom MOSTRA20, 20% só na Inteira).
@@ -244,6 +249,7 @@ O painel, o assistente e a compra se ajustam à largura do celular; tabelas larg
 | `/painel/eventos/<id>/previa/` | Prévia, só para a equipe (`?modo=celular`) |
 | `/painel/eventos/<id>/painel/` | Painel do evento publicado: vendas, indicadores e ocupação |
 | `/painel/eventos/<id>/painel/participantes/` | Participantes, com busca, filtros, reenvio e `?exportar=csv` |
+| `/painel/eventos/<id>/painel/cortesias/` | Cortesias via cupom: emitir, reenviar, pausar, retomar e cancelar |
 | `/painel/eventos/<id>/publicado/` | Evento publicado ou agendado |
 | `/e/<slug>/` | Página pública do evento publicado, com a compra quando as vendas estão abertas |
 | `/` | Vitrine |
@@ -296,6 +302,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_conta_recebimento.py`](../../app/tests/test_conta_recebimento.py) | Só Administrador, senha para salvar, obrigatórios, credenciais .crt + .key ou .pfx + senha, token sem segredo guardado, situações, teste de conexão, certificado vencido e a vencer, cartão só no C6, meios por venda, cálculo das parcelas da HU, link do checklist |
 | [`test_pagina_evento.py`](../../app/tests/test_pagina_evento.py) | Formas de pagamento e parcelamento vindos da Conta de recebimento (só o maior número de parcelas), total preparado para o script, política, local com mapa e produtor na página e na prévia |
 | [`test_painel_evento.py`](../../app/tests/test_painel_evento.py) | Painel do evento: vendidos, valor pago com reembolso, aguardando, cortesias e check-ins; vendas por dia, ocupação e vendas por ingresso; lista leva ao painel e rascunho volta ao assistente; fechar e abrir venda com auditoria, kit sem cadastro não abre; filtro por sessão |
+| [`test_cortesias.py`](../../app/tests/test_cortesias.py) | Cortesias: cupom gratuito, único e nominal com e-mail e auditoria; nome e e-mail obrigatórios; falha no e-mail fica Não enviado e `Reenviar` resolve; só a conta convidada usa e paga R$ 0,00, e a lista mostra Usado com o pedido; pausar, retomar e cancelar com confirmação; usada não cancela; Financeiro só vê, Portaria não entra |
 | [`test_participantes.py`](../../app/tests/test_participantes.py) | Participantes: situação sem reservas nunca pagas e Presente pela portaria, origem pelo cupom, busca por nome, e-mail, pedido e CPF, filtro por tipo de entrada; CPF mascarado, reenvio com auditoria (cada clique um e-mail), aguardando não reenvia, CSV filtrado com auditoria, Financeiro só consulta e Portaria não entra |
 | [`test_rascunho.py`](../../app/tests/test_rascunho.py) | Salvamento automático: cria o rascunho e depois atualiza o mesmo; sessão e ingresso novos voltam com o id e não duplicam; sessão incompleta e ingresso inválido não salvam; sem nome não salva, publicado não salva sozinho, hora e script na tela, rascunhos na lista com `Continuar rascunho` |
 | [`test_publicacao.py`](../../app/tests/test_publicacao.py) | Imagens (recusa com motivo, máximo, capa e ordem), pendências por ação, efeito da publicação, publicar e agendar com o worker, janelas de venda (requisitos, por data, fechamento manual, auditoria), cupom de lançamento, telas da etapa 4, prévia e página pública |
@@ -312,4 +319,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/assets/app
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-44` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-45` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
