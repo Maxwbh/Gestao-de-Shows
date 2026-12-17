@@ -73,11 +73,22 @@ class Percentual(models.DecimalField):
 
 
 class TextoCifrado(models.TextField):
-    """Marcador de segredo cifrado em repouso (só o token da Cobranca-API).
+    """Segredo cifrado em repouso (só o token da Cobranca-API), ver ``comum.cifra``.
 
-    CPF, CNPJ e celular ficam planos (usuário, 09/12/2026). Na implementação,
-    trocar por um campo cifrado (ex.: django-cryptography ou pgcrypto).
+    No banco fica ``fernet:…``; o código lê e grava o texto claro. Não serve para
+    busca (cada gravação gera um texto cifrado diferente). CPF, CNPJ e celular ficam
+    planos (usuário, 09/12/2026).
     """
+
+    def from_db_value(self, value, expression, connection):
+        from . import cifra
+
+        return cifra.decifrar(value) if value else value
+
+    def get_prep_value(self, value):
+        from . import cifra
+
+        return cifra.cifrar(super().get_prep_value(value))
 
 
 class TipoDesconto(models.TextChoices):

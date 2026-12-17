@@ -17,6 +17,8 @@ def env_lista(nome, padrao=""):
 
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")
+# Chaves Fernet dos segredos no banco (comum.cifra), separadas por vírgula; a primeira cifra.
+CHAVES_CIFRA = env("DJANGO_CHAVES_CIFRA", "")
 DEBUG = False
 ALLOWED_HOSTS = env_lista("DJANGO_ALLOWED_HOSTS")
 

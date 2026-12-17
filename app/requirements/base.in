@@ -7,3 +7,4 @@ gunicorn
 whitenoise
 segno
 fpdf2
+cryptography
