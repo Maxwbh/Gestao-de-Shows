@@ -1,24 +1,35 @@
 {% extends "base.html" %}
 {% block titulo %}Compra confirmada — pedido #{{ pedido.numero }}{% endblock %}
 {% block conteudo %}
-<section class="cartao">
-  <h1>✓ Compra confirmada! Pedido #{{ pedido.numero }}</h1>
-  <p>{% if pedido.total %}Pagamento de R$ {{ pedido.total|floatformat:"2g" }} recebido.{% else %}Pedido gratuito confirmado.{% endif %}
-     Os ingressos estão sendo emitidos; cada participante vai receber o seu por e-mail.</p>
+<section class="cartao confirmado">
+  <h1>✓ Compra confirmada</h1>
+  <p class="apoio">Pedido #{{ pedido.numero }} · {% if pedido.total %}pagamento de R$ {{ pedido.total|floatformat:"2g" }} recebido{% else %}pedido gratuito{% endif %}</p>
+  {# A mensagem vem da situação real de cada ingresso (revisão de UX, P0). #}
+  <p class="confirmado-situacao" role="status">
+    {% if not emitindo %}
+      {% if prontos == 1 %}Seu ingresso está pronto.{% else %}Seus {{ prontos }} ingressos estão prontos.{% endif %} Cada participante também recebe o seu por e-mail.
+    {% elif not prontos %}
+      {% if emitindo == 1 %}O ingresso está sendo emitido. Ele aparece{% else %}Os {{ emitindo }} ingressos estão sendo emitidos. Eles aparecem{% endif %} aqui e em Meus ingressos em instantes, e cada participante recebe o seu por e-mail.
+    {% else %}
+      {{ prontos }} de {{ linhas|length }} ingressos prontos; {% if emitindo == 1 %}o outro está sendo emitido{% else %}os outros {{ emitindo }} estão sendo emitidos{% endif %} e aparece{{ emitindo|pluralize:",m" }} em instantes.
+    {% endif %}
+  </p>
+  <p><a class="botao" href="{% url 'pedidos:meus_ingressos' %}">Ver meus ingressos</a></p>
+
+  {% for g in grupos %}
+  <h2 class="confirmado-sessao">{{ g.sessao.evento.nome }}<br><span class="apoio">{{ g.sessao.inicio|date:"D d/m · H:i" }} · {{ g.sessao.local.nome }}</span></h2>
   <ul class="lista-ingressos">
-    {% for i in linhas %}
+    {% for i in g.itens %}
     <li class="cartao">
-      <strong>{{ i.participante_nome }} · {{ i.tipo_entrada.nome }}</strong><br>
-      {{ i.sessao.evento.nome }} · {{ i.sessao.inicio|date:"D d/m · H:i" }} · {{ i.sessao.local.nome }}<br>
+      <strong>{{ i.participante_nome }}</strong> · {{ i.tipo_entrada.nome }}{% if i.tipo_entrada.eh_meia_entrada %}<span class="apoio"> · levar comprovante de meia</span>{% endif %}<br>
       {% if i.ingresso.situacao == "disponivel" %}
-      <span class="selo selo-publicado">Disponível</span>
+      <span class="selo selo-publicado">Pronto</span>
       <a href="{% url 'pedidos:ingresso' i.ingresso.codigo_curto %}">Abrir ingresso</a> ·
       <a href="{% url 'pedidos:ingresso_pdf' i.ingresso.codigo_curto %}">Baixar PDF</a>
-      {% else %}<span class="selo">Emitindo ingresso</span>{% endif %}
-      {% if i.tipo_entrada.eh_meia_entrada %}<span class="apoio"> · Levar comprovante de meia</span>{% endif %}
+      {% else %}<span class="selo">Emitindo</span>{% endif %}
     </li>
     {% endfor %}
   </ul>
-  <p><a class="botao" href="{% url 'pedidos:meus_ingressos' %}">Ver em Meus ingressos</a></p>
+  {% endfor %}
 </section>
 {% endblock %}

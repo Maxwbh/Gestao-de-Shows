@@ -245,7 +245,13 @@ def pedido(request, numero):
                         numero=numero)
     if p.situacao != Pedido.Situacao.CONFIRMADO:
         return _encerrado(request, p)
-    return render(request, "pedidos/confirmado.html", {"pedido": p, "linhas": _linhas(p)})
+    linhas = _linhas(p)
+    prontos = sum(1 for i in linhas if getattr(i, "ingresso", None) and i.ingresso.situacao == "disponivel")
+    sessoes = {}
+    for i in linhas:  # agrupado por sessão, na ordem da compra
+        sessoes.setdefault(i.sessao_id, {"sessao": i.sessao, "itens": []})["itens"].append(i)
+    return render(request, "pedidos/confirmado.html", {"pedido": p, "linhas": linhas, "grupos": list(sessoes.values()),
+                                                       "prontos": prontos, "emitindo": len(linhas) - prontos})
 
 
 @login_required

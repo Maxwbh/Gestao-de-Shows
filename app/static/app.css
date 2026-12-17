@@ -458,3 +458,17 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .painel .menu-lateral a:not([aria-current]) { border-color: transparent; background: transparent; }
 .painel .menu-lateral a:not([aria-current]):hover { background: var(--ms-branco); border-color: var(--ms-linha); }
 .menu-titulo { margin: 12px 0 2px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ms-apoio); }
+.confirmado h1 { margin-bottom: 4px; }
+.confirmado-situacao { font-size: 1.05rem; }
+.confirmado-sessao { font-size: 1.1rem; margin: 24px 0 8px; line-height: 1.4; }
+.confirmado-sessao .apoio { font-weight: 400; font-size: .95rem; }
+
+/* Estado do salvamento no topo do assistente e aviso de falha (revisão de UX, P0). */
+.assistente-topo .salvo.salvo-pendente { color: var(--ms-apoio); }
+.assistente-topo .salvo.salvo-erro { color: var(--ms-erro, #b42318); font-weight: 600; }
+.alerta-salvamento { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 0 16px; padding: 12px 16px; border: 1px solid #f3b4ad; border-left: 4px solid var(--ms-erro, #b42318);
+  border-radius: 8px; background: #fef3f2; color: #7a271a; }
+.alerta-salvamento p { margin: 0; }
+.alerta-salvamento[hidden] { display: none; }
+[data-mostrar-se][hidden] { display: none; }

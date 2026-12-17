@@ -443,6 +443,23 @@ class EtapaRevisarNaTela(ComEvento):
         self.assertContains(r, "O público já poderá comprar ingressos.")
         self.assertEqual(self.client.get(reverse("eventos:efeito", args=[self.e.pk])).status_code, 405)
 
+    def test_estado_agora_e_ao_publicar_e_botao_que_diz_o_que_faz(self):
+        tela = self.client.get(self.url)
+        self.assertContains(tela, "Agora: fechada · Ao publicar:", count=2)
+        self.assertContains(tela, 'data-mostrar-se="ingressos_escolha=por_data"')
+        self.assertContains(tela, 'data-mostrar-se="publicacao=agendar"')
+        self.assertContains(tela, "revisar.js")
+        self.assertContains(tela, ">Publicar evento</button>")
+        self.imagem()
+        self.ingresso("0,00")
+        dados = {**publicacao.formulario(self.e), "acao": "salvar", "ingressos_escolha": "abrir"}
+        self.assertContains(self.client.post(self.url, dados, follow=True), ">Publicar e abrir venda de ingressos</button>")
+        # Sem kit cadastrado a venda de kits não abre: o botão não promete "as vendas".
+        as_duas = {**dados, "kits_escolha": "abrir"}
+        self.assertContains(self.client.post(self.url, as_duas, follow=True), ">Publicar e abrir venda de ingressos</button>")
+        agendar = {**dados, "publicacao": "agendar", "publicar_em": ""}
+        self.assertContains(self.client.post(self.url, agendar, follow=True), ">Agendar publicação</button>")
+
     def test_publicar_pela_tela(self):
         self.imagem()
         self.ingresso()

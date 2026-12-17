@@ -11,11 +11,28 @@
 
   var topo = document.querySelector(".assistente-topo .salvo");
 
+  // Falha ao salvar: um aviso no alto do formulário, que não some sozinho, diz que nada se
+  // perdeu e oferece Tentar novamente (revisão de UX, P0). Some quando um salvamento dá certo.
+  var alerta = document.createElement("div");
+  alerta.className = "alerta-salvamento";
+  alerta.setAttribute("role", "alert");
+  alerta.hidden = true;
+  alerta.innerHTML = '<p><strong>Não foi possível salvar.</strong> Seus dados continuam nesta tela; ' +
+    'não feche a página antes de salvar.</p><button type="button" class="botao">Tentar novamente</button>';
+  form.insertBefore(alerta, form.firstChild);
+  alerta.querySelector("button").addEventListener("click", salvar);
+
   function estado(msg, falhou) {
     texto.textContent = msg;
     tentar.hidden = !falhou;
-    // O topo do assistente acompanha o rodapé: "✓ Salvo às" ou "Alterações não salvas".
-    if (topo && msg !== "Salvando…") topo.textContent = /^Salvo às/.test(msg) ? "✓ " + msg : "Alterações não salvas";
+    alerta.hidden = !falhou;
+    var ok = /^Salvo às/.test(msg);
+    // O topo do assistente acompanha o rodapé, com a cor do estado: salvo, pendente ou falha.
+    if (topo && msg !== "Salvando…") {
+      topo.textContent = ok ? "✓ " + msg : falhou ? "⚠ Não foi possível salvar" : "Alterações não salvas";
+      topo.classList.toggle("salvo-pendente", !ok && !falhou);
+      topo.classList.toggle("salvo-erro", !!falhou);
+    }
   }
 
   function salvar() {
