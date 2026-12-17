@@ -95,3 +95,31 @@ class VendasAte(Comprador):
         self.assertContains(self.pagina(), f"Vendas até {publicacao._dmh(fim, self.e)}")
         type(self.tipo).objects.filter(pk=self.tipo.pk).update(venda_fim=self.sessao.inicio + timedelta(hours=1))
         self.assertNotContains(self.pagina(), "Vendas até")
+
+
+class FaleComAProdutora(Comprador):
+    """HU-116: Fale com a produtora pelo WhatsApp, com o Telefone/WhatsApp do cadastro."""
+
+    def produtora(self, telefone):
+        Produtora.objects.update_or_create(id=1, defaults={
+            "razao_social": "Escola Expressar Ltda.", "nome_fantasia": "Expressar Sete Lagoas", "cnpj": "12345678000195",
+            "email_contato": "contato@expressar.test", "telefone": telefone})
+
+    def test_link_com_mensagem_e_pagina(self):
+        self.produtora("(31) 98765-4321")
+        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        self.assertContains(r, "Fale com a produtora pelo WhatsApp")
+        self.assertContains(r, 'href="https://wa.me/5531987654321?text=Ol%C3%A1%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20evento%20')
+        self.assertContains(r, f"/e/{self.e.slug}/\"")
+
+    def test_sem_numero_valido_nao_mostra(self):
+        self.produtora("")
+        self.assertNotContains(self.client.get(reverse("pagina_evento", args=[self.e.slug])), "wa.me")
+        self.produtora("1234")
+        self.assertNotContains(self.client.get(reverse("pagina_evento", args=[self.e.slug])), "wa.me")
+
+    def test_normaliza_o_numero(self):
+        from configuracoes.servicos import link_whatsapp
+        self.assertEqual(link_whatsapp("+55 (31) 3771-0000"), "https://wa.me/553137710000")
+        self.assertEqual(link_whatsapp("031 98765-4321"), "https://wa.me/5531987654321")
+        self.assertEqual(link_whatsapp("3771-0000"), "")

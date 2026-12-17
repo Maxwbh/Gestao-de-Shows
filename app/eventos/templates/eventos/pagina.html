@@ -168,6 +168,8 @@
         <h2 id="produtor-titulo">Sobre o produtor</h2>
         <p><strong>{{ produtora.nome_fantasia }}</strong>{% if produtora.cidade %}<br><span class="apoio">{{ produtora.cidade }}/{{ produtora.uf }}</span>{% endif %}</p>
         <p>Contato: <a href="mailto:{{ produtora.email_contato }}">{{ produtora.email_contato }}</a>{% if produtora.telefone %} · {{ produtora.telefone }}{% endif %}{% if produtora.site %} · <a href="{{ produtora.site }}" target="_blank" rel="noopener">site<span class="oculto"> (abre em nova aba)</span></a>{% endif %}</p>
+        {% if whatsapp %}<p><a class="botao-secundario botao-whatsapp" href="{{ whatsapp }}" target="_blank" rel="noopener">Fale com a produtora pelo WhatsApp<span class="oculto"> (abre o WhatsApp em nova aba)</span></a></p>
+        <p class="apoio">Dúvidas sobre o evento. Para o seu pedido, tenha o número dele em mãos.</p>{% endif %}
       </section>
       {% endif %}
     </div>

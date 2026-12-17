@@ -15,23 +15,11 @@
              {% if erros.nome %}aria-invalid="true" aria-describedby="nome-erro"{% endif %}>
       {% if erros.nome %}<p class="erro" id="nome-erro">{{ erros.nome }}</p>{% endif %}
     </div>
-    <div class="campo">
-      <label for="classificacao">Classificação etária</label>
-      <select id="classificacao" name="classificacao">
-        {% for valor, rotulo in classificacoes %}<option value="{{ valor }}" {% if valor == dados.classificacao %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
-      </select>
-    </div>
-    <div class="campo">
-      <label for="descricao">Descrição</label>
-      <textarea id="descricao" name="descricao" rows="5">{{ dados.descricao }}</textarea>
-      <p class="apoio">Recomendado: mais de 200 caracteres. Categoria: Base.</p>
-    </div>
-
     <section class="caixa{% if erros.imagens %} caixa-erro{% endif %}" aria-labelledby="imagens-titulo">
       <div class="caixa-topo">
-        <h2 id="imagens-titulo">Imagens do carrossel ({{ imagens|length }} de {{ maximo }})</h2>
+        <h2 id="imagens-titulo">{% if imagens|length > 1 %}Imagens do carrossel ({{ imagens|length }} de {{ maximo }}){% else %}Capa do evento{% endif %}</h2>
       </div>
-      <p class="apoio">JPG, PNG ou WebP, até 5 MB cada, mínimo 1200×600. A capa é a 1ª do carrossel e a imagem da vitrine e do compartilhamento. As imagens são reduzidas e comprimidas para a web.</p>
+      <p class="apoio">{% if imagens|length > 1 %}A 1ª é a capa: aparece na vitrine e no compartilhamento; na página, as imagens formam um carrossel.{% else %}A capa aparece na vitrine, no topo da página e no compartilhamento. Com mais de uma imagem, a página mostra um carrossel.{% endif %} JPG, PNG ou WebP, até 5 MB cada, mínimo 1200×600; as imagens são reduzidas e comprimidas para a web.</p>
       {% if erros.imagens %}<p class="erro" id="imagens-erro">{{ erros.imagens }}</p>{% endif %}
 
       {% for r in recusadas %}
@@ -64,13 +52,28 @@
 
       {% if imagens|length < maximo %}
       <div class="enviar-imagens">
-        <label for="imagens">Escolher imagens (pode selecionar várias)</label>
+        <label for="imagens">{% if imagens %}Adicionar imagens (pode selecionar várias){% else %}Escolher a capa (pode selecionar várias imagens){% endif %}</label>
         <input type="file" id="imagens" name="imagens" accept="image/jpeg,image/png,image/webp" multiple
                {% if erros.imagens %}aria-invalid="true" aria-describedby="imagens-erro"{% endif %}>
         <button class="botao-secundario" name="acao" value="enviar-imagens">Enviar imagens</button>
       </div>
       {% endif %}
     </section>
+    <div class="campo">
+      <label for="descricao">Descrição</label>
+      <textarea id="descricao" name="descricao" rows="5">{{ dados.descricao }}</textarea>
+      <p class="apoio">Recomendado: mais de 200 caracteres. Categoria: Base.</p>
+    </div>
+
+    <details class="mais-opcoes"{% if dados.classificacao and dados.classificacao != "L" %} open{% endif %}>
+      <summary>Mais opções · classificação etária: {% for valor, rotulo in classificacoes %}{% if valor == dados.classificacao %}{{ rotulo }}{% endif %}{% endfor %}</summary>
+        <div class="campo">
+        <label for="classificacao">Classificação etária</label>
+        <select id="classificacao" name="classificacao">
+          {% for valor, rotulo in classificacoes %}<option value="{{ valor }}" {% if valor == dados.classificacao %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+        </select>
+      </div>
+    </details>
   </div>
   <div class="acoes acoes-fixas">
     {% include "eventos/_estado_salvamento.html" %}

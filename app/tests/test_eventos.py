@@ -340,3 +340,47 @@ class AssistenteNasTelas(Base):
         r = self.client.get(r.url)
         self.assertContains(r, "12 ingressos já comprados excedem a nova capacidade")
         self.assertContains(r, "aviso-warning")
+
+
+class RevisaoUxBasicoEDataELocal(Base):
+    """T02 e T03 (revisão de UX): nome e capa primeiro, classificação em Mais opções;
+    sessão com data, horário e local, término e portões e o limite do local recolhidos."""
+
+    setUp = AssistenteNasTelas.setUp
+    post_sessoes = AssistenteNasTelas.post_sessoes
+
+    def test_basico_nome_e_capa_primeiro(self):
+        tela = self.client.get(reverse("eventos:novo")).content.decode()
+        self.assertLess(tela.index('id="nome"'), tela.index("Capa do evento"))
+        self.assertLess(tela.index("Capa do evento"), tela.index('id="descricao"'))
+        self.assertLess(tela.index('id="descricao"'), tela.index("Mais opções · classificação etária: Livre"))
+        self.assertIn("Escolher a capa", tela)
+        self.assertNotIn("Imagens do carrossel", tela)
+
+    def test_classificacao_diferente_de_livre_abre_mais_opcoes(self):
+        e = self.evento()
+        Evento.objects.filter(pk=e.pk).update(classificacao="12")
+        tela = self.client.get(reverse("eventos:basico", args=[e.pk]))
+        self.assertContains(tela, '<details class="mais-opcoes" open>')
+        self.assertContains(tela, "classificação etária: 12 anos")
+
+    def test_sessao_com_data_horario_e_local_e_limite_recolhido(self):
+        e = self.evento()
+        self.post_sessoes(e, [{"data": "2030-12-19", "inicio": "16:30", "local": self.unifemm.pk}], {self.unifemm: "600"})
+        tela = self.client.get(reverse("eventos:data_e_local", args=[e.pk])).content.decode()
+        self.assertLess(tela.index('id="s1-inicio"'), tela.index('id="s1-local"'))
+        self.assertLess(tela.index('id="s1-local"'), tela.index('id="s1-termino"'))
+        self.assertIn('<details class="mais-opcoes">\n        <summary>Término e abertura dos portões', tela)
+        self.assertIn('Vende até <strong>600 lugares</strong> (limite do evento neste local) · <a href="#limites">Alterar limite</a>',
+                      tela)
+        self.assertIn('<details class="mais-opcoes limites" id="limites">', tela)
+
+    def test_limite_alterado_ou_com_erro_fica_aberto(self):
+        e = self.evento()
+        self.post_sessoes(e, [{"data": "2030-12-19", "inicio": "16:30", "termino": "18:30", "local": self.unifemm.pk}],
+                          {self.unifemm: "520"})
+        tela = self.client.get(reverse("eventos:data_e_local", args=[e.pk]))
+        self.assertContains(tela, 'id="limites" open')
+        self.assertContains(tela, '<details class="mais-opcoes" open>')
+        r = self.post_sessoes(e, [{"data": "2030-12-19", "inicio": "16:30", "local": self.unifemm.pk}], {self.unifemm: "650"})
+        self.assertContains(r, 'id="limites" open')

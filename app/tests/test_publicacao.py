@@ -500,7 +500,7 @@ class EtapaRevisarNaTela(ComEvento):
         self.assertContains(r, "pequena.png")
         self.assertContains(r, "800×400 px, abaixo do mínimo de 1200×600")
         self.assertContains(r, "Enviar outra versão")
-        self.assertContains(r, "Imagens do carrossel (1 de 10)")
+        self.assertContains(r, "Capa do evento")
 
     def test_cupom_pela_tela_volta_a_revisao(self):
         self.ingresso()

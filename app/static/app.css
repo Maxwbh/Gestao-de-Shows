@@ -390,3 +390,7 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .cupom-codigo { font-family: ui-monospace, monospace; font-weight: 700; letter-spacing: .04em; }
 .cupom-pagamento { margin-top: 16px; border-top: 1px solid var(--ms-linha); padding-top: 12px; }
 .cupom-pagamento h3 { margin: 0 0 8px; font-size: 1rem; }
+/* Data e local (T03): data, horário e local primeiro */
+.grade-sessao { display: grid; grid-template-columns: 180px 160px minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 640px) { .grade-sessao { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grade-sessao > :last-child { grid-column: 1 / -1; } }
+.sessao details.mais-opcoes { border-top: 0; margin-top: 0; padding-top: 0; }
