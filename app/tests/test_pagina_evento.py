@@ -1,9 +1,14 @@
 """Página do evento (HU-042, B02): total, quantidade, política, local com mapa, produtor e formas de pagamento."""
+from datetime import timedelta
+
 from django.urls import reverse
+from django.utils import timezone
 
 from cadastros.models import TextoLegal, VersaoTextoLegal
 from configuracoes import conta
 from configuracoes.models import ContaRecebimento, Produtora
+from eventos import publicacao
+from eventos.models import JanelaVenda
 from tests.test_compra import Comprador
 
 
@@ -61,3 +66,32 @@ class Pagina(Comprador):
         r = self.client.get(reverse("eventos:previa", args=[self.e.pk]))
         self.assertContains(r, "Ver no mapa")
         self.assertContains(r, "Formas de pagamento")
+
+
+class VendasAte(Comprador):
+    """'Vendas até' em cada sessão quando a venda tem data de fim antes do início."""
+
+    def pagina(self):
+        return self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+
+    def janela(self, **campos):
+        JanelaVenda.objects.filter(evento=self.e, tipo=JanelaVenda.Tipo.INGRESSOS).update(**campos)
+
+    def test_janela_por_data_com_fim(self):
+        fim = self.sessao.inicio - timedelta(days=1)
+        self.janela(modo="por_data", estado_manual="", inicio=timezone.now() - timedelta(days=1), fim=fim)
+        r = self.pagina()
+        self.assertContains(r, f"Vendas até {publicacao._dmh(fim, self.e)}")
+        self.assertContains(r, 'name="sessao"')
+
+    def test_sem_fim_ou_manual_nao_mostra(self):
+        self.assertNotContains(self.pagina(), "Vendas até")
+        self.janela(fim=self.sessao.inicio - timedelta(days=1))  # ainda aberta manualmente
+        self.assertNotContains(self.pagina(), "Vendas até")
+
+    def test_periodo_do_ingresso_vale_e_fim_depois_da_sessao_nao_mostra(self):
+        fim = self.sessao.inicio - timedelta(hours=3)
+        type(self.tipo).objects.filter(pk=self.tipo.pk).update(venda_inicio=timezone.now() - timedelta(days=1), venda_fim=fim)
+        self.assertContains(self.pagina(), f"Vendas até {publicacao._dmh(fim, self.e)}")
+        type(self.tipo).objects.filter(pk=self.tipo.pk).update(venda_fim=self.sessao.inicio + timedelta(hours=1))
+        self.assertNotContains(self.pagina(), "Vendas até")

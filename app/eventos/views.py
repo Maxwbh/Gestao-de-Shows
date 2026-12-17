@@ -881,6 +881,9 @@ def _pagina(request, evento, previa):
         "kits": kits_compra.cartoes(evento, agora),
         **_resumo(evento, agora),
     }
+    from pedidos.carrinho import marcar_vendas_ate
+
+    marcar_vendas_ate(evento, contexto["sessoes"])
     for el in contexto["locais"]:
         el.endereco = _endereco(el.local)
         el.mapa = "https://www.google.com/maps/search/?" + urlencode({"api": 1, "query": f"{el.local.nome}, {el.endereco}"})
