@@ -340,6 +340,15 @@ input{font:inherit;font-size:15px;color:#0B1533}
                 <sc-if value="{{ l.hasDisc }}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; gap: 8px; color: #047857; font-size: 13px"><span>{{ l.discLabel }}</span><span>{{ l.disc }}</span></div></sc-if>
               </div>
             </sc-for>
+            <!-- Cupom junto ao resumo (revisão de UX, lote 4): o código vale em cada Inteira ainda sem cupom. -->
+            <sc-if value="{{ rcodeOn }}" hint-placeholder-val="{{ true }}">
+              <details open="{{ rcodeAberto }}" style="border-top: 1px solid #DDE5F2; padding-top: 8px">
+                <summary style="cursor: pointer; min-height: 32px; color: #1D4ED8; font-size: 14px; font-weight: 600">Tenho um cupom</summary>
+                <span style="display: flex; gap: 8px; margin-top: 8px"><input value="{{ rcode }}" onInput="{{ setRcode }}" aria-label="Código do cupom" placeholder="Ex.: EXPR26-A3F8L" class="mono" style="flex: 1; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px"><button onClick="{{ aplicarRcode }}" class="b2">Aplicar</button></span>
+                <span style="display: block; margin-top: 6px; font-size: 12px; color: #5F6C88">Um cupom por ingresso: o código vale em cada Inteira que ainda não tem cupom.</span>
+              </details>
+            </sc-if>
+            <sc-if value="{{ rcodeLogin }}" hint-placeholder-val="{{ false }}"><button onClick="{{ login }}" class="b2" style="align-self: flex-start">Entre para usar cupom</button></sc-if>
             <div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #DDE5F2; padding-top: 8px; font-size: 14px">
               <div style="display: flex; justify-content: space-between"><span>Subtotal</span><span>{{ sumSub }}</span></div>
               <div style="display: flex; justify-content: space-between; color: #047857"><span>Descontos</span><span>{{ sumDisc }}</span></div>
@@ -595,7 +604,7 @@ class Component extends DCLogic {
     const msgStyle = (e) => 'display:block;margin-top:6px;padding:8px 10px;border-radius:6px;font-size:13px;line-height:1.45;' + (e.err ? 'background:#FFF7F7;border:1px solid #F2C4BE;color:#8C2A1F' : e.warn ? 'background:#FFF4E0;color:#6B3E00' : e.info ? 'background:#E6F3FA;color:#0B3B5C' : 'background:#E5F5EC;color:#047857');
     const itemsV = items.map((it, i) => { const e = ev[i]; const msg = e.err || e.warn || e.info || '';
       return { title: 'Ingresso ' + (i + 1) + ' · ' + (it.t === 'int' ? 'Inteira' : 'Meia-entrada'), priceTxt: money(PRICE[it.t]), code: it.code,
-        canAsk: s.logged && it.t === 'int' && !it.cf, needLogin: !s.logged && it.t === 'int' && !it.cf, login: () => this.setState({ logged: true }),
+        canAsk: false, needLogin: false, login: () => this.setState({ logged: true }),
         ask: () => upd(cur => { cur[i].cf = true; }), remove: () => upd(cur => { cur[i].cf = false; cur[i].code = ''; }), apply: () => {},
         setCode: (v) => upd(cur => { cur[i].code = (v || '').toUpperCase(); }),
         applied: !!e.ok, okShort: e.ok ? 'desconto de ' + e.pct + '%: − ' + money(e.disc) : '',
@@ -689,6 +698,9 @@ class Component extends DCLogic {
       steppers: [['int', 'Inteira', nInt], ['meia', 'Meia-entrada', nMeia]].map(([t, l, n]) => ({ label: l, price: money(PRICE[t]), n, down: () => addStep(t, -1), up: () => addStep(t, 1), downLabel: 'Menos uma ' + l, upLabel: 'Mais uma ' + l })),
       // Revisão de UX, 4ª rodada (K06-cinco): quantos ingressos têm desconto, junto ao total; códigos e saldo recolhidos.
       discCountOn: ev.some(x => x.disc > 0), discCount: ev.filter(x => x.disc > 0).length + ' de ' + items.length + (items.length > 1 ? ' ingressos' : ' ingresso') + ' com desconto',
+      rcodeOn: s.logged && step === 'ing', rcodeLogin: !s.logged && step === 'ing', rcodeAberto: items.some(x => x.code),
+      rcode: s.rcode || '', setRcode: e => this.setState({ rcode: (e && e.target ? e.target.value : String(e)).toUpperCase() }),
+      aplicarRcode: () => { const code = (s.rcode || '').trim().toUpperCase(); if (!code) return; const cur = items.map(x => ({ ...x })); cur.forEach(x => { if (x.t === 'int' && !x.code) { x.code = code; x.cf = true; } }); this.setState({ items: cur, rcode: '' }); },
       cpnDetLbl: cpnSum.length ? 'Ver cupons aplicados (' + cpnSum.length + ')' : 'Como funcionam os cupons',
       items: itemsV, parts, cpnSum,
       raceOn, raceCode: RACE_CODE,

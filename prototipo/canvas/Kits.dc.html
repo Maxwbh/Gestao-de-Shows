@@ -103,7 +103,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
       <sc-for list="{{ pendList }}" as="pb" hint-placeholder-count="1">
         <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin-bottom: 16px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px">
           <span><strong>! Desconto pendente · {{ pb.name }}. </strong>{{ pb.text }}</span>
-          <button onClick="{{ pb.open }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #B54708; border-radius: 6px; background: #FFFFFF; color: #6B3E00; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Definir desconto</button>
+          <button onClick="{{ pb.open }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #B54708; border-radius: 6px; background: #FFFFFF; color: #6B3E00; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Resolver pendência</button>
         </div>
       </sc-for>
 
@@ -121,31 +121,42 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
       <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
         <table style="width: 100%; min-width: 960px; border-collapse: collapse; font-size: 14px">
           <thead><tr style="text-align: left; color: #5F6C88; background: #F4F7FC">
-            <th style="padding: 12px 14px; font-weight: 600">Kit</th><th style="padding: 12px 14px; font-weight: 600">Composição e validade</th><th style="padding: 12px 14px; font-weight: 600">Preço</th><th style="padding: 12px 14px; font-weight: 600">Vendidos</th><th style="padding: 12px 14px; font-weight: 600">Usos dos cupons</th><th style="padding: 12px 14px; font-weight: 600">Situação</th><th style="padding: 12px 14px"><span style="position: absolute; left: -9999px">Ações</span></th></tr></thead>
+            <th style="padding: 12px 14px; font-weight: 600">Kit</th><th style="padding: 12px 14px; font-weight: 600">Situação</th><th style="padding: 12px 14px; font-weight: 600">Preço</th><th style="padding: 12px 14px; font-weight: 600">Vendidos</th><th style="padding: 12px 14px; font-weight: 600">Pendência</th><th style="padding: 12px 14px"><span style="position: absolute; left: -9999px">Ações</span></th></tr></thead>
           <tbody>
             <sc-for list="{{ viewRows }}" as="r" hint-placeholder-count="2">
               <tr style="border-top: 1px solid #DDE5F2; vertical-align: top">
-                <td style="padding: 12px 14px; font-weight: 600">{{ r.name }}<span style="display: block; font-size: 12px; font-weight: 400; color: #5F6C88">{{ r.evtName }}</span></td>
-                <td style="padding: 12px 14px; color: #0B1533; line-height: 1.45">{{ r.comp }}<span style="display: block; font-size: 12px; color: #5F6C88">{{ r.valid }}</span></td>
+                <td style="padding: 12px 14px; font-weight: 600">{{ r.name }}<span style="display: block; font-size: 12px; font-weight: 400; color: #5F6C88">{{ r.evtName }}</span>
+                  <details style="margin-top: 6px; font-weight: 400"><summary style="cursor: pointer; min-height: 28px; color: #1D4ED8; font-size: 13px; font-weight: 600">Cupons do kit</summary>
+                    <span style="display: block; margin-top: 4px; font-size: 13px; line-height: 1.45">{{ r.comp }}</span><span style="display: block; font-size: 12px; color: #5F6C88">{{ r.valid }}</span><span style="display: block; font-size: 12px; color: #5F6C88">{{ r.usedTxt }} · {{ r.usedHint }}</span></details></td>
+                <td style="padding: 12px 14px"><span style="{{ r.badge }}">{{ r.status }}</span><span style="display: block; margin-top: 4px; font-size: 12px; color: #5F6C88">{{ r.statusHint }}</span></td>
                 <td style="padding: 12px 14px; white-space: nowrap">{{ r.priceTxt }}</td>
-                <td style="padding: 12px 14px; white-space: nowrap">{{ r.soldTxt }}</td>
-                <td style="padding: 12px 14px; white-space: nowrap">{{ r.usedTxt }}<span style="display: block; font-size: 12px; color: #5F6C88">{{ r.usedHint }}</span></td>
-                <td style="padding: 12px 14px"><span style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><span style="{{ r.badge }}">{{ r.status }}</span><sc-if value="{{ r.pend }}" hint-placeholder-val="{{ false }}"><span style="{{ r.pendBadge }}">Desconto pendente</span></sc-if></span><span style="display: block; margin-top: 4px; font-size: 12px; color: #5F6C88">{{ r.statusHint }}</span></td>
+                <td style="padding: 12px 14px; white-space: nowrap">{{ r.soldTxt }}<span style="display: block; font-size: 12px; color: #5F6C88">{{ r.soldHint }}</span></td>
+                <td style="padding: 12px 14px">
+                  <sc-if value="{{ r.pend }}" hint-placeholder-val="{{ false }}">
+                    <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+                      <span style="{{ r.pendBadge }}">Desconto a definir</span>
+                      <span style="font-size: 12px; color: #6B3E00">{{ r.pendHint }}</span>
+                      <button onClick="{{ r.openDef }}" style="min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Resolver pendência</button>
+                    </span>
+                  </sc-if>
+                  <sc-if value="{{ r.noPend }}" hint-placeholder-val="{{ true }}"><span style="color: #5F6C88">—</span></sc-if>
+                </td>
                 <td style="padding: 6px 14px; text-align: right">
                   <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
-                    <sc-if value="{{ r.pend }}" hint-placeholder-val="{{ false }}">
-                      <button onClick="{{ r.openDef }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #B54708; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Definir desconto</button>
-                      <span style="font-size: 12px; color: #6B3E00; white-space: nowrap">{{ r.pendHint }}</span>
-                    </sc-if>
                     <button onClick="{{ r.edit }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Editar</button>
-                    <button onClick="{{ r.toggle }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">{{ r.toggleLabel }}</button>
-                    <button onClick="{{ r.gift }}" style="min-height: 36px; padding: 0 4px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Emitir sem cobrança</button>
+                    <details style="position: relative">
+                      <summary style="list-style: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font-size: 13px; cursor: pointer; white-space: nowrap">Mais ações ▾</summary>
+                      <span style="position: absolute; right: 0; z-index: 3; display: flex; flex-direction: column; min-width: 190px; margin-top: 4px; padding: 4px; border: 1px solid #DDE5F2; border-radius: 8px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(11,21,51,.12)">
+                        <button onClick="{{ r.toggle }}" style="min-height: 40px; padding: 0 12px; border: 0; background: none; text-align: left; font: inherit; font-size: 13px; cursor: pointer">{{ r.toggleLabel }}</button>
+                        <button onClick="{{ r.gift }}" style="min-height: 40px; padding: 0 12px; border: 0; background: none; text-align: left; font: inherit; font-size: 13px; cursor: pointer">Emitir sem cobrança</button>
+                      </span>
+                    </details>
                   </span>
                 </td>
               </tr>
             </sc-for>
             <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}">
-              <tr style="border-top: 1px solid #DDE5F2"><td colspan="7" style="padding: 28px 14px; text-align: center; color: #5F6C88"><span>{{ emptyText }}</span> <button onClick="{{ clearFilters }}" style="min-height: 40px; padding: 0 8px; border: 0; background: none; color: #1D4ED8; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline">Limpar filtros</button></td></tr>
+              <tr style="border-top: 1px solid #DDE5F2"><td colspan="6" style="padding: 28px 14px; text-align: center; color: #5F6C88"><span>{{ emptyText }}</span> <button onClick="{{ clearFilters }}" style="min-height: 40px; padding: 0 8px; border: 0; background: none; color: #1D4ED8; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline">Limpar filtros</button></td></tr>
             </sc-if>
           </tbody>
         </table>
@@ -239,7 +250,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
               <div role="note" style="padding: 12px 14px; border-radius: 8px; background: #FFF4E0; border: 1px solid #F3D19C; color: #6B3E00; font-size: 14px; line-height: 1.5"><strong style="display: block">! Kit com vendas: só o nome muda. Preço, quantidade, descrição, período de venda, cupons, usos e desconto ficam como estão. Para outra condição, crie um novo kit.</strong>{{ lockNote }}</div>
             </sc-if>
             <section aria-labelledby="k-dados" style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px 20px">
-              <h2 id="k-dados" style="margin: 0 0 12px; font-size: 18px">Dados do kit</h2>
+              <h2 id="k-dados" style="margin: 0 0 12px; font-size: 18px">1. Dados do kit</h2>
               <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; font-size: 13px; font-weight: 600; color: #5F6C88">
                 <label style="display: flex; flex-direction: column; gap: 4px">Nome do kit *<input value="{{ fName }}" onInput="{{ setName }}" placeholder="Ex.: Kit Expressar 2026" style="{{ nameStyle }}"></label>
                 <label style="display: flex; flex-direction: column; gap: 4px">Prefixo dos cupons *<input value="{{ fPrefix }}" onInput="{{ setPrefix }}" disabled="{{ priceOff }}" placeholder="Ex.: EXPR26" style="{{ prefixStyle }}"></label>
@@ -252,7 +263,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
             <section aria-labelledby="k-comp" style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
                 <div>
-                  <h2 id="k-comp" style="margin: 0; font-size: 18px">Composição</h2>
+                  <h2 id="k-comp" style="margin: 0; font-size: 18px">2. Cupons</h2>
                   <span style="font-size: 13px; color: #5F6C88">Cada linha é 1 cupom por kit vendido, com os usos da linha; cada uso vale 1 ingresso Inteira, em qualquer sessão.</span>
                 </div>
                 <sc-if value="{{ canEditComp }}" hint-placeholder-val="{{ true }}"><button onClick="{{ useModel }}" style="min-height: 40px; padding: 0 14px; border: 1px solid #1D4ED8; border-radius: 8px; background: #E6EDFA; color: #1E3A8A; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Usar modelo Expressar (100% × 5 usos + X% × 10 usos)</button></sc-if>
@@ -295,7 +306,7 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
             </section>
 
             <section aria-labelledby="k-val" style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
-              <h2 id="k-val" style="margin: 0; font-size: 18px">Validade</h2>
+              <h2 id="k-val" style="margin: 0; font-size: 18px">3. Validade</h2>
               <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
                 <fieldset style="margin: 0; padding: 12px 14px; border: 1px solid #DDE5F2; border-radius: 8px; min-width: 0">
                   <legend style="padding: 0 4px; font-size: 14px; font-weight: 700">Período de venda do kit</legend>
@@ -618,7 +629,7 @@ class Component extends DCLogic {
         name: r.name, evtName: E.name,
         comp: compOf(r.lines),
         valid: 'Venda do kit: ' + range(r.saleIni, r.saleFim) + ' · usos: Inteira, qualquer sessão, ' + useTxt(r) + (r.note ? ' · ' + r.note : ''),
-        priceTxt: brl(r.price), soldTxt: r.sold + ' / ' + r.cap + (r.free ? ' · ' + r.free + ' sem cobrança' : ''),
+        priceTxt: brl(r.price), soldTxt: r.sold + ' de ' + r.cap, soldHint: r.free ? r.free + ' sem cobrança' : '', noPend: !pendOf(r),
         usedTxt: int(usedTot) + ' / ' + intU(usesAll) + ' usos',
         usedHint: r.sold ? int(r.sold * r.lines.length) + ' cupons · ' + r.lines.map((l, i) => short(l) + ': ' + int(r.used[i]) + ' / ' + intU(totU(l, r.sold))).join(' · ') : 'nenhum kit vendido',
         status: r.open ? SIT.open : SIT.closed,
@@ -735,7 +746,7 @@ class Component extends DCLogic {
     if (capBad) reasons.push('Informe quantos kits ficam à venda');
     else if (capLow) reasons.push('Kits à venda: no mínimo ' + editRow.sold + ' (já vendidos)');
     if (!L.length) reasons.push('Adicione pelo menos um cupom');
-    lineErr.forEach((e, i) => { if (e) reasons.push('Composição, cupom ' + (i + 1) + ': ' + e.toLowerCase()); });
+    lineErr.forEach((e, i) => { if (e) reasons.push('Cupom ' + (i + 1) + ': ' + e.toLowerCase()); });
     if (tbdBlocked) reasons.push('Desconto a definir: a venda de ingressos deste evento já está aberta; informe o %');
     if (saleErr) reasons.push('Período de venda do kit: ' + (sF != null && sI != null ? 'fim antes do início' : 'datas incompletas'));
     if (useErr) reasons.push('Período de uso dos cupons: ' + (uF != null && uI != null ? 'fim antes do início' : 'datas incompletas'));

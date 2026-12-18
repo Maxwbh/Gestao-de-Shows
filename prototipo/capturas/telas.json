@@ -141,5 +141,7 @@
   ["Kits.dc.html", "K08-regerar", [], {"state": {"cupView": true, "cupCode": "EXPR26-A3F8L", "cupSearched": true, "regOpen": true, "regMotivo": "Código divulgado em grupo de WhatsApp"}}],
   ["Kits.dc.html", "K08-regerado", ["Regerar cupom"], {"state": {"cupView": true, "cupCode": "EXPR26-A3F8L", "cupSearched": true, "regOpen": true, "regMotivo": "Código divulgado em grupo de WhatsApp"}}],
   ["KitsComprador.dc.html", "K05-regerado", [], {"state": {"tab": "mine", "regen": true}, "fit": true}],
-  ["KitsComprador.dc.html", "K06-ultimo-uso", ["Gerar Pix de R$ 40,00"], {"state": {"tab": "redeem", "rcase": "last", "sess": "sab", "step": "pay", "pay": "pix", "aceite": true}, "fit": true}]
+  ["KitsComprador.dc.html", "K06-ultimo-uso", ["Gerar Pix de R$ 40,00"], {"state": {"tab": "redeem", "rcase": "last", "sess": "sab", "step": "pay", "pay": "pix", "aceite": true}, "fit": true}],
+  ["Comprador.dc.html", "B01-busca", [], {"state": {"view": "b01", "q": "unifemm"}, "fit": true}],
+  ["Comprador.dc.html", "B01-busca-vazia", [], {"state": {"view": "b01", "q": "rock"}, "fit": true}]
 ]

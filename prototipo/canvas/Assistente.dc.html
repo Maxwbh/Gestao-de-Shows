@@ -266,6 +266,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
                 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Limite de venda deste evento
                   <span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 400"><input value="{{ c.valor }}" onInput="{{ c.set }}" inputmode="numeric" aria-invalid="{{ c.aria }}" style="{{ c.input }}"> lugares por sessão</span></label>
               </div>
+              <span style="font-size: 13px; color: #5F6C88">{{ c.sessoes }}</span>
               <sc-if value="{{ c.over }}" hint-placeholder-val="{{ false }}">
                 <span role="alert" style="font-size: 13px; font-weight: 500; color: #B42318">✗ {{ c.msg }}</span>
               </sc-if>
@@ -286,6 +287,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <div><h1 style="margin: 0 0 6px; font-family: Inter, Arial, sans-serif; font-size: 26px">Ingresso</h1>
         <p style="margin: 0; color: #5F6C88; font-size: 14px">Cadastre os ingressos do evento. Os modelos preenchem o formulário; você revisa e salva.</p>
         <p style="margin: 6px 0 0; display: inline-block; padding: 4px 10px; border-radius: 999px; background: #E6EDFA; color: #1E3A8A; font-size: 13px; font-weight: 600">Vale igual para todas as sessões</p></div>
+        <sc-if value="{{ noTickets }}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 8px">
           <span style="font-size: 14px; font-weight: 600">Comece por um modelo</span>
           <div style="display: flex; flex-wrap: wrap; gap: 8px">
@@ -294,6 +296,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
             <button onClick="{{ modelSoInteira }}" style="{{ chipSoInteira }}">Só inteira</button>
           </div>
         </div>
+        </sc-if>
 
         <div style="border: 1px solid #DDE5F2; border-radius: 8px">
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; background: #F4F7FC; border-radius: 8px 8px 0 0">
@@ -309,12 +312,27 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
               </div>
               <span style="{{ t.visStyle }}">{{ t.vis }}</span>
               <button onClick="{{ t.edit }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Editar</button>
-              <button onClick="{{ t.dup }}" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer">Duplicar</button>
-              <button onClick="{{ t.del }}" title="Só é possível excluir enquanto não houver vendas" style="min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; color: #B42318; font: inherit; font-size: 13px; cursor: pointer">Excluir</button>
+              <details style="position: relative">
+                <summary style="list-style: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font-size: 13px; cursor: pointer">Mais ações ▾</summary>
+                <div style="position: absolute; right: 0; z-index: 3; display: flex; flex-direction: column; min-width: 160px; margin-top: 4px; padding: 4px; border: 1px solid #DDE5F2; border-radius: 8px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(11,21,51,.12)">
+                  <button onClick="{{ t.dup }}" style="min-height: 40px; padding: 0 12px; border: 0; background: none; text-align: left; font: inherit; font-size: 13px; cursor: pointer">Duplicar</button>
+                  <button onClick="{{ t.del }}" title="Só é possível excluir enquanto não houver vendas" style="min-height: 40px; padding: 0 12px; border: 0; background: none; text-align: left; color: #B42318; font: inherit; font-size: 13px; cursor: pointer">Excluir</button>
+                </div>
+              </details>
             </div>
           </sc-for>
           <sc-if value="{{ noTickets }}" hint-placeholder-val="{{ false }}">
             <p style="margin: 0; padding: 20px 16px; border-top: 1px solid #DDE5F2; color: #5F6C88; font-size: 14px">Nenhum ingresso ainda. Escolha um modelo acima ou clique em + Novo ingresso.</p>
+          </sc-if>
+          <sc-if value="{{ hasTickets }}" hint-placeholder-val="{{ true }}">
+            <details style="padding: 12px 16px; border-top: 1px solid #DDE5F2">
+              <summary style="cursor: pointer; min-height: 32px; color: #1D4ED8; font-size: 14px; font-weight: 600">Adicionar outro ingresso a partir de um modelo</summary>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px">
+            <button onClick="{{ modelGratuito }}" style="{{ chipGratuito }}">Gratuito</button>
+            <button onClick="{{ addTicket }}" style="{{ chipInteiraMeia }}">Inteira + Meia</button>
+            <button onClick="{{ modelSoInteira }}" style="{{ chipSoInteira }}">Só inteira</button>
+              </div>
+            </details>
           </sc-if>
         </div>
 
@@ -428,14 +446,19 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px">
             <caption style="text-align: left; padding: 12px 16px 4px; font-weight: 600">Resumo por sessão</caption>
             <thead><tr style="background: #F4F7FC; text-align: left; color: #5F6C88">
-              <th style="padding: 12px 16px; font-weight: 600">Sessão</th><th style="padding: 12px 16px; font-weight: 600">Capacidade</th><th style="padding: 12px 16px; font-weight: 600">Ingressos à venda</th><th style="padding: 12px 16px; font-weight: 600">Meias (máx.)</th></tr></thead>
+              <th style="padding: 12px 16px; font-weight: 600">Sessão</th><th style="padding: 12px 16px; font-weight: 600">Capacidade da sessão</th><th style="padding: 12px 16px; font-weight: 600">Limite de venda</th><th style="padding: 12px 16px; font-weight: 600">Limite de meia-entrada</th></tr></thead>
             <tbody>
               <sc-for list="{{ resumoSessoes }}" as="r" hint-placeholder-count="2">
                 <tr style="border-top: 1px solid #DDE5F2"><td style="padding: 12px 16px; font-weight: 500">{{ r.sessao }}</td><td style="padding: 12px 16px">{{ r.cap }}</td><td style="{{ r.qtdStyle }}">{{ r.qtd }}</td><td style="padding: 12px 16px">{{ r.meias }}</td></tr>
               </sc-for>
             </tbody>
           </table>
-          <p style="margin: 0; padding: 12px 16px; border-top: 1px solid #DDE5F2; color: #5F6C88; font-size: 13px">Cada sessão tem o próprio estoque. Inteira e Meia dividem os mesmos lugares, sem lugar marcado. Os limites se combinam: a venda para quando chega a capacidade da sessão ou o máximo de Meias, o que vier primeiro. O máximo de Meias não reserva lugares para a Meia.</p>
+          <dl style="margin: 0; padding: 12px 16px 0; border-top: 1px solid #DDE5F2; display: grid; grid-template-columns: max-content 1fr; gap: 4px 8px; font-size: 13px">
+            <dt style="font-weight: 700">Capacidade da sessão:</dt><dd style="margin: 0; color: #5F6C88">lugares do evento no local, definidos em Data e local.</dd>
+            <dt style="font-weight: 700">Limite de venda:</dt><dd style="margin: 0; color: #5F6C88">soma das quantidades por sessão dos ingressos, até a capacidade.</dd>
+            <dt style="font-weight: 700">Limite de meia-entrada:</dt><dd style="margin: 0; color: #5F6C88">máximo de Meias por sessão, dentro do limite de venda (— quando não há meia).</dd>
+          </dl>
+          <p style="margin: 0; padding: 12px 16px; color: #5F6C88; font-size: 13px">Cada sessão tem o próprio estoque. Inteira e Meia dividem os mesmos lugares, sem lugar marcado. Os limites se combinam: a venda para quando chega a capacidade da sessão ou o máximo de Meias, o que vier primeiro. O máximo de Meias não reserva lugares para a Meia.</p>
         </div>
       </section>
     </sc-if>
@@ -721,6 +744,8 @@ class Component extends DCLogic {
       const v = capEv(l), over = v > l.cap;
       return {
         nome: l.nome, valor: String(v), max: String(l.cap), over, aria: over ? 'true' : 'false',
+        sessoes: (ss => ss.length === 1 ? 'Vale para a sessão neste local: ' + ss[0] + '.' : 'Vale para as ' + ss.length + ' sessões neste local: ' + ss.join(', ') + '.')(
+          s.sessions.filter(se => locDe(se).id === l.id).map(se => se.data + ' ' + se.ini)),
         msg: 'Limite de venda ' + v + ' acima da capacidade máxima do local (' + l.cap + ' lugares no ' + l.nome.split(' — ')[0] + '). Reduza para até ' + l.cap + '.',
         set: e => { const n = parseInt(txt(e), 10); const m = Object.assign({}, s.capLoc); m[l.id] = isNaN(n) ? null : n; set({ capLoc: m }); },
         input: 'width:110px;min-height:44px;padding:0 12px;border-radius:6px;border:' + (over ? '2px solid #B42318;background:#FFF8F8' : '1px solid #CBD5E1'),
@@ -920,7 +945,7 @@ class Component extends DCLogic {
         set({ sessions: s.sessions.concat([{ data: d, ini: '16:30', fim: '18:30', port: '15:45', local: ult ? ult.local : s.locais[0].id }]), sessSel: s.sessions.length, sessOpen: s.sessions.length });
       },
       // etapa 3
-      ticketRows, ticketCount: String(s.tickets.length), noTickets: !hasT, tickets: s.tickets,
+      ticketRows, ticketCount: String(s.tickets.length), noTickets: !hasT, hasTickets: hasT, tickets: s.tickets,
       hasMeia: s.tickets.some(t => t.meia),
       chipGratuito: chip(s.modelo === 'gratuito'), chipInteiraMeia: chip(s.modelo === 'inteiraMeia'), chipSoInteira: chip(s.modelo === 'soInteira'),
       modelGratuito: () => fill('gratuito'), addTicket: () => fill('inteiraMeia'), modelSoInteira: () => fill('soInteira'),
