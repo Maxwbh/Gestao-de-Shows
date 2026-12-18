@@ -53,7 +53,7 @@ class Pagina(Comprador):
         Produtora.objects.create(razao_social="Escola Expressar Ltda.", nome_fantasia="Expressar Sete Lagoas",
                                  cnpj="12345678000195", email_contato="contato@expressar.test", cidade="Sete Lagoas", uf="MG")
         r = self.abrir()
-        self.assertContains(r, "Política do evento")
+        self.assertContains(r, "Ver política de cancelamento")
         self.assertContains(r, "Cancelamento até 7 dias após a compra.")
         self.assertContains(r, "https://www.google.com/maps/search/?api=1&amp;query=UNIFEMM")
         self.assertContains(r, "Ver no mapa")

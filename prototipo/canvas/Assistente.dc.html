@@ -612,14 +612,14 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           </sc-for>
         </div>
       </div>
-      <div style="max-width: 960px; width: 100%; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px">
-        <div style="flex: 999 1 400px; font-size: 15px; color: #5F6C88; line-height: 1.6"><p style="margin: 0 0 8px"><strong style="color: #0B1533">{{ sessPreview }}</strong> · {{ locCidade }}</p><p style="margin: 0 0 16px">Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.</p><section aria-label="Política de cancelamento" style="padding: 14px 16px; border: 1px solid #DDE5F2; border-radius: 8px; font-size: 14px; color: #0B1533"><strong style="display: block; margin-bottom: 4px">Política de cancelamento</strong><span style="color: #5F6C88">Reembolso em até 7 dias da compra e até 48 h antes da sessão. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.)</span></section></div>
-        <div style="flex: 1 1 260px; border: 1px solid #DDE5F2; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong>Ingressos</strong>
+      <div style="{{ prevBody }}">
+        <div style="{{ prevInfo }}"><p style="margin: 0 0 8px; order: 1; flex-basis: 100%; color: #5F6C88"><strong style="color: #0B1533">{{ prevTopo }}</strong> · {{ locCidade }}</p><p style="margin: 0 0 16px; order: 3; flex-basis: 100%; color: #5F6C88; font-size: 15px; line-height: 1.6">Espetáculo de fim de ano da Expressar, inspirado em Peter Pan.</p><details style="order: 4; flex-basis: 100%; font-size: 14px; color: #0B1533"><summary style="cursor: pointer; color: #1D4ED8; font-weight: 600; min-height: 32px">Ver política de cancelamento</summary><p style="margin: 6px 0 0; padding: 12px 14px; border: 1px solid #DDE5F2; border-radius: 8px; color: #5F6C88">Reembolso em até 7 dias da compra e até 48 h antes da sessão. Se o evento for cancelado, devolvemos tudo. (Texto de exemplo.) O aceite é pedido na compra, antes do pagamento.</p></details></div>
+        <div style="{{ prevBuy }}"><strong>Sessões e preços</strong>
           <span role="status" style="padding: 8px 10px; border-radius: 6px; background: #FFF4E0; color: #6B3E00; font-size: 13px">{{ prevSale }}</span>
           <sc-if value="{{ comData }}" hint-placeholder-val="{{ true }}">
           <span style="font-size: 13px; font-weight: 600; color: #5F6C88">1. Escolha a sessão</span>
           <sc-for list="{{ prevSess }}" as="ps" hint-placeholder-count="2">
-            <div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid #DDE5F2; border-radius: 6px"><span>{{ ps.label }}</span><span style="color: #047857; font-weight: 600">{{ ps.livre }}</span></div>
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; padding: 8px 10px; border: 1px solid #DDE5F2; border-radius: 6px"><strong style="{{ prevSessLbl }}">{{ ps.label }}</strong><span style="color: #047857; font-weight: 600">{{ ps.livre }}</span></div>
           </sc-for>
           <span style="font-size: 13px; font-weight: 600; color: #5F6C88">2. Inteira ou Meia</span>
           <sc-for list="{{ priceRows }}" as="p" hint-placeholder-count="2">
@@ -632,7 +632,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <sc-if value="{{ semData }}" hint-placeholder-val="{{ false }}"><span style="color: #5F6C88; line-height: 1.45">A compra de ingressos abre depois que a data e o local forem definidos. Quem comprou kit recebe um e-mail.</span></sc-if>
           <sc-if value="{{ noTickets }}" hint-placeholder-val="{{ false }}"><span style="color: #5F6C88">Nenhum ingresso cadastrado</span></sc-if>
           <span style="font-size: 13px; color: #5F6C88; line-height: 1.45">Crianças até 2 anos não pagam e não precisam de ingresso (no colo do responsável).</span>
-          <button disabled style="min-height: 48px; border: 0; border-radius: 6px; background: #CBD5E1; color: #5F6C88; font: inherit; font-weight: 600">Comprar (desativado na prévia)</button></div>
+          <button disabled style="min-height: 48px; border: 0; border-radius: 6px; background: #CBD5E1; color: #5F6C88; font: inherit; font-weight: 600">Escolher ingressos (desativado na prévia)</button></div>
       </div>
       </div>
     </div>
@@ -763,7 +763,7 @@ class Component extends DCLogic {
     });
     const hasDup = sessRows.some(r => r.dup);
     const NOVAS = ['21/12/2026', '22/12/2026', '23/12/2026', '26/12/2026', '27/12/2026'];
-    const curta = d => d.slice(0, 9);
+    const curta = d => d.slice(0, 5); // dd/mm
     const sessList = s.sessions.map(se => curta(se.data)).join(' e ');
     const sessResumo = s.sessions.length + (s.sessions.length === 1 ? ' sessão: ' : ' sessões: ') + s.sessions.map(se => curta(se.data) + ' ' + se.ini).join(' e ');
     const caps = s.sessions.map(se => capEv(locDe(se))), capMin = Math.min.apply(null, caps), capMax = Math.max.apply(null, caps);
@@ -981,6 +981,12 @@ class Component extends DCLogic {
       prevMobStyle: 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #6B4E00;' + (s.prevMobile ? 'background:#6B4E00;color:#FFFFFF' : 'background:transparent;color:#6B4E00'),
       prevFrame: s.prevMobile ? 'width:390px;margin:16px auto;border:8px solid #0B1533;border-radius:28px;overflow:hidden;position:relative;background:#FFFFFF' : 'position:relative',
       prevH1: 'margin:0 0 ' + (s.prevMobile ? '30px' : '18px') + ';padding:0 ' + (s.prevMobile ? '20px' : '56px') + ';color:#FFFFFF;font-family:Inter, Arial, sans-serif;font-size:' + (s.prevMobile ? '22px' : '40px') + ';line-height:1.2',
+      // Prévia no celular (revisão de UX, 4ª rodada): sessões e preços logo após título e local.
+      prevTopo: s.prevMobile && !semData ? s.sessions.length + (s.sessions.length === 1 ? ' sessão' : ' sessões') : (semData ? 'Data e local a definir' : s.sessions.map(se => se.data + ' às ' + se.ini + ' — ' + locDe(se).nome).join(' · ')),
+      prevSessLbl: s.prevMobile ? 'flex-basis:100%' : '',
+      prevBody: 'max-width:960px;width:100%;margin:0 auto;padding:' + (s.prevMobile ? '16px' : '32px') + ';box-sizing:border-box;display:flex;flex-wrap:wrap;gap:' + (s.prevMobile ? '16px' : '24px'),
+      prevInfo: 'flex:999 1 400px;font-size:15px;color:#5F6C88;line-height:1.6;' + (s.prevMobile ? 'display:contents' : ''),
+      prevBuy: 'flex:1 1 260px;border:1px solid #DDE5F2;border-radius:8px;padding:' + (s.prevMobile ? '14px' : '20px') + ';display:flex;flex-direction:column;gap:10px;font-size:14px;' + (s.prevMobile ? 'order:2' : ''),
       preview: s.preview, openPreview: () => this.setState({ preview: true }), closePreview: () => this.setState({ preview: false }),
       // Evento só idealizado (HU-015, 10/12/2026): sem sessão, os resumos dizem "Data e local a definir".
       ...(semData ? {

@@ -133,7 +133,9 @@ details summary { cursor: pointer; min-height: 44px; display: flex; align-items:
 .pagina-evento { max-width: 1100px; margin: 0 auto; }
 .pagina-evento.moldura-celular { max-width: 390px; border: 8px solid var(--ms-tinta); border-radius: 24px; overflow: hidden; background: var(--ms-branco); }
 .moldura-celular .pagina-grade { grid-template-columns: minmax(0, 1fr); padding: 16px; }
-.moldura-celular .quadro-ingressos { grid-row: auto; }
+.moldura-celular .quadro-ingressos { grid-column: 1; grid-row: auto; order: 1; }
+.moldura-celular .pagina-detalhes { order: 2; }
+.moldura-celular .pagina-mais { order: 3; }
 .carrossel { position: relative; }
 .carrossel-trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; border-radius: 12px; }
 .carrossel-trilho figure { position: relative; flex: 0 0 100%; margin: 0; scroll-snap-align: start; }
@@ -145,10 +147,19 @@ details summary { cursor: pointer; min-height: 44px; display: flex; align-items:
 .pontos a { display: grid; place-items: center; width: 24px; height: 24px; }
 .pontos a::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ms-linha); }
 .pagina-grade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; padding: 16px 0; align-items: start; }
-.quadro-ingressos { background: var(--ms-branco); margin: 0; grid-row: span 2; }
-.pagina-mais { grid-column: 1; }
+.quadro-ingressos { background: var(--ms-branco); margin: 0; grid-column: 2; grid-row: 1 / span 3; }
+.pagina-cabeca, .pagina-detalhes, .pagina-mais { grid-column: 1; }
+.sessoes-linhas { list-style: none; margin: 0 0 8px; padding: 0; font-weight: 600; }
+.sessoes-linhas li { padding: 2px 0; }
+.politica-evento summary { cursor: pointer; color: var(--ms-acao); font-weight: 600; min-height: 32px; }
+.vitrine-acao { display: inline-flex; align-items: center; margin-top: 8px; }
 .situacao-vendas { font-weight: 600; color: var(--ms-tinta); }
-@media (max-width: 720px) { .pagina-grade { grid-template-columns: minmax(0, 1fr); } .quadro-ingressos { grid-row: auto; } }
+/* Celular: título e local, depois sessões e preços (quadro de ingressos), depois o resto. */
+@media (max-width: 720px) {
+  .pagina-grade { grid-template-columns: minmax(0, 1fr); }
+  .quadro-ingressos { grid-column: 1; grid-row: auto; order: 1; }
+  .pagina-detalhes { order: 2; } .pagina-mais { order: 3; }
+}
 
 /* Compra (B02 a B10) */
 .contador { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--ms-acao); color: var(--ms-branco); font-size: .85em; }
@@ -179,6 +190,7 @@ fieldset.participante legend { font-weight: 700; color: var(--ms-tinta); padding
 .quadro-compra .linha-qtd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--ms-linha); }
 .quadro-compra .linha-qtd input { width: 72px; text-align: center; }
 .vitrine { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; list-style: none; padding: 0; }
+.vitrine > li { margin: 0; }
 .vitrine a { display: block; color: inherit; text-decoration: none; height: 100%; }
 .vitrine img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 8px; }
 .vitrine h2 { font-size: 1.15em; margin: 8px 0 4px; }

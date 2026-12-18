@@ -41,19 +41,22 @@
   </section>
   {% endif %}
 
+  {# Ordem no celular (revisão de UX, 4ª rodada): título e local, depois sessões e preços, depois o resto. #}
   <div class="pagina-grade">
-    <div>
+    <div class="pagina-cabeca">
       <h1>{{ evento.nome }}</h1>
       {% if sessoes %}
-      <p>
-        {% for s in sessoes %}{{ s.inicio|date:"d/m/Y H:i" }}{% if not forloop.last %} · {% endif %}{% endfor %}
-      </p>
+      <ul class="sessoes-linhas">
+        {% for s in sessoes %}<li>{{ s.inicio|date:"d/m/Y H:i" }}{% if locais|length > 1 %} · {{ s.evento_local.local.nome }}{% endif %}</li>{% endfor %}
+      </ul>
       {% else %}
       <p><strong>Data e local a definir</strong><br><span class="apoio">A data e o local serão anunciados depois da venda dos kits.</span></p>
       {% endif %}
       {% for el in locais %}
       <p><strong>{{ el.local.nome }}</strong> · {{ el.local.cidade }}/{{ el.local.uf }} · <a href="#local-titulo">endereço e mapa</a></p>
       {% endfor %}
+    </div>
+    <div class="pagina-detalhes">
       <p class="apoio">Classificação: {{ evento.get_classificacao_display }}</p>
       {% if evento.descricao %}<div class="descricao">{{ evento.descricao|linebreaks }}</div>{% endif %}
       <p class="apoio">Crianças até 2 anos não pagam: entram no colo do responsável, sem ingresso.</p>
@@ -139,7 +142,7 @@
       </ul>
       {% if cupom %}<p class="apoio">Com o cupom {{ cupom.codigo }}</p>{% endif %}
       {% else %}<p class="apoio">Ingressos em breve.</p>{% endif %}
-      <button class="botao" disabled>Comprar</button>
+      <button class="botao" disabled>Escolher ingressos</button>
       {% include "eventos/_pagamento.html" %}
       <p class="apoio">{% if previa %}A prévia não permite compra.{% else %}A compra abre quando as vendas de ingressos começarem.{% endif %}</p>
       {% endif %}
@@ -147,10 +150,11 @@
 
     <div class="pagina-mais">
       {% if politica %}
-      <section class="secao-evento" aria-labelledby="politica-titulo">
-        <h2 id="politica-titulo">Política do evento</h2>
+      <details class="secao-evento politica-evento" id="politica">
+        <summary>Ver política de cancelamento</summary>
         <div class="descricao">{{ politica.texto|linebreaks }}</div>
-      </section>
+        <p class="apoio">O aceite desta política é pedido na compra, antes do pagamento.</p>
+      </details>
       {% endif %}
 
       {% if locais %}

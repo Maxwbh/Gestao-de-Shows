@@ -16,7 +16,7 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Vitrine em `/`: eventos publicados, públicos e com sessão futura, pela data da próxima sessão, com a capa. Sem busca nem filtros, como no MVP.
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Vitrine em `/`: eventos publicados, públicos e com sessão futura, pela data da próxima sessão, com a capa e `Escolher ingressos` como ação de cada cartão (`Ver evento e kits` no evento só idealizado). Sem busca nem filtros, como no MVP. No protótipo (`B01`), cada sessão tem a mesma ação principal, `Escolher ingressos`, e a política fica em `Ver política de cancelamento`; o aceite é pedido na compra.
 
 <a href="../../../imagens/aplicacao/APP-20-vitrine.png"><img src="../../../imagens/aplicacao/APP-20-vitrine.png" alt="Vitrine" width="720"></a>
 <!-- /app -->

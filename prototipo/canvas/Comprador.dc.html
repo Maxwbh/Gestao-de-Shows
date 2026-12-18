@@ -71,12 +71,12 @@ input{font:inherit;font-size:15px;color:#0B1533}
                     <sc-for list="{{ e.sessions }}" as="ss" hint-placeholder-count="2">
                       <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #DDE5F2; border-radius: 8px">
                         <span style="font-size: 14px"><strong>{{ ss.label }}</strong> · {{ ss.gates }} · <span style="color: #047857; font-weight: 600">{{ ss.free }}</span></span>
-                        <span style="display: flex; flex-wrap: wrap; gap: 8px"><button onClick="{{ ss.add }}" class="b2">Adicionar ao carrinho</button><sc-if value="{{ e.hasKits }}" hint-placeholder-val="{{ true }}"><a href="KitsComprador.dc.html#redeem" class="b1">Comprar ingressos</a></sc-if></span>
+                        <button onClick="{{ ss.add }}" class="b1" aria-label="Escolher ingressos para {{ ss.label }}">Escolher ingressos</button>
                       </div>
                     </sc-for>
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 14px"><span>{{ e.prices }}</span><sc-if value="{{ e.hasKits }}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 16px"><a href="KitsComprador.dc.html#page">Kits do festival</a><a href="KitsComprador.dc.html#redeem">Tenho cupom de kit</a></span></sc-if></div>
                     <span style="font-size: 13px; color: #5F6C88">Crianças até 2 anos não pagam e não precisam de ingresso (no colo do responsável).</span>
-                    <div style="padding: 10px 12px; border-radius: 8px; background: #F4F7FC; font-size: 13px; line-height: 1.5"><strong>Política de cancelamento:</strong>&nbsp;{{ e.policy }}&nbsp;<span style="color: #5F6C88">(Texto de exemplo.)</span></div>
+                    <details style="font-size: 14px"><summary style="cursor: pointer; color: #1D4ED8; font-weight: 600; min-height: 32px">Ver política de cancelamento</summary><p style="margin: 6px 0 0; padding: 10px 12px; border-radius: 8px; background: #F4F7FC; font-size: 13px; line-height: 1.5">{{ e.policy }} <span style="color: #5F6C88">(Texto de exemplo.) O aceite é pedido na compra, antes do pagamento.</span></p></details>
                   </div>
                 </sc-if>
                 <sc-if value="{{ e.soon }}" hint-placeholder-val="{{ false }}">
@@ -354,7 +354,7 @@ class Component extends DCLogic {
         soonText: 'A venda ainda não abriu.' }
     ];
     const events = EV.map(e => ({ ...e, hasKits: !!e.hasKits, prices: e.prices || '', policy: e.policy || '',
-      sessions: e.sessions.map(ss => ({ ...ss, add: () => this.setState({ view: 'b10', cartReady: false, cart: s.cart.concat([{ ev: e.id, sess: ss.id, t: 'int', code: '', cf: false }]), cartToast: '1 Inteira adicionada ao carrinho: ' + e.name.split(' — ')[0] + ', ' + ss.label + '.' }) })),
+      sessions: e.sessions.map(ss => ({ ...ss, add: () => this.setState({ view: 'b10', cartReady: false, cart: s.cart.concat([{ ev: e.id, sess: ss.id, t: 'int', code: '', cf: false }]), cartToast: 'Sessão escolhida: ' + e.name.split(' — ')[0] + ', ' + ss.label + '. Ajuste o tipo e a quantidade de ingressos.' }) })),
       poster: e.poster + ';padding:20px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:200px',
       notifyLabel: s.notified ? (s.logged ? 'Vamos avisar em carlos.lima@exemplo.com ✓' : 'Entre para receber o aviso') : 'Avise-me quando abrir',
       notify: () => this.setState({ notified: true }) }));
