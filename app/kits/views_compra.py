@@ -66,10 +66,12 @@ def _contexto(pedido, erro_pix=None):
     qr = None
     if cobranca and cobranca.pix_copia_e_cola:
         qr = segno.make(cobranca.pix_copia_e_cola, error="m").svg_inline(scale=5, title="QR Code do Pix")
-    return {
+    return pc.contexto_meios(pedido, "kits", compra.pix_disponivel()) | {
         "pedido": pedido, "itens": compra.itens_do_pedido(pedido), "evento": compra.evento_do_pedido(pedido),
-        "cobranca": cobranca, "qr": qr, "erro_pix": erro_pix, "pix_disponivel": compra.pix_disponivel(),
-        "simular": simulacao_ligada(), "url_situacao": reverse("pedidos:kit_situacao", args=[pedido.numero]),
+        "cobranca": cobranca, "qr": qr, "erro_pix": erro_pix, "meio_erro": cobranca.meio if cobranca else "",
+        "acao_secundaria": "cancelar", "rotulo_secundario": "Cancelar compra", "mostrar_total_pix": True,
+        "texto_pix": "os cupons são gerados logo após o pagamento", "simular": simulacao_ligada(),
+        "url_situacao": reverse("pedidos:kit_situacao", args=[pedido.numero]),
         "url_pagamento": reverse("pedidos:kit_pedido", args=[pedido.numero]),
         "texto_reservado": "O kit continua separado para você até o horário acima.",
     }
@@ -77,10 +79,10 @@ def _contexto(pedido, erro_pix=None):
 
 @login_required
 def pedido(request, numero):
-    """K04: pagar o kit (Pix), aguardando pagamento, confirmado (Ver meus cupons) ou expirado (HU-163)."""
+    """K04: pagar o kit (Pix ou cartão pelo link do C6), aguardando pagamento, confirmado (Ver meus cupons) ou expirado (HU-163)."""
     p = _pedido(request, numero)
     agora = timezone.now()
-    erro_pix = None
+    erro_pix, escolha = None, {}
     if request.method == "POST" and p.situacao in pc.ABERTOS:
         acao = request.POST.get("acao")
         if acao == "cancelar":
@@ -88,18 +90,24 @@ def pedido(request, numero):
             if pc.pagamentos.desistir(p.pk, obter_api()):
                 messages.success(request, "Compra do kit cancelada. Nenhum valor foi cobrado.")
             return redirect(reverse("pagina_evento", args=[evento.slug]) + "#kits" if evento else "inicio")
-        if acao == "pix":
-            if not compra.pix_disponivel():
-                messages.error(request, "Pagamento indisponível no momento. Tente mais tarde.")
+        if acao in ("pix", "pagar"):
+            retorno = request.build_absolute_uri(reverse("pedidos:kit_pedido", args=[numero]) + "?retorno=1")
+            cobranca, erro_pix, meio = pc.pagar(p, request.POST, "kits", compra.pix_disponivel(), obter_api(), agora, retorno)
+            if erro_pix in ("indisponivel", "parcelas"):
+                messages.error(request, "Pagamento indisponível no momento. Tente mais tarde." if erro_pix == "indisponivel"
+                               else "Escolha o número de parcelas.")
                 return redirect("pedidos:kit_pedido", numero=numero)
-            _, erro_pix = pc.gerar_pix(p, obter_api(), agora)
             if erro_pix is None:
+                if meio == "cartao" and cobranca.situacao == "criada":
+                    return redirect(cobranca.link_pagamento)
                 return redirect("pedidos:kit_pedido", numero=numero)
             p.refresh_from_db()
+            escolha = {"meio_escolhido": meio, "meio_erro": meio, "parcelas_escolhidas": pc.numero_parcelas(request.POST)}
         if acao == "simular" and simulacao_ligada():
             pc.simular_pagamento(p, agora)
             return redirect("pedidos:kit_pedido", numero=numero)
-    contexto = _contexto(p, erro_pix)
+    contexto = _contexto(p, erro_pix) | escolha
+    contexto["retorno"] = bool(request.GET.get("retorno"))
     if p.situacao == Pedido.Situacao.CONFIRMADO:
         contexto["kits"] = [k for k in compra.meus_kits(request.user, agora) if k["pedido"].pk == p.pk]
     return render(request, "kits/pedido.html", contexto)
@@ -113,7 +121,9 @@ def situacao(request, numero):
         resposta = HttpResponse(status=204)
         resposta["HX-Redirect"] = reverse("pedidos:kit_pedido", args=[numero])
         return resposta
-    return render(request, "pedidos/_pix.html", _contexto(p))
+    contexto = _contexto(p)
+    cartao = contexto["cobranca"] and contexto["cobranca"].meio == "cartao"
+    return render(request, "pedidos/_cartao.html" if cartao else "pedidos/_pix.html", contexto)
 
 
 @login_required

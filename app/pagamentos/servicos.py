@@ -41,17 +41,55 @@ def gerar_pix(pedido, api, agora, prazo_para_pagar=timedelta(minutes=15)):
        reservado → aguardando. Se a reserva venceu nesse meio-tempo, a cobrança
        é cancelada (e cancelada na API).
     """
+    def chamar(cobranca):
+        resposta = api.criar_pix(txid=cobranca.id_externo, valor=cobranca.valor_cobrado, expira_em=cobranca.expira_em)
+        return {"pix_copia_e_cola": resposta["copia_e_cola"]}
+
+    return _gerar(pedido, api, agora, prazo_para_pagar, {"meio": "pix", "valor_cobrado": pedido.total}, chamar)
+
+
+def gerar_cartao(pedido, api, agora, parcelas, acrescimo, retorno, prazo_para_pagar=timedelta(minutes=15), descricao=""):
+    """Cria (ou retoma) o link do C6 para o cartão (HU-054), na mesma ordem do Pix.
+
+    A referência (``id_externo``) nasce aqui e vai como ``Idempotency-Key``: repetir
+    depois de timeout devolve o mesmo link. O valor do link é o pedido mais o
+    acréscimo das parcelas escolhidas; o id do link no banco fica em ``id_link``,
+    que é o que chega no aviso ``checkout.*``.
+    """
+    def chamar(cobranca):
+        resposta = api.criar_link(referencia=cobranca.id_externo, valor=cobranca.valor_cobrado, parcelas=cobranca.parcelas,
+                                  expira_em=cobranca.expira_em, retorno=retorno, descricao=descricao)
+        return {"id_link": resposta["id"], "link_pagamento": resposta["url"]}
+
+    dados = {"meio": "cartao", "parcelas": parcelas, "acrescimo": acrescimo, "valor_cobrado": pedido.total + acrescimo}
+    return _gerar(pedido, api, agora, prazo_para_pagar, dados, chamar)
+
+
+def _cancelar_na_api(api, cobranca):
+    if cobranca.meio == "cartao":
+        if cobranca.id_link:
+            api.cancelar_link(cobranca.id_link)
+    else:
+        api.cancelar(cobranca.id_externo)
+
+
+def _gerar(pedido, api, agora, prazo_para_pagar, dados, chamar):
     with transaction.atomic():
         aberta = Cobranca.objects.select_for_update().filter(pedido=pedido, situacao__in=["criando", "criada"]).first()
         if aberta is not None and aberta.situacao == "criada":
-            return aberta  # QR já gerado (clique repetido): devolve o mesmo
+            return aberta  # QR ou link já gerado (clique repetido): devolve o mesmo
+        mesma = aberta is not None and aberta.meio == dados["meio"] and aberta.parcelas == dados.get("parcelas", 1)
+        if aberta is not None and not mesma:
+            # Outro meio ou outras parcelas depois de um timeout: a tentativa anterior é descartada.
+            Cobranca.objects.filter(pk=aberta.pk).update(situacao="cancelada", erro="trocou o meio ou as parcelas")
+            transaction.on_commit(lambda c=aberta: _cancelar_na_api(api, c))
+            aberta = None
         cobranca = aberta
         if cobranca is None:
             try:
                 with transaction.atomic():
                     cobranca = Cobranca.objects.create(
-                        pedido=pedido, meio="pix", valor=pedido.total, valor_cobrado=pedido.total,
-                        id_externo=novo_txid(), expira_em=agora + prazo_para_pagar,
+                        pedido=pedido, valor=pedido.total, id_externo=novo_txid(), expira_em=agora + prazo_para_pagar, **dados,
                     )
             except IntegrityError:
                 # Outra aba criou ao mesmo tempo (único parcial): usa a dela.
@@ -61,7 +99,7 @@ def gerar_pix(pedido, api, agora, prazo_para_pagar=timedelta(minutes=15)):
         Cobranca.objects.filter(pk=cobranca.pk).update(tentativas=F("tentativas") + 1)
 
     try:
-        resposta = api.criar_pix(txid=cobranca.id_externo, valor=cobranca.valor_cobrado, expira_em=cobranca.expira_em)
+        campos = chamar(cobranca)
     except RecusaDaApi as erro:
         Cobranca.objects.filter(pk=cobranca.pk, situacao="criando").update(situacao="falhou", erro=str(erro))
         raise
@@ -71,10 +109,11 @@ def gerar_pix(pedido, api, agora, prazo_para_pagar=timedelta(minutes=15)):
 
     with transaction.atomic():
         if Pedido.objects.iniciar_pagamento(pedido.pk, cobranca.expira_em, agora):
-            Cobranca.objects.filter(pk=cobranca.pk).update(situacao="criada", pix_copia_e_cola=resposta["copia_e_cola"])
+            Cobranca.objects.filter(pk=cobranca.pk).update(situacao="criada", **campos)
         else:
-            Cobranca.objects.filter(pk=cobranca.pk).update(situacao="cancelada", erro="reserva vencida antes do QR")
-            transaction.on_commit(lambda: api.cancelar(cobranca.id_externo))
+            Cobranca.objects.filter(pk=cobranca.pk).update(situacao="cancelada", erro="reserva vencida antes do QR", **campos)
+            cobranca.refresh_from_db()
+            transaction.on_commit(lambda: _cancelar_na_api(api, cobranca))
     cobranca.refresh_from_db()
     return cobranca
 
@@ -93,7 +132,7 @@ def processar_aviso(chave_evento, txid, valor_pago, payload, agora):
         with transaction.atomic():
             cobranca = Cobranca.objects.get(id_externo=txid)
             aviso = AvisoPagamento.objects.create(
-                chave_evento=chave_evento, tipo="pix", cobranca=cobranca, payload=payload,
+                chave_evento=chave_evento, tipo=cobranca.meio, cobranca=cobranca, payload=payload,
                 assinatura_valida=True, processado_em=agora,
             )
             pedido_id = cobranca.pedido_id
@@ -193,8 +232,9 @@ def desistir(pedido_id, api=None):
 
 
 def _cancelar_cobrancas(pedido_id, situacao, api):
-    abertas = list(Cobranca.objects.filter(pedido_id=pedido_id, situacao__in=["criando", "criada"]).values_list("id_externo", flat=True))
+    """Pix removido ou link do cartão cancelado na API depois do commit (HU-054: o link vale 7 dias no banco)."""
+    abertas = list(Cobranca.objects.filter(pedido_id=pedido_id, situacao__in=["criando", "criada"]))
     Cobranca.objects.filter(pedido_id=pedido_id, situacao__in=["criando", "criada"]).update(situacao=situacao)
     if api is not None:
-        for txid in abertas:
-            transaction.on_commit(lambda txid=txid: api.cancelar(txid))
+        for cobranca in abertas:
+            transaction.on_commit(lambda c=cobranca: _cancelar_na_api(api, c))

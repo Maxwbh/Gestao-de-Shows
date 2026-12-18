@@ -647,3 +647,19 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .local-info dt { font-weight: 600; }
 .local-info dd { margin: 0; }
 @media (max-width: 560px) { .local-info { grid-template-columns: 1fr; } .local-info dd { margin-bottom: 6px; } }
+
+/* Forma de pagamento: Pix ou cartão pelo link do C6 (HU-054, protótipo K07) */
+.meios-opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 8px; }
+.meio-opcao { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--ms-linha); border-radius: 10px; background: var(--ms-branco); cursor: pointer; }
+.meio-opcao:has(input:checked) { background: #E6EEFD; border-color: var(--ms-acao); }
+.meio-opcao input { width: auto; min-height: auto; margin-top: 4px; }
+.meio-opcao > span { display: grid; gap: 2px; }
+.parcelas { border: 0; padding: 0; margin: 12px 0 8px; }
+.parcelas legend { font-weight: 600; margin-bottom: 8px; }
+.parcelas-opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.parcelas-opcoes .pilula { position: relative; min-width: 52px; justify-content: center; }
+.parcelas-opcoes .pilula input { position: absolute; opacity: 0; pointer-events: none; }
+.parcelas-opcoes .pilula:has(input:focus-visible) { outline: 3px solid var(--ms-acao); outline-offset: 2px; }
+.parcela-detalhe { margin: 10px 0 4px; font-weight: 600; }
+.parcelas-tabela { margin: 4px 0 8px; }
+.parcelas-tabela summary { cursor: pointer; color: var(--ms-acao); }

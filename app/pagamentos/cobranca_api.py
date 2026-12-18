@@ -6,6 +6,11 @@ A aplicação fala com a API só por este contrato:
   pelo txid (PUT /cob/{txid}). Levanta ``RecusaDaApi`` (4xx) ou
   ``FalhaTemporaria`` (timeout, 5xx).
 - ``cancelar(txid)``: cancela o Pix ainda não pago.
+- ``criar_link(referencia, valor, parcelas, expira_em, retorno, descricao)`` →
+  ``{"id": "...", "url": "..."}``: link de pagamento do C6 para o cartão
+  (HU-054), sempre com ``juros_por=loja`` e ``parcelas_fixas``. Idempotente pela
+  referência (``Idempotency-Key``). O comprador digita o cartão no site do banco.
+- ``cancelar_link(id_link)``: cancela o link ainda não pago.
 
 ``ApiSimulada`` atende desenvolvimento, testes e demonstração: gera um código
 Pix no formato do BR Code, sem banco. O pagamento simulado entra pelo mesmo
@@ -74,6 +79,15 @@ class ApiSimulada:
 
     def cancelar(self, txid):
         self.cancelados.append(txid)
+
+    def criar_link(self, referencia, valor, parcelas, expira_em, retorno, descricao=""):
+        # Sem banco: o "link" leva direto à página de retorno, onde fica o "Simular pagamento".
+        self.criados[referencia] = valor
+        separador = "&" if "?" in retorno else "?"
+        return {"id": f"SIM-{referencia}", "url": f"{retorno}{separador}simulado=1"}
+
+    def cancelar_link(self, id_link):
+        self.cancelados.append(id_link)
 
 
 class ApiCobranca:
@@ -145,6 +159,33 @@ class ApiCobranca:
         if not copia_e_cola:
             raise FalhaTemporaria("Cobranca-API não devolveu o copia e cola")
         return {"copia_e_cola": copia_e_cola}
+
+    def criar_link(self, referencia, valor, parcelas, expira_em, retorno, descricao=""):
+        """``POST /checkout``: link do C6 com as parcelas escolhidas na tela de compra (HU-054).
+
+        ``valor`` já traz o acréscimo calculado acima do "sem juros até"; por isso o
+        link sai com ``juros_por=loja`` e ``parcelas_fixas``: o comprador não muda as
+        parcelas no banco. Sem ``pagador``: o C6 exigiria o endereço completo.
+        """
+        corpo = {
+            "tenant_id": self.tenant_id, "provider": "on", "banco": self.banco, "account_config": {},
+            "checkout": {
+                "valor": f"{valor:.2f}", "tipo": "credito", "parcelas": parcelas, "juros_por": "loja",
+                "parcelas_fixas": True, "descricao": descricao[:140] or None, "expira_em": expira_em.isoformat(),
+                "redirect_url": retorno, "external_reference_id": referencia,
+            },
+        }
+        dados = self._chamar("POST", "/checkout", corpo, chave_idempotencia=referencia)
+        if not dados.get("id") or not dados.get("url"):
+            raise FalhaTemporaria("Cobranca-API não devolveu o link de pagamento")
+        return {"id": str(dados["id"]), "url": dados["url"]}
+
+    def cancelar_link(self, id_link):
+        """``DELETE /checkout/{id}``. Roda depois do commit: falha só vai para o log."""
+        try:
+            self._chamar("DELETE", f"/checkout/{urllib.parse.quote(id_link)}", consulta=self._consulta())
+        except (RecusaDaApi, FalhaTemporaria) as erro:
+            log.warning("cancelar link %s falhou: %s", id_link, erro)
 
     def registrar_credenciais(self, credenciais):
         """``POST /credenciais``: as credenciais vão uma única vez; volta o token ``bapi_`` e o certificado."""

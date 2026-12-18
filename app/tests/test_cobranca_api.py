@@ -30,7 +30,7 @@ class Gateway(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(bruto)
 
-    do_POST = do_PATCH = _responder
+    do_POST = do_PATCH = do_DELETE = _responder
 
     def log_message(self, *args):
         pass
@@ -102,6 +102,43 @@ class Cancelar(ComGateway):
         Gateway.respostas = [(500, {"detail": "erro"})]
         with self.assertLogs("pagamentos.cobranca_api", "WARNING"):
             self.api.cancelar("T")
+
+
+class LinkDoCartao(ComGateway):
+    """HU-054: POST /checkout com parcelas fixas e juros pela loja; DELETE /checkout/{id} ao expirar."""
+
+    def test_cria_o_link_com_parcelas_fixas_e_devolve_id_e_url(self):
+        Gateway.respostas = [(201, {"id": "ck_123", "url": "https://pay.c6.test/ck_123", "status": "pendente"})]
+        vence = timezone.now() + timedelta(minutes=15)
+        r = self.api.criar_link("REF42", Decimal("91.12"), 7, vence, "https://loja.test/pedido/42/pagamento/?retorno=1",
+                                "Pedido 42 · ingressos")
+        self.assertEqual(r, {"id": "ck_123", "url": "https://pay.c6.test/ck_123"})
+        c = Gateway.chamadas[0]
+        self.assertEqual((c["metodo"], c["caminho"]), ("POST", "/checkout"))
+        self.assertEqual(c["cabecalhos"]["Idempotency-Key"], "REF42")
+        self.assertEqual((c["corpo"]["provider"], c["corpo"]["banco"]), ("on", "c6"))
+        ck = c["corpo"]["checkout"]
+        self.assertEqual((ck["valor"], ck["tipo"], ck["parcelas"], ck["juros_por"], ck["parcelas_fixas"]),
+                         ("91.12", "credito", 7, "loja", True))
+        self.assertEqual(ck["redirect_url"], "https://loja.test/pedido/42/pagamento/?retorno=1")
+        self.assertEqual(ck["external_reference_id"], "REF42")
+        self.assertEqual(ck["expira_em"], vence.isoformat())
+        self.assertNotIn("pagador", ck)
+
+    def test_sem_url_e_falha_temporaria_e_4xx_e_recusa(self):
+        vence = timezone.now() + timedelta(minutes=15)
+        Gateway.respostas = [(201, {"id": "ck_1", "status": "pendente"})]
+        with self.assertRaises(FalhaTemporaria):
+            self.api.criar_link("R", Decimal("80"), 1, vence, "https://loja.test/")
+        Gateway.respostas = [(422, {"detail": "parcelas acima do permitido"})]
+        with self.assertRaises(RecusaDaApi):
+            self.api.criar_link("R", Decimal("80"), 1, vence, "https://loja.test/")
+
+    def test_cancela_o_link_pelo_delete(self):
+        Gateway.respostas = [(200, {"id": "ck_123", "status": "baixado"})]
+        self.api.cancelar_link("ck_123")
+        c = Gateway.chamadas[0]
+        self.assertEqual((c["metodo"], c["caminho"]), ("DELETE", "/checkout/ck_123?tenant_id=expressar&provider=on&banco=c6"))
 
 
 class RegistrarCredenciais(ComGateway):

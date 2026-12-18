@@ -42,6 +42,8 @@ class Cobranca(ModeloBase):
     id_externo = models.CharField(max_length=80, unique=True, help_text="txid do Pix, id do link ou do boleto")
     pix_copia_e_cola = models.TextField(blank=True)
     link_pagamento = models.URLField(max_length=500, blank=True)
+    id_link = models.CharField(max_length=80, blank=True, db_index=True,
+                               help_text="Cartão: id do link no banco, que vem no aviso checkout.*")
     linha_digitavel = models.CharField(max_length=60, blank=True, help_text="Boleto, Release 2")
     expira_em = models.DateTimeField()
     situacao = models.CharField(max_length=10, choices=Situacao.choices, default=Situacao.CRIANDO)

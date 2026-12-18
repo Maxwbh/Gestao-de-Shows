@@ -10,7 +10,7 @@
   </form>
   {% elif pedido.situacao == "pago_apos_expirar" %}
   <h1>Pagamento recebido após o prazo</h1>
-  <p>O Pix do pedido #{{ pedido.numero }} chegou depois do prazo. A produtora vai entrar em contato para emitir os ingressos ou devolver o valor.</p>
+  <p>O pagamento{% if pedido.meio_pagamento == "cartao" %} no cartão{% else %} Pix{% endif %} do pedido #{{ pedido.numero }} chegou depois do prazo. A produtora vai entrar em contato para emitir os ingressos ou devolver o valor.</p>
   {% else %}
   <h1>Pedido #{{ pedido.numero }}</h1>
   <p>Este pedido foi {{ pedido.get_situacao_display|lower }}.</p>

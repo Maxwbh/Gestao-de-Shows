@@ -10,7 +10,7 @@
   </div>
   <p class="apoio">{% for i in linhas %}{% ifchanged i.sessao_id %}{% if not forloop.first %} · {% endif %}{{ i.sessao.evento.nome }}, {{ i.sessao.inicio|date:"d/m/Y H:i" }}{% endifchanged %}{% endfor %} · {{ linhas|length }} ingresso{{ linhas|length|pluralize }}</p>
   {% if p.situacao == "aguardando" %}
-    <p>Pague o Pix até {{ p.pagamento_expira_em|time:"H:i" }}. <a class="botao" href="{% url 'pedidos:pagamento' p.numero %}">Ver o Pix</a></p>
+    {% if p.meio_pagamento == "cartao" %}<p>Pague no cartão até {{ p.pagamento_expira_em|time:"H:i" }}. <a class="botao" href="{% url 'pedidos:pagamento' p.numero %}">Ver o pagamento</a></p>{% else %}<p>Pague o Pix até {{ p.pagamento_expira_em|time:"H:i" }}. <a class="botao" href="{% url 'pedidos:pagamento' p.numero %}">Ver o Pix</a></p>{% endif %}
   {% else %}
     <p>Finalize até {{ p.reserva_expira_em|time:"H:i" }}. <a class="botao" href="{% url 'pedidos:participantes' p.numero %}">Continuar o pedido</a></p>
   {% endif %}

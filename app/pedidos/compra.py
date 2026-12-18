@@ -8,6 +8,7 @@ nas regras de venda (HU-112), gravados no pedido.
 """
 import secrets
 from datetime import timedelta
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import IntegrityError, transaction
 from django.db.models import Count, F, Sum
@@ -204,6 +205,120 @@ def gerar_pix(pedido, api, agora):
     Pedido.objects.filter(pk=pedido.pk).update(meio_pagamento="pix")
     try:
         return pagamentos.gerar_pix(pedido, api, agora, prazo_para_pagar=prazo), None
+    except pagamentos.RecusaDaApi:
+        return None, "recusa"
+    except pagamentos.FalhaTemporaria:
+        return None, "falha"
+
+
+# --- Cartão pelo link do C6 (HU-054) ---
+
+def conta_cartao(venda="ingressos"):
+    """A conta de recebimento, se o cartão estiver ativo para a venda (só no C6, HU-007); senão None."""
+    conta = ContaRecebimento.objects.filter(pk=1).first()
+    ativo = conta and conta.situacao == ContaRecebimento.Situacao.CONECTADA and conta.banco == "c6" \
+        and getattr(conta, f"{venda}_cartao")
+    return conta if ativo else None
+
+
+def _brl(valor):
+    return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def opcoes_parcelas(valor, conta):
+    """1x até o máximo: "6× de R$ 13,33 sem juros" ou "7× de R$ 13,02 · total R$ 91,12 (acréscimo de 13,90%)" (CDC).
+
+    Acima do "sem juros até", o total vem das taxas do contrato C6 (``configuracoes.conta.calcular``).
+    """
+    from configuracoes.conta import calcular
+
+    centavo = Decimal("0.01")
+    opcoes = []
+    for n in range(1, conta.cartao_parcelas_max + 1):
+        if n <= conta.cartao_sem_juros_ate:
+            parcela = (valor / n).quantize(centavo, ROUND_HALF_UP)
+            opcoes.append({"n": n, "total": valor, "acrescimo": Decimal("0"), "parcela": parcela, "sem_juros": True,
+                           "texto": f"{n}× de {_brl(parcela)} sem juros" if n > 1 else f"1× de {_brl(valor)} (à vista)"})
+            continue
+        taxas = [Decimal(str(t)) for t in (conta.cartao_taxa_base, conta.cartao_adicional_por_parcela, conta.cartao_tarifa_por_venda)]
+        c = calcular(valor, n, *taxas, conta.cartao_repassar_tarifa)
+        if c is None:
+            continue
+        pct = f"{c.acrescimo:.2f}".replace(".", ",")
+        opcoes.append({"n": n, "total": c.total, "acrescimo": c.total - valor, "parcela": c.parcela, "sem_juros": False,
+                       "texto": f"{n}× de {_brl(c.parcela)} · total {_brl(c.total)} (acréscimo de {pct}%)"})
+    return opcoes
+
+
+def ler_parcelas(texto, opcoes):
+    try:
+        n = int(texto)
+    except (TypeError, ValueError):
+        return None
+    return next((o for o in opcoes if o["n"] == n), None)
+
+
+def contexto_meios(pedido, venda, pix_ok):
+    """O que ``_meios.html`` precisa: parcelas do cartão (ou None), textos e o prazo para pagar."""
+    from configuracoes.conta import texto_parcelamento
+
+    conta = conta_cartao(venda) if pedido.total else None
+    opcoes = opcoes_parcelas(pedido.total, conta) if conta else None
+    contexto = {"pix_disponivel": pix_ok, "cartao": opcoes, "total": pedido.total,
+                "minutos_pagar": int(prazos()[1].total_seconds() // 60), "parcelas_escolhidas": 1}
+    if conta:
+        maximo, sem_juros = conta.cartao_parcelas_max, min(conta.cartao_sem_juros_ate, conta.cartao_parcelas_max)
+        contexto["parcelamento"] = texto_parcelamento(maximo)
+        partes = []
+        if sem_juros:
+            partes.append("à vista sem juros" if sem_juros == 1 else f"até {sem_juros}x sem juros")
+        if maximo > sem_juros:
+            partes.append(f"até {maximo}x")
+        contexto["resumo_cartao"] = " · ".join(partes)
+        faixas = []
+        if sem_juros:
+            faixas.append("1x sem juros" if sem_juros == 1 else f"1x a {sem_juros}x sem juros")
+        if maximo > sem_juros:
+            de = sem_juros + 1
+            faixas.append(f"{de}x com acréscimo" if de == maximo else f"{de}x a {maximo}x com acréscimo")
+        contexto["resumo_parcelas"] = "; ".join(faixas)
+    return contexto
+
+
+def numero_parcelas(post):
+    texto = post.get("parcelas") or "1"
+    return int(texto) if texto.isdigit() else 1
+
+
+def pagar(pedido, post, venda, pix_ok, api, agora, retorno):
+    """Botão de pagar (B06, K04). Devolve (cobrança, erro, meio).
+
+    ``erro``: "recusa" ou "falha" da API, "indisponivel" (meio desligado) ou "parcelas" (número inválido).
+    """
+    meio = "pix" if post.get("acao") == "pix" else post.get("meio") or ("pix" if pix_ok else "cartao")
+    if meio == "cartao":
+        conta = conta_cartao(venda)
+        if conta is None or not pedido.total:
+            return None, "indisponivel", meio
+        opcao = ler_parcelas(post.get("parcelas") or "1", opcoes_parcelas(pedido.total, conta))
+        if opcao is None:
+            return None, "parcelas", meio
+        cobranca, erro = gerar_cartao(pedido, api, agora, opcao, retorno, venda)
+        return cobranca, erro, meio
+    if not pix_ok:
+        return None, "indisponivel", "pix"
+    cobranca, erro = gerar_pix(pedido, api, agora)
+    return cobranca, erro, "pix"
+
+
+def gerar_cartao(pedido, api, agora, opcao, retorno, venda="ingressos"):
+    """Devolve (cobrança ou None, erro ou None), como ``gerar_pix``. ``opcao`` vem de ``opcoes_parcelas``."""
+    _, prazo = prazos()
+    Pedido.objects.filter(pk=pedido.pk).update(meio_pagamento="cartao")
+    descricao = f"Pedido {pedido.numero} · {'kits' if venda == 'kits' else 'ingressos'}"
+    try:
+        return pagamentos.gerar_cartao(pedido, api, agora, opcao["n"], opcao["acrescimo"], retorno,
+                                       prazo_para_pagar=prazo, descricao=descricao), None
     except pagamentos.RecusaDaApi:
         return None, "recusa"
     except pagamentos.FalhaTemporaria:

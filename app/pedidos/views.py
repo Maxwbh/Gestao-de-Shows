@@ -191,7 +191,7 @@ def pagamento(request, numero):
     if pedido.situacao == Pedido.Situacao.RESERVADO and not compra.participantes_completos(pedido):
         return redirect("pedidos:participantes", numero=numero)
     agora = timezone.now()
-    erro_pix = None
+    erro_pix, escolha = None, {}
     if request.method == "POST":
         acao = request.POST.get("acao")
         if acao == "voltar" and pedido.situacao == Pedido.Situacao.RESERVADO:
@@ -216,18 +216,25 @@ def pagamento(request, numero):
                 return redirect("pedidos:pedido", numero=numero)
             messages.error(request, "Não foi possível confirmar: o total não é R$ 0,00 ou a reserva venceu.")
             return redirect("pedidos:pagamento", numero=numero)
-        if acao == "pix":
-            if not compra.pix_disponivel():
-                messages.error(request, "Pagamento indisponível no momento. Tente mais tarde.")
+        if acao in ("pix", "pagar"):
+            retorno = request.build_absolute_uri(reverse("pedidos:pagamento", args=[numero]) + "?retorno=1")
+            cobranca, erro_pix, meio = compra.pagar(pedido, request.POST, "ingressos", compra.pix_disponivel(), obter_api(), agora, retorno)
+            if erro_pix in ("indisponivel", "parcelas"):
+                messages.error(request, "Pagamento indisponível no momento. Tente mais tarde." if erro_pix == "indisponivel"
+                               else "Escolha o número de parcelas.")
                 return redirect("pedidos:pagamento", numero=numero)
-            _, erro_pix = compra.gerar_pix(pedido, obter_api(), agora)
             if erro_pix is None:
+                if meio == "cartao" and cobranca.situacao == "criada":
+                    return redirect(cobranca.link_pagamento)
                 return redirect("pedidos:pagamento", numero=numero)
             pedido.refresh_from_db()
+            escolha = {"meio_escolhido": meio, "meio_erro": meio, "parcelas_escolhidas": compra.numero_parcelas(request.POST)}
         if acao == "simular" and simulacao_ligada():
             compra.simular_pagamento(pedido, agora)
             return redirect("pedidos:pedido", numero=numero)
-    return render(request, "pedidos/pagamento.html", _contexto_pagamento(pedido, erro_pix))
+    contexto = _contexto_pagamento(pedido, erro_pix) | escolha
+    contexto["retorno"] = bool(request.GET.get("retorno"))
+    return render(request, "pedidos/pagamento.html", contexto)
 
 
 def _contexto_pagamento(pedido, erro_pix=None):
@@ -236,9 +243,10 @@ def _contexto_pagamento(pedido, erro_pix=None):
     qr = None
     if cobranca and cobranca.pix_copia_e_cola:
         qr = segno.make(cobranca.pix_copia_e_cola, error="m").svg_inline(scale=5, title="QR Code do Pix")
-    return {
+    return compra.contexto_meios(pedido, "ingressos", compra.pix_disponivel()) | {
         "pedido": pedido, "linhas": _linhas(pedido), "cobranca": cobranca, "qr": qr, "erro_pix": erro_pix,
-        "pix_disponivel": compra.pix_disponivel(), "simular": simulacao_ligada(), "passo": 3, "passos": _passos(pedido),
+        "meio_erro": cobranca.meio if cobranca else "", "acao_secundaria": "voltar", "rotulo_secundario": "Voltar",
+        "simular": simulacao_ligada(), "passo": 3, "passos": _passos(pedido),
         "pode_cupom": pode_cupom, "cupons": compra.cupons_do_pedido(pedido) if pode_cupom else [],
         "url_situacao": reverse("pedidos:situacao", args=[pedido.numero]),
         "url_pagamento": reverse("pedidos:pagamento", args=[pedido.numero]),
@@ -254,7 +262,9 @@ def situacao(request, numero):
         resposta["HX-Redirect"] = reverse("pedidos:pedido", args=[numero]) if pedido.situacao == Pedido.Situacao.CONFIRMADO \
             else reverse("pedidos:pagamento", args=[numero])
         return resposta
-    return render(request, "pedidos/_pix.html", _contexto_pagamento(pedido))
+    contexto = _contexto_pagamento(pedido)
+    cartao = contexto["cobranca"] and contexto["cobranca"].meio == "cartao"
+    return render(request, "pedidos/_cartao.html" if cartao else "pedidos/_pix.html", contexto)
 
 
 def _marcar_email(pedido, linhas):

@@ -5,7 +5,7 @@
 <p class="apoio">Os cupons dos seus kits. Cada uso vale 1 ingresso Inteira na sessão que você escolher; o ingresso com QR Code aparece em Meus ingressos depois da compra.</p>
 {% for p in pendentes %}
 <p class="aviso aviso-warning" role="status">Pedido de kit #{{ p.numero }} {% if p.situacao == "aguardando" %}aguardando pagamento{% else %}reservado{% endif %}.
-  <a href="{% url 'pedidos:kit_pedido' p.numero %}">{% if p.situacao == "aguardando" %}Ver o Pix{% else %}Continuar o pagamento{% endif %}</a></p>
+  <a href="{% url 'pedidos:kit_pedido' p.numero %}">{% if p.situacao == "aguardando" %}{% if p.meio_pagamento == "cartao" %}Ver o pagamento{% else %}Ver o Pix{% endif %}{% else %}Continuar o pagamento{% endif %}</a></p>
 {% endfor %}
 {% for k in kits %}
 <section class="cartao kit-cartao" aria-labelledby="mk-{{ k.item.pk }}">

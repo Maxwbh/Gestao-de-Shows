@@ -592,8 +592,10 @@ class AvisoAssinado(Comprador):
     def test_nao_liquidado_ou_banco_discorda_e_ignorado(self):
         pedido, txid = self.com_pix()
         for corpo in (self.liquidado(txid, status="pendente"), self.liquidado(txid, confirmado=False),
-                      self.liquidado(txid, event="checkout.atualizado"), {"event": "duplicado", "raw": {"banco": "c6"}}):
+                      self.liquidado(txid, event="cobranca.atualizada"), {"event": "duplicado", "raw": {"banco": "c6"}}):
             self.assertEqual(self.enviar(corpo).json(), {"resultado": "ignorado"})
+        # checkout.* procura o id do link do cartão (HU-054): o txid de um Pix não é link.
+        self.assertEqual(self.enviar(self.liquidado(txid, event="checkout.atualizado")).status_code, 404)
         self.assertFalse(AvisoPagamento.objects.exists())
         pedido.refresh_from_db()
         self.assertEqual(pedido.situacao, Pedido.Situacao.AGUARDANDO_PAGAMENTO)

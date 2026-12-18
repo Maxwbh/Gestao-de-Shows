@@ -203,7 +203,12 @@ const [base, saida] = process.argv.slice(2);
   await tela('APP-24-participantes');
   await c.click('button[value=pagar]');
   await tela('APP-25-pagamento');
-  await c.click('button[value=pix]');
+  // Cartão pelo link do C6 (HU-054): parcelas com o total e o acréscimo antes de pagar.
+  await c.check('input[name=meio][value=cartao]');
+  await c.click('label.pilula:has(input[name=parcelas][value="7"])');
+  await tela('APP-66-pagamento-cartao');
+  await c.check('input[name=meio][value=pix]');
+  await c.click('button[value=pagar]');
   await tela('APP-26-pix');
   await c.click('button[value=simular]');
   await tela('APP-27-compra-confirmada');
@@ -229,10 +234,30 @@ const [base, saida] = process.argv.slice(2);
   await c.click('button[value=continuar]');
   await c.check('input[name^=politica-]');
   await c.click('button[value=pagar]');
-  await c.click('button[value=pix]');
+  await c.check('input[name=meio][value=cartao]');
+  await c.click('label.pilula:has(input[name=parcelas][value="3"])');
+  await tela('APP-66-celular-pagamento-cartao');
+  await c.check('input[name=meio][value=pix]');
+  await c.click('button[value=pagar]');
   await tela('APP-29-celular-pix');
   await c.goto(base + '/meus-ingressos/');
   await tela('APP-28-celular-meus-ingressos');
+
+  // Cartão (HU-054): 1 Inteira em 8x; o banco simulado devolve à página de retorno, que espera o aviso.
+  await c.setViewportSize({ width: 1280, height: 800 });
+  await c.goto(base + '/');
+  await c.click('text=Mostra de Dança Contemporânea Expressar');
+  await c.locator('.linha-qtd input').nth(0).fill('1');
+  await c.click('.quadro-compra button.botao-largo');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
+  await c.check('input[name^=politica-]');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await c.check('input[name=meio][value=cartao]');
+  await c.click('label.pilula:has(input[name=parcelas][value="8"])');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await tela('APP-67-cartao-retorno');
+  await c.click('button[value=simular]');
+  await c.setViewportSize({ width: 360, height: 800 });
 
   // Celular: ingresso para entrada (do primeiro pedido, já emitido).
   await c.goto(base + '/meus-ingressos/');
@@ -357,7 +382,8 @@ const [base, saida] = process.argv.slice(2);
   await c.check('input[name=aceite]');
   await tela('APP-58-comprar-kit');
   await c.click('button[value=continuar]');
-  await c.click('button[value=pix]');
+  await c.check('input[name=meio][value=pix]');
+  await c.click('button[value=pagar]');
   await tela('APP-59-kit-pix');
   await c.click('button[value=simular]');
   await tela('APP-60-kit-pago');
@@ -373,6 +399,7 @@ const [base, saida] = process.argv.slice(2);
   await c.check('input[name^=politica-]');
   await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
   await tela('APP-64-confirmar-ingresso-gratuito');
+
 
   // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
   const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
