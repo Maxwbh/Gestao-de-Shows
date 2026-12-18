@@ -57,7 +57,7 @@ Todos ficam em [`canvas/`](canvas/). Os de telas vêm primeiro; os de DER e UML,
 
 ## Observações
 
-- Todas as telas do administrador usam o mesmo menu: Eventos · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações. O mapa menu × telas × HUs está nas [histórias de usuário](../docs/planejamento/historias/README.md#mapa-da-administração-menu--telas--hus).
+- Todas as telas do administrador usam o mesmo menu: Eventos · Portaria · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações. Os menus do administrador e do comprador (Eventos · Meus kits · Meus ingressos · Carrinho) e o título da Portaria usam os mesmos ícones Lucide da aplicação, sempre com o texto (atributo `data-ico`, desenhado por CSS); no celular, o menu do comprador fica só com o texto. O mapa menu × telas × HUs está nas [histórias de usuário](../docs/planejamento/historias/README.md#mapa-da-administração-menu--telas--hus).
 
 - Os arquivos `*.dc.html` são componentes do canvas de design (marcação `{{ }}`, `sc-for`, `sc-if` e uma classe `DCLogic`). Fora do canvas, o [`canvas/support.js`](canvas/support.js) desenha cada quadro com o renderizador de [`capturas/runtime.js`](capturas/runtime.js); por isso a pasta `prototipo` precisa ser baixada inteira.
 - Data e hora sempre em **dd/mm/aaaa hh:mm** (24 h; só data: dd/mm/aaaa), como na aplicação ([requisitos não funcionais](../docs/planejamento/requisitos-nao-funcionais.md)). No protótipo autônomo, os campos de data são de texto com máscara, não os campos nativos do navegador (17/12/2026).
