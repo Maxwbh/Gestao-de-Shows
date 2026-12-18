@@ -155,10 +155,10 @@ def linha(kit, agora, inteira):
     agg = vendas.aggregate(n=Count("pk"), pago=Sum("valor_final"),
                            sem_cobranca=Count("pk", filter=Q(pedido__origem=Pedido.Origem.SEM_COBRANCA)))
     usos = []
-    for item in kit.itens.all():
+    for n, item in enumerate(kit.itens.all(), 1):
         c = Cupom.objects.filter(item_kit=item).exclude(situacao=Cupom.Situacao.FINALIZADO).aggregate(
             n=Count("pk"), feitos=Sum("usos_feitos"), limite=Sum("limite_usos"))
-        usos.append({"item": item, "texto": texto_item(item.tipo_desconto, item.valor_desconto, item.usos),
+        usos.append({"item": item, "n": n, "texto": texto_item(item.tipo_desconto, item.valor_desconto, item.usos),
                      "cupons": c["n"], "feitos": c["feitos"] or 0,
                      "total": None if item.usos is None else (c["limite"] or 0)})
     venda, motivo = a_venda(kit, agora)

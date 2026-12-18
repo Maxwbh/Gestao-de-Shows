@@ -17,7 +17,7 @@
 <form method="post" class="kit-form" novalidate>
   {% csrf_token %}
   <input type="hidden" name="n_itens" value="{{ f.itens|length }}">
-  <div class="kit-colunas">
+  <div class="kit-colunas{% if revisao %} kit-colunas-revisao{% endif %}">
     <div>
       {% if revisao %}
       <section class="cartao-secao kit-revisao" aria-labelledby="titulo-revisao">
@@ -31,7 +31,8 @@
             </dl></section>
           <section><h3>Cupons</h3>
             <dl class="leitura-linhas">
-              <div><dt>Cupons</dt><dd>{{ resumo.cupons }} por kit: {{ resumo.composicao }}</dd></div>
+              <div><dt>Cupons</dt><dd>Gera {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }} por kit: {{ resumo.composicao }}</dd></div>
+              <div><dt>Códigos</dt><dd><code>{{ resumo.codigo }}</code>, 1 por cupom e kit vendido</dd></div>
               {% if resumo.maximo %}<div><dt>Desconto máx.</dt><dd>{{ resumo.maximo }} por kit</dd></div>{% endif %}
             </dl></section>
           <section><h3>Períodos</h3>
@@ -41,6 +42,7 @@
               <div><dt>Uso</dt><dd>{{ resumo.uso }}</dd></div>
             </dl></section>
         </div>
+        {% if resumo.a_definir %}<p class="aviso aviso-warning">Com desconto a definir, a venda de ingressos não abre até você definir em Kits.</p>{% endif %}
         <details class="mais-opcoes">
           <summary>Como funcionam os cupons</summary>
           <p class="apoio">Cada kit comprado gera códigos próprios para o comprador. Quem tem o código compra ingressos Inteira com a própria conta e informa o código em cada Inteira: cada ingresso gasta 1 uso. Os usos podem ser gastos em várias compras até acabar; pedido não pago devolve os usos. Usos não feitos até o fim das vendas expiram. Reembolso do kit só se nenhum uso foi feito.</p>
@@ -49,6 +51,7 @@
         <p class="linha-botoes">
           <button class="botao" name="acao" value="salvar">Salvar kit</button>
           <button class="botao-secundario" name="acao" value="voltar">Voltar e ajustar</button>
+          <a class="link-limpar" href="{% url 'eventos:kits' evento.pk %}">Cancelar</a>
         </p>
       </section>
       {% endif %}
@@ -57,8 +60,10 @@
         <ul>{% for k, e in erros.items %}<li>{{ e }}</li>{% endfor %}</ul></div>
       {% endif %}
 
+      {# Na revisão, o formulário fica oculto (os valores seguem no envio) e a revisão é o único resumo (lote 3). #}
+      <div class="kit-etapas"{% if revisao %} hidden{% endif %}>
       <section class="cartao-secao">
-        <h2>Dados do kit</h2>
+        <h2>1. Dados do kit</h2>
         <div class="grade-2">
           <div class="campo">
             <label for="nome">Nome do kit</label>
@@ -88,7 +93,7 @@
       </section>
 
       <section class="cartao-secao">
-        <h2>Composição</h2>
+        <h2>2. Cupons</h2>
         <p class="apoio">Cada linha é 1 cupom por kit vendido, com os usos da linha; cada uso vale 1 ingresso Inteira, em qualquer sessão.</p>
         {% if not com_vendas %}
         <p class="linha-botoes kit-exemplos">
@@ -129,7 +134,7 @@
       </section>
 
       <section class="cartao-secao">
-        <h2>Validade</h2>
+        <h2>3. Validade</h2>
         <div class="grade-2">
           <fieldset class="kit-periodo"{% if com_vendas %} disabled{% endif %}>
             <legend>Período de venda do kit</legend>
@@ -149,8 +154,10 @@
         </div>
         <p class="apoio"><small>Usos não feitos até o fim das vendas expiram, sem reembolso nem crédito. Reembolso de kit: só do kit inteiro e só se nenhum uso foi feito.</small></p>
       </section>
+      </div>
     </div>
 
+    {% if not revisao %}
     <aside class="cartao-secao kit-resumo" aria-label="Resumo do kit">
       <h2>Resumo do kit</h2>
       <p class="kit-destaque"><strong>Gera {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }} por kit</strong><br><small>{{ resumo.composicao }} · cada uso vale 1 Inteira, em qualquer sessão</small></p>
@@ -165,6 +172,7 @@
       {% endif %}
       <p><a class="botao-secundario botao-largo" href="{% url 'eventos:kits' evento.pk %}">Cancelar</a></p>
     </aside>
+    {% endif %}
   </div>
 </form>
 

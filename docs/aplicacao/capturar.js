@@ -60,6 +60,8 @@ const [base, saida] = process.argv.slice(2);
 
   await p.goto(`${base}/painel/eventos/${festival}/assistente/3/`);
   await foto('APP-07-ingresso');
+  // Com ingresso salvo, os modelos ficam recolhidos em "Adicionar outro ingresso a partir de um modelo".
+  await p.click('.modelos-dobra > summary');
   await p.click('button[value=modelo-inteira_meia]');
   await foto('APP-08-ingresso-modelo');
   await p.fill('#preco_inteira', '');
@@ -310,17 +312,19 @@ const [base, saida] = process.argv.slice(2);
   await p.fill('#preco', '150,00');
   await p.fill('#quantidade', '30');
   await p.fill('#descricao', '5 ingressos gratuitos e mais 10 com desconto');
+  await foto('APP-53-kit-formulario');
   await p.click('button[value=revisar]');
   await p.waitForSelector('text=Revisão antes de salvar');
   await foto('APP-53-kit-novo');
   await p.click('button[value=salvar]');
+  await p.click('.kit-mais summary');
   await p.click('a:has-text("Emitir sem cobrança")');
   await p.fill('#email', 'maria@exemplo.test');
   await p.click('button:has-text("Continuar")');
   await foto('APP-56-kit-emitir');
   await p.click('button:has-text("Confirmar emissão")');
   await foto('APP-54-kits-do-evento');
-  await p.click('a:has-text("Definir desconto")');
+  await p.click('a:has-text("Resolver pendência")');
   await p.click('button.pilula[value="20"]');
   await foto('APP-55-kit-definir-desconto');
 

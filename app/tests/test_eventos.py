@@ -290,6 +290,8 @@ class AssistenteNasTelas(Base):
         tela = self.client.get(reverse("eventos:data_e_local", args=[e.pk]))
         self.assertContains(tela, 'value="20/12/2030"')
         self.assertContains(tela, 'value="520"')
+        # O limite de venda diz quais sessões afeta (lote 3).
+        self.assertContains(tela, "Vale para as 2 sessões neste local: 19/12/2030 16:30, 20/12/2030 16:30.")
 
     def test_nome_vazio_mostra_erro_no_campo(self):
         r = self.client.post(reverse("eventos:novo"), {"nome": "", "acao": "proximo"})
@@ -396,7 +398,7 @@ class RevisaoUxBasicoEDataELocal(Base):
         self.assertContains(tela, 'value="520"')
         self.assertContains(tela, '<details class="mais-opcoes" open>')
         r = self.post_sessoes(e, [{"data": "2030-12-19", "inicio": "16:30", "local": self.unifemm.pk}], {self.unifemm: "650"})
-        self.assertContains(r, 'aria-invalid="true" aria-describedby="cap-')
+        self.assertContains(r, f'aria-describedby="cap-{self.unifemm.pk}-erro cap-{self.unifemm.pk}-sessoes" aria-invalid="true"')
         self.assertContains(r, '<details class="sessao-item" open>')
 
 

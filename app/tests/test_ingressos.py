@@ -178,6 +178,14 @@ class EtapaIngressoNaTela(ComSessoes):
         self.assertContains(tela, "Ingressos do evento (1)")
         self.assertContains(tela, "Inteira R$ 80,00 · Meia R$ 40,00 (4 tipos)")
         self.assertContains(tela, "Sem limite")
+        # Com ingresso salvo, ele vem primeiro: modelos recolhidos, Editar à vista, Duplicar e Excluir em Mais ações.
+        corpo = tela.content.decode()
+        self.assertIn("Adicionar outro ingresso a partir de um modelo", corpo)
+        self.assertNotIn('<p class="rotulo">Modelos</p>', corpo)
+        self.assertLess(corpo.index(">Editar<"), corpo.index("Mais ações"))
+        self.assertLess(corpo.index("Mais ações"), corpo.index(">Duplicar<"))
+        self.assertContains(tela, "Limite de meia-entrada")
+        self.assertContains(tela, "Capacidade da sessão")
 
     def test_erros_voltam_no_formulario(self):
         dados = {**self.form(preco_inteira="", quantidade_por_sessao="700"), "acao": "salvar-ingresso", "tem_meia": "1"}

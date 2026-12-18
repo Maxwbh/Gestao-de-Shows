@@ -14,7 +14,7 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Modelos Gratuito, Inteira + Meia e Só inteira: preenchem o formulário e nada é salvo sem Salvar ingresso. Em 10/12/2026: a etapa começa com `Configurar ingressos` ou `Configurar depois`; cada modelo diz o que carrega; o formulário mostra o essencial e o resto fica em Mais opções; com o formulário aberto, o botão principal é `Salvar ingresso e continuar`.
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Modelos Gratuito, Inteira + Meia e Só inteira: preenchem o formulário e nada é salvo sem Salvar ingresso. Em 10/12/2026: a etapa começa com `Configurar ingressos` ou `Configurar depois`; cada modelo diz o que carrega; o formulário mostra o essencial e o resto fica em Mais opções; com o formulário aberto, o botão principal é `Salvar ingresso e continuar`. Em 18/12/2026: com ingresso salvo, os modelos ficam recolhidos em "Adicionar outro ingresso a partir de um modelo".
 
 <a href="../../../imagens/aplicacao/APP-08-ingresso-modelo.png"><img src="../../../imagens/aplicacao/APP-08-ingresso-modelo.png" alt="Modelo Inteira + Meia aplicado" width="720"></a>
 <a href="../../../imagens/aplicacao/APP-32-ingresso-agora-ou-depois.png"><img src="../../../imagens/aplicacao/APP-32-ingresso-agora-ou-depois.png" alt="Configurar ingressos ou Configurar depois" width="720"></a>

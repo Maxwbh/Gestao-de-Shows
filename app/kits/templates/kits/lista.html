@@ -43,35 +43,46 @@
 </nav>
 
 {% for li in linhas %}
-<section class="cartao-secao kit-linha">
-  <div class="titulo-com-selo">
-    <h3>{{ li.kit.nome }}</h3>
-    <p>
-      {% if li.a_venda %}<span class="selo selo-aberta">À venda</span>{% elif li.kit.pausado %}<span class="selo">Pausado</span>{% else %}<span class="selo">Venda fechada</span>{% endif %}
-      {% if li.pendentes %}<span class="selo selo-conta-nao_testada">Desconto pendente</span>{% endif %}
-    </p>
+{# Kit, situação, preço, vendidos e pendência numa leitura; Resolver pendência junto ao motivo (lote 3). #}
+<section class="cartao-secao kit-linha" aria-labelledby="kit-{{ li.kit.pk }}">
+  <div class="kit-linha-topo">
+    <h3 id="kit-{{ li.kit.pk }}">{{ li.kit.nome }}</h3>
+    {% if pode_gerir %}<a class="botao-secundario" href="{% url 'eventos:kit_editar' evento.pk li.kit.pk %}">{% if li.com_vendas %}Ver vendas e nome{% else %}Editar{% endif %}<span class="oculto"> {{ li.kit.nome }}</span></a>{% endif %}
   </div>
-  {% if not li.a_venda and li.motivo and not li.kit.pausado %}<p class="apoio">{{ li.motivo }}</p>{% endif %}
-  <p>{{ li.composicao }}</p>
-  <p class="apoio">Preço {{ li.preco }} · {{ li.vendidos }} de {{ li.kit.quantidade_disponivel }} vendidos{% if li.sem_cobranca %} ({{ li.sem_cobranca }} sem cobrança){% endif %} · {{ li.pago }} pagos{% if li.maximo %} · desconto máximo por kit {{ li.maximo }}{% endif %}</p>
-  {% if li.usos %}
-  <ul class="kit-usos">
-    {% for u in li.usos %}
-    <li>Cupom {{ forloop.counter }}: {{ u.texto }} — {% if u.cupons %}{{ u.feitos }}{% if u.total is not None %} de {{ u.total }}{% endif %} usos em {{ u.cupons }} cupo{{ u.cupons|pluralize:"m,ns" }}{% else %}nenhum gerado ainda{% endif %}
-      {% if u.item.tipo_desconto == "a_definir" and pode_gerir %} · <a href="{% url 'eventos:kit_definir' evento.pk li.kit.pk u.item.pk %}">Definir desconto</a>{% endif %}
-    </li>
-    {% endfor %}
-  </ul>
+  <dl class="kit-fatos">
+    <div><dt>Situação</dt><dd>{% if li.a_venda %}<span class="selo selo-aberta">À venda</span>{% elif li.kit.pausado %}<span class="selo">Pausado</span>{% else %}<span class="selo">Venda fechada</span>{% endif %}
+      {% if not li.a_venda and li.motivo and not li.kit.pausado %}<small class="apoio">{{ li.motivo }}</small>{% endif %}</dd></div>
+    <div><dt>Preço</dt><dd>{{ li.preco }}</dd></div>
+    <div><dt>Vendidos</dt><dd>{{ li.vendidos }} de {{ li.kit.quantidade_disponivel }}{% if li.sem_cobranca %} <small class="apoio">{{ li.sem_cobranca }} sem cobrança</small>{% endif %}<small class="apoio">{{ li.pago }} pagos</small></dd></div>
+    <div><dt>Pendência</dt><dd>{% if li.pendentes %}<span class="selo selo-conta-nao_testada">Desconto a definir</span>{% else %}<span class="apoio">Nenhuma</span>{% endif %}</dd></div>
+  </dl>
+  {% if li.pendentes %}
+  <div class="aviso aviso-warning kit-pendencia">
+    <p><strong>{% for u in li.pendentes %}{% if not forloop.first %} e {% endif %}Cupom {{ u.n }}{% endfor %} com desconto a definir.</strong> A venda de ingressos não abre enquanto o desconto não for definido.</p>
+    {% if pode_gerir %}<a class="botao" href="{% url 'eventos:kit_definir' evento.pk li.kit.pk li.pendentes.0.item.pk %}">Resolver pendência<span class="oculto"> de {{ li.kit.nome }}</span></a>{% endif %}
+  </div>
   {% endif %}
-  {% if li.pendentes %}<p class="aviso aviso-warning">A venda de ingressos não abre enquanto este kit tiver desconto a definir.</p>{% endif %}
+  <details class="kit-cupons">
+    <summary>Cupons do kit: {{ li.composicao }}</summary>
+    <ul class="kit-usos">
+      {% for u in li.usos %}
+      <li>Cupom {{ u.n }}: {{ u.texto }} — {% if u.cupons %}{{ u.feitos }}{% if u.total is not None %} de {{ u.total }}{% endif %} usos em {{ u.cupons }} cupo{{ u.cupons|pluralize:"m,ns" }}{% else %}nenhum gerado ainda{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% if li.maximo %}<p class="apoio">Desconto máximo por kit: {{ li.maximo }}</p>{% endif %}
+  </details>
   {% if pode_gerir %}
-  <form method="post" class="linha-botoes">
+  <form method="post" class="kit-mais">
     {% csrf_token %}
-    <a class="botao-secundario" href="{% url 'eventos:kit_editar' evento.pk li.kit.pk %}">{% if li.com_vendas %}Ver vendas e nome{% else %}Editar{% endif %}</a>
-    {% if li.kit.pausado %}<button class="botao-secundario" name="acao" value="retomar-{{ li.kit.pk }}">Retomar venda</button>
-    {% else %}<button class="botao-secundario" name="acao" value="pausar-{{ li.kit.pk }}">Pausar venda</button>{% endif %}
-    <button class="botao-secundario" name="acao" value="duplicar-{{ li.kit.pk }}">Duplicar</button>
-    <a class="botao-secundario" href="{% url 'eventos:kit_emitir' evento.pk li.kit.pk %}">Emitir sem cobrança</a>
+    <details class="mais-acoes">
+      <summary class="botao-secundario">Mais ações<span class="oculto"> de {{ li.kit.nome }}</span></summary>
+      <div class="mais-acoes-lista">
+        {% if li.kit.pausado %}<button name="acao" value="retomar-{{ li.kit.pk }}">Retomar venda</button>
+        {% else %}<button name="acao" value="pausar-{{ li.kit.pk }}">Pausar venda</button>{% endif %}
+        <button name="acao" value="duplicar-{{ li.kit.pk }}">Duplicar</button>
+        <a href="{% url 'eventos:kit_emitir' evento.pk li.kit.pk %}">Emitir sem cobrança</a>
+      </div>
+    </details>
   </form>
   {% endif %}
 </section>

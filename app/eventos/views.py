@@ -382,6 +382,8 @@ def data_e_local(request, pk):
             "valor": capacidades.get(str(lc.pk)) or str(lc.capacidade_maxima),
             "erro": erros.get(f"capacidade-{lc.pk}"),
             "alterado": (capacidades.get(str(lc.pk)) or str(lc.capacidade_maxima)) != str(lc.capacidade_maxima),
+            # Sessões afetadas pelo limite deste local (lote 3).
+            "sessoes": [f"{li['data']} {li['inicio']}".strip() for li in linhas if li["local"] == str(lc.pk) and li["data"]],
         }
         for lc in usados
     ]

@@ -14,7 +14,7 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Etapa 3 Ingresso: lista com criar, editar, duplicar, excluir (sem vendas) e reordenar; quantidade por sessão limitada à capacidade; período de vendas; visível ou oculto; resumo por sessão. Os status Em breve, Vendas encerradas e Esgotado dependem da página do evento, ainda não pronta.
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Etapa 3 Ingresso: lista com criar, editar, duplicar, excluir (sem vendas) e reordenar; quantidade por sessão limitada à capacidade; período de vendas; visível ou oculto; resumo por sessão. Em 18/12/2026 (lote 3): o ingresso salvo vem primeiro, com `Editar` à vista e `Duplicar`/`Excluir` em `Mais ações`; o resumo por sessão separa capacidade da sessão, limite de venda e limite de meia-entrada. Os status Em breve, Vendas encerradas e Esgotado dependem da página do evento, ainda não pronta.
 
 <a href="../../../imagens/aplicacao/APP-08-ingresso-modelo.png"><img src="../../../imagens/aplicacao/APP-08-ingresso-modelo.png" alt="Etapa Ingresso com o modelo Inteira + Meia" width="720"></a>
 <a href="../../../imagens/aplicacao/APP-09-ingresso-erros.png"><img src="../../../imagens/aplicacao/APP-09-ingresso-erros.png" alt="Etapa Ingresso com erros" width="720"></a>

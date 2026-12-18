@@ -62,7 +62,7 @@ class Cadastro(ComKits):
         self.assertTrue(RegistroAuditoria.objects.filter(acao="kit.criar", evento=self.e).exists())
         r = self.client.get(self.url())
         self.assertContains(r, "Kit Família")
-        self.assertContains(r, "0 de 40 vendidos")
+        self.assertContains(r, "<dt>Vendidos</dt><dd>0 de 40")
         self.assertContains(r, "Venda fechada")  # venda de kits do evento fechada
 
     def test_validacoes(self):
@@ -96,7 +96,13 @@ class Cadastro(ComKits):
         _, kit = self.criar(**{"tipo-1": "a_definir", "valor-1": ""})
         self.assertEqual(kit.itens.last().tipo_desconto, "a_definir")
         self.assertIn("Kit Família com desconto a definir", publicacao.requisitos_venda(self.e, JanelaVenda.Tipo.INGRESSOS))
-        self.assertContains(self.client.get(self.url()), "Desconto pendente")
+        lista = self.client.get(self.url())
+        self.assertContains(lista, "Desconto pendente")
+        # Resolver pendência fica junto ao motivo e leva a definir o desconto do cupom pendente (lote 3).
+        item = kit.itens.last()
+        self.assertContains(lista, "com desconto a definir.</strong>")
+        self.assertContains(lista, reverse("eventos:kit_definir", args=[self.e.pk, kit.pk, item.pk]))
+        self.assertContains(lista, "Resolver pendência")
 
     def test_kit_com_vendas_so_muda_o_nome(self):
         _, kit = self.criar()
@@ -164,7 +170,7 @@ class Emitir(ComKits):
         self.assertIn("5 usos", mail.outbox[0].body)
         self.assertTrue(RegistroAuditoria.objects.filter(acao="kit.emitir_sem_cobranca").exists())
         r = self.client.get(self.url())
-        self.assertContains(r, "1 de 40 vendidos (1 sem cobrança)")
+        self.assertContains(r, "1 de 40 <small class=\"apoio\">1 sem cobrança</small>")
         self.assertContains(r, "0 de 5 usos em 1 cupom")
 
     def test_esgotado_nao_emite(self):

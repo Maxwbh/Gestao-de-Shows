@@ -15,6 +15,8 @@
       <button class="botao-secundario opcao-grande" name="acao" value="depois"><strong>Configurar depois</strong><span>Siga para a revisão e publique a página para divulgar. A venda de ingressos fica fechada até você cadastrar um ingresso.</span></button>
     </div>
     {% else %}
+    {# Na criação, os modelos vêm primeiro; com ingresso salvo, ele tem a prioridade e os modelos ficam recolhidos (lote 3). #}
+    {% if not linhas %}
     <p class="apoio">Escolha um modelo: ele preenche o formulário e você revisa e salva.
       <span class="selo">Vale igual para todas as sessões</span></p>
 
@@ -25,6 +27,9 @@
       {% endfor %}
       <button class="modelo" name="acao" value="novo"><strong>Em branco</strong><small>Sem meia-entrada; ligue se precisar</small></button>
     </div>
+    {% else %}
+    <p class="apoio"><span class="selo">Vale igual para todas as sessões</span></p>
+    {% endif %}
 
     <section class="caixa" aria-labelledby="lista-titulo">
       <div class="caixa-topo">
@@ -39,14 +44,30 @@
         <div class="linha-botoes">
           {% if not forloop.first %}<button class="botao-secundario" name="acao" value="subir-{{ li.tipo.pk }}" aria-label="Subir {{ li.tipo.nome }}">↑</button>{% endif %}
           {% if not forloop.last %}<button class="botao-secundario" name="acao" value="descer-{{ li.tipo.pk }}" aria-label="Descer {{ li.tipo.nome }}">↓</button>{% endif %}
-          <button class="botao-secundario" name="acao" value="editar-{{ li.tipo.pk }}">Editar</button>
-          <button class="botao-secundario" name="acao" value="duplicar-{{ li.tipo.pk }}">Duplicar</button>
-          {% if not li.vendas %}<button class="botao-secundario perigo" name="acao" value="excluir-{{ li.tipo.pk }}">Excluir</button>{% endif %}
+          <button class="botao-secundario" name="acao" value="editar-{{ li.tipo.pk }}">Editar<span class="oculto"> {{ li.tipo.nome }}</span></button>
+          <details class="mais-acoes">
+            <summary class="botao-secundario">Mais ações<span class="oculto"> de {{ li.tipo.nome }}</span></summary>
+            <div class="mais-acoes-lista">
+              <button name="acao" value="duplicar-{{ li.tipo.pk }}">Duplicar</button>
+              {% if not li.vendas %}<button class="perigo" name="acao" value="excluir-{{ li.tipo.pk }}">Excluir</button>{% endif %}
+            </div>
+          </details>
         </div>
       </div>
       {% empty %}
       <p class="apoio">Nenhum ingresso ainda. Escolha um modelo acima.</p>
       {% endfor %}
+      {% if linhas and not editando %}
+      <details class="modelos-dobra"{% if modelo %} open{% endif %}>
+        <summary>Adicionar outro ingresso a partir de um modelo</summary>
+        <div class="modelos">
+          {% for m in modelos %}
+          <button class="modelo" name="acao" value="modelo-{{ m.chave }}"{% if modelo == m.nome %} aria-pressed="true"{% endif %}><strong>{{ m.nome }}</strong><small>{{ m.descricao }}</small></button>
+          {% endfor %}
+          <button class="modelo" name="acao" value="novo"><strong>Em branco</strong><small>Sem meia-entrada; ligue se precisar</small></button>
+        </div>
+      </details>
+      {% endif %}
     </section>
 
     {% if form %}
@@ -166,7 +187,7 @@
       {% if resumo %}
       <div class="tabela-rolagem">
       <table class="tabela">
-        <thead><tr><th>Sessão</th><th>Local</th><th>Capacidade</th><th>Ingressos à venda</th><th>Meias (máx.)</th></tr></thead>
+        <thead><tr><th scope="col">Sessão</th><th scope="col">Local</th><th scope="col">Capacidade da sessão</th><th scope="col">Limite de venda</th><th scope="col">Limite de meia-entrada</th></tr></thead>
         <tbody>
         {% for r in resumo %}
           <tr><td>{{ r.sessao.inicio|date:"d/m/Y H:i" }}</td><td>{{ r.local.nome }}</td><td>{{ r.capacidade }}</td><td>{{ r.a_venda }}</td><td>{{ r.meias }}</td></tr>
@@ -174,7 +195,12 @@
         </tbody>
       </table>
       </div>
-      <p class="apoio">Cada sessão tem o próprio estoque. Inteira e Meia dividem os mesmos lugares, sem lugar marcado. A venda para quando chega a capacidade da sessão ou o máximo de Meias, o que vier primeiro.</p>
+      <dl class="legenda-resumo">
+        <div><dt>Capacidade da sessão</dt><dd>lugares do evento no local, definidos em Data e local.</dd></div>
+        <div><dt>Limite de venda</dt><dd>soma das quantidades por sessão dos ingressos, até a capacidade.</dd></div>
+        <div><dt>Limite de meia-entrada</dt><dd>máximo de Meias por sessão, dentro do limite de venda (— quando não há meia).</dd></div>
+      </dl>
+      <p class="apoio">Cada sessão tem o próprio estoque. Inteira e Meia dividem os mesmos lugares, sem lugar marcado. A venda para no que vier primeiro: capacidade, limite de venda ou limite de meia-entrada.</p>
       {% else %}
       <p class="apoio">Cadastre as sessões na etapa Data e local para ver o resumo.</p>
       {% endif %}

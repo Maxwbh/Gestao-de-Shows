@@ -111,8 +111,9 @@
         <p class="capacidade-local"><strong>{{ c.local.nome }}</strong><br><span class="apoio">Capacidade máxima do local: {{ c.local.capacidade_maxima }} lugares</span></p>
         <div class="campo">
           <label for="cap-{{ c.local.pk }}">Limite de venda deste evento</label>
-          <span class="capacidade-campo"><input id="cap-{{ c.local.pk }}" name="capacidade-{{ c.local.pk }}" value="{{ c.valor }}" inputmode="numeric" size="6" {% if c.erro %}aria-invalid="true" aria-describedby="cap-{{ c.local.pk }}-erro"{% endif %}> lugares por sessão</span>
+          <span class="capacidade-campo"><input id="cap-{{ c.local.pk }}" name="capacidade-{{ c.local.pk }}" value="{{ c.valor }}" inputmode="numeric" size="6" aria-describedby="{% if c.erro %}cap-{{ c.local.pk }}-erro {% endif %}cap-{{ c.local.pk }}-sessoes" {% if c.erro %}aria-invalid="true"{% endif %}> lugares por sessão</span>
           {% if c.erro %}<p class="erro" id="cap-{{ c.local.pk }}-erro">{{ c.erro }}</p>{% endif %}
+          {% if c.sessoes %}<p class="apoio capacidade-sessoes" id="cap-{{ c.local.pk }}-sessoes">Vale para {% if c.sessoes|length == 1 %}a sessão{% else %}as {{ c.sessoes|length }} sessões{% endif %} neste local: {{ c.sessoes|join:", " }}.</p>{% endif %}
         </div>
       </div>
       {% endfor %}

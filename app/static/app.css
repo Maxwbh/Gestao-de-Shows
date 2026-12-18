@@ -589,3 +589,35 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 @media (max-width: 480px) { .filtros-eventos { grid-template-columns: minmax(0, 1fr); } }
 .tabela-eventos th[scope=row] small { font-weight: 400; }
 .tabela-eventos .data-sessao { white-space: nowrap; }
+
+/* Kits do evento (lote 3): kit, situação, preço, vendidos e pendência; Resolver pendência junto ao motivo. */
+.kit-linha { display: grid; gap: 12px; }
+.kit-linha-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.kit-linha-topo h3 { margin: 0; }
+.kit-fatos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.kit-fatos > div { min-width: 0; }
+.kit-fatos dt { font-size: .85rem; color: var(--ms-apoio); }
+.kit-fatos dd { margin: 2px 0 0; font-weight: 600; color: var(--ms-tinta); }
+.kit-fatos dd small { display: block; font-weight: 400; }
+.kit-pendencia { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.kit-pendencia p { margin: 0; flex: 1 1 280px; }
+.kit-cupons summary { cursor: pointer; color: var(--ms-acao); }
+.kit-cupons .kit-usos { margin: 8px 0; }
+.kit-mais .mais-acoes { display: inline-block; }
+.kit-mais .mais-acoes-lista { left: 0; right: auto; }
+.mais-acoes-lista button { font: inherit; text-align: left; padding: 10px 14px; border: 0; background: none; color: var(--ms-tinta); cursor: pointer; }
+.mais-acoes-lista button:hover { background: var(--ms-nevoa); }
+@media (max-width: 720px) { .kit-fatos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kit-colunas-revisao { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+
+/* Etapa Ingresso (lote 3): ingresso salvo primeiro, ações secundárias agrupadas, limites distintos no resumo. */
+.item-ingresso .mais-acoes { display: inline-block; }
+.mais-acoes-lista button.perigo { color: var(--ms-erro); }
+.modelos-dobra { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ms-linha); }
+.modelos-dobra > summary { cursor: pointer; color: var(--ms-acao); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.modelos-dobra .modelos { margin-top: 8px; }
+.legenda-resumo { display: grid; gap: 4px; margin: 12px 0 0; font-size: .95em; }
+.legenda-resumo > div { display: flex; gap: 6px; flex-wrap: wrap; }
+.legenda-resumo dt { font-weight: 600; color: var(--ms-tinta); }
+.legenda-resumo dt::after { content: ":"; }
+.legenda-resumo dd { margin: 0; color: var(--ms-apoio); }
