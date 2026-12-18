@@ -574,3 +574,18 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .cep-falha { background: #FFF4E0; color: #6B3E00; }
 #cep-retorno .erro { margin-top: 6px; }
 @media (max-width: 560px) { .grupo-local { padding: 16px; } .grade-cidade { grid-template-columns: minmax(0, 1fr) 96px; } }
+
+/* Meus eventos (lote 2): filtros de situação e período e próxima sessão com a quantidade. */
+.filtros-eventos { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 12px; align-items: end; margin: 12px 0 8px; }
+.filtros-eventos .campo { margin: 0; }
+.filtros-eventos input, .filtros-eventos select { width: 100%; }
+.filtro-acoes { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.link-limpar { white-space: nowrap; }
+.filtro-resumo { margin: 0 0 12px; }
+.tabela-eventos th[scope=row] { font-weight: 600; color: var(--ms-tinta); background: none; }
+.tabela-eventos small { display: block; }
+.tabela-eventos .celula-acao { text-align: right; white-space: nowrap; }
+@media (max-width: 900px) { .filtros-eventos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .filtro-busca { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .filtros-eventos { grid-template-columns: minmax(0, 1fr); } }
+.tabela-eventos th[scope=row] small { font-weight: 400; }
+.tabela-eventos .data-sessao { white-space: nowrap; }

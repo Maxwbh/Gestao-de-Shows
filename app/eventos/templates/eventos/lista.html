@@ -5,37 +5,51 @@
   <h1>Meus eventos</h1>
   <a class="botao" href="{% url 'eventos:novo' %}">Criar evento</a>
 </div>
-<form method="get" class="busca" role="search">
-  <label for="q" class="oculto">Buscar evento ou local</label>
-  <input type="search" id="q" name="q" value="{{ q }}" placeholder="Buscar evento ou local">
-  <button class="botao-secundario">Buscar</button>
+<form method="get" class="filtros-eventos" role="search" aria-label="Buscar e filtrar eventos">
+  <div class="campo filtro-busca"><label for="q">Evento ou local</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="Buscar evento ou local"></div>
+  <div class="campo"><label for="situacao">Situação</label>
+    <select id="situacao" name="situacao"><option value="">Todas</option>
+      {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if valor == filtro.situacao %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="periodo">Período</label>
+    <select id="periodo" name="periodo">
+      {% for valor, rotulo in periodos %}<option value="{{ valor }}" {% if valor == filtro.periodo %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></div>
+  <div class="filtro-acoes">
+    <button class="botao-secundario">Filtrar</button>
+    {% if filtrado %}<a class="link-limpar" href="{% url 'eventos:lista' %}?limpar=1">Limpar filtros</a>{% endif %}
+  </div>
 </form>
+{% if filtrado %}<p class="apoio filtro-resumo" role="status">{{ linhas|length }} evento{{ linhas|length|pluralize }} com estes filtros. A busca fica guardada ao abrir um evento e voltar.</p>{% endif %}
 {% if linhas %}
 <div class="tabela-rolagem">
-<table class="tabela">
-  <thead><tr><th>Evento</th><th>Sessões</th><th>Local</th><th>Status</th><th>Ações</th></tr></thead>
+<table class="tabela tabela-eventos">
+  <thead><tr><th scope="col">Evento</th><th scope="col">Próxima sessão</th><th scope="col">Local</th><th scope="col">Situação</th><th scope="col"><span class="oculto">Ação</span></th></tr></thead>
   <tbody>
   {% for li in linhas %}
     <tr>
-      <td>{{ li.evento.nome }}
-        {% if li.evento.status == "rascunho" %}<br><small class="apoio">Parou em: {{ li.etapa }} · salvo em {{ li.evento.atualizado_em|date:"d/m/Y H:i" }}</small>{% endif %}
-      </td>
-      <td>{% for s in li.sessoes %}{{ s.inicio|date:"d/m/Y H:i" }}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="apoio">Data e local a definir</span>{% endfor %}</td>
+      <th scope="row"><span class="evento-nome">{{ li.evento.nome }}</span>
+        {% if li.evento.status == "rascunho" %}<small class="apoio">Parou em: {{ li.etapa }} · salvo em {{ li.evento.atualizado_em|date:"d/m/Y H:i" }}</small>{% endif %}
+      </th>
+      <td>{% if li.proxima %}<span class="data-sessao">{{ li.proxima.inicio|date:"d/m/Y H:i" }}</span>
+            <small class="apoio">{% if li.outras_futuras %}+ {{ li.outras_futuras }} sess{{ li.outras_futuras|pluralize:"ão,ões" }} · {{ li.total_sessoes }} no total{% elif li.total_sessoes == 1 %}Sessão única{% else %}Última · {{ li.total_sessoes }} no total{% endif %}</small>
+          {% elif li.ultima %}<span class="apoio">Última: <span class="data-sessao">{{ li.ultima.inicio|date:"d/m/Y H:i" }}</span></span>
+            <small class="apoio">{{ li.total_sessoes }} sess{{ li.total_sessoes|pluralize:"ão,ões" }}, todas passadas</small>
+          {% else %}<span class="apoio">Data e local a definir</span>{% endif %}</td>
       <td>{{ li.locais|join:", "|default:"—" }}</td>
       <td><span class="selo selo-{{ li.evento.status }}">{{ li.evento.get_status_display }}</span>
-        {% if li.evento.status == "rascunho" and li.evento.publicar_em %}<br><small class="apoio">Publica em {{ li.evento.publicar_em|date:"d/m/Y H:i" }}</small>{% endif %}</td>
-      <td>
+        {% if li.evento.status == "rascunho" and li.evento.publicar_em %}<small class="apoio">Publica em {{ li.evento.publicar_em|date:"d/m/Y H:i" }}</small>{% endif %}</td>
+      <td class="celula-acao">
         {% if li.evento.status == "rascunho" %}
-          <a class="botao-secundario" href="{{ li.continuar }}">Continuar rascunho</a>
-        {% else %}<a class="botao-secundario" href="{{ li.continuar }}">Painel do evento</a>{% endif %}
+          <a class="botao-secundario" href="{{ li.continuar }}">Continuar rascunho<span class="oculto"> de {{ li.evento.nome }}</span></a>
+        {% else %}<a class="botao-secundario" href="{{ li.continuar }}">Painel do evento<span class="oculto"> de {{ li.evento.nome }}</span></a>{% endif %}
       </td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
-{% elif q %}
-<p>Nenhum evento encontrado para “{{ q }}”.</p>
+{% elif filtrado %}
+<p>Nenhum evento com estes filtros{% if q %} para “{{ q }}”{% endif %}. <a href="{% url 'eventos:lista' %}?limpar=1">Limpar filtros</a></p>
 {% else %}
 <p>Nenhum evento ainda. Use <strong>Criar evento</strong> para começar pelo assistente.</p>
 {% endif %}

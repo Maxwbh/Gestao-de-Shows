@@ -31,6 +31,10 @@ const [base, saida] = process.argv.slice(2);
   await p.fill('#id_password', 'senha-demo-123');
   await p.click('button[type=submit]');
   await foto('APP-02-meus-eventos');
+  // Filtros de situação e período; a busca fica guardada e é limpa antes de seguir.
+  await p.goto(base + '/painel/eventos/?q=&situacao=publicado&periodo=proximos');
+  await foto('APP-02-meus-eventos-filtros');
+  await p.goto(base + '/painel/eventos/?limpar=1');
 
   const festival = await evento('Festival Expressar 2026');
   await p.goto(`${base}/painel/eventos/${festival}/assistente/1/`);

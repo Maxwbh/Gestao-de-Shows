@@ -20,9 +20,11 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Assistente com as quatro etapas, `Pré-visualizar` no topo, Voltar, Salvar e sair, Próximo; Meus eventos leva de volta à etapa em que o rascunho parou. Falta o salvamento automático ([HU-141](HU-141-salvamento-automatico-de-rascunho.md)). Em 10/12/2026, a etapa Ingresso passou a começar com `Configurar ingressos` ou `Configurar depois`, que leva direto à revisão.
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Assistente com as quatro etapas, `Pré-visualizar` no topo, Voltar, Salvar e sair, Próximo; Meus eventos leva de volta à etapa em que o rascunho parou. Falta o salvamento automático ([HU-141](HU-141-salvamento-automatico-de-rascunho.md)). Em 10/12/2026, a etapa Ingresso passou a começar com `Configurar ingressos` ou `Configurar depois`, que leva direto à revisão. Em 18/12/2026, Meus eventos passou a mostrar a próxima sessão e a quantidade, com filtros de situação e período e a busca guardada ao voltar de um evento.
 
 <a href="../../../imagens/aplicacao/APP-02-meus-eventos.png"><img src="../../../imagens/aplicacao/APP-02-meus-eventos.png" alt="Meus eventos" width="720"></a>
+
+<a href="../../../imagens/aplicacao/APP-02-meus-eventos-filtros.png"><img src="../../../imagens/aplicacao/APP-02-meus-eventos-filtros.png" alt="Meus eventos filtrado por situação e período" width="720"></a>
 <a href="../../../imagens/aplicacao/APP-12-revisar.png"><img src="../../../imagens/aplicacao/APP-12-revisar.png" alt="Etapa Revisar e publicar" width="720"></a>
 <!-- /app -->
 

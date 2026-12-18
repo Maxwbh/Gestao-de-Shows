@@ -398,3 +398,51 @@ class RevisaoUxBasicoEDataELocal(Base):
         r = self.post_sessoes(e, [{"data": "2030-12-19", "inicio": "16:30", "local": self.unifemm.pk}], {self.unifemm: "650"})
         self.assertContains(r, 'aria-invalid="true" aria-describedby="cap-')
         self.assertContains(r, '<details class="sessao-item" open>')
+
+
+class MeusEventosFiltros(Base):
+    """Meus eventos, lote 2: próxima sessão + quantidade, filtros de situação e período, busca guardada."""
+
+    def setUp(self):
+        super().setUp()
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        agora = timezone.now()
+        self.futuro = self.evento("Festival futuro")
+        el = EventoLocal.objects.create(evento=self.futuro, local=self.unifemm, capacidade=100)
+        for dias in (-3, 10, 60):
+            Sessao.objects.create(evento_local=el, inicio=agora + timedelta(days=dias))
+        self.passado = self.evento("Recital passado")
+        el = EventoLocal.objects.create(evento=self.passado, local=self.unifemm, capacidade=100)
+        Sessao.objects.create(evento_local=el, inicio=agora - timedelta(days=40))
+        self.sem_data = self.evento("Mostra sem data")
+        Evento.objects.filter(pk=self.passado.pk).update(status=Evento.Status.REALIZADO)
+        self.client.force_login(self.adm)
+        self.url = reverse("eventos:lista")
+
+    def nomes(self, **params):
+        r = self.client.get(self.url, params)
+        return {n for n in ("Festival futuro", "Recital passado", "Mostra sem data") if n in r.content.decode()}
+
+    def test_proxima_sessao_e_quantidade(self):
+        r = self.client.get(self.url)
+        self.assertContains(r, "+ 1 sessão · 3 no total")
+        self.assertContains(r, "1 sessão, todas passadas")
+        self.assertContains(r, "Data e local a definir")
+
+    def test_filtros_de_situacao_e_periodo(self):
+        self.assertEqual(self.nomes(situacao="realizado"), {"Recital passado"})
+        self.assertEqual(self.nomes(periodo="proximos"), {"Festival futuro"})
+        self.assertEqual(self.nomes(periodo="30dias"), {"Festival futuro"})
+        self.assertEqual(self.nomes(periodo="realizados"), {"Recital passado"})
+        self.assertEqual(self.nomes(periodo="sem_data"), {"Mostra sem data"})
+        self.assertEqual(self.nomes(situacao="inexistente"), {"Festival futuro", "Recital passado", "Mostra sem data"})
+
+    def test_busca_guardada_ao_voltar_e_limpar(self):
+        self.client.get(self.url, {"q": "festival", "periodo": "proximos"})
+        r = self.client.get(self.url)  # volta pelo menu ou pela trilha do painel
+        self.assertRedirects(r, self.url + "?q=festival&periodo=proximos")
+        self.assertRedirects(self.client.get(self.url, {"limpar": "1"}), self.url)
+        self.assertEqual(self.client.get(self.url).status_code, 200)

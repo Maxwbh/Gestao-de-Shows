@@ -59,9 +59,11 @@ Um perfil sem acesso à página (Financeiro, Portaria, membro suspenso ou compra
 
 ### Meus eventos
 
-Lista os eventos que o perfil pode ver, com sessões, local e status. O rascunho mostra a etapa em que parou e leva de volta a ela em `Continuar rascunho`; o agendado mostra quando será publicado; o publicado abre a revisão e as vendas. A busca procura por evento ou local.
+Lista os eventos que o perfil pode ver, com a próxima sessão e a quantidade ("+ 1 sessão · 2 no total", "Sessão única"; só com sessões passadas, a última), local e situação. O rascunho mostra a etapa em que parou e leva de volta a ela em `Continuar rascunho`; o agendado mostra quando será publicado; o publicado abre o painel do evento. A busca procura por evento ou local, com os filtros de situação e de período (a partir de hoje, próximos 30 dias, só passadas, data a definir). A busca e os filtros ficam guardados na sessão: ao abrir um evento e voltar (pelo menu ou pela trilha), a lista volta como estava; `Limpar filtros` desfaz.
 
-![Meus eventos com rascunhos e um evento publicado](../imagens/aplicacao/APP-02-meus-eventos.png)
+![Meus eventos com rascunhos e eventos publicados](../imagens/aplicacao/APP-02-meus-eventos.png)
+
+![Meus eventos filtrado por situação e período](../imagens/aplicacao/APP-02-meus-eventos-filtros.png)
 
 ### Assistente — 1. Básico
 
@@ -439,4 +441,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/imagens/aplicacao
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-67`, mais `APP-24-participantes-erro` e `APP-39-local-cep-nao-encontrado` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-67`, mais `APP-02-meus-eventos-filtros`, `APP-24-participantes-erro` e `APP-39-local-cep-nao-encontrado` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.

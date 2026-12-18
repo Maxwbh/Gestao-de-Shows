@@ -5,6 +5,7 @@ As telas funcionam sem JavaScript: cada botão envia o formulário com uma ``aca
 e a tela volta com o que foi digitado. O HTMX entra depois, só
 para evitar recarregar a página inteira.
 """
+from datetime import timedelta
 from urllib.parse import urlencode
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -52,26 +53,68 @@ def _acao_com_alvo(acao):
     return acao, None
 
 
+PERIODOS = [("", "Qualquer data"), ("proximos", "A partir de hoje"), ("30dias", "Próximos 30 dias"),
+            ("realizados", "Só passadas"), ("sem_data", "Data a definir")]
+_FILTRO_SESSAO = "meus_eventos_filtro"
+
+
 @exige("eventos")
 def lista(request):
-    q = request.GET.get("q", "").strip()
+    """Meus eventos (HU-011): próxima sessão e quantidade, filtros de situação e período e busca guardada."""
+    campos = ("q", "situacao", "periodo")
+    if request.GET.get("limpar"):
+        request.session.pop(_FILTRO_SESSAO, None)
+        return redirect("eventos:lista")
+    if not any(k in request.GET for k in campos):
+        # Ao voltar de um evento (ou pelo menu), a lista volta com a busca e os filtros de antes.
+        guardado = request.session.get(_FILTRO_SESSAO)
+        if guardado:
+            return redirect(reverse("eventos:lista") + "?" + urlencode(guardado))
+    filtro = {k: request.GET.get(k, "").strip() for k in campos}
+    if filtro["situacao"] not in Evento.Status.values:
+        filtro["situacao"] = ""
+    if filtro["periodo"] not in dict(PERIODOS):
+        filtro["periodo"] = ""
+    ativo = {k: v for k, v in filtro.items() if v}
+    if ativo:
+        request.session[_FILTRO_SESSAO] = ativo
+    else:
+        request.session.pop(_FILTRO_SESSAO, None)
+
+    agora = timezone.now()
     eventos = eventos_visiveis(request.user, Evento.objects.all()).annotate(
         primeira=Min("locais__sessoes__inicio"), ultima=Max("locais__sessoes__inicio")
     )
-    if q:
-        eventos = eventos.filter(Q(nome__icontains=q) | Q(locais__local__nome__icontains=q)).distinct()
+    if filtro["q"]:
+        eventos = eventos.filter(Q(nome__icontains=filtro["q"]) | Q(locais__local__nome__icontains=filtro["q"])).distinct()
+    if filtro["situacao"]:
+        eventos = eventos.filter(status=filtro["situacao"])
+    periodo = filtro["periodo"]
+    if periodo == "proximos":
+        eventos = eventos.filter(ultima__gte=agora)
+    elif periodo == "30dias":
+        eventos = eventos.filter(locais__sessoes__inicio__gte=agora, locais__sessoes__inicio__lt=agora + timedelta(days=30)).distinct()
+    elif periodo == "realizados":
+        eventos = eventos.filter(ultima__lt=agora)
+    elif periodo == "sem_data":
+        eventos = eventos.filter(primeira__isnull=True)
     eventos = eventos.prefetch_related("locais__local", "locais__sessoes").order_by("-primeira", "-criado_em")
     linhas = []
     for e in eventos:
         sessoes = sorted((s for el in e.locais.all() for s in el.sessoes.all()), key=lambda s: s.inicio)
+        futuras = [s for s in sessoes if s.inicio >= agora]
         locais = sorted({el.local.nome for el in e.locais.all()})
         etapa = 4 if e.status != Evento.Status.RASCUNHO else min(max(e.etapa_assistente, 1), 4)
         rota = ["eventos:basico", "eventos:data_e_local", "eventos:ingresso", "eventos:revisar"][etapa - 1]
         if e.status != Evento.Status.RASCUNHO:
             rota = "eventos:painel"
-        linhas.append({"evento": e, "sessoes": sessoes, "locais": locais, "etapa": ETAPAS[etapa - 1],
-                       "continuar": reverse(rota, args=[e.pk])})
-    return render(request, "eventos/lista.html", {"linhas": linhas, "q": q, "menu": "eventos"})
+        linhas.append({"evento": e, "total_sessoes": len(sessoes), "proxima": futuras[0] if futuras else None,
+                       "outras_futuras": len(futuras) - 1 if futuras else 0, "ultima": sessoes[-1] if sessoes else None,
+                       "locais": locais, "etapa": ETAPAS[etapa - 1], "continuar": reverse(rota, args=[e.pk])})
+    return render(request, "eventos/lista.html", {
+        "linhas": linhas, "q": filtro["q"], "filtro": filtro, "filtrado": bool(ativo), "menu": "eventos",
+        "situacoes": Evento.Status.choices, "periodos": PERIODOS,
+    })
 
 
 @exige("eventos")

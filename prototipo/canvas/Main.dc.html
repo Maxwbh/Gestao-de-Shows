@@ -71,11 +71,14 @@ a{color:#1D4ED8}a:hover{color:#1E40AF}
       <div role="group" aria-label="Filtrar por status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><span style="font-size: 14px; color: #5F6C88; margin-right: 2px">Status</span>
         <sc-for list="{{ filtros }}" as="f" hint-placeholder-count="6"><button onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.label }}</button></sc-for>
       </div>
+      <div role="group" aria-label="Filtrar por período" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><span style="font-size: 14px; color: #5F6C88; margin-right: 2px">Período</span>
+        <sc-for list="{{ periodos }}" as="f" hint-placeholder-count="5"><button onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.label }}</button></sc-for>
+      </div>
     </div>
-    <p style="margin: 0 0 16px; font-size: 13px; color: #5F6C88">Rascunho → Publicado → Vendas encerradas → Realizado. Cancelado vale a partir de qualquer status.</p>
+    <p style="margin: 0 0 16px; font-size: 13px; color: #5F6C88">Rascunho → Publicado → Vendas encerradas → Realizado. Cancelado vale a partir de qualquer status. A busca e os filtros ficam guardados ao abrir um evento e voltar.</p>
 
     <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow: hidden">
-      <div style="display: grid; grid-template-columns: 88px minmax(0, 1fr) 170px 220px; gap: 16px; padding: 10px 16px; background: #F4F7FC; font-size: 13px; font-weight: 600; color: #5F6C88"><span></span><span>Evento</span><span>Status</span><span></span></div>
+      <div style="display: grid; grid-template-columns: 88px minmax(0, 1fr) 170px 220px; gap: 16px; padding: 10px 16px; background: #F4F7FC; font-size: 13px; font-weight: 600; color: #5F6C88"><span></span><span>Evento · próxima sessão</span><span>Status</span><span></span></div>
       <sc-for list="{{ eventos }}" as="e" hint-placeholder-count="5">
         <article style="display: grid; grid-template-columns: 88px minmax(0, 1fr) 170px 220px; gap: 16px; align-items: start; padding: 16px; border-top: 1px solid #DDE5F2">
           <div style="{{ e.capa }}">{{ e.capaTxt }}</div>
@@ -132,15 +135,22 @@ class Component extends DCLogic {
     const ST = { 'Rascunho': ['#F4F7FC', '#5F6C88'], 'Publicado': ['#E5F5EC', '#047857'], 'Vendas encerradas': ['#E6EDFA', '#1E3A8A'], 'Realizado': ['#FDE7DA', '#8A3A0E'], 'Cancelado': ['#FDECEA', '#B42318'] };
     // id, nome, dados, status, capa, ação; rascunhos: etapa atual (1–4), salvo às, falhou
     const E = [
-      { id: 'r1', nome: 'Festival Expressar 2027', meta: 'Sem data e sem local ainda · 2 imagens', st: 'Rascunho', capa: ['#1E3A8A', 'EXPR 2027'], et: 2, hora: '14:32', falha: false },
-      { id: 'r2', nome: 'Mostra de Inverno Expressar 2027', meta: '03/07/2027 19:00 · Sede da Expressar — Sala de espetáculos · 1 sessão, 120 lugares', st: 'Rascunho', capa: ['#0891B2', 'MOSTRA 2027'], et: 3, hora: s.salvoMostra, falha: s.falha },
-      { id: 'p1', nome: 'Festival Expressar 2026 — Além da Terra do Nunca', meta: '19/12/2026 e 20/12/2026 16:30 · UNIFEMM — Auditório principal', st: 'Publicado', capa: ['#0B1533', 'EXPR 2026'], pub: true, acao: 'Abrir painel', href: 'PainelEvento.dc.html' },
-      { id: 'c1', nome: 'Ensaio aberto Expressar', meta: '15/08/2026 10:00 · Sede da Expressar — Sala de espetáculos', st: 'Cancelado', capa: ['#94A3B8', 'ENSAIO'], info: 'Cancelado em 01/08/2026 · 38 pedidos reembolsados', acao: 'Abrir painel', href: 'PainelEvento.dc.html' },
-      { id: 'x1', nome: 'Festival Expressar 2025', meta: '13/12/2025 · UNIFEMM — Auditório principal', st: 'Realizado', capa: ['#CBD5E1', 'EXPR 2025'], info: '1.104 de 1.200 vendidos · 92%', acao: 'Relatório', href: 'Relatorios.dc.html' }
+      { id: 'r1', nome: 'Festival Expressar 2027', meta: 'Data e local a definir · 2 imagens', per: 'sem', st: 'Rascunho', capa: ['#1E3A8A', 'EXPR 2027'], et: 2, hora: '14:32', falha: false },
+      { id: 'r2', nome: 'Mostra de Inverno Expressar 2027', meta: 'Próxima sessão 03/07/2027 19:00 · 1 sessão · Sede da Expressar — Sala de espetáculos · 120 lugares', per: 'fut', st: 'Rascunho', capa: ['#0891B2', 'MOSTRA 2027'], et: 3, hora: s.salvoMostra, falha: s.falha },
+      { id: 'p1', nome: 'Festival Expressar 2026 — Além da Terra do Nunca', meta: 'Próxima sessão 19/12/2026 16:30 · + 1 sessão (2 no total) · UNIFEMM — Auditório principal', per: 'fut30', st: 'Publicado', capa: ['#0B1533', 'EXPR 2026'], pub: true, acao: 'Abrir painel', href: 'PainelEvento.dc.html' },
+      { id: 'c1', nome: 'Ensaio aberto Expressar', meta: 'Última sessão 15/08/2026 10:00 · 1 sessão, já passada · Sede da Expressar — Sala de espetáculos', per: 'pas', st: 'Cancelado', capa: ['#94A3B8', 'ENSAIO'], info: 'Cancelado em 01/08/2026 · 38 pedidos reembolsados', acao: 'Abrir painel', href: 'PainelEvento.dc.html' },
+      { id: 'x1', nome: 'Festival Expressar 2025', meta: 'Última sessão 13/12/2025 16:30 · 2 sessões, já passadas · UNIFEMM — Auditório principal', per: 'pas', st: 'Realizado', capa: ['#CBD5E1', 'EXPR 2025'], info: '1.104 de 1.200 vendidos · 92%', acao: 'Relatório', href: 'Relatorios.dc.html' }
     ];
     const btn = (primary) => 'display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:6px;font-weight:600;font-size:14px;text-decoration:none;' + (primary ? 'background:#1D4ED8;color:#FFFFFF' : 'border:1px solid #CBD5E1;color:#0B1533;background:#FFFFFF');
     const fSt = s.fSt || 'Todos';
-    const eventos = E.filter(e => fSt === 'Todos' || e.st === fSt).map(e => { const rasc = e.st === 'Rascunho';
+    // Período, a partir de hoje (18/12/2026): fut = sessões a partir de hoje, fut30 = nos próximos 30 dias, pas = só passadas, sem = data a definir
+    const PER = [['todos', 'Qualquer data', () => true], ['fut', 'A partir de hoje', e => e.per === 'fut' || e.per === 'fut30'], ['fut30', 'Próximos 30 dias', e => e.per === 'fut30'],
+      ['pas', 'Só passadas', e => e.per === 'pas'], ['sem', 'Data a definir', e => e.per === 'sem']];
+    const fPer = s.fPer || 'todos';
+    const perOk = PER.find(p => p[0] === fPer)[2];
+    const chip = (on) => 'min-height:40px;padding:0 12px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#1D4ED8' : '#CBD5E1') + ';background:' + (on ? '#E6EDFA' : '#FFFFFF') + ';color:' + (on ? '#1E3A8A' : '#0B1533') + ';font-weight:' + (on ? '600' : '500');
+    const periodos = PER.map(([k, rot]) => ({ label: rot, on: fPer === k ? 'true' : 'false', pick: () => this.setState({ fPer: k }), style: chip(fPer === k) }));
+    const eventos = E.filter(e => (fSt === 'Todos' || e.st === fSt) && perOk(e)).map(e => { const rasc = e.st === 'Rascunho';
       return { id: 'abre-' + e.id, nome: e.nome, meta: e.meta, status: e.st, rasc, pub: !!e.pub, info: e.info || '', hasInfo: !!e.info,
         badge: 'justify-self:start;display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + ST[e.st][0] + ';color:' + ST[e.st][1] + (rasc ? ';border:1px solid #DDE5F2' : ''),
         capa: 'height:56px;border-radius:6px;background:' + e.capa[0] + ';display:flex;align-items:flex-end;padding:6px;box-sizing:border-box;font-family:Inter,Arial,sans-serif;font-weight:700;color:#FFFFFF;font-size:11px;line-height:1.1',
@@ -160,7 +170,7 @@ class Component extends DCLogic {
     const partes = [['Página', 'publicada', '', true], ['Kits:', 'fechada', ' (20/09/2026–20/10/2026)', false], ['Ingressos:', 'aberta', ' desde 10/11/2026', true]]
       .map(([nome, estado, quando, ok], i) => ({ sep: i ? '· ' : '', nome, estado, quando, cor: ok ? 'color:#047857' : 'color:#0B1533' }));
     return {
-      eventos, filtros, vazio: eventos.length === 0, fLabel: fSt, partes,
+      eventos, filtros, periodos, vazio: eventos.length === 0, fLabel: fSt + (fPer === 'todos' ? '' : ' no período escolhido'), partes,
       falhaLabel: s.falha ? 'sim' : 'não',
       simularFalha: () => this.setState({ falha: !s.falha })
     };
