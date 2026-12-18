@@ -20,7 +20,8 @@ def calcular_desconto(tipo, valor, preco):
         return preco
     if tipo == "percentual":
         return min(preco, (preco * valor / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
-    if tipo == "valor_ingresso":
+    if tipo in ("valor_ingresso", "valor_pedido"):
+        # Por pedido: aqui é o 1º ingresso; os seguintes recebem o que sobrar (``aplicar_cupom``).
         return min(preco, valor)
     raise CupomRecusado("Cupom não disponível para esta compra")
 
@@ -28,6 +29,23 @@ def calcular_desconto(tipo, valor, preco):
 def eh_inteira(tipo_entrada):
     return (not tipo_entrada.eh_meia_entrada and tipo_entrada.regra_preco == "percentual"
             and tipo_entrada.percentual_inteira == 100)
+
+
+def ingressos_do_pedido(item):
+    """Quantos ingressos há no pedido (ou no carrinho) do item, para o mínimo e o máximo do cupom (HU-132)."""
+    if getattr(item, "pedido_id", None):
+        return item.pedido.itens.filter(tipo="ingresso").count()
+    if getattr(item, "carrinho_id", None):
+        return item.carrinho.itens.count()
+    return 1
+
+
+def texto_quantidade(minimo, maximo):
+    if minimo and maximo:
+        return f"de {minimo} a {maximo} ingressos" if minimo != maximo else f"de {minimo} ingresso{'s' if minimo > 1 else ''}"
+    if minimo:
+        return f"a partir de {minimo} ingressos"
+    return f"até {maximo} ingresso{'s' if maximo > 1 else ''}"
 
 
 def validar_para(cupom, item, usuario, agora):
@@ -50,6 +68,11 @@ def validar_para(cupom, item, usuario, agora):
         raise CupomRecusado("Cupom não disponível para esta compra: vale só na Meia")
     if cupom.tipos_ingresso.exists() and not cupom.tipos_ingresso.filter(pk=item.tipo_ingresso_id).exists():
         raise CupomRecusado("Cupom não vale para este ingresso")
+    if cupom.min_ingressos_pedido or cupom.max_ingressos_pedido:
+        n = ingressos_do_pedido(item)
+        if (cupom.min_ingressos_pedido and n < cupom.min_ingressos_pedido) or (
+                cupom.max_ingressos_pedido and n > cupom.max_ingressos_pedido):
+            raise CupomRecusado("Cupom vale para pedidos " + texto_quantidade(cupom.min_ingressos_pedido, cupom.max_ingressos_pedido))
 
 
 def aplicar_cupom(cupom_id, item, usuario, agora):
@@ -64,8 +87,16 @@ def aplicar_cupom(cupom_id, item, usuario, agora):
         cupom = Cupom.objects.select_for_update().get(pk=cupom_id)
         validar_para(cupom, item, usuario, agora)
         # Usos por CPF: contados com a linha do cupom bloqueada (HU-132).
-        if cupom.usos_por_cpf and UsoCupom.objects.filter(cupom=cupom, usuario=usuario).exclude(
-                situacao="devolvido").count() >= cupom.usos_por_cpf:
+        # R$ por pedido (HU-131): 1 uso no pedido; os outros ingressos do mesmo pedido levam o saldo do valor.
+        if cupom.tipo_desconto == "valor_pedido":
+            no_pedido = UsoCupom.objects.filter(cupom=cupom, pedido=item.pedido).exclude(situacao="devolvido")
+            if no_pedido.exists():
+                saldo = cupom.valor_desconto - sum(u.valor_desconto for u in no_pedido)
+                if saldo <= 0:
+                    raise CupomRecusado("O desconto do cupom já foi todo usado neste pedido")
+                return UsoCupom.objects.create(cupom=cupom, pedido=item.pedido, item=item, usuario=usuario,
+                                               valor_desconto=min(saldo, item.preco_unitario))
+        if cupom.usos_por_cpf and usos_do_comprador(cupom, usuario) >= cupom.usos_por_cpf:
             raise CupomRecusado("Você já usou este cupom o máximo de vezes")
         if not Cupom.objects.reservar_uso(cupom.pk):
             raise CupomRecusado("Cupom esgotado ou indisponível")
@@ -80,3 +111,30 @@ def aplicar_cupom(cupom_id, item, usuario, agora):
         return UsoCupom.objects.create(
             cupom=cupom, pedido=item.pedido, item=item, usuario=usuario, faixa=faixa, valor_desconto=desconto
         )
+
+
+def usos_do_comprador(cupom, usuario):
+    """Usos por CPF: por pedido quando o desconto é por pedido, senão por ingresso."""
+    usos = UsoCupom.objects.filter(cupom=cupom, usuario=usuario).exclude(situacao="devolvido")
+    if cupom.tipo_desconto == "valor_pedido":
+        return usos.values("pedido").distinct().count()
+    return usos.count()
+
+
+def devolver_usos(usos):
+    """Marca os usos como devolvidos e devolve o saldo do cupom (HU-132).
+
+    Desconto por pedido conta 1 uso por pedido: o saldo volta só quando o último
+    uso ativo daquele cupom no pedido é devolvido.
+    """
+    from django.utils import timezone
+
+    for uso in usos:
+        if UsoCupom.objects.filter(pk=uso.pk).exclude(situacao="devolvido").update(
+                situacao="devolvido", devolvido_em=timezone.now()) != 1:
+            continue
+        por_pedido = Cupom.objects.filter(pk=uso.cupom_id, tipo_desconto="valor_pedido").exists()
+        if por_pedido and UsoCupom.objects.filter(cupom_id=uso.cupom_id, pedido_id=uso.pedido_id).exclude(
+                situacao="devolvido").exists():
+            continue
+        Cupom.objects.devolver_uso(uso.cupom_id)

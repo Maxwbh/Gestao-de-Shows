@@ -13,6 +13,10 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (18/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): em `Mais opções`: válido de/até (dd/mm/aaaa hh:mm), limite total, usos por CPF, mínimo e máximo de ingressos no pedido ("Cupom vale para pedidos a partir de 3 ingressos"), tipos de ingresso e até 3 faixas por uso ("100% nos 2 primeiros usos · depois 20%"). As faixas travam depois do 1º uso e não combinam com R$ por pedido.
+<!-- /app -->
+
 <!-- telas-adm -->
 **Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): C01 Cupons promocionais
 

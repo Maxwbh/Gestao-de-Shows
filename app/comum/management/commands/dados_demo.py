@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 from cadastros.models import Local, TextoLegal, VersaoTextoLegal
 from configuracoes.models import ContaRecebimento, Produtora
 from contas.models import MembroEquipe, Perfil, Usuario
-from cupons import rapido
+from cupons import gestao, rapido
 from eventos import imagens, publicacao
 from eventos import servicos as ev
 from eventos.models import Evento, JanelaVenda
@@ -147,6 +147,17 @@ class Command(BaseCommand):
         cupom = rapido.validar(mostra, {"codigo": "MOSTRA20", "valor": "20", "tipo_desconto": "percentual",
                                         "vale_para": "so_inteira"})
         rapido.salvar(mostra, cupom, ana)
+        # Cupons do painel (HU-131, HU-132): faixas e desconto por pedido, com regras de uso.
+        todos = Evento.objects.filter(pk=mostra.pk)
+        for form in (
+            {"codigo": "DESCONTO100", "tipo_desconto": "percentual", "valor": "20", "limite_usos": "",
+             "faixas": [{"quantidade": "2", "tipo_desconto": "gratuito", "valor": ""}]},
+            {"codigo": "FAMILIA30", "tipo_desconto": "valor_pedido", "valor": "30", "limite_usos": "100",
+             "min_ingressos_pedido": "3", "usos_por_cpf": "1"},
+        ):
+            base = gestao.formulario() | {"eventos": [str(mostra.pk)], "vale_para": "inteira_e_meia"}
+            base["faixas"] = form.pop("faixas", base["faixas"])
+            gestao.salvar(gestao.validar(base | form, todos), ana)
         publicacao.publicar(mostra, ana, agora)
         JanelaVenda.objects.update_or_create(evento=mostra, tipo=JanelaVenda.Tipo.INGRESSOS,
                                              defaults={"estado_manual": JanelaVenda.Manual.ABERTA})

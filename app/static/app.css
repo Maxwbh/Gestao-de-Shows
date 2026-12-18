@@ -663,3 +663,24 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .parcela-detalhe { margin: 10px 0 4px; font-weight: 600; }
 .parcelas-tabela { margin: 4px 0 8px; }
 .parcelas-tabela summary { cursor: pointer; color: var(--ms-acao); }
+
+/* Cupons no painel (C01, C03, HU-135) */
+.selo-origem-promocional { background: #E6EEFD; color: var(--ms-acao); }
+.selo-cupom-ativo { background: #E7F6EF; color: var(--ms-sucesso); }
+.selo-cupom-agendado { background: #E6EEFD; color: var(--ms-acao); }
+.selo-cupom-pausado, .selo-cupom-esgotado { background: #FEF3E2; color: #8A5300; }
+.selo-cupom-expirado, .selo-cupom-cancelado { background: var(--ms-nevoa); color: var(--ms-apoio); }
+.selo-cupom-usado { background: #E7F6EF; color: var(--ms-sucesso); }
+.tabela-cupons code.codigo { font-weight: 600; letter-spacing: .02em; }
+.tabela-cupons .acoes-linha { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.linha-campo .botao-secundario { white-space: nowrap; }
+.linha-campo { display: flex; gap: 8px; align-items: center; }
+.linha-campo input { flex: 1 1 auto; }
+.campo-valor { flex-basis: 100%; max-width: 320px; }
+.mais-opcoes > summary { cursor: pointer; color: var(--ms-acao); font-weight: 600; margin: 8px 0 12px; }
+.faixas legend { font-weight: 700; padding: 0 4px; }
+.linha-faixa { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.resumo-cupom { background: var(--ms-nevoa); }
+.cupom-pronto .link-copiar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; margin-bottom: 8px; }
+.cupom-pronto .link-copiar label { grid-column: 1 / -1; }
+@media (max-width: 560px) { .linha-faixa { grid-template-columns: minmax(0, 1fr); } .tabela-cupons .acoes-linha { justify-content: flex-start; } }

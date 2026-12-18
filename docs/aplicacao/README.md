@@ -35,7 +35,8 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Portaria do evento ([HU-176](../planejamento/historias/EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md), [HU-075](../planejamento/historias/EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)): aba do painel com a equipe (perfil Portaria, portão opcional, acesso até 24 h após a última sessão, revogar com auditoria), entrada por sessão e ocorrências | Feito |
 | 1 | Tela de check-in ([HU-070](../planejamento/historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md), [HU-071](../planejamento/historias/EP08-check-in-e-credenciamento/HU-071-check-in-manual.md), [HU-074](../planejamento/historias/EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md)): no celular, confirmar a sessão, ler o QR (câmera, leitor ou código), verde ou vermelho com o motivo, já utilizado com leitor e hora, meia com documento conferido, busca manual, consultar resultado após falha de conexão e teste do leitor | Feito, sem fila offline (Release 2) |
 
-São 415 testes automáticos, todos passando no CI.
+| 1 | Cupons no painel ([HU-130](../planejamento/historias/EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md), [HU-131](../planejamento/historias/EP10-marketing-e-comunicacao/HU-131-tipos-de-desconto.md), [HU-132](../planejamento/historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md), [HU-134](../planejamento/historias/EP10-marketing-e-comunicacao/HU-134-link-com-cupom-aplicado.md), [HU-135](../planejamento/historias/EP10-marketing-e-comunicacao/HU-135-gerenciar-cupons.md)): lista com busca e filtros, novo e editar com os quatro tipos de desconto, regras em Mais opções (validade, limites, mínimo e máximo de ingressos, tipos, faixas por uso), código e link para divulgar, pausar, retomar e duplicar; R$ por pedido e mínimo/máximo valem na compra | Feito, sem geração em massa (18/12/2026) |
+São 447 testes automáticos, todos passando no CI.
 
 **Identidade e ícones.** O cabeçalho mostra **Gestão de Shows** e, ao lado, a área (Painel da produtora, Portaria) ou, para o comprador, o nome da produtora; a assinatura da M&S fica no rodapé de todas as telas (`templates/_marca.html` e `templates/_rodape.html`). Os menus usam uma única família de ícones (Lucide, em `templates/icones/`), sempre com o texto: Eventos, Meus kits, Meus ingressos, Carrinho, Meus eventos, Portaria, Locais, Produtora e Conta de recebimento. Nos formulários, há ícone só em Falha ao salvar, Tentar novamente e Ingresso disponível. No celular, o menu do comprador fica só com o texto.
 
@@ -249,6 +250,22 @@ A aba **Portaria** (só Administrador e Produtor) monta a equipe da portaria do 
 
 ![Portaria do evento](../imagens/aplicacao/APP-46-portaria.png)
 
+### Cupons
+
+`Painel › Cupons` (Administrador e Produtor) lista os cupons promocionais e as cortesias dos eventos que a pessoa vê; os cupons de kit ficam no kit. A busca aceita o código, e os filtros são evento, situação (Ativo, Agendado, Pausado, Esgotado, Expirado, Usado, Cancelado) e origem. Cada linha mostra o código (com a faixa em andamento, como "Faixa de 100%: 0 de 2 usos feitos"), a origem, os eventos, o desconto com Vale para, usos/limite e a situação; `Editar` e `Mais ações` (Pausar, Retomar, Duplicar). Cortesias abrem na aba do evento.
+
+![Lista de cupons](../imagens/aplicacao/APP-68-cupons.png)
+
+`Novo cupom` (também no topo do evento, já com ele marcado) pede os eventos, o código (`Gerar código` sugere a partir do 1º evento), o desconto e Vale para. São quatro tipos: % por ingresso, R$ por ingresso, R$ por pedido e Ingresso gratuito. Em `Mais opções`: válido de/até (dd/mm/aaaa hh:mm), limite total, usos por CPF, mínimo e máximo de ingressos no pedido, tipos de ingresso e até 3 faixas por uso ("100% nos 2 primeiros usos · depois 20%"). O resumo em texto acompanha cada envio. As faixas travam depois do 1º uso e não combinam com R$ por pedido; mudar o desconto de um cupom já usado pede confirmação e vale só para os próximos pedidos.
+
+![Novo cupom](../imagens/aplicacao/APP-69-cupom-novo.png)
+
+Salvo, o quadro **Divulgar** mostra `Copiar código` e, com o evento publicado, `Copiar link` (`/e/<slug>/?cupom=CÓDIGO`), além de Pausar e Duplicar. A cópia nasce pausada, com novo código e as mesmas regras. Criar, editar, pausar, retomar e duplicar vão para a auditoria.
+
+![Cupom salvo](../imagens/aplicacao/APP-70-cupom-salvo.png)
+
+Na compra, **R$ por pedido** divide o valor entre os ingressos do pedido (sem deixar o total negativo) e gasta um uso por pedido; o **mínimo e máximo de ingressos** recusa o cupom com o motivo ("Cupom vale para pedidos a partir de 3 ingressos"). Os dados de exemplo trazem DESCONTO100 (20% com faixa de 100% nos 2 primeiros usos) e FAMILIA30 (R$ 30,00 por pedido a partir de 3 ingressos, 1 por CPF).
+
 ### Tela de check-in
 
 Em `/portaria/`, feita para o celular. Quem tem o perfil Portaria cai nela depois do login e vê só os eventos com acesso ativo; Administrador e Produtor operam qualquer evento visível. Antes da 1ª leitura, a pessoa confirma a sessão de trabalho; o topo mostra a sessão e os presentes de válidos, com `Trocar sessão`. O acesso é conferido a cada leitura, então revogar bloqueia na hora.
@@ -374,6 +391,9 @@ O painel, o assistente e a compra se ajustam à largura do celular; tabelas larg
 | `/painel/eventos/<id>/painel/vendas/` | Sessões e ingressos: abrir e fechar vendas com confirmação, ocupação e vendas por ingresso |
 | `/painel/eventos/<id>/painel/participantes/` | Participantes, com busca, filtros, reenvio e `?exportar=csv` |
 | `/painel/eventos/<id>/painel/cortesias/` | Cortesias via cupom: emitir, reenviar, pausar, retomar e cancelar |
+| `/painel/cupons/` | Cupons: lista com busca e filtros (`?q=&evento=&status=&origem=`) |
+| `/painel/cupons/novo/` e `/painel/cupons/<id>/` | Novo cupom (`?evento=<id>`) e editar |
+| `/painel/cupons/<id>/acao/` | Pausar, retomar e duplicar (só POST) |
 | `/painel/eventos/<id>/painel/kits/` | Kits do evento: totais, filtros, pausar, retomar e duplicar |
 | `/painel/eventos/<id>/painel/kits/novo/` e `.../kits/<kit>/` | Novo kit e editar (com vendas, só o nome) |
 | `/painel/eventos/<id>/painel/kits/<kit>/definir/<item>/` | Definir o desconto a definir |
@@ -439,6 +459,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_evento_idealizado.py`](../../app/tests/test_evento_idealizado.py) | Evento só idealizado: usos de cupons disponíveis, e-mail "Data e local definidos" uma vez por titular (só com o evento publicado), "Venda de ingressos aberta" pelo botão e pela data (só a quem tem usos, uma vez), link com o cupom, retomada dos envios que falharam ou ficaram pendentes (até 5 tentativas), `Definir depois`, "Data e local a definir" na página, lista, revisão e vitrine |
 | [`test_cobranca_api.py`](../../app/tests/test_cobranca_api.py) | Cliente real contra um gateway falso local: Pix, cancelamento, link do cartão (`POST /checkout` com parcelas fixas e `DELETE /checkout/{id}`), recusas e falhas temporárias, cadastro das credenciais (`POST /credenciais`), prioridade da conta sobre o ambiente |
 | [`test_cartao.py`](../../app/tests/test_cartao.py) | Cartão pelo link do C6: parcelas sem juros e com acréscimo do contrato, cartão só com a venda ativa, link com as parcelas escolhidas e volta ao site, parcelas fora do máximo, troca de meio depois de timeout, aviso `checkout.atualizado` pelo id do link, link cancelado ao expirar, kit pago no cartão |
+| [`test_cupons_gestao.py`](../../app/tests/test_cupons_gestao.py) | Cupons no painel: lista com filtros e permissões, criar com faixas, editar cupom usado com confirmação, faixas travadas, pausar, retomar e duplicar com auditoria; R$ por pedido dividido e um uso por pedido, mínimo e máximo de ingressos |
 | [`test_cifra.py`](../../app/tests/test_cifra.py) | Token `bapi_` cifrado no banco e lido em claro, vazio continua vazio, texto legado lido e recifrado pelo comando, troca de chave, chave inválida e o aviso da checagem de produção |
 | [`test_conta_recebimento.py`](../../app/tests/test_conta_recebimento.py) | Só Administrador, senha para salvar, obrigatórios, credenciais .crt + .key ou .pfx + senha, token sem segredo guardado, situações, teste de conexão, certificado vencido e a vencer, cartão só no C6, meios por venda, cálculo das parcelas da HU, link do checklist |
 | [`test_pagina_evento.py`](../../app/tests/test_pagina_evento.py) | Formas de pagamento e parcelamento vindos da Conta de recebimento (só o maior número de parcelas), total preparado para o script, política, local com mapa e produtor na página e na prévia; Vendas até por sessão (janela por data, período do ingresso, sem fim ou fim depois da sessão não mostra); Fale com a produtora pelo WhatsApp (link com mensagem, número normalizado, sem número não aparece) |

@@ -15,8 +15,8 @@ from django.db.models import Count, F, Sum
 
 from cadastros.models import TextoLegal, VersaoTextoLegal
 from configuracoes.models import ContaRecebimento, RegrasVenda
-from cupons.models import Cupom, UsoCupom
-from cupons.servicos import CupomRecusado, aplicar_cupom
+from cupons.models import UsoCupom
+from cupons.servicos import CupomRecusado, aplicar_cupom, devolver_usos
 from pagamentos import servicos as pagamentos
 from pagamentos.models import Cobranca
 
@@ -408,9 +408,8 @@ def tirar_cupom_do_pedido(pedido, codigo, agora):
     with transaction.atomic():
         usos = list(UsoCupom.objects.select_for_update().filter(
             pedido=pedido, situacao="reservado", cupom__codigo_normalizado=codigo.strip().upper()))
+        devolver_usos(usos)
         for uso in usos:
-            UsoCupom.objects.filter(pk=uso.pk).update(situacao="devolvido")
-            Cupom.objects.devolver_uso(uso.cupom_id)
             pedido.itens.filter(pk=uso.item_id).update(desconto=0, valor_final=F("preco_unitario"))
         if usos:
             _recalcular(pedido.pk)

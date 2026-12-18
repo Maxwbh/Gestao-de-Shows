@@ -16,9 +16,13 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Cupom de lançamento aberto pela revisão, com o evento já escolhido: código com `Gerar código`, desconto em % ou R$ por ingresso, Vale para, e em "Mais opções" limite de usos e validade. Código único sem diferenciar maiúsculas. O resumo mostra o efeito em cada preço; a revisão e a prévia aplicam o desconto só no tipo escolhido. Faltam a lista geral de cupons e o link com cupom aplicado ([HU-134](HU-134-link-com-cupom-aplicado.md)).
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Cupom de lançamento aberto pela revisão, com o evento já escolhido: código com `Gerar código`, desconto em % ou R$ por ingresso, Vale para, e em "Mais opções" limite de usos e validade. Código único sem diferenciar maiúsculas. O resumo mostra o efeito em cada preço; a revisão e a prévia aplicam o desconto só no tipo escolhido. A lista geral e o link com cupom aplicado vieram em 18/12/2026.
 
 <a href="../../../imagens/aplicacao/APP-13-cupom.png"><img src="../../../imagens/aplicacao/APP-13-cupom.png" alt="Novo cupom de lançamento" width="720"></a>
+
+**Na aplicação** (18/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): além do cupom de lançamento da revisão (09/12/2026), `Painel › Cupons › Novo cupom` (ou `Novo cupom` no topo do evento, já com o evento marcado) cria o cupom com evento, código (`Gerar código` sugere a partir do nome do evento), desconto e Vale para; o resumo em texto acompanha cada envio. Salvo, a tela mostra o código e o link da página com o cupom para copiar.
+
+<a href="../../../imagens/aplicacao/APP-69-cupom-novo.png"><img src="../../../imagens/aplicacao/APP-69-cupom-novo.png" alt="Novo cupom no painel" width="720"></a>
 <!-- /app -->
 
 <!-- telas-adm -->

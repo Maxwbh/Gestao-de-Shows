@@ -401,6 +401,26 @@ const [base, saida] = process.argv.slice(2);
   await tela('APP-64-confirmar-ingresso-gratuito');
 
 
+  // Cupons no painel (HU-130 a 132, 135): lista com filtros, novo cupom com Mais opções e o cupom salvo.
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await p.goto(base + '/painel/cupons/');
+  await foto('APP-68-cupons');
+  await p.click('a.botao:has-text("Criar cupom")');
+  await p.check('input[name=eventos] >> nth=0');
+  await p.fill('#codigo', 'ALUNO15');
+  await p.check('input[name=tipo_desconto][value=percentual]');
+  await p.fill('#valor', '15');
+  await p.click('.mais-opcoes > summary');
+  await p.fill('#limite_usos', '50');
+  await p.fill('#usos_por_cpf', '1');
+  await p.fill('#faixa_quantidade_0', '10');
+  await p.selectOption('#faixa_tipo_0', 'percentual');
+  await p.fill('#faixa_valor_0', '30');
+  await Promise.all([p.waitForNavigation(), p.click('.resumo-cupom button[value=atualizar]')]);
+  await foto('APP-69-cupom-novo');
+  await Promise.all([p.waitForNavigation(), p.click('button[value=salvar]')]);
+  await foto('APP-70-cupom-salvo');
+
   // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
   const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
   await portaria.goto(base + '/entrar/?next=/painel/eventos/');

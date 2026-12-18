@@ -13,7 +13,7 @@ from decimal import Decimal
 from django.db import transaction
 
 from cupons.models import Cupom, UsoCupom
-from cupons.servicos import CupomRecusado, calcular_desconto, validar_para
+from cupons.servicos import CupomRecusado, calcular_desconto, usos_do_comprador, validar_para
 from eventos import publicacao
 from eventos.models import Evento, JanelaVenda, Sessao
 from ingressos.servicos import preco_da_meia
@@ -185,8 +185,7 @@ def motivo_do_cupom(cupom, item, usuario, agora):
         validar_para(cupom, item, usuario, agora)
     except CupomRecusado as erro:
         return str(erro)
-    if cupom.usos_por_cpf and UsoCupom.objects.filter(cupom=cupom, usuario=usuario).exclude(
-            situacao="devolvido").count() >= cupom.usos_por_cpf:
+    if cupom.usos_por_cpf and usos_do_comprador(cupom, usuario) >= cupom.usos_por_cpf:
         return "Você já usou este cupom o máximo de vezes"
     return None
 
@@ -215,7 +214,8 @@ def aplicar_codigo(carrinho, codigo, usuario, agora):
         if motivo_item:
             motivo = motivo or motivo_item
             continue
-        if restante is not None and len(aplicados) >= restante:
+        # R$ por pedido gasta 1 uso para o pedido inteiro (HU-131).
+        if restante is not None and (restante < 1 if cupom.tipo_desconto == "valor_pedido" else len(aplicados) >= restante):
             motivo = motivo or "O cupom não tem usos para todos os ingressos"
             continue
         aplicados.append(item.pk)
@@ -292,8 +292,11 @@ def resumo(carrinho, usuario, agora, limpar_cupons_invalidos=False):
                     ItemCarrinho.objects.filter(pk=item.pk).update(codigo_cupom="")
             elif logado:
                 regra = _regra_prevista(cupom)
-                linha.desconto = calcular_desconto(regra.tipo_desconto, regra.valor_desconto, valor)
                 n, d = cupons.get(cupom.codigo, (0, Decimal("0")))
+                if regra.tipo_desconto == "valor_pedido":
+                    linha.desconto = min(valor, max(regra.valor_desconto - d, Decimal("0")))
+                else:
+                    linha.desconto = calcular_desconto(regra.tipo_desconto, regra.valor_desconto, valor)
                 cupons[cupom.codigo] = (n + 1, d + linha.desconto)
         grupos.setdefault((item.sessao.evento.pk, item.sessao_id), []).append(linha)
         r.subtotal += linha.preco

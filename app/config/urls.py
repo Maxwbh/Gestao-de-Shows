@@ -27,6 +27,7 @@ urlpatterns = [
     path("painel/eventos/", include("eventos.urls")),
     path("portaria/", include("portaria.urls")),
     path("painel/cadastros/", include("cadastros.urls")),
+    path("painel/cupons/", include("cupons.urls")),
     path("painel/configuracoes/", include("configuracoes.urls")),
     path("e/<slug:slug>/", eventos.pagina, name="pagina_evento"),
     path("", include("pedidos.urls")),

@@ -11,6 +11,12 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (18/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): o cupom salvo mostra `Copiar código` e `Copiar link` (`/e/<slug>/?cupom=CÓDIGO`, só com o evento publicado); o link preenche o cupom no carrinho.
+
+<a href="../../../imagens/aplicacao/APP-70-cupom-salvo.png"><img src="../../../imagens/aplicacao/APP-70-cupom-salvo.png" alt="Cupom salvo com o link para divulgar" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 ```gherkin
 Dado o cupom "VIP20" ativo para o evento

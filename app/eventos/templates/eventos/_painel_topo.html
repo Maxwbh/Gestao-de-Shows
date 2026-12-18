@@ -13,7 +13,7 @@
         <div class="mais-acoes-lista">
           <a href="{% url 'eventos:basico' evento.pk %}">Editar evento</a>
           <a href="{% url 'eventos:revisar' evento.pk %}">Checklist e datas de venda</a>
-          <a href="{% url 'eventos:cupom' evento.pk %}">Novo cupom</a>
+          <a href="{% url 'cupons:novo' %}?evento={{ evento.pk }}">Novo cupom</a>
         </div>
       </details>
       {% endif %}
@@ -48,6 +48,6 @@
 <nav class="sub-abas" aria-label="Kits e cupons">
   <a href="{% url 'eventos:kits' evento.pk %}"{% if aba == "kits" %} aria-current="page"{% endif %}>Kits</a>
   <a href="{% url 'eventos:cortesias' evento.pk %}"{% if aba == "cortesias" %} aria-current="page"{% endif %}>Cortesias</a>
-  {% if pode_editar %}<a href="{% url 'eventos:cupom' evento.pk %}">Novo cupom de desconto</a>{% endif %}
+  {% if pode_editar %}<a href="{% url 'cupons:novo' %}?evento={{ evento.pk }}">Novo cupom de desconto</a> · <a href="{% url 'cupons:lista' %}?evento={{ evento.pk }}">Ver os cupons</a>{% endif %}
 </nav>
 {% endif %}

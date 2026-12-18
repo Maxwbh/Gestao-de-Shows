@@ -1,0 +1,81 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Cupons — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Cupons</h1>
+  <a class="botao" href="{% url 'cupons:novo' %}{% if evento %}?evento={{ evento }}{% endif %}">Criar cupom</a>
+</div>
+<p class="apoio">Cupons promocionais de todos os eventos. Os cupons de kit ficam na aba Kits de cada evento; as cortesias são emitidas na aba Cortesias.</p>
+<form method="get" class="filtros-participantes" role="search">
+  <div class="campo campo-busca">
+    <label for="q">Buscar código</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="Ex.: EXPRESSAR10" autocapitalize="characters">
+  </div>
+  <div class="campo">
+    <label for="evento">Evento</label>
+    <select id="evento" name="evento">
+      <option value="">Todos</option>
+      {% for e in eventos %}<option value="{{ e.pk }}" {% if evento == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.nome }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if valor == status %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="origem">Tipo</label>
+    <select id="origem" name="origem">
+      {% for valor, rotulo in origens %}<option value="{{ valor }}" {% if valor == origem %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo-botoes">
+    <button class="botao-secundario">Filtrar</button>
+    {% if filtrado %}<a href="{% url 'cupons:lista' %}">Limpar filtros</a>{% endif %}
+  </div>
+</form>
+{% if cortesias %}<p class="aviso">Cortesias: {{ cortesias }}. Para emitir, use Meus eventos › Painel › Cortesias.</p>{% endif %}
+{% if linhas %}
+<p class="apoio" role="status">{{ linhas|length }} cupo{{ linhas|length|pluralize:"m,ns" }}</p>
+<div class="tabela-rolagem">
+<table class="tabela tabela-cupons">
+  <thead><tr><th>Código</th><th>Tipo</th><th>Evento</th><th>Desconto</th><th>Usos</th><th>Status</th><th><span class="oculto">Ações</span></th></tr></thead>
+  <tbody>
+  {% for li in linhas %}{% with c=li.cupom %}
+    <tr>
+      <td><code class="codigo">{{ c.codigo }}</code>
+        {% if c.origem == "cortesia" %}<br><small class="apoio">{{ c.destinatario_nome|default:c.destinatario_email }} · nominal</small>{% endif %}
+        {% if li.faixa %}<br><small class="apoio">{{ li.faixa }}</small>{% endif %}</td>
+      <td><span class="selo selo-origem-{{ c.origem }}">{{ c.get_origem_display }}</span></td>
+      <td>{{ li.eventos|join:", " }}</td>
+      <td>{{ li.descricao }}</td>
+      <td>{{ c.usos_feitos }} / {% if c.limite_usos %}{{ c.limite_usos }}{% else %}<span aria-label="sem limite">∞</span>{% endif %}</td>
+      <td><span class="selo selo-cupom-{{ li.situacao }}">{{ li.rotulo }}</span></td>
+      <td><div class="acoes-linha">
+        {% if c.origem == "promocional" %}
+        <a class="botao-secundario" href="{% url 'cupons:editar' c.pk %}">Editar<span class="oculto"> {{ c.codigo }}</span></a>
+        <details class="mais-acoes">
+          <summary class="botao-secundario">Mais ações<span class="oculto"> de {{ c.codigo }}</span></summary>
+          <form method="post" action="{% url 'cupons:acao' c.pk %}" class="mais-acoes-lista">{% csrf_token %}
+            <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+            {% if c.situacao == "pausado" %}<button name="acao" value="retomar">Retomar</button>
+            {% elif c.situacao == "ativo" %}<button name="acao" value="pausar">Pausar</button>{% endif %}
+            <button name="acao" value="duplicar">Duplicar</button>
+          </form>
+        </details>
+        {% else %}
+        {% with ev=c.eventos.first %}{% if ev %}<a href="{% url 'eventos:cortesias' ev.pk %}">Ver em Cortesias</a>{% endif %}{% endwith %}
+        {% endif %}
+      </div></td>
+    </tr>
+  {% endwith %}{% endfor %}
+  </tbody>
+</table>
+</div>
+{% elif filtrado %}
+<p>Nenhum cupom com esses filtros. <a href="{% url 'cupons:lista' %}">Limpar filtros</a></p>
+{% else %}
+<p>Nenhum cupom ainda. Use <strong>Criar cupom</strong> para começar.</p>
+{% endif %}
+{% endblock %}
