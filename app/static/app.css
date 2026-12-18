@@ -488,3 +488,17 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .acesso-aceite legend { font-size: .9em; }
 .acesso-novidades { color: var(--ms-tinta); }
 .acesso-rodape { margin: 0; text-align: center; }
+
+/* Data e local: sessão pronta em uma linha com Editar; capacidade do local × limite do evento (4ª rodada) */
+.sessao-item { border: 1px solid var(--ms-linha); border-radius: 12px; margin: 0 0 12px; background: var(--ms-branco); }
+.sessao-item > summary.sessao-resumo { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; min-height: 48px; color: var(--ms-tinta); cursor: pointer; }
+.sessao-item > summary::-webkit-details-marker { display: none; }
+.sessao-item[open] > summary.sessao-resumo { border-bottom: 1px solid var(--ms-linha); }
+.sessao-editar { color: var(--ms-acao); font-weight: 600; }
+.sessao-item[open] .sessao-editar { display: none; }
+.sessao-item > .sessao { border: 0; margin: 0; }
+.limites { margin-top: 24px; }
+.limites h2 { margin: 0 0 4px; }
+.capacidade-local { margin: 0; }
+.capacidade .campo { margin: 0; }
+.capacidade-campo { display: inline-flex; align-items: center; gap: 8px; }

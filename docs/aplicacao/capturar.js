@@ -43,8 +43,7 @@ const [base, saida] = process.argv.slice(2);
   await p.click('button[value=adicionar]');
   await p.fill('#s2-data', '19/12/2026');
   await p.fill('#s2-inicio', '16:30');
-  await p.selectOption('#s2-local', { label: 'Sede da Expressar — Sala de espetáculos · Sete Lagoas/MG · 120 lugares' });
-  if (await p.locator('#limites[open]').count() === 0) await p.click('#limites > summary');
+  await p.selectOption('#s2-local', { label: 'Sede da Expressar — Sala de espetáculos · Sete Lagoas/MG · capacidade 120' });
   await p.fill('input[name^=capacidade-]', '650');
   await p.press('input[name^=capacidade-]', 'Enter'); // Enter salva (botão padrão do formulário)
   await p.waitForLoadState();

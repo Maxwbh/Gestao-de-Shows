@@ -27,8 +27,10 @@
       <span class="apoio">Fuso horário: {{ evento.fuso_horario }}</span>
     </div>
     {% for li in linhas %}
+    <details class="sessao-item"{% if not li.pronta %} open{% endif %}>
+    <summary class="sessao-resumo">{% if li.pronta %}<span><strong>{{ li.data }} {{ li.inicio }}</strong> · {{ li.local_nome }} · vende até {{ li.capacidade }} lugares</span> <span class="sessao-editar">Editar</span>{% else %}<span><strong>Sessão {{ li.n }}</strong>{% if li.data %} · {{ li.data }} {{ li.inicio }}{% endif %}</span>{% endif %}</summary>
     <fieldset class="sessao">
-      <legend>Sessão {{ li.n }}</legend>
+      <legend class="oculto">Sessão {{ li.n }}</legend>
       <div class="sessao-acoes">
         <button class="botao-secundario" name="acao" value="duplicar-{{ li.n }}">Duplicar</button>
         {% if linhas|length > 1 %}<button class="botao-secundario perigo" name="acao" value="remover-{{ li.n }}">Remover</button>{% endif %}
@@ -49,12 +51,12 @@
           <label for="s{{ li.n }}-local">Local *</label>
           <select id="s{{ li.n }}-local" name="sessao-{{ li.n }}-local" {% if li.erros.local %}aria-invalid="true"{% endif %}>
             <option value="">Escolha o local</option>
-            {% for lc in locais %}<option value="{{ lc.pk }}" {% if li.local == lc.pk|stringformat:"s" %}selected{% endif %}>{{ lc.nome }} · {{ lc.cidade }}/{{ lc.uf }} · {{ lc.capacidade_maxima }} lugares</option>{% endfor %}
+            {% for lc in locais %}<option value="{{ lc.pk }}" {% if li.local == lc.pk|stringformat:"s" %}selected{% endif %}>{{ lc.nome }} · {{ lc.cidade }}/{{ lc.uf }} · capacidade {{ lc.capacidade_maxima }}</option>{% endfor %}
           </select>
           {% if li.erros.local %}<p class="erro">{{ li.erros.local }}</p>{% endif %}
         </div>
       </div>
-      {% if li.capacidade and not li.erros.local %}<p class="apoio">Vende até <strong>{{ li.capacidade }} lugares</strong> (limite do evento neste local) · <a href="#limites">Alterar limite</a></p>{% endif %}
+      {% if li.capacidade and not li.erros.local %}<p class="apoio">Vende até <strong>{{ li.capacidade }} lugares</strong> (limite de venda deste evento no local) · <a href="#limites">Alterar limite</a></p>{% endif %}
       <details class="mais-opcoes"{% if li.termino or li.abertura_portoes or li.erros.termino or li.erros.abertura_portoes %} open{% endif %}>
         <summary>Término e abertura dos portões</summary>
         <div class="grade-2">
@@ -71,6 +73,7 @@
         </div>
       </details>
     </fieldset>
+    </details>
     {% endfor %}
     <div class="linha-botoes">
       <button class="link" name="acao" value="adicionar">+ Adicionar sessão</button>
@@ -89,7 +92,7 @@
           <input id="novo-endereco" name="novo-endereco" value="{{ local_form.endereco }}">{% if local_erros.endereco %}<p class="erro">{{ local_erros.endereco }}</p>{% endif %}</div>
         <div class="campo"><label for="novo-cidade_uf">Cidade/UF *</label>
           <input id="novo-cidade_uf" name="novo-cidade_uf" value="{{ local_form.cidade_uf }}" placeholder="Sete Lagoas/MG">{% if local_erros.cidade_uf %}<p class="erro">{{ local_erros.cidade_uf }}</p>{% endif %}</div>
-        <div class="campo"><label for="novo-capacidade">Capacidade (lugares) *</label>
+        <div class="campo"><label for="novo-capacidade">Capacidade máxima do local (lugares) *</label>
           <input id="novo-capacidade" name="novo-capacidade" inputmode="numeric" value="{{ local_form.capacidade }}">{% if local_erros.capacidade %}<p class="erro">{{ local_erros.capacidade }}</p>{% endif %}</div>
       </div>
       <div class="linha-botoes">
@@ -100,20 +103,22 @@
     {% endif %}
 
     {% if capacidades %}
-    <details class="mais-opcoes limites" id="limites"{% for c in capacidades %}{% if c.erro or c.alterado %} open{% endif %}{% endfor %}>
-      <summary>Alterar limite do evento em cada local</summary>
-      <p class="apoio">Padrão: a capacidade do local. Diminua para vender menos lugares (ex.: palco avançado); não pode passar da capacidade do local. Vale para todas as sessões ali, cada uma com estoque próprio.</p>
+    <section class="limites" id="limites" aria-labelledby="limites-titulo">
+      <h2 id="limites-titulo">Locais deste evento</h2>
+      <p class="apoio">A <strong>capacidade máxima</strong> é do local e vem de Cadastros › Locais. O <strong>limite de venda</strong> é deste evento: começa igual à capacidade e pode ser menor (ex.: palco avançado). Vale para todas as sessões no local, cada uma com estoque próprio.</p>
       {% for c in capacidades %}
       <div class="capacidade">
-        <label for="cap-{{ c.local.pk }}">{{ c.local.nome }}</label>
-        <span><input id="cap-{{ c.local.pk }}" name="capacidade-{{ c.local.pk }}" value="{{ c.valor }}" inputmode="numeric" size="6" {% if c.erro %}aria-invalid="true"{% endif %}>
-        lugares · máx. {{ c.local.capacidade_maxima }} do local</span>
-        {% if c.erro %}<p class="erro">{{ c.erro }}</p>{% endif %}
+        <p class="capacidade-local"><strong>{{ c.local.nome }}</strong><br><span class="apoio">Capacidade máxima do local: {{ c.local.capacidade_maxima }} lugares</span></p>
+        <div class="campo">
+          <label for="cap-{{ c.local.pk }}">Limite de venda deste evento</label>
+          <span class="capacidade-campo"><input id="cap-{{ c.local.pk }}" name="capacidade-{{ c.local.pk }}" value="{{ c.valor }}" inputmode="numeric" size="6" {% if c.erro %}aria-invalid="true" aria-describedby="cap-{{ c.local.pk }}-erro"{% endif %}> lugares por sessão</span>
+          {% if c.erro %}<p class="erro" id="cap-{{ c.local.pk }}-erro">{{ c.erro }}</p>{% endif %}
+        </div>
       </div>
       {% endfor %}
-    </details>
+    </section>
     {% endif %}
-    <p class="aviso"><strong>1 ingresso do espetáculo, em qualquer lugar.</strong> Cada sessão vende até a capacidade do evento no seu local. Não há lugar marcado.</p>
+    <p class="aviso"><strong>1 ingresso do espetáculo, em qualquer lugar.</strong> Cada sessão vende até o limite de venda deste evento no seu local. Não há lugar marcado.</p>
   </div>
   <div class="acoes acoes-fixas">
     <span><a class="botao-secundario" href="{% url 'eventos:basico' evento.pk %}">← Voltar</a>

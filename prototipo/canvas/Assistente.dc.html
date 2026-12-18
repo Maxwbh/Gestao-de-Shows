@@ -162,46 +162,19 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
           <div role="status" style="padding: 12px 14px; border-radius: 8px; background: #F4F7FC; border: 1px solid #DDE5F2; font-size: 14px; line-height: 1.5"><strong>{{ kitUsosTxt }}</strong><br><span style="color: #5F6C88">Referência para estimar o público, junto com a estimativa de público avulso. É só informação; não bloqueia o cadastro.</span></div>
         </sc-if>
 
-        <div style="display: flex; flex-direction: column; gap: 10px">
-          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
-            <span style="font-size: 14px; font-weight: 600">Local da {{ selTitulo }} *</span>
-            <button onClick="{{ openLocal }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Cadastrar novo local</button>
-          </div>
-          <sc-for list="{{ locRows }}" as="l" hint-placeholder-count="2">
-            <button onClick="{{ l.pick }}" role="radio" aria-checked="{{ l.aria }}" style="{{ l.style }}">
-              <span style="{{ l.radio }}"></span>
-              <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; text-align: left"><strong style="font-size: 15px; color: #0B1533">{{ l.nome }}</strong><span style="font-size: 13px; color: #5F6C88">{{ l.linha }}</span></span>
-              <span style="font-size: 14px; font-weight: 700; color: #0B1533; white-space: nowrap">{{ l.cap }}</span>
-            </button>
-          </sc-for>
-          <sc-if value="{{ newLocal }}" hint-placeholder-val="{{ false }}">
-            <div style="border: 1px solid #1D4ED8; border-radius: 8px; padding: 20px; background: #F4F7FC; display: flex; flex-direction: column; gap: 14px">
-              <div><h2 style="margin: 0 0 4px; font-size: 18px">Novo local</h2>
-              <p style="margin: 0; font-size: 13px; color: #5F6C88">Fica salvo em Cadastros › Locais e já é escolhido para este evento.</p></div>
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
-                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Nome *
-                  <input value="Teatro do Centro Cultural" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
-                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Endereço *
-                  <input value="Rua Exemplo, 100 — Centro" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
-                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Cidade/UF *
-                  <input value="Sete Lagoas/MG" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
-                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Capacidade (lugares) *
-                  <input value="350" inputmode="numeric" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
-              </div>
-              <div style="display: flex; justify-content: flex-end; gap: 10px">
-                <button onClick="{{ closeLocal }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
-                <button onClick="{{ saveLocal }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Salvar local</button>
-              </div>
-            </div>
-          </sc-if>
-        </div>
-
         <div style="display: flex; flex-direction: column; gap: 12px">
           <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
             <span style="font-size: 14px; font-weight: 600">Sessões * ({{ sessCount }})</span>
             <span style="font-size: 13px; color: #5F6C88">Fuso horário: America/Sao_Paulo (horário de Brasília)</span>
           </div>
           <sc-for list="{{ sessRows }}" as="se" hint-placeholder-count="2">
+            <sc-if value="{{ se.fechada }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 8px 16px; border: 1px solid #DDE5F2; border-radius: 8px; background: #FFFFFF; font-size: 14px">
+              <span><strong>{{ se.data }} {{ se.ini }}</strong> · {{ se.locNome }} · vende até {{ se.locCap }}</span>
+              <button onClick="{{ se.abrir }}" aria-label="{{ se.abrirAria }}" style="min-height: 40px; padding: 0 12px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Editar</button>
+            </div>
+            </sc-if>
+            <sc-if value="{{ se.aberta }}" hint-placeholder-val="{{ true }}">
             <div style="{{ se.box }}">
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
                 <strong style="font-size: 15px">{{ se.titulo }}</strong>
@@ -222,10 +195,48 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
                 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Abertura dos portões
                   <input value="{{ se.port }}" placeholder="opcional" style="min-height: 44px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
               </div>
+              <sc-if value="{{ se.escolhendo }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-direction: column; gap: 10px">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+                    <span style="font-size: 14px; font-weight: 600">Local *</span>
+                    <button onClick="{{ openLocal }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Cadastrar novo local</button>
+                  </div>
+                  <sc-for list="{{ locRows }}" as="l" hint-placeholder-count="2">
+                    <button onClick="{{ l.pick }}" role="radio" aria-checked="{{ l.aria }}" style="{{ l.style }}">
+                      <span style="{{ l.radio }}"></span>
+                      <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; text-align: left"><strong style="font-size: 15px; color: #0B1533">{{ l.nome }}</strong><span style="font-size: 13px; color: #5F6C88">{{ l.linha }}</span></span>
+                      <span style="font-size: 14px; font-weight: 700; color: #0B1533; white-space: nowrap">{{ l.cap }}</span>
+                    </button>
+                  </sc-for>
+                  <sc-if value="{{ newLocal }}" hint-placeholder-val="{{ false }}">
+                    <div style="border: 1px solid #1D4ED8; border-radius: 8px; padding: 20px; background: #F4F7FC; display: flex; flex-direction: column; gap: 14px">
+                      <div><h2 style="margin: 0 0 4px; font-size: 18px">Novo local</h2>
+                      <p style="margin: 0; font-size: 13px; color: #5F6C88">Fica salvo em Cadastros › Locais e já é escolhido para este evento.</p></div>
+                      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+                        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Nome *
+                          <input value="Teatro do Centro Cultural" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Endereço *
+                          <input value="Rua Exemplo, 100 — Centro" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Cidade/UF *
+                          <input value="Sete Lagoas/MG" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Capacidade máxima do local (lugares) *
+                          <input value="350" inputmode="numeric" style="min-height: 48px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px"></label>
+                      </div>
+                      <div style="display: flex; justify-content: flex-end; gap: 10px">
+                        <button onClick="{{ closeLocal }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Cancelar</button>
+                        <button onClick="{{ saveLocal }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Salvar local</button>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+              <span style="font-size: 14px">Vende até <strong>{{ se.locCap }}</strong> <span style="color: #5F6C88">(limite de venda deste evento no local; altere em Locais deste evento)</span></span>
+              </sc-if>
+              <sc-if value="{{ se.naoEscolhendo }}" hint-placeholder-val="{{ false }}">
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 6px; background: #F4F7FC">
-                <span style="font-size: 14px"><strong>Local *</strong> {{ se.locNome }} · vende até <strong>{{ se.locCap }}</strong> <span style="color: #5F6C88">(capacidade do evento neste local)</span></span>
+                <span style="font-size: 14px"><strong>Local *</strong> {{ se.locNome }} · vende até <strong>{{ se.locCap }}</strong> <span style="color: #5F6C88">(limite de venda deste evento no local)</span></span>
                 <button onClick="{{ se.editLoc }}" aria-pressed="{{ se.selAria }}" style="{{ se.editLocStyle }}">{{ se.editLocLbl }}</button>
               </div>
+              </sc-if>
               <sc-if value="{{ se.dup }}" hint-placeholder-val="{{ false }}">
                 <span style="font-size: 13px; font-weight: 500; color: #B42318">✗ {{ se.dupMsg }}</span>
               </sc-if>
@@ -235,24 +246,32 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
               <sc-if value="{{ se.falta }}" hint-placeholder-val="{{ false }}">
                 <div role="alert" style="padding: 12px 14px; border-radius: 6px; background: #B42318; color: #FFFFFF; font-size: 14px; font-weight: 600; line-height: 1.45">⚠ {{ se.faltaMsg }}</div>
               </sc-if>
+              <sc-if value="{{ se.podeFechar }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ se.fechar }}" style="align-self: flex-end; min-height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Concluir sessão</button>
+              </sc-if>
             </div>
+            </sc-if>
           </sc-for>
           <button onClick="{{ addSessao }}" style="align-self: flex-start; min-height: 44px; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0">+ Adicionar sessão</button>
           <span style="font-size: 13px; color: #5F6C88">Cada sessão muda a data, o horário e o local; o resto é igual para todas. A data precisa estar no futuro e não pode repetir data e horário de outra sessão.</span>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 10px">
-          <span style="font-size: 14px; font-weight: 600">Capacidade do evento em cada local *</span>
+          <span style="font-size: 16px; font-weight: 700">Locais deste evento</span>
+          <span style="font-size: 13px; color: #5F6C88">A <strong>capacidade máxima</strong> é do local (Cadastros › Locais). O <strong>limite de venda</strong> é deste evento: começa igual à capacidade e pode ser menor.</span>
           <sc-for list="{{ capRows }}" as="c" hint-placeholder-count="2">
             <div style="{{ c.box }}">
-              <label style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px"><strong style="flex: 1 1 240px">{{ c.nome }}</strong>
-                <input value="{{ c.valor }}" onInput="{{ c.set }}" inputmode="numeric" aria-invalid="{{ c.aria }}" style="{{ c.input }}"> <span style="color: #5F6C88">lugares · máx. {{ c.max }} do local</span></label>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px">
+                <span style="flex: 1 1 240px"><strong>{{ c.nome }}</strong><br><span style="color: #5F6C88">Capacidade máxima do local: {{ c.max }} lugares</span></span>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Limite de venda deste evento
+                  <span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 400"><input value="{{ c.valor }}" onInput="{{ c.set }}" inputmode="numeric" aria-invalid="{{ c.aria }}" style="{{ c.input }}"> lugares por sessão</span></label>
+              </div>
               <sc-if value="{{ c.over }}" hint-placeholder-val="{{ false }}">
                 <span role="alert" style="font-size: 13px; font-weight: 500; color: #B42318">✗ {{ c.msg }}</span>
               </sc-if>
             </div>
           </sc-for>
-          <span style="font-size: 13px; color: #5F6C88">O local tem a capacidade máxima. O evento usa a sua capacidade em cada local (padrão: a do local; não pode passar dela), igual para todas as sessões ali, cada uma com estoque próprio.</span>
+          <span style="font-size: 13px; color: #5F6C88">O limite vale para todas as sessões no local, cada uma com estoque próprio.</span>
         </div>
 
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 8px; background: #E6EDFA">
@@ -632,7 +651,7 @@ class Component extends DCLogic {
       locais: [
         { id: 'unifemm', nome: 'UNIFEMM — Auditório principal', end: 'Av. Marechal Castelo Branco, 2765 — Santo Antônio', cidade: 'Sete Lagoas/MG', cap: 600 },
         { id: 'sede', nome: 'Sede da Expressar — Sala de espetáculos', end: 'Rua das Acácias, 120 — Centro', cidade: 'Sete Lagoas/MG', cap: 120 }],
-      sessSel: 0, newLocal: false, capLoc: { unifemm: 520, sede: 100 },
+      sessSel: 0, sessOpen: -1, newLocal: false, capLoc: { unifemm: 520, sede: 100 },
       sessions: [
         { data: '19/12/2026', ini: '16:30', fim: '18:30', port: '15:45', local: 'unifemm' },
         { data: '20/12/2026', ini: '16:30', fim: '18:30', port: '15:45', local: 'sede' }],
@@ -696,7 +715,7 @@ class Component extends DCLogic {
       const v = capEv(l), over = v > l.cap;
       return {
         nome: l.nome, valor: String(v), max: String(l.cap), over, aria: over ? 'true' : 'false',
-        msg: 'Capacidade ' + v + ' acima do limite do local (' + l.cap + ' lugares no ' + l.nome.split(' — ')[0] + '). Reduza para até ' + l.cap + '.',
+        msg: 'Limite de venda ' + v + ' acima da capacidade máxima do local (' + l.cap + ' lugares no ' + l.nome.split(' — ')[0] + '). Reduza para até ' + l.cap + '.',
         set: e => { const n = parseInt(txt(e), 10); const m = Object.assign({}, s.capLoc); m[l.id] = isNaN(n) ? null : n; set({ capLoc: m }); },
         input: 'width:110px;min-height:44px;padding:0 12px;border-radius:6px;border:' + (over ? '2px solid #B42318;background:#FFF8F8' : '1px solid #CBD5E1'),
         box: 'display:flex;flex-direction:column;gap:6px;padding:12px 16px;border-radius:8px;border:' + (over ? '2px solid #B42318;background:#FFF8F8' : '1px solid #DDE5F2')
@@ -708,7 +727,7 @@ class Component extends DCLogic {
     const locRows = s.locais.map(l => {
       const on = l.id === loc.id;
       return {
-        nome: l.nome, linha: l.end + ' · ' + l.cidade, cap: l.cap + ' lugares', aria: on ? 'true' : 'false', pick: () => setLocal(l.id),
+        nome: l.nome, linha: l.end + ' · ' + l.cidade, cap: 'capacidade ' + l.cap, aria: on ? 'true' : 'false', pick: () => setLocal(l.id),
         style: 'width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;border-radius:8px;font:inherit;cursor:pointer;border:' + (on ? '2px solid #1D4ED8;background:#F4F7FC' : '1px solid #DDE5F2;background:#FFFFFF'),
         radio: 'width:18px;height:18px;flex:none;border-radius:50%;box-sizing:border-box;border:' + (on ? '6px solid #1D4ED8' : '2px solid #CBD5E1')
       };
@@ -719,14 +738,19 @@ class Component extends DCLogic {
       const vend = s.pub ? (s.vendidos[i] || 0) : 0, falta = s.pub && cap < vend;
       return {
         titulo: 'Sessão ' + (i + 1), locNome: sl.nome, locCap: cap + ' lugares', selAria: isSel ? 'true' : 'false',
-        editLoc: () => set({ sessSel: i }), editLocLbl: isSel ? 'Escolhendo o local acima' : 'Trocar local',
+        editLoc: () => set({ sessSel: i }), editLocLbl: 'Trocar local',
         editLocStyle: 'min-height:40px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid ' + (isSel ? '#1D4ED8;background:#E6EDFA;color:#1E3A8A' : '#CBD5E1;background:#FFFFFF;color:#1D4ED8'),
         data: se.data, ini: se.ini, fim: se.fim || '', port: se.port || '',
         dup, dupMsg: 'Mesma data e horário da Sessão ' + (first + 1) + ': altere a data ou o horário, ou remova esta sessão.',
         box: 'display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:8px;border:' + (falta ? '2px solid #B42318;background:#FFF8F8' : dup ? '1px solid #B42318;background:#FFF8F8' : isSel ? '2px solid #1D4ED8' : '1px solid #DDE5F2'),
         canDel: s.sessions.length > 1,
+        // Sessão pronta vira uma linha com Editar (revisão de UX, 4ª rodada); com erro, fica aberta.
+        aberta: s.sessOpen === i || dup || falta, fechada: !(s.sessOpen === i || dup || falta),
+        abrir: () => set({ sessOpen: i, sessSel: i }), abrirAria: 'Editar sessão ' + (i + 1) + ' (' + se.data + ' ' + se.ini + ')',
+        podeFechar: !dup && !falta, fechar: () => set({ sessOpen: -1 }),
+        escolhendo: isSel && (s.sessOpen === i || dup || falta), naoEscolhendo: !isSel,
         vendTxt: s.pub ? vend + ' ingressos já comprados nesta sessão' : '', temVend: s.pub, falta,
-        faltaMsg: 'AVISO IMPORTANTE · A capacidade do evento no local da sessão (' + cap + ' em ' + sl.nome + ') é menor que os ' + vend + ' ingressos já comprados nesta sessão: ' + (vend - cap) + ' compradores a mais. O sistema não cancela, não remaneja e não reembolsa: trate fora do sistema antes de salvar.',
+        faltaMsg: 'AVISO IMPORTANTE · O limite de venda deste evento no local da sessão (' + cap + ' em ' + sl.nome + ') é menor que os ' + vend + ' ingressos já comprados nesta sessão: ' + (vend - cap) + ' compradores a mais. O sistema não cancela, não remaneja e não reembolsa: trate fora do sistema antes de salvar.',
         dupl: () => { const a = s.sessions.slice(); a.splice(i + 1, 0, Object.assign({}, se)); set({ sessions: a }); },
         del: () => { if (s.sessions.length <= 1) return; set({ sessions: s.sessions.filter((_, k) => k !== i), sessSel: 0 }); }
       };
@@ -783,7 +807,7 @@ class Component extends DCLogic {
         : 'Até ' + f.meiaQtd + ' meias de ' + f.qtd + ' por sessão (' + meiaPct + '%) · Meia ' + fmt(fMeiaP) + ' · ' + f.tipos.length + ' tipos aceitos',
       qtd: String(f.qtd), qtdOver: false,
       qtdStyle: INPUT + '#CBD5E1',
-      qtdHint: 'Limite deste ingresso em cada sessão. A sessão vende até a capacidade do evento no seu local (' + capMin + (capMin !== capMax ? ' a ' + capMax : '') + ' lugares) · Inteira e Meia dividem esta quantidade',
+      qtdHint: 'Limite deste ingresso em cada sessão. A sessão vende até o limite de venda do evento no seu local (' + capMin + (capMin !== capMax ? ' a ' + capMax : '') + ' lugares) · Inteira e Meia dividem esta quantidade',
       qtdMsg: '',
       limite: String(f.limite),
       periodoVendaStyle: chip(f.periodo !== 'proprio'), periodoProprioStyle: chip(f.periodo === 'proprio'),
@@ -820,7 +844,7 @@ class Component extends DCLogic {
     const BADGE = k => 'display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;' + ({ ok: 'background:#E5F5EC;color:#047857', ag: 'background:#E6EDFA;color:#1E3A8A', off: 'background:#FFF4E0;color:#6B3E00' })[k];
     const semData = !!s.semData;
     const sessOk = semData || (s.sessions.length > 0 && !hasDup && !capOver.length);
-    const sessProb = hasDup ? 'data e horário repetidos' : capOver.length ? 'capacidade do evento no ' + capOver[0].nome.split(' — ')[0] + ' acima da capacidade do local' : 'nenhuma sessão';
+    const sessProb = hasDup ? 'data e horário repetidos' : capOver.length ? 'limite de venda no ' + capOver[0].nome.split(' — ')[0] + ' acima da capacidade máxima do local' : 'nenhuma sessão';
     const checks = [
       { label: !s.nome.trim() ? 'Nome do evento: falta preencher' : 'Nome do evento', ok: !!s.nome.trim(), action: 'Corrigir em Básico', fix: () => this.setState({ step: 1, fix: true }) },
       { label: nImg > 0 ? 'Ao menos 1 imagem' : semData ? 'Imagem: pode ser adicionada depois (fase de kits)' : 'Imagem: nenhuma imagem no carrossel', ok: nImg > 0 || semData, action: 'Enviar imagem em Básico', fix: () => this.setState({ step: 1, fix: true }) },
@@ -878,7 +902,7 @@ class Component extends DCLogic {
         set({ locais: s.locais.some(l => l.id === 'novo') ? s.locais : s.locais.concat([novo]), sessions: a, newLocal: false });
       },
       locNome: loc.nome, locCap: String(loc.cap), locCidade: loc.cidade,
-      locInfo: 'Cada sessão vende até a capacidade do evento no seu local. Não há lugar marcado: o público senta em qualquer lugar.',
+      locInfo: 'Cada sessão vende até o limite de venda deste evento no seu local. Não há lugar marcado: o público senta em qualquer lugar.',
       selTitulo: 'Sessão ' + (selIdx + 1), locResumo, capRows,
       headTitle: (s.pub || s.kitUsos) ? 'Editar evento · Festival Expressar 2026' : 'Novo evento', pubAviso: s.pub, sessRows, sessCount: String(s.sessions.length), sessResumo, sessCurta: sessList,
       sessPreview: s.sessions.map(se => se.data + ' às ' + se.ini + ' — ' + locDe(se).nome).join(' · '),
@@ -886,7 +910,7 @@ class Component extends DCLogic {
         const usadas = s.sessions.map(se => se.data);
         const d = NOVAS.find(x => usadas.indexOf(x) < 0) || 'Defina a data';
         const ult = s.sessions[s.sessions.length - 1];
-        set({ sessions: s.sessions.concat([{ data: d, ini: '16:30', fim: '18:30', port: '15:45', local: ult ? ult.local : s.locais[0].id }]), sessSel: s.sessions.length });
+        set({ sessions: s.sessions.concat([{ data: d, ini: '16:30', fim: '18:30', port: '15:45', local: ult ? ult.local : s.locais[0].id }]), sessSel: s.sessions.length, sessOpen: s.sessions.length });
       },
       // etapa 3
       ticketRows, ticketCount: String(s.tickets.length), noTickets: !hasT, tickets: s.tickets,

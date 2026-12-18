@@ -75,7 +75,7 @@ As imagens: até 10, JPG, PNG ou WebP, até 5 MB, mínimo 1200×600. Arquivo rec
 
 ### Assistente — 2. Data e local
 
-Cada sessão começa pelo essencial, numa linha: data, horário e local. Logo abaixo, "Vende até N lugares (limite do evento neste local) · `Alterar limite`"; término e abertura dos portões ficam em `Mais opções` (abre se já preenchidos ou com erro). `Duplicar` copia a sessão e `Remover` só é aceito se ela não tiver vendas. O limite do evento em cada local fica recolhido em "Alterar limite do evento em cada local" e abre quando foi alterado (como no print, 520 de 600) ou tem erro.
+A sessão já salva e completa aparece numa linha só: "19/12/2026 16:30 · UNIFEMM — Auditório principal · vende até 520 lugares", com `Editar` (é um `details`: abre sem JavaScript); sessão nova, incompleta ou com erro vem aberta. Aberta, começa pelo essencial: data, horário e local, e logo abaixo "Vende até N lugares (limite de venda deste evento no local) · `Alterar limite`"; término e abertura dos portões ficam em `Mais opções` (abre se já preenchidos ou com erro). `Duplicar` copia a sessão e `Remover` só é aceito se ela não tiver vendas. Abaixo das sessões, **Locais deste evento** mostra cada local usado com a **capacidade máxima do local** (do cadastro, só leitura) e, ao lado, o campo **Limite de venda deste evento** (lugares por sessão), com nomes distintos para não confundir os dois números (revisão de UX, 4ª rodada, 18/12/2026). No novo local, o campo é "Capacidade máxima do local".
 
 ![Etapa Data e local com duas sessões](../imagens/aplicacao/APP-04-data-e-local.png)
 

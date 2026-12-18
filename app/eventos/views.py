@@ -347,6 +347,10 @@ def data_e_local(request, pk):
         li["erros"] = {c: erros.get(f"sessao-{n}-{c}") for c in ("data", "inicio", "termino", "abertura_portoes", "local")}
         lc = por_id.get(li["local"])
         li["capacidade"] = capacidades.get(li["local"]) or (lc.capacidade_maxima if lc else None)
+        # Sessão salva e completa vira uma linha de resumo com Editar (revisão de UX, 4ª rodada).
+        li["local_nome"] = lc.nome if lc else ""
+        li["pronta"] = bool(request.method == "GET" and li.get("id") and li["data"] and li["inicio"] and lc
+                            and not any(li["erros"].values()))
     return render(
         request,
         "eventos/assistente_data_e_local.html",

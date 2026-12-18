@@ -13,6 +13,8 @@
 
 <a href="../../../imagens/prototipo/T03.png"><img src="../../../imagens/prototipo/T03.png" alt="T03 · Assistente ⓶ Data e local" width="720"></a>
 
+<a href="../../../imagens/prototipo/T03-novo-local.png"><img src="../../../imagens/prototipo/T03-novo-local.png" alt="T03 · Cadastrar novo local dentro da sessão" width="720"></a>
+
 <!-- /telas -->
 
 <!-- app -->

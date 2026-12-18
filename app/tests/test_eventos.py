@@ -335,7 +335,7 @@ class AssistenteNasTelas(Base):
         local = Local.objects.get(nome="Teatro do Centro Cultural")
         self.assertContains(r, "cadastrado e escolhido para o evento")
         self.assertContains(r, f'<option value="{local.pk}" selected>')
-        self.assertContains(r, "máx. 350 do local")
+        self.assertContains(r, "Capacidade máxima do local: 350 lugares")
 
     def test_reducao_abaixo_dos_comprados_mostra_aviso_importante(self):
         e = self.evento()
@@ -378,16 +378,23 @@ class RevisaoUxBasicoEDataELocal(Base):
         self.assertLess(tela.index('id="s1-inicio"'), tela.index('id="s1-local"'))
         self.assertLess(tela.index('id="s1-local"'), tela.index('id="s1-termino"'))
         self.assertIn('<details class="mais-opcoes">\n        <summary>Término e abertura dos portões', tela)
-        self.assertIn('Vende até <strong>600 lugares</strong> (limite do evento neste local) · <a href="#limites">Alterar limite</a>',
+        self.assertIn('Vende até <strong>600 lugares</strong> (limite de venda deste evento no local) · <a href="#limites">Alterar limite</a>',
                       tela)
-        self.assertIn('<details class="mais-opcoes limites" id="limites">', tela)
+        # Sessão salva vira uma linha de resumo com Editar; capacidade do local e limite do evento com nomes distintos.
+        self.assertIn('<details class="sessao-item">', tela)
+        self.assertIn('<strong>19/12/2030 16:30</strong> · UNIFEMM', tela)
+        self.assertIn('<span class="sessao-editar">Editar</span>', tela)
+        self.assertIn('Capacidade máxima do local: 600 lugares', tela)
+        self.assertIn('<label for="cap-', tela)
+        self.assertIn('Limite de venda deste evento</label>', tela)
 
-    def test_limite_alterado_ou_com_erro_fica_aberto(self):
+    def test_limite_alterado_ou_com_erro_fica_visivel(self):
         e = self.evento()
         self.post_sessoes(e, [{"data": "2030-12-19", "inicio": "16:30", "termino": "18:30", "local": self.unifemm.pk}],
                           {self.unifemm: "520"})
         tela = self.client.get(reverse("eventos:data_e_local", args=[e.pk]))
-        self.assertContains(tela, 'id="limites" open')
+        self.assertContains(tela, 'value="520"')
         self.assertContains(tela, '<details class="mais-opcoes" open>')
         r = self.post_sessoes(e, [{"data": "2030-12-19", "inicio": "16:30", "local": self.unifemm.pk}], {self.unifemm: "650"})
-        self.assertContains(r, 'id="limites" open')
+        self.assertContains(r, 'aria-invalid="true" aria-describedby="cap-')
+        self.assertContains(r, '<details class="sessao-item" open>')
