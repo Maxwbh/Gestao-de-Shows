@@ -188,7 +188,7 @@
     <span>
       <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
       {% if inicio %}{% elif form %}<button class="botao" name="acao" value="{% if revisao %}revisao{% else %}proximo{% endif %}">Salvar ingresso e continuar</button>
-      {% elif revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao" name="acao" value="proximo">Próximo →</button>{% endif %}
+      {% elif revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao" name="acao" value="proximo">Salvar e continuar →</button>{% endif %}
     </span>
   </div>
 </form>

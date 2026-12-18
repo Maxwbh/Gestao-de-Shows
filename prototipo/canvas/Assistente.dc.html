@@ -23,8 +23,14 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
     <a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #5F6C88; font-size: 14px; font-weight: 500; text-decoration: none">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Sair para Meus eventos</a>
     <strong style="font-size: 16px">{{ headTitle }}</strong>
+    <sc-if value="{{ salvoOk }}" hint-placeholder-val="{{ true }}">
     <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #047857">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Salvo às 14:32</span>
+    </sc-if>
+    <sc-if value="{{ saveFail }}" hint-placeholder-val="{{ false }}">
+    <span role="status" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #B42318">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Não salvo</span>
+    </sc-if>
   </header>
 
   <nav aria-label="Etapas" style="background: #FFFFFF; border-bottom: 1px solid #DDE5F2">
@@ -44,6 +50,12 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
       <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; padding: 12px 16px; border-radius: 8px; background: #E6EDFA; border: 1px solid #B9C8EE; font-size: 14px; color: #1E3A8A">
         <span><strong>Corrigindo a partir da revisão:</strong>&nbsp;{{ fixMsg }}</span>
         <button onClick="{{ backReview }}" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Voltar à revisão</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ saveFail }}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 14px 16px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; border-left: 4px solid #B42318; font-size: 14px; color: #8A1C14">
+        <span><strong>⚠ Não foi possível salvar.</strong><span style="margin-left: 5px">{{ saveFailMsg }}</span></span>
+        <button onClick="{{ retrySave }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Tentar novamente</button>
       </div>
     </sc-if>
     <sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
@@ -514,7 +526,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
       <div style="flex: 1"></div>
       <button onClick="{{ openPreview }}" style="min-height: 48px; padding: 0 20px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Pré-visualizar</button>
       <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
-        <button onClick="{{ next }}" style="min-height: 48px; padding: 0 24px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Próximo →</button>
+        <button onClick="{{ next }}" style="{{ nextStyle }}">Salvar e continuar →</button>
       </sc-if>
       <sc-if value="{{ canPublish }}" hint-placeholder-val="{{ false }}">
         <a href="Publicado.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 6px; background: #047857; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">Publicar evento</a>
@@ -526,6 +538,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         </div>
       </sc-if>
     </footer>
+    <button onClick="{{ toggleSaveFail }}" style="margin-top: 12px; min-height: 36px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: #5F6C88; cursor: pointer">(protótipo) simular falha ao salvar o rascunho: {{ saveFailLabel }}</button>
   </main>
 
   <sc-if value="{{ cupom }}" hint-placeholder-val="{{ false }}">
@@ -625,7 +638,9 @@ class Component extends DCLogic {
         { data: '20/12/2026', ini: '16:30', fim: '18:30', port: '15:45', local: 'sede' }],
       tickets: [clone(this.BASE)], form: null, modelo: 'inteiraMeia',
       semData: false, kitUsos: 0, pub: false, vendidos: [412, 365], nome: 'Festival Expressar 2026 — Além da Terra do Nunca', cat: 'Base', fix: false, imgFail: false, prevMobile: false, kitOk: false, kitTbd: '',
-      cupom: false, preview: false, bank: false, coupon: null, code: 'EXPR10-K7P2', vale: 'ambas'
+      cupom: false, preview: false, bank: false, coupon: null, code: 'EXPR10-K7P2', vale: 'ambas',
+      // falha ao salvar (revisão de UX, 4ª rodada, P0): Salvar e continuar só avança com a gravação confirmada
+      saveFail: false, saveTried: false
     };
   }
   renderVals() {
@@ -834,7 +849,14 @@ class Component extends DCLogic {
       notFirst: s.step > 1, notLast: s.step < 4,
       canPublish: s.step === 4 && ready, blocked: s.step === 4 && !ready,
       blockedMsg: 'Resolva ' + pend + (pend === 1 ? ' item obrigatório' : ' itens obrigatórios') + ' para publicar.',
-      next: () => this.setState({ step: Math.min(4, s.step + 1), fix: s.step + 1 >= 4 ? false : s.fix }),
+      next: () => s.saveFail ? this.setState({ saveTried: true }) : this.setState({ step: Math.min(4, s.step + 1), fix: s.step + 1 >= 4 ? false : s.fix }),
+      saveFail: s.saveFail, salvoOk: !s.saveFail,
+      saveFailMsg: s.saveTried ? 'Você continua nesta etapa e nada do que digitou se perdeu. Tente de novo antes de seguir.'
+        : 'Seus dados continuam nesta tela; não feche a página antes de salvar.',
+      retrySave: () => this.setState({ saveFail: false, saveTried: false }),
+      toggleSaveFail: () => this.setState({ saveFail: !s.saveFail, saveTried: false }), saveFailLabel: s.saveFail ? 'sim' : 'não',
+      nextStyle: 'min-height:48px;padding:0 24px;border-radius:6px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;' +
+        (s.saveFail ? 'border:1px solid #CBD5E1;background:#FFFFFF;color:#0B1533' : 'border:0;background:#1D4ED8;color:#FFFFFF'),
       back: () => this.setState({ step: Math.max(1, s.step - 1) }),
       go1: () => this.setState({ step: 1 }), go2: () => this.setState({ step: 2 }), go3: () => this.setState({ step: 3 }),
       // etapa 1

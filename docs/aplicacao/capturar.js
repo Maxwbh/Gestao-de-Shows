@@ -148,6 +148,9 @@ const [base, saida] = process.argv.slice(2);
   await p.route('**/assistente/1/', (r) => (r.request().method() === 'POST' ? r.abort() : r.continue()));
   await p.fill('#descricao', 'Turmas de inverno, com apresentação aberta às famílias.');
   await p.waitForSelector('text=Não foi possível salvar');
+  // Salvar e continuar grava antes de avançar: com a falha, a pessoa fica na etapa.
+  await p.click('.acoes button[value=proximo]');
+  await p.waitForSelector('text=Você continua nesta etapa');
   await p.screenshot({ path: `${saida}/APP-42-rascunho-falha-ao-salvar.png` });
   await p.unroute('**/assistente/1/');
 

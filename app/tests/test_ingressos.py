@@ -223,7 +223,7 @@ class EtapaIngressoNaTela(ComSessoes):
     def test_continuar_com_o_formulario_aberto_salva_o_ingresso(self):
         r = self.post(acao="modelo-inteira_meia")
         self.assertContains(r, "Salvar ingresso e continuar")
-        self.assertNotContains(r, "Próximo →")
+        self.assertNotContains(r, "Salvar e continuar →")
         dados = {**self.form(), "acao": "proximo", "form_aberto": "1", "tem_meia": "1", "visivel": "1", "periodo": "janela"}
         r = self.client.post(self.url, dados)
         self.assertRedirects(r, reverse("eventos:revisar", args=[self.e.pk]))

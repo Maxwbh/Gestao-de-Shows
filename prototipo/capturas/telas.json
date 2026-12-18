@@ -1,6 +1,7 @@
 [
   ["Main.dc.html", "T01", [], {"fit": true}],
   ["Assistente.dc.html", "T02", [], {"state": {"step": 1}, "fit": true}],
+  ["Assistente.dc.html", "T02-falha", [], {"state": {"step": 1, "saveFail": true, "saveTried": true}, "fit": true}],
   ["Assistente.dc.html", "T03", [], {"state": {"step": 2, "newLocal": true}, "fit": true}],
   ["Assistente.dc.html", "T03-definir-depois", [], {"state": {"step": 2, "semData": true}, "fit": true}],
   ["Assistente.dc.html", "T03-usos-de-cupons", [], {"state": {"step": 2, "kitUsos": 1230, "sessions": [{"data": "Sáb 19/12/2026", "ini": "16:30", "fim": "18:30", "port": "15:45", "local": "unifemm"}, {"data": "Dom 20/12/2026", "ini": "16:30", "fim": "18:30", "port": "15:45", "local": "unifemm"}]}, "fit": true}],

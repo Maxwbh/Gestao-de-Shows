@@ -20,13 +20,13 @@ Legenda dos wireframes: `[Botão]`, `( ) opção`, `[x] marcado`, `[____]` campo
 ```mermaid
 flowchart TD
     E0["T01 · Lista de eventos"] -->|"Criar evento"| E1["T02 · ⓵ Básico"]
-    E1 -->|Próximo| E2["T03 · ⓶ Data e local"]
+    E1 -->|Salvar e continuar| E2["T03 · ⓶ Data e local"]
     E2 -->|"Cadastrar novo local"| E2a["T03 · Novo local (em linha)"]
     E2a -->|Salvar| E2
-    E2 -->|Próximo| E3["T04 · ⓷ Ingresso"]
+    E2 -->|Salvar e continuar| E3["T04 · ⓷ Ingresso"]
     E3 -->|"Modelo ou + Novo ingresso"| E3b["T04 · Formulário do ingresso (em linha)"]
     E3b -->|"Salvar ingresso"| E3
-    E3 -->|Próximo| E4["T05 · ⓸ Revisar e publicar"]
+    E3 -->|Salvar e continuar| E4["T05 · ⓸ Revisar e publicar"]
     E4 -->|"Pré-visualizar"| E5["T06 · Pré-visualização"]
     E5 -->|Fechar| E4
     E4 -->|"Criar cupom (opcional)"| C2["C02 · Cupom rápido (painel lateral)"]
@@ -107,7 +107,7 @@ Regras gerais do assistente:
 │                                                                  │
 │ ▸ Mais opções (visibilidade, política, perguntas de inscrição)   │
 ├──────────────────────────────────────────────────────────────────┤
-│                            [Pré-visualizar]        [Próximo →]   │
+│                 [Pré-visualizar]        [Salvar e continuar →]   │
 └──────────────────────────────────────────────────────────────────┘
 ```
 - Imagens do carrossel ([HU-145](historias/EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md)): até 10, JPG/PNG/WebP até 5 MB cada, mínimo 1200×600. Reordenar por arrastar ou ↑ ↓; a 1ª é a **capa** (vitrine e compartilhamento); `[Definir como capa]` leva a imagem para a 1ª posição; cada imagem tem texto alternativo.
@@ -145,7 +145,7 @@ Regras gerais do assistente:
 │ Sede da Expressar               [100] lugares (máx. 120 do local)│
 │ ℹ 1 ingresso do espetáculo, em qualquer lugar (sem lugar marcado)│
 ├──────────────────────────────────────────────────────────────────┤
-│ [← Voltar]                 [Pré-visualizar]        [Próximo →]   │
+│ [← Voltar]      [Pré-visualizar]        [Salvar e continuar →]   │
 └──────────────────────────────────────────────────────────────────┘
 ```
 - **Novo local (em linha, [HU-020](historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md)):** nome*, endereço*, cidade/UF*, capacidade* → `[Salvar local]` grava em Cadastros › Locais e deixa o local escolhido.
@@ -186,7 +186,7 @@ Regras gerais do assistente:
 │ 19/12/2026 16:30 UNIFEMM  520     520     sem limite             │
 │ 20/12/2026 16:30 Sede     100     100     sem limite             │
 ├──────────────────────────────────────────────────────────────────┤
-│ [← Voltar]                 [Pré-visualizar]        [Próximo →]   │
+│ [← Voltar]      [Pré-visualizar]        [Salvar e continuar →]   │
 └──────────────────────────────────────────────────────────────────┘
 ```
 - Os modelos **preenchem o formulário** do ingresso ([HU-144](historias/EP02-gestao-de-eventos/HU-144-criacao-rapida-de-ingressos.md)); nada é salvo até `[Salvar ingresso]`. `[Editar]` abre o mesmo formulário com o ingresso salvo; `[Excluir]` só enquanto não houver vendas.
