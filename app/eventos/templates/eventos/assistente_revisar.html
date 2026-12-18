@@ -125,7 +125,7 @@
     <p class="apoio">A venda de kits e a venda de ingressos abrem e fecham separadas, por botão ou por data. Publicado com as vendas fechadas, o evento mostra “Vendas em breve” ou a data da próxima abertura.</p>
     {% include "eventos/_janela.html" with tipo="kits" rotulo="Venda de kits" estado=janelas.kits escolha=dados.kits_escolha inicio=dados.kits_inicio fim=dados.kits_fim erro_escolha=erros.kits_escolha erro_inicio=erros.kits_inicio erro_fim=erros.kits_fim ajuda_fim="" %}
     {% include "eventos/_janela.html" with tipo="ingressos" rotulo="Venda de ingressos" estado=janelas.ingressos escolha=dados.ingressos_escolha inicio=dados.ingressos_inicio fim=dados.ingressos_fim erro_escolha=erros.ingressos_escolha erro_inicio=erros.ingressos_inicio erro_fim=erros.ingressos_fim ajuda_fim="Vazio = até o início de cada sessão" %}
-    <p class="apoio">As datas valem só com “Por data”. Sugestão a partir da 1ª sessão: kits abrem 90 dias antes e ficam 30 dias abertos; ingressos abrem 39 dias antes.</p>
+    <p class="apoio">As datas valem só com “Agendar abertura”. Sugestão a partir da 1ª sessão: kits abrem 90 dias antes e ficam 30 dias abertos; ingressos abrem 39 dias antes.</p>
   </div>
 
   <div class="efeito" id="efeito" aria-live="polite">{% include "eventos/_efeito.html" %}</div>
@@ -138,7 +138,7 @@
       <button class="botao" name="acao" value="salvar">Salvar alterações</button>
       {% else %}
       {# O texto diz o que o clique faz; o revisar.js o atualiza quando as escolhas mudam. #}
-      <button class="botao" id="botao-publicar" name="acao" value="publicar" {% if not check.pode_publicar %}disabled aria-describedby="motivo-publicar"{% endif %}>{% if dados.publicacao == "agendar" %}Agendar publicação{% elif janelas.kits.selo == "Aberta" and janelas.ingressos.selo == "Aberta" %}Publicar e abrir as vendas{% elif janelas.ingressos.selo == "Aberta" %}Publicar e abrir venda de ingressos{% elif janelas.kits.selo == "Aberta" %}Publicar e abrir venda de kits{% else %}Publicar evento{% endif %}</button>
+      <button class="botao" id="botao-publicar" name="acao" value="publicar" {% if not check.pode_publicar %}disabled aria-describedby="motivo-publicar"{% endif %}>{% if dados.publicacao == "agendar" %}Agendar publicação{% elif janelas.kits.selo == "Aberta" and janelas.ingressos.selo == "Aberta" %}Publicar e abrir as vendas{% elif janelas.ingressos.selo == "Aberta" %}Publicar e abrir venda de ingressos{% elif janelas.kits.selo == "Aberta" %}Publicar e abrir venda de kits{% elif janelas.kits.selo == "Agendada" and janelas.ingressos.selo == "Agendada" %}Publicar e agendar as vendas{% elif janelas.ingressos.selo == "Agendada" %}Publicar e agendar venda de ingressos{% elif janelas.kits.selo == "Agendada" %}Publicar e agendar venda de kits{% else %}Publicar evento{% endif %}</button>
       {% endif %}
     </span>
   </div>

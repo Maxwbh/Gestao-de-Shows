@@ -1,4 +1,4 @@
-// Etapa 4 (Revisar e publicar): mostra as datas só com "Por data" e a data da publicação só
+// Etapa 4 (Revisar e publicar): mostra as datas só com "Agendar abertura" e a data da publicação só
 // com "Agendar", e o botão diz o que o clique faz (revisão de UX, P0). Sem JS, tudo aparece.
 (function () {
   var campo = document.querySelector('input[name="ingressos_escolha"]');
@@ -29,16 +29,24 @@
     });
     var botao = document.getElementById("botao-publicar");
     if (!botao) return;
-    // Abre ao publicar: "Abrir ao publicar" ou "Por data" já começada (o selo diz "Aberta").
+    // Abre ao publicar: "Abrir ao publicar" ou "Agendar abertura" já começada (o selo diz "Aberta").
     function abre(nome) {
       var selo = form.querySelector('[data-selo="' + nome + '"]');
       return selo ? selo.textContent === "Aberta" : marcado(nome) === "abrir";
     }
+    function agenda(nome) {
+      var selo = form.querySelector('[data-selo="' + nome + '"]');
+      return selo ? selo.textContent === "Agendada" : false;
+    }
     var kits = abre("kits_escolha"), ingressos = abre("ingressos_escolha");
+    var kitsAg = agenda("kits_escolha"), ingressosAg = agenda("ingressos_escolha");
     botao.textContent = marcado("publicacao") === "agendar" ? "Agendar publicação"
       : kits && ingressos ? "Publicar e abrir as vendas"
       : ingressos ? "Publicar e abrir venda de ingressos"
-      : kits ? "Publicar e abrir venda de kits" : "Publicar evento";
+      : kits ? "Publicar e abrir venda de kits"
+      : kitsAg && ingressosAg ? "Publicar e agendar as vendas"
+      : ingressosAg ? "Publicar e agendar venda de ingressos"
+      : kitsAg ? "Publicar e agendar venda de kits" : "Publicar evento";
   }
   form.addEventListener("change", atualizar);
   form.addEventListener("input", atualizar);

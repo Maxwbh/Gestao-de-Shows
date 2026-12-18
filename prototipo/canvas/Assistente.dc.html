@@ -481,7 +481,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
             <label style="display: flex; align-items: center; gap: 8px; min-height: 44px"><input type="radio" name="pub"> Agendar</label>
           </fieldset>
           <div style="border: 1px solid #DDE5F2; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
-            <strong style="font-size: 15px">Depois de publicar · cada parte tem o próprio estado (HU-181)</strong>
+            <strong style="font-size: 15px">Depois de publicar · cada parte tem o próprio estado</strong>
             <sc-for list="{{ estados }}" as="es" hint-placeholder-count="3">
               <div style="display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 1px solid #EEF2F8">
                 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px"><strong>{{ es.t }}</strong><span style="{{ es.badge }}">{{ es.estado }}</span></div>
@@ -538,6 +538,12 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
       </section>
     </sc-if>
 
+    <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="margin-top: 24px; padding: 14px 16px; border-radius: 8px; background: #FFFFFF; border: 1px solid #DDE5F2; border-left: 4px solid #1D4ED8; font-size: 14px; line-height: 1.5">
+        <strong>Ao clicar em {{ publishLbl }}:</strong>
+        <sc-for list="{{ efeitoLinhas }}" as="ef" hint-placeholder-count="3"><div>· {{ ef }}</div></sc-for>
+      </div>
+    </sc-if>
     <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px">
       <sc-if value="{{ notFirst }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ back }}" style="min-height: 48px; padding: 0 20px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">← Voltar</button>
@@ -548,7 +554,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         <button onClick="{{ next }}" style="{{ nextStyle }}">Salvar e continuar →</button>
       </sc-if>
       <sc-if value="{{ canPublish }}" hint-placeholder-val="{{ false }}">
-        <a href="Publicado.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 6px; background: #047857; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">Publicar evento</a>
+        <a href="Publicado.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 6px; background: #047857; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">{{ publishLbl }}</a>
       </sc-if>
       <sc-if value="{{ blocked }}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
@@ -859,6 +865,7 @@ class Component extends DCLogic {
 
     const opt = on => 'flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; min-height: 64px; padding: 12px 16px; border-radius: 8px; font: inherit; font-size: 15px; color: #0B1533; cursor: pointer; background: ' + (on ? '#E6EDFA; border: 2px solid #1D4ED8' : '#FFFFFF; border: 1px solid #CBD5E1');
     const capTotal = s.sessions.reduce((a, se) => a + capEv(locDe(se)), 0);
+    let E = [];
     return {
       semData, comData: !semData, escolhaData: !s.pub, escolherSemData: () => set({ semData: true }), escolherComData: () => set({ semData: false }),
       semDataStyle: opt(semData), comDataStyle: opt(!semData), semDataAria: semData ? 'true' : 'false', comDataAria: semData ? 'false' : 'true',
@@ -936,17 +943,28 @@ class Component extends DCLogic {
       ticketSummary: hasT ? s.tickets.map(t => t.nome).join(', ') + (s.sessions.length === 1 ? ' · 1 sessão' : ' · vale igual para as ' + s.sessions.length + ' sessões') : 'Nenhum ingresso cadastrado',
       prevSess: s.sessions.map(se => ({ label: curta(se.data) + ' · ' + se.ini, livre: capEv(locDe(se)) + ' lugares · ' + locDe(se).nome.split(' — ')[0] })),
       prevSale: tOk ? 'Ingressos a partir de 10/11/2026 10:00 · Kits à venda de 20/09/2026 a 20/10/2026' : 'Vendas em breve · Kits à venda de 20/09/2026 a 20/10/2026',
-      estados: (() => {
+      estados: E = (() => {
         const bKit = [!s.kitOk && 'nenhum kit cadastrado (crie em Kits)', !s.bank && 'conta de recebimento não testada'].filter(Boolean);
         // kitTbd = nome do kit com desconto a definir: bloqueia a venda de ingressos até o desconto ser definido (K03)
         const bTkt = [semData && 'data e local a definir', semData && !nImg && 'nenhuma imagem do evento', !tOk && 'nenhum ingresso cadastrado', !s.bank && hasT && s.tickets.some(t => precoInteira(t) > 0) && 'conta de recebimento não testada', s.kitOk && s.kitTbd && s.kitTbd + ' com desconto a definir — defina em Kits'].filter(Boolean);
         return [
           { t: 'Página do evento', estado: ready ? 'Publica agora' : 'Bloqueada', badge: BADGE(ready ? 'ok' : 'off'), det: ready ? 'Ao clicar em Publicar, a página fica no ar com as vendas no estado abaixo.' : 'Resolva os itens de "Para publicar".', temBloq: false, bloq: '' },
-          { t: 'Venda de kits', estado: bKit.length ? 'Fechada' : semData ? 'Pronta para abrir' : 'Agendada', badge: BADGE(bKit.length ? 'off' : 'ag'), det: semData ? 'Manual: sem data do evento, não há sugestão de datas. Abra no painel do evento ou digite as datas.' : 'Por data: 20/09/2026 10:00 a 20/10/2026 23:59.', temBloq: bKit.length > 0, bloq: 'Não pode abrir: ' + bKit.join('; ') + '.' },
-          { t: 'Venda de ingressos', estado: bTkt.length ? 'Fechada' : 'Agendada', badge: BADGE(bTkt.length ? 'off' : 'ag'), det: semData ? 'Não pode ser agendada até haver data e local. A página mostra "Data e local a definir".' : 'Por data: a partir de 10/11/2026 10:00, até o início de cada sessão. Fechada, a página mostra "Vendas em breve".', temBloq: bTkt.length > 0, bloq: 'Não pode abrir: ' + bTkt.join('; ') + '.' }
+          { t: 'Venda de kits', estado: bKit.length ? 'Fechada' : semData ? 'Pronta para abrir' : 'Agendada', badge: BADGE(bKit.length ? 'off' : 'ag'), det: semData ? 'Manual: sem data do evento, não há sugestão de datas. Abra no painel do evento ou digite as datas.' : 'Abertura agendada: 20/09/2026 10:00 a 20/10/2026 23:59.', temBloq: bKit.length > 0, bloq: 'Não pode abrir: ' + bKit.join('; ') + '.' },
+          { t: 'Venda de ingressos', estado: bTkt.length ? 'Fechada' : 'Agendada', badge: BADGE(bTkt.length ? 'off' : 'ag'), det: semData ? 'Não pode ser agendada até haver data e local. A página mostra "Data e local a definir".' : 'Abertura agendada: a partir de 10/11/2026 10:00, até o início de cada sessão. Fechada, a página mostra "Vendas em breve".', temBloq: bTkt.length > 0, bloq: 'Não pode abrir: ' + bTkt.join('; ') + '.' }
         ];
       })(),
-      priceRows, checks, kitCheck, tktCheck, bankCheck, setBank: () => this.setState({ bank: true }), tktSaleTxt: tOk ? 'Por data · 10/11/2026 10:00 até o início de cada sessão' : 'Fechada · aguardando o cadastro do ingresso',
+      // Botão com o verbo do efeito e resumo logo acima dele (revisão de UX, 4ª rodada)
+      publishLbl: (() => {
+        const kit = E[1] && E[1].estado, tkt = E[2] && E[2].estado;
+        const kAg = kit === 'Agendada', tAg = tkt === 'Agendada';
+        return kAg && tAg ? 'Publicar e agendar as vendas' : tAg ? 'Publicar e agendar venda de ingressos' : kAg ? 'Publicar e agendar venda de kits' : 'Publicar evento';
+      })(),
+      efeitoLinhas: [
+        'a página do evento fica no ar agora',
+        'venda de kits: ' + (E[1] ? (E[1].estado === 'Agendada' ? 'abre em 20/09/2026 10:00' : E[1].estado === 'Pronta para abrir' ? 'fechada; abra no painel do evento' : 'fechada (' + E[1].bloq.replace('Não pode abrir: ', '').replace(/\.$/, '') + ')') : ''),
+        'venda de ingressos: ' + (E[2] ? (E[2].estado === 'Agendada' ? 'abre em 10/11/2026 10:00, até o início de cada sessão' : 'fechada; a página mostra "Vendas em breve"') : '')
+      ],
+      priceRows, checks, kitCheck, tktCheck, bankCheck, setBank: () => this.setState({ bank: true }), tktSaleTxt: tOk ? 'Abertura agendada · 10/11/2026 10:00 até o início de cada sessão' : 'Fechada · aguardando o cadastro do ingresso',
       cupom: s.cupom, openCupom: () => this.setState({ cupom: true }), closeCupom: () => this.setState({ cupom: false }),
       saveCupom: () => this.setState({ cupom: false, coupon: s.code }),
       genCode: () => this.setState({ code: 'EXPR10-' + Math.random().toString(36).slice(2, 6).toUpperCase() }),

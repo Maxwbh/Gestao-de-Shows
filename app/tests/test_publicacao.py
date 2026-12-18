@@ -459,6 +459,11 @@ class EtapaRevisarNaTela(ComEvento):
         self.assertContains(self.client.post(self.url, as_duas, follow=True), ">Publicar e abrir venda de ingressos</button>")
         agendar = {**dados, "publicacao": "agendar", "publicar_em": ""}
         self.assertContains(self.client.post(self.url, agendar, follow=True), ">Agendar publicação</button>")
+        # Abertura agendada: o botão diz que agenda a venda, e a opção se chama "Agendar abertura" (4ª rodada).
+        por_data = {**dados, "ingressos_escolha": "por_data", "ingressos_inicio": "10/11/2030 10:00", "ingressos_fim": ""}
+        tela = self.client.post(self.url, por_data, follow=True)
+        self.assertContains(tela, ">Publicar e agendar venda de ingressos</button>")
+        self.assertContains(tela, "> Agendar abertura</label>", count=2)
 
     def test_publicar_pela_tela(self):
         self.imagem()

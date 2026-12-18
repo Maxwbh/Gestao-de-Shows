@@ -28,7 +28,7 @@
 **Critérios de aceite**
 - O evento tem dois controles independentes: **Venda de kits** e **Venda de ingressos**. Cada um tem dois modos:
   - **Manual:** botões "Abrir venda" e "Fechar venda", que valem na hora.
-  - **Por data:** início e fim (data e hora). A venda abre e fecha sozinha nesses horários ([HU-147](../EP02-gestao-de-eventos/HU-147-agendar-publicacao-e-abertura-de-vendas.md)).
+  - **Agendar abertura** (na tela; antes "Por data"): início e fim (data e hora). A venda abre e fecha sozinha nesses horários ([HU-147](../EP02-gestao-de-eventos/HU-147-agendar-publicacao-e-abertura-de-vendas.md)).
 - O administrador pode trocar de modo a qualquer momento. Um "Fechar venda" manual vale mesmo dentro do período agendado, até alguém abrir de novo ou mudar o modo.
 - "Abrir venda" manual é permitido mesmo depois do fim do período agendado; só é bloqueado quando o evento ainda é rascunho (usuário, 04/12/2026).
 - As duas vendas podem estar abertas ao mesmo tempo, só uma ou nenhuma. O sistema não obriga os kits a abrirem antes dos ingressos.
