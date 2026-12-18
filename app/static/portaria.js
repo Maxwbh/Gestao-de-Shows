@@ -6,6 +6,16 @@
   const campo = form.querySelector("#codigo");
   const semConexao = form.querySelector("[data-sem-conexao]");
 
+  // "Ler próximo QR Code": fecha o resultado e devolve o foco à leitura, sem recarregar.
+  const proximo = document.querySelector("[data-ler-proximo]");
+  if (proximo) proximo.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    const res = document.querySelector("[data-resultado]");
+    if (res) res.remove();
+    campo.value = "";
+    campo.focus();
+  });
+
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const botoes = form.querySelectorAll("button");
@@ -17,6 +27,7 @@
     } catch (e) {
       semConexao.hidden = false;
       botoes.forEach((b) => (b.disabled = false));
+      semConexao.querySelector("button").focus();
     }
   });
 

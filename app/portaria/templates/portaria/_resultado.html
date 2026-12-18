@@ -1,11 +1,16 @@
 {% if resultado %}
-<section class="leitura leitura-{{ resultado.tipo }}" role="alert" aria-live="assertive">
-  <p class="leitura-titulo">{% if resultado.tipo == "liberado" or resultado.tipo == "confirmado" %}✓{% elif resultado.tipo == "meia" %}!{% else %}✕{% endif %} {{ resultado.titulo }}</p>
+<section class="leitura leitura-{{ resultado.tipo }}{% if resultado.motivo %} leitura-{{ resultado.motivo }}{% endif %}" role="alert" aria-live="assertive" data-resultado>
+  {% if resultado.selo %}<p class="leitura-selo">{{ resultado.selo }}</p>{% endif %}
+  <p class="leitura-titulo"><span aria-hidden="true">{{ resultado.icone }}</span> {{ resultado.titulo }}</p>
   {% if resultado.detalhe %}<p class="leitura-detalhe">{{ resultado.detalhe }}</p>{% endif %}
   {% if resultado.linhas %}
   <dl class="leitura-linhas">
     {% for rotulo, valor in resultado.linhas %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}
   </dl>
+  {% endif %}
+  {% if resultado.orientacao %}<p class="leitura-orientacao">{{ resultado.orientacao }}</p>{% endif %}
+  {% if resultado.tipo != "meia" %}
+  <p class="leitura-acoes"><a class="botao botao-largo leitura-proximo" href="{% url 'portaria:ler' evento.pk %}" data-ler-proximo>Ler próximo QR Code</a></p>
   {% endif %}
   {% if resultado.tipo == "meia" %}
   <form method="post" action="{% url 'portaria:ler' evento.pk %}" class="leitura-acoes">

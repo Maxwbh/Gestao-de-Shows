@@ -348,6 +348,13 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .leitura p { margin: 4px 0; }
 .leitura-liberado, .leitura-confirmado { background: var(--ms-sucesso); }
 .leitura-recusado { background: var(--ms-erro); }
+/* Recusas distintas (revisão de UX, 4ª rodada): outra sessão em roxo, sem conexão em cinza. */
+.leitura-outra_sessao { background: #6941C6; }
+.leitura-sem-conexao { background: #344054; color: var(--ms-branco); }
+.leitura-sem-conexao a { color: inherit; }
+.leitura-selo { display: inline-block; margin: 0 0 6px; padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, .2); font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.leitura-orientacao { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, .14); }
+.leitura-proximo { display: block; text-align: center; text-decoration: none; background: var(--ms-branco); color: var(--ms-tinta); }
 .leitura-meia { background: #FEF3E2; color: #5C3700; border: 2px solid var(--ms-alerta); }
 .leitura-titulo { font-size: 1.5rem; font-weight: 700; }
 .leitura-detalhe { font-size: 1.1rem; }
@@ -520,3 +527,4 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 
 /* Carrinho: ingressos com desconto junto ao total (revisão de UX, 4ª rodada). */
 .com-desconto { margin: -4px 0 8px; text-align: right; font-weight: 600; color: var(--ms-sucesso, #047857); }
+.leitura-proximo:hover { background: #EEF2FF; color: var(--ms-tinta); }

@@ -74,6 +74,9 @@ class Leitura(ComIngressos):
         r = self.ler(self.inteira1.qr_token, chave="k-2")
         self.assertContains(r, "Já utilizado")
         self.assertContains(r, "no Leitor 1 (Eva Martins)")
+        self.assertContains(r, "leitura-ja_utilizado")
+        self.assertContains(r, "Recusado · já utilizado")
+        self.assertContains(r, "Ler próximo QR Code")
         self.assertEqual(Leitor.objects.filter(evento=self.e).count(), 2)
 
     def test_mesma_chave_reenviada_devolve_entrada_confirmada(self):
@@ -93,6 +96,8 @@ class Leitura(ComIngressos):
         Ingresso.objects.filter(pk=self.inteira2.pk).update(sessao=self.outra)
         r = self.ler(self.inteira2.qr_token)
         self.assertContains(r, "Ingresso de outra sessão")
+        self.assertContains(r, "leitura-outra_sessao")
+        self.assertContains(r, "Oriente a voltar na sessão do ingresso")
         Ingresso.objects.filter(pk=self.inteira2.pk).update(sessao=self.sessao, situacao=Ingresso.Situacao.CANCELADO)
         self.assertContains(self.ler(self.inteira2.qr_token), "Ingresso cancelado")
         self.assertContains(self.ler("GS1.ABC0DEF.assinatura-falsa"), "Código inválido")

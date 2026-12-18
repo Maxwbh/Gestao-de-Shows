@@ -68,6 +68,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
 
         <sc-if value="{{ ph.resOn }}" hint-placeholder-val="{{ false }}">
           <div style="{{ res.box }}">
+            <span style="{{ res.tagStyle }}">{{ res.tag }}</span>
             <div style="font-size: 56px; line-height: 1; font-weight: 800">{{ res.icon }}</div>
             <strong style="display: block; font-size: 26px; margin-top: 8px">{{ res.title }}</strong>
             <span style="display: block; font-size: 15px; margin-top: 6px; opacity: 0.95; line-height: 1.4">{{ res.sub }}</span>
@@ -83,7 +84,7 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
         </sc-if>
 
         <sc-if value="{{ ph.camOn }}" hint-placeholder-val="{{ true }}">
-          <div style="margin: 16px; height: 300px; border-radius: 16px; background: #111827; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center">
+          <div id="leitura" tabindex="-1" aria-label="Leitura do QR Code" style="margin: 16px; height: 300px; border-radius: 16px; background: #111827; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center">
             <div style="width: 190px; height: 190px; border: 3px solid #06B6D4; border-radius: 16px; box-shadow: 0 0 0 999px rgba(0,0,0,0.25)"></div>
             <span style="position: absolute; bottom: 14px; color: #FFFFFF; font-size: 13px">Aponte para o QR Code do ingresso</span>
           </div>
@@ -316,33 +317,34 @@ class Component extends DCLogic {
       const G = '#047857', R = '#B42318', O = '#B54708';
       const sessT = tk ? SESS[tk.s].label : '—';
       const tipo = tk && tk.t === 'Meia' ? 'Meia-entrada estudante' : 'Inteira';
-      const C = { a2l: '', a2: () => {}, nextl: 'Próximo', next: () => this.setState(clear), nextOn: true, alert: '', alertK: 'warn' };
+      // Revisão de UX, 4ª rodada: "Ler próximo QR Code" devolve o foco à leitura.
+      const C = { a2l: '', a2: () => {}, nextl: 'Ler próximo QR Code', next: () => { this.setState(clear); setTimeout(() => { const el = document.getElementById('leitura'); if (el) el.focus(); }, 60); }, nextOn: true, alert: '', alertK: 'warn', tag: '' };
       if (k === 'ok') Object.assign(C, { icon: '✓', title: 'Entrada liberada', sub: tk.n, bg: G, lines: [['Sessão', sessT], ['Tipo', tipo], ['Pedido', tk.ped], ['Registro', test ? 'não registrado (teste)' : en.dev + ' · ' + en.op + ' · ' + en.h + ' · ' + origL(en.orig)]] });
       else if (k === 'meia') Object.assign(C, { icon: '!', title: 'Conferir documento', sub: tk.n + ' · Meia-entrada estudante', bg: O, lines: [['Sessão', sessT], ['Tipo', 'Meia-entrada'], ['Pedido', tk.ped], ['Documento', 'CIE válida']],
         alert: 'Peça a Carteira de Identificação Estudantil. Sem documento: não liberar; orientar a pagar a diferença na bilheteria.', a2l: 'Documento ok',
         a2: () => { if (test) { this.setState({ res: 'ok' }); return; } if (s.rev.eva) { this.setState({ res: 'revoked' }); return; } this.setState(reg(id, s.resOrig)); } });
-      else if (k === 'used') Object.assign(C, { icon: '✕', title: 'Já utilizado', sub: 'Entrada às ' + en.h + ' no ' + en.dev + ' (' + en.op + ')', bg: R, lines: [['Nome', tk.n], ['Sessão', sessT], ['Pedido', tk.ped], ['Origem da entrada', origL(en.orig)]],
-        alert: id === 'renata' ? 'Leituras simultâneas em dois leitores: só a primeira vale. Não libere.' : 'Não libere: um ingresso vale uma entrada.', alertK: id === 'renata' ? 'inf' : 'warn' });
-      else if (k === 'mine') Object.assign(C, { icon: '✕', title: 'Já utilizado neste leitor', sub: 'Entrada às ' + en.h + ' no ' + en.dev + ' (' + en.op + ')', bg: R, lines: [['Nome', tk.n], ['Sessão', sessT], ['Pedido', tk.ped], ['Origem da entrada', origL(en.orig)]],
+      else if (k === 'used') Object.assign(C, { icon: '✕', tag: 'Recusado · já utilizado', title: 'Já utilizado', sub: 'Entrada às ' + en.h + ' no ' + en.dev + ' (' + en.op + ')', bg: R, lines: [['Nome', tk.n], ['Sessão', sessT], ['Pedido', tk.ped], ['Origem da entrada', origL(en.orig)]],
+        alert: id === 'renata' ? 'Leituras simultâneas em dois leitores: só a primeira vale. Não libere.' : 'Não libere: um ingresso vale uma entrada. Se a pessoa contestar, chame o responsável com o nº do pedido.', alertK: id === 'renata' ? 'inf' : 'warn' });
+      else if (k === 'mine') Object.assign(C, { icon: '✕', tag: 'Recusado · já utilizado', title: 'Já utilizado neste leitor', sub: 'Entrada às ' + en.h + ' no ' + en.dev + ' (' + en.op + ')', bg: R, lines: [['Nome', tk.n], ['Sessão', sessT], ['Pedido', tk.ped], ['Origem da entrada', origL(en.orig)]],
         alert: 'Não libere: um ingresso vale uma entrada, mesmo lido de novo no mesmo leitor.', alertK: 'warn' });
       else if (k === 'conf') Object.assign(C, { icon: '✓', title: 'Entrada confirmada', sub: tk.n, bg: G, lines: [['Sessão', sessT], ['Tipo', tipo], ['Registro', en.dev + ' · ' + en.op + ' · ' + en.h + ' · ' + origL(en.orig)], ['Resultado', 'consultado depois da queda da conexão']] });
-      else if (k === 'outra') Object.assign(C, { icon: '✕', title: 'Recusado', sub: 'Ingresso de outra sessão: ' + SESS[tk.s].short, bg: R, lines: [['Nome', tk.n], ['Sessão do ingresso', sessT], ['Esta portaria', SESS[cur].label], ['Pedido', tk.ped]],
-        alert: 'Oriente a voltar na sessão do ingresso. A presença das duas sessões não muda.', alertK: 'inf' });
-      else if (k === 'canc') Object.assign(C, { icon: '✕', title: 'Recusado', sub: 'Pedido cancelado (reembolsado)', bg: R, lines: [['Nome', tk.n], ['Sessão', sessT], ['Pedido', tk.ped]] });
-      else if (k === 'inval') Object.assign(C, { icon: '✕', title: 'Recusado', sub: 'Código inválido', bg: R, lines: [['Código lido', 'QX-7K1'], ['Motivo', 'Não é ingresso deste evento']], alert: 'Se o QR não ler, use Buscar ingresso.', alertK: 'inf' });
-      else if (k === 'offline') Object.assign(C, { icon: '!', title: 'Sem conexão', sub: 'Entrada não confirmada', bg: '#344054', lines: [['Ingresso', tk.n + ' · ' + tk.ped], ['Sessão', sessT]],
-        alert: 'Não libere a entrada. Tente de novo quando a conexão voltar; se persistir, chame o responsável.', a2l: 'Tentar de novo', a2: () => attempt('lucas', 'QR'), nextl: 'Voltar' });
+      else if (k === 'outra') Object.assign(C, { icon: '⇄', tag: 'Recusado · outra sessão', title: 'Outra sessão', sub: 'Este ingresso é de ' + SESS[tk.s].short, bg: '#6941C6', lines: [['Nome', tk.n], ['Sessão do ingresso', sessT], ['Esta portaria', SESS[cur].label], ['Pedido', tk.ped]],
+        alert: 'Não libere. Oriente a voltar em ' + SESS[tk.s].label + ', com este mesmo ingresso; nada foi registrado.', alertK: 'inf' });
+      else if (k === 'canc') Object.assign(C, { icon: '✕', tag: 'Recusado · cancelado', title: 'Recusado', sub: 'Pedido cancelado (reembolsado)', bg: R, lines: [['Nome', tk.n], ['Sessão', sessT], ['Pedido', tk.ped]] });
+      else if (k === 'inval') Object.assign(C, { icon: '✕', tag: 'Recusado · código inválido', title: 'Recusado', sub: 'Código inválido', bg: R, lines: [['Código lido', 'QX-7K1'], ['Motivo', 'Não é ingresso deste evento']], alert: 'Se o QR não ler, use Buscar ingresso.', alertK: 'inf' });
+      else if (k === 'offline') Object.assign(C, { icon: '⌁', tag: 'Sem conexão · nada registrado', title: 'Sem conexão', sub: 'Entrada não confirmada', bg: '#344054', lines: [['Ingresso', tk.n + ' · ' + tk.ped], ['Sessão', sessT]],
+        alert: 'Não libere a entrada. Tente de novo quando a conexão voltar; se persistir, chame o responsável.', a2l: 'Tentar de novo', a2: () => attempt('lucas', 'QR') });
       else if (k === 'consult') Object.assign(C, { icon: '…', title: 'Consultando o resultado…', sub: 'A conexão caiu durante o envio.', bg: '#1E3A8A', lines: [['Ingresso', tk.n + ' · ' + tk.ped], ['Sessão', sessT]],
         alert: 'Não libere nem leia de novo até o resultado chegar.', a2l: 'Resultado recebido (protótipo)', a2: () => this.setState({ res: 'conf' }), nextl: 'Nova tentativa', nextOn: false });
       else Object.assign(C, { icon: '⊘', title: 'Acesso revogado', sub: 'Seu acesso foi revogado. Fale com o responsável.', bg: '#0B1533', lines: [['Evento', 'Festival Expressar 2026'], ['Revogado', 'hoje ' + (s.revAt.eva || '—')]], nextOn: false, nextl: '' });
       if (test) C.lines = C.lines.concat([['Modo de teste', 'não conta presença']]);
-      return { icon: C.icon, title: C.title, sub: C.sub, box: 'padding:28px 18px;text-align:center;color:#FFFFFF;background:' + C.bg, lines: C.lines.map(([k2, v]) => ({ k: k2, v })),
+      return { icon: C.icon, tag: C.tag, tagStyle: C.tag ? 'display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.2);font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase' : 'display:none', title: C.title, sub: C.sub, box: 'padding:28px 18px;text-align:center;color:#FFFFFF;background:' + C.bg, lines: C.lines.map(([k2, v]) => ({ k: k2, v })),
         alert: C.alert, alertStyle: C.alert ? alertBox[C.alertK] : 'display:none',
         a2l: C.a2l, a2: C.a2, a2s: C.a2l ? big + (k === 'meia' || k === 'offline' ? 'border:0;background:#047857;color:#FFFFFF' : 'border:1px solid #CBD5E1;background:#FFFFFF;color:#0B1533;font-size:13px') : 'display:none',
         nextl: C.nextl, next: C.nextOn ? C.next : () => {},
-        nexts: C.nextl === '' ? 'display:none' : big + (C.nextOn ? 'border:0;background:#1D4ED8;color:#FFFFFF;font-size:16px' : 'border:0;background:#E2E8F0;color:#94A3B8;cursor:not-allowed') };
+        nexts: C.nextl === '' ? 'display:none' : big + (k === 'offline' ? 'border:1px solid #CBD5E1;background:#FFFFFF;color:#0B1533;font-size:14px' : C.nextOn ? 'border:0;background:#1D4ED8;color:#FFFFFF;font-size:16px' : 'border:0;background:#E2E8F0;color:#94A3B8;cursor:not-allowed') };
     };
-    const emptyRes = { icon: '', title: '', sub: '', box: '', lines: [], alert: '', alertStyle: 'display:none', a2l: '', a2: () => {}, a2s: 'display:none', nextl: '', next: () => {}, nexts: 'display:none' };
+    const emptyRes = { icon: '', tag: '', tagStyle: 'display:none', title: '', sub: '', box: '', lines: [], alert: '', alertStyle: 'display:none', a2l: '', a2: () => {}, a2s: 'display:none', nextl: '', next: () => {}, nexts: 'display:none' };
 
     const revokedView = !testMode && s.res === 'revoked';
     const working = testMode || s.sessOk;

@@ -94,6 +94,33 @@ class Resultado:
     def verde(self):
         return self.tipo in ("liberado", "confirmado")
 
+    # Recusas distintas na tela (revisão de UX, 4ª rodada): selo, ícone e orientação por motivo.
+    _RECUSAS = {
+        "ja_utilizado": ("Recusado · já utilizado", "✕",
+                         "Não libere: um ingresso vale uma entrada. Se a pessoa contestar, chame o responsável com o nº do pedido."),
+        "outra_sessao": ("Recusado · outra sessão", "⇄",
+                         "Não libere. Oriente a voltar na sessão do ingresso, com este mesmo ingresso; nada foi registrado."),
+        "outro_evento": ("Recusado · outro evento", "✕", "Não libere: o ingresso é de outro evento."),
+        "cancelado": ("Recusado · cancelado", "✕", "Não libere: o pedido foi cancelado."),
+        "invalido": ("Recusado · código inválido", "✕", "Se o QR não ler, digite o código impresso abaixo dele."),
+    }
+
+    @property
+    def selo(self):
+        return self._RECUSAS.get(self.motivo, ("", "", ""))[0]
+
+    @property
+    def icone(self):
+        if self.verde:
+            return "✓"
+        if self.tipo == "meia":
+            return "!"
+        return self._RECUSAS.get(self.motivo, ("", "✕", ""))[1]
+
+    @property
+    def orientacao(self):
+        return self._RECUSAS.get(self.motivo, ("", "", ""))[2]
+
 
 def _hora(dt):
     return date_format(timezone.localtime(dt), "H:i")
