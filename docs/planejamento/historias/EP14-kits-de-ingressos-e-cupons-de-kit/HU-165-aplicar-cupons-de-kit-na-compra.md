@@ -25,6 +25,10 @@
 
 <a href="../../../imagens/prototipo/K06-cinco.png"><img src="../../../imagens/prototipo/K06-cinco.png" alt="K06 · 5 ingressos com 2 cupons: 100% em 3 Inteiras, 20% em 1 e 1 sem cupom; total R$ 144,00" width="720"></a>
 
+No protótipo (revisão de UX, 4ª rodada), `K06-cinco` mostra "4 de 5 ingressos com desconto" junto ao total, o desconto abaixo de cada ingresso e os códigos e saldos recolhidos em `Ver cupons aplicados`; no celular, `Continuar com 5 ingressos` vem logo abaixo do total:
+
+<a href="../../../imagens/prototipo/K06-cinco-celular.png"><img src="../../../imagens/prototipo/K06-cinco-celular.png" alt="K06-cinco no celular: total, 4 de 5 com desconto e Continuar juntos" width="300"></a>
+
 <a href="../../../imagens/prototipo/K06-sem-usos.png"><img src="../../../imagens/prototipo/K06-sem-usos.png" alt="K06 · Cupom de kit sem usos restantes" width="720"></a>
 
 <a href="../../../imagens/prototipo/K06-outro-evento.png"><img src="../../../imagens/prototipo/K06-outro-evento.png" alt="K06 · Cupom de outro evento recusado" width="720"></a>

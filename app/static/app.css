@@ -517,3 +517,6 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .kit-revisao-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .kit-revisao-grupos section { border: 1px solid var(--ms-linha); border-radius: 12px; padding: 12px 16px; }
 .kit-revisao-grupos h3 { margin: 0 0 8px; font-size: 1rem; }
+
+/* Carrinho: ingressos com desconto junto ao total (revisão de UX, 4ª rodada). */
+.com-desconto { margin: -4px 0 8px; text-align: right; font-weight: 600; color: var(--ms-sucesso, #047857); }

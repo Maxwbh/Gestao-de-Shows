@@ -263,6 +263,11 @@ class Resumo:
     def quantidade(self):
         return sum(len(linhas) for _, _, linhas in self.grupos)
 
+    @property
+    def com_desconto(self):
+        """Quantos ingressos têm desconto, mostrado junto ao total (revisão de UX, 4ª rodada)."""
+        return sum(1 for _, _, linhas in self.grupos for linha in linhas if linha.desconto)
+
 
 def resumo(carrinho, usuario, agora, limpar_cupons_invalidos=False):
     """Linhas do carrinho com preço atual, desconto previsto e o que impede continuar (HU-050)."""

@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
+@media (max-width: 760px){.k06-grade,.k06-tipos{grid-template-columns:minmax(0,1fr) !important}.k06-etapas{display:flex !important}.k06-etapas li[aria-current=step]{flex:1}.k06-etapas li{padding-left:8px !important;padding-right:8px !important;gap:6px !important}.k06-etapas li:not([aria-current=step]):not([aria-current=true]) .k06-etapa-nome{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 h1{font-weight:800;letter-spacing:-0.01em}
 :focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
 body{margin:0;background:#F4F7FC}
@@ -174,12 +175,12 @@ input{font:inherit;font-size:15px;color:#0B1533}
         <a href="Comprador.dc.html" style="font-size: 14px; text-decoration: none">← Eventos</a>
         <h1 style="margin: 4px 0 4px; font-size: 30px">Comprar ingressos</h1>
         <p style="margin: 0 0 14px; font-size: 15px; color: #5F6C88">Festival Expressar 2026 — Além da Terra do Nunca · UNIFEMM — Auditório principal</p>
-        <ol aria-label="Etapas da compra" style="list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <ol class="k06-etapas" aria-label="Etapas da compra" style="list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
           <sc-for list="{{ steps }}" as="st" hint-placeholder-count="3">
-            <li aria-current="{{ st.cur }}" style="{{ st.style }}"><span style="{{ st.numStyle }}">{{ st.num }}</span>{{ st.label }}</li>
+            <li aria-current="{{ st.cur }}" style="{{ st.style }}"><span style="{{ st.numStyle }}">{{ st.num }}</span><span class="k06-etapa-nome">{{ st.label }}</span></li>
           </sc-for>
         </ol>
-        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start">
+        <div class="k06-grade" style="display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start">
           <div>
             <!-- Etapa 1 · Ingressos -->
             <sc-if value="{{ stIng }}" hint-placeholder-val="{{ true }}">
@@ -194,7 +195,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                   <div role="status" style="margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px"><span><strong>Sábado 19/12/2026 esgotou.</strong> Domingo 20/12/2026 tem 235 ingressos disponíveis.</span><button onClick="{{ pickDom }}" class="b1">Escolher domingo</button></div>
                 </sc-if>
                 <span style="display: block; font-size: 13px; font-weight: 600; color: #5F6C88; margin: 14px 0 6px">Tipo e quantidade (sem lugar marcado · até 6 por pedido)</span>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+                <div class="k06-tipos" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
                   <sc-for list="{{ steppers }}" as="t" hint-placeholder-count="2">
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 12px; border: 1px solid #DDE5F2; border-radius: 8px">
                       <span style="font-size: 14px"><strong>{{ t.label }}</strong><span style="display: block; color: #5F6C88">{{ t.price }}</span></span>
@@ -224,8 +225,10 @@ input{font:inherit;font-size:15px;color:#0B1533}
                     </div>
                   </sc-for>
                 </div>
+                <details style="margin-top: 10px"><summary style="cursor: pointer; min-height: 32px; font-size: 14px; font-weight: 600; color: #1D4ED8">{{ cpnDetLbl }}</summary>
                 <sc-for list="{{ cpnSum }}" as="cs" hint-placeholder-count="1"><span style="display: block; margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: #F4F7FC; font-size: 13px; line-height: 1.45"><span style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px"><span><strong class="mono">{{ cs.code }}</strong> · <strong>{{ cs.head }}</strong></span><button onClick="{{ cs.remove }}" class="b3" style="font-size: 13px">Remover</button></span><span style="display: block">{{ cs.txt }}</span></span></sc-for>
                 <span style="display: block; margin-top: 8px; font-size: 13px; color: #5F6C88; line-height: 1.5">Um cupom por ingresso; ingressos diferentes podem ter cupons diferentes. Cupom de kit vale só na Inteira. O mesmo código vale em várias Inteiras, até acabar os usos; pedido não pago devolve os usos. Desconto calculado sobre o preço do ingresso no momento da compra.</span>
+                </details>
               </div>
             </sc-if>
 
@@ -326,14 +329,15 @@ input{font:inherit;font-size:15px;color:#0B1533}
               <div style="display: flex; justify-content: space-between; color: #047857"><span>Descontos</span><span>{{ sumDisc }}</span></div>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700"><span>Total</span><span>{{ sumTotal }}</span></div>
+            <sc-if value="{{ discCountOn }}" hint-placeholder-val="{{ false }}"><span style="margin-top: -6px; font-size: 13px; font-weight: 600; color: #047857; text-align: right">{{ discCount }}</span></sc-if>
             <sc-if value="{{ sumCard }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6C88; text-align: right">{{ sumCardLine }}</span></sc-if>
+            <sc-if value="{{ mainShow }}" hint-placeholder-val="{{ true }}"><button onClick="{{ next }}" style="{{ nextStyle }}">{{ nextLabel }}</button></sc-if>
             <sc-if value="{{ resInfo }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5F6C88; line-height: 1.5">Seus ingressos ficam reservados por 5 min ao continuar. Ao gerar o Pix ou o link do cartão, você tem 15 min para pagar.</span></sc-if>
             <sc-if value="{{ resOn }}" hint-placeholder-val="{{ false }}"><div role="timer" style="padding: 8px 10px; border-radius: 8px; background: #FFF4E0; color: #6B3E00; font-size: 13px; line-height: 1.45"><strong>{{ resTitle }}</strong> · faltam {{ resLeft }}</div></sc-if>
             <sc-if value="{{ visitorBox }}" hint-placeholder-val="{{ false }}">
               <div role="status" style="padding: 12px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 13px; line-height: 1.5"><strong>Seu carrinho fica gravado.</strong> Para usar cupom ou continuar, entre na sua conta; você volta para cá com os mesmos ingressos.</div>
             </sc-if>
             <sc-if value="{{ cartSaved }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6C88">Carrinho gravado na sua conta.</span></sc-if>
-            <sc-if value="{{ mainShow }}" hint-placeholder-val="{{ true }}"><button onClick="{{ next }}" style="{{ nextStyle }}">{{ nextLabel }}</button></sc-if>
             <sc-if value="{{ visitorBox }}" hint-placeholder-val="{{ false }}"><button onClick="{{ login }}" class="b2">Criar conta</button></sc-if>
             <sc-if value="{{ backShow }}" hint-placeholder-val="{{ false }}"><button onClick="{{ back }}" class="b2">← Voltar</button></sc-if>
           </aside>
@@ -576,7 +580,7 @@ class Component extends DCLogic {
         canAsk: s.logged && it.t === 'int' && !it.cf, needLogin: !s.logged && it.t === 'int' && !it.cf, login: () => this.setState({ logged: true }),
         ask: () => upd(cur => { cur[i].cf = true; }), remove: () => upd(cur => { cur[i].cf = false; cur[i].code = ''; }), apply: () => {},
         setCode: (v) => upd(cur => { cur[i].code = (v || '').toUpperCase(); }),
-        applied: !!e.ok, okShort: e.ok ? e.pct + '% · − ' + money(e.disc) + ' · ' + e.useTxt : '',
+        applied: !!e.ok, okShort: e.ok ? 'desconto de ' + e.pct + '%: − ' + money(e.disc) : '',
         showCf: it.cf && s.logged && !e.ok, hasMsg: !!msg, msg, role: e.err ? 'alert' : 'status', msgStyle: msgStyle(e) };
     });
     const parts = items.map((it, i) => ({ title: 'Ingresso ' + (i + 1) + ' · ' + (it.t === 'int' ? 'Inteira' : 'Meia-entrada') + (ev[i].disc ? ' · cupom ' + codes[i] : ''), name: it.name, email: it.email,
@@ -665,6 +669,9 @@ class Component extends DCLogic {
           pick: () => { if (!sold) this.setState({ sess: id }); } }; }),
       soldSuggest: !!s.soldOut && s.sess !== 'dom', pickDom: () => this.setState({ sess: 'dom' }),
       steppers: [['int', 'Inteira', nInt], ['meia', 'Meia-entrada', nMeia]].map(([t, l, n]) => ({ label: l, price: money(PRICE[t]), n, down: () => addStep(t, -1), up: () => addStep(t, 1), downLabel: 'Menos uma ' + l, upLabel: 'Mais uma ' + l })),
+      // Revisão de UX, 4ª rodada (K06-cinco): quantos ingressos têm desconto, junto ao total; códigos e saldo recolhidos.
+      discCountOn: ev.some(x => x.disc > 0), discCount: ev.filter(x => x.disc > 0).length + ' de ' + items.length + (items.length > 1 ? ' ingressos' : ' ingresso') + ' com desconto',
+      cpnDetLbl: cpnSum.length ? 'Ver cupons aplicados (' + cpnSum.length + ')' : 'Como funcionam os cupons',
       items: itemsV, parts, cpnSum,
       raceOn, raceCode: RACE_CODE,
       raceLine: 'Resumo atualizado sem o desconto: total ' + money(totalV) + '. Continue sem o cupom ou remova o ingresso.',

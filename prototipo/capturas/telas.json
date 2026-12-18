@@ -52,6 +52,7 @@
   ["KitsComprador.dc.html", "K06-gratuito", [], {"state": {"tab": "redeem", "rcase": "full", "sess": "dom", "step": "pay"}, "fit": true}],
   ["KitsComprador.dc.html", "K06-varios-cupons", [], {"state": {"tab": "redeem", "rcase": "multi", "sess": "dom"}, "fit": true}],
   ["KitsComprador.dc.html", "K06-cinco", [], {"state": {"tab": "redeem", "rcase": "mixed", "sess": "dom"}, "fit": true}],
+  ["KitsComprador.dc.html", "K06-cinco-celular", [], {"state": {"tab": "redeem", "rcase": "mixed", "sess": "dom"}, "fit": true, "w": 390}],
   ["KitsComprador.dc.html", "K06-sem-usos", [], {"state": {"tab": "redeem", "rcase": "usedc", "sess": "dom"}, "fit": true}],
   ["KitsComprador.dc.html", "K06-outro-evento", [], {"state": {"tab": "redeem", "rcase": "late", "sess": "dom"}, "fit": true}],
   ["KitsComprador.dc.html", "K06-esgotado", [], {"state": {"tab": "redeem", "rcase": "full", "soldOut": true}, "fit": true}],
