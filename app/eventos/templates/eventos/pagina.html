@@ -170,6 +170,14 @@
         {% for el in locais %}
         <p><strong>{{ el.local.nome }}</strong><br>{{ el.endereco }}</p>
         <p><a class="botao-secundario" href="{{ el.mapa }}" target="_blank" rel="noopener">Ver no mapa<span class="oculto"> (abre em nova aba)</span></a></p>
+        {# Informações para o público do cadastro do local, só as preenchidas (HU-020). #}
+        {% if el.local.tem_rampa or el.local.tem_banheiro_adaptado or el.local.estacionamento or el.local.observacoes %}
+        <dl class="local-info">
+          {% if el.local.tem_rampa or el.local.tem_banheiro_adaptado %}<dt>Acessibilidade</dt><dd>{% if el.local.tem_rampa %}Rampa de acesso{% endif %}{% if el.local.tem_rampa and el.local.tem_banheiro_adaptado %} · {% endif %}{% if el.local.tem_banheiro_adaptado %}Banheiro adaptado{% endif %}</dd>{% endif %}
+          {% if el.local.estacionamento %}<dt>Estacionamento</dt><dd>{{ el.local.estacionamento }}</dd>{% endif %}
+          {% if el.local.observacoes %}<dt>Observações</dt><dd>{{ el.local.observacoes|linebreaksbr }}</dd>{% endif %}
+        </dl>
+        {% endif %}
         {% endfor %}
       </section>
       {% endif %}

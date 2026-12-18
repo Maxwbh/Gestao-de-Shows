@@ -643,3 +643,7 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
   .lista-ingressos .linha-botoes { display: flex; flex-direction: column; align-items: stretch; }
   .lista-ingressos .linha-botoes a { text-align: center; }
 }
+.local-info { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0 16px; }
+.local-info dt { font-weight: 600; }
+.local-info dd { margin: 0; }
+@media (max-width: 560px) { .local-info { grid-template-columns: 1fr; } .local-info dd { margin-bottom: 6px; } }

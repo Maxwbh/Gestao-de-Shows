@@ -73,10 +73,13 @@ class Command(BaseCommand):
         unifemm = Local.objects.create(
             nome="UNIFEMM — Auditório principal", cep="35701-242", logradouro="Av. Marechal Castelo Branco, 2765",
             bairro="Santo Antônio", cidade="Sete Lagoas", uf="MG", capacidade_maxima=600,
+            tem_rampa=True, tem_banheiro_adaptado=True, estacionamento="Estacionamento gratuito no campus (fictício)",
         )
         sede = Local.objects.create(
             nome="Sede da Expressar — Sala de espetáculos", cep="35700-000", logradouro="Rua das Acácias, 120",
             bairro="Centro", cidade="Sete Lagoas", uf="MG", capacidade_maxima=120,
+            tem_rampa=True, estacionamento="Rua em frente, sem estacionamento próprio (fictício)",
+            observacoes="Entrada pelo portão lateral. Chegue com 30 minutos de antecedência (texto de exemplo).",
         )
         agora = datetime(2026, 12, 1, tzinfo=ZoneInfo("America/Sao_Paulo"))
 

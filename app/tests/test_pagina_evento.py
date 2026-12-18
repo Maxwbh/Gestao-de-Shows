@@ -4,7 +4,7 @@ from datetime import timedelta
 from django.urls import reverse
 from django.utils import timezone
 
-from cadastros.models import TextoLegal, VersaoTextoLegal
+from cadastros.models import Local, TextoLegal, VersaoTextoLegal
 from configuracoes import conta
 from configuracoes.models import ContaRecebimento, Produtora
 from eventos import publicacao
@@ -60,6 +60,21 @@ class Pagina(Comprador):
         self.assertContains(r, "Sobre o produtor")
         self.assertContains(r, "Expressar Sete Lagoas")
         self.assertContains(r, "mailto:contato@expressar.test")
+
+    def test_informacoes_do_local_para_o_publico(self):
+        """Acessibilidade, estacionamento e observações do cadastro do local, só quando preenchidos."""
+        r = self.abrir()
+        self.assertNotContains(r, 'class="local-info"')
+        Local.objects.filter(pk=self.unifemm.pk).update(tem_rampa=True, tem_banheiro_adaptado=True,
+                                                        estacionamento="Gratuito no campus", observacoes="Entrada pela portaria 2.")
+        r = self.abrir()
+        self.assertContains(r, "<dt>Acessibilidade</dt><dd>Rampa de acesso · Banheiro adaptado</dd>", html=False)
+        self.assertContains(r, "<dt>Estacionamento</dt><dd>Gratuito no campus</dd>")
+        self.assertContains(r, "<dt>Observações</dt><dd>Entrada pela portaria 2.</dd>")
+        Local.objects.filter(pk=self.unifemm.pk).update(tem_rampa=False, estacionamento="", observacoes="")
+        r = self.abrir()
+        self.assertContains(r, "<dt>Acessibilidade</dt><dd>Banheiro adaptado</dd>")
+        self.assertNotContains(r, "<dt>Estacionamento</dt>")
 
     def test_previa_mostra_as_mesmas_informacoes(self):
         self.client.force_login(self.adm)
