@@ -2,7 +2,7 @@
 {% load static %}
 {% block topo %}
 <header class="topo topo-painel">
-  <a href="{% url 'eventos:lista' %}" class="marca"><img src="{% static 'marca/assinatura.svg' %}" alt="M&amp;S do Brasil" height="28"> <span class="topo-area">Painel da produtora</span></a>
+  {% include "_marca.html" with destino="eventos:lista" area="Painel da produtora" %}
   <nav aria-label="Conta">
     <a href="{% url 'inicio' %}" target="_blank" rel="noopener">Ver o site<span class="oculto"> (abre em nova aba)</span></a>
     <span class="apoio">{{ user.nome }}</span>
@@ -14,13 +14,14 @@
 <div class="painel">
   <nav class="menu-lateral" aria-label="Painel">
     <p class="menu-titulo">Eventos</p>
-    <a href="{% url 'eventos:lista' %}" {% if menu == "eventos" %}aria-current="page"{% endif %}>Meus eventos</a>
+    <a href="{% url 'eventos:lista' %}" {% if menu == "eventos" %}aria-current="page"{% endif %}>{% include "icones/calendar.html" %}Meus eventos</a>
+    <a href="{% url 'portaria:lista' %}">{% include "icones/scan-line.html" %}Portaria</a>
     <p class="menu-titulo">Cadastros</p>
-    <a href="{% url 'cadastros:locais' %}" {% if menu == "locais" %}aria-current="page"{% endif %}>Locais</a>
+    <a href="{% url 'cadastros:locais' %}" {% if menu == "locais" %}aria-current="page"{% endif %}>{% include "icones/map-pin.html" %}Locais</a>
     {% if pode_configuracoes %}
     <p class="menu-titulo">Configurações</p>
-    <a href="{% url 'configuracoes:produtora' %}" {% if menu == "produtora" %}aria-current="page"{% endif %}>Produtora</a>
-    <a href="{% url 'configuracoes:conta_recebimento' %}" {% if menu == "conta" %}aria-current="page"{% endif %}>Conta de recebimento</a>
+    <a href="{% url 'configuracoes:produtora' %}" {% if menu == "produtora" %}aria-current="page"{% endif %}>{% include "icones/building.html" %}Produtora</a>
+    <a href="{% url 'configuracoes:conta_recebimento' %}" {% if menu == "conta" %}aria-current="page"{% endif %}>{% include "icones/wallet.html" %}Conta de recebimento</a>
     {% endif %}
   </nav>
   <section class="painel-conteudo">

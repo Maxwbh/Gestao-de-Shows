@@ -143,7 +143,7 @@ class IngressoParaEntrada(Pago):
     def test_tela_com_qr_situacao_e_1_de_3(self):
         r = self.client.get(reverse("pedidos:ingresso", args=[self.ings[0].codigo_curto]))
         self.assertContains(r, "Válido para a entrada")
-        self.assertContains(r, "<svg")
+        self.assertContains(r, "qr-ingresso")
         self.assertContains(r, "1 de 3")
         self.assertContains(r, self.ings[0].codigo_curto)
         self.assertContains(r, "Participante 1")
@@ -181,11 +181,11 @@ class IngressoParaEntrada(Pago):
         Ingresso.objects.filter(pk=self.ings[0].pk).update(situacao="cancelado")
         r = self.client.get(reverse("pedidos:ingresso", args=[self.ings[0].codigo_curto]))
         self.assertContains(r, "Cancelado")
-        self.assertNotContains(r, "<svg")
+        self.assertNotContains(r, "qr-ingresso")
         Ingresso.objects.filter(pk=self.ings[1].pk).update(situacao="emitindo")
         r = self.client.get(reverse("pedidos:ingresso", args=[self.ings[1].codigo_curto]))
         self.assertContains(r, "você não precisa fazer nada")
-        self.assertNotContains(r, "<svg")
+        self.assertNotContains(r, "qr-ingresso")
         self.assertEqual(self.client.get(reverse("pedidos:ingresso_pdf", args=[self.ings[1].codigo_curto])).status_code, 404)
 
     def test_meus_ingressos_e_compra_confirmada_com_os_botoes(self):

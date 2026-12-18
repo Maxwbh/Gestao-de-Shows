@@ -75,6 +75,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "pedidos.contexto.carrinho",
                 "contas.contexto.permissoes",
+                "comum.contexto.marca",
             ],
         },
     },

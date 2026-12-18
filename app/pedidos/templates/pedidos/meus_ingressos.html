@@ -22,7 +22,7 @@
       <span class="apoio">{{ i.participante_nome|default:"Participante a informar" }}</span>
       {% if p.situacao == "confirmado" %}
         {% if i.ingresso.situacao == "disponivel" or i.ingresso.situacao == "usado" %}
-          <span class="selo selo-publicado">{% if i.ingresso.situacao == "usado" %}Usado{% else %}Disponível{% endif %}</span>
+          {% if i.ingresso.situacao == "usado" %}<span class="selo">Usado</span>{% else %}<span class="selo selo-publicado com-icone">{% include "icones/circle-check.html" %}Disponível</span>{% endif %}
           <span class="linha-botoes">
             {# Abrir ingresso é a ação principal por participante; Baixar PDF, a secundária (revisão de UX, 4ª rodada). #}
             <a class="botao" href="{% url 'pedidos:ingresso' i.ingresso.codigo_curto %}">Abrir ingresso</a>

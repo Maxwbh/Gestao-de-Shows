@@ -420,7 +420,7 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 /* Painel da produtora: cabeçalho próprio, topo fixo do evento, faixa de leitura rápida e abas (revisão de UX, lote 1) */
 .topo-painel { padding: 8px 16px; background: var(--ms-tinta); border-bottom: 0; }
 .topo-painel .marca { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.topo-painel .marca img { filter: brightness(0) invert(1); }
+.topo-painel .marca-nome { color: var(--ms-branco); }
 .topo-area { color: var(--ms-branco); font-weight: 600; padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, .35); }
 .topo-painel nav a, .topo-painel .link { color: var(--ms-branco); }
 .topo-painel nav .apoio { color: rgba(255, 255, 255, .75); }
@@ -528,3 +528,21 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 /* Carrinho: ingressos com desconto junto ao total (revisão de UX, 4ª rodada). */
 .com-desconto { margin: -4px 0 8px; text-align: right; font-weight: 600; color: var(--ms-sucesso, #047857); }
 .leitura-proximo:hover { background: #EEF2FF; color: var(--ms-tinta); }
+
+/* Identidade (revisão de UX, 4ª rodada): "Gestão de Shows" no cabeçalho, a M&S no rodapé;
+   uma família de ícones (Lucide, traço 2) nos menus, sempre com o texto. */
+.marca-produto { display: flex; align-items: center; gap: 12px; text-decoration: none; min-height: 44px; }
+.marca-nome { font-family: var(--ms-font-display); font-size: 1.2rem; font-weight: 800; color: var(--ms-tinta); letter-spacing: -.01em; white-space: nowrap; }
+.topo:not(.topo-painel) .topo-area { color: var(--ms-apoio); font-weight: 500; font-size: .95rem; border-left-color: var(--ms-linha); }
+.menu-topo a, .menu-lateral a { display: inline-flex; align-items: center; gap: 6px; }
+.menu-lateral a { display: flex; }
+.menu-topo .icone, .menu-lateral .icone { width: 18px; height: 18px; margin-top: 0; }
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px; margin-top: 32px; border-top: 1px solid var(--ms-linha); background: var(--ms-branco); color: var(--ms-apoio); font-size: .85rem; }
+.rodape-produto { display: inline-flex; align-items: center; gap: 8px; }
+.rodape-produto strong { color: var(--ms-tinta); }
+.rodape-ms { display: inline-flex; padding: 9px 4px; }
+.rodape-ms img { display: block; height: 26px; width: auto; }
+/* Formulários: ícone só em Falha ao salvar, Tentar novamente e Ingresso disponível. */
+.com-icone { display: inline-flex; align-items: center; gap: 6px; }
+.com-icone .icone { width: 18px; height: 18px; margin-top: 0; }
+@media (max-width: 560px) { .topo:not(.topo-painel):not(.topo-portaria) .topo-area { display: none; } .menu-topo .icone { display: none; } }

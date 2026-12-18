@@ -14,11 +14,11 @@
   <a class="pular" href="#conteudo">Ir para o conteúdo</a>
   {% block topo %}
   <header class="topo">
-    <a href="{% url 'inicio' %}" class="marca"><img src="{% static 'marca/assinatura.svg' %}" alt="M&amp;S do Brasil" height="32"></a>
-    <nav aria-label="Comprador">
-      <a href="{% url 'inicio' %}">Eventos</a>
-      {% if user.is_authenticated %}<a href="{% url 'pedidos:meus_kits' %}">Meus kits</a> <a href="{% url 'pedidos:meus_ingressos' %}">Meus ingressos</a>{% endif %}
-      <a href="{% url 'pedidos:carrinho' %}">Carrinho{% if no_carrinho %} <span class="contador" aria-label="{{ no_carrinho }} ingressos">{{ no_carrinho }}</span>{% endif %}</a>
+    {% include "_marca.html" with destino="inicio" %}
+    <nav aria-label="Comprador" class="menu-topo">
+      <a href="{% url 'inicio' %}">{% include "icones/calendar.html" %}Eventos</a>
+      {% if user.is_authenticated %}<a href="{% url 'pedidos:meus_kits' %}">{% include "icones/gift.html" %}Meus kits</a> <a href="{% url 'pedidos:meus_ingressos' %}">{% include "icones/ticket.html" %}Meus ingressos</a>{% endif %}
+      <a href="{% url 'pedidos:carrinho' %}">{% include "icones/shopping-cart.html" %}Carrinho{% if no_carrinho %} <span class="contador" aria-label="{{ no_carrinho }} ingressos">{{ no_carrinho }}</span>{% endif %}</a>
       {% if user.is_authenticated %}
         <span class="apoio">{{ user.nome }}</span>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sair</button></form>
@@ -34,5 +34,6 @@
     {% block conteudo %}{% endblock %}
     {% endblock %}
   </main>
+  {% block rodape %}{% include "_rodape.html" %}{% endblock %}
 </body>
 </html>

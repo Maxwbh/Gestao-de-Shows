@@ -23,7 +23,7 @@
     <li class="cartao">
       <strong>{{ i.participante_nome }}</strong> · {{ i.tipo_entrada.nome }}{% if i.tipo_entrada.eh_meia_entrada %}<span class="apoio"> · levar comprovante de meia</span>{% endif %}<br>
       {% if i.ingresso.situacao == "disponivel" %}
-      <span class="selo selo-publicado">Pronto</span>
+      <span class="selo selo-publicado com-icone">{% include "icones/circle-check.html" %}Disponível</span>
       <span class="linha-botoes">
         <a class="botao" href="{% url 'pedidos:ingresso' i.ingresso.codigo_curto %}">Abrir ingresso</a>
         <a class="botao-secundario" href="{% url 'pedidos:ingresso_pdf' i.ingresso.codigo_curto %}">Baixar PDF</a>

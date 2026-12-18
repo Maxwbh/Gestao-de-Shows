@@ -437,7 +437,7 @@ class PagarComPix(Comprador):
         self.assertIn("5406200.00", cobranca.pix_copia_e_cola)
         tela = self.client.get(url)
         self.assertContains(tela, "Aguardando pagamento")
-        self.assertContains(tela, "<svg")
+        self.assertContains(tela, "QR Code do Pix")
         self.assertContains(tela, "Copiar código Pix")
         self.assertContains(tela, cobranca.pix_copia_e_cola)
         self.assertNotContains(tela, "Simular pagamento")

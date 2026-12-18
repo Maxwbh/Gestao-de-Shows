@@ -37,6 +37,8 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 
 São 415 testes automáticos, todos passando no CI.
 
+**Identidade e ícones.** O cabeçalho mostra **Gestão de Shows** e, ao lado, a área (Painel da produtora, Portaria) ou, para o comprador, o nome da produtora; a assinatura da M&S fica no rodapé de todas as telas (`templates/_marca.html` e `templates/_rodape.html`). Os menus usam uma única família de ícones (Lucide, em `templates/icones/`), sempre com o texto: Eventos, Meus kits, Meus ingressos, Carrinho, Meus eventos, Portaria, Locais, Produtora e Conta de recebimento. Nos formulários, há ícone só em Falha ao salvar, Tentar novamente e Ingresso disponível. No celular, o menu do comprador fica só com o texto.
+
 **Data e hora.** Todas as telas, e-mails, PDFs e exportações mostram data e hora como **dd/mm/aaaa hh:mm**, em 24 horas (só data: dd/mm/aaaa; só hora: hh:mm), no fuso do evento. Os campos de data são de texto com máscara (`static/datas.js`), não os campos nativos do navegador, que seguem o idioma do aparelho e mostravam mm/dd e AM/PM. O servidor lê esse formato e, por compatibilidade, o ISO (`comum/datas.py`).
 
 ## Telas

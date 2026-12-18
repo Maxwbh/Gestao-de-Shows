@@ -20,8 +20,11 @@
   alerta.className = "alerta-salvamento";
   alerta.setAttribute("role", "alert");
   alerta.hidden = true;
-  alerta.innerHTML = '<p><strong>⚠ Não foi possível salvar.</strong> <span class="alerta-detalhe">Seus dados continuam nesta tela; ' +
-    'não feche a página antes de salvar.</span></p><button type="button" class="botao">Tentar novamente</button>';
+  // Ícones só em Falha ao salvar e Tentar novamente (revisão de UX, 4ª rodada).
+  var ICONE_FALHA = '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'20\' height=\'20\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\' aria-hidden=\'true\' focusable=\'false\' class=\'icone\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' x2=\'12\' y1=\'8\' y2=\'12\'/><line x1=\'12\' x2=\'12.01\' y1=\'16\' y2=\'16\'/></svg>';
+  var ICONE_TENTAR = '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'20\' height=\'20\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\' aria-hidden=\'true\' focusable=\'false\' class=\'icone\'><path d=\'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\'/><path d=\'M21 3v5h-5\'/></svg>';
+  alerta.innerHTML = '<p><strong class="com-icone">' + ICONE_FALHA + 'Não foi possível salvar.</strong> <span class="alerta-detalhe">Seus dados continuam nesta tela; ' +
+    'não feche a página antes de salvar.</span></p><button type="button" class="botao com-icone">' + ICONE_TENTAR + 'Tentar novamente</button>';
   form.insertBefore(alerta, form.firstChild);
   alerta.querySelector("button").addEventListener("click", salvar);
 
@@ -37,7 +40,8 @@
     var ok = /^Salvo às/.test(msg);
     // O topo do assistente acompanha o rodapé, com a cor do estado: salvo, pendente ou falha.
     if (topo && msg !== "Salvando…") {
-      topo.textContent = ok ? "✓ " + msg : falhou ? "⚠ Não salvo" : "Alterações não salvas";
+      if (falhou) { topo.innerHTML = '<span class="com-icone">' + ICONE_FALHA + 'Não salvo</span>'; }
+      else { topo.textContent = ok ? "✓ " + msg : "Alterações não salvas"; }
       topo.classList.toggle("salvo-pendente", !ok && !falhou);
       topo.classList.toggle("salvo-erro", !!falhou);
     }
