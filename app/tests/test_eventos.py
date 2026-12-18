@@ -378,8 +378,8 @@ class RevisaoUxBasicoEDataELocal(Base):
         self.assertLess(tela.index('id="s1-inicio"'), tela.index('id="s1-local"'))
         self.assertLess(tela.index('id="s1-local"'), tela.index('id="s1-termino"'))
         self.assertIn('<details class="mais-opcoes">\n        <summary>Término e abertura dos portões', tela)
-        self.assertIn('Vende até <strong>600 lugares</strong> (limite de venda deste evento no local) · <a href="#limites">Alterar limite</a>',
-                      tela)
+        self.assertIn('Vende até <strong>600 lugares</strong> (limite de venda deste evento no local) · '
+                      '<a href="#limites">Alterar limite</a>', tela)
         # Sessão salva vira uma linha de resumo com Editar; capacidade do local e limite do evento com nomes distintos.
         self.assertIn('<details class="sessao-item">', tela)
         self.assertIn('<strong>19/12/2030 16:30</strong> · UNIFEMM', tela)
