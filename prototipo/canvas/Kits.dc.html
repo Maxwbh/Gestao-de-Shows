@@ -346,23 +346,53 @@ input,select{font:inherit;font-size:15px;color:#0B1533}
             <h2 id="k-rev" style="margin: 0; font-size: 20px">Revisar antes de disponibilizar</h2>
             <span style="font-size: 14px; color: #5F6C88">Confira o kit. Salvar não abre a venda: escolha abaixo se a venda fica fechada ou abre agora.</span>
           </div>
-          <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; font-size: 14px">
-            <sc-for list="{{ revItems }}" as="ri" hint-placeholder-count="8">
-              <div style="border-top: 1px solid #DDE5F2; padding: 10px 0">
-                <dt style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #5F6C88">{{ ri.k }}</dt>
-                <dd style="margin: 2px 0 0; font-weight: 600">{{ ri.v }}</dd>
-                <dd style="margin: 2px 0 0; font-size: 13px; color: #5F6C88">{{ ri.h }}</dd>
-              </div>
-            </sc-for>
-          </dl>
-          <div style="padding: 12px 14px; border-radius: 8px; background: #F4F7FC; font-size: 14px; line-height: 1.5">
-            <strong>Como o cupom é usado.</strong> O kit não reserva lugar. Cada kit comprado gera códigos próprios para o comprador. Quem tem o código compra ingressos Inteira na tela de compra, com a própria conta, e informa o código em cada Inteira: cada ingresso gasta 1 uso (100% → R$ 0,00). Os usos podem ser gastos em várias compras, até acabar; pedido não pago devolve os usos. Na Meia, ou com outro cupom no mesmo ingresso, aparece "Cupom não disponível para esta compra"; ingressos diferentes do pedido podem ter cupons diferentes.
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start">
+            <section style="border: 1px solid #DDE5F2; border-radius: 8px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px">
+              <h3 style="margin: 0; font-size: 15px">Preço e quantidade</h3>
+              <dl style="margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+                <sc-for list="{{ revPreco }}" as="ri" hint-placeholder-count="3">
+                  <div>
+                    <dt style="font-size: 12px; font-weight: 600; color: #5F6C88">{{ ri.k }}</dt>
+                    <dd style="margin: 2px 0 0; font-weight: 600">{{ ri.v }}</dd>
+                    <dd style="margin: 2px 0 0; font-size: 13px; color: #5F6C88">{{ ri.h }}</dd>
+                  </div>
+                </sc-for>
+              </dl>
+            </section>
+            <section style="border: 1px solid #DDE5F2; border-radius: 8px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px">
+              <h3 style="margin: 0; font-size: 15px">Cupons</h3>
+              <dl style="margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+                <sc-for list="{{ revCupons }}" as="ri" hint-placeholder-count="3">
+                  <div>
+                    <dt style="font-size: 12px; font-weight: 600; color: #5F6C88">{{ ri.k }}</dt>
+                    <dd style="margin: 2px 0 0; font-weight: 600">{{ ri.v }}</dd>
+                    <dd style="margin: 2px 0 0; font-size: 13px; color: #5F6C88">{{ ri.h }}</dd>
+                  </div>
+                </sc-for>
+              </dl>
+            </section>
+            <section style="border: 1px solid #DDE5F2; border-radius: 8px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px">
+              <h3 style="margin: 0; font-size: 15px">Períodos</h3>
+              <dl style="margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+                <sc-for list="{{ revPeriodos }}" as="ri" hint-placeholder-count="3">
+                  <div>
+                    <dt style="font-size: 12px; font-weight: 600; color: #5F6C88">{{ ri.k }}</dt>
+                    <dd style="margin: 2px 0 0; font-weight: 600">{{ ri.v }}</dd>
+                    <dd style="margin: 2px 0 0; font-size: 13px; color: #5F6C88">{{ ri.h }}</dd>
+                  </div>
+                </sc-for>
+              </dl>
+            </section>
           </div>
+          <details style="padding: 4px 14px; border-radius: 8px; background: #F4F7FC; font-size: 14px; line-height: 1.5">
+            <summary style="min-height: 44px; display: flex; align-items: center; color: #1D4ED8; font-weight: 600; cursor: pointer">Como funcionam os cupons</summary>
+            <p style="margin: 0 0 12px">O kit não reserva lugar. Cada kit comprado gera códigos próprios para o comprador. Quem tem o código compra ingressos Inteira na tela de compra, com a própria conta, e informa o código em cada Inteira: cada ingresso gasta 1 uso (100% → R$ 0,00). Os usos podem ser gastos em várias compras, até acabar; pedido não pago devolve os usos. Na Meia, ou com outro cupom no mesmo ingresso, aparece "Cupom não disponível para esta compra"; ingressos diferentes do pedido podem ter cupons diferentes.</p>
+          </details>
           <div style="display: grid; grid-template-columns: auto 1fr 1fr; gap: 12px; align-items: start">
             <button onClick="{{ backEdit }}" style="min-height: 48px; padding: 0 18px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">← Voltar e editar</button>
             <div style="display: flex; flex-direction: column; gap: 4px">
-              <button onClick="{{ saveClosed }}" style="min-height: 48px; padding: 0 18px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-weight: 600; cursor: pointer">Salvar kit</button>
-              <span style="font-size: 13px; color: #5F6C88">A venda do kit fica fechada. Abra depois pela lista de kits ou pelo painel do evento.</span>
+              <button onClick="{{ saveClosed }}" style="min-height: 48px; padding: 0 18px; border: 1px solid #1D4ED8; border-radius: 6px; background: #FFFFFF; color: #1D4ED8; font: inherit; font-weight: 600; cursor: pointer">Salvar com venda fechada</button>
+              <span style="font-size: 13px; color: #5F6C88">O kit fica salvo e a venda, fechada. Abra depois pela lista de kits ou pelo painel do evento.</span>
             </div>
             <div style="display: flex; flex-direction: column; gap: 4px">
               <button onClick="{{ saveOpen }}" disabled="{{ cannotOpen }}" style="{{ openBtnStyle }}">Salvar e abrir venda de kits</button>
@@ -877,10 +907,13 @@ class Component extends DCLogic {
       sumCouponsHint: (valid ? compTxt + ' · ' : '') + 'cada uso vale 1 ingresso Inteira, em qualquer sessão',
       sumItems, reasons: reasons.map(t => ({ t })), cannotReview,
       reviewBtnStyle: primary(cannotReview), goReview: () => { if (cannotReview) return; if (editRow) saveEdit(); else this.setState({ review: true }); },
-      revItems, backEdit: () => this.setState({ review: false }),
+      revItems, revPreco: revItems.filter(r => ['Evento', 'Preço do kit'].includes(r.k)),
+      revCupons: revItems.filter(r => ['Composição', 'Códigos dos cupons', 'Desconto a definir'].includes(r.k) || r.k === (revItems[5] || {}).k),
+      revPeriodos: revItems.filter(r => ['Janela de venda do kit', 'Uso dos cupons', 'Sessões elegíveis'].includes(r.k)),
+      backEdit: () => this.setState({ review: false }),
       saveClosed: () => save(false), saveOpen: () => save(true), cannotOpen: !evtOpenOk,
       openBtnStyle: primary(!evtOpenOk),
-      openNote: evtOpenOk ? 'O kit aparece na página do evento e pode ser comprado agora (conta de recebimento configurada).' : 'Indisponível: o ' + (E ? E.name : 'evento') + ' ainda é rascunho. Publique o evento para abrir a venda de kits; por enquanto use "Salvar kit".',
+      openNote: evtOpenOk ? 'O kit aparece na página do evento e pode ser comprado agora (conta de recebimento configurada).' : 'Indisponível: o ' + (E ? E.name : 'evento') + ' ainda é rascunho. Publique o evento para abrir a venda de kits; por enquanto use "Salvar com venda fechada".',
       openNoteStyle: 'font-size:13px;color:' + (evtOpenOk ? '#5F6C88' : '#B42318'),
       close: () => this.setState({ drawer: false, review: false, editId: '' }),
       // definir desconto

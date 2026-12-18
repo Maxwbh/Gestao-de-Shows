@@ -22,15 +22,30 @@
       {% if revisao %}
       <section class="cartao-secao kit-revisao" aria-labelledby="titulo-revisao">
         <h2 id="titulo-revisao">Revisão antes de salvar</h2>
-        <dl class="leitura-linhas">
-          <div><dt>Evento</dt><dd>{{ evento.nome }}</dd></div>
-          <div><dt>Sessões</dt><dd>{% for li in sessoes_evento %}{{ li.sessao.inicio|date:"d/m/Y H:i" }}{% if not forloop.last %}, {% endif %}{% empty %}Data e local a definir; os cupons valem em qualquer sessão cadastrada depois{% endfor %}</dd></div>
-          <div><dt>Preço</dt><dd>{{ resumo.preco }} · {{ resumo.quantidade }} kits</dd></div>
-          <div><dt>Cupons</dt><dd>{{ resumo.cupons }} por kit: {{ resumo.composicao }}</dd></div>
-          {% if resumo.maximo %}<div><dt>Desconto máx.</dt><dd>{{ resumo.maximo }} por kit</dd></div>{% endif %}
-          <div><dt>Venda do kit</dt><dd>{{ resumo.venda }}</dd></div>
-          <div><dt>Uso</dt><dd>{{ resumo.uso }}</dd></div>
-        </dl>
+        {# Revisão em três grupos; as regras ficam recolhidas (revisão de UX, 4ª rodada). #}
+        <div class="kit-revisao-grupos">
+          <section><h3>Preço e quantidade</h3>
+            <dl class="leitura-linhas">
+              <div><dt>Evento</dt><dd>{{ evento.nome }}</dd></div>
+              <div><dt>Preço</dt><dd>{{ resumo.preco }} · {{ resumo.quantidade }} kits</dd></div>
+            </dl></section>
+          <section><h3>Cupons</h3>
+            <dl class="leitura-linhas">
+              <div><dt>Cupons</dt><dd>{{ resumo.cupons }} por kit: {{ resumo.composicao }}</dd></div>
+              {% if resumo.maximo %}<div><dt>Desconto máx.</dt><dd>{{ resumo.maximo }} por kit</dd></div>{% endif %}
+            </dl></section>
+          <section><h3>Períodos</h3>
+            <dl class="leitura-linhas">
+              <div><dt>Sessões</dt><dd>{% for li in sessoes_evento %}{{ li.sessao.inicio|date:"d/m/Y H:i" }}{% if not forloop.last %}, {% endif %}{% empty %}Data e local a definir; os cupons valem em qualquer sessão cadastrada depois{% endfor %}</dd></div>
+              <div><dt>Venda do kit</dt><dd>{{ resumo.venda }}</dd></div>
+              <div><dt>Uso</dt><dd>{{ resumo.uso }}</dd></div>
+            </dl></section>
+        </div>
+        <details class="mais-opcoes">
+          <summary>Como funcionam os cupons</summary>
+          <p class="apoio">Cada kit comprado gera códigos próprios para o comprador. Quem tem o código compra ingressos Inteira com a própria conta e informa o código em cada Inteira: cada ingresso gasta 1 uso. Os usos podem ser gastos em várias compras até acabar; pedido não pago devolve os usos. Usos não feitos até o fim das vendas expiram. Reembolso do kit só se nenhum uso foi feito.</p>
+        </details>
+        <p class="apoio">Ao clicar em Salvar kit, o kit é salvo com a venda definida acima: {{ resumo.venda }}.</p>
         <p class="linha-botoes">
           <button class="botao" name="acao" value="salvar">Salvar kit</button>
           <button class="botao-secundario" name="acao" value="voltar">Voltar e ajustar</button>

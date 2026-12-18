@@ -128,7 +128,7 @@
   ["Kits.dc.html", "K01-emitir", [], {"state": {"giftOpen": true, "giftKit": "k1", "giftEmail": "maria.silva@email.com", "giftSearched": true, "giftMotivo": "Apoio ao festival"}}],
   ["Kits.dc.html", "K01-emitir-sem-conta", [], {"state": {"giftOpen": true, "giftKit": "k1", "giftEmail": "joana.reis@email.com", "giftSearched": true}}],
   ["Kits.dc.html", "K01-filtro", [], {"state": {"cen": "nov01", "fEvt": "e26", "fSit": "pend"}}],
-  ["Kits.dc.html", "K01-salvo", ["Revisar e salvar", "Salvar kit"], {"state": {"drawer": true, "fEvt": "e26", "fSit": "closed"}}],
+  ["Kits.dc.html", "K01-salvo", ["Revisar e salvar", "Salvar com venda fechada"], {"state": {"drawer": true, "fEvt": "e26", "fSit": "closed"}}],
   ["Kits.dc.html", "K02-evento", ["+ Criar kit"], {}],
   ["Kits.dc.html", "K02-modelo", ["+ Criar kit", "css=button:has-text('Festival Expressar 2026')", "Usar modelo Expressar"], {"state": {"cen": "nov01"}}],
   ["Kits.dc.html", "K02-datas-invertidas", [], {"state": {"drawer": true, "fSaleIni": "20/10/2026", "fSaleFim": "20/09/2026"}}],
