@@ -306,6 +306,8 @@ Com total R$ 0,00, a 3ª etapa se chama **Confirmação** (título e indicador d
 
 Com o aviso do banco, o pedido é confirmado e o worker emite os ingressos: cada um ganha um código curto e um QR assinado, e cada participante recebe o seu por e-mail, com o PDF anexo e um link que abre só aquele ingresso, sem precisar de conta. A tela de compra confirmada diz a situação real dos ingressos ("Seus 3 ingressos estão prontos", "Os 3 ingressos estão sendo emitidos" ou "1 de 3 ingressos prontos"), agrupa os participantes por sessão e mostra `Abrir ingresso` e `Baixar PDF` em cada um pronto, com `Ver meus ingressos` em destaque. Se o prazo vencer antes, a tela mostra "Sua reserva expirou", os lugares e os usos de cupom voltam, e o comprador pode pôr os mesmos ingressos de novo no carrinho.
 
+Em Compra confirmada e em Meus ingressos, cada participante tem `Abrir ingresso` como ação principal e `Baixar PDF` como secundária. Se o e-mail de um ingresso falhar, a tela diz o que acontece de fato: a varredura tenta de novo sozinha a cada 5 minutos, até 5 tentativas ("Tentaremos enviar novamente em alguns minutos"); depois disso, "Não vamos tentar de novo", com o ingresso e o PDF à mão.
+
 ![Compra confirmada](../imagens/aplicacao/APP-27-compra-confirmada.png)
 
 ![Meus ingressos](../imagens/aplicacao/APP-28-meus-ingressos.png)

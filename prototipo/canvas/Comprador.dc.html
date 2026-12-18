@@ -187,15 +187,15 @@ input{font:inherit;font-size:15px;color:#0B1533}
                       </div>
                       <sc-if value="{{ o.saved }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin: -6px 16px 10px; font-size: 12px; color: #047857">{{ o.savedLine }}</span></sc-if>
                       <sc-if value="{{ o.emailFail }}" hint-placeholder-val="{{ false }}">
-                        <div role="status" style="margin: 0 16px 10px; padding: 8px 12px; border-radius: 6px; background: #F4F7FC; font-size: 13px; color: #5F6C88; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px"><span>Não conseguimos enviar o e-mail. Seu ingresso está aqui e no PDF.</span><button onClick="{{ retryMail }}" class="b3" style="min-height: 32px; font-size: 13px">{{ retryLabel }}</button></div>
+                        <div role="status" style="margin: 0 16px 10px; padding: 8px 12px; border-radius: 6px; background: #F4F7FC; font-size: 13px; color: #5F6C88; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px"><span>Não conseguimos enviar o e-mail. <strong>Tentaremos enviar novamente</strong> em alguns minutos, sem você precisar fazer nada. Seu ingresso já está aqui e no PDF.</span></div>
                       </sc-if>
                       <sc-for list="{{ o.tickets }}" as="t" hint-placeholder-count="3">
                         <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 430px; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid #DDE5F2">
                           <div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">{{ t.name }}</strong><span style="font-size: 13px; color: #5F6C88">{{ t.type }}</span></div>
                           <span style="font-size: 13px">{{ t.origin }}</span>
                           <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><span style="{{ t.badge }}">{{ t.status }}</span><sc-if value="{{ t.hasNote }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5F6C88; line-height: 1.4">{{ t.note }}</span></sc-if></div>
-                          <div style="display: flex; gap: 8px; justify-content: flex-end">
-                            <sc-if value="{{ t.canOpen }}" hint-placeholder-val="{{ true }}"><button onClick="{{ t.pdf }}" disabled="{{ pdfOff }}" title="{{ pdfTitle }}" class="b2" style="{{ pdfStyle }}">{{ pdfLabel }}</button><button onClick="{{ t.open }}" class="b1">Abrir ingresso</button></sc-if>
+                          <div style="display: flex; gap: 8px; justify-content: flex-start">
+                            <sc-if value="{{ t.canOpen }}" hint-placeholder-val="{{ true }}"><button onClick="{{ t.open }}" class="b1">Abrir ingresso</button><button onClick="{{ t.pdf }}" disabled="{{ pdfOff }}" title="{{ pdfTitle }}" class="b3" style="{{ pdfStyle }}">{{ pdfLabel }}</button></sc-if>
                             <sc-if value="{{ t.canPay }}" hint-placeholder-val="{{ false }}"><button onClick="{{ payNow }}" class="b1">Pagar agora</button></sc-if>
                           </div>
                         </div>
@@ -371,7 +371,7 @@ class Component extends DCLogic {
         tickets: [
           { name: 'Carlos Lima', type: 'Inteira', origin: 'Cupom de kit EXPR26-D9W2M · R$ 64,00 · Pix', st: 'exp' },
           { name: 'Helena Lima', type: 'Inteira', origin: 'Compra · R$ 80,00 · Pix', st: 'exp' }], rc: null },
-      { id: '48262', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: '20/12/2026 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '12/11/2026 10:14', up: true, emailFail: !s.mailRetry,
+      { id: '48262', ev: 'Festival Expressar 2026 — Além da Terra do Nunca', sess: '20/12/2026 16:30 · portões 15:45', local: 'UNIFEMM — Auditório principal', bought: '12/11/2026 10:14', up: true, emailFail: true,
         tickets: [
           { name: 'Carlos Lima', type: 'Inteira', origin: 'Cupom de kit EXPR26-A3F8L · R$ 0,00', st: 'ok', code: '7K2P-48262' },
           { name: 'Beatriz Lima', type: 'Inteira', origin: 'Cupom de kit EXPR26-A3F8L · R$ 0,00', st: 'ok', code: '3MF8-48262' },
@@ -489,7 +489,7 @@ class Component extends DCLogic {
       goB01: go('b01'), goB08: go('b08'),
       isB01: s.view === 'b01', isB08: s.view === 'b08', isB09: s.view === 'b09',
       events,
-      groups, retryMail: () => this.setState({ mailRetry: true }), retryLabel: 'Tentar enviar de novo',
+      groups,
       payNow: () => this.setState({ satPay: 'pay' }), simPay: () => this.setState({ satPay: 'emit' }), simEmit: () => this.setState({ satPay: 'ok' }),
       pixQr: qrPath('PIX48391'), pixLabel: s.pixCopied ? 'Código Pix copiado ✓' : 'Copiar código Pix', copyPix: () => this.setState({ pixCopied: true }),
       rcOpen: !!rcO, rc, closeReceipt: () => this.setState({ receipt: null }),

@@ -24,10 +24,11 @@
         {% if i.ingresso.situacao == "disponivel" or i.ingresso.situacao == "usado" %}
           <span class="selo selo-publicado">{% if i.ingresso.situacao == "usado" %}Usado{% else %}Disponível{% endif %}</span>
           <span class="linha-botoes">
+            {# Abrir ingresso é a ação principal por participante; Baixar PDF, a secundária (revisão de UX, 4ª rodada). #}
             <a class="botao" href="{% url 'pedidos:ingresso' i.ingresso.codigo_curto %}">Abrir ingresso</a>
             <a class="botao-secundario" href="{% url 'pedidos:ingresso_pdf' i.ingresso.codigo_curto %}">Baixar PDF</a>
           </span>
-          {% if i.email_falhou %}<p class="aviso aviso-warning">Não conseguimos enviar o e-mail. Seu ingresso está aqui.</p>{% endif %}
+          {% if i.email_falhou %}<p class="aviso aviso-warning email-falhou">Não conseguimos enviar o e-mail para {{ i.participante_email }}. {% if i.email_tentaremos %}Tentaremos enviar novamente em alguns minutos, sem você precisar fazer nada.{% else %}Não vamos tentar de novo: abra o ingresso aqui ou baixe o PDF e envie você mesmo.{% endif %}</p>{% endif %}
         {% elif i.ingresso.situacao == "cancelado" %}<span class="selo">Cancelado</span>
         {% else %}<span class="selo">Emitindo ingresso</span> <span class="apoio">Você não precisa fazer nada.</span>{% endif %}
       {% endif %}

@@ -20,7 +20,7 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Meus ingressos lista os pedidos com Aguardando pagamento (link para o Pix), Reservado ou Confirmado, e cada ingresso com a sua situação: Emitindo ingresso ("Você não precisa fazer nada.") ou Disponível, com `Abrir ingresso` e `Baixar PDF`; se o e-mail falhou, o aviso aparece ao lado.
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Meus ingressos lista os pedidos com Aguardando pagamento (link para o Pix), Reservado ou Confirmado, e cada ingresso com a sua situação: Emitindo ingresso ("Você não precisa fazer nada.") ou Disponível, com `Abrir ingresso` e `Baixar PDF`; se o e-mail falhou, o aviso aparece ao lado. Revisão de UX, 4ª rodada: `Abrir ingresso` é a ação principal por participante e `Baixar PDF`, a secundária (também na Compra confirmada); e-mail que falhou mostra "Tentaremos enviar novamente" enquanto a varredura ainda vai tentar (até 5 tentativas) e "Não vamos tentar de novo" depois disso, sem botão de reenvio manual, como no protótipo (`B08-emitindo`).
 
 <a href="../../../imagens/aplicacao/APP-28-meus-ingressos.png"><img src="../../../imagens/aplicacao/APP-28-meus-ingressos.png" alt="Meus ingressos" width="720"></a>
 <!-- /app -->

@@ -354,11 +354,11 @@ input{font:inherit;font-size:15px;color:#0B1533}
         <div style="border: 1px solid #DDE5F2; border-radius: 8px; padding: 12px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 6px">
           <strong>Festival Expressar 2026 — Além da Terra do Nunca</strong>
           <span style="color: #5F6C88">{{ doneSess }}</span>
-          <sc-for list="{{ doneItems }}" as="d" hint-placeholder-count="1"><span>{{ d }}</span></sc-for>
+          <sc-for list="{{ doneItems }}" as="d" hint-placeholder-count="1"><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #DDE5F2"><span style="flex: 1 1 260px">{{ d.txt }}</span><span style="display: flex; align-items: center; gap: 12px"><a href="Comprador.dc.html#b09" class="b1" style="min-height: 40px; font-size: 14px">Abrir ingresso</a><a href="Comprador.dc.html#b09" class="b3" style="display: inline-flex; align-items: center; font-size: 14px">Baixar PDF</a></span></div></sc-for>
           <strong>{{ doneTotal }}</strong>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px">
-          <a href="Comprador.dc.html#b08" class="b1" style="min-height: 48px; font-size: 15px">Ver meus ingressos</a>
+          <a href="Comprador.dc.html#b08" class="b2" style="min-height: 48px; font-size: 15px">Ver meus ingressos</a>
           <sc-if value="{{ backMine }}" hint-placeholder-val="{{ true }}"><button onClick="{{ goMine }}" class="b2" style="min-height: 48px">Voltar para Meus kits</button></sc-if>
         </div>
       </div>
@@ -702,7 +702,7 @@ class Component extends DCLogic {
       // Compra confirmada
       doneText: DONE_TXT,
       doneSess: s.done ? sessLabel(s.done.sess) + ' · UNIFEMM — Auditório principal' : '',
-      doneItems: s.done ? s.done.lines : [], doneTotal: s.done ? (s.done.total === 0 ? 'Total: R$ 0,00 · sem pagamento' : 'Total pago: ' + money(s.done.total)) : ''
+      doneItems: s.done ? s.done.lines.map(txt => ({ txt })) : [], doneTotal: s.done ? (s.done.total === 0 ? 'Total: R$ 0,00 · sem pagamento' : 'Total pago: ' + money(s.done.total)) : ''
     };
   }
 }

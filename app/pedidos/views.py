@@ -248,6 +248,17 @@ def situacao(request, numero):
     return render(request, "pedidos/_pix.html", _contexto_pagamento(pedido))
 
 
+def _marcar_email(pedido, linhas):
+    """E-mail do ingresso que falhou: a varredura tenta de novo sozinha a cada 5 min, até
+    MAX_TENTATIVAS_EMAIL; a tela diz o que vai acontecer de fato (revisão de UX, 4ª rodada)."""
+    falhou = dict(EnvioEmail.objects.filter(pedido=pedido, situacao=EnvioEmail.Situacao.FALHOU)
+                  .values_list("ingresso_id", "tentativas"))
+    for linha in linhas:
+        ingresso = getattr(linha, "ingresso", None)
+        linha.email_falhou = ingresso is not None and ingresso.pk in falhou
+        linha.email_tentaremos = linha.email_falhou and falhou[ingresso.pk] < emissao.MAX_TENTATIVAS_EMAIL
+
+
 @login_required
 def pedido(request, numero):
     """B07: compra confirmada, ou a situação do pedido (HU-056, HU-120)."""
@@ -262,6 +273,7 @@ def pedido(request, numero):
     if p.situacao != Pedido.Situacao.CONFIRMADO:
         return _encerrado(request, p)
     linhas = _linhas(p)
+    _marcar_email(p, linhas)
     prontos = sum(1 for i in linhas if getattr(i, "ingresso", None) and i.ingresso.situacao == "disponivel")
     sessoes = {}
     for i in linhas:  # agrupado por sessão, na ordem da compra
@@ -282,9 +294,7 @@ def meus_ingressos(request):
         if p.situacao == Pedido.Situacao.EXPIRADO:
             continue
         linhas = _linhas(p)
-        falhou = set(EnvioEmail.objects.filter(pedido=p, situacao=EnvioEmail.Situacao.FALHOU).values_list("ingresso_id", flat=True))
-        for linha in linhas:
-            linha.email_falhou = getattr(linha, "ingresso", None) is not None and linha.ingresso.pk in falhou
+        _marcar_email(p, linhas)
         pedidos.append((p, linhas))
     return render(request, "pedidos/meus_ingressos.html", {"pedidos": pedidos})
 
