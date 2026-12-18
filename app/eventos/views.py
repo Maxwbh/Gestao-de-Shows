@@ -1006,4 +1006,7 @@ def pagina(request, slug):
         contexto["cupom_do_link"] = codigo
     if contexto["vendas"]["ingressos_abertos"]:
         contexto["venda_sessoes"], contexto["venda_linhas"] = carrinho.opcoes_de_compra(evento, timezone.now())
+        if contexto["venda_linhas"]:
+            menor = min(linha["preco"] for linha in contexto["venda_linhas"])
+            contexto["a_partir"] = carrinho.brl(menor) if menor else "Gratuito"
     return render(request, "eventos/pagina.html", contexto)

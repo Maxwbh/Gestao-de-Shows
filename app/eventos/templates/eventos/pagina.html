@@ -45,6 +45,13 @@
   <div class="pagina-grade">
     <div class="pagina-cabeca">
       <h1>{{ evento.nome }}</h1>
+      {# Celular: a ação de compra logo abaixo do título, antes de rolar a página (revisão de UX, lote 4). #}
+      {% if venda_linhas and venda_sessoes %}
+      <p class="atalho-ingressos"><a class="botao" href="#ingressos-titulo">Escolher ingressos</a>
+        <span class="apoio">{% if a_partir == "Gratuito" %}Gratuito{% else %}a partir de {{ a_partir }}{% endif %}</span></p>
+      {% elif kits and not sessoes %}
+      <p class="atalho-ingressos"><a class="botao" href="#kits-titulo">Ver kits</a></p>
+      {% endif %}
       {% if sessoes %}
       <ul class="sessoes-linhas">
         {% for s in sessoes %}<li>{{ s.inicio|date:"d/m/Y H:i" }}{% if locais|length > 1 %} · {{ s.evento_local.local.nome }}{% endif %}</li>{% endfor %}

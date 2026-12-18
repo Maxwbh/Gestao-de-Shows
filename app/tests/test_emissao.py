@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from comunicacao.models import EnvioEmail, ModeloEmail
 from cupons.models import Cupom
+from eventos.models import Sessao
 from pagamentos.models import Cobranca
 from pagamentos.servicos import processar_aviso
 from pedidos import emissao
@@ -187,6 +188,22 @@ class IngressoParaEntrada(Pago):
         self.assertContains(r, "você não precisa fazer nada")
         self.assertNotContains(r, "qr-ingresso")
         self.assertEqual(self.client.get(reverse("pedidos:ingresso_pdf", args=[self.ings[1].codigo_curto])).status_code, 404)
+
+    def test_meus_ingressos_por_evento_e_sessao(self):
+        """Revisão de UX, lote 4: um cartão por sessão (evento, data e local), próximas primeiro, passadas recolhidas."""
+        tela = self.client.get(reverse("pedidos:meus_ingressos"))
+        html = tela.content.decode()
+        self.assertContains(tela, "Próximas sessões")
+        self.assertContains(tela, 'class="cartao sessao-ingressos"', count=1)
+        self.assertContains(tela, "3 ingressos")
+        self.assertContains(tela, f"Pedido #{self.pedido.numero} · Confirmado", count=3)
+        self.assertNotContains(tela, "Sessões passadas")
+        self.assertLess(html.index("Festival Expressar 2026"), html.index("Abrir ingresso"))
+        Sessao.objects.filter(pk=self.sessao.pk).update(inicio=timezone.now() - timedelta(days=1))
+        tela = self.client.get(reverse("pedidos:meus_ingressos"))
+        self.assertNotContains(tela, "Próximas sessões")
+        self.assertContains(tela, '<details class="sessoes-passadas" open>')
+        self.assertContains(tela, "Sessões passadas (1)")
 
     def test_meus_ingressos_e_compra_confirmada_com_os_botoes(self):
         tela = self.client.get(reverse("pedidos:meus_ingressos"))

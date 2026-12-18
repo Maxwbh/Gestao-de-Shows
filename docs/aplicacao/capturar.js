@@ -178,6 +178,7 @@ const [base, saida] = process.argv.slice(2);
   await c.waitForFunction(() => /3 ingressos/.test(document.querySelector('.quadro-compra button.botao-largo').textContent));
   await tela('APP-21-pagina-com-compra');
   await Promise.all([c.waitForNavigation(), c.click('.quadro-compra button.botao-largo')]);
+  await c.click('.cupom-resumo > summary');
   await c.fill('#codigo', 'MOSTRA20');
   await c.click('button[value=cupom]');
   await tela('APP-22-entrar-para-usar-cupom');
@@ -210,16 +211,28 @@ const [base, saida] = process.argv.slice(2);
   await tela('APP-28-meus-ingressos');
 
   // Celular: Pix de um segundo pedido.
+  // Lote 4 (comprador no celular): busca na vitrine, Escolher ingressos no topo e cupom no resumo.
   await c.setViewportSize({ width: 360, height: 800 });
   await c.goto(base + '/');
+  await c.fill('#busca', 'sete lagoas');
+  await Promise.all([c.waitForNavigation(), c.click('.busca-vitrine button')]);
+  await tela('APP-20-celular-vitrine-busca');
   await c.click('text=Mostra de Dança Contemporânea Expressar');
+  await c.screenshot({ path: `${saida}/APP-21-celular-pagina-topo.png` });
+  await c.click('.atalho-ingressos a');
   await c.locator('.linha-qtd input').nth(0).fill('1');
   await c.click('.quadro-compra button.botao-largo');
+  await c.click('.cupom-resumo > summary');
+  await c.fill('#codigo', 'NAOEXISTE');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=cupom]')]);
+  await tela('APP-23-celular-carrinho-cupom');
   await c.click('button[value=continuar]');
   await c.check('input[name^=politica-]');
   await c.click('button[value=pagar]');
   await c.click('button[value=pix]');
   await tela('APP-29-celular-pix');
+  await c.goto(base + '/meus-ingressos/');
+  await tela('APP-28-celular-meus-ingressos');
 
   // Celular: ingresso para entrada (do primeiro pedido, já emitido).
   await c.goto(base + '/meus-ingressos/');

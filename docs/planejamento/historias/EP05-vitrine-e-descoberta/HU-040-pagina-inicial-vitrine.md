@@ -16,7 +16,7 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Vitrine em `/`: eventos publicados, públicos e com sessão futura, pela data da próxima sessão, com a capa e `Escolher ingressos` como ação de cada cartão (`Ver evento e kits` no evento só idealizado). Sem busca nem filtros, como no MVP. No protótipo (`B01`), cada sessão tem a mesma ação principal, `Escolher ingressos`, e a política fica em `Ver política de cancelamento`; o aceite é pedido na compra.
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Vitrine em `/`: eventos publicados, públicos e com sessão futura, pela data da próxima sessão, com a capa e `Escolher ingressos` como ação de cada cartão (`Ver evento e kits` no evento só idealizado). Sem filtros, como no MVP (a busca veio no lote 4, abaixo). No protótipo (`B01`), cada sessão tem a mesma ação principal, `Escolher ingressos`, e a política fica em `Ver política de cancelamento`; o aceite é pedido na compra. Em 18/12/2026 (lote 4): busca por evento, local ou cidade, com a contagem e `Limpar busca`; cada cartão mostra também o local e a cidade.
 
 <a href="../../../imagens/aplicacao/APP-20-vitrine.png"><img src="../../../imagens/aplicacao/APP-20-vitrine.png" alt="Vitrine" width="720"></a>
 <!-- /app -->

@@ -621,3 +621,25 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .legenda-resumo dt { font-weight: 600; color: var(--ms-tinta); }
 .legenda-resumo dt::after { content: ":"; }
 .legenda-resumo dd { margin: 0; color: var(--ms-apoio); }
+
+/* Revisão de UX, lote 4 — Comprador no celular */
+.busca-vitrine { margin: 0 0 16px; max-width: 560px; }
+.busca-vitrine label { display: block; font-weight: 600; margin-bottom: 4px; }
+.busca-linha { display: flex; gap: 8px; }
+.busca-linha input { flex: 1; min-width: 0; min-height: 44px; }
+.atalho-ingressos { display: none; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 12px; }
+.moldura-celular .atalho-ingressos { display: flex; }
+@media (max-width: 720px) { .atalho-ingressos { display: flex; } }
+.cupom-resumo { border-top: 1px solid var(--ms-linha); border-bottom: 1px solid var(--ms-linha); padding: 8px 0; margin: 8px 0 12px; }
+.cupom-resumo > summary { cursor: pointer; color: var(--ms-acao); font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.cupom-resumo .linha-cupom { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.cupom-resumo .linha-cupom input { flex: 1; min-width: 0; }
+.titulo-grupo { font-size: 1.1em; margin: 16px 0 8px; }
+.sessao-ingressos h2 { margin-bottom: 4px; }
+.sessao-ingressos-quando { margin: 0; }
+.sessoes-passadas > summary { cursor: pointer; color: var(--ms-acao); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.pedido-andamento { border-left: 4px solid var(--ms-alerta, #B45309); }
+@media (max-width: 560px) {
+  .lista-ingressos .linha-botoes { display: flex; flex-direction: column; align-items: stretch; }
+  .lista-ingressos .linha-botoes a { text-align: center; }
+}

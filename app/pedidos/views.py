@@ -81,12 +81,13 @@ def carrinho(request):
             if not request.user.is_authenticated:
                 request.session["codigo_cupom"] = codigo
                 return _login(request, "cupom", reverse("pedidos:carrinho"))
+            # O erro do cupom aparece junto do campo, no resumo, com o código digitado (revisão de UX, lote 4).
             if not codigo:
-                messages.error(request, "Informe o código do cupom.")
+                request.session["cupom_erro"] = ["", "Informe o código do cupom."]
             else:
                 n, motivo = cart.aplicar_codigo(c, codigo, request.user, agora)
                 if motivo:
-                    messages.error(request, f"{motivo}.")
+                    request.session["cupom_erro"] = [codigo, f"{motivo}."]
                 else:
                     messages.success(request, f"Cupom {codigo.upper()} aplicado a {n} ingresso{'s' if n > 1 else ''}.")
         elif acao == "continuar":
@@ -100,6 +101,7 @@ def carrinho(request):
                 return redirect("pedidos:participantes", numero=pedido.numero)
         return redirect("pedidos:carrinho")
     codigo = request.session.pop("codigo_cupom", "") if request.user.is_authenticated else ""
+    digitado, erro_cupom = request.session.pop("cupom_erro", ["", ""])
     if codigo and c is not None and c.itens.exists():
         # Voltou da tela de acesso com o código guardado: valida e aplica já (APP-22).
         n, motivo = cart.aplicar_codigo(c, codigo, request.user, agora)
@@ -114,7 +116,7 @@ def carrinho(request):
     abertos = Pedido.objects.filter(comprador=request.user, situacao__in=compra.ABERTOS).order_by("-criado_em") \
         if request.user.is_authenticated else []
     return render(request, "pedidos/carrinho.html", {
-        "resumo": cart.resumo(c, request.user, agora), "codigo": codigo, "passo": 1, "passos": PASSOS,
+        "resumo": cart.resumo(c, request.user, agora), "codigo": codigo or digitado, "erro_cupom": erro_cupom, "passo": 1, "passos": PASSOS,
         "abertos": abertos, "confirmar_email": request.user.is_authenticated and request.user.email_confirmado_em is None,
     })
 
@@ -291,19 +293,29 @@ def pedido(request, numero):
 
 @login_required
 def meus_ingressos(request):
-    """B08: pedidos do comprador e a situação de cada ingresso (HU-060)."""
+    """B08: ingressos do comprador por evento e sessão (HU-060). Pedidos ainda em andamento ficam no
+    alto; as sessões futuras vêm primeiro, da mais próxima, e as passadas ficam recolhidas (revisão de UX, lote 4)."""
     agora = timezone.now()
     api = obter_api()
-    pedidos = []
+    andamento, grupos = [], {}
     for p in Pedido.objects.filter(comprador=request.user, tipo=Pedido.Tipo.INGRESSOS).exclude(
             situacao=Pedido.Situacao.CANCELADO).order_by("-criado_em")[:50]:
         compra.atualizar(p, agora, api)
         if p.situacao == Pedido.Situacao.EXPIRADO:
             continue
         linhas = _linhas(p)
+        if p.situacao in (Pedido.Situacao.RESERVADO, Pedido.Situacao.AGUARDANDO_PAGAMENTO):
+            andamento.append((p, linhas))
+            continue
         _marcar_email(p, linhas)
-        pedidos.append((p, linhas))
-    return render(request, "pedidos/meus_ingressos.html", {"pedidos": pedidos})
+        for linha in linhas:
+            g = grupos.setdefault(linha.sessao_id, {"sessao": linha.sessao, "itens": []})
+            g["itens"].append(linha)
+    futuras = sorted((g for g in grupos.values() if g["sessao"].inicio >= agora), key=lambda g: g["sessao"].inicio)
+    passadas = sorted((g for g in grupos.values() if g["sessao"].inicio < agora), key=lambda g: g["sessao"].inicio, reverse=True)
+    for g in futuras + passadas:
+        g["itens"].sort(key=lambda i: (i.pedido.criado_em, i.pk))
+    return render(request, "pedidos/meus_ingressos.html", {"andamento": andamento, "futuras": futuras, "passadas": passadas})
 
 
 def _ingresso(request, codigo):

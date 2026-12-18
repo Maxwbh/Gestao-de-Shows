@@ -199,6 +199,21 @@ class Vitrine(Comprador):
         self.assertContains(r, "Festival Expressar 2026")
         self.assertNotContains(r, "Ensaio aberto")
 
+    def test_busca_por_evento_local_ou_cidade(self):
+        """Revisão de UX, lote 4: busca na vitrine, com contagem e Limpar busca."""
+        r = self.client.get(reverse("inicio"))
+        self.assertContains(r, 'id="busca" name="q"')
+        self.assertContains(r, "UNIFEMM")
+        for termo in ("festival", "unifemm", "sete lagoas"):
+            r = self.client.get(reverse("inicio"), {"q": termo})
+            self.assertContains(r, "Festival Expressar 2026")
+            self.assertContains(r, "1 evento para")
+            self.assertContains(r, "Limpar busca")
+        r = self.client.get(reverse("inicio"), {"q": "rock"})
+        self.assertNotContains(r, "Festival Expressar 2026")
+        self.assertContains(r, "0 eventos para “rock”")
+        self.assertContains(r, "Nenhum evento encontrado.")
+
 
 class PaginaECarrinho(Comprador):
     def test_pagina_com_quadro_de_compra(self):
@@ -206,6 +221,10 @@ class PaginaECarrinho(Comprador):
         self.assertContains(r, "Adicionar ao carrinho")
         self.assertContains(r, "R$ 80,00")
         self.assertContains(r, "R$ 40,00")
+        # Celular: Escolher ingressos logo abaixo do título, com o menor preço (lote 4).
+        self.assertContains(r, '<a class="botao" href="#ingressos-titulo">Escolher ingressos</a>')
+        self.assertContains(r, "a partir de R$ 40,00")
+        self.assertLess(r.content.index(b"atalho-ingressos"), r.content.index(b"sessoes-linhas"))
 
     def test_vendas_fechadas_sem_compra(self):
         JanelaVenda.objects.filter(evento=self.e).update(estado_manual=JanelaVenda.Manual.FECHADA)
@@ -321,7 +340,19 @@ class CupomNoCarrinho(Comprador):
 
     def test_codigo_inexistente(self):
         r = self.carrinho(acao="cupom", codigo="NADA")
-        self.assertContains(self.client.get(r.url), "Cupom não encontrado.")
+        tela = self.client.get(r.url)
+        # O erro fica junto do campo, no resumo, com o código digitado (lote 4).
+        self.assertContains(tela, '<p class="erro" id="cupom-erro" role="alert">Cupom não encontrado.</p>')
+        self.assertContains(tela, 'value="NADA"')
+        self.assertContains(tela, '<details class="cupom-resumo" id="cupom" open>')
+        self.assertNotContains(self.client.get(r.url), "cupom-erro")
+
+    def test_cupom_dentro_do_resumo_antes_do_total(self):
+        tela = self.client.get(reverse("pedidos:carrinho"))
+        html = tela.content.decode()
+        self.assertContains(tela, '<details class="cupom-resumo" id="cupom">')
+        self.assertLess(html.index('id="resumo-titulo"'), html.index("Tenho um cupom"))
+        self.assertLess(html.index("Tenho um cupom"), html.index('<dt class="total">'))
 
     def test_cupom_esgotado_ao_continuar_sai_e_mostra_o_total(self):
         Cupom.objects.filter(pk=self.cupom.pk).update(limite_usos=5)

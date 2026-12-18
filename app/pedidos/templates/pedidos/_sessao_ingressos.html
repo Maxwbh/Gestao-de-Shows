@@ -1,0 +1,27 @@
+{% with s=g.sessao %}
+<section class="cartao sessao-ingressos" aria-labelledby="s{{ s.pk }}">
+  <h2 id="s{{ s.pk }}">{{ s.evento.nome }}</h2>
+  <p class="sessao-ingressos-quando"><strong>{{ s.inicio|date:"d/m/Y H:i" }}</strong> · {{ s.local.nome }}{% if s.local.cidade %} · {{ s.local.cidade }}/{{ s.local.uf }}{% endif %}</p>
+  <p class="apoio">{{ g.itens|length }} ingresso{{ g.itens|length|pluralize }}</p>
+  <ul class="lista-ingressos">
+    {% for i in g.itens %}
+    <li>
+      <strong>{{ i.participante_nome|default:"Participante a informar" }}</strong> · {{ i.tipo_entrada.nome }}<br>
+      <span class="apoio">Pedido #{{ i.pedido.numero }} · {% if i.pedido.situacao == "confirmado" %}Confirmado{% else %}{{ i.pedido.get_situacao_display }}{% endif %}</span>
+      {% if i.pedido.situacao == "confirmado" %}
+        {% if i.ingresso.situacao == "disponivel" or i.ingresso.situacao == "usado" %}
+          {% if i.ingresso.situacao == "usado" %}<span class="selo">Usado</span>{% else %}<span class="selo selo-publicado com-icone">{% include "icones/circle-check.html" %}Disponível</span>{% endif %}
+          <span class="linha-botoes">
+            {# Abrir ingresso é a ação principal por participante; Baixar PDF, a secundária (revisão de UX, 4ª rodada). #}
+            <a class="botao" href="{% url 'pedidos:ingresso' i.ingresso.codigo_curto %}">Abrir ingresso<span class="oculto"> de {{ i.participante_nome }}</span></a>
+            <a class="botao-secundario" href="{% url 'pedidos:ingresso_pdf' i.ingresso.codigo_curto %}">Baixar PDF</a>
+          </span>
+          {% if i.email_falhou %}<p class="aviso aviso-warning email-falhou">Não conseguimos enviar o e-mail para {{ i.participante_email }}. {% if i.email_tentaremos %}Tentaremos enviar novamente em alguns minutos, sem você precisar fazer nada.{% else %}Não vamos tentar de novo: abra o ingresso aqui ou baixe o PDF e envie você mesmo.{% endif %}</p>{% endif %}
+        {% elif i.ingresso.situacao == "cancelado" %}<span class="selo">Cancelado</span>
+        {% else %}<span class="selo">Emitindo ingresso</span> <span class="apoio">Você não precisa fazer nada.</span>{% endif %}
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endwith %}

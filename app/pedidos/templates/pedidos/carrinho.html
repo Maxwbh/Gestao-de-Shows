@@ -39,14 +39,20 @@
     </section>
     {% endfor %}
 
-    <section class="cartao" aria-labelledby="cupom-titulo">
-      <h2 id="cupom-titulo">Tenho um cupom</h2>
+  </div>
+
+  <aside class="cartao resumo-lateral" aria-labelledby="resumo-titulo">
+    <h2 id="resumo-titulo">Resumo</h2>
+    {# Cupom junto ao resumo: o desconto aparece logo abaixo, no total (revisão de UX, lote 4). #}
+    <details class="cupom-resumo" id="cupom"{% if codigo or erro_cupom or resumo.cupons %} open{% endif %}>
+      <summary id="cupom-titulo">Tenho um cupom</summary>
       <form method="post" class="linha-cupom">
         {% csrf_token %}
         <label for="codigo" class="oculto">Código do cupom</label>
-        <input id="codigo" name="codigo" value="{{ codigo }}" autocomplete="off" placeholder="Código do cupom">
+        <input id="codigo" name="codigo" value="{{ codigo }}" autocomplete="off" placeholder="Código do cupom"{% if erro_cupom %} aria-invalid="true" aria-describedby="cupom-erro" autofocus{% endif %}>
         <button class="botao-secundario" name="acao" value="cupom">{% if user.is_authenticated %}Aplicar{% else %}Entre para usar cupom{% endif %}</button>
       </form>
+      {% if erro_cupom %}<p class="erro" id="cupom-erro" role="alert">{{ erro_cupom }}</p>{% endif %}
       <p class="apoio">Um cupom por ingresso. O código vale em cada ingresso elegível que ainda não tem cupom.</p>
       {% if resumo.cupons %}
       <details class="mais-opcoes cupons-aplicados">
@@ -59,11 +65,7 @@
         {% endfor %}
       </details>
       {% endif %}
-    </section>
-  </div>
-
-  <aside class="cartao resumo-lateral" aria-labelledby="resumo-titulo">
-    <h2 id="resumo-titulo">Resumo</h2>
+    </details>
     <dl class="totais">
       <dt>{{ resumo.quantidade }} ingresso{{ resumo.quantidade|pluralize }}</dt><dd>R$ {{ resumo.subtotal|floatformat:"2g" }}</dd>
       {% if resumo.desconto %}<dt>Descontos</dt><dd>−R$ {{ resumo.desconto|floatformat:"2g" }}</dd>{% endif %}
