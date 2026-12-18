@@ -56,15 +56,16 @@ def preencher_pelo_cep(dados):
     try:
         e = busca_cep.buscar(dados["cep"])
     except busca_cep.CepNaoEncontrado:
-        return dados, "CEP não encontrado. Confira o número ou preencha o endereço à mão", ""
+        return dados, "CEP não encontrado. Confira o número", ""
     except busca_cep.CepIndisponivel:
-        return dados, "", "A busca do CEP está indisponível agora. Preencha o endereço à mão."
+        return dados, "", "A busca do CEP está indisponível agora. Preencha o endereço abaixo; o CEP fica como digitado."
     dados = dados | {"cep": _cep(e.cep), "logradouro": e.logradouro or dados["logradouro"],
                      "bairro": e.bairro or dados["bairro"], "cidade": e.cidade or dados["cidade"],
                      "uf": e.uf or dados["uf"], "fuso_horario": e.fuso_horario or dados["fuso_horario"],
                      "latitude": e.latitude, "longitude": e.longitude, "cep_coordenadas": _cep(e.cep)}
-    falta = "" if e.logradouro else " Este CEP é da cidade toda: informe o endereço."
-    return dados, "", f"Endereço preenchido pelo CEP ({e.fonte}). Confira e informe o número.{falta}"
+    if not e.logradouro:
+        return dados, "", f"Cidade preenchida. Este CEP é da cidade toda: informe o endereço e o número. Fonte: {e.fonte}."
+    return dados, "", f"Endereço preenchido. Confira os dados e informe o número. Fonte: {e.fonte}."
 
 
 def _coordenada(valor):

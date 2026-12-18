@@ -39,9 +39,10 @@ def local(request, pk=None):
             dados, erro_cep, aviso = servicos.preencher_pelo_cep(dados)
             if erro_cep:
                 erros["cep"] = erro_cep
-            if aviso:
-                messages.info(request, aviso)
-            return _formulario(request, obj, dados, erros, foco="numero" if not erro_cep else "cep")
+            # O retorno fica junto ao CEP; se a busca falhar, o formulário segue para o preenchimento à mão (HU-020).
+            preenchido = bool(aviso) and not aviso.startswith("A busca do CEP está indisponível")
+            foco = "cep" if erro_cep else ("numero" if preenchido and dados.get("logradouro") else "logradouro")
+            return _formulario(request, obj, dados, erros, foco=foco, cep_aviso=aviso, cep_ok=preenchido)
         erros = servicos.validar(dados, obj)
         if not erros:
             salvo = servicos.salvar(dados, request.user, obj)
@@ -50,9 +51,10 @@ def local(request, pk=None):
     return _formulario(request, obj, dados, erros)
 
 
-def _formulario(request, obj, dados, erros, foco=""):
+def _formulario(request, obj, dados, erros, foco="", cep_aviso="", cep_ok=False):
     return render(request, "cadastros/local.html", {
         "local": obj, "dados": dados, "erros": erros, "fusos": servicos.FUSOS, "ufs": servicos.UFS, "foco": foco,
+        "cep_aviso": cep_aviso, "cep_ok": cep_ok,
         "vinculos": servicos.vinculos(obj) if obj else [], "menu": "locais",
         "confirmar": request.GET.get("confirmar") if request.GET.get("confirmar") in ("inativar", "excluir") else "",
     })

@@ -133,7 +133,10 @@ class BuscaDoCep(Base):
         self.assertContains(r, '<option selected>MG</option>', html=True)
         self.assertContains(r, 'value="America/Sao_Paulo" selected')
         self.assertContains(r, 'value="2765"')  # número fica como estava
-        self.assertContains(r, "Endereço preenchido pelo CEP (BrasilAPI)")
+        # Retorno junto ao CEP, foco no número (HU-020, 3ª rodada de UX).
+        self.assertContains(r, "Endereço preenchido. Confira os dados e informe o número. Fonte: BrasilAPI.")
+        self.assertContains(r, 'class="cep-ok"')
+        self.assertRegex(r.content.decode(), r'id="numero"[^>]*autofocus')
         self.assertFalse(Local.objects.filter(nome="Teatro").exists())
         # Salvar guarda as coordenadas do CEP buscado.
         dados = DADOS | {"nome": "Teatro", "cep": "35701-242", "logradouro": "Avenida Castelo Branco",
@@ -154,7 +157,7 @@ class BuscaDoCep(Base):
         with mock.patch("comum.cep._get", side_effect=[http_erro(503), VIACEP]):
             r = self.buscar(cep="69005-010")
         self.assertContains(r, 'value="Rua Teste"')
-        self.assertContains(r, "(ViaCEP)")
+        self.assertContains(r, "Fonte: ViaCEP.")
 
     def test_cep_inexistente_mostra_erro_no_campo(self):
         from unittest import mock
@@ -163,6 +166,7 @@ class BuscaDoCep(Base):
             r = self.buscar(cep="00000-000")
         self.assertEqual(get.call_count, 1)  # CEP inexistente não vai para a reserva
         self.assertContains(r, "CEP não encontrado")
+        self.assertContains(r, '<a href="#logradouro">Preencher o endereço à mão</a>', html=True)
 
     def test_servicos_indisponiveis_deixam_preencher_a_mao(self):
         import urllib.error
@@ -171,6 +175,9 @@ class BuscaDoCep(Base):
         with mock.patch("comum.cep._get", side_effect=urllib.error.URLError("sem rede")):
             r = self.buscar()
         self.assertContains(r, "indisponível agora")
+        # Segue para o preenchimento à mão no próprio formulário.
+        self.assertContains(r, 'class="cep-falha"')
+        self.assertRegex(r.content.decode(), r'id="logradouro"[^>]*autofocus')
         with mock.patch("comum.cep._get", side_effect=AssertionError("não deve buscar")):
             r = self.client.post(reverse("cadastros:novo_local"), DADOS | {"nome": "Teatro"})
         self.assertRedirects(r, reverse("cadastros:locais"))

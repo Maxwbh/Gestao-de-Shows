@@ -165,11 +165,18 @@ def participantes(request, numero):
         if linhas and not linhas[0].participante_nome:
             # "Usar meus dados" no primeiro ingresso (HU-051).
             linhas[0].participante_nome, linhas[0].participante_email = request.user.nome, request.user.email
-    for linha in linhas:
+    resumo_erros = []  # resumo no alto, que aponta o ingresso e o campo (padrão GOV.UK)
+    for n, linha in enumerate(linhas, 1):
         linha.erro_nome, linha.erro_email = erros.get(f"nome-{linha.pk}"), erros.get(f"email-{linha.pk}")
+        if linha.erro_nome:
+            resumo_erros.append((f"nome-{linha.pk}", f"Informe o nome do participante do ingresso {n}"))
+        if linha.erro_email:
+            resumo_erros.append((f"email-{linha.pk}", f"Confira o e-mail do participante do ingresso {n}"))
     politicas = [(e, v, v.pk in marcadas, erros.get(f"politica-{v.pk}")) for e, v in politicas]
+    resumo_erros += [(f"politica-{v.pk}", f"Marque o aceite da política de {e.nome}") for e, v, _m, erro in politicas if erro]
     return render(request, "pedidos/participantes.html", {
-        "pedido": pedido, "linhas": linhas, "politicas": politicas, "erros": erros, "passo": 2, "passos": _passos(pedido),
+        "pedido": pedido, "linhas": linhas, "politicas": politicas, "erros": erros, "resumo_erros": resumo_erros,
+        "passo": 2, "passos": _passos(pedido),
     })
 
 

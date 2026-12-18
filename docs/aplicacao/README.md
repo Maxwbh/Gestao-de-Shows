@@ -97,9 +97,11 @@ O formulário tem nome, CEP, endereço, cidade/UF, fuso, capacidade máxima (a d
 
 ![Editar local em uso](../imagens/aplicacao/APP-38-local-em-uso.png)
 
-`Buscar endereço` (ou sair do CEP com 8 dígitos e o endereço vazio) consulta a [BrasilAPI](https://brasilapi.com.br) e preenche endereço, bairro, cidade/UF e fuso; número e complemento ficam como estão e o cursor vai para o número. As coordenadas do CEP são guardadas para o mapa da página do evento e descartadas se o CEP mudar. Se a BrasilAPI estiver fora do ar, a busca usa o ViaCEP. CEP inexistente mostra o erro no campo; com os dois serviços fora, o aviso pede para preencher à mão. Nada é salvo até `Salvar`. O resultado fica em cache por 30 dias. A avaliação dos outros serviços da BrasilAPI está na [arquitetura](../planejamento/arquitetura.md#31-serviços-públicos-de-apoio-brasilapi).
+`Buscar endereço` (ou sair do CEP com 8 dígitos e o endereço vazio) consulta a [BrasilAPI](https://brasilapi.com.br) e preenche endereço, bairro, cidade/UF e fuso; número e complemento ficam como estão e o cursor vai para o número. As coordenadas do CEP são guardadas para o mapa da página do evento e descartadas se o CEP mudar. Se a BrasilAPI estiver fora do ar, a busca usa o ViaCEP. O formulário tem quatro grupos: Identificação, Endereço, Capacidade e fuso horário e Informações para o público. O retorno da busca fica junto ao CEP: "Endereço preenchido. Confira os dados e informe o número." CEP inexistente mostra o erro no campo com `Preencher o endereço à mão`; com os dois serviços fora, o aviso pede o endereço e o cursor vai para ele. Nada é salvo até `Salvar local`. O resultado fica em cache por 30 dias. A avaliação dos outros serviços da BrasilAPI está na [arquitetura](../planejamento/arquitetura.md#31-serviços-públicos-de-apoio-brasilapi).
 
 ![Novo local com o endereço preenchido pelo CEP](../imagens/aplicacao/APP-39-local-pelo-cep.png)
+
+![CEP não encontrado, com o preenchimento à mão](../imagens/aplicacao/APP-39-local-cep-nao-encontrado.png)
 
 ### Configurações › Produtora
 
@@ -290,9 +292,11 @@ No carrinho, `Tenho um cupom` aplica o código em cada ingresso elegível que ai
 
 ![Carrinho com o cupom em 2 ingressos](../imagens/aplicacao/APP-23-carrinho-com-cupom.png)
 
-`Continuar` reserva os lugares por 5 minutos (ou o prazo das regras de venda) e tira os ingressos do carrinho. Em Participantes, o 1º ingresso vem com os dados da conta; cada ingresso pede nome e e-mail, e a política de cada evento do pedido precisa ser aceita. `Voltar ao carrinho` desfaz a reserva e devolve os ingressos, com os cupons.
+`Continuar` reserva os lugares por 5 minutos (ou o prazo das regras de venda) e tira os ingressos do carrinho. Em Participantes ("Quem vai ao evento?"), o 1º ingresso vem com os dados da conta, marcado como tal e editável; cada ingresso pede nome e e-mail, e a política de cada evento do pedido precisa ser aceita. `Ir para pagamento` vem depois do aceite, junto ao total, na ordem de leitura e de teclado. Com erro, um resumo no alto aponta o ingresso e o campo ("Confira o e-mail do participante do ingresso 2"), com link para ele, e o que foi digitado continua na tela. `Voltar ao carrinho` desfaz a reserva e devolve os ingressos, com os cupons.
 
 ![Participantes com a política do evento](../imagens/aplicacao/APP-24-participantes.png)
+
+![Participantes com o resumo de erros](../imagens/aplicacao/APP-24-participantes-erro.png)
 
 Em Pagamento, o resumo e o Pix. Com total de R$ 0,00 (ingresso gratuito ou cupom de 100%), a tela mostra `Confirmar ingresso`, sem meio de pagamento.
 
@@ -435,4 +439,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/imagens/aplicacao
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-67` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
+O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-67`, mais `APP-24-participantes-erro` e `APP-39-local-cep-nao-encontrado` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.

@@ -113,6 +113,10 @@ const [base, saida] = process.argv.slice(2);
   // Novo local: o CEP preenche endereço, bairro, cidade/UF e fuso (BrasilAPI; precisa de rede).
   await p.goto(base + '/painel/cadastros/locais/novo/');
   await p.fill('#nome', 'Teatro Municipal de Sete Lagoas');
+  // CEP inexistente: erro junto ao campo, com o preenchimento à mão no próprio formulário.
+  await p.fill('#cep', '00000-000');
+  await p.click('#buscar-cep');
+  await foto('APP-39-local-cep-nao-encontrado');
   await p.fill('#cep', '35701-242');
   await p.click('#buscar-cep');
   await foto('APP-39-local-pelo-cep');
@@ -179,6 +183,11 @@ const [base, saida] = process.argv.slice(2);
   await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
   const nomes = c.locator('input[name^=nome-]');
   const emails = c.locator('input[name^=email-]');
+  // Erro: resumo no alto aponta o ingresso e o campo; o que foi digitado continua na tela.
+  await nomes.nth(1).fill('João Lima');
+  await emails.nth(1).fill('joao@');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await tela('APP-24-participantes-erro');
   await nomes.nth(1).fill('João Lima');
   await emails.nth(1).fill('joao@exemplo.test');
   await nomes.nth(2).fill('Ana Clara Souza');

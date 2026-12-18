@@ -366,6 +366,14 @@ class ReservaEParticipantes(Comprador):
         self.assertContains(r, "Informe o nome do participante.")
         self.assertContains(r, "E-mail inválido.")
         self.assertContains(r, "Marque o aceite desta política.")
+        # Resumo no alto aponta o ingresso e o campo; o que foi digitado continua na tela.
+        self.assertContains(r, 'class="resumo-erros"')
+        self.assertContains(r, f'<a href="#email-{primeiro.pk}">Confira o e-mail do participante do ingresso 1</a>', html=True)
+        self.assertContains(r, "Informe o nome do participante do ingresso 2")
+        self.assertContains(r, f'<a href="#politica-{politica.pk}">')
+        self.assertContains(r, 'value="maria@"')
+        corpo = r.content.decode()
+        self.assertLess(corpo.index("Li e aceito a política"), corpo.index("Ir para pagamento"))
         r = self.participantes(pedido, **{f"politica-{politica.pk}": "1"})
         self.assertRedirects(r, reverse("pedidos:pagamento", args=[pedido.numero]))
         self.assertEqual(list(pedido.itens.order_by("pk").values_list("participante_nome", flat=True)),
