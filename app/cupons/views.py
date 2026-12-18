@@ -1,6 +1,8 @@
 """Cupons no painel (C01, C03, C04): lista com busca e filtros, criar e editar com todas as
 regras, pausar, retomar e duplicar (HU-130 a 132, 134, 135). Funciona sem JavaScript."""
 from django.contrib import messages
+from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -9,8 +11,8 @@ from contas.permissoes import eventos_visiveis, exige
 from eventos.models import Evento
 from kits.servicos import _link as link_do_evento
 
-from . import gestao
-from .models import Cupom
+from . import gestao, lotes
+from .models import Cupom, LoteCupons
 
 
 def _eventos(usuario):
@@ -27,6 +29,7 @@ def lista(request):
         "linhas": linhas, "q": q, "evento": evento, "status": status, "origem": origem, "menu": "cupons",
         "eventos": eventos.order_by("nome"), "situacoes": gestao.SITUACOES, "origens": gestao.ORIGENS,
         "cortesias": gestao.resumo_cortesias(todas), "filtrado": bool(q or evento or status or origem),
+        "lotes": lotes.linhas(lotes.lotes_visiveis(eventos, evento if evento.isdigit() else "")) if not q else [],
     })
 
 
@@ -36,6 +39,8 @@ def cupom(request, pk=None):
     existente = None
     if pk:
         existente = get_object_or_404(Cupom.objects.filter(origem=Cupom.Origem.PROMOCIONAL, eventos__in=eventos).distinct(), pk=pk)
+        if existente.lote_id:
+            return redirect("cupons:lote", pk=existente.lote_id)  # código de lote segue as regras do lote
     inicial = eventos.filter(pk=request.GET.get("evento")).first() if request.GET.get("evento", "").isdigit() else None
     form, erros, leitura = gestao.formulario(existente, inicial), {}, None
     if request.method == "POST":
@@ -80,7 +85,7 @@ def acao(request, pk):
         if gestao.pausar(c, o_que == "pausar", request.user):
             messages.success(request, f"Cupom {c.codigo} pausado: novos usos estão bloqueados; pedidos já feitos seguem."
                              if o_que == "pausar" else f"Cupom {c.codigo} ativo de novo.")
-    elif o_que == "duplicar":
+    elif o_que == "duplicar" and not c.lote_id:
         copia = gestao.duplicar(c, request.user)
         messages.success(request, f"Cópia {copia.codigo} criada pausada, com as mesmas regras. Revise e ative.")
         return redirect("cupons:editar", pk=copia.pk)
@@ -88,3 +93,68 @@ def acao(request, pk):
     return redirect(voltar if voltar.startswith("/painel/") else reverse("cupons:lista"))
 
 
+
+
+@exige("cupons_kits")
+def novo_lote(request):
+    """Gerar cupons em massa (HU-133): prefixo, quantidade e regras; cada código vale 1 uso."""
+    eventos = _eventos(request.user)
+    inicial = eventos.filter(pk=request.GET.get("evento")).first() if request.GET.get("evento", "").isdigit() else None
+    form, erros = lotes.formulario(inicial), {}
+    if request.method == "POST":
+        form = lotes.ler_post(request.POST)
+        leitura = lotes.validar(form, eventos)
+        if request.POST.get("acao") == "gerar":
+            erros = leitura.erros
+            if leitura.ok:
+                lote, erros = lotes.gerar(leitura, request.user)
+                if lote:
+                    messages.success(request, f"{lote.quantidade} códigos gerados no lote {lote.prefixo}. Baixe o CSV para distribuir.")
+                    return redirect("cupons:lote", pk=lote.pk)
+    else:
+        leitura = lotes.validar(form, eventos)
+    return render(request, "cupons/lote_novo.html", {
+        "form": form, "erros": erros, "menu": "cupons", "eventos": eventos.order_by("nome"), "tipos": gestao.TIPOS,
+        "vale_para": Cupom.ValePara.choices, "tipos_por_evento": gestao.tipos_por_evento(leitura.eventos),
+        "resumo": lotes.resumo(leitura), "maximo": lotes.MAXIMO,
+        "mais_opcoes": any(form.get(c) for c in ("valido_de", "valido_ate", "min_ingressos_pedido", "max_ingressos_pedido",
+                                                  "tipos_ingresso")) or any(k.startswith(("valido", "min_", "max_")) for k in erros),
+    })
+
+
+@exige("cupons_kits")
+def lote(request, pk):
+    eventos = _eventos(request.user)
+    lote_ = get_object_or_404(lotes.lotes_visiveis(eventos), pk=pk)
+    if request.method == "POST":
+        o_que = request.POST.get("acao")
+        if o_que in ("pausar", "retomar"):
+            n = lotes.pausar(lote_, o_que == "pausar", request.user)
+            if n:
+                messages.success(request, f"{n} códigos pausados: novos usos estão bloqueados; pedidos já feitos seguem."
+                                 if o_que == "pausar" else f"{n} códigos ativos de novo.")
+        return redirect("cupons:lote", pk=lote_.pk)
+    if request.GET.get("exportar") == "csv":
+        lotes.exportado(lote_, request.user)
+        resposta = HttpResponse(lotes.csv_texto(lote_), content_type="text/csv; charset=utf-8")
+        resposta["Content-Disposition"] = f'attachment; filename="cupons-{lote_.prefixo.lower()}.csv"'
+        return resposta
+    linha = lotes.linhas(LoteCupons.objects.filter(pk=lote_.pk))[0]
+    q, status = request.GET.get("q", "").strip(), request.GET.get("status", "")
+    codigos = lote_.cupons.order_by("codigo")
+    if q:
+        codigos = codigos.filter(codigo_normalizado__contains=q.upper())
+    if status == "usado":
+        codigos = codigos.filter(usos_feitos__gt=0)
+    elif status == "disponivel":
+        codigos = codigos.filter(usos_feitos=0, situacao=Cupom.Situacao.ATIVO)
+    elif status == "pausado":
+        codigos = codigos.filter(usos_feitos=0, situacao=Cupom.Situacao.PAUSADO)
+    pagina = Paginator(codigos, 25).get_page(request.GET.get("pagina"))
+    situacoes = {c.pk: gestao.situacao(c) for c in pagina}
+    return render(request, "cupons/lote.html", {
+        "lote": lote_, "li": linha, "menu": "cupons", "pagina": pagina, "q": q, "status": status,
+        "codigos": [(c, lotes.ROTULOS_CSV[situacoes[c.pk]], situacoes[c.pk]) for c in pagina],
+        "rotulo": gestao.ROTULOS[linha["situacao"]],
+        "links": [(e, link_do_evento(e)) for e in linha["exemplo"].eventos.filter(status=Evento.Status.PUBLICADO)],
+    })

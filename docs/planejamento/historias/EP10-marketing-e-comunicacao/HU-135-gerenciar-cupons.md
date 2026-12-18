@@ -12,7 +12,7 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (18/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Painel › Cupons` lista os cupons promocionais e as cortesias dos eventos que a pessoa vê, com busca por código, filtros de evento, situação (Ativo, Agendado, Pausado, Esgotado, Expirado) e origem, usos/limite e a faixa em andamento. `Editar` e `Mais ações` (Pausar, Retomar, Duplicar). Pausar vale na hora para novas compras; a cópia nasce pausada com novo código. Mudar o desconto de um cupom já usado pede confirmação e só vale para os próximos pedidos. Tudo vai para a auditoria. Cortesias são geridas na aba do evento; cupons de kit, no kit. Falta a geração em massa ([HU-133](HU-133-geracao-de-cupons-em-massa.md)).
+**Na aplicação** (18/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Painel › Cupons` lista os cupons promocionais e as cortesias dos eventos que a pessoa vê, com busca por código, filtros de evento, situação (Ativo, Agendado, Pausado, Esgotado, Expirado) e origem, usos/limite e a faixa em andamento. `Editar` e `Mais ações` (Pausar, Retomar, Duplicar). Pausar vale na hora para novas compras; a cópia nasce pausada com novo código. Mudar o desconto de um cupom já usado pede confirmação e só vale para os próximos pedidos. Tudo vai para a auditoria. Cortesias são geridas na aba do evento; cupons de kit, no kit. Lotes em massa: [HU-133](HU-133-geracao-de-cupons-em-massa.md).
 
 <a href="../../../imagens/aplicacao/APP-68-cupons.png"><img src="../../../imagens/aplicacao/APP-68-cupons.png" alt="Lista de cupons" width="720"></a>
 <!-- /app -->

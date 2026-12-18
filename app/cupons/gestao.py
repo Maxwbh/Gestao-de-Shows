@@ -134,7 +134,7 @@ def situacao(cupom, agora=None):
     agora = agora or timezone.now()
     if cupom.situacao in (Cupom.Situacao.CANCELADO, Cupom.Situacao.FINALIZADO):
         return "cancelado"
-    if cupom.origem == Cupom.Origem.CORTESIA and cupom.usos_feitos:
+    if (cupom.origem == Cupom.Origem.CORTESIA or cupom.lote_id) and cupom.usos_feitos:
         return "usado"
     if cupom.situacao == Cupom.Situacao.PAUSADO:
         return "pausado"
@@ -153,12 +153,14 @@ def listar(eventos_permitidos, q="", evento="", status="", origem="", agora=None
                               eventos__in=eventos_permitidos).distinct()
     if q:
         qs = qs.filter(codigo_normalizado__contains=q.strip().upper())
+    else:
+        qs = qs.filter(lote__isnull=True)  # códigos de lote aparecem na seção Lotes e na busca (HU-133)
     if evento:
         qs = qs.filter(eventos__pk=evento)
     if origem:
         qs = qs.filter(origem=origem)
     linhas = []
-    for c in qs.prefetch_related("eventos", "faixas").order_by("origem", "-criado_em"):
+    for c in qs.select_related("lote").prefetch_related("eventos", "faixas").order_by("origem", "-criado_em"):
         s = situacao(c, agora)
         if status and s != status:
             continue

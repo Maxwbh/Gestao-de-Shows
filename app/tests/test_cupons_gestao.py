@@ -195,3 +195,92 @@ class RegrasNaCompra(ComCupons):
         self.assertEqual(tela.status_code, 302)
         tela = self.client.get(reverse("pedidos:carrinho"))
         self.assertContains(tela, "Cupom vale para pedidos a partir de 3 ingressos")
+
+
+class GerarEmMassa(ComCupons):
+    """HU-133: prefixo, quantidade e regras; códigos de uso único; CSV com situação, pedido e data."""
+
+    def gerar(self, **extra):
+        dados = {"eventos": [self.e.pk], "prefixo": "sorteio", "quantidade": "25", "tipo_desconto": "percentual",
+                 "valor": "50", "vale_para": "so_inteira", "acao": "gerar"}
+        return self.client.post(reverse("cupons:novo_lote"), dados | extra)
+
+    def test_gera_codigos_unicos_de_uso_unico_com_as_mesmas_regras(self):
+        from cupons.models import LoteCupons
+        r = self.gerar(min_ingressos_pedido="2")
+        lote = LoteCupons.objects.get()
+        self.assertRedirects(r, reverse("cupons:lote", args=[lote.pk]))
+        codigos = list(lote.cupons.all())
+        self.assertEqual(len(codigos), 25)
+        self.assertEqual(len({c.codigo_normalizado for c in codigos}), 25)
+        for c in codigos:
+            self.assertRegex(c.codigo, r"^SORTEIO-[A-HJ-NP-Z2-9]{6}$")
+            self.assertEqual((c.limite_usos, c.valor_desconto, c.vale_para, c.min_ingressos_pedido), (1, Decimal("50"), "so_inteira", 2))
+            self.assertEqual(list(c.eventos.all()), [self.e])
+        self.assertTrue(RegistroAuditoria.objects.filter(acao="cupom.lote_gerar", depois__quantidade=25).exists())
+        # Os códigos não enchem a lista: o lote aparece numa linha, e a busca acha o código.
+        tela = self.client.get(reverse("cupons:lista"))
+        self.assertContains(tela, "SORTEIO-…")
+        self.assertContains(tela, "0 usados de 25")
+        self.assertNotContains(tela, f'codigo">{codigos[0].codigo}')
+        self.assertContains(self.client.get(reverse("cupons:lista"), {"q": codigos[0].codigo}), "Lote SORTEIO")
+        # Editar um código do lote leva ao lote.
+        self.assertRedirects(self.client.get(reverse("cupons:editar", args=[codigos[0].pk])),
+                             reverse("cupons:lote", args=[lote.pk]))
+
+    def test_validacoes(self):
+        self.gerar()
+        tela = self.gerar(quantidade="10001")
+        self.assertContains(tela, "Informe de 1 a 10.000 códigos")
+        self.assertContains(tela, "Já existe um lote com o prefixo SORTEIO")
+        self.assertContains(self.gerar(prefixo="com espaço", quantidade="0"), "Use até 20 letras ou números")
+
+    def test_dez_mil_codigos(self):
+        from cupons.models import LoteCupons
+        self.gerar(quantidade="10.000", prefixo="GRANDE")
+        self.assertEqual(LoteCupons.objects.get().cupons.count(), 10000)
+
+    def test_uso_unico_na_compra_e_csv(self):
+        from cupons.models import LoteCupons
+        self.gerar(vale_para="inteira_e_meia")
+        lote = LoteCupons.objects.get()
+        codigo = lote.cupons.order_by("codigo").first().codigo
+        pedido = self.ate_pagamento(2, 0, codigo=codigo)
+        self.assertEqual(UsoCupom.objects.filter(cupom__lote=lote).count(), 1)  # 1 ingresso com desconto
+        self.client.force_login(self.adm)
+        csv = self.client.get(reverse("cupons:lote", args=[lote.pk]), {"exportar": "csv"})
+        self.assertEqual(csv["Content-Type"], "text/csv; charset=utf-8")
+        linhas = csv.content.decode("utf-8-sig").splitlines()
+        self.assertEqual(linhas[0], "Código;Situação;Pedido;Data de uso")
+        self.assertEqual(len(linhas), 26)
+        self.assertTrue(linhas[1].startswith(f"{codigo};Reservado;#{pedido.numero};"))
+        self.assertTrue(linhas[2].endswith(";Disponível;;"))
+        self.assertTrue(RegistroAuditoria.objects.filter(acao="cupom.lote_exportar").exists())
+        tela = self.client.get(reverse("cupons:lote", args=[lote.pk]))
+        self.assertContains(tela, "<strong>1</strong> usado")
+        self.assertContains(tela, "<strong>24</strong> disponíveis")
+        # Outro comprador não usa o mesmo código.
+        outro = self.comprador("joao@exemplo.test", cpf="11144477735")
+        self.client.force_login(outro)
+        self.adicionar(1, 0)
+        self.carrinho(acao="cupom", codigo=codigo)
+        self.continuar()
+        self.assertFalse(UsoCupom.objects.filter(cupom__codigo=codigo, usuario=outro).exists())
+
+    def test_pausar_e_retomar_o_lote(self):
+        from cupons.models import LoteCupons
+        self.gerar()
+        lote = LoteCupons.objects.get()
+        url = reverse("cupons:lote", args=[lote.pk])
+        self.client.post(url, {"acao": "pausar"})
+        self.assertEqual(lote.cupons.filter(situacao="pausado").count(), 25)
+        self.assertContains(self.client.get(reverse("cupons:lista")), "selo-cupom-pausado")
+        self.client.post(url, {"acao": "retomar"})
+        self.assertEqual(lote.cupons.filter(situacao="ativo").count(), 25)
+        self.assertEqual(RegistroAuditoria.objects.filter(acao__in=["cupom.lote_pausar", "cupom.lote_retomar"]).count(), 2)
+
+    def test_outro_perfil_nao_ve_o_lote(self):
+        from cupons.models import LoteCupons
+        self.gerar()
+        self.client.force_login(membro("fin@expressar.test", Perfil.FINANCEIRO))
+        self.assertEqual(self.client.get(reverse("cupons:lote", args=[LoteCupons.objects.get().pk])).status_code, 403)

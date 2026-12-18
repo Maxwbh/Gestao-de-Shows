@@ -42,6 +42,28 @@ class CupomQuerySet(models.QuerySet):
         return self.filter(pk=cupom_id, usos_feitos__gt=0).update(usos_feitos=F("usos_feitos") - 1) == 1
 
 
+class LoteCupons(ModeloBase):
+    """Lote de cupons gerados em massa (HU-133): um prefixo, a quantidade e as
+    regras; cada código do lote é de uso único (``limite_usos=1``)."""
+
+    prefixo = models.CharField(max_length=20)
+    prefixo_normalizado = models.CharField(max_length=20, unique=True, editable=False)
+    quantidade = models.PositiveIntegerField()
+    criado_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+
+    class Meta:
+        verbose_name = "lote de cupons"
+        verbose_name_plural = "lotes de cupons"
+        constraints = [models.CheckConstraint(condition=Q(quantidade__gt=0, quantidade__lte=10000), name="lote_ate_10000")]
+
+    def save(self, *args, **kwargs):
+        self.prefixo_normalizado = self.prefixo.strip().upper()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.prefixo
+
+
 class Cupom(ModeloBase):
     objects = CupomQuerySet.as_manager()
 
@@ -100,6 +122,8 @@ class Cupom(ModeloBase):
     regerado_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     regerado_em = models.DateTimeField(null=True, blank=True)
     criado_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    # Geração em massa (HU-133).
+    lote = models.ForeignKey(LoteCupons, on_delete=models.PROTECT, null=True, blank=True, related_name="cupons")
 
     class Meta:
         verbose_name_plural = "cupons"

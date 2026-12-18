@@ -671,6 +671,9 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .selo-cupom-pausado, .selo-cupom-esgotado { background: #FEF3E2; color: #8A5300; }
 .selo-cupom-expirado, .selo-cupom-cancelado { background: var(--ms-nevoa); color: var(--ms-apoio); }
 .selo-cupom-usado { background: #E7F6EF; color: var(--ms-sucesso); }
+.secao-lotes { margin: 20px 0; }
+.secao-lotes h2 { font-size: 1.1rem; }
+.indicadores-lote strong { font-size: 1.15rem; }
 .tabela-cupons code.codigo { font-weight: 600; letter-spacing: .02em; }
 .tabela-cupons .acoes-linha { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
 .linha-campo .botao-secundario { white-space: nowrap; }

@@ -9,4 +9,6 @@ urlpatterns = [
     path("novo/", views.cupom, name="novo"),
     path("<int:pk>/", views.cupom, name="editar"),
     path("<int:pk>/acao/", views.acao, name="acao"),
+    path("lotes/novo/", views.novo_lote, name="novo_lote"),
+    path("lotes/<int:pk>/", views.lote, name="lote"),
 ]

@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 from cadastros.models import Local, TextoLegal, VersaoTextoLegal
 from configuracoes.models import ContaRecebimento, Produtora
 from contas.models import MembroEquipe, Perfil, Usuario
-from cupons import gestao, rapido
+from cupons import gestao, lotes, rapido
 from eventos import imagens, publicacao
 from eventos import servicos as ev
 from eventos.models import Evento, JanelaVenda
@@ -158,6 +158,9 @@ class Command(BaseCommand):
             base = gestao.formulario() | {"eventos": [str(mostra.pk)], "vale_para": "inteira_e_meia"}
             base["faixas"] = form.pop("faixas", base["faixas"])
             gestao.salvar(gestao.validar(base | form, todos), ana)
+        # Lote de códigos únicos para sorteio (HU-133).
+        lote = lotes.formulario(mostra) | {"prefixo": "SORTEIO", "quantidade": "50", "valor": "50"}
+        lotes.gerar(lotes.validar(lote, todos), ana)
         publicacao.publicar(mostra, ana, agora)
         JanelaVenda.objects.update_or_create(evento=mostra, tipo=JanelaVenda.Tipo.INGRESSOS,
                                              defaults={"estado_manual": JanelaVenda.Manual.ABERTA})

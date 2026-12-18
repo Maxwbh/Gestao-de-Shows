@@ -420,6 +420,16 @@ const [base, saida] = process.argv.slice(2);
   await foto('APP-69-cupom-novo');
   await Promise.all([p.waitForNavigation(), p.click('button[value=salvar]')]);
   await foto('APP-70-cupom-salvo');
+  await p.goto(base + '/painel/cupons/');
+  await p.click('a:has-text("Gerar em massa")');
+  await p.check('input[name=eventos] >> nth=0');
+  await p.fill('#prefixo', 'ALUNOS');
+  await p.fill('#quantidade', '300');
+  await p.fill('#valor', '20');
+  await Promise.all([p.waitForNavigation(), p.click('.resumo-cupom button[value=atualizar]')]);
+  await foto('APP-71-lote-novo');
+  await Promise.all([p.waitForNavigation(), p.click('button[value=gerar]')]);
+  await foto('APP-72-lote');
 
   // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
   const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
