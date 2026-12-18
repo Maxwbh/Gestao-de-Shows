@@ -7,7 +7,7 @@
 <!-- app -->
 **Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Total de R$ 0,00 (ingresso gratuito ou cupom de 100%): `Confirmar ingresso`, sem meio de pagamento; o pedido e os ingressos em Emitindo são gravados na mesma transação, e repetir devolve o mesmo pedido.
 
-<a href="../../../assets/app/APP-64-confirmar-ingresso-gratuito.png"><img src="../../../assets/app/APP-64-confirmar-ingresso-gratuito.png" alt="Pagamento de pedido gratuito com Confirmar ingresso" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-64-confirmar-ingresso-gratuito.png"><img src="../../../imagens/aplicacao/APP-64-confirmar-ingresso-gratuito.png" alt="Pagamento de pedido gratuito com Confirmar ingresso" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

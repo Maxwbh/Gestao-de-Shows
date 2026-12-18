@@ -7,22 +7,22 @@
 <!-- telas -->
 **Tela no protótipo:** S02 Conta de recebimento
 
-<a href="../../../assets/telas/S02.png"><img src="../../../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
+<a href="../../../imagens/prototipo/S02.png"><img src="../../../imagens/prototipo/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (15/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Configurações › Conta de recebimento, só para o Administrador: banco, dados da conta, chave Pix, credenciais enviadas uma vez à Cobranca-API (fica só o token `bapi_`), meios por venda de kits e de ingressos, cartão só no C6 com a tabela de exemplo, senha para salvar, `Testar conexão` com Pix de R$ 0,01 e auditoria. Ainda sem o checkout do cartão e sem boleto (Release 2).
 
-<a href="../../../assets/app/APP-41-conta-de-recebimento.png"><img src="../../../assets/app/APP-41-conta-de-recebimento.png" alt="Conta de recebimento" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-41-conta-de-recebimento.png"><img src="../../../imagens/aplicacao/APP-41-conta-de-recebimento.png" alt="Conta de recebimento" width="720"></a>
 
 Desde 17/12/2026, o token `bapi_` fica cifrado no banco (Fernet, chave em `DJANGO_CHAVES_CIFRA`, com troca de chave por `recifrar_segredos`).
 <!-- /app -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S02 Conta de recebimento
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): S02 Conta de recebimento
 
-<a href="../../../assets/telas/adm/S02.png"><img src="../../../assets/telas/adm/S02.png" alt="S02 · Conta de recebimento (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/S02.png"><img src="../../../imagens/prototipo-administracao/S02.png" alt="S02 · Conta de recebimento (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

@@ -7,24 +7,24 @@
 <!-- telas -->
 **Tela no protótipo:** S02 Conta de recebimento
 
-<a href="../../../assets/telas/S02.png"><img src="../../../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
+<a href="../../../imagens/prototipo/S02.png"><img src="../../../imagens/prototipo/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
 
-<a href="../../../assets/telas/K06-pagamento.png"><img src="../../../assets/telas/K06-pagamento.png" alt="K06 · Etapa 3: pagamento com Pix" width="720"></a>
+<a href="../../../imagens/prototipo/K06-pagamento.png"><img src="../../../imagens/prototipo/K06-pagamento.png" alt="K06 · Etapa 3: pagamento com Pix" width="720"></a>
 
-<a href="../../../assets/telas/K06-pix.png"><img src="../../../assets/telas/K06-pix.png" alt="K06 · Aguardando pagamento: QR Code e vencimento" width="720"></a>
+<a href="../../../imagens/prototipo/K06-pix.png"><img src="../../../imagens/prototipo/K06-pix.png" alt="K06 · Aguardando pagamento: QR Code e vencimento" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Gerar Pix` grava a cobrança antes de chamar o banco; QR Code, copia e cola com `Copiar código Pix`, valor, horário limite (15 min) e contagem; a tela consulta a situação a cada 5 s e vai para Compra confirmada. Recusa: "Não foi possível gerar o Pix" com `Tentar de novo`; sem resposta: "Gerando o Pix…", repetindo o mesmo txid. Hoje com o cliente falso da Cobranca-API; o C6 no sandbox vem a seguir.
 
-<a href="../../../assets/app/APP-26-pix.png"><img src="../../../assets/app/APP-26-pix.png" alt="Pix aguardando pagamento" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-26-pix.png"><img src="../../../imagens/aplicacao/APP-26-pix.png" alt="Pix aguardando pagamento" width="720"></a>
 <!-- /app -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S02 Conta de recebimento
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): S02 Conta de recebimento
 
-<a href="../../../assets/telas/adm/S02.png"><img src="../../../assets/telas/adm/S02.png" alt="S02 · Conta de recebimento (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/S02.png"><img src="../../../imagens/prototipo-administracao/S02.png" alt="S02 · Conta de recebimento (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

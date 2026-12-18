@@ -7,7 +7,7 @@
 <!-- telas -->
 **Tela no protótipo:** P07 Portaria
 
-<a href="../../../assets/telas/P07.png"><img src="../../../assets/telas/P07.png" alt="P07 · Ocorrências, desfazer fora do MVP" width="720"></a>
+<a href="../../../imagens/prototipo/P07.png"><img src="../../../imagens/prototipo/P07.png" alt="P07 · Ocorrências, desfazer fora do MVP" width="720"></a>
 
 <!-- /telas -->
 

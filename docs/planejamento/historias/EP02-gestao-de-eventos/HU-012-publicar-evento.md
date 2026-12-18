@@ -7,29 +7,29 @@
 <!-- telas -->
 **Tela no protótipo:** T05 Assistente ⓸ Revisar e publicar · T07 Evento publicado
 
-<a href="../../../assets/telas/T05.png"><img src="../../../assets/telas/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
+<a href="../../../imagens/prototipo/T05.png"><img src="../../../imagens/prototipo/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
 
-<a href="../../../assets/telas/T07.png"><img src="../../../assets/telas/T07.png" alt="T07 · Evento publicado" width="720"></a>
+<a href="../../../imagens/prototipo/T07.png"><img src="../../../imagens/prototipo/T07.png" alt="T07 · Evento publicado" width="720"></a>
 
-<a href="../../../assets/telas/T05-idealizado.png"><img src="../../../assets/telas/T05-idealizado.png" alt="T05 · Publicar na fase de kits, sem data e local" width="720"></a>
+<a href="../../../imagens/prototipo/T05-idealizado.png"><img src="../../../imagens/prototipo/T05-idealizado.png" alt="T05 · Publicar na fase de kits, sem data e local" width="720"></a>
 
-<a href="../../../assets/telas/T06-idealizado.png"><img src="../../../assets/telas/T06-idealizado.png" alt="T06 · Prévia da página com Data e local a definir" width="720"></a>
+<a href="../../../imagens/prototipo/T06-idealizado.png"><img src="../../../imagens/prototipo/T06-idealizado.png" alt="T06 · Prévia da página com Data e local a definir" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Publicar não exige ingresso nem conta: só nome e categoria, ao menos 1 imagem e sessões válidas, revalidados no servidor. Publicar e abrir as vendas são controles separados; publicado com as vendas fechadas, a página mostra "Vendas em breve" ou a próxima abertura. Público ou só por link. A página pública abre em `/e/<slug>/`. Em 10/12/2026: junto ao botão, o quadro "Se publicar agora" diz onde a página fica visível, o que acontece com cada venda e se o público já poderá comprar; muda sem salvar ao trocar as opções. Em 11/12/2026: evento só idealizado publica só com o nome e a página mostra "Data e local a definir".
 
-<a href="../../../assets/app/APP-17-publicado.png"><img src="../../../assets/app/APP-17-publicado.png" alt="Seu evento está no ar" width="720"></a>
-<a href="../../../assets/app/APP-18-pagina-do-evento.png"><img src="../../../assets/app/APP-18-pagina-do-evento.png" alt="Página pública do evento" width="720"></a>
-<a href="../../../assets/app/APP-33-efeito-da-publicacao.png"><img src="../../../assets/app/APP-33-efeito-da-publicacao.png" alt="Efeito da publicação junto ao botão" width="720"></a>
-<a href="../../../assets/app/APP-36-pagina-data-e-local-a-definir.png"><img src="../../../assets/app/APP-36-pagina-data-e-local-a-definir.png" alt="Página de evento com data e local a definir" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-17-publicado.png"><img src="../../../imagens/aplicacao/APP-17-publicado.png" alt="Seu evento está no ar" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-18-pagina-do-evento.png"><img src="../../../imagens/aplicacao/APP-18-pagina-do-evento.png" alt="Página pública do evento" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-33-efeito-da-publicacao.png"><img src="../../../imagens/aplicacao/APP-33-efeito-da-publicacao.png" alt="Efeito da publicação junto ao botão" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-36-pagina-data-e-local-a-definir.png"><img src="../../../imagens/aplicacao/APP-36-pagina-data-e-local-a-definir.png" alt="Página de evento com data e local a definir" width="720"></a>
 <!-- /app -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): T01 Meus eventos
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): T01 Meus eventos
 
-<a href="../../../assets/telas/adm/T01.png"><img src="../../../assets/telas/adm/T01.png" alt="T01 · Meus eventos (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/T01.png"><img src="../../../imagens/prototipo-administracao/T01.png" alt="T01 · Meus eventos (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

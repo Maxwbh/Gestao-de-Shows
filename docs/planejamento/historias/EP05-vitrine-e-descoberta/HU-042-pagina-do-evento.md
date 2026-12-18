@@ -7,7 +7,7 @@
 <!-- app -->
 **Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Com a venda de ingressos aberta, a página do evento mostra a escolha de sessão (com Disponível, Últimos ingressos ou Esgotado em texto) e a quantidade por tipo de entrada, até o limite por pedido. `Adicionar ao carrinho` funciona sem conta. Em 15/12/2026 ganhou os botões − e +, o total que muda sozinho, as formas de pagamento da Conta de recebimento (com "em até 12x" quando o cartão está ativado), a política do evento, o local com `Ver no mapa` e "Sobre o produtor". Faltam `Adicionar à agenda`, `Compartilhar` e o `?cupom=` no link.
 
-<a href="../../../assets/app/APP-21-pagina-com-compra.png"><img src="../../../assets/app/APP-21-pagina-com-compra.png" alt="Página do evento com a compra" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-21-pagina-com-compra.png"><img src="../../../imagens/aplicacao/APP-21-pagina-com-compra.png" alt="Página do evento com a compra" width="720"></a>
 
 Desde 17/12/2026, cada sessão mostra "Vendas até dd/mm às HH:MM" quando a venda de ingressos tem data de fim antes do início dela.
 <!-- /app -->

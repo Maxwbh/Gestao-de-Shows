@@ -9,21 +9,21 @@
 <!-- telas -->
 **Tela no protótipo:** T03 Assistente ⓶ Data e local
 
-<a href="../../../assets/telas/T03-erro.png"><img src="../../../assets/telas/T03-erro.png" alt="T03 · Capacidade do evento acima da capacidade do local" width="720"></a>
+<a href="../../../imagens/prototipo/T03-erro.png"><img src="../../../imagens/prototipo/T03-erro.png" alt="T03 · Capacidade do evento acima da capacidade do local" width="720"></a>
 
-<a href="../../../assets/telas/T03-definir-depois.png"><img src="../../../assets/telas/T03-definir-depois.png" alt="T03 · Data e local com Definir depois (evento só idealizado)" width="720"></a>
+<a href="../../../imagens/prototipo/T03-definir-depois.png"><img src="../../../imagens/prototipo/T03-definir-depois.png" alt="T03 · Data e local com Definir depois (evento só idealizado)" width="720"></a>
 
-<a href="../../../assets/telas/T03-usos-de-cupons.png"><img src="../../../assets/telas/T03-usos-de-cupons.png" alt="T03 · Usos de cupons disponíveis ao cadastrar as sessões" width="720"></a>
+<a href="../../../imagens/prototipo/T03-usos-de-cupons.png"><img src="../../../imagens/prototipo/T03-usos-de-cupons.png" alt="T03 · Usos de cupons disponíveis ao cadastrar as sessões" width="720"></a>
 
-<a href="../../../assets/telas/S05-data-local.png"><img src="../../../assets/telas/S05-data-local.png" alt="S05 · E-mail "Data e local definidos" aos titulares de kit" width="720"></a>
+<a href="../../../imagens/prototipo/S05-data-local.png"><img src="../../../imagens/prototipo/S05-data-local.png" alt="S05 · E-mail "Data e local definidos" aos titulares de kit" width="720"></a>
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Etapa 2 Data e local: várias sessões com Adicionar, Duplicar e Remover, local por sessão, capacidade do evento em cada local e avisos de mudança depois de vendas. Os cenários Gherkin viraram testes. Em 11/12/2026: evento só idealizado na venda dos kits, com `Definir depois`, "Usos de cupons disponíveis" (e os cupons sem limite à parte) comparados com a capacidade total das sessões, e o e-mail "Data e local definidos" a cada titular de kit, uma vez, quando a 1ª sessão é cadastrada com o evento publicado. Em 17/12/2026 (revisão de UX de T03): cada sessão começa por data, horário e local numa linha, com "Vende até N lugares · `Alterar limite`"; término e abertura dos portões em `Mais opções`; o limite do evento em cada local fica recolhido e abre quando foi alterado ou tem erro.
 
-<a href="../../../assets/app/APP-04-data-e-local.png"><img src="../../../assets/app/APP-04-data-e-local.png" alt="Etapa Data e local" width="720"></a>
-<a href="../../../assets/app/APP-05-data-e-local-erros.png"><img src="../../../assets/app/APP-05-data-e-local-erros.png" alt="Etapa Data e local com erros" width="720"></a>
-<a href="../../../assets/app/APP-34-definir-depois.png"><img src="../../../assets/app/APP-34-definir-depois.png" alt="Etapa Data e local com Definir depois" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-04-data-e-local.png"><img src="../../../imagens/aplicacao/APP-04-data-e-local.png" alt="Etapa Data e local" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-05-data-e-local-erros.png"><img src="../../../imagens/aplicacao/APP-05-data-e-local-erros.png" alt="Etapa Data e local com erros" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-34-definir-depois.png"><img src="../../../imagens/aplicacao/APP-34-definir-depois.png" alt="Etapa Data e local com Definir depois" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

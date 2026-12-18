@@ -7,26 +7,26 @@
 <!-- telas -->
 **Tela no protótipo:** T02 Assistente ⓵ Básico · T03 Assistente ⓶ Data e local · T04 Assistente ⓷ Ingressos · T05 Assistente ⓸ Revisar e publicar
 
-<a href="../../../assets/telas/T02.png"><img src="../../../assets/telas/T02.png" alt="T02 · Assistente ⓵ Básico" width="720"></a>
+<a href="../../../imagens/prototipo/T02.png"><img src="../../../imagens/prototipo/T02.png" alt="T02 · Assistente ⓵ Básico" width="720"></a>
 
-<a href="../../../assets/telas/T03.png"><img src="../../../assets/telas/T03.png" alt="T03 · Assistente ⓶ Data e local" width="720"></a>
+<a href="../../../imagens/prototipo/T03.png"><img src="../../../imagens/prototipo/T03.png" alt="T03 · Assistente ⓶ Data e local" width="720"></a>
 
-<a href="../../../assets/telas/T04.png"><img src="../../../assets/telas/T04.png" alt="T04 · Assistente ⓷ Ingressos" width="720"></a>
+<a href="../../../imagens/prototipo/T04.png"><img src="../../../imagens/prototipo/T04.png" alt="T04 · Assistente ⓷ Ingressos" width="720"></a>
 
-<a href="../../../assets/telas/T05.png"><img src="../../../assets/telas/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
+<a href="../../../imagens/prototipo/T05.png"><img src="../../../imagens/prototipo/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Etapa 1 Básico do assistente: nome, classificação, descrição e imagens do carrossel; o evento nasce como rascunho.
 
-<a href="../../../assets/app/APP-03-basico.png"><img src="../../../assets/app/APP-03-basico.png" alt="Etapa Básico com imagens" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-03-basico.png"><img src="../../../imagens/aplicacao/APP-03-basico.png" alt="Etapa Básico com imagens" width="720"></a>
 <!-- /app -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): T01 Meus eventos
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): T01 Meus eventos
 
-<a href="../../../assets/telas/adm/T01.png"><img src="../../../assets/telas/adm/T01.png" alt="T01 · Meus eventos (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/T01.png"><img src="../../../imagens/prototipo-administracao/T01.png" alt="T01 · Meus eventos (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

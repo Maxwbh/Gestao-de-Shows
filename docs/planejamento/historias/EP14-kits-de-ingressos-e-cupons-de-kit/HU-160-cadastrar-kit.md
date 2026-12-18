@@ -7,31 +7,31 @@
 <!-- telas -->
 **Tela no protótipo:** K02 Novo kit
 
-<a href="../../../assets/telas/K02.png"><img src="../../../assets/telas/K02.png" alt="K02 · Novo kit" width="720"></a>
+<a href="../../../imagens/prototipo/K02.png"><img src="../../../imagens/prototipo/K02.png" alt="K02 · Novo kit" width="720"></a>
 
-<a href="../../../assets/telas/K02-evento.png"><img src="../../../assets/telas/K02-evento.png" alt="K02 · Escolher o evento ao criar kit pela lista" width="720"></a>
+<a href="../../../imagens/prototipo/K02-evento.png"><img src="../../../imagens/prototipo/K02-evento.png" alt="K02 · Escolher o evento ao criar kit pela lista" width="720"></a>
 
-<a href="../../../assets/telas/K02-modelo.png"><img src="../../../assets/telas/K02-modelo.png" alt="K02 · Modelo Expressar com X a definir" width="720"></a>
+<a href="../../../imagens/prototipo/K02-modelo.png"><img src="../../../imagens/prototipo/K02-modelo.png" alt="K02 · Modelo Expressar com X a definir" width="720"></a>
 
-<a href="../../../assets/telas/K02-revisao.png"><img src="../../../assets/telas/K02-revisao.png" alt="K02 · Revisão antes de salvar" width="720"></a>
+<a href="../../../imagens/prototipo/K02-revisao.png"><img src="../../../imagens/prototipo/K02-revisao.png" alt="K02 · Revisão antes de salvar" width="720"></a>
 
-<a href="../../../assets/telas/K02-editar.png"><img src="../../../assets/telas/K02-editar.png" alt="K02 · Editar kit com vendas: só o nome muda" width="720"></a>
+<a href="../../../imagens/prototipo/K02-editar.png"><img src="../../../imagens/prototipo/K02-editar.png" alt="K02 · Editar kit com vendas: só o nome muda" width="720"></a>
 
-<a href="../../../assets/telas/K02-idealizado.png"><img src="../../../assets/telas/K02-idealizado.png" alt="K02 · Novo kit para evento sem data, local e ingresso" width="720"></a>
+<a href="../../../imagens/prototipo/K02-idealizado.png"><img src="../../../imagens/prototipo/K02-idealizado.png" alt="K02 · Novo kit para evento sem data, local e ingresso" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): K01 Kits do evento
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): K01 Kits do evento
 
-<a href="../../../assets/telas/adm/K01.png"><img src="../../../assets/telas/adm/K01.png" alt="K01 · Kits do evento (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/K01.png"><img src="../../../imagens/prototipo-administracao/K01.png" alt="K01 · Kits do evento (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 
 <!-- app -->
 **Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `+ Novo kit` na aba `Kits` do painel do evento (Administrador e Produtor). Dados (nome, prefixo de 3 a 8 letras ou números, preço, quantidade, descrição), composição com 1 linha por cupom (usos ou ilimitado; %, R$ por ingresso ou a definir), `Usar o modelo Expressar (100% × 5 usos + X% × 10 usos)` e outros exemplos, período de venda do kit (opcional) e período de uso dos cupons. O resumo ao lado mostra cupons por kit, código de exemplo, preço e potencial, desconto máximo por kit com a Inteira do evento (ou "calculado quando o ingresso for cadastrado"), venda e uso. `Revisar e salvar` mostra a revisão e `Salvar kit` grava com auditoria; nome repetido é bloqueado. Com vendas, só o nome muda, com o aviso. `Pausar`, `Retomar` e `Duplicar` (a cópia nasce pausada) também ficam na auditoria. Sem a escolha do evento pela lista geral (o kit é criado dentro do evento) e sem o desconto extra.
 
-<a href="../../../assets/app/APP-53-kit-novo.png"><img src="../../../assets/app/APP-53-kit-novo.png" alt="Novo kit na aplicação" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-53-kit-novo.png"><img src="../../../imagens/aplicacao/APP-53-kit-novo.png" alt="Novo kit na aplicação" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

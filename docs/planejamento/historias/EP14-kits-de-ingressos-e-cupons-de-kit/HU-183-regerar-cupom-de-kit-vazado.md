@@ -9,13 +9,13 @@
 <!-- telas -->
 **Tela no protótipo:** K08 Buscar cupom e Regerar
 
-<a href="../../../assets/telas/K08.png"><img src="../../../assets/telas/K08.png" alt="K08 · Buscar cupom de kit: usos, titular e Regerar" width="720"></a>
+<a href="../../../imagens/prototipo/K08.png"><img src="../../../imagens/prototipo/K08.png" alt="K08 · Buscar cupom de kit: usos, titular e Regerar" width="720"></a>
 
-<a href="../../../assets/telas/K08-regerar.png"><img src="../../../assets/telas/K08-regerar.png" alt="K08 · Regerar cupom: consequências e motivo obrigatório" width="720"></a>
+<a href="../../../imagens/prototipo/K08-regerar.png"><img src="../../../imagens/prototipo/K08-regerar.png" alt="K08 · Regerar cupom: consequências e motivo obrigatório" width="720"></a>
 
-<a href="../../../assets/telas/K08-regerado.png"><img src="../../../assets/telas/K08-regerado.png" alt="K08 · Código antigo Finalizado e novo com os usos restantes" width="720"></a>
+<a href="../../../imagens/prototipo/K08-regerado.png"><img src="../../../imagens/prototipo/K08-regerado.png" alt="K08 · Código antigo Finalizado e novo com os usos restantes" width="720"></a>
 
-<a href="../../../assets/telas/K05-regerado.png"><img src="../../../assets/telas/K05-regerado.png" alt="K05 · Meus kits depois da regeração" width="720"></a>
+<a href="../../../imagens/prototipo/K05-regerado.png"><img src="../../../imagens/prototipo/K05-regerado.png" alt="K05 · Meus kits depois da regeração" width="720"></a>
 
 <!-- /telas -->
 

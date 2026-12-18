@@ -7,7 +7,7 @@
 <!-- app -->
 **Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Falha na emissão e falha no e-mail ficam registradas em separado, com o motivo e o número de tentativas (visíveis em `/suporte/`, com a ação Reprocessar emissão e e-mail). A cada 5 minutos o worker retoma emissões paradas há mais de 2 minutos e reenvia e-mails que falharam, sem trocar o código nem o QR e sem mandar o mesmo e-mail duas vezes. Com o e-mail falho, Meus ingressos avisa "Não conseguimos enviar o e-mail. Seu ingresso está aqui." e o ingresso abre normalmente.
 
-<a href="../../../assets/app/APP-28-meus-ingressos.png"><img src="../../../assets/app/APP-28-meus-ingressos.png" alt="Meus ingressos com Abrir ingresso e Baixar PDF" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-28-meus-ingressos.png"><img src="../../../imagens/aplicacao/APP-28-meus-ingressos.png" alt="Meus ingressos com Abrir ingresso e Baixar PDF" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

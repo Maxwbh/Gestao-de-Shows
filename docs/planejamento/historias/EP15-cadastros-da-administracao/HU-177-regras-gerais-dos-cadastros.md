@@ -5,13 +5,13 @@
 **Como** administrador, **quero** que todos os cadastros sigam as mesmas regras, **para** não perder histórico nem quebrar eventos já vendidos.
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): A01 Locais · A02 Tipos de entrada · A01 (editar) Formulário de novo cadastro
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): A01 Locais · A02 Tipos de entrada · A01 (editar) Formulário de novo cadastro
 
-<a href="../../../assets/telas/adm/A01.png"><img src="../../../assets/telas/adm/A01.png" alt="A01 · Locais (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/A01.png"><img src="../../../imagens/prototipo-administracao/A01.png" alt="A01 · Locais (administracao.html)" width="720"></a>
 
-<a href="../../../assets/telas/adm/A02.png"><img src="../../../assets/telas/adm/A02.png" alt="A02 · Tipos de entrada (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/A02.png"><img src="../../../imagens/prototipo-administracao/A02.png" alt="A02 · Tipos de entrada (administracao.html)" width="720"></a>
 
-<a href="../../../assets/telas/adm/A01-editar.png"><img src="../../../assets/telas/adm/A01-editar.png" alt="A01-editar · Formulário de novo cadastro (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/A01-editar.png"><img src="../../../imagens/prototipo-administracao/A01-editar.png" alt="A01-editar · Formulário de novo cadastro (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

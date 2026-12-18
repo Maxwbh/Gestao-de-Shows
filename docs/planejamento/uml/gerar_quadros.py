@@ -1,4 +1,4 @@
-"""Gera os quadros do DER e da UML para o canvas do protótipo (prototipo/DER.dc.html e prototipo/UML*.dc.html).
+"""Gera os quadros do DER e da UML para o canvas do protótipo (prototipo/canvas/DER.dc.html e prototipo/canvas/UML*.dc.html).
 
 Cada quadro mostra um tipo de diagrama, com a lista à esquerda e a imagem à direita.
 Rode depois de gerar os SVGs da UML e os PNGs do DER:
@@ -6,9 +6,9 @@ Rode depois de gerar os SVGs da UML e os PNGs do DER:
     python3 docs/planejamento/uml/gerar_quadros.py
     python3 docs/planejamento/uml/gerar_quadros.py --canvas <pasta project/ da publicação>
 
-Sem opção, grava em prototipo/ com caminhos relativos (abrem no computador).
+Sem opção, grava em prototipo/canvas/ com caminhos relativos (abrem no computador).
 Com --canvas, grava cópias na pasta indicada com os endereços /_blob/ de
-prototipo/canvas-assets.json: o canvas só mostra imagens enviadas como assets.
+prototipo/canvas/canvas-assets.json: o canvas só mostra imagens enviadas como assets.
 """
 import json
 import re
@@ -16,9 +16,9 @@ import sys
 from pathlib import Path
 
 UML = Path(__file__).parent
-PROTO = UML.parent.parent.parent / "prototipo"
-SVG_REL = "../docs/planejamento/uml/svg/"
-DER_REL = "../docs/planejamento/modelo-de-dados/der/"
+PROTO = UML.parent.parent.parent / "prototipo" / "canvas"
+SVG_REL = "../../docs/planejamento/uml/svg/"
+DER_REL = "../../docs/planejamento/modelo-de-dados/der/"
 DER = [
     ("geral", "DER geral (núcleo)", "visão resumida"),
     ("contas", "Contas e configurações", "contas, configuracoes, cadastros"),

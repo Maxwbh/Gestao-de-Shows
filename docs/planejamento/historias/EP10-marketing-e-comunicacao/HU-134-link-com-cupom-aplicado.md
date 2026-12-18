@@ -7,7 +7,7 @@
 <!-- telas -->
 **Tela no protótipo:** C04 Cupom criado
 
-<a href="../../../assets/telas/C04.png"><img src="../../../assets/telas/C04.png" alt="C04 · Cupom criado" width="720"></a>
+<a href="../../../imagens/prototipo/C04.png"><img src="../../../imagens/prototipo/C04.png" alt="C04 · Cupom criado" width="720"></a>
 
 <!-- /telas -->
 

@@ -7,7 +7,7 @@
 <!-- app -->
 **Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Aviso do banco em `/pagamentos/aviso/pix/`, com HMAC-SHA256 no cabeçalho `X-Assinatura`; sem assinatura válida nada é gravado, e o mesmo aviso repetido devolve o resultado anterior. A emissão começa só depois do commit da confirmação; se a fila estiver fora do ar, a confirmação vale e o worker retoma a emissão.
 
-<a href="../../../assets/app/APP-27-compra-confirmada.png"><img src="../../../assets/app/APP-27-compra-confirmada.png" alt="Compra confirmada" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-27-compra-confirmada.png"><img src="../../../imagens/aplicacao/APP-27-compra-confirmada.png" alt="Compra confirmada" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

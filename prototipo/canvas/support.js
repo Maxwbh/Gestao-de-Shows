@@ -8,7 +8,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var el = document.getElementById('__dc_src'); var src = el ? el.textContent : '';
     if (el) el.remove();
-    var s = document.createElement('script'); s.src = base + 'capturas/runtime.js';
+    var s = document.createElement('script'); s.src = base + '../capturas/runtime.js';
     s.onload = function () {
       var st = document.createElement('style'); st.textContent = 'body{margin:0}#dc-root>div{min-height:100vh}'; document.head.appendChild(st);
       window.__render(src);

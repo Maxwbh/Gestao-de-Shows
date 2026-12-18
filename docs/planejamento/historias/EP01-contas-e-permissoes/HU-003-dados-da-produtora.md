@@ -7,20 +7,20 @@
 <!-- telas -->
 **Tela no protótipo:** S01 Produtora
 
-<a href="../../../assets/telas/S01.png"><img src="../../../assets/telas/S01.png" alt="S01 · Produtora" width="720"></a>
+<a href="../../../imagens/prototipo/S01.png"><img src="../../../imagens/prototipo/S01.png" alt="S01 · Produtora" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (11/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Configurações › Produtora, só para o Administrador, com razão social, nome fantasia, CNPJ validado, contato, endereço, site, cor de destaque e auditoria. `Buscar CNPJ` traz os dados da Receita Federal pela BrasilAPI e `Buscar endereço` usa o CEP. Ainda sem logo e redes sociais.
 
-<a href="../../../assets/app/APP-40-produtora.png"><img src="../../../assets/app/APP-40-produtora.png" alt="Dados da produtora" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-40-produtora.png"><img src="../../../imagens/aplicacao/APP-40-produtora.png" alt="Dados da produtora" width="720"></a>
 <!-- /app -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S01 Produtora
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): S01 Produtora
 
-<a href="../../../assets/telas/adm/S01.png"><img src="../../../assets/telas/adm/S01.png" alt="S01 · Produtora (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/S01.png"><img src="../../../imagens/prototipo-administracao/S01.png" alt="S01 · Produtora (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

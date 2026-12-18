@@ -1,7 +1,7 @@
 // Prints das telas reais da aplicação para a documentação (docs/aplicacao/README.md).
 // Pré-requisito: servidor com os dados de `python manage.py dados_demo` (banco vazio).
 // Uso: node docs/aplicacao/capturar.js http://localhost:8000 <pasta de saída>
-// Depois: python3 prototipo/capturas/otimizar.py <pasta de saída> docs/assets/app
+// Depois: python3 prototipo/capturas/otimizar.py <pasta de saída> docs/imagens/aplicacao
 const { chromium } = require('playwright');
 
 const [base, saida] = process.argv.slice(2);

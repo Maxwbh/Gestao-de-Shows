@@ -7,21 +7,21 @@
 <!-- telas -->
 **Tela no protótipo:** A02 Tipos de entrada
 
-<a href="../../../assets/telas/A02.png"><img src="../../../assets/telas/A02.png" alt="A02 · Tipos de entrada" width="720"></a>
+<a href="../../../imagens/prototipo/A02.png"><img src="../../../imagens/prototipo/A02.png" alt="A02 · Tipos de entrada" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): A instalação cria a Inteira e quatro meias de exemplo (estudante, idoso 60+ fora do máximo de meias, PCD e acompanhante, ID Jovem), editáveis. A tela de cadastro da administração ainda não está pronta.
 
-<a href="../../../assets/app/APP-07-ingresso.png"><img src="../../../assets/app/APP-07-ingresso.png" alt="Etapa Ingresso com os tipos de entrada" width="720"></a>
-<a href="../../../assets/app/APP-18-pagina-do-evento.png"><img src="../../../assets/app/APP-18-pagina-do-evento.png" alt="Página do evento com Inteira e as meias" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-07-ingresso.png"><img src="../../../imagens/aplicacao/APP-07-ingresso.png" alt="Etapa Ingresso com os tipos de entrada" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-18-pagina-do-evento.png"><img src="../../../imagens/aplicacao/APP-18-pagina-do-evento.png" alt="Página do evento com Inteira e as meias" width="720"></a>
 <!-- /app -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): A02 Tipos de entrada
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): A02 Tipos de entrada
 
-<a href="../../../assets/telas/adm/A02.png"><img src="../../../assets/telas/adm/A02.png" alt="A02 · Tipos de entrada (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/A02.png"><img src="../../../imagens/prototipo-administracao/A02.png" alt="A02 · Tipos de entrada (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

@@ -9,14 +9,14 @@
 <!-- telas -->
 **Tela no protótipo:** T02 Assistente ⓵ Básico
 
-<a href="../../../assets/telas/T02.png"><img src="../../../assets/telas/T02.png" alt="T02 · Assistente ⓵ Básico" width="720"></a>
+<a href="../../../imagens/prototipo/T02.png"><img src="../../../imagens/prototipo/T02.png" alt="T02 · Assistente ⓵ Básico" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Até 10 imagens, JPG/PNG/WebP, até 5 MB, mínimo 1200×600, várias de uma vez; recusa com motivo e `Enviar outra versão`/`Descartar`; capa, setas ↑ ↓, excluir, texto alternativo; compressão automática em WebP. Faltam arrastar e soltar e o recorte com proporção fixa; a prévia do carrossel está na pré-visualização.
 
-<a href="../../../assets/app/APP-03-basico.png"><img src="../../../assets/app/APP-03-basico.png" alt="Imagens do carrossel no Básico" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-03-basico.png"><img src="../../../imagens/aplicacao/APP-03-basico.png" alt="Imagens do carrossel no Básico" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

@@ -7,14 +7,14 @@
 <!-- telas -->
 **Tela no protótipo:** F03 Conciliação
 
-<a href="../../../assets/telas/F03.png"><img src="../../../assets/telas/F03.png" alt="F03 · Conciliação" width="720"></a>
+<a href="../../../imagens/prototipo/F03.png"><img src="../../../imagens/prototipo/F03.png" alt="F03 · Conciliação" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): F03 Conciliação
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): F03 Conciliação
 
-<a href="../../../assets/telas/adm/F03.png"><img src="../../../assets/telas/adm/F03.png" alt="F03 · Conciliação (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/F03.png"><img src="../../../imagens/prototipo-administracao/F03.png" alt="F03 · Conciliação (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

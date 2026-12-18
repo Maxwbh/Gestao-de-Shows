@@ -7,20 +7,20 @@
 <!-- telas -->
 **Tela no protótipo:** A02 Tipos de entrada
 
-<a href="../../../assets/telas/A02.png"><img src="../../../assets/telas/A02.png" alt="A02 · Tipos de entrada" width="720"></a>
+<a href="../../../imagens/prototipo/A02.png"><img src="../../../imagens/prototipo/A02.png" alt="A02 · Tipos de entrada" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Meia-entrada no formulário do ingresso: percentual da inteira ou valor fixo, tipos de meia aceitos, máximo de meias por sessão (a de idoso fica fora) e alerta dos 40% só como aviso. A comprovação na compra e na portaria ainda não está pronta.
 
-<a href="../../../assets/app/APP-08-ingresso-modelo.png"><img src="../../../assets/app/APP-08-ingresso-modelo.png" alt="Etapa Ingresso com meia-entrada" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-08-ingresso-modelo.png"><img src="../../../imagens/aplicacao/APP-08-ingresso-modelo.png" alt="Etapa Ingresso com meia-entrada" width="720"></a>
 <!-- /app -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): A02 Tipos de entrada
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): A02 Tipos de entrada
 
-<a href="../../../assets/telas/adm/A02.png"><img src="../../../assets/telas/adm/A02.png" alt="A02 · Tipos de entrada (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/A02.png"><img src="../../../imagens/prototipo-administracao/A02.png" alt="A02 · Tipos de entrada (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

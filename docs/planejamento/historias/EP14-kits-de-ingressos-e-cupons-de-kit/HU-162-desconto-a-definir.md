@@ -9,23 +9,23 @@ Caso principal: o **X%** dos 10 cupons do Kit Expressar, quando não é informad
 <!-- telas -->
 **Tela no protótipo:** K03 Definir desconto pendente
 
-<a href="../../../assets/telas/K03.png"><img src="../../../assets/telas/K03.png" alt="K03 · Definir desconto pendente" width="720"></a>
+<a href="../../../imagens/prototipo/K03.png"><img src="../../../imagens/prototipo/K03.png" alt="K03 · Definir desconto pendente" width="720"></a>
 
-<a href="../../../assets/telas/K03-vazio.png"><img src="../../../assets/telas/K03-vazio.png" alt="K03 · Diálogo recém-aberto, sem valor" width="720"></a>
+<a href="../../../imagens/prototipo/K03-vazio.png"><img src="../../../imagens/prototipo/K03-vazio.png" alt="K03 · Diálogo recém-aberto, sem valor" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): K01 Kits do evento
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): K01 Kits do evento
 
-<a href="../../../assets/telas/adm/K01.png"><img src="../../../assets/telas/adm/K01.png" alt="K01 · Kits do evento (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/K01.png"><img src="../../../imagens/prototipo-administracao/K01.png" alt="K01 · Kits do evento (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 
 <!-- app -->
 **Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): item com desconto a definir só é aceito com a venda de ingressos fechada ("Desconto a definir: a venda de ingressos deste evento já está aberta; informe o %."). O kit aparece com o selo "Desconto pendente" e a venda de ingressos não abre. `Definir desconto` (K03) mostra o prazo, o que muda e o que não muda, opções 10, 15, 20 e 25% ou outro de 1 a 100, a prévia na Inteira e a confirmação; os cupons do item passam a Disponível com o valor, cada titular recebe um e-mail e a mudança vai para a auditoria. Sem os lembretes de 7 e 1 dia.
 
-<a href="../../../assets/app/APP-55-kit-definir-desconto.png"><img src="../../../assets/app/APP-55-kit-definir-desconto.png" alt="Definir desconto na aplicação" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-55-kit-definir-desconto.png"><img src="../../../imagens/aplicacao/APP-55-kit-definir-desconto.png" alt="Definir desconto na aplicação" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

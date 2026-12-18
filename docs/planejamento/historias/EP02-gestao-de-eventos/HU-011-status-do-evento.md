@@ -7,14 +7,14 @@
 <!-- telas -->
 **Tela no protótipo:** T01 Meus eventos
 
-<a href="../../../assets/telas/T01.png"><img src="../../../assets/telas/T01.png" alt="T01 · Meus eventos" width="720"></a>
+<a href="../../../imagens/prototipo/T01.png"><img src="../../../imagens/prototipo/T01.png" alt="T01 · Meus eventos" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): T01 Meus eventos
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): T01 Meus eventos
 
-<a href="../../../assets/telas/adm/T01.png"><img src="../../../assets/telas/adm/T01.png" alt="T01 · Meus eventos (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/T01.png"><img src="../../../imagens/prototipo-administracao/T01.png" alt="T01 · Meus eventos (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

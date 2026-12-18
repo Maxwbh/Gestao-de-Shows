@@ -7,14 +7,14 @@
 <!-- telas -->
 **Tela no protótipo:** F01 Recebimentos e resultado
 
-<a href="../../../assets/telas/F01.png"><img src="../../../assets/telas/F01.png" alt="F01 · Recebimentos e resultado" width="720"></a>
+<a href="../../../imagens/prototipo/F01.png"><img src="../../../imagens/prototipo/F01.png" alt="F01 · Recebimentos e resultado" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): F01 Recebimentos
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): F01 Recebimentos
 
-<a href="../../../assets/telas/adm/F01.png"><img src="../../../assets/telas/adm/F01.png" alt="F01 · Recebimentos (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/F01.png"><img src="../../../imagens/prototipo-administracao/F01.png" alt="F01 · Recebimentos (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

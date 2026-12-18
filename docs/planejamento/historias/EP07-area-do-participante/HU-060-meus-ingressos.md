@@ -7,22 +7,22 @@
 <!-- telas -->
 **Tela no protótipo:** B08 Meus ingressos
 
-<a href="../../../assets/telas/B08.png"><img src="../../../assets/telas/B08.png" alt="B08 · Meus ingressos" width="720"></a>
+<a href="../../../imagens/prototipo/B08.png"><img src="../../../imagens/prototipo/B08.png" alt="B08 · Meus ingressos" width="720"></a>
 
-<a href="../../../assets/telas/B08-pix.png"><img src="../../../assets/telas/B08-pix.png" alt="B08 · Aguardando pagamento (Pix)" width="720"></a>
+<a href="../../../imagens/prototipo/B08-pix.png"><img src="../../../imagens/prototipo/B08-pix.png" alt="B08 · Aguardando pagamento (Pix)" width="720"></a>
 
-<a href="../../../assets/telas/B08-emitindo.png"><img src="../../../assets/telas/B08-emitindo.png" alt="B08 · Emitindo ingresso" width="720"></a>
+<a href="../../../imagens/prototipo/B08-emitindo.png"><img src="../../../imagens/prototipo/B08-emitindo.png" alt="B08 · Emitindo ingresso" width="720"></a>
 
-<a href="../../../assets/telas/B08-comprovante.png"><img src="../../../assets/telas/B08-comprovante.png" alt="B08 · Comprovante de pagamento" width="720"></a>
+<a href="../../../imagens/prototipo/B08-comprovante.png"><img src="../../../imagens/prototipo/B08-comprovante.png" alt="B08 · Comprovante de pagamento" width="720"></a>
 
-<a href="../../../assets/telas/B08-offline.png"><img src="../../../assets/telas/B08-offline.png" alt="B08 · Meus ingressos sem internet" width="720"></a>
+<a href="../../../imagens/prototipo/B08-offline.png"><img src="../../../imagens/prototipo/B08-offline.png" alt="B08 · Meus ingressos sem internet" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Meus ingressos lista os pedidos com Aguardando pagamento (link para o Pix), Reservado ou Confirmado, e cada ingresso com a sua situação: Emitindo ingresso ("Você não precisa fazer nada.") ou Disponível, com `Abrir ingresso` e `Baixar PDF`; se o e-mail falhou, o aviso aparece ao lado.
 
-<a href="../../../assets/app/APP-28-meus-ingressos.png"><img src="../../../assets/app/APP-28-meus-ingressos.png" alt="Meus ingressos" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-28-meus-ingressos.png"><img src="../../../imagens/aplicacao/APP-28-meus-ingressos.png" alt="Meus ingressos" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite** (revisão do comprador e matriz de UX, 04/12/2026)

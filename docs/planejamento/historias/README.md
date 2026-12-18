@@ -44,7 +44,7 @@ Observações da ordem:
 
 ### Mapa da administração (menu × telas × HUs)
 
-Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações**. A tela de cada item está no [protótipo](../../../prototipo/README.md). Cada HU com tela mostra a imagem dela antes dos critérios de aceite ([todas as imagens](../../assets/telas/)).
+Todas as telas do administrador usam o mesmo menu: **Eventos · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações**. A tela de cada item está no [protótipo](../../../prototipo/README.md). Cada HU com tela mostra a imagem dela antes dos critérios de aceite ([todas as imagens](../../imagens/prototipo/)).
 
 | Menu | Tela | HUs | Protótipo |
 |---|---|---|---|

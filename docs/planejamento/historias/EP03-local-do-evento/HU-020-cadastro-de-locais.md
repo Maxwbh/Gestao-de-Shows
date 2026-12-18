@@ -7,30 +7,30 @@
 <!-- telas -->
 **Tela no protótipo:** A01 Locais · T03 Assistente ⓶ Data e local
 
-<a href="../../../assets/telas/A01.png"><img src="../../../assets/telas/A01.png" alt="A01 · Locais" width="720"></a>
+<a href="../../../imagens/prototipo/A01.png"><img src="../../../imagens/prototipo/A01.png" alt="A01 · Locais" width="720"></a>
 
-<a href="../../../assets/telas/A01-editar.png"><img src="../../../assets/telas/A01-editar.png" alt="A01 · Cadastro completo do local" width="720"></a>
+<a href="../../../imagens/prototipo/A01-editar.png"><img src="../../../imagens/prototipo/A01-editar.png" alt="A01 · Cadastro completo do local" width="720"></a>
 
-<a href="../../../assets/telas/T03.png"><img src="../../../assets/telas/T03.png" alt="T03 · Assistente ⓶ Data e local" width="720"></a>
+<a href="../../../imagens/prototipo/T03.png"><img src="../../../imagens/prototipo/T03.png" alt="T03 · Assistente ⓶ Data e local" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (11/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Cadastros › Locais com lista (busca por nome e cidade, filtro por situação), cadastro completo, inativar ou excluir com confirmação e auditoria. No evento só se escolhe o local e a capacidade do evento nele; o cadastro rápido continua no assistente (nome, endereço, cidade/UF e capacidade). O CEP preenche endereço, bairro, cidade/UF e fuso pela BrasilAPI, com o ViaCEP de reserva, e guarda as coordenadas para o mapa. Ainda sem foto e mapa.
 
-<a href="../../../assets/app/APP-37-locais.png"><img src="../../../assets/app/APP-37-locais.png" alt="Cadastros › Locais" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-37-locais.png"><img src="../../../imagens/aplicacao/APP-37-locais.png" alt="Cadastros › Locais" width="720"></a>
 
-<a href="../../../assets/app/APP-38-local-em-uso.png"><img src="../../../assets/app/APP-38-local-em-uso.png" alt="Editar local em uso, com a confirmação de inativar" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-38-local-em-uso.png"><img src="../../../imagens/aplicacao/APP-38-local-em-uso.png" alt="Editar local em uso, com a confirmação de inativar" width="720"></a>
 
-<a href="../../../assets/app/APP-39-local-pelo-cep.png"><img src="../../../assets/app/APP-39-local-pelo-cep.png" alt="Novo local com o endereço preenchido pelo CEP" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-39-local-pelo-cep.png"><img src="../../../imagens/aplicacao/APP-39-local-pelo-cep.png" alt="Novo local com o endereço preenchido pelo CEP" width="720"></a>
 
-<a href="../../../assets/app/APP-06-novo-local.png"><img src="../../../assets/app/APP-06-novo-local.png" alt="Cadastro rápido de local" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-06-novo-local.png"><img src="../../../imagens/aplicacao/APP-06-novo-local.png" alt="Cadastro rápido de local" width="720"></a>
 <!-- /app -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): A01 Locais
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): A01 Locais
 
-<a href="../../../assets/telas/adm/A01.png"><img src="../../../assets/telas/adm/A01.png" alt="A01 · Locais (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/A01.png"><img src="../../../imagens/prototipo-administracao/A01.png" alt="A01 · Locais (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

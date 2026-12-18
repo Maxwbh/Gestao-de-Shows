@@ -1,7 +1,7 @@
-// Captura cada tela de prototipo/administracao.html (rota #código) e o formulário de edição.
+// Captura cada tela de prototipo/administracao/administracao.html (rota #código) e o formulário de edição.
 // Uso: node prototipo/capturas/capturar-administracao.js <pasta-de-saída>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const file = path.join(__dirname, '..', 'administracao.html'); const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+const file = path.join(__dirname, '..', 'administracao', 'administracao.html'); const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
 const src = fs.readFileSync(file, 'utf8'); const ids = eval(src.match(/const screens=(\[.*?\]\]);/s)[1]).map(r => r[0]);
 (async () => {
   const b = await chromium.launch();

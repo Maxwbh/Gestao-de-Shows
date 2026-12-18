@@ -9,21 +9,21 @@
 <!-- telas -->
 **Tela no protótipo:** P02 Portaria: alerta de meia-entrada
 
-<a href="../../../assets/telas/P02.png"><img src="../../../assets/telas/P02.png" alt="P02 · Portaria: alerta de meia-entrada" width="720"></a>
+<a href="../../../imagens/prototipo/P02.png"><img src="../../../imagens/prototipo/P02.png" alt="P02 · Portaria: alerta de meia-entrada" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): P01 Check-in
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): P01 Check-in
 
-<a href="../../../assets/telas/adm/P01.png"><img src="../../../assets/telas/adm/P01.png" alt="P01 · Check-in (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/P01.png"><img src="../../../imagens/prototipo-administracao/P01.png" alt="P01 · Check-in (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 
 <!-- app -->
 **Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): na leitura de uma meia-entrada, a tela fica laranja com "Meia-entrada · confira o documento" e nada é gravado até o operador escolher `Documento conferido · confirmar entrada` (a entrada guarda o documento conferido) ou `Recusar` (ocorrência Meia recusada). Na busca manual, a meia pede a caixa "Documento da meia-entrada conferido".
 
-<a href="../../../assets/app/APP-50-checkin-meia.png"><img src="../../../assets/app/APP-50-checkin-meia.png" alt="Alerta de meia-entrada" width="260"></a>
+<a href="../../../imagens/aplicacao/APP-50-checkin-meia.png"><img src="../../../imagens/aplicacao/APP-50-checkin-meia.png" alt="Alerta de meia-entrada" width="260"></a>
 <!-- /app -->
 
 **Critérios de aceite**

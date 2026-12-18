@@ -1,28 +1,41 @@
-# Protótipo navegável
+# Protótipos
 
-Fonte do protótipo de telas do Gestão de Shows, com a identidade do [kit de marca M&S do Brasil v0.7](../marca/LEIAME.md), aprovada em 03/12/2026:
+Esta pasta tem **três protótipos** diferentes e os scripts que geram as imagens deles. Nenhum deles é a aplicação: a aplicação Django fica em [`app/`](../app/) e as telas reais estão em [`docs/aplicacao/`](../docs/aplicacao/README.md).
+
+| Pasta | O que é | Como abrir | Imagens geradas |
+|---|---|---|---|
+| [`canvas/`](canvas/) | **Protótipo navegável** no canvas de design: um quadro `*.dc.html` por grupo de telas (T, C, K, B, S, A, F, E, R, P) e os quadros do DER e da UML | [Versão publicada](https://claude.ai/artifact/D22ZqddA3Fducb6osScVBQ) ou [`canvas/index.html`](canvas/index.html) numa cópia local | [`docs/imagens/prototipo/`](../docs/imagens/prototipo/) |
+| [`autonomo/`](autonomo/) | **Protótipo autônomo**: o assistente de criação de evento num arquivo HTML único | [Versão publicada](https://claude.ai/artifact/7fbfYPE63XriGUYJ5hrg5z) ou [`autonomo/gestao-de-shows-prototipo.html`](autonomo/gestao-de-shows-prototipo.html) | — |
+| [`administracao/`](administracao/) | **Demonstração da administração**: cadastros, configurações, financeiro e operação com dados editáveis, num arquivo HTML único | [`administracao/administracao.html`](administracao/administracao.html) | [`docs/imagens/prototipo-administracao/`](../docs/imagens/prototipo-administracao/) |
+| [`capturas/`](capturas/README.md) | Scripts que abrem os protótipos no Chromium e salvam os PNGs | — | — |
+
+Identidade: [kit de marca M&S do Brasil v0.7](../marca/LEIAME.md), aprovado em 03/12/2026:
 
 - Marca endossada: o produto **Gestão de Shows** vem primeiro, no cabeçalho; o endosso "um projeto" + assinatura horizontal oficial (28 px, fundo claro) fica no rodapé.
 - Cores funcionais do `tokens.css` (ação #1D4ED8, texto #0B1533, apoio #5F6C88, sucesso #047857, alerta #B54708, erro #B42318) e fonte Inter; títulos de página em Inter ExtraBold.
 - O símbolo dos losangos é só da empresa e não é usado como símbolo do produto.
 
+## Protótipo navegável (`canvas/`)
+
 - Versão navegável: https://claude.ai/artifact/D22ZqddA3Fducb6osScVBQ (qualquer pessoa com o link).
-- **Abrir no computador:** baixe a pasta `prototipo` e abra [index.html](index.html) no navegador. Cada quadro `*.dc.html` também abre sozinho: o [`support.js`](support.js) desenha a tela com o mesmo renderizador das capturas ([`capturas/runtime.js`](capturas/runtime.js)). No GitHub os quadros aparecem só como código; as imagens atuais estão em [`docs/assets/telas/`](../docs/assets/telas/).
+- **Abrir no computador:** baixe a pasta `prototipo` inteira e abra [canvas/index.html](canvas/index.html) no navegador. Cada quadro `*.dc.html` também abre sozinho: o [`support.js`](canvas/support.js) desenha a tela com o mesmo renderizador das capturas ([`capturas/runtime.js`](capturas/runtime.js)). No GitHub os quadros aparecem só como código; as imagens atuais estão em [`docs/imagens/prototipo/`](../docs/imagens/prototipo/).
 - Fluxos e wireframes: [docs/planejamento/fluxo-de-telas.md](../docs/planejamento/fluxo-de-telas.md).
 
-## Protótipo autônomo · kit M&S v0.7
+## Protótipo autônomo (`autonomo/`)
 
-Baixe [gestao-de-shows-prototipo.html](gestao-de-shows-prototipo.html) e abra no navegador, ou use a versão publicada: https://claude.ai/artifact/7fbfYPE63XriGUYJ5hrg5z (qualquer pessoa com o link). Use **Preencher exemplo** para testar o assistente, criar um cupom e ver o desconto na prévia do comprador. Em **Data e local**, **Definir depois** publica o evento só com o nome (HU-012): a revisão mostra "Data e local a definir", a venda de ingressos fica fechada até haver data, local, capacidade e imagem, e a prévia do comprador mostra o texto público. O local vem de **Cadastros › Locais** (UNIFEMM e Sede da Expressar de exemplo): o evento só escolhe o local e informa a capacidade do evento nele; `+ Cadastrar novo local` cadastra nome, endereço, cidade/UF e capacidade máxima sem sair da etapa (HU-020). A assinatura, o favicon e os tokens vêm do kit v0.7, aprovado em 03/12/2026 (o manual do kit ainda traz o selo "proposta em validação").
+Baixe [gestao-de-shows-prototipo.html](autonomo/gestao-de-shows-prototipo.html) e abra no navegador, ou use a versão publicada: https://claude.ai/artifact/7fbfYPE63XriGUYJ5hrg5z (qualquer pessoa com o link). Use **Preencher exemplo** para testar o assistente, criar um cupom e ver o desconto na prévia do comprador. Em **Data e local**, **Definir depois** publica o evento só com o nome (HU-012): a revisão mostra "Data e local a definir", a venda de ingressos fica fechada até haver data, local, capacidade e imagem, e a prévia do comprador mostra o texto público. O local vem de **Cadastros › Locais** (UNIFEMM e Sede da Expressar de exemplo): o evento só escolhe o local e informa a capacidade do evento nele; `+ Cadastrar novo local` cadastra nome, endereço, cidade/UF e capacidade máxima sem sair da etapa (HU-020). A assinatura, o favicon e os tokens vêm do kit v0.7, aprovado em 03/12/2026 (o manual do kit ainda traz o selo "proposta em validação").
 
-## Administração e cadastros
+## Demonstração da administração (`administracao/`)
 
-Baixe [administracao.html](administracao.html) e abra no navegador. A demonstração inclui busca, edição, situação dos cadastros e navegação para as telas de configurações, financeiro, relatórios, operação e portaria. [Fluxos e matriz de cobertura](../docs/planejamento/administracao.md).
+Baixe [administracao.html](administracao/administracao.html) e abra no navegador. A demonstração inclui busca, edição, situação dos cadastros e navegação para as telas de configurações, financeiro, relatórios, operação e portaria. [Fluxos e matriz de cobertura](../docs/planejamento/administracao.md).
 
 ## Imagens das telas
 
-Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o código da tela no nome (`E01.png`, `S02.png`…). As imagens aparecem nas HUs, logo antes dos critérios de aceite. As telas de [administracao.html](administracao.html) ficam em [`docs/assets/telas/adm/`](../docs/assets/telas/adm/) e aparecem nas HUs em um bloco próprio, "Demonstração da administração". Para gerar de novo depois de mudar um quadro, veja [`capturas/`](capturas/README.md).
+Cada tela tem um PNG em [`docs/imagens/prototipo/`](../docs/imagens/prototipo/), com o código da tela no nome (`E01.png`, `S02.png`…). As imagens aparecem nas HUs, logo antes dos critérios de aceite. As telas de [administracao.html](administracao/administracao.html) ficam em [`docs/imagens/prototipo-administracao/`](../docs/imagens/prototipo-administracao/) e aparecem nas HUs em um bloco próprio, "Demonstração da administração". Para gerar de novo depois de mudar um quadro, veja [`capturas/`](capturas/README.md).
 
-## Quadros
+## Quadros do canvas
+
+Todos ficam em [`canvas/`](canvas/). Os de telas vêm primeiro; os de DER e UML, no fim da tabela, só mostram diagramas.
 
 | Arquivo | Telas | Seção do fluxo |
 |---|---|---|
@@ -39,16 +52,16 @@ Cada tela tem um PNG em [`docs/assets/telas/`](../docs/assets/telas/), com o có
 | `PainelEvento.dc.html` | E01–E03, E05, E06 · Visão geral (preço e vendidos por ingresso), participantes, cortesias, adiar/cancelar, equipe da portaria. Perguntas de inscrição (antiga E04) ficam para a Release 2. Cenário "Fase de kits (sem data e local)" (`E01-idealizado`): página publicada só com o nome, venda de kits aberta com os usos de cupons disponíveis e venda de ingressos com "Não pode abrir: data e local a definir" | Operação |
 | `Relatorios.dc.html` | R01 · Catálogo de relatórios (vendas por dia, sessão e tipo) e prévia de check-in | Operação |
 | `Portaria.dc.html` | P01–P08 · Portaria com seletor "Ver como: Operador \| Responsável". Operador (celular, Leitor 1): P01 Ler QR, P02 meia-entrada, P03 Buscar ingresso (`P03-confirmar`), P04 Confirmar sessão; estados `P01-outra-sessao`, `P01-ja-usado` (dois leitores), `P01-sem-conexao`, `P01-consultando`, `P01-ja-confirmada`, `P01-revogado`. Responsável (Administrador ou Produtor): P05 Visão geral (contagem por sessão), P06 Equipe, P07 Ocorrências, P08 Testar leitor | Operação |
-| `DER.dc.html`, `UMLClasses.dc.html`, `UMLCasosDeUso.dc.html`, `UMLSequencia.dc.html`, `UMLEstados.dc.html`, `UMLAtividades.dc.html` | DER (geral e 6 domínios, PNG do Mermaid do [modelo de dados](../docs/planejamento/modelo-de-dados/README.md)) e UML do MVP: um quadro por tipo, com a lista de diagramas à esquerda, "Ajustar à largura" ou "Tamanho real" e "Abrir imagem". Gerados por [`gerar_quadros.py`](../docs/planejamento/uml/gerar_quadros.py). No canvas, as imagens são assets enviados, com os endereços em [`canvas-assets.json`](canvas-assets.json) | DER e UML |
+| `DER.dc.html`, `UMLClasses.dc.html`, `UMLCasosDeUso.dc.html`, `UMLSequencia.dc.html`, `UMLEstados.dc.html`, `UMLAtividades.dc.html` | DER (geral e 6 domínios, PNG do Mermaid do [modelo de dados](../docs/planejamento/modelo-de-dados/README.md)) e UML do MVP: um quadro por tipo, com a lista de diagramas à esquerda, "Ajustar à largura" ou "Tamanho real" e "Abrir imagem". Gerados por [`gerar_quadros.py`](../docs/planejamento/uml/gerar_quadros.py). No canvas, as imagens são assets enviados, com os endereços em [`canvas-assets.json`](canvas/canvas-assets.json) | DER e UML |
 | `canvas.json` | Posição e título de cada quadro no canvas | — |
 
 ## Observações
 
 - Todas as telas do administrador usam o mesmo menu: Eventos · Cupons · Kits · Cadastros · Financeiro · Relatórios · Configurações. O mapa menu × telas × HUs está nas [histórias de usuário](../docs/planejamento/historias/README.md#mapa-da-administração-menu--telas--hus).
 
-- Os arquivos `*.dc.html` são componentes do canvas de design (marcação `{{ }}`, `sc-for`, `sc-if` e uma classe `DCLogic`). Eles dependem do `support.js` do visualizador, que não faz parte deste repositório; por isso não abrem sozinhos no navegador. Use o link acima para navegar.
+- Os arquivos `*.dc.html` são componentes do canvas de design (marcação `{{ }}`, `sc-for`, `sc-if` e uma classe `DCLogic`). Fora do canvas, o [`canvas/support.js`](canvas/support.js) desenha cada quadro com o renderizador de [`capturas/runtime.js`](capturas/runtime.js); por isso a pasta `prototipo` precisa ser baixada inteira.
 - Data e hora sempre em **dd/mm/aaaa hh:mm** (24 h; só data: dd/mm/aaaa), como na aplicação ([requisitos não funcionais](../docs/planejamento/requisitos-nao-funcionais.md)). No protótipo autônomo, os campos de data são de texto com máscara, não os campos nativos do navegador (17/12/2026).
 - Dados, preços e nomes são de exemplo. Cada sessão tem 1 ingresso do espetáculo (Inteira R$ 80,00 · Meia R$ 40,00, valores fictícios), sem lugar marcado, com 600 lugares.
 - Mapa do espaço, setores e lugares numerados ficam para a Release 3; o material está na branch `release-3-mapa-setores`.
 - Fora do MVP (Release 2), conforme a revisão das HUs de 09/12/2026: boleto, perguntas de inscrição, busca e filtros da vitrine, categorias de evento (A07 marcada como Release 2 em `administracao.html`), quadro kanban de estágios e mensagem em massa.
-- Ao alterar o protótipo, atualize também esta pasta para manter o histórico no Git.
+- Ao alterar um protótipo, atualize também esta pasta e gere as imagens de novo ([`capturas/`](capturas/README.md)) para manter o histórico no Git.

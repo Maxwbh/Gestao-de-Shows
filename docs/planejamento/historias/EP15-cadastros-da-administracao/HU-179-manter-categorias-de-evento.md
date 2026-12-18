@@ -7,9 +7,9 @@
 **Como** produtor, **quero** manter a lista de categorias usada no assistente e na vitrine, **para** classificar meus eventos de modo consistente.
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): A07 Categorias de evento
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): A07 Categorias de evento
 
-<a href="../../../assets/telas/adm/A07.png"><img src="../../../assets/telas/adm/A07.png" alt="A07 · Categorias de evento (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/A07.png"><img src="../../../imagens/prototipo-administracao/A07.png" alt="A07 · Categorias de evento (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

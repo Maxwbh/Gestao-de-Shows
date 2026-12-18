@@ -7,22 +7,22 @@
 <!-- telas -->
 **Telas no protótipo:** B10 Carrinho, K06 Compra
 
-<a href="../../../assets/telas/B10.png"><img src="../../../assets/telas/B10.png" alt="B10 · Cupons diferentes em ingressos diferentes, com faixa" width="720"></a>
+<a href="../../../imagens/prototipo/B10.png"><img src="../../../imagens/prototipo/B10.png" alt="B10 · Cupons diferentes em ingressos diferentes, com faixa" width="720"></a>
 
-<a href="../../../assets/telas/B10-outro-evento.png"><img src="../../../assets/telas/B10-outro-evento.png" alt="B10-outro-evento · Cupom que não vale para o evento do ingresso" width="720"></a>
+<a href="../../../imagens/prototipo/B10-outro-evento.png"><img src="../../../imagens/prototipo/B10-outro-evento.png" alt="B10-outro-evento · Cupom que não vale para o evento do ingresso" width="720"></a>
 
-<a href="../../../assets/telas/K06-cinco.png"><img src="../../../assets/telas/K06-cinco.png" alt="K06-cinco · 5 ingressos com 2 cupons" width="720"></a>
+<a href="../../../imagens/prototipo/K06-cinco.png"><img src="../../../imagens/prototipo/K06-cinco.png" alt="K06-cinco · 5 ingressos com 2 cupons" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Tenho um cupom` no carrinho aplica o código em cada ingresso elegível sem cupom (um por ingresso), mostra o desconto por ingresso e "Cupom X aplicado a N ingressos" com `Remover`. Visitante: "Entre para usar cupom" e o código volta preenchido. Se o cupom esgotar antes de continuar, ele sai do carrinho com o motivo e o novo total. Falta `Tenho um cupom` também no Pagamento.
 
-<a href="../../../assets/app/APP-23-carrinho-com-cupom.png"><img src="../../../assets/app/APP-23-carrinho-com-cupom.png" alt="Carrinho com o cupom em 2 ingressos" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-23-carrinho-com-cupom.png"><img src="../../../imagens/aplicacao/APP-23-carrinho-com-cupom.png" alt="Carrinho com o cupom em 2 ingressos" width="720"></a>
 
 Desde 17/12/2026, `Tenho um cupom` também na etapa Pagamento, abaixo do resumo, até gerar o Pix: aplicar reserva os usos e atualiza o total; `Remover` devolve os usos. Reserva vencida devolve os usos ao cupom.
 
-<a href="../../../assets/app/APP-25-pagamento.png"><img src="../../../assets/app/APP-25-pagamento.png" alt="Pagamento com Tenho um cupom" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-25-pagamento.png"><img src="../../../imagens/aplicacao/APP-25-pagamento.png" alt="Pagamento com Tenho um cupom" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

@@ -9,14 +9,14 @@
 <!-- telas -->
 **Tela no protótipo:** S02 Conta de recebimento
 
-<a href="../../../assets/telas/S02.png"><img src="../../../assets/telas/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
+<a href="../../../imagens/prototipo/S02.png"><img src="../../../imagens/prototipo/S02.png" alt="S02 · Conta de recebimento" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S02 Conta de recebimento
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): S02 Conta de recebimento
 
-<a href="../../../assets/telas/adm/S02.png"><img src="../../../assets/telas/adm/S02.png" alt="S02 · Conta de recebimento (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/S02.png"><img src="../../../imagens/prototipo-administracao/S02.png" alt="S02 · Conta de recebimento (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

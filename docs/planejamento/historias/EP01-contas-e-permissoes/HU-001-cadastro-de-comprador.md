@@ -7,15 +7,15 @@
 <!-- telas -->
 **Tela no protótipo:** K06 Compra de ingressos
 
-<a href="../../../assets/telas/K06-visitante.png"><img src="../../../assets/telas/K06-visitante.png" alt="K06 · Carrinho do visitante: cupom e continuar pedem login" width="720"></a>
+<a href="../../../imagens/prototipo/K06-visitante.png"><img src="../../../imagens/prototipo/K06-visitante.png" alt="K06 · Carrinho do visitante: cupom e continuar pedem login" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Criar conta com nome, e-mail, CPF (dígitos verificadores, único, guardado só com os dígitos), celular, senha de 8+ e aceite dos Termos e da Privacidade (registrado com data e hora; novidades por e-mail é opcional). Entra na hora e recebe o link de confirmação (3 dias); sem e-mail confirmado, o carrinho não continua. O carrinho do visitante passa para a conta ao entrar. Desde 17/12/2026, quando o cadastro começa no carrinho, a tela mostra o evento, a sessão e a quantidade e o botão é **Criar conta e voltar à compra**; o CPF é explicado junto ao campo, a senha tem Mostrar senha e os requisitos ao lado, e novidades por e-mail aparece como opcional, separada do aceite obrigatório. Falta o login social.
 
-<a href="../../../assets/app/APP-30-criar-conta.png"><img src="../../../assets/app/APP-30-criar-conta.png" alt="Criar conta" width="720"></a>
-<a href="../../../assets/app/APP-22-entrar-para-usar-cupom.png"><img src="../../../assets/app/APP-22-entrar-para-usar-cupom.png" alt="Entrar para usar cupom" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-30-criar-conta.png"><img src="../../../imagens/aplicacao/APP-30-criar-conta.png" alt="Criar conta" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-22-entrar-para-usar-cupom.png"><img src="../../../imagens/aplicacao/APP-22-entrar-para-usar-cupom.png" alt="Entrar para usar cupom" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

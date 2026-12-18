@@ -1,4 +1,4 @@
-"""Converte as capturas para PNG de 256 cores e grava em docs/assets/telas/."""
+"""Converte as capturas para PNG de 256 cores e grava em docs/imagens/prototipo/."""
 import os, sys
 from PIL import Image
 src, dst = sys.argv[1], sys.argv[2]

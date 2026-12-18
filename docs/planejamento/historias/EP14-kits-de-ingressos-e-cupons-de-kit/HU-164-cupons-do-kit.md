@@ -7,26 +7,26 @@
 <!-- telas -->
 **Tela no protótipo:** K05 Meus kits
 
-<a href="../../../assets/telas/K05.png"><img src="../../../assets/telas/K05.png" alt="K05 · Meus kits: um cartão por cupom, com saldo de usos e quem usou" width="720"></a>
+<a href="../../../imagens/prototipo/K05.png"><img src="../../../imagens/prototipo/K05.png" alt="K05 · Meus kits: um cartão por cupom, com saldo de usos e quem usou" width="720"></a>
 
-<a href="../../../assets/telas/K05-antes-abertura.png"><img src="../../../assets/telas/K05-antes-abertura.png" alt="K05 · Antes da abertura da venda de ingressos" width="720"></a>
+<a href="../../../imagens/prototipo/K05-antes-abertura.png"><img src="../../../imagens/prototipo/K05-antes-abertura.png" alt="K05 · Antes da abertura da venda de ingressos" width="720"></a>
 
-<a href="../../../assets/telas/K05-regerado.png"><img src="../../../assets/telas/K05-regerado.png" alt="K05 · Código antigo Finalizado e novo código com 3 usos" width="720"></a>
+<a href="../../../imagens/prototipo/K05-regerado.png"><img src="../../../imagens/prototipo/K05-regerado.png" alt="K05 · Código antigo Finalizado e novo código com 3 usos" width="720"></a>
 
-<a href="../../../assets/telas/S05-kit-aberta.png"><img src="../../../assets/telas/S05-kit-aberta.png" alt="S05 · E-mail "Venda de ingressos aberta" para titulares de kit" width="720"></a>
+<a href="../../../imagens/prototipo/S05-kit-aberta.png"><img src="../../../imagens/prototipo/S05-kit-aberta.png" alt="S05 · E-mail "Venda de ingressos aberta" para titulares de kit" width="720"></a>
 
-<a href="../../../assets/telas/K05-aguardando.png"><img src="../../../assets/telas/K05-aguardando.png" alt="K05 · Pedido de kit aguardando pagamento, com Pagar agora" width="720"></a>
+<a href="../../../imagens/prototipo/K05-aguardando.png"><img src="../../../imagens/prototipo/K05-aguardando.png" alt="K05 · Pedido de kit aguardando pagamento, com Pagar agora" width="720"></a>
 
-<a href="../../../assets/telas/K05-expirado.png"><img src="../../../assets/telas/K05-expirado.png" alt="K05 · Pedido de kit com pagamento expirado" width="720"></a>
+<a href="../../../imagens/prototipo/K05-expirado.png"><img src="../../../imagens/prototipo/K05-expirado.png" alt="K05 · Pedido de kit com pagamento expirado" width="720"></a>
 
-<a href="../../../assets/telas/K05-idealizado.png"><img src="../../../assets/telas/K05-idealizado.png" alt="K05 · Meus kits aguardando a abertura da venda de ingressos, com data e local a definir" width="720"></a>
+<a href="../../../imagens/prototipo/K05-idealizado.png"><img src="../../../imagens/prototipo/K05-idealizado.png" alt="K05 · Meus kits aguardando a abertura da venda de ingressos, com data e local a definir" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (11/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): só o e-mail "Venda de ingressos aberta", na 1ª abertura da venda de ingressos, a cada titular com usos restantes: códigos Disponíveis, usos restantes e o link da página do evento com o cupom, que fica preenchido no carrinho. Envio que falha é retomado pelo worker a cada 5 minutos, até 5 tentativas. Desde 17/12/2026, os cupons são gerados na confirmação do pagamento ou na emissão sem cobrança: 1 por item, com o prefixo do kit (ex.: `MOSTRA-Z2N2J`), os usos do item, só na Inteira, com o titular; o item a definir gera o cupom em "Desconto a definir", que não pode ser usado. O titular recebe o e-mail "Cupons do kit" com os códigos. **Meus kits** (17/12/2026) lista os kits pagos ou emitidos sem cobrança com os cupons, desconto, usos e situação (Disponível, Desconto a definir, Esgotado…); com a venda de ingressos aberta, `Usar cupom` abre a página do evento com o código preenchido.
 
-<a href="../../../assets/app/APP-61-meus-kits.png"><img src="../../../assets/app/APP-61-meus-kits.png" alt="Meus kits" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-61-meus-kits.png"><img src="../../../imagens/aplicacao/APP-61-meus-kits.png" alt="Meus kits" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

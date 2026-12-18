@@ -7,17 +7,17 @@
 <!-- telas -->
 **Tela no protótipo:** T06 Pré-visualização
 
-<a href="../../../assets/telas/T06.png"><img src="../../../assets/telas/T06.png" alt="T06 · Pré-visualização" width="720"></a>
+<a href="../../../imagens/prototipo/T06.png"><img src="../../../imagens/prototipo/T06.png" alt="T06 · Pré-visualização" width="720"></a>
 
-<a href="../../../assets/telas/T06-celular.png"><img src="../../../assets/telas/T06-celular.png" alt="T06 · Pré-visualização no celular" width="720"></a>
+<a href="../../../imagens/prototipo/T06-celular.png"><img src="../../../imagens/prototipo/T06-celular.png" alt="T06 · Pré-visualização no celular" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Pré-visualizar` em todas as etapas; faixa "Pré-visualização — não publicado", compra desativada, link para a equipe (só quem é da equipe abre), modo Computador ou Celular (moldura de 390 px), carrossel, sessões com lugares, estado das vendas e preços com o cupom. Falta a troca automática do carrossel.
 
-<a href="../../../assets/app/APP-14-previa.png"><img src="../../../assets/app/APP-14-previa.png" alt="Prévia no computador" width="720"></a>
-<a href="../../../assets/app/APP-15-previa-celular.png"><img src="../../../assets/app/APP-15-previa-celular.png" alt="Prévia no celular" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-14-previa.png"><img src="../../../imagens/aplicacao/APP-14-previa.png" alt="Prévia no computador" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-15-previa-celular.png"><img src="../../../imagens/aplicacao/APP-15-previa-celular.png" alt="Prévia no celular" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

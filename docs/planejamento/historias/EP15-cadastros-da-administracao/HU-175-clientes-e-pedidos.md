@@ -7,14 +7,14 @@
 <!-- telas -->
 **Tela no protótipo:** A04 Clientes e pedidos
 
-<a href="../../../assets/telas/A04.png"><img src="../../../assets/telas/A04.png" alt="A04 · Clientes e pedidos" width="720"></a>
+<a href="../../../imagens/prototipo/A04.png"><img src="../../../imagens/prototipo/A04.png" alt="A04 · Clientes e pedidos" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): A04 Clientes e pedidos
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): A04 Clientes e pedidos
 
-<a href="../../../assets/telas/adm/A04.png"><img src="../../../assets/telas/adm/A04.png" alt="A04 · Clientes e pedidos (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/A04.png"><img src="../../../imagens/prototipo-administracao/A04.png" alt="A04 · Clientes e pedidos (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

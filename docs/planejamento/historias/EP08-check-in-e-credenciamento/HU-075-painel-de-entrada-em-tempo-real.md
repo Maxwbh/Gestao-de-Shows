@@ -7,14 +7,14 @@
 <!-- telas -->
 **Tela no protótipo:** P05 Portaria
 
-<a href="../../../assets/telas/P05.png"><img src="../../../assets/telas/P05.png" alt="P05 · Visão geral: contagem por sessão" width="720"></a>
+<a href="../../../imagens/prototipo/P05.png"><img src="../../../imagens/prototipo/P05.png" alt="P05 · Visão geral: contagem por sessão" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): na aba `Portaria` do painel, por sessão: válidos (ingressos emitidos e aptos), presentes, ainda não entraram e recusas à parte (falhas de conexão não contam como recusa), com "Atualizado às hh:mm". As entradas vêm da tela de check-in, ainda a fazer.
 
-<a href="../../../assets/app/APP-46-portaria.png"><img src="../../../assets/app/APP-46-portaria.png" alt="Portaria na aplicação" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-46-portaria.png"><img src="../../../imagens/aplicacao/APP-46-portaria.png" alt="Portaria na aplicação" width="720"></a>
 <!-- /app -->
 
 > A contagem básica por sessão entrou no MVP (usuário, 04/12/2026). Portões, gráfico por horário e painel completo ficam para a Release 2.

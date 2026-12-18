@@ -7,14 +7,14 @@
 <!-- telas -->
 **Tela no protótipo:** S06 Equipe
 
-<a href="../../../assets/telas/S06.png"><img src="../../../assets/telas/S06.png" alt="S06 · Equipe" width="720"></a>
+<a href="../../../imagens/prototipo/S06.png"><img src="../../../imagens/prototipo/S06.png" alt="S06 · Equipe" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S06 Equipe e convites
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): S06 Equipe e convites
 
-<a href="../../../assets/telas/adm/S06.png"><img src="../../../assets/telas/adm/S06.png" alt="S06 · Equipe e convites (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/S06.png"><img src="../../../imagens/prototipo-administracao/S06.png" alt="S06 · Equipe e convites (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

@@ -7,18 +7,18 @@
 <!-- telas -->
 **Tela no protótipo:** B01 Eventos
 
-<a href="../../../assets/telas/B01.png"><img src="../../../assets/telas/B01.png" alt="B01 · Eventos (comprador logado)" width="720"></a>
+<a href="../../../imagens/prototipo/B01.png"><img src="../../../imagens/prototipo/B01.png" alt="B01 · Eventos (comprador logado)" width="720"></a>
 
-<a href="../../../assets/telas/B01-deslogado.png"><img src="../../../assets/telas/B01-deslogado.png" alt="B01 · Eventos para visitante" width="720"></a>
+<a href="../../../imagens/prototipo/B01-deslogado.png"><img src="../../../imagens/prototipo/B01-deslogado.png" alt="B01 · Eventos para visitante" width="720"></a>
 
-<a href="../../../assets/telas/B01-conta.png"><img src="../../../assets/telas/B01-conta.png" alt="B01 · Menu da conta" width="720"></a>
+<a href="../../../imagens/prototipo/B01-conta.png"><img src="../../../imagens/prototipo/B01-conta.png" alt="B01 · Menu da conta" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Vitrine em `/`: eventos publicados, públicos e com sessão futura, pela data da próxima sessão, com a capa. Sem busca nem filtros, como no MVP.
 
-<a href="../../../assets/app/APP-20-vitrine.png"><img src="../../../assets/app/APP-20-vitrine.png" alt="Vitrine" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-20-vitrine.png"><img src="../../../imagens/aplicacao/APP-20-vitrine.png" alt="Vitrine" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite** (usuário, 04/12/2026)

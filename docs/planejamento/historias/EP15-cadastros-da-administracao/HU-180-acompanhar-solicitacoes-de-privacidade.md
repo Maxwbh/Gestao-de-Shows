@@ -7,14 +7,14 @@
 <!-- telas -->
 **Tela no protótipo:** S08 Auditoria e LGPD
 
-<a href="../../../assets/telas/S08.png"><img src="../../../assets/telas/S08.png" alt="S08 · Auditoria e LGPD" width="720"></a>
+<a href="../../../imagens/prototipo/S08.png"><img src="../../../imagens/prototipo/S08.png" alt="S08 · Auditoria e LGPD" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S08 Auditoria e privacidade
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): S08 Auditoria e privacidade
 
-<a href="../../../assets/telas/adm/S08.png"><img src="../../../assets/telas/adm/S08.png" alt="S08 · Auditoria e privacidade (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/S08.png"><img src="../../../imagens/prototipo-administracao/S08.png" alt="S08 · Auditoria e privacidade (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

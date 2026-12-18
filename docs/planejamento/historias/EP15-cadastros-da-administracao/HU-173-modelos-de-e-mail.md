@@ -7,17 +7,17 @@
 <!-- telas -->
 **Tela no protótipo:** S05 Modelos de e-mail
 
-<a href="../../../assets/telas/S05.png"><img src="../../../assets/telas/S05.png" alt="S05 · Modelos de e-mail" width="720"></a>
+<a href="../../../imagens/prototipo/S05.png"><img src="../../../imagens/prototipo/S05.png" alt="S05 · Modelos de e-mail" width="720"></a>
 
-<a href="../../../assets/telas/S05-data-local.png"><img src="../../../assets/telas/S05-data-local.png" alt="S05 · Modelo "Data e local definidos (titulares de kit)"" width="720"></a>
-<a href="../../../assets/telas/S05-kit-aberta.png"><img src="../../../assets/telas/S05-kit-aberta.png" alt="S05 · Modelo "Venda de ingressos aberta (titulares de kit)"" width="720"></a>
+<a href="../../../imagens/prototipo/S05-data-local.png"><img src="../../../imagens/prototipo/S05-data-local.png" alt="S05 · Modelo "Data e local definidos (titulares de kit)"" width="720"></a>
+<a href="../../../imagens/prototipo/S05-kit-aberta.png"><img src="../../../imagens/prototipo/S05-kit-aberta.png" alt="S05 · Modelo "Venda de ingressos aberta (titulares de kit)"" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S05 Modelos de e-mail
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): S05 Modelos de e-mail
 
-<a href="../../../assets/telas/adm/S05.png"><img src="../../../assets/telas/adm/S05.png" alt="S05 · Modelos de e-mail (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/S05.png"><img src="../../../imagens/prototipo-administracao/S05.png" alt="S05 · Modelos de e-mail (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

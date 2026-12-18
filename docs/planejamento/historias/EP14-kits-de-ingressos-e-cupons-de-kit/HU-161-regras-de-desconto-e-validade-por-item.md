@@ -7,25 +7,25 @@
 <!-- telas -->
 **Tela no protótipo:** K02 Novo kit
 
-<a href="../../../assets/telas/K02.png"><img src="../../../assets/telas/K02.png" alt="K02 · Novo kit" width="720"></a>
+<a href="../../../imagens/prototipo/K02.png"><img src="../../../imagens/prototipo/K02.png" alt="K02 · Novo kit" width="720"></a>
 
-<a href="../../../assets/telas/K02-datas-invertidas.png"><img src="../../../assets/telas/K02-datas-invertidas.png" alt="K02 · Datas invertidas: erro no campo e composição preservada" width="720"></a>
+<a href="../../../imagens/prototipo/K02-datas-invertidas.png"><img src="../../../imagens/prototipo/K02-datas-invertidas.png" alt="K02 · Datas invertidas: erro no campo e composição preservada" width="720"></a>
 
-<a href="../../../assets/telas/K02-ilimitado.png"><img src="../../../assets/telas/K02-ilimitado.png" alt="K02 · Novo kit com cupom de 100% (5 usos) e cupom de 10% com usos ilimitados" width="720"></a>
+<a href="../../../imagens/prototipo/K02-ilimitado.png"><img src="../../../imagens/prototipo/K02-ilimitado.png" alt="K02 · Novo kit com cupom de 100% (5 usos) e cupom de 10% com usos ilimitados" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): K01 Kits do evento
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): K01 Kits do evento
 
-<a href="../../../assets/telas/adm/K01.png"><img src="../../../assets/telas/adm/K01.png" alt="K01 · Kits do evento (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/K01.png"><img src="../../../imagens/prototipo-administracao/K01.png" alt="K01 · Kits do evento (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 
 <!-- app -->
 **Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): cada linha da composição tem os usos (ou ilimitado) e o tipo: percentual de 1 a 100, R$ por ingresso ou a definir, com a prévia "Inteira R$ 50,00 → paga R$ 40,00 por uso". O período de uso dos cupons é "Até o fim da venda de ingressos" (padrão) ou início e/ou fim, gravado em cada item (até, de … a … ou a partir de); fim antes do início, ou depois da última sessão, é recusado, e a lista "Para salvar, corrija:" reúne os erros. Os cupons gerados só valem na Inteira.
 
-<a href="../../../assets/app/APP-53-kit-novo.png"><img src="../../../assets/app/APP-53-kit-novo.png" alt="Composição e validade na aplicação" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-53-kit-novo.png"><img src="../../../imagens/aplicacao/APP-53-kit-novo.png" alt="Composição e validade na aplicação" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

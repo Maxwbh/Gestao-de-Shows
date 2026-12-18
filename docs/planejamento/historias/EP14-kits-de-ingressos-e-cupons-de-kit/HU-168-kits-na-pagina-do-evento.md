@@ -7,26 +7,26 @@
 <!-- telas -->
 **Tela no protótipo:** K04 Kits na página do evento
 
-<a href="../../../assets/telas/K04.png"><img src="../../../assets/telas/K04.png" alt="K04 · Kits na página do evento" width="720"></a>
+<a href="../../../imagens/prototipo/K04.png"><img src="../../../imagens/prototipo/K04.png" alt="K04 · Kits na página do evento" width="720"></a>
 
-<a href="../../../assets/telas/K04-quantidade.png"><img src="../../../assets/telas/K04-quantidade.png" alt="K04 · Dois kits no mesmo pedido" width="720"></a>
+<a href="../../../imagens/prototipo/K04-quantidade.png"><img src="../../../imagens/prototipo/K04-quantidade.png" alt="K04 · Dois kits no mesmo pedido" width="720"></a>
 
-<a href="../../../assets/telas/K04-encerrada.png"><img src="../../../assets/telas/K04-encerrada.png" alt="K04 · Venda de kits encerrada" width="720"></a>
+<a href="../../../imagens/prototipo/K04-encerrada.png"><img src="../../../imagens/prototipo/K04-encerrada.png" alt="K04 · Venda de kits encerrada" width="720"></a>
 
-<a href="../../../assets/telas/K04-deslogado.png"><img src="../../../assets/telas/K04-deslogado.png" alt="K04 · Visitante: entrar ou criar conta para comprar o kit" width="720"></a>
+<a href="../../../imagens/prototipo/K04-deslogado.png"><img src="../../../imagens/prototipo/K04-deslogado.png" alt="K04 · Visitante: entrar ou criar conta para comprar o kit" width="720"></a>
 
-<a href="../../../assets/telas/K04-regras.png"><img src="../../../assets/telas/K04-regras.png" alt="K04 · Aceite das regras do kit antes de pagar" width="720"></a>
+<a href="../../../imagens/prototipo/K04-regras.png"><img src="../../../imagens/prototipo/K04-regras.png" alt="K04 · Aceite das regras do kit antes de pagar" width="720"></a>
 
-<a href="../../../assets/telas/K04-idealizado.png"><img src="../../../assets/telas/K04-idealizado.png" alt="K04 · Kits na página com Data e local a definir" width="720"></a>
+<a href="../../../imagens/prototipo/K04-idealizado.png"><img src="../../../imagens/prototipo/K04-idealizado.png" alt="K04 · Kits na página com Data e local a definir" width="720"></a>
 
-<a href="../../../assets/telas/K04-idealizado-regras.png"><img src="../../../assets/telas/K04-idealizado-regras.png" alt="K04 · Aceite com data e local ainda não definidos" width="720"></a>
+<a href="../../../imagens/prototipo/K04-idealizado-regras.png"><img src="../../../imagens/prototipo/K04-idealizado-regras.png" alt="K04 · Aceite com data e local ainda não definidos" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): seção "Kits e pacotes" na página do evento com preço, cupons e usos, economia sobre a Inteira (só com ingresso cadastrado), janela de uso, "O kit não reserva lugar" e quantos restam; esgotado, fora do período ou venda fechada em texto. `Comprar kit` leva ao login e volta ao kit; a tela de compra tem quantidade (até 10 e até o estoque), total, aceite das regras (com "Data e local ainda não definidos" sem sessão) e os dados da conta. Pagamento só por Pix por enquanto.
 
-<a href="../../../assets/app/APP-57-kits-na-pagina.png"><img src="../../../assets/app/APP-57-kits-na-pagina.png" alt="Kits na página do evento" width="720"></a> <a href="../../../assets/app/APP-58-comprar-kit.png"><img src="../../../assets/app/APP-58-comprar-kit.png" alt="Comprar kit" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-57-kits-na-pagina.png"><img src="../../../imagens/aplicacao/APP-57-kits-na-pagina.png" alt="Kits na página do evento" width="720"></a> <a href="../../../imagens/aplicacao/APP-58-comprar-kit.png"><img src="../../../imagens/aplicacao/APP-58-comprar-kit.png" alt="Comprar kit" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

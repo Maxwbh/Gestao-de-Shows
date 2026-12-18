@@ -7,14 +7,14 @@
 <!-- telas -->
 **Tela no protótipo:** E05 Adiar evento
 
-<a href="../../../assets/telas/E05.png"><img src="../../../assets/telas/E05.png" alt="E05 · Adiar evento" width="720"></a>
+<a href="../../../imagens/prototipo/E05.png"><img src="../../../imagens/prototipo/E05.png" alt="E05 · Adiar evento" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): E05 Adiar ou cancelar
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): E05 Adiar ou cancelar
 
-<a href="../../../assets/telas/adm/E05.png"><img src="../../../assets/telas/adm/E05.png" alt="E05 · Adiar ou cancelar (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/E05.png"><img src="../../../imagens/prototipo-administracao/E05.png" alt="E05 · Adiar ou cancelar (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

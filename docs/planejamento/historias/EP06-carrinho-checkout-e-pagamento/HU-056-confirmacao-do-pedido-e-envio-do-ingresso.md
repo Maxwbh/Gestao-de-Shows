@@ -7,21 +7,21 @@
 <!-- app -->
 **Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Depois da confirmação, o worker emite cada ingresso com código curto e QR assinado (HMAC; QR adulterado é recusado) e manda um e-mail por participante, com o PDF anexo e um link assinado que abre só aquele ingresso, sem conta. A tela Ingresso para entrada mostra situação, QR, código curto, dados da sessão, ‹ 1 de 3 › para o comprador e `Baixar PDF`. O PDF é gerado na hora, não fica guardado. Cópia offline no aparelho e carteira digital ficam para depois.
 
-<a href="../../../assets/app/APP-31-celular-ingresso.png"><img src="../../../assets/app/APP-31-celular-ingresso.png" alt="Ingresso para entrada no celular" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-31-celular-ingresso.png"><img src="../../../imagens/aplicacao/APP-31-celular-ingresso.png" alt="Ingresso para entrada no celular" width="720"></a>
 <!-- /app -->
 
 <!-- telas -->
 **Tela no protótipo:** B09 Ingresso para entrada
 
-<a href="../../../assets/telas/B09.png"><img src="../../../assets/telas/B09.png" alt="B09 · Ingresso para entrada (1 de 3)" width="720"></a>
+<a href="../../../imagens/prototipo/B09.png"><img src="../../../imagens/prototipo/B09.png" alt="B09 · Ingresso para entrada (1 de 3)" width="720"></a>
 
-<a href="../../../assets/telas/B09-meia.png"><img src="../../../assets/telas/B09-meia.png" alt="B09 · Ingresso de Meia com aviso do documento" width="720"></a>
+<a href="../../../imagens/prototipo/B09-meia.png"><img src="../../../imagens/prototipo/B09-meia.png" alt="B09 · Ingresso de Meia com aviso do documento" width="720"></a>
 
-<a href="../../../assets/telas/B09-usado.png"><img src="../../../assets/telas/B09-usado.png" alt="B09 · Ingresso usado" width="720"></a>
+<a href="../../../imagens/prototipo/B09-usado.png"><img src="../../../imagens/prototipo/B09-usado.png" alt="B09 · Ingresso usado" width="720"></a>
 
-<a href="../../../assets/telas/B09-cancelado.png"><img src="../../../assets/telas/B09-cancelado.png" alt="B09 · Ingresso cancelado, sem QR Code" width="720"></a>
+<a href="../../../imagens/prototipo/B09-cancelado.png"><img src="../../../imagens/prototipo/B09-cancelado.png" alt="B09 · Ingresso cancelado, sem QR Code" width="720"></a>
 
-<a href="../../../assets/telas/B09-offline.png"><img src="../../../assets/telas/B09-offline.png" alt="B09 · Ingresso para entrada sem internet (salvo no aparelho)" width="720"></a>
+<a href="../../../imagens/prototipo/B09-offline.png"><img src="../../../imagens/prototipo/B09-offline.png" alt="B09 · Ingresso para entrada sem internet (salvo no aparelho)" width="720"></a>
 
 <!-- /telas -->
 

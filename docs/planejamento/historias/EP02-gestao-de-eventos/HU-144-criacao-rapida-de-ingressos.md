@@ -7,17 +7,17 @@
 <!-- telas -->
 **Tela no protótipo:** T04 Assistente ⓷ Ingressos
 
-<a href="../../../assets/telas/T04.png"><img src="../../../assets/telas/T04.png" alt="T04 · Assistente ⓷ Ingressos" width="720"></a>
+<a href="../../../imagens/prototipo/T04.png"><img src="../../../imagens/prototipo/T04.png" alt="T04 · Assistente ⓷ Ingressos" width="720"></a>
 
-<a href="../../../assets/telas/T04-lista.png"><img src="../../../assets/telas/T04-lista.png" alt="T04-lista · Ingressos do evento (lista)" width="720"></a>
+<a href="../../../imagens/prototipo/T04-lista.png"><img src="../../../imagens/prototipo/T04-lista.png" alt="T04-lista · Ingressos do evento (lista)" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Modelos Gratuito, Inteira + Meia e Só inteira: preenchem o formulário e nada é salvo sem Salvar ingresso. Em 10/12/2026: a etapa começa com `Configurar ingressos` ou `Configurar depois`; cada modelo diz o que carrega; o formulário mostra o essencial e o resto fica em Mais opções; com o formulário aberto, o botão principal é `Salvar ingresso e continuar`.
 
-<a href="../../../assets/app/APP-08-ingresso-modelo.png"><img src="../../../assets/app/APP-08-ingresso-modelo.png" alt="Modelo Inteira + Meia aplicado" width="720"></a>
-<a href="../../../assets/app/APP-32-ingresso-agora-ou-depois.png"><img src="../../../assets/app/APP-32-ingresso-agora-ou-depois.png" alt="Configurar ingressos ou Configurar depois" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-08-ingresso-modelo.png"><img src="../../../imagens/aplicacao/APP-08-ingresso-modelo.png" alt="Modelo Inteira + Meia aplicado" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-32-ingresso-agora-ou-depois.png"><img src="../../../imagens/aplicacao/APP-32-ingresso-agora-ou-depois.png" alt="Configurar ingressos ou Configurar depois" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

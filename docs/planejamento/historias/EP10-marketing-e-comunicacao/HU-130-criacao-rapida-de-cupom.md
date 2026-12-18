@@ -7,24 +7,24 @@
 <!-- telas -->
 **Tela no protótipo:** C02 Cupom rápido · C04 Cupom criado
 
-<a href="../../../assets/telas/C02.png"><img src="../../../assets/telas/C02.png" alt="C02 · Cupom rápido" width="720"></a>
+<a href="../../../imagens/prototipo/C02.png"><img src="../../../imagens/prototipo/C02.png" alt="C02 · Cupom rápido" width="720"></a>
 
-<a href="../../../assets/telas/C04.png"><img src="../../../assets/telas/C04.png" alt="C04 · Cupom criado" width="720"></a>
+<a href="../../../imagens/prototipo/C04.png"><img src="../../../imagens/prototipo/C04.png" alt="C04 · Cupom criado" width="720"></a>
 
-<a href="../../../assets/telas/T05-cupom.png"><img src="../../../assets/telas/T05-cupom.png" alt="T05-cupom · Novo cupom com "Vale para"" width="720"></a>
+<a href="../../../imagens/prototipo/T05-cupom.png"><img src="../../../imagens/prototipo/T05-cupom.png" alt="T05-cupom · Novo cupom com "Vale para"" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Cupom de lançamento aberto pela revisão, com o evento já escolhido: código com `Gerar código`, desconto em % ou R$ por ingresso, Vale para, e em "Mais opções" limite de usos e validade. Código único sem diferenciar maiúsculas. O resumo mostra o efeito em cada preço; a revisão e a prévia aplicam o desconto só no tipo escolhido. Faltam a lista geral de cupons e o link com cupom aplicado ([HU-134](HU-134-link-com-cupom-aplicado.md)).
 
-<a href="../../../assets/app/APP-13-cupom.png"><img src="../../../assets/app/APP-13-cupom.png" alt="Novo cupom de lançamento" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-13-cupom.png"><img src="../../../imagens/aplicacao/APP-13-cupom.png" alt="Novo cupom de lançamento" width="720"></a>
 <!-- /app -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): C01 Cupons promocionais
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): C01 Cupons promocionais
 
-<a href="../../../assets/telas/adm/C01.png"><img src="../../../assets/telas/adm/C01.png" alt="C01 · Cupons promocionais (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/C01.png"><img src="../../../imagens/prototipo-administracao/C01.png" alt="C01 · Cupons promocionais (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

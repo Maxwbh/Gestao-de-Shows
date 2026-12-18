@@ -195,13 +195,13 @@ python3 docs/planejamento/modelo-de-dados/gerar_uml_classes.py
 cd docs/planejamento/uml && java -jar plantuml.jar -tsvg -charset UTF-8 -o ../svg puml/*.puml
 ```
 
-4. Atualize os quadros do canvas (`prototipo/DER.dc.html`, `prototipo/UML*.dc.html` e `prototipo/canvas.json`):
+4. Atualize os quadros do canvas (`prototipo/canvas/DER.dc.html`, `prototipo/canvas/UML*.dc.html` e `prototipo/canvas/canvas.json`):
 
 ```bash
 python3 docs/planejamento/uml/gerar_quadros.py
 ```
 
-5. Para publicar no canvas: o canvas só mostra imagens **enviadas como assets**, pelo endereço `/_blob/<id>` que o envio devolve (um caminho de arquivo não carrega). Envie os SVGs e os PNGs do DER que mudaram, anote os endereços novos em [`prototipo/canvas-assets.json`](../../../prototipo/canvas-assets.json) e gere as cópias para a publicação:
+5. Para publicar no canvas: o canvas só mostra imagens **enviadas como assets**, pelo endereço `/_blob/<id>` que o envio devolve (um caminho de arquivo não carrega). Envie os SVGs e os PNGs do DER que mudaram, anote os endereços novos em [`prototipo/canvas/canvas-assets.json`](../../../prototipo/canvas/canvas-assets.json) e gere as cópias para a publicação:
 
 ```bash
 python3 docs/planejamento/uml/gerar_quadros.py --canvas <pasta project/ da publicação>

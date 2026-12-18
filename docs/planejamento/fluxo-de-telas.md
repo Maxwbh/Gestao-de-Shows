@@ -363,7 +363,7 @@ flowchart TD
 
 **Faixas de desconto** (C05, usuário, 09/12/2026): os primeiros usos do cupom podem ter outro desconto, por exemplo DESCONTO100 com 100% nos 2 primeiros usos e 20% nos demais. As faixas contam em todas as compras, e um uso devolvido libera a vaga. Valem para desconto por ingresso; com "R$ por pedido" o cupom tem um só desconto. Se o limite total for menor que a soma das faixas, a tela avisa ([HU-132](historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md)).
 
-<a href="../assets/telas/C05.png"><img src="../assets/telas/C05.png" alt="C05 · Cupom com faixa: 100% nos 2 primeiros usos, depois 20%" width="720"></a>
+<a href="../imagens/prototipo/C05.png"><img src="../imagens/prototipo/C05.png" alt="C05 · Cupom com faixa: 100% nos 2 primeiros usos, depois 20%" width="720"></a>
 
 ### C04 · Cupom criado
 
@@ -593,7 +593,7 @@ O carrinho é um por conta. **Adicionar ao carrinho** em qualquer sessão da vit
 | Falta aceitar política | "Marque o aceite desta política." em cada política não marcada |
 | Pronto para pagar | Total, Pix ou cartão, e a reserva de 5 min dos lugares de todas as sessões |
 
-<a href="../assets/telas/B10.png"><img src="../assets/telas/B10.png" alt="B10 · Carrinho com Festival e Recital, três cupons e duas políticas" width="720"></a>
+<a href="../imagens/prototipo/B10.png"><img src="../imagens/prototipo/B10.png" alt="B10 · Carrinho com Festival e Recital, três cupons e duas políticas" width="720"></a>
 
 ### B09 · Ingresso para entrada (HU-056)
 

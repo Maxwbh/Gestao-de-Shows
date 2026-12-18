@@ -9,15 +9,15 @@
 <!-- telas -->
 **Tela no protótipo:** T04-lista Ingressos do evento (lista)
 
-<a href="../../../assets/telas/T04-lista.png"><img src="../../../assets/telas/T04-lista.png" alt="T04-lista · Ingressos do evento (lista)" width="720"></a>
+<a href="../../../imagens/prototipo/T04-lista.png"><img src="../../../imagens/prototipo/T04-lista.png" alt="T04-lista · Ingressos do evento (lista)" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Etapa 3 Ingresso: lista com criar, editar, duplicar, excluir (sem vendas) e reordenar; quantidade por sessão limitada à capacidade; período de vendas; visível ou oculto; resumo por sessão. Os status Em breve, Vendas encerradas e Esgotado dependem da página do evento, ainda não pronta.
 
-<a href="../../../assets/app/APP-08-ingresso-modelo.png"><img src="../../../assets/app/APP-08-ingresso-modelo.png" alt="Etapa Ingresso com o modelo Inteira + Meia" width="720"></a>
-<a href="../../../assets/app/APP-09-ingresso-erros.png"><img src="../../../assets/app/APP-09-ingresso-erros.png" alt="Etapa Ingresso com erros" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-08-ingresso-modelo.png"><img src="../../../imagens/aplicacao/APP-08-ingresso-modelo.png" alt="Etapa Ingresso com o modelo Inteira + Meia" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-09-ingresso-erros.png"><img src="../../../imagens/aplicacao/APP-09-ingresso-erros.png" alt="Etapa Ingresso com erros" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

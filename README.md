@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/banner-escuro.svg">
-  <img src="docs/assets/readme/banner-claro.svg" alt="Gestão de Shows: venda de ingressos, kits e check-in para uma produtora" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/readme/banner-escuro.svg">
+  <img src="docs/imagens/readme/banner-claro.svg" alt="Gestão de Shows: venda de ingressos, kits e check-in para uma produtora" width="100%">
 </picture>
 
 # Gestão de Shows
@@ -56,6 +56,17 @@ O backend é um **monólito modular em Django**, com PostgreSQL, templates Djang
 | **1 · MVP em desenvolvimento** | Cadastro, venda de kits e ingressos, pagamentos, emissão e portaria. |
 | **2 · Operação profissional** | Boleto, transferência de ingresso, fila virtual e conciliação bancária. |
 | **3 · Mapa e setores** | Mapa do espaço, setores, lugares numerados e lista de espera. |
+
+## Estrutura do repositório
+
+| Pasta | O que é |
+|---|---|
+| [`app/`](app/) | A aplicação Django (código, templates, testes) |
+| [`docs/planejamento/`](docs/planejamento/) | Visão do produto, HUs, requisitos, arquitetura, modelo de dados, UML, plano e revisões |
+| [`docs/aplicacao/`](docs/aplicacao/README.md) | O que já foi desenvolvido, com as telas reais e o script que as captura |
+| [`docs/imagens/`](docs/imagens/README.md) | Todas as imagens: telas reais (`aplicacao/`), telas do protótipo (`prototipo/`, `prototipo-administracao/`) e as do README |
+| [`prototipo/`](prototipo/README.md) | Os três protótipos (canvas navegável, assistente autônomo e demonstração da administração) e os scripts de captura |
+| [`marca/`](marca/) | Kit de marca M&S do Brasil v0.7 |
 
 ## Identidade visual
 

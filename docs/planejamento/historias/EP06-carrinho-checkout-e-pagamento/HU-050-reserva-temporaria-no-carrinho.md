@@ -7,26 +7,26 @@
 <!-- telas -->
 **Tela no protótipo:** S03 Regras de venda
 
-<a href="../../../assets/telas/S03.png"><img src="../../../assets/telas/S03.png" alt="S03 · Regras de venda" width="720"></a>
+<a href="../../../imagens/prototipo/S03.png"><img src="../../../imagens/prototipo/S03.png" alt="S03 · Regras de venda" width="720"></a>
 
-<a href="../../../assets/telas/K06-participantes.png"><img src="../../../assets/telas/K06-participantes.png" alt="K06 · Lugares reservados com contador" width="720"></a>
+<a href="../../../imagens/prototipo/K06-participantes.png"><img src="../../../imagens/prototipo/K06-participantes.png" alt="K06 · Lugares reservados com contador" width="720"></a>
 
-<a href="../../../assets/telas/B10.png"><img src="../../../assets/telas/B10.png" alt="B10 · Carrinho com ingressos do Festival e do Recital, um só pagamento" width="720"></a>
+<a href="../../../imagens/prototipo/B10.png"><img src="../../../imagens/prototipo/B10.png" alt="B10 · Carrinho com ingressos do Festival e do Recital, um só pagamento" width="720"></a>
 
-<a href="../../../assets/telas/B10-politica.png"><img src="../../../assets/telas/B10-politica.png" alt="B10-politica · Aceite da política de cada evento do pedido" width="720"></a>
+<a href="../../../imagens/prototipo/B10-politica.png"><img src="../../../imagens/prototipo/B10-politica.png" alt="B10-politica · Aceite da política de cada evento do pedido" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Carrinho do visitante (na sessão do navegador) e da conta, sem reservar lugar. `Continuar` reserva todos os ingressos de uma vez pelo prazo das regras de venda (5 min por padrão), com contagem regressiva; `Voltar ao carrinho` desfaz a reserva. O worker expira reservas e Pix vencidos a cada minuto e a tela mostra "Sua reserva expirou", com a opção de pôr os ingressos de novo no carrinho.
 
-<a href="../../../assets/app/APP-23-carrinho-com-cupom.png"><img src="../../../assets/app/APP-23-carrinho-com-cupom.png" alt="Carrinho com cupom" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-23-carrinho-com-cupom.png"><img src="../../../imagens/aplicacao/APP-23-carrinho-com-cupom.png" alt="Carrinho com cupom" width="720"></a>
 <!-- /app -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S03 Regras de venda
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): S03 Regras de venda
 
-<a href="../../../assets/telas/adm/S03.png"><img src="../../../assets/telas/adm/S03.png" alt="S03 · Regras de venda (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/S03.png"><img src="../../../imagens/prototipo-administracao/S03.png" alt="S03 · Regras de venda (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

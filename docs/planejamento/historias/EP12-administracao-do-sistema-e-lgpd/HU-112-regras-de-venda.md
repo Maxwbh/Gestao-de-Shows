@@ -7,14 +7,14 @@
 <!-- telas -->
 **Tela no protótipo:** S03 Regras de venda
 
-<a href="../../../assets/telas/S03.png"><img src="../../../assets/telas/S03.png" alt="S03 · Regras de venda" width="720"></a>
+<a href="../../../imagens/prototipo/S03.png"><img src="../../../imagens/prototipo/S03.png" alt="S03 · Regras de venda" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S03 Regras de venda
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): S03 Regras de venda
 
-<a href="../../../assets/telas/adm/S03.png"><img src="../../../assets/telas/adm/S03.png" alt="S03 · Regras de venda (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/S03.png"><img src="../../../imagens/prototipo-administracao/S03.png" alt="S03 · Regras de venda (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

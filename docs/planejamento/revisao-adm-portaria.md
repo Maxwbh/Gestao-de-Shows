@@ -40,4 +40,4 @@ O operador valida ingressos; o responsável pela portaria prepara a equipe, acom
 
 A preparação da equipe, a leitura, a busca manual, a conferência de meia e a contagem básica por sessão integram o MVP. Painel completo, reversão, relatórios avançados e sincronização offline seguem na Release 2.
 
-Revisão baseada nas [HUs](historias/README.md) e no [protótipo P01–P03](../../prototipo/Portaria.dc.html). Os cenários acima são critérios propostos para homologação funcional.
+Revisão baseada nas [HUs](historias/README.md) e no [protótipo P01–P03](../../prototipo/canvas/Portaria.dc.html). Os cenários acima são critérios propostos para homologação funcional.

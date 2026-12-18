@@ -7,20 +7,20 @@
 <!-- telas -->
 **Tela no protótipo:** S07 Perfis de acesso
 
-<a href="../../../assets/telas/S07.png"><img src="../../../assets/telas/S07.png" alt="S07 · Perfis de acesso" width="720"></a>
+<a href="../../../imagens/prototipo/S07.png"><img src="../../../imagens/prototipo/S07.png" alt="S07 · Perfis de acesso" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Perfis do painel: Administrador e Produtor criam e editam eventos; Financeiro, Portaria, membros suspensos e compradores recebem acesso negado; o membro só vê os eventos permitidos. A gestão da equipe ainda não está pronta. Acesso negado mostra a página do sistema (17/12/2026), com o e-mail de quem entrou e a orientação de pedir ao administrador da equipe.
 
-<a href="../../../assets/app/APP-65-acesso-negado.png"><img src="../../../assets/app/APP-65-acesso-negado.png" alt="Acesso negado para o perfil Portaria no painel de eventos" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-65-acesso-negado.png"><img src="../../../imagens/aplicacao/APP-65-acesso-negado.png" alt="Acesso negado para o perfil Portaria no painel de eventos" width="720"></a>
 <!-- /app -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S07 Perfis de acesso
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): S07 Perfis de acesso
 
-<a href="../../../assets/telas/adm/S07.png"><img src="../../../assets/telas/adm/S07.png" alt="S07 · Perfis de acesso (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/S07.png"><img src="../../../imagens/prototipo-administracao/S07.png" alt="S07 · Perfis de acesso (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

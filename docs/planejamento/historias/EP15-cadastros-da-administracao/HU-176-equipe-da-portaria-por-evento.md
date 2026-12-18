@@ -7,29 +7,29 @@
 <!-- telas -->
 **Tela no protótipo:** E06 Equipe da portaria
 
-<a href="../../../assets/telas/E06.png"><img src="../../../assets/telas/E06.png" alt="E06 · Equipe da portaria" width="720"></a>
+<a href="../../../imagens/prototipo/E06.png"><img src="../../../imagens/prototipo/E06.png" alt="E06 · Equipe da portaria" width="720"></a>
 
-<a href="../../../assets/telas/P04.png"><img src="../../../assets/telas/P04.png" alt="P04 · Confirmar sessão" width="720"></a>
+<a href="../../../imagens/prototipo/P04.png"><img src="../../../imagens/prototipo/P04.png" alt="P04 · Confirmar sessão" width="720"></a>
 
-<a href="../../../assets/telas/P06.png"><img src="../../../assets/telas/P06.png" alt="P06 · Equipe: ativos, revogados e validade" width="720"></a>
+<a href="../../../imagens/prototipo/P06.png"><img src="../../../imagens/prototipo/P06.png" alt="P06 · Equipe: ativos, revogados e validade" width="720"></a>
 
-<a href="../../../assets/telas/P08.png"><img src="../../../assets/telas/P08.png" alt="P08 · Testar leitor (modo de teste)" width="720"></a>
+<a href="../../../imagens/prototipo/P08.png"><img src="../../../imagens/prototipo/P08.png" alt="P08 · Testar leitor (modo de teste)" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): E06 Equipe da portaria · P01 Check-in
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): E06 Equipe da portaria · P01 Check-in
 
-<a href="../../../assets/telas/adm/E06.png"><img src="../../../assets/telas/adm/E06.png" alt="E06 · Equipe da portaria (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/E06.png"><img src="../../../imagens/prototipo-administracao/E06.png" alt="E06 · Equipe da portaria (administracao.html)" width="720"></a>
 
-<a href="../../../assets/telas/adm/P01.png"><img src="../../../assets/telas/adm/P01.png" alt="P01 · Check-in (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/P01.png"><img src="../../../imagens/prototipo-administracao/P01.png" alt="P01 · Check-in (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 
 <!-- app -->
 **Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): aba `Portaria` do painel do evento, para Administrador e Produtor. Adiciona à equipe do evento quem tem o perfil Portaria, com o portão opcional, e mostra cada acesso como Ativo (com a validade), Expirado ou Revogado (com quem revogou). O acesso termina 24 h depois do término da última sessão (ou do início, sem término) e acompanha mudanças nas sessões. `Revogar` e adicionar vão para a auditoria; revogado pode ser readicionado. A aba também mostra a entrada por sessão ([HU-075](../EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md)) e as ocorrências. A aba tem o QR e o link da tela de check-in. Na tela, o acesso é conferido a cada leitura: revogado ou expirado bloqueia na hora ("Seu acesso foi revogado. Fale com o responsável."); quem tem o perfil Portaria entra direto no check-in depois do login. `Testar leitor` simula válido, já utilizado, outra sessão e meia, e lê um ingresso real sem gravar nada nem contar presença.
 
-<a href="../../../assets/app/APP-46-portaria.png"><img src="../../../assets/app/APP-46-portaria.png" alt="Portaria na aplicação" width="720"></a> <a href="../../../assets/app/APP-52-checkin-teste.png"><img src="../../../assets/app/APP-52-checkin-teste.png" alt="Teste do leitor" width="260"></a>
+<a href="../../../imagens/aplicacao/APP-46-portaria.png"><img src="../../../imagens/aplicacao/APP-46-portaria.png" alt="Portaria na aplicação" width="720"></a> <a href="../../../imagens/aplicacao/APP-52-checkin-teste.png"><img src="../../../imagens/aplicacao/APP-52-checkin-teste.png" alt="Teste do leitor" width="260"></a>
 <!-- /app -->
 
 **Critérios de aceite**

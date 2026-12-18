@@ -7,29 +7,29 @@
 <!-- telas -->
 **Tela no protótipo:** K06 Compra de ingressos
 
-<a href="../../../assets/telas/K06.png"><img src="../../../assets/telas/K06.png" alt="K06 · Comprar com cupom do kit" width="720"></a>
+<a href="../../../imagens/prototipo/K06.png"><img src="../../../imagens/prototipo/K06.png" alt="K06 · Comprar com cupom do kit" width="720"></a>
 
-<a href="../../../assets/telas/K07-meia.png"><img src="../../../assets/telas/K07-meia.png" alt="K07 · Cupom de kit na Meia: Cupom não disponível para esta compra" width="720"></a>
+<a href="../../../imagens/prototipo/K07-meia.png"><img src="../../../imagens/prototipo/K07-meia.png" alt="K07 · Cupom de kit na Meia: Cupom não disponível para esta compra" width="720"></a>
 
-<a href="../../../assets/telas/K07-deslogado.png"><img src="../../../assets/telas/K07-deslogado.png" alt="K07 · Cupom do link guardado no carrinho até entrar" width="720"></a>
+<a href="../../../imagens/prototipo/K07-deslogado.png"><img src="../../../imagens/prototipo/K07-deslogado.png" alt="K07 · Cupom do link guardado no carrinho até entrar" width="720"></a>
 
-<a href="../../../assets/telas/K06-gratuito.png"><img src="../../../assets/telas/K06-gratuito.png" alt="K06 · Total R$ 0,00: Confirmar ingresso" width="720"></a>
+<a href="../../../imagens/prototipo/K06-gratuito.png"><img src="../../../imagens/prototipo/K06-gratuito.png" alt="K06 · Total R$ 0,00: Confirmar ingresso" width="720"></a>
 
-<a href="../../../assets/telas/K06-varios-cupons.png"><img src="../../../assets/telas/K06-varios-cupons.png" alt="K06 · 3 Inteiras com o mesmo cupom de 100%; total R$ 0,00" width="720"></a>
+<a href="../../../imagens/prototipo/K06-varios-cupons.png"><img src="../../../imagens/prototipo/K06-varios-cupons.png" alt="K06 · 3 Inteiras com o mesmo cupom de 100%; total R$ 0,00" width="720"></a>
 
-<a href="../../../assets/telas/K06-esgotado.png"><img src="../../../assets/telas/K06-esgotado.png" alt="K06 · Sábado esgotado, sugestão de domingo" width="720"></a>
+<a href="../../../imagens/prototipo/K06-esgotado.png"><img src="../../../imagens/prototipo/K06-esgotado.png" alt="K06 · Sábado esgotado, sugestão de domingo" width="720"></a>
 
-<a href="../../../assets/telas/K06-confirmado.png"><img src="../../../assets/telas/K06-confirmado.png" alt="K06 · Compra confirmada: Ver meus ingressos" width="720"></a>
+<a href="../../../imagens/prototipo/K06-confirmado.png"><img src="../../../imagens/prototipo/K06-confirmado.png" alt="K06 · Compra confirmada: Ver meus ingressos" width="720"></a>
 
-<a href="../../../assets/telas/K06-visitante.png"><img src="../../../assets/telas/K06-visitante.png" alt="K06 · Carrinho do visitante: cupom e continuar pedem login" width="720"></a>
+<a href="../../../imagens/prototipo/K06-visitante.png"><img src="../../../imagens/prototipo/K06-visitante.png" alt="K06 · Carrinho do visitante: cupom e continuar pedem login" width="720"></a>
 
-<a href="../../../assets/telas/K06-cinco.png"><img src="../../../assets/telas/K06-cinco.png" alt="K06 · 5 ingressos com 2 cupons: 100% em 3 Inteiras, 20% em 1 e 1 sem cupom; total R$ 144,00" width="720"></a>
+<a href="../../../imagens/prototipo/K06-cinco.png"><img src="../../../imagens/prototipo/K06-cinco.png" alt="K06 · 5 ingressos com 2 cupons: 100% em 3 Inteiras, 20% em 1 e 1 sem cupom; total R$ 144,00" width="720"></a>
 
-<a href="../../../assets/telas/K06-sem-usos.png"><img src="../../../assets/telas/K06-sem-usos.png" alt="K06 · Cupom de kit sem usos restantes" width="720"></a>
+<a href="../../../imagens/prototipo/K06-sem-usos.png"><img src="../../../imagens/prototipo/K06-sem-usos.png" alt="K06 · Cupom de kit sem usos restantes" width="720"></a>
 
-<a href="../../../assets/telas/K06-outro-evento.png"><img src="../../../assets/telas/K06-outro-evento.png" alt="K06 · Cupom de outro evento recusado" width="720"></a>
+<a href="../../../imagens/prototipo/K06-outro-evento.png"><img src="../../../imagens/prototipo/K06-outro-evento.png" alt="K06 · Cupom de outro evento recusado" width="720"></a>
 
-<a href="../../../assets/telas/K06-ultimo-uso.png"><img src="../../../assets/telas/K06-ultimo-uso.png" alt="K06 · Último uso usado em outro pedido: nada cobrado, ingresso sem o cupom" width="720"></a>
+<a href="../../../imagens/prototipo/K06-ultimo-uso.png"><img src="../../../imagens/prototipo/K06-ultimo-uso.png" alt="K06 · Último uso usado em outro pedido: nada cobrado, ingresso sem o cupom" width="720"></a>
 
 <!-- /telas -->
 

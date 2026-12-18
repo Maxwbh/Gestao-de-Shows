@@ -7,7 +7,7 @@
 <!-- telas -->
 **Tela no protótipo:** C02 Cupom rápido
 
-<a href="../../../assets/telas/C02.png"><img src="../../../assets/telas/C02.png" alt="C02 · Cupom rápido" width="720"></a>
+<a href="../../../imagens/prototipo/C02.png"><img src="../../../imagens/prototipo/C02.png" alt="C02 · Cupom rápido" width="720"></a>
 
 <!-- /telas -->
 

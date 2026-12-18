@@ -7,14 +7,14 @@
 <!-- telas -->
 **Tela no protótipo:** S04 Políticas e textos legais
 
-<a href="../../../assets/telas/S04.png"><img src="../../../assets/telas/S04.png" alt="S04 · Políticas e textos legais" width="720"></a>
+<a href="../../../imagens/prototipo/S04.png"><img src="../../../imagens/prototipo/S04.png" alt="S04 · Políticas e textos legais" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): S04 Políticas e textos
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): S04 Políticas e textos
 
-<a href="../../../assets/telas/adm/S04.png"><img src="../../../assets/telas/adm/S04.png" alt="S04 · Políticas e textos (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/S04.png"><img src="../../../imagens/prototipo-administracao/S04.png" alt="S04 · Políticas e textos (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

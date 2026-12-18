@@ -1,6 +1,6 @@
 # Revisão · ADM · Cadastro de Evento
 
-Revisão das [HUs](historias/README.md), do [fluxo de telas](fluxo-de-telas.md), do [assistente](../../prototipo/Assistente.dc.html), do [Painel do evento](../../prototipo/PainelEvento.dc.html) e da [Administração](../../prototipo/administracao.html). Situação em 04/12/2026. A homologação em navegador, com produtores e com o backend Django, é uma etapa posterior.
+Revisão das [HUs](historias/README.md), do [fluxo de telas](fluxo-de-telas.md), do [assistente](../../prototipo/canvas/Assistente.dc.html), do [Painel do evento](../../prototipo/canvas/PainelEvento.dc.html) e da [Administração](../../prototipo/administracao/administracao.html). Situação em 04/12/2026. A homologação em navegador, com produtores e com o backend Django, é uma etapa posterior.
 
 ## Escopo de referência
 

@@ -9,29 +9,29 @@
 <!-- telas -->
 **Tela no protótipo:** E03 Cortesias
 
-<a href="../../../assets/telas/E03.png"><img src="../../../assets/telas/E03.png" alt="E03 · Cortesias" width="720"></a>
+<a href="../../../imagens/prototipo/E03.png"><img src="../../../imagens/prototipo/E03.png" alt="E03 · Cortesias" width="720"></a>
 
-<a href="../../../assets/telas/E03-kit.png"><img src="../../../assets/telas/E03-kit.png" alt="E03 · Cortesia via kit sem cobrança" width="720"></a>
+<a href="../../../imagens/prototipo/E03-kit.png"><img src="../../../imagens/prototipo/E03-kit.png" alt="E03 · Cortesia via kit sem cobrança" width="720"></a>
 
-<a href="../../../assets/telas/C01-cortesia.png"><img src="../../../assets/telas/C01-cortesia.png" alt="C01 · Cupons de cortesia na lista de Cupons" width="720"></a>
+<a href="../../../imagens/prototipo/C01-cortesia.png"><img src="../../../imagens/prototipo/C01-cortesia.png" alt="C01 · Cupons de cortesia na lista de Cupons" width="720"></a>
 
-<a href="../../../assets/telas/K01-emitir.png"><img src="../../../assets/telas/K01-emitir.png" alt="K01 · Emitir kit sem cobrança para a conta do comprador" width="720"></a>
+<a href="../../../imagens/prototipo/K01-emitir.png"><img src="../../../imagens/prototipo/K01-emitir.png" alt="K01 · Emitir kit sem cobrança para a conta do comprador" width="720"></a>
 
-<a href="../../../assets/telas/K01-emitir-sem-conta.png"><img src="../../../assets/telas/K01-emitir-sem-conta.png" alt="K01 · E-mail sem conta de comprador" width="720"></a>
+<a href="../../../imagens/prototipo/K01-emitir-sem-conta.png"><img src="../../../imagens/prototipo/K01-emitir-sem-conta.png" alt="K01 · E-mail sem conta de comprador" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): E03 Cortesias
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): E03 Cortesias
 
-<a href="../../../assets/telas/adm/E03.png"><img src="../../../assets/telas/adm/E03.png" alt="E03 · Cortesias (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/E03.png"><img src="../../../imagens/prototipo-administracao/E03.png" alt="E03 · Cortesias (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 
 <!-- app -->
 **Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): aba `Cortesias` do painel do evento. `Emitir e enviar` cria o cupom de cortesia (100% na Inteira, uso único, nominal ao nome e e-mail, código como `MOSTRA-CORT-K7P2`) e manda o e-mail com o código e o link da página com o cupom preenchido. Na compra, só a conta com o e-mail convidado usa o cupom; outra conta vê "Cupom de cortesia de outra pessoa". A lista mostra todas as cortesias do evento, inclusive usadas e canceladas, com a situação Enviado, Não enviado (falha no e-mail), Usado (com o pedido), Pausado, Cancelado ou Expirado. `Reenviar`, `Pausar`, `Retomar` e `Cancelar` (com confirmação, só enquanto não foi usada) vão para a auditoria. O Financeiro só consulta. O kit emitido sem cobrança está na aba Kits ([HU-163](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md)).
 
-<a href="../../../assets/app/APP-45-cortesias.png"><img src="../../../assets/app/APP-45-cortesias.png" alt="Cortesias na aplicação" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-45-cortesias.png"><img src="../../../imagens/aplicacao/APP-45-cortesias.png" alt="Cortesias na aplicação" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**

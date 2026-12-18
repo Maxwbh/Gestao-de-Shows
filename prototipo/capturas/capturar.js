@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'); const fs=require('fs'); const path=require('path');
-const P=path.join(__dirname,'..')+'/'; const rt=fs.readFileSync(__dirname+'/runtime.js','utf8');
+const P=path.join(__dirname,'..','canvas')+'/'; const rt=fs.readFileSync(__dirname+'/runtime.js','utf8');
 // plan: [board, outName, [clicks...]] clicks = button text (exact) to press in order
 const plan = JSON.parse(fs.readFileSync(process.argv[2],'utf8')); const out=process.argv[3]; fs.mkdirSync(out,{recursive:true});
 (async()=>{ const b=await chromium.launch(); 

@@ -2,7 +2,7 @@
 
 **Um projeto M&S do Brasil**
 
-[Protótipo navegável](../../prototipo/administracao.html) · [Histórias de usuário](historias/README.md)
+[Protótipo navegável](../../prototipo/administracao/administracao.html) · [Histórias de usuário](historias/README.md)
 
 O administrador da produtora prepara os cadastros, publica o evento, abre a venda de kits e depois a de ingressos, e acompanha a operação. Publicar não exige ingresso cadastrado ([HU-012](historias/EP02-gestao-de-eventos/HU-012-publicar-evento.md), [HU-143](historias/EP02-gestao-de-eventos/HU-143-checklist-de-publicacao.md)). As ações de atendimento, financeiro e portaria seguem os perfis da [HU-005](historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md). O protótipo usa dados fictícios no navegador e apresenta confirmações simuladas.
 

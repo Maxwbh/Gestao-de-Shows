@@ -7,14 +7,14 @@
 <!-- telas -->
 **Tela no protótipo:** F02 Reembolsos
 
-<a href="../../../assets/telas/F02.png"><img src="../../../assets/telas/F02.png" alt="F02 · Reembolsos" width="720"></a>
+<a href="../../../imagens/prototipo/F02.png"><img src="../../../imagens/prototipo/F02.png" alt="F02 · Reembolsos" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): F02 Reembolsos
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): F02 Reembolsos
 
-<a href="../../../assets/telas/adm/F02.png"><img src="../../../assets/telas/adm/F02.png" alt="F02 · Reembolsos (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/F02.png"><img src="../../../imagens/prototipo-administracao/F02.png" alt="F02 · Reembolsos (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

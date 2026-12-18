@@ -7,35 +7,35 @@
 <!-- telas -->
 **Tela no protótipo:** P01 Portaria: leitura do QR
 
-<a href="../../../assets/telas/P01.png"><img src="../../../assets/telas/P01.png" alt="P01 · Portaria: leitura do QR" width="720"></a>
+<a href="../../../imagens/prototipo/P01.png"><img src="../../../imagens/prototipo/P01.png" alt="P01 · Portaria: leitura do QR" width="720"></a>
 
-<a href="../../../assets/telas/P01-outra-sessao.png"><img src="../../../assets/telas/P01-outra-sessao.png" alt="P01-outra-sessao · Ingresso de outra sessão recusado" width="720"></a>
+<a href="../../../imagens/prototipo/P01-outra-sessao.png"><img src="../../../imagens/prototipo/P01-outra-sessao.png" alt="P01-outra-sessao · Ingresso de outra sessão recusado" width="720"></a>
 
-<a href="../../../assets/telas/P01-ja-usado.png"><img src="../../../assets/telas/P01-ja-usado.png" alt="P01-ja-usado · Mesmo ingresso em dois leitores" width="720"></a>
+<a href="../../../imagens/prototipo/P01-ja-usado.png"><img src="../../../imagens/prototipo/P01-ja-usado.png" alt="P01-ja-usado · Mesmo ingresso em dois leitores" width="720"></a>
 
-<a href="../../../assets/telas/P01-mesmo-leitor.png"><img src="../../../assets/telas/P01-mesmo-leitor.png" alt="P01-mesmo-leitor · Já utilizado neste leitor" width="720"></a>
+<a href="../../../imagens/prototipo/P01-mesmo-leitor.png"><img src="../../../imagens/prototipo/P01-mesmo-leitor.png" alt="P01-mesmo-leitor · Já utilizado neste leitor" width="720"></a>
 
-<a href="../../../assets/telas/P01-ja-confirmada.png"><img src="../../../assets/telas/P01-ja-confirmada.png" alt="P01-ja-confirmada · Resultado consultado: entrada confirmada" width="720"></a>
+<a href="../../../imagens/prototipo/P01-ja-confirmada.png"><img src="../../../imagens/prototipo/P01-ja-confirmada.png" alt="P01-ja-confirmada · Resultado consultado: entrada confirmada" width="720"></a>
 
-<a href="../../../assets/telas/P01-sem-conexao.png"><img src="../../../assets/telas/P01-sem-conexao.png" alt="P01-sem-conexao · Sem conexão · entrada não confirmada" width="720"></a>
+<a href="../../../imagens/prototipo/P01-sem-conexao.png"><img src="../../../imagens/prototipo/P01-sem-conexao.png" alt="P01-sem-conexao · Sem conexão · entrada não confirmada" width="720"></a>
 
-<a href="../../../assets/telas/P01-consultando.png"><img src="../../../assets/telas/P01-consultando.png" alt="P01-consultando · Consultando o resultado" width="720"></a>
+<a href="../../../imagens/prototipo/P01-consultando.png"><img src="../../../imagens/prototipo/P01-consultando.png" alt="P01-consultando · Consultando o resultado" width="720"></a>
 
-<a href="../../../assets/telas/P01-revogado.png"><img src="../../../assets/telas/P01-revogado.png" alt="P01-revogado · Acesso revogado" width="720"></a>
+<a href="../../../imagens/prototipo/P01-revogado.png"><img src="../../../imagens/prototipo/P01-revogado.png" alt="P01-revogado · Acesso revogado" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): P01 Check-in
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): P01 Check-in
 
-<a href="../../../assets/telas/adm/P01.png"><img src="../../../assets/telas/adm/P01.png" alt="P01 · Check-in (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/P01.png"><img src="../../../imagens/prototipo-administracao/P01.png" alt="P01 · Check-in (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 
 <!-- app -->
 **Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): tela de check-in em `/portaria/` no celular do operador. Antes da 1ª leitura, confirma a sessão de trabalho; o topo mostra evento, sessão, local e presentes de válidos. O QR (câmera do navegador, leitor Bluetooth ou o código digitado) é conferido pela assinatura e, na ordem: outro evento, outra sessão, cancelado, já utilizado (neste leitor ou em outro, com a hora e o operador da 1ª entrada) e não emitido. Liberado grava a entrada com leitor, operador, hora e origem; o banco aceita uma entrada por ingresso, então duas leituras ao mesmo tempo dão uma liberada e um "Já utilizado". Recusas vão para as ocorrências. Cada leitura leva uma chave: se a conexão cair, `Consultar resultado` (ou reenviar) mostra "Entrada confirmada" em vez de "Já utilizado". Cada celular vira um leitor ("Leitor 1", "Leitor 2") pelo cookie do aparelho. Sem fila offline (Release 2).
 
-<a href="../../../assets/app/APP-47-checkin-sessao.png"><img src="../../../assets/app/APP-47-checkin-sessao.png" alt="Confirmar a sessão" width="260"></a> <a href="../../../assets/app/APP-48-checkin-liberado.png"><img src="../../../assets/app/APP-48-checkin-liberado.png" alt="Entrada liberada" width="260"></a> <a href="../../../assets/app/APP-49-checkin-ja-utilizado.png"><img src="../../../assets/app/APP-49-checkin-ja-utilizado.png" alt="Já utilizado" width="260"></a>
+<a href="../../../imagens/aplicacao/APP-47-checkin-sessao.png"><img src="../../../imagens/aplicacao/APP-47-checkin-sessao.png" alt="Confirmar a sessão" width="260"></a> <a href="../../../imagens/aplicacao/APP-48-checkin-liberado.png"><img src="../../../imagens/aplicacao/APP-48-checkin-liberado.png" alt="Entrada liberada" width="260"></a> <a href="../../../imagens/aplicacao/APP-49-checkin-ja-utilizado.png"><img src="../../../imagens/aplicacao/APP-49-checkin-ja-utilizado.png" alt="Já utilizado" width="260"></a>
 <!-- /app -->
 
 **Critérios de aceite**

@@ -7,16 +7,16 @@
 <!-- telas -->
 **Tela no protótipo:** C03 Mais opções do cupom
 
-<a href="../../../assets/telas/C03.png"><img src="../../../assets/telas/C03.png" alt="C03 · Mais opções do cupom" width="720"></a>
+<a href="../../../imagens/prototipo/C03.png"><img src="../../../imagens/prototipo/C03.png" alt="C03 · Mais opções do cupom" width="720"></a>
 
-<a href="../../../assets/telas/C05.png"><img src="../../../assets/telas/C05.png" alt="C05 · Cupom com faixa: 100% nos 2 primeiros usos, depois 20%" width="720"></a>
+<a href="../../../imagens/prototipo/C05.png"><img src="../../../imagens/prototipo/C05.png" alt="C05 · Cupom com faixa: 100% nos 2 primeiros usos, depois 20%" width="720"></a>
 
 <!-- /telas -->
 
 <!-- telas-adm -->
-**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao.html)): C01 Cupons promocionais
+**Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): C01 Cupons promocionais
 
-<a href="../../../assets/telas/adm/C01.png"><img src="../../../assets/telas/adm/C01.png" alt="C01 · Cupons promocionais (administracao.html)" width="720"></a>
+<a href="../../../imagens/prototipo-administracao/C01.png"><img src="../../../imagens/prototipo-administracao/C01.png" alt="C01 · Cupons promocionais (administracao.html)" width="720"></a>
 
 <!-- /telas-adm -->
 

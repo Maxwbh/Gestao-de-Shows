@@ -7,24 +7,24 @@
 <!-- telas -->
 **Tela no protótipo:** T05 Assistente ⓸ Revisar e publicar
 
-<a href="../../../assets/telas/T05.png"><img src="../../../assets/telas/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
+<a href="../../../imagens/prototipo/T05.png"><img src="../../../imagens/prototipo/T05.png" alt="T05 · Assistente ⓸ Revisar e publicar" width="720"></a>
 
-<a href="../../../assets/telas/T05-sem-ingresso.png"><img src="../../../assets/telas/T05-sem-ingresso.png" alt="T05 · Checklist sem ingresso cadastrado (publica e vende kits)" width="720"></a>
+<a href="../../../imagens/prototipo/T05-sem-ingresso.png"><img src="../../../imagens/prototipo/T05-sem-ingresso.png" alt="T05 · Checklist sem ingresso cadastrado (publica e vende kits)" width="720"></a>
 
-<a href="../../../assets/telas/T05-pendente.png"><img src="../../../assets/telas/T05-pendente.png" alt="T05 · Checklist com pendências e botão de correção direta" width="720"></a>
+<a href="../../../imagens/prototipo/T05-pendente.png"><img src="../../../imagens/prototipo/T05-pendente.png" alt="T05 · Checklist com pendências e botão de correção direta" width="720"></a>
 
-<a href="../../../assets/telas/T02-corrigir.png"><img src="../../../assets/telas/T02-corrigir.png" alt="T02 · Corrigindo a partir da revisão (erro no campo e "Voltar à revisão")" width="720"></a>
+<a href="../../../imagens/prototipo/T02-corrigir.png"><img src="../../../imagens/prototipo/T02-corrigir.png" alt="T02 · Corrigindo a partir da revisão (erro no campo e "Voltar à revisão")" width="720"></a>
 
-<a href="../../../assets/telas/T05-idealizado.png"><img src="../../../assets/telas/T05-idealizado.png" alt="T05 · Checklist do evento só idealizado: publica só com o nome" width="720"></a>
+<a href="../../../imagens/prototipo/T05-idealizado.png"><img src="../../../imagens/prototipo/T05-idealizado.png" alt="T05 · Checklist do evento só idealizado: publica só com o nome" width="720"></a>
 
 <!-- /telas -->
 
 <!-- app -->
 **Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): "O que falta" por ação na etapa 4 (10/12/2026): Para publicar a página, Para abrir a venda de kits (opcional) e Para abrir a venda de ingressos; só o primeiro desativa o botão, com o motivo. Ingresso gratuito não pede conta de recebimento. Cada pendência diz o que falta e tem `Corrigir em …`, que abre a etapa com o campo marcado e a faixa "Corrigindo a partir da revisão"; `Salvar e voltar à revisão` volta direto ao ⓸. Recomendados: descrição com mais de 200 caracteres e texto alternativo nas imagens. A política de cancelamento ainda não entra ([HU-019](HU-019-politica-do-evento.md)). Em 11/12/2026: sem sessão, para publicar basta o nome; data, local e capacidade e ao menos 1 imagem passam a **Para abrir a venda de ingressos**, com `Informar em Data e local`; evento já no ar sem imagem continua no ar.
 
-<a href="../../../assets/app/APP-12-revisar.png"><img src="../../../assets/app/APP-12-revisar.png" alt="Checklist na revisão" width="720"></a>
-<a href="../../../assets/app/APP-16-corrigir-pela-revisao.png"><img src="../../../assets/app/APP-16-corrigir-pela-revisao.png" alt="Correção aberta pelo checklist" width="720"></a>
-<a href="../../../assets/app/APP-35-revisar-sem-data-e-local.png"><img src="../../../assets/app/APP-35-revisar-sem-data-e-local.png" alt="Revisão de evento sem data e local" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-12-revisar.png"><img src="../../../imagens/aplicacao/APP-12-revisar.png" alt="Checklist na revisão" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-16-corrigir-pela-revisao.png"><img src="../../../imagens/aplicacao/APP-16-corrigir-pela-revisao.png" alt="Correção aberta pelo checklist" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-35-revisar-sem-data-e-local.png"><img src="../../../imagens/aplicacao/APP-35-revisar-sem-data-e-local.png" alt="Revisão de evento sem data e local" width="720"></a>
 <!-- /app -->
 
 **Critérios de aceite**
