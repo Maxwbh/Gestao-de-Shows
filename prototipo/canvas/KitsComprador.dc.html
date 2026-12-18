@@ -265,7 +265,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                 </sc-if>
                 <sc-if value="{{ payFree }}" hint-placeholder-val="{{ false }}">
                   <div style="display: flex; flex-direction: column; gap: 8px">
-                    <strong style="font-size: 17px">Pagamento</strong>
+                    <strong style="font-size: 17px">Confirmação</strong>
                     <div role="status" style="padding: 12px 14px; border-radius: 8px; background: #E5F5EC; color: #047857; font-size: 14px; line-height: 1.5"><strong>Total R$ 0,00: não há pagamento.</strong><span style="margin-left: 4px">{{ freeText }}</span></div>
                   </div>
                 </sc-if>
@@ -293,6 +293,7 @@ input{font:inherit;font-size:15px;color:#0B1533}
                     <sc-if value="{{ aceiteErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 600; color: #B42318">Marque o aceite da política para continuar.</span></sc-if>
                   </div>
                 </sc-if>
+                <sc-if value="{{ payFree }}" hint-placeholder-val="{{ false }}"><button onClick="{{ next }}" style="{{ nextStyle }}">{{ nextLabel }}</button></sc-if>
                 <sc-if value="{{ payPix }}" hint-placeholder-val="{{ false }}">
                   <div style="display: flex; flex-direction: column; gap: 12px">
                     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px"><strong style="font-size: 17px">Pague com Pix</strong><span style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #FFF4E0; color: #6B3E00">Aguardando pagamento</span></div>
@@ -603,7 +604,7 @@ class Component extends DCLogic {
       next = () => { if (!s.aceite) return this.setState({ aceiteErr: true }); if (codes.some((c, i) => c === RACE_CODE && ev[i].disc > 0)) return this.setState({ race: true, items }); if (totalV > 0 && !card) return this.setState({ payStep: 'pix' }); finish(totalV === 0 ? 'free' : 'card'); };
     }
     const finish = (kind) => this.setState({ tab: 'done', step: 'ing', payStep: 'form', done: { kind, sess: s.sess, total: payTotal, lines: items.map((it, i) => (it.t === 'int' ? 'Inteira' : 'Meia') + ' · ' + it.name + ' · ' + it.email + (ev[i].disc ? ' · cupom ' + codes[i] + ' (− ' + money(ev[i].disc) + ')' : '')) }, used: s.used.concat(codes.filter((c, i) => c && ev[i].disc > 0)), items: null });
-    const STEPS = [['ing', 'Ingressos'], ['part', 'Participantes'], ['pay', 'Pagamento']];
+    const STEPS = [['ing', 'Ingressos'], ['part', 'Participantes'], ['pay', totalV === 0 ? 'Confirmação' : 'Pagamento']]; // gratuito: Confirmação (revisão de UX, 4ª rodada)
     const si = STEPS.findIndex(x => x[0] === step);
     const steps = STEPS.map(([k, l], i) => ({ label: l, num: i < si ? '✓' : String(i + 1), cur: i === si ? 'step' : false,
       style: 'display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:600;border:1px solid ' + (i === si ? '#1D4ED8' : '#DDE5F2') + ';background:' + (i === si ? '#E6EDFA' : '#FFFFFF') + ';color:' + (i <= si ? '#0B1533' : '#5F6C88'),
@@ -695,7 +696,7 @@ class Component extends DCLogic {
       policyShow: step === 'pay' && !payPix && !raceOn, aceiteAria: s.aceite ? 'true' : 'false', aceiteMark: s.aceite ? '✓' : '', aceiteErr: !!s.aceiteErr && !s.aceite, toggleAceite: () => this.setState({ aceite: !s.aceite, aceiteErr: false }),
       aceiteBox: 'display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex-shrink:0;border-radius:4px;font-size:15px;font-weight:700;border:2px solid ' + (s.aceite ? '#1D4ED8;background:#1D4ED8;color:#FFFFFF' : '#5F6C88;background:#FFFFFF;color:#FFFFFF'),
       visitorBox: step === 'ing' && !s.logged, cartSaved: step === 'ing' && s.logged,
-      mainShow: !payPix && !raceOn, next, nextLabel,
+      mainShow: !payPix && !raceOn && !(step === 'pay' && totalV === 0), next, nextLabel,
       nextStyle: 'min-height:48px;border:0;border-radius:6px;font:inherit;font-size:15px;font-weight:600;' + (canNext ? 'background:#1D4ED8;color:#FFFFFF;cursor:pointer' : 'background:#F4F7FC;color:#5F6C88;cursor:not-allowed'),
       backShow: step !== 'ing' && !payPix && !raceOn, back: () => this.setState({ step: step === 'pay' ? 'part' : 'ing', payStep: 'form' }),
       // Compra confirmada

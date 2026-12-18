@@ -48,7 +48,7 @@
       <h2>Total</h2>
       <p class="total-grande">R$ {{ pedido.total|floatformat:"2g" }}</p>
       <p class="apoio">{{ linhas|length }} ingresso{{ linhas|length|pluralize }} · pedido #{{ pedido.numero }}</p>
-      <button class="botao botao-largo" name="acao" value="pagar">Ir para pagamento</button>
+      <button class="botao botao-largo" name="acao" value="pagar">{% if pedido.total %}Ir para pagamento{% else %}Ir para confirmação{% endif %}</button>
       <button class="botao-secundario botao-largo" name="acao" value="voltar" formnovalidate>Voltar ao carrinho</button>
       <p class="apoio">Voltar desfaz a reserva; os ingressos continuam no carrinho.</p>
     </aside>

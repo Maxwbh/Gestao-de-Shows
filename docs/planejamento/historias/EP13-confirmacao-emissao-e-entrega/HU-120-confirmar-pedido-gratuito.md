@@ -5,7 +5,7 @@
 **Como** comprador, **quero** concluir um pedido com total de R$ 0,00, **para** receber meus ingressos sem uma etapa de pagamento.
 
 <!-- app -->
-**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Total de R$ 0,00 (ingresso gratuito ou cupom de 100%): `Confirmar ingresso`, sem meio de pagamento; o pedido e os ingressos em Emitindo são gravados na mesma transação, e repetir devolve o mesmo pedido.
+**Na aplicação** (10/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Total de R$ 0,00 (ingresso gratuito ou cupom de 100%): `Confirmar ingresso`, sem meio de pagamento; o pedido e os ingressos em Emitindo são gravados na mesma transação, e repetir devolve o mesmo pedido. A 3ª etapa se chama Confirmação (título e indicador de etapas), não Pagamento; o aceite da política vem antes do botão na ordem de leitura e de teclado (protótipo `K06-gratuito`).
 
 <a href="../../../imagens/aplicacao/APP-64-confirmar-ingresso-gratuito.png"><img src="../../../imagens/aplicacao/APP-64-confirmar-ingresso-gratuito.png" alt="Pagamento de pedido gratuito com Confirmar ingresso" width="720"></a>
 <!-- /app -->

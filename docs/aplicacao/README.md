@@ -296,6 +296,8 @@ Em Pagamento, o resumo e o Pix. Com total de R$ 0,00 (ingresso gratuito ou cupom
 
 ![Pagamento](../imagens/aplicacao/APP-25-pagamento.png)
 
+Com total R$ 0,00, a 3ª etapa se chama **Confirmação** (título e indicador de etapas), o botão da etapa Participantes diz `Ir para confirmação` e o aceite da política vem antes dele.
+
 ![Pedido gratuito com Confirmar ingresso](../imagens/aplicacao/APP-64-confirmar-ingresso-gratuito.png)
 
 `Gerar Pix` grava a cobrança antes de chamar o banco e dá 15 minutos para pagar. A tela mostra o QR Code, o código copia e cola, o valor e o horário limite, com contagem regressiva, e consulta a situação a cada 5 segundos. Se o banco recusar, aparece "Não foi possível gerar o Pix" com `Tentar de novo`; se não responder, "Gerando o Pix…", e a nova tentativa usa a mesma cobrança. Em desenvolvimento, o banco é simulado e o botão `Simular pagamento` faz o papel do aviso.

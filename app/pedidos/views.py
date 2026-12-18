@@ -25,6 +25,11 @@ from .models import Ingresso, Pedido
 PASSOS = ("Ingressos", "Participantes", "Pagamento")
 
 
+def _passos(pedido):
+    """Pedido gratuito: a 3ª etapa é Confirmação, não Pagamento (revisão de UX, 4ª rodada)."""
+    return PASSOS if pedido.total else PASSOS[:2] + ("Confirmação",)
+
+
 def _login(request, motivo, proximo):
     return redirect(f"{reverse('login')}?{urlencode({'next': proximo, 'motivo': motivo})}")
 
@@ -164,7 +169,7 @@ def participantes(request, numero):
         linha.erro_nome, linha.erro_email = erros.get(f"nome-{linha.pk}"), erros.get(f"email-{linha.pk}")
     politicas = [(e, v, v.pk in marcadas, erros.get(f"politica-{v.pk}")) for e, v in politicas]
     return render(request, "pedidos/participantes.html", {
-        "pedido": pedido, "linhas": linhas, "politicas": politicas, "erros": erros, "passo": 2, "passos": PASSOS,
+        "pedido": pedido, "linhas": linhas, "politicas": politicas, "erros": erros, "passo": 2, "passos": _passos(pedido),
     })
 
 
@@ -224,7 +229,7 @@ def _contexto_pagamento(pedido, erro_pix=None):
         qr = segno.make(cobranca.pix_copia_e_cola, error="m").svg_inline(scale=5, title="QR Code do Pix")
     return {
         "pedido": pedido, "linhas": _linhas(pedido), "cobranca": cobranca, "qr": qr, "erro_pix": erro_pix,
-        "pix_disponivel": compra.pix_disponivel(), "simular": simulacao_ligada(), "passo": 3, "passos": PASSOS,
+        "pix_disponivel": compra.pix_disponivel(), "simular": simulacao_ligada(), "passo": 3, "passos": _passos(pedido),
         "pode_cupom": pode_cupom, "cupons": compra.cupons_do_pedido(pedido) if pode_cupom else [],
         "url_situacao": reverse("pedidos:situacao", args=[pedido.numero]),
         "url_pagamento": reverse("pedidos:pagamento", args=[pedido.numero]),

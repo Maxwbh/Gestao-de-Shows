@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load static %}
-{% block titulo %}Pagamento — pedido #{{ pedido.numero }}{% endblock %}
+{% block titulo %}{% if pedido.total %}Pagamento{% else %}Confirmação{% endif %} — pedido #{{ pedido.numero }}{% endblock %}
 {% block conteudo %}
-<h1>Pagamento</h1>
+<h1>{% if pedido.total %}Pagamento{% else %}Confirmação{% endif %}</h1>
 {% include "pedidos/_etapas.html" %}
 <div class="compra-grade">
   <section class="cartao" aria-labelledby="resumo-titulo">
@@ -31,7 +31,7 @@
     {% if pedido.total == 0 %}
       <h2 id="pagar-titulo">Confirmar ingresso</h2>
       {% include "pedidos/_cronometro.html" with fim=pedido.reserva_expira_em texto="Reservado" %}
-      <p>Total de R$ 0,00: não é preciso pagar.</p>
+      <p>Total de R$ 0,00: não é preciso pagar. Ao confirmar, cada ingresso é emitido e enviado para o e-mail do participante.</p>
       <form method="post">{% csrf_token %}
         <div class="linha-botoes">
           <button class="botao" name="acao" value="confirmar">Confirmar ingresso{{ linhas|length|pluralize }}</button>

@@ -584,6 +584,8 @@ class PedidoGratuito(Comprador):
         tela = self.client.get(url)
         self.assertContains(tela, "Total de R$ 0,00: não é preciso pagar.")
         self.assertNotContains(tela, "Gerar Pix")
+        self.assertContains(tela, "<h1>Confirmação</h1>", html=False)
+        self.assertContains(tela, 'aria-current="step">\n    <span class="passo-n" aria-hidden="true">3</span>Confirmação', html=False)
         r = self.client.post(url, {"acao": "confirmar"})
         self.assertRedirects(r, reverse("pedidos:pedido", args=[pedido.numero]))
         self.assertContains(self.client.get(r.url), "pedido gratuito")
