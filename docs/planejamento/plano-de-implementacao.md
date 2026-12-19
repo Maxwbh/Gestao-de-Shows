@@ -114,6 +114,7 @@ Fluxo da [primeira entrega de ponta a ponta](roadmap.md#release-1--mvp-vender-e-
 | Clientes e pedidos ([HU-175](historias/EP15-cadastros-da-administracao/HU-175-clientes-e-pedidos.md)): busca, ficha com contato mascarado, consentimentos e pedidos; reenviar ingresso ou cupons, corrigir nome com motivo e abrir reembolso, tudo na auditoria | Feito (19/12/2026) |
 | Borderô por sessão ([HU-194](historias/EP16-incentivo-a-cultura/HU-194-bordero-por-sessao.md)): aba Borderô no painel do evento, por sessão ou consolidado; ingressos válidos por tipo e preço, cortesias, reembolsos, resultado da bilheteria e público pelo check-in; PDF para assinar e CSV; Parcial antes do fim da sessão | Feito (19/12/2026) |
 | Regerar cupom de kit vazado ([HU-183](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md)): buscar cupom de kit na aba Kits; regerar com motivo finaliza o código antigo e manda ao titular um novo com os usos restantes; uso reservado que volta passa para o novo; e-mail "Cupom de kit substituído" e auditoria | Feito (19/12/2026) |
+| Infraestrutura de produção ([deploy](../../deploy/README.md)): VPS com Docker (decisão do usuário); Caddy com HTTPS automático e só a mídia pública; gunicorn, worker e beat com healthcheck; deploy com backup, `check --deploy` e migrações; backup diário conferido e restauração; Sentry sem dados pessoais; log de acesso sem IP e sem query string; CI valida scripts, Compose, Caddyfile e imagem | Feito (19/12/2026) |
 | Token `bapi_` cifrado em repouso: Fernet com `DJANGO_CHAVES_CIFRA` (várias chaves para a troca), `recifrar_segredos`, migração que cifra o token já gravado e aviso na checagem de produção | Feito (17/12/2026) |
 | Telas reais em todas as HUs desenvolvidas: cada HU com a aplicação feita mostra os prints da aplicação (novos: Esqueci minha senha, Acesso negado, Publicação agendada e Só por link, Pedido gratuito) | Feito (17/12/2026) |
 | Revisão de UX, lote 1 — Painel da produtora: cabeçalho próprio sem a área do comprador, topo do evento fixo com seletor de sessão e as abas Visão geral, Sessões e ingressos, Kits e cupons, Participantes e Portaria; faixa vendidos/disponíveis/aguardando/valor pago; abrir e fechar vendas com confirmação do efeito; números alinhados à direita ([HU-100](historias/EP11-relatorios-e-paineis/HU-100-painel-do-evento.md), [HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)) | Feito (17/12/2026) |
@@ -183,10 +184,12 @@ Check-in por QR e manual ([HU-070](historias/EP08-check-in-e-credenciamento/HU-0
 | Decisão | Precisa estar decidida antes de | Situação |
 |---|---|---|
 | ~~Worker: Celery ou Django-Q~~ | Marco 1 (expiração e emissão) | Decidido: Celery com Redis (09/12/2026) |
-| Hospedagem da aplicação e da Cobranca-API | Homologação do marco 1 | Em aberto |
+| ~~Hospedagem da aplicação~~ | Homologação do marco 1 | Decidido: VPS com Docker (19/12/2026, [deploy](../../deploy/README.md)) |
+| Hospedagem da Cobranca-API | Homologação do marco 1 | Em aberto |
 | Convênio e sandbox do banco (C6 recomendado) | Pronto do marco 1 | Em aberto (item 2) |
 | Domínio de e-mail com SPF, DKIM e DMARC | Homologação do marco 1 | Em aberto |
-| Ferramenta de registro de erros e monitor externo | Marco 2 (produção) | Em aberto |
+| ~~Ferramenta de registro de erros~~ | Marco 2 (produção) | Decidido: Sentry, sem dados pessoais (19/12/2026) |
+| Monitor externo do `/saude/` | Marco 2 (produção) | Em aberto |
 | Prazo de guarda dos dados (jurídico) | Marco 2 (produção) | Em aberto |
 
 ## Primeiros passos

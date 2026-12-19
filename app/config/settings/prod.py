@@ -19,3 +19,19 @@ EMAIL_USE_TLS = True
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "naoresponda@localhost")
 # Preload na lista dos navegadores é decisão do domínio, não do código.
 SILENCED_SYSTEM_CHECKS = ["security.W021"]
+
+# Arquivos enviados (fotos de locais, imagens de eventos, logo) ficam no volume de mídia;
+# o Caddy serve só as pastas públicas (deploy/Caddyfile). Comprovantes e PDFs passam pelas views.
+MEDIA_ROOT = env("DJANGO_MEDIA_ROOT", str(MEDIA_ROOT))  # noqa: F405
+# O beat grava o estado num arquivo; fora da pasta do código, que é só leitura para o usuário app.
+CELERY_BEAT_SCHEDULE_FILENAME = env("CELERY_BEAT_SCHEDULE_FILENAME", "/tmp/celerybeat-schedule")
+
+# Registro de erros (decisão do usuário de 19/12/2026): Sentry, sem dados pessoais.
+from comum import observabilidade  # noqa: E402
+
+observabilidade.iniciar(
+    env("SENTRY_DSN", ""),
+    ambiente=env("SENTRY_AMBIENTE", "producao"),
+    versao=env("VERSAO", ""),
+    amostra_desempenho=float(env("SENTRY_AMOSTRA_DESEMPENHO", "0")),
+)

@@ -44,3 +44,19 @@ jobs:
         run: python manage.py check --deploy --fail-level WARNING
       - name: Testes (PostgreSQL 16)
         run: python manage.py test
+
+  producao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scripts de deploy (shellcheck)
+        run: shellcheck -x -s bash deploy/*.sh
+      - name: Compose de produção válido
+        working-directory: deploy
+        run: |
+          cp .env.exemplo .env
+          VERSAO=ci DOMINIO=exemplo.test EMAIL_ACME=ti@exemplo.test PGPASSWORD=x docker compose config -q
+      - name: Imagem da aplicação
+        run: docker build --build-arg VERSAO=ci -t gestao-shows:ci app
+      - name: Caddyfile válido
+        run: docker run --rm -e DOMINIO=exemplo.test -e EMAIL_ACME=ti@exemplo.test -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2 caddy validate --config /etc/caddy/Caddyfile

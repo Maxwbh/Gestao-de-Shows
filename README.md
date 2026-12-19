@@ -47,6 +47,10 @@ Abra [localhost:8000](http://localhost:8000). Para criar um usuário local da eq
 
 Sem Docker, use Python 3.13 e PostgreSQL 16. Na pasta `app/`, instale `requirements/dev.txt`, configure o ambiente e execute `python manage.py migrate` e `python manage.py runserver`. Na raiz, `make test` executa os testes e `make lint` verifica o código.
 
+## Produção
+
+Numa VPS com Docker: Caddy com HTTPS automático, gunicorn, worker e beat do Celery, PostgreSQL e Redis, backup diário e erros no Sentry sem dados pessoais. O passo a passo está em [`deploy/`](deploy/README.md).
+
 ## Arquitetura e próximos passos
 
 O backend é um **monólito modular em Django**, com PostgreSQL, templates Django e HTMX, API REST com Django REST Framework e Celery + Redis para tarefas em segundo plano. O Docker Compose reúne os serviços de desenvolvimento e o GitHub Actions verifica código, migrações e testes.
@@ -62,6 +66,7 @@ O backend é um **monólito modular em Django**, com PostgreSQL, templates Djang
 | Pasta | O que é |
 |---|---|
 | [`app/`](app/) | A aplicação Django (código, templates, testes) |
+| [`deploy/`](deploy/README.md) | Produção numa VPS: Compose, Caddy, deploy, backup e restauração |
 | [`docs/planejamento/`](docs/planejamento/) | Visão do produto, HUs, requisitos, arquitetura, modelo de dados, UML, plano e revisões |
 | [`docs/aplicacao/`](docs/aplicacao/README.md) | O que já foi desenvolvido, com as telas reais e o script que as captura |
 | [`docs/imagens/`](docs/imagens/README.md) | Todas as imagens: telas reais (`aplicacao/`), telas do protótipo (`prototipo/`, `prototipo-administracao/`) e as do README |
