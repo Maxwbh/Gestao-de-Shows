@@ -43,7 +43,8 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Configurações de venda ([HU-112](../planejamento/historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md), [HU-172](../planejamento/historias/EP15-cadastros-da-administracao/HU-172-politicas-e-textos-legais.md), [HU-019](../planejamento/historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md)): regras de venda (reserva do carrinho, prazo para pagar, limite padrão por pedido, arrependimento de no mínimo 7 dias), políticas e textos com versões (rascunho, prévia, publicar com confirmação, histórico), política própria do evento e as páginas /termos/ e /privacidade/ | Feito |
 | 1 | E-mails ([HU-173](../planejamento/historias/EP15-cadastros-da-administracao/HU-173-modelos-de-e-mail.md), [HU-091](../planejamento/historias/EP10-marketing-e-comunicacao/HU-091-comunicacoes-automaticas-agendadas.md)): modelos de e-mail editáveis com variáveis por tipo, prévia com dados de exemplo, envio de teste, restaurar texto padrão e modelos personalizados; convite da equipe pelo modelo; log de envios por destinatário; e-mails automáticos do evento (após a compra, dias ou horas antes, após a sessão) | Feito |
 | 1 | Clientes e pedidos ([HU-175](../planejamento/historias/EP15-cadastros-da-administracao/HU-175-clientes-e-pedidos.md)): busca por nome, e-mail, CPF, nº do pedido ou participante; ficha com contato mascarado (revelar fica na auditoria), consentimentos, pedidos, ingressos, kits e cupons; reenviar ingresso ou cupons, corrigir nome do participante até o check-in com motivo e abrir reembolso | Feito |
-São 536 testes automáticos, todos passando no CI.
+| 1 | Borderô por sessão ([HU-194](../planejamento/historias/EP16-incentivo-a-cultura/HU-194-bordero-por-sessao.md)): aba Borderô no painel do evento, por sessão ou o evento todo; ingressos válidos por tipo e preço, cortesias, reembolsos, resultado da bilheteria e público pelo check-in; PDF para assinar e CSV, com "Parcial" antes do fim da sessão | Feito |
+São 541 testes automáticos, todos passando no CI.
 
 **Identidade e ícones.** O cabeçalho mostra **Gestão de Shows** e, ao lado, a área (Painel da produtora, Portaria) ou, para o comprador, o nome da produtora; a assinatura da M&S fica no rodapé de todas as telas (`templates/_marca.html` e `templates/_rodape.html`). Os menus usam uma única família de ícones (Lucide, em `templates/icones/`), sempre com o texto: Eventos, Meus kits, Meus ingressos, Carrinho, Meus eventos, Portaria, Cupons, Locais, Produtora, Conta de recebimento e Equipe. Nos formulários, há ícone só em Falha ao salvar, Tentar novamente e Ingresso disponível. No celular, o menu do comprador fica só com o texto.
 
@@ -477,6 +478,29 @@ Administrador, Produtor e Financeiro entram; o Produtor com eventos liberados v�
 
 ![Corrigir nome do participante](../imagens/aplicacao/APP-106-corrigir-nome.png)
 
+### Borderô por sessão
+
+A aba **Borderô** do painel do evento ([HU-194](../planejamento/historias/EP16-incentivo-a-cultura/HU-194-bordero-por-sessao.md)) fecha a bilheteria e o público da sessão escolhida no topo, ou do evento todo (consolidado). Mostra:
+
+- **Cabeçalho:** evento, sessão (ou as datas de todas), local e produtora com CNPJ.
+- **Ingressos válidos:** por tipo de ingresso e categoria (Inteira, meias, com cupom, cupom de kit, cortesia), com preço unitário, quantidade, receita bruta, descontos e valor pago. As cortesias aparecem também por código do cupom.
+- **Fechamento:**
+  - capacidade e ocupação;
+  - meias;
+  - receita bruta, descontos e acréscimo do cartão parcelado;
+  - valor pago;
+  - ingressos reembolsados (o que foi pago e o que voltou);
+  - **resultado da bilheteria** (pago − devolvido).
+- **Público:** entradas registradas na portaria (pelo QR e pela busca manual), ausentes e horários da primeira e da última entrada.
+
+**Baixar PDF para assinar** gera um A4 com os campos de assinatura da produtora e do responsável pelo local. **Baixar CSV** traz os mesmos números. Antes do fim da sessão (término, ou início + 4 h), a tela e o PDF mostram **Parcial**. Cada download fica na auditoria.
+
+Taxas do Pix e do cartão ficam no extrato do banco: o sistema mostra o que os compradores pagaram. Administrador, Produtor e Financeiro entram.
+
+![Borderô da sessão](../imagens/aplicacao/APP-107-bordero.png)
+
+![PDF do borderô para assinar](../imagens/aplicacao/APP-108-bordero-pdf.png)
+
 ### Cancelar e reembolsar
 
 O comprador cancela pelo link `Cancelar ingresso` em Meus ingressos (ou `Cancelar o kit` em Meus kits) e escolhe os ingressos ([HU-063](../planejamento/historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md)). A regra fica nas regras de venda: até 7 dias depois da compra (CDC art. 49) e até 48 horas antes da sessão, o cancelamento é feito na hora, com devolução do valor pago; fora disso, o pedido vai para a análise da produtora. Ingresso já usado ou de sessão que passou não aparece para cancelar. Kit: só inteiro e só sem nenhum uso dos cupons.
@@ -558,6 +582,7 @@ Depois do cancelamento, a tela de status acompanha os reembolsos (reembolsados, 
 | `/painel/eventos/<id>/painel/kits/novo/` e `.../kits/<kit>/` | Novo kit e editar (com vendas, só o nome) |
 | `/painel/eventos/<id>/painel/kits/<kit>/definir/<item>/` | Definir o desconto a definir |
 | `/painel/eventos/<id>/painel/kits/<kit>/emitir/` | Emitir o kit sem cobrança |
+| `/painel/eventos/<id>/painel/bordero/` | Borderô da sessão ou do evento todo (`?sessao=&formato=pdf|csv`) |
 | `/painel/eventos/<id>/painel/portaria/` | Equipe da portaria do evento, entrada por sessão, ocorrências e o QR da tela de check-in |
 | `/portaria/` | Check-in: eventos do operador (um só vai direto) |
 | `/portaria/<id>/` | Confirmar a sessão de trabalho |
@@ -643,6 +668,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_cupom_de_kit_na_compra.py`](../../app/tests/test_cupom_de_kit_na_compra.py) | Cupom de kit na compra (HU-165): dois cupons do kit no mesmo pedido, um por Inteira até os usos restantes, total e usos gastos; recusa na Meia |
 | [`test_recebimentos.py`](../../app/tests/test_recebimentos.py) | Recebimentos: cartões, meio, tipo e pedido com CPF completo; reembolso concluído sai do valor pago; acréscimo do cartão no valor pago; pedido aguardando na lista; período e data inválida; CSV com CPF e auditoria; Produtor vê e Portaria não; caixa dos kits por data, público esperado e CSV |
 | [`test_clientes.py`](../../app/tests/test_clientes.py) | Clientes e pedidos: busca por nome, e-mail, CPF, nº do pedido e participante com contato mascarado; ficha mascarada e Revelar contato na auditoria; reenviar ingresso com destinatário mascarado; corrigir nome com motivo e só até o check-in; Produtor sem reembolso e só com os seus eventos, Portaria não entra; cupons do kit na ficha e reenvio |
+| [`test_bordero.py`](../../app/tests/test_bordero.py) | Borderô: válidos, meias, receita e resultado; reembolso concluído sai dos válidos e entra no fechamento; público pelo check-in e borderô final depois da sessão (CSV); PDF para assinar com auditoria; Financeiro entra, comprador não |
 | [`test_emails.py`](../../app/tests/test_emails.py) | Modelos de e-mail: todos os do sistema na lista, Produtor entra e Portaria não; variável desconhecida recusada, prévia com exemplo, teste só para quem está logado e fora do log; salvar vale no próximo envio, Restaurar texto padrão e sistema não exclui; personalizado criar e excluir (não se estiver em uso); convite da equipe pelo modelo e no log. E-mails automáticos: dias antes um por ingresso, uma vez, e de novo se adiar; após a compra só para quem comprou depois; falha tentada de novo, pausar, não excluir com envios e validação; evento cancelado não envia. Aguardando pagamento com link e horário; Pix expirado uma vez e reserva sem Pix não avisa; usos do kit 7 e 1 dia antes do fim das vendas, uma vez cada |
 | [`test_textos_e_regras.py`](../../app/tests/test_textos_e_regras.py) | Regras de venda: salvar audita só o que mudou e o ingresso novo herda o limite, arrependimento nunca menos que 7 dias, só o Administrador; textos: rascunho a partir da vigente, prévia, publicar com confirmação e a anterior substituída, política sem os 7 dias recusada, publicada não muda, descartar; /termos/ e /privacidade/ públicos e link no cadastro; política própria do evento na página e no aceite do pedido |
 | [`test_reembolsos.py`](../../app/tests/test_reembolsos.py) | Cancelar e reembolsar: no prazo é na hora (Pix devolvido, lugar e estoque de volta, pedido parcial ou reembolsado), cartão fica Fazer no banco, fora dos 7 dias ou a menos de 48 h vai para análise, ingresso usado e sessão passada não cancelam, outro comprador não vê; fila com prazo CDC, aprovar, recusar com motivo e e-mail, concluir com comprovante, Produtor só vê e Portaria não entra; Pix com falha temporária consultado pelo mesmo id, recusa e Tentar de novo com id novo; manual exige motivo; uso do cupom volta só com a venda aberta; kit só sem uso |

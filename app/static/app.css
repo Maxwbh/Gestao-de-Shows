@@ -774,3 +774,8 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .selo-pedido-aguardando, .selo-pedido-parcial { background: #fef9c3; color: #854d0e; }
 .selo-pedido-cancelado, .selo-pedido-expirado, .selo-pedido-reembolsado { background: #FDECEC; color: var(--ms-erro); }
 .corrigir-nome { padding: 8px 0; }
+.bordero-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 16px 0 8px; }
+.bordero-topo h2 { margin: 0 0 4px; }
+.bordero-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabela-bordero tfoot th, .tabela-bordero tfoot td { border-top: 2px solid var(--ms-linha); }
+.bordero-cartoes .cartao-secao { align-content: start; }

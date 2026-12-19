@@ -1024,3 +1024,40 @@ def pagina(request, slug):
             menor = min(linha["preco"] for linha in contexto["venda_linhas"])
             contexto["a_partir"] = carrinho.brl(menor) if menor else "Gratuito"
     return render(request, "eventos/pagina.html", contexto)
+
+
+@exige("participantes")
+def bordero(request, pk):
+    """Aba Borderô: bilheteria e público da sessão ou do evento todo, com PDF para assinar e CSV (HU-194)."""
+    from django.http import HttpResponse
+
+    from configuracoes.models import Produtora
+
+    from . import bordero as bd
+
+    evento = _evento(request, pk)
+    if evento.status == Evento.Status.RASCUNHO:
+        raise Http404
+    agora = timezone.now()
+    topo = _topo_painel(request, evento, agora)
+    b = bd.calcular(evento, topo.pop("sessoes"), agora)
+    produtora = Produtora.objects.filter(pk=1).first()
+    formato = request.GET.get("formato")
+    if formato in ("pdf", "csv"):
+        sufixo = topo["escolhida"].inicio.astimezone(publicacao._fuso(evento)).strftime("%Y%m%d-%H%M") if topo["escolhida"] else "todas"
+        nome = f"bordero-{evento.slug}-{sufixo}"
+        publicacao.auditar(request.user, "evento.bordero", evento, {"formato": formato, "sessao": b.titulo_sessao, "parcial": b.parcial})
+        if formato == "pdf":
+            resposta = HttpResponse(bd.pdf_bordero(b, produtora, request.user), content_type="application/pdf")
+            resposta["Content-Disposition"] = f'attachment; filename="{nome}.pdf"'
+        else:
+            resposta = HttpResponse(bd.csv_bordero(b, produtora, request.user), content_type="text/csv; charset=utf-8")
+            resposta["Content-Disposition"] = f'attachment; filename="{nome}.csv"'
+        return resposta
+    return render(request, "eventos/bordero.html", {
+        **topo, "b": b, "resumo": bd.resumo(b), "publico": bd.publico(b), "cabecalho": bd.cabecalho(b, produtora),
+        "emissao": bd.texto_emissao(b, request.user, situacao=False), "brl": bd.brl,
+        "linhas": [{**li, "preco_txt": bd.brl(li["preco"]), "bruta_txt": bd.brl(li["bruta"]), "descontos_txt": bd.brl(li["descontos"]),
+                    "pago_txt": bd.brl(li["pago"])} for li in b.linhas],
+        "totais": {"bruta": bd.brl(b.bruta), "descontos": bd.brl(b.descontos), "pago": bd.brl(b.pago_validos)},
+    })

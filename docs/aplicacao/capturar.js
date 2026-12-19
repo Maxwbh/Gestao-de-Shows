@@ -528,6 +528,13 @@ const [base, saida] = process.argv.slice(2);
   await p.evaluate(() => window.scrollTo(0, 0));
   await foto('APP-106-corrigir-nome');
 
+  // Borderô por sessão (HU-194): vendas, reembolsos e check-ins da Mostra.
+  await p.goto(`${base}/painel/eventos/${mostra}/painel/bordero/`);
+  await foto('APP-107-bordero');
+  // PDF para assinar: salvo ao lado dos prints; vira APP-108-bordero-pdf.png com pdftoppm.
+  const pdf = await p.request.get(`${base}/painel/eventos/${mostra}/painel/bordero/?formato=pdf`);
+  require('fs').writeFileSync(`${saida}/APP-108-bordero-pdf.pdf`, await pdf.body());
+
   // Status, adiar e cancelar evento (HU-011, HU-017, HU-018).
   await p.goto(`${base}/painel/eventos/${festival}/painel/situacao/`);
   await foto('APP-86-status-do-evento');
