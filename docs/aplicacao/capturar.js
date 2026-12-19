@@ -476,6 +476,28 @@ const [base, saida] = process.argv.slice(2);
   await foto('APP-85-celular-reembolsos');
   await p.setViewportSize({ width: 1280, height: 800 });
 
+  // Status, adiar e cancelar evento (HU-011, HU-017, HU-018).
+  await p.goto(`${base}/painel/eventos/${festival}/painel/situacao/`);
+  await foto('APP-86-status-do-evento');
+  await p.goto(`${base}/painel/eventos/${mostra}/painel/adiar/`);
+  const campoData = p.locator('input[name^=nova-]').first();
+  const [d, m, a, h] = (await campoData.inputValue()).split(/[/ ]/);
+  const adiada = new Date(Date.UTC(+a, +m - 1, +d + 14));
+  const dois = (n) => String(n).padStart(2, '0');
+  await campoData.fill(`${dois(adiada.getUTCDate())}/${dois(adiada.getUTCMonth() + 1)}/${adiada.getUTCFullYear()} ${h}`);
+  await p.fill('#motivo', 'Reforma no palco do auditório. A apresentação muda para duas semanas depois.');
+  await Promise.all([p.waitForNavigation(), p.click('button[name=revisar]')]);
+  await foto('APP-87-adiar-evento');
+  await p.goto(`${base}/painel/eventos/${mostra}/painel/cancelar/`);
+  await foto('APP-88-cancelar-evento');
+  await p.fill('#motivo', 'O teatro ficou indisponível na data.');
+  await p.fill('#nome', 'Mostra de Dança Contemporânea Expressar');
+  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Cancelar evento e reembolsar")')]);
+  await foto('APP-89-evento-cancelado');
+  const paginaMostra = await p.locator('a:has-text("Ver página")').getAttribute('href');
+  await p.goto(base + paginaMostra.replace(/^https?:\/\/[^/]+/, ''));
+  await foto('APP-90-pagina-evento-cancelado');
+
   // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
   const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
   await portaria.goto(base + '/entrar/?next=/painel/eventos/');

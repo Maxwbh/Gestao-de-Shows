@@ -4,6 +4,14 @@
 
 **Como** produtor, **quero** cancelar um evento, **para** encerrar vendas e reembolsar os compradores.
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Cancelar evento` no painel (Administrador e Produtor) mostra os números e pede o nome do evento digitado. Vendas, kits e cupons fecham na hora; reservas e cobranças em aberto são canceladas. O worker reembolsa cada pedido pago (só os itens deste evento; Pix pela Cobranca-API, cartão na fila "Fazer no banco"), o kit só sem uso, cancela os cupons só deste evento e manda "Evento cancelado". A tela de status acompanha reembolsados, pendentes e falhas, com reprocessamento do Pix.
+
+<a href="../../../imagens/aplicacao/APP-88-cancelar-evento.png"><img src="../../../imagens/aplicacao/APP-88-cancelar-evento.png" alt="Cancelar evento" width="720"></a>
+
+<a href="../../../imagens/aplicacao/APP-89-evento-cancelado.png"><img src="../../../imagens/aplicacao/APP-89-evento-cancelado.png" alt="Acompanhamento dos reembolsos do cancelamento" width="720"></a>
+<!-- /app -->
+
 <!-- telas -->
 **Tela no protótipo:** E05 (cancelar) Cancelar evento
 

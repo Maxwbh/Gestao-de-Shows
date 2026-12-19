@@ -724,3 +724,10 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .tabela-reembolsos .numero { white-space: nowrap; }
 .tabela-reembolsos td:nth-child(2) { min-width: 200px; }
 .decisao-reembolso .cartao-secao { align-content: start; }
+
+/* Situação, adiar e cancelar evento (HU-011, HU-017, HU-018) */
+.formulario-estreito { max-width: 560px; }
+.formulario-estreito textarea { width: 100%; }
+.em-linha { display: inline; }
+.lista-cancelamento { padding-left: 20px; margin: 0 0 8px; display: grid; gap: 6px; }
+.confirmacao-perigo { border: 2px solid var(--ms-erro); }

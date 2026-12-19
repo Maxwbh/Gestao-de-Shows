@@ -134,6 +134,7 @@ CELERY_BEAT_SCHEDULE = {
     # abaixo só registra a 1ª abertura da venda de ingressos e avisa os titulares de kit (HU-181).
     "publicar-agendados": {"task": "eventos.tasks.publicar_agendados", "schedule": 60.0},
     "abrir-vendas-agendadas": {"task": "eventos.tasks.abrir_vendas_agendadas", "schedule": 60.0},
+    "realizar-eventos-passados": {"task": "eventos.tasks.realizar_passados", "schedule": 3600.0},
     # Reservas e Pix vencidos devolvem lugares e usos de cupom (HU-050, HU-053).
     "expirar-pedidos": {"task": "pedidos.tasks.expirar_vencidos", "schedule": 60.0},
     # Ingressos parados em "emitindo" ou com falha e e-mails que falharam (HU-122).

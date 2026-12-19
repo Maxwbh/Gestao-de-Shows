@@ -990,6 +990,14 @@ def previa(request, pk):
     return render(request, "eventos/pagina.html", contexto)
 
 
+AVISO_STATUS = {
+    Evento.Status.VENDAS_ENCERRADAS: "As vendas deste evento estão encerradas.",
+    Evento.Status.REALIZADO: "Este evento já aconteceu. Obrigado a quem esteve com a gente!",
+    Evento.Status.CANCELADO: ("Este evento foi cancelado. Quem comprou recebe o reembolso pelo mesmo meio de pagamento, "
+                              "sem precisar pedir, e um e-mail com os detalhes."),
+}
+
+
 def pagina(request, slug):
     """Página pública do evento publicado, com a escolha de sessão e quantidades (HU-042, B02/B03).
 
@@ -997,8 +1005,14 @@ def pagina(request, slug):
     """
     from pedidos import carrinho
 
-    evento = get_object_or_404(Evento, slug=slug, status=Evento.Status.PUBLICADO)
+    St = Evento.Status
+    evento = get_object_or_404(Evento, slug=slug, publicado_em__isnull=False,
+                               status__in=[St.PUBLICADO, St.VENDAS_ENCERRADAS, St.REALIZADO, St.CANCELADO])
     contexto = _pagina(request, evento, previa=False)
+    if evento.status != St.PUBLICADO:
+        # HU-011/HU-018: a página continua no ar para quem tem o link, com o aviso e sem compra.
+        contexto["situacao_evento"] = AVISO_STATUS[evento.status]
+        contexto["vendas"] = {"linhas": [evento.get_status_display()], "ingressos_abertos": False}
     codigo = request.GET.get("cupom", "").strip()[:40]
     if codigo:
         # Link do e-mail aos titulares de kit (HU-164): o código fica preenchido no carrinho.

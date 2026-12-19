@@ -20,6 +20,7 @@
 {% block corpo %}
 {% for m in messages %}<p class="aviso aviso-{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
 <div class="pagina-evento{% if celular %} moldura-celular{% endif %}">
+  {% if situacao_evento %}<p class="aviso {% if evento.status == 'cancelado' %}aviso-erro{% else %}aviso-warning{% endif %} aviso-situacao" role="status"><strong>{{ evento.get_status_display }}.</strong> {{ situacao_evento }}</p>{% endif %}
   {% if imagens %}
   <section class="carrossel" aria-roledescription="carrossel" aria-label="Imagens do evento">
     <div class="carrossel-trilho">

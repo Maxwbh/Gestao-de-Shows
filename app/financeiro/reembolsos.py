@@ -120,6 +120,7 @@ class Avaliacao:
     explicacao: str
     valor: Decimal = Decimal("0")
     itens: list = field(default_factory=list)
+    origem: str = Reembolso.Origem.COMPRADOR
 
 
 def avaliar(pedido, itens, agora, r=None):
@@ -131,6 +132,11 @@ def avaliar(pedido, itens, agora, r=None):
     sessoes = [i.sessao for i in itens if i.tipo == ItemPedido.Tipo.INGRESSO]
     em_cima = [s for s in sessoes if s.inicio - agora < horas]
     valor = sum((i.valor_final for i in itens), Decimal("0"))
+    adiamento = _adiamento(itens, agora)
+    if adiamento:
+        texto = (f"O evento foi adiado e o reembolso integral vale até {adiamento.prazo_reembolso_ate.strftime('%d/%m/%Y')}: "
+                 f"o cancelamento é feito na hora e você recebe {brl(valor)} de volta.")
+        return Avaliacao(True, dentro, prazo, texto, valor, list(itens), Reembolso.Origem.ADIAMENTO)
     if dentro and not em_cima:
         texto = (f"Você está dentro do prazo de arrependimento (até {_dmh(prazo)}): o cancelamento é feito na hora "
                  f"e você recebe {brl(valor)} de volta.")
@@ -142,6 +148,18 @@ def avaliar(pedido, itens, agora, r=None):
         texto = (f"Faltam menos de {r.cancelamento_ate_horas_antes} horas para a sessão. O pedido vai para a análise "
                  "da produtora, que responde por e-mail.")
     return Avaliacao(False, dentro, prazo, texto, valor, list(itens))
+
+
+def _adiamento(itens, agora):
+    """Adiamento (HU-017) com prazo de reembolso aberto para as sessões dos itens; kit: qualquer sessão do evento."""
+    from eventos.models import Sessao
+    from eventos.situacao import adiamento_vigente
+
+    ids = {i.sessao_id for i in itens if i.tipo == ItemPedido.Tipo.INGRESSO}
+    eventos = {i.kit.evento_id for i in itens if i.tipo == ItemPedido.Tipo.KIT}
+    if eventos:
+        ids |= set(Sessao.objects.filter(evento_local__evento_id__in=eventos).values_list("pk", flat=True))
+    return adiamento_vigente(ids, agora) if ids else None
 
 
 def _selecionar(pedido, ids, agora):
@@ -180,7 +198,7 @@ def solicitar(pedido, ids, usuario, motivo, agora, api=None):
             raise ReembolsoRecusado("Este pedido não pode mais ser cancelado.")
         itens = _selecionar(pedido, ids, agora)
         av = avaliar(pedido, itens, agora)
-        reembolso = _criar(pedido, itens, Reembolso.Origem.COMPRADOR, usuario, motivo, av.dentro_do_arrependimento)
+        reembolso = _criar(pedido, itens, av.origem, usuario, motivo, av.dentro_do_arrependimento)
         auditar(usuario, "reembolso.solicitar", "reembolso", reembolso.pk,
                 depois={"pedido": pedido.numero, "valor": str(reembolso.valor), "automatico": av.automatico})
         if av.automatico:
@@ -202,6 +220,24 @@ def manual(pedido, ids, usuario, motivo, agora, api=None):
         reembolso = _criar(pedido, itens, Reembolso.Origem.MANUAL, usuario, motivo, agora <= prazo_cdc(pedido))
         auditar(usuario, "reembolso.manual", "reembolso", reembolso.pk,
                 depois={"pedido": pedido.numero, "valor": str(reembolso.valor), "motivo": reembolso.motivo})
+        _efetivar(reembolso, usuario, agora, api)
+    return reembolso
+
+
+def por_evento(pedido, itens, usuario, motivo, agora, api=None):
+    """Evento cancelado (HU-018): reembolso integral só dos itens deste evento, aprovado na hora."""
+    with transaction.atomic():
+        pedido = Pedido.objects.select_for_update().get(pk=pedido.pk)
+        if pedido.situacao not in REEMBOLSAVEIS:
+            raise ReembolsoRecusado("Pedido sem pagamento a devolver.")
+        ids = [i.pk for i in itens]
+        itens = list(pedido.itens.filter(pk__in=ids, situacao=ItemPedido.Situacao.ATIVO)
+                     .exclude(reembolsos__reembolso__situacao__in=ABERTOS))
+        if not itens:
+            raise ReembolsoRecusado("Os itens deste evento já foram reembolsados.")
+        reembolso = _criar(pedido, itens, Reembolso.Origem.CANCELAMENTO_EVENTO, usuario, motivo, agora <= prazo_cdc(pedido))
+        auditar(usuario, "reembolso.cancelamento_evento", "reembolso", reembolso.pk,
+                depois={"pedido": pedido.numero, "valor": str(reembolso.valor)})
         _efetivar(reembolso, usuario, agora, api)
     return reembolso
 
@@ -461,13 +497,15 @@ FILTROS = {
 }
 
 
-def fila(filtro, origem="", q=""):
+def fila(filtro, origem="", q="", evento=None):
     qs = Reembolso.objects.select_related("pedido__comprador", "solicitado_por", "decidido_por").prefetch_related(
         "itens__item__sessao__evento_local__evento", "itens__item__kit__evento", "itens__item__tipo_entrada",
         "pedido__cobrancas").order_by("-criado_em")
     qs = qs.filter(FILTROS.get(filtro, FILTROS["pendentes"])[1])
     if origem in Reembolso.Origem.values:
         qs = qs.filter(origem=origem)
+    if evento:
+        qs = qs.filter(Q(itens__item__sessao__evento_local__evento=evento) | Q(itens__item__kit__evento=evento)).distinct()
     q = (q or "").strip().lstrip("#")
     if q:
         filtro_q = Q(pedido__comprador__nome__icontains=q) | Q(pedido__comprador__email__icontains=q)

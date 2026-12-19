@@ -4,6 +4,12 @@
 
 **Como** produtor, **quero** ver o status de cada evento (Rascunho → Publicado → Vendas encerradas → Realizado → Cancelado) na lista de eventos, **para** ter visão da operação.
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Meus eventos tem a coluna e o filtro de status. No painel do evento, `Mais ações › Status e histórico` mostra o status, os botões das mudanças permitidas (Encerrar vendas, Reabrir vendas, Marcar como realizado, com confirmação) e o histórico com quem e quando. Transição fora da ordem é recusada e tudo vai para a auditoria. O beat marca como Realizado 12 horas depois da última sessão.
+
+<a href="../../../imagens/aplicacao/APP-86-status-do-evento.png"><img src="../../../imagens/aplicacao/APP-86-status-do-evento.png" alt="Status e histórico do evento" width="720"></a>
+<!-- /app -->
+
 <!-- telas -->
 **Tela no protótipo:** T01 Meus eventos
 

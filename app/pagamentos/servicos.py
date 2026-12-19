@@ -231,6 +231,16 @@ def desistir(pedido_id, api=None):
         return True
 
 
+def cancelar_pedido_aberto(pedido_id, api=None):
+    """Evento cancelado (HU-018): reserva ou pedido aguardando pagamento vira cancelado, com tudo devolvido."""
+    with transaction.atomic():
+        if Pedido.objects.filter(pk=pedido_id, situacao__in=["reservado", "aguardando"]).update(situacao="cancelado") != 1:
+            return False
+        _liberar(pedido_id)
+        _cancelar_cobrancas(pedido_id, "cancelada", api)
+        return True
+
+
 def _cancelar_cobrancas(pedido_id, situacao, api):
     """Pix removido ou link do cartão cancelado na API depois do commit (HU-054: o link vale 7 dias no banco)."""
     abertas = list(Cobranca.objects.filter(pedido_id=pedido_id, situacao__in=["criando", "criada"]))

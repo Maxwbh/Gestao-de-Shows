@@ -7,16 +7,18 @@
 </div>
 <p class="apoio">Pedidos de cancelamento dos compradores e reembolsos feitos pela equipe. O dinheiro volta pelo mesmo meio: Pix pela Cobranca-API; cartão no banco.</p>
 <p class="aviso aviso-warning">Cartão: a Cobranca-API ainda não faz estorno. Esses reembolsos ficam como <strong>"Fazer no banco"</strong>: faça no portal do C6 e marque como concluído com o comprovante.</p>
+{% if evento %}<p class="aviso">Só os reembolsos do evento <strong>{{ evento.nome }}</strong>. <a href="?f={{ filtro }}">Ver todos</a></p>{% endif %}
 {% if not decide %}<p class="aviso">Seu perfil vê os reembolsos. Aprovar, recusar e concluir é do Administrador e do Financeiro.</p>{% endif %}
 
 <nav class="abas" aria-label="Situação">
   {% for chave, rotulo in filtros %}
-  <a href="?f={{ chave }}{% if origem %}&origem={{ origem }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if chave == filtro %}aria-current="page"{% endif %}>{{ rotulo }}{% for k, n in contagens.items %}{% if k == chave %} ({{ n }}){% endif %}{% endfor %}</a>
+  <a href="?f={{ chave }}{% if evento %}&evento={{ evento.pk }}{% endif %}{% if origem %}&origem={{ origem }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if chave == filtro %}aria-current="page"{% endif %}>{{ rotulo }}{% for k, n in contagens.items %}{% if k == chave %} ({{ n }}){% endif %}{% endfor %}</a>
   {% endfor %}
 </nav>
 
 <form method="get" class="filtros-participantes" role="search">
   <input type="hidden" name="f" value="{{ filtro }}">
+  {% if evento %}<input type="hidden" name="evento" value="{{ evento.pk }}">{% endif %}
   <div class="campo campo-busca">
     <label for="q">Buscar</label>
     <input type="search" id="q" name="q" value="{{ q }}" placeholder="Número do pedido, nome ou e-mail">
@@ -71,9 +73,9 @@
 </div>
 {% if pagina.has_other_pages %}
 <nav class="linha-botoes" aria-label="Páginas">
-  {% if pagina.has_previous %}<a class="botao-secundario" href="?f={{ filtro }}&origem={{ origem }}&q={{ q|urlencode }}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  {% if pagina.has_previous %}<a class="botao-secundario" href="?f={{ filtro }}&origem={{ origem }}&q={{ q|urlencode }}{% if evento %}&evento={{ evento.pk }}{% endif %}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
   <span class="apoio">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
-  {% if pagina.has_next %}<a class="botao-secundario" href="?f={{ filtro }}&origem={{ origem }}&q={{ q|urlencode }}&pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+  {% if pagina.has_next %}<a class="botao-secundario" href="?f={{ filtro }}&origem={{ origem }}&q={{ q|urlencode }}{% if evento %}&evento={{ evento.pk }}{% endif %}&pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
 </nav>
 {% endif %}
 {% elif filtrado %}

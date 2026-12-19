@@ -4,6 +4,12 @@
 
 **Como** produtor, **quero** alterar a data de um evento com vendas, **para** remarcá-lo comunicando os compradores.
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Adiar evento` no painel, só para sessões com data divulgada e futuras. Nova data e hora por sessão, motivo (vai no e-mail), prazo para pedir reembolso (15, 30 ou 60 dias; 30 padrão) e opção de estender a validade dos cupons que vencem antes da nova data. A revisão mostra quantos participantes, pedidos e titulares de kit serão avisados antes de `Adiar e avisar`. Ingressos e cupons de kit seguem valendo; até o prazo, o cancelamento em Meus ingressos é na hora com reembolso integral. Auditado.
+
+<a href="../../../imagens/aplicacao/APP-87-adiar-evento.png"><img src="../../../imagens/aplicacao/APP-87-adiar-evento.png" alt="Adiar evento" width="720"></a>
+<!-- /app -->
+
 <!-- telas -->
 **Tela no protótipo:** E05 Adiar evento
 

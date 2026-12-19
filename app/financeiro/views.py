@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from contas.permissoes import exige, pode
+from eventos.models import Evento
 from pedidos.models import Pedido
 from privacidade.models import RegistroAuditoria
 
@@ -54,9 +55,10 @@ def lista(request):
     filtro = request.GET.get("f", "pendentes")
     filtro = filtro if filtro in rb.FILTROS else "pendentes"
     origem, q = request.GET.get("origem", ""), request.GET.get("q", "").strip()
-    pagina = Paginator(rb.fila(filtro, origem, q), 25).get_page(request.GET.get("pagina"))
+    evento = Evento.objects.filter(pk=request.GET.get("evento")).first() if request.GET.get("evento", "").isdigit() else None
+    pagina = Paginator(rb.fila(filtro, origem, q, evento), 25).get_page(request.GET.get("pagina"))
     return render(request, "financeiro/reembolsos.html", {
-        "menu": "reembolsos", "filtro": filtro, "origem": origem, "q": q, "pagina": pagina,
+        "menu": "reembolsos", "evento": evento, "filtro": filtro, "origem": origem, "q": q, "pagina": pagina,
         "linhas": [_linha(r, agora) for r in pagina], "contagens": rb.contagens(),
         "filtros": [(k, v[0]) for k, v in rb.FILTROS.items()], "origens": Reembolso.Origem.choices,
         "decide": _decide(request.user), "filtrado": bool(origem or q),
