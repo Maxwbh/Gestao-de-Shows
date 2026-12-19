@@ -25,6 +25,7 @@ Origem: **SY** = inspirado no Sympla, **OD** = inspirado no Odoo Eventos, **NV**
 | [EP13](EP13-confirmacao-emissao-e-entrega/README.md) | Confirmação, emissão e entrega | [HU-120](EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md) a [HU-122](EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md) |
 | [EP14](EP14-kits-de-ingressos-e-cupons-de-kit/README.md) | Kits de ingressos e cupons de kit | [HU-160](EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md) a [HU-165](EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md), [HU-167](EP14-kits-de-ingressos-e-cupons-de-kit/HU-167-painel-de-kits.md), [HU-168](EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md), [HU-181](EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md), [HU-182](EP14-kits-de-ingressos-e-cupons-de-kit/HU-182-caixa-antecipado-dos-kits.md), [HU-183](EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md) |
 | [EP15](EP15-cadastros-da-administracao/README.md) | Cadastros da administração | [HU-171](EP15-cadastros-da-administracao/HU-171-tipos-de-entrada-e-regras-de-meia-entrada.md) a [HU-177](EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md), [HU-179](EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md), [HU-180](EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) |
+| [EP16](EP16-incentivo-a-cultura/README.md) | Incentivo à cultura | [HU-190](EP16-incentivo-a-cultura/HU-190-regras-de-incentivo.md) a [HU-196](EP16-incentivo-a-cultura/HU-196-acoes-formativas-e-lista-de-presenca.md) (Lei Rouanet e outras leis, como configuração) |
 
 ## Prioridade 1 — Jornada do administrador
 
@@ -80,7 +81,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 ## Todas as HUs por épico
 
 <!-- indice:inicio -->
-111 HUs ativas.
+118 HUs ativas.
 
 ### [EP01 — Contas e Permissões](EP01-contas-e-permissoes/README.md)
 
@@ -267,4 +268,16 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-177](EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md) | Regras gerais dos cadastros | M | NV |
 | [HU-179](EP15-cadastros-da-administracao/HU-179-manter-categorias-de-evento.md) | Manter categorias de evento | S | NV |
 | [HU-180](EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) | Acompanhar solicitações de privacidade | M | NV |
+
+### [EP16 — Incentivo à cultura](EP16-incentivo-a-cultura/README.md)
+
+| HU | Título | Prioridade | Origem |
+|---|---|---|---|
+| [HU-190](EP16-incentivo-a-cultura/HU-190-regras-de-incentivo.md) | Regras de incentivo | S | NV |
+| [HU-191](EP16-incentivo-a-cultura/HU-191-evento-incentivado.md) | Evento incentivado | S | NV |
+| [HU-192](EP16-incentivo-a-cultura/HU-192-plano-de-distribuicao-por-cotas.md) | Plano de distribuição por cotas | S | NV |
+| [HU-193](EP16-incentivo-a-cultura/HU-193-cortesias-para-entidades.md) | Cortesias para entidades | S | NV |
+| [HU-194](EP16-incentivo-a-cultura/HU-194-bordero-por-sessao.md) | Borderô por sessão | S | NV |
+| [HU-195](EP16-incentivo-a-cultura/HU-195-relatorio-de-democratizacao-de-acesso.md) | Relatório de democratização de acesso | S | NV |
+| [HU-196](EP16-incentivo-a-cultura/HU-196-acoes-formativas-e-lista-de-presenca.md) | Ações formativas e lista de presença | C | NV |
 <!-- indice:fim -->

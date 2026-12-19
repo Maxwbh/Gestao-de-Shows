@@ -92,7 +92,7 @@ Esses pontos devem estar nos manuais do proponente ou na prática do Salic. Perg
 
 ## 4. O que isso pede do Gestão de Shows
 
-Sugestões. Nenhuma está em HU ainda.
+Detalhado nas HUs do [EP16 — Incentivo à cultura](historias/EP16-incentivo-a-cultura/README.md) ([HU-190](historias/EP16-incentivo-a-cultura/HU-190-regras-de-incentivo.md) a [HU-196](historias/EP16-incentivo-a-cultura/HU-196-acoes-formativas-e-lista-de-presenca.md)).
 
 1. **Marcar o evento como incentivado:** lei, número Pronac ou do projeto, e as marcas obrigatórias na página do evento, no ingresso e nos e-mails.
 2. **Plano de distribuição por cotas:**

@@ -54,6 +54,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 
 ## Futuro (sem release definida)
 
+- **Incentivo à cultura** (usuário, 19/12/2026): regras de cada lei como configuração, já com a Lei Rouanet (IN MinC nº 29/2026), evento incentivado com marcas e créditos, plano de distribuição por cotas, cortesias para entidades, borderô por sessão, relatório de democratização de acesso e ações formativas ([HU-190](historias/EP16-incentivo-a-cultura/HU-190-regras-de-incentivo.md) a [HU-196](historias/EP16-incentivo-a-cultura/HU-196-acoes-formativas-e-lista-de-presenca.md); [pesquisa](incentivo-a-cultura.md)). O borderô ([HU-194](historias/EP16-incentivo-a-cultura/HU-194-bordero-por-sessao.md)) também serve a eventos sem incentivo.
 - **Anonimização dos dados pessoais** (usuário, 09/12/2026): "Excluir minha conta" e a anonimização de nome, e-mail, celular e CPF ([HU-066](historias/EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md)). No MVP, o comprador baixa os dados; pedidos de exclusão são registrados na [HU-180](historias/EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) e tratados fora do sistema.
 
 ## Decisões em aberto
