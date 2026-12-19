@@ -1,0 +1,78 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Lote {{ lote.prefixo }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'cupons:lista' %}">← Cupons</a></p>
+<div class="cabecalho">
+  <h1>Lote {{ lote.prefixo }}</h1>
+  <span class="selo selo-cupom-{{ li.situacao }}">{% if li.situacao == "esgotado" %}Todos usados{% else %}{{ rotulo }}{% endif %}</span>
+</div>
+<section class="caixa cupom-pronto" aria-labelledby="lote-resumo">
+  <h2 id="lote-resumo">{{ lote.quantidade }} códigos de uso único</h2>
+  <p>{{ li.descricao }} · {{ li.eventos|join:", " }}</p>
+  <p class="indicadores-lote"><strong>{{ li.usados }}</strong> usado{{ li.usados|pluralize }} · <strong>{{ li.disponiveis }}</strong> disponíve{{ li.disponiveis|pluralize:"l,is" }}{% if li.pausados %} · <strong>{{ li.pausados }}</strong> pausado{{ li.pausados|pluralize }}{% endif %}</p>
+  <p class="apoio">Gerado em {{ lote.criado_em|date:"d/m/Y H:i" }}{% if lote.criado_por %} por {{ lote.criado_por.get_full_name|default:lote.criado_por.email }}{% endif %}. Usado = pedido pago ou aguardando pagamento; se o pedido expirar, o código volta a ficar disponível.</p>
+  {% for ev, link in links %}
+  <div class="link-copiar">
+    <label for="link-{{ ev.pk }}">Página do evento · {{ ev.nome }}</label>
+    <input id="link-{{ ev.pk }}" value="{{ link }}" readonly>
+    <button type="button" class="botao-secundario" data-copiar="#link-{{ ev.pk }}">Copiar link</button>
+  </div>
+  {% endfor %}
+  <form method="post" class="linha-botoes">{% csrf_token %}
+    <a class="botao" href="?exportar=csv">Baixar CSV</a>
+    {% if li.disponiveis %}<button class="botao-secundario" name="acao" value="pausar">Pausar lote</button>{% endif %}
+    {% if li.pausados %}<button class="botao-secundario" name="acao" value="retomar">Retomar lote</button>{% endif %}
+  </form>
+  <p class="apoio">O CSV (separado por ponto e vírgula, abre no Excel) traz código, situação, pedido e data de uso.</p>
+</section>
+<h2>Códigos</h2>
+<form method="get" class="filtros-participantes" role="search">
+  <div class="campo campo-busca">
+    <label for="q">Buscar código</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="Ex.: {{ lote.prefixo }}-K7P2" autocapitalize="characters">
+  </div>
+  <div class="campo">
+    <label for="status">Situação</label>
+    <select id="status" name="status">
+      <option value="">Todos</option>
+      <option value="disponivel" {% if status == "disponivel" %}selected{% endif %}>Disponível</option>
+      <option value="usado" {% if status == "usado" %}selected{% endif %}>Usado</option>
+      <option value="pausado" {% if status == "pausado" %}selected{% endif %}>Pausado</option>
+    </select>
+  </div>
+  <div class="campo-botoes">
+    <button class="botao-secundario">Filtrar</button>
+    {% if q or status %}<a href="{% url 'cupons:lote' lote.pk %}">Limpar filtros</a>{% endif %}
+  </div>
+</form>
+{% if codigos %}
+<p class="apoio" role="status">{{ pagina.paginator.count }} código{{ pagina.paginator.count|pluralize }}{% if pagina.paginator.num_pages > 1 %} · página {{ pagina.number }} de {{ pagina.paginator.num_pages }}{% endif %}</p>
+<div class="tabela-rolagem">
+<table class="tabela tabela-cupons">
+  <thead><tr><th>Código</th><th>Situação</th><th><span class="oculto">Ações</span></th></tr></thead>
+  <tbody>
+  {% for c, rot, chave in codigos %}
+    <tr>
+      <td><code class="codigo">{{ c.codigo }}</code></td>
+      <td><span class="selo selo-cupom-{{ chave }}">{{ rot }}</span></td>
+      <td>{% if not c.usos_feitos and c.situacao == "ativo" or not c.usos_feitos and c.situacao == "pausado" %}
+        <form method="post" action="{% url 'cupons:acao' c.pk %}">{% csrf_token %}
+          <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+          {% if c.situacao == "pausado" %}<button class="botao-secundario" name="acao" value="retomar">Retomar<span class="oculto"> {{ c.codigo }}</span></button>
+          {% else %}<button class="botao-secundario" name="acao" value="pausar">Pausar<span class="oculto"> {{ c.codigo }}</span></button>{% endif %}
+        </form>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if pagina.paginator.num_pages > 1 %}
+<nav class="linha-botoes" aria-label="Páginas">
+  {% if pagina.has_previous %}<a class="botao-secundario" href="?q={{ q|urlencode }}&status={{ status }}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  {% if pagina.has_next %}<a class="botao-secundario" href="?q={{ q|urlencode }}&status={{ status }}&pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p>Nenhum código com esses filtros.</p>
+{% endif %}
+{% endblock %}

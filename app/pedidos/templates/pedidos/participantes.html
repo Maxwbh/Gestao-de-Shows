@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Participantes — pedido #{{ pedido.numero }}{% endblock %}
+{% block conteudo %}
+<h1>Quem vai ao evento?</h1>
+{% include "pedidos/_etapas.html" %}
+{% include "pedidos/_cronometro.html" with fim=pedido.reserva_expira_em texto="Seus ingressos estão reservados" %}
+{% if resumo_erros %}
+<div class="resumo-erros" role="alert" tabindex="-1" autofocus aria-labelledby="resumo-erros-titulo">
+  <h2 id="resumo-erros-titulo">Confira {% if resumo_erros|length == 1 %}este campo{% else %}estes {{ resumo_erros|length }} campos{% endif %}</h2>
+  <ul>{% for campo, texto in resumo_erros %}<li><a href="#{{ campo }}">{{ texto }}</a></li>{% endfor %}</ul>
+  <p class="apoio">Os outros dados continuam preenchidos.</p>
+</div>
+{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="compra-grade">
+    <div>
+      <p class="apoio">Cada participante recebe o próprio ingresso no e-mail informado. O CPF do ingresso é o da sua conta.</p>
+      {% for i in linhas %}
+      <fieldset class="cartao participante">
+        <legend>Ingresso {{ forloop.counter }} · {{ i.tipo_entrada.nome }} · {{ i.sessao.inicio|date:"d/m/Y H:i" }}</legend>
+        <p class="apoio">{{ i.sessao.evento.nome }} · {{ i.tipo_ingresso.nome }}</p>
+        {% if forloop.first %}<p class="selo selo-info participante-conta">Dados da sua conta · altere se outra pessoa usar este ingresso</p>{% endif %}
+        <div class="grade-2">
+          <div class="campo">
+            <label for="nome-{{ i.pk }}">Nome</label>
+            <input id="nome-{{ i.pk }}" name="nome-{{ i.pk }}" value="{{ i.participante_nome }}" autocomplete="{% if forloop.first %}name{% else %}off{% endif %}" required
+                   {% if i.erro_nome %}aria-invalid="true" aria-describedby="nome-{{ i.pk }}-erro"{% endif %}>
+            {% if i.erro_nome %}<p class="erro" id="nome-{{ i.pk }}-erro">{{ i.erro_nome }}</p>{% endif %}
+          </div>
+          <div class="campo">
+            <label for="email-{{ i.pk }}">E-mail</label>
+            <input id="email-{{ i.pk }}" name="email-{{ i.pk }}" type="email" value="{{ i.participante_email }}" autocomplete="{% if forloop.first %}email{% else %}off{% endif %}" required
+                   {% if i.erro_email %}aria-invalid="true" aria-describedby="email-{{ i.pk }}-erro"{% endif %}>
+            {% if i.erro_email %}<p class="erro" id="email-{{ i.pk }}-erro">{{ i.erro_email }}</p>{% endif %}
+          </div>
+        </div>
+        {% if i.tipo_entrada.eh_meia_entrada %}<p class="aviso aviso-warning">Meia-entrada: leve o documento que comprove o direito no dia do evento{% if i.tipo_entrada.documentos_aceitos %} ({{ i.tipo_entrada.documentos_aceitos }}){% endif %}.</p>{% endif %}
+      </fieldset>
+      {% endfor %}
+
+      {% for evento, versao, marcada, erro in politicas %}
+      <section class="cartao" aria-labelledby="pol-{{ versao.pk }}-titulo">
+        <h2 id="pol-{{ versao.pk }}-titulo">{{ versao.titulo }}</h2>
+        <p class="apoio">{{ evento.nome }}</p>
+        <details><summary>Ler a política</summary><div class="descricao">{{ versao.texto|linebreaks }}</div></details>
+        <label class="opcao"><input type="checkbox" id="politica-{{ versao.pk }}" name="politica-{{ versao.pk }}" value="1" {% if marcada %}checked{% endif %}
+          {% if erro %}aria-invalid="true" aria-describedby="pol-{{ versao.pk }}-erro"{% endif %}> Li e aceito a política deste evento</label>
+        {% if erro %}<p class="erro" id="pol-{{ versao.pk }}-erro">{{ erro }}</p>{% endif %}
+      </section>
+      {% endfor %}
+
+      {# Ação principal depois do aceite, na ordem de leitura e de teclado; no celular, junto ao total. #}
+      <div class="cartao acao-final">
+        <p class="acao-final-total"><span>Total</span> <strong>R$ {{ pedido.total|floatformat:"2g" }}</strong></p>
+        <button class="botao" name="acao" value="pagar">{% if pedido.total %}Ir para pagamento{% else %}Ir para confirmação{% endif %}</button>
+        <button class="botao-secundario" name="acao" value="voltar" formnovalidate>Voltar ao carrinho</button>
+        <p class="apoio">Voltar desfaz a reserva; os ingressos continuam no carrinho.</p>
+      </div>
+    </div>
+    <aside class="cartao resumo-lateral resumo-so-leitura" aria-label="Resumo do pedido">
+      <h2>Total</h2>
+      <p class="total-grande">R$ {{ pedido.total|floatformat:"2g" }}</p>
+      <p class="apoio">{{ linhas|length }} ingresso{{ linhas|length|pluralize }} · pedido #{{ pedido.numero }}</p>
+      <p class="apoio">Preencha os participantes e aceite a política para continuar.</p>
+    </aside>
+  </div>
+</form>
+<script src="{% static 'compra.js' %}" defer></script>
+{% endblock %}

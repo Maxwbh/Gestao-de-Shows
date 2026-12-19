@@ -1,0 +1,7 @@
+<ol class="passos" aria-label="Etapas da compra">
+  {% for nome in passos %}
+  <li class="{% if forloop.counter == passo %}atual{% elif forloop.counter < passo %}feito{% endif %}"{% if forloop.counter == passo %} aria-current="step"{% endif %}>
+    <span class="passo-n" aria-hidden="true">{% if forloop.counter < passo %}✓{% else %}{{ forloop.counter }}{% endif %}</span>{{ nome }}{% if forloop.counter < passo %}<span class="oculto"> (feito)</span>{% endif %}
+  </li>
+  {% endfor %}
+</ol>

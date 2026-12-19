@@ -1,0 +1,72 @@
+# EP14 — Kits de ingressos e cupons de kit
+
+[Índice das HUs](../README.md)
+
+> **Conceito.** Um **kit** é um pacote vendido **ao público, na página do evento**, que dá direito a **vários cupons de desconto** com regras próprias. Ao confirmar a venda do kit, o sistema gera **um cupom por item do kit**, com uma **quantidade de usos** (ex.: 5) ou **usos ilimitados**; cada uso vale 1 ingresso (usuário, 04/12/2026). Cada compra do kit gera cupons próprios daquele comprador. Não existe troca de cupom por ingresso: o ingresso é sempre **comprado** na tela de compra normal (sessão, tipo Inteira ou Meia, quantidade) e o comprador **inclui o cupom** em cada ingresso; o mesmo código pode ser usado em vários ingressos, no mesmo pedido ou em compras diferentes, até acabarem os usos. O cupom de kit vale só na Inteira. O desconto pode ser de qualquer valor (R$) ou percentual, inclusive 100% (o pedido sai por R$ 0,00, mas continua sendo uma compra).
+
+> **Exemplo principal: Kit Expressar** (definição do usuário, 03/12/2026). **5 ingressos gratuitos + 10 ingressos com X%**: cada kit vendido gera **2 cupons**, um de **100% com 5 usos** e um de **X% com 10 usos**; cada uso vale **1 ingresso Inteira** do espetáculo, em qualquer sessão do evento. **X é definido no cadastro** ou fica **a definir** e o administrador informa depois, antes de abrir a venda de ingressos ([HU-162](HU-162-desconto-a-definir.md)). Os códigos são únicos por kit vendido; o ingresso é comprado na tela de compra com o cupom (o de 100% sai por R$ 0,00). Sem reserva de lugares (o público senta em qualquer lugar).
+
+> **Kit antes do evento definido** (usuário, 10/12/2026). O kit é o subsídio que a escola usa para montar o espetáculo. Na venda dos kits, o evento está **só idealizado**: tem o nome, mas não tem data, local nem capacidade confirmados. Depois da venda dos kits, a escola busca o local e a data que comportam o público esperado e cadastra as sessões ([HU-015](../EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)). Por isso o kit não depende de sessão, local, capacidade nem ingresso cadastrado; esses dados só são exigidos para abrir a venda de ingressos.
+
+> **Cadastro, não lista fixa.** O administrador cadastra **quantos kits quiser**, combinando livremente os elementos abaixo. O Kit Expressar e os 5 exemplos adicionais são **configurações que o cadastro precisa suportar** (e viram cenários de teste); não são os kits do sistema.
+
+**Elementos configuráveis**
+
+| Nível | Elemento | Opções |
+|---|---|---|
+| Kit | Nome, descrição, código (prefixo dos cupons) | Livre |
+| Kit | Preço do kit | R$ 0,00 ou mais |
+| Kit | Quantidade de kits à venda e período de venda | Livre |
+| Item (1 ou mais por kit) | Usos do cupom (1 cupom por item) | 1 ou mais, ou ilimitado |
+| Item | Tipo de entrada permitido | Inteira (o cupom de kit não vale na Meia, usuário, 04/12/2026) |
+| Item | Tipo de desconto | Percentual (até 100%) · valor fixo (R$) por ingresso · a definir |
+| Item | Validade do cupom | Até a data · de uma data a outra · a partir de uma data · sem prazo (até o fim das vendas) |
+| Item | Papel do item | Ingresso do kit, ou **desconto extra** (cupom adicional) |
+
+**Exemplo principal e exemplos adicionais de configuração que o cadastro deve suportar**
+
+| Exemplo | Itens | Desconto | Validade | O que exercita |
+|---|---|---|---|---|
+| **Kit Expressar** (principal) | Cupom de 5 usos + cupom de 10 usos | 100% no de 5 usos; **X%** no de 10 usos (X definido no cadastro, ex.: 20%, ou **a definir**) | Sem prazo (até o fim das vendas) | Dois itens; cupom de 100%; percentual definido ou pendente ([HU-162](HU-162-desconto-a-definir.md)) |
+| 1 | Cupom de 5 usos + desconto extra de 10% | 100% no de 5 usos; 10% no extra, com **usos ilimitados** | Extra válido até a data X | Dois itens; desconto extra ilimitado, em várias compras |
+| 2 | Cupom de 5 usos | 10% em cada uso | De x a y | Percentual com período |
+| 3 | Cupom de 3 usos | 5% em cada uso | A partir do dia z | Validade que começa no futuro |
+| 4 | Cupom de 3 usos | **A definir** pelo administrador; a venda de ingressos só abre depois da definição | Até o dia X | Desconto pendente ([HU-162](HU-162-desconto-a-definir.md)) |
+| 5 | Cupom de 2 usos | 100% | Sem prazo | Cupom de 100% recusado na Meia |
+
+> Os exemplos vêm da lista inicial do negócio (nela havia dois "Kit 3"; o segundo virou o Exemplo 4). Em 04/12/2026, com o cupom de kit só na Inteira, o antigo Exemplo 5 (2 Inteira + 3 Meia) foi removido. O antigo Exemplo 6, que prendia o item a um setor do mapa, virou o Exemplo 5, preso à Inteira.
+
+**Decisões do negócio (02/12/2026)**
+1. Kits são vendidos **ao público**, na página do evento.
+2. Um item pode ser um **desconto extra**: cupom adicional para comprar mais ingressos (ex.: o 10% do Exemplo 1, com usos ilimitados), não desconto no preço do kit.
+3. Item com **cupom de 100%** (ex.: os 5 gratuitos do Kit Expressar; Exemplos 1 e 5): a compra do ingresso com o cupom sai por R$ 0,00.
+4. Desconto "a definir" não informado: a **venda de ingressos do evento não abre** até o administrador definir o valor (usuário, 04/12/2026; substitui a regra anterior de compra sem desconto).
+5. **Sem taxa de conveniência:** o produto não cobra taxa em nenhuma venda (usuário, 11/12/2026).
+
+**Decisões do usuário (04/12/2026)**
+6. Comprar o kit exige conta de comprador ([HU-001](../EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md)); os dados do titular vêm da conta.
+7. O cupom de kit vale **só na Inteira**. Na Meia, a tela mostra "Cupom não disponível para esta compra".
+8. **Um cupom por ingresso** (usuário, 09/12/2026): o mesmo ingresso não recebe dois cupons ("Cupom não disponível para esta compra"). Ingressos diferentes do mesmo pedido podem ter cupons diferentes, inclusive um de kit e outro promocional.
+9. Cupons de kit não usados até o fim das vendas, inclusive os de 100%, **expiram**, sem reembolso nem crédito.
+10. Reembolso do kit inteiro só se nenhum uso dos seus cupons foi feito; sem reembolso parcial ([HU-082](../EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)).
+11. Não há cadastro de parceiros (usuário, 04/12/2026).
+12. **Um cupom por item, com usos** (usuário, 04/12/2026): o kit gera um cupom por item, com quantidade de usos ou ilimitado (ex.: 100% com 5 usos + 10% ilimitado). Cada uso vale 1 Inteira; os usos podem ser gastos em várias compras. Qualquer pessoa com o código usa com a própria conta até acabarem os usos. Outro comprador do mesmo kit recebe outros códigos.
+13. **Evento só idealizado na venda dos kits** (usuário, 10/12/2026): publicar a página e vender kits não exigem data, local nem capacidade. O comprador do kit vê "Data e local a definir" e aceita isso antes de pagar. O painel mostra "Usos de cupons disponíveis: N" como referência para estimar o público e escolher local e data ([HU-182](HU-182-caixa-antecipado-dos-kits.md)).
+
+## HUs
+
+<!-- indice:inicio -->
+| HU | Título | Prioridade | Origem |
+|---|---|---|---|
+| [HU-160](HU-160-cadastrar-kit.md) | Cadastrar kit | M | NV |
+| [HU-161](HU-161-regras-de-desconto-e-validade-por-item.md) | Regras de desconto e validade por item do kit | M | NV |
+| [HU-162](HU-162-desconto-a-definir.md) | Desconto a definir | M | NV |
+| [HU-163](HU-163-vender-ou-emitir-o-kit.md) | Vender ou emitir o kit | M | NV |
+| [HU-164](HU-164-cupons-do-kit.md) | Cupons do kit | M | NV |
+| [HU-165](HU-165-aplicar-cupons-de-kit-na-compra.md) | Aplicar cupons de kit na compra de ingressos | M | NV |
+| [HU-167](HU-167-painel-de-kits.md) | Painel de kits | M | NV |
+| [HU-168](HU-168-kits-na-pagina-do-evento.md) | Kits na página do evento | M | NV |
+| [HU-181](HU-181-abrir-e-fechar-a-venda-de-kits.md) | Abrir e fechar a venda de kits e de ingressos | M | NV |
+| [HU-182](HU-182-caixa-antecipado-dos-kits.md) | Caixa antecipado dos kits | M | NV |
+| [HU-183](HU-183-regerar-cupom-de-kit-vazado.md) | Regerar cupom de kit vazado | M | NV |
+<!-- indice:fim -->

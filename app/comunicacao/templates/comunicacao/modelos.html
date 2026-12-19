@@ -1,0 +1,26 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Modelos de e-mail — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="titulo-com-acao">
+  <h1>Modelos de e-mail</h1>
+  <form method="post">{% csrf_token %}<button class="botao" name="acao" value="novo">Novo modelo</button></form>
+</div>
+<p class="apoio">Os e-mails que o sistema envia, na linguagem da produtora. Os do sistema podem ser editados, mas não excluídos; os novos modelos servem aos <strong>e-mails automáticos</strong> de cada evento (Mais ações no painel do evento). <a href="{% url 'cadastros:envios' %}">Ver o log de envios</a></p>
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Modelo</th><th>Assunto</th><th>Quando é enviado</th><th></th></tr></thead>
+  <tbody>
+  {% for l in linhas %}
+  <tr>
+    <td><a href="{% url 'cadastros:email' l.modelo.pk %}">{{ l.modelo.nome }}</a>
+      {% if not l.modelo.sistema %}<span class="selo selo-rascunho">Personalizado</span>{% elif l.alterado %}<span class="selo selo-publicado">Editado</span>{% endif %}
+      {% if not l.modelo.ativo %}<span class="selo selo-cancelado">Inativo</span>{% endif %}</td>
+    <td>{{ l.modelo.assunto }}</td>
+    <td class="apoio">{{ l.quando }}</td>
+    <td><a href="{% url 'cadastros:email' l.modelo.pk %}">Editar<span class="oculto"> {{ l.modelo.nome }}</span></a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

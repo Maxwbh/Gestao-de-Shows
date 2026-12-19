@@ -1,0 +1,86 @@
+{% comment %}Editor de versões de um texto legal (HU-172) ou da política do evento (HU-019).
+Contexto: vigente, rascunho, historico, vista, erros, previa, confirmar, volta, pode_criar.{% endcomment %}
+{% if vista %}
+<section class="cartao-secao texto-vista" id="vista">
+  <h2>Versão {{ vista.versao }} · {{ vista.get_situacao_display }}</h2>
+  <p class="apoio">{% if vista.publicada_em %}Publicada em {{ vista.publicada_em|date:"d/m/Y H:i" }}{% if vista.publicada_por %} por {{ vista.publicada_por.nome|default:vista.publicada_por.email }}{% endif %}.{% else %}Rascunho, ainda não publicado.{% endif %} Somente leitura.</p>
+  <h3>{{ vista.titulo }}</h3>
+  <div class="texto-legal">{{ vista.texto|linebreaks }}</div>
+  <p class="linha-botoes"><a class="botao-secundario" href="{{ volta }}">Voltar</a></p>
+</section>
+{% else %}
+<section class="cartao-secao" id="vigente">
+  <h2>Versão vigente {% if vigente %}<span class="selo selo-publicado">Versão {{ vigente.versao }}</span>{% endif %}</h2>
+  {% if vigente %}
+  <p class="apoio">Publicada em {{ vigente.publicada_em|date:"d/m/Y H:i" }}{% if vigente.publicada_por %} por {{ vigente.publicada_por.nome|default:vigente.publicada_por.email }}{% endif %}. Versão publicada não muda: para alterar, crie um rascunho a partir dela.</p>
+  <h3>{{ vigente.titulo }}</h3>
+  <div class="texto-legal">{{ vigente.texto|linebreaks }}</div>
+  {% else %}
+  <p>Nenhuma versão publicada ainda.</p>
+  {% endif %}
+  {% if not rascunho %}
+  <form method="post" class="linha-botoes">{% csrf_token %}
+    <button class="botao" name="acao" value="criar-rascunho">{% if vigente %}Criar rascunho a partir da vigente{% elif evento %}Criar texto próprio a partir da padrão{% else %}Escrever a primeira versão{% endif %}</button>
+  </form>
+  {% endif %}
+</section>
+
+{% if rascunho %}
+<section class="cartao-secao" id="editor">
+  <h2>Rascunho · versão {{ rascunho.versao }}</h2>
+  {% if confirmar %}
+  <form method="post" class="confirmacao" role="alertdialog" aria-labelledby="confirmar-titulo">
+    {% csrf_token %}<input type="hidden" name="confirmar" value="1">
+    <input type="hidden" name="titulo" value="{{ rascunho.titulo }}"><input type="hidden" name="texto" value="{{ rascunho.texto }}">
+    <h3 id="confirmar-titulo">Publicar a versão {{ rascunho.versao }}?</h3>
+    <p>Ela substitui {% if vigente %}a versão {{ vigente.versao }}, que fica no histórico{% else %}o texto atual{% endif %}. Os pedidos e contas novos passam a aceitar esta versão; os antigos guardam a que aceitaram.</p>
+    <p class="linha-botoes">
+      <button class="botao" name="acao" value="publicar">Sim, substituir a versão vigente</button>
+      <a class="botao-secundario" href="{{ volta }}#editor">Voltar ao rascunho</a>
+    </p>
+  </form>
+  {% endif %}
+  {% if previa %}
+  <div class="previa-texto" aria-labelledby="previa-titulo">
+    <p class="selo selo-rascunho" id="previa-titulo">Prévia: como o comprador vai ler</p>
+    <h3>{{ rascunho.titulo }}</h3>
+    <div class="texto-legal">{{ rascunho.texto|linebreaks }}</div>
+  </div>
+  {% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
+    <div class="campo"><label for="titulo">Título *</label>
+      <input id="titulo" name="titulo" value="{{ rascunho.titulo }}" maxlength="160" {% if erros.titulo %}aria-invalid="true"{% endif %}>
+      {% if erros.titulo %}<p class="erro">{{ erros.titulo }}</p>{% endif %}</div>
+    <div class="campo"><label for="texto">Texto *</label>
+      <textarea id="texto" name="texto" rows="12" {% if erros.texto %}aria-invalid="true" aria-describedby="texto-erro"{% endif %}>{{ rascunho.texto }}</textarea>
+      {% if erros.texto %}<p class="erro" id="texto-erro">{{ erros.texto }}</p>{% else %}<small class="apoio">Uma linha em branco separa os parágrafos.{% if tipo == "politica_evento" %} Mantenha o arrependimento de 7 dias (CDC art. 49).{% endif %}</small>{% endif %}</div>
+    <div class="acoes">
+      <button class="botao-secundario link-perigo" name="acao" value="descartar">Descartar rascunho</button>
+      <span class="linha-botoes">
+        <button class="botao-secundario" name="acao" value="salvar">Salvar</button>
+        <button class="botao-secundario" name="acao" value="previa">Pré-visualizar</button>
+        <button class="botao" name="acao" value="publicar">Publicar</button>
+      </span>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+<h2>Histórico</h2>
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Versão</th><th>Título</th><th>Situação</th><th>Publicada em</th><th>Por</th><th></th></tr></thead>
+  <tbody>
+  {% for v in historico %}
+  <tr><td class="numero">{{ v.versao }}</td><td>{{ v.titulo }}</td><td>{{ v.get_situacao_display }}</td>
+    <td class="numero">{{ v.publicada_em|date:"d/m/Y H:i"|default:"—" }}</td>
+    <td>{% if v.publicada_por %}{{ v.publicada_por.nome|default:v.publicada_por.email }}{% else %}—{% endif %}</td>
+    <td><a href="{{ volta }}?versao={{ v.pk }}#vista">Ver<span class="oculto"> a versão {{ v.versao }}</span></a></td></tr>
+  {% empty %}<tr><td colspan="6">Nenhuma versão ainda.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}

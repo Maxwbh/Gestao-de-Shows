@@ -1,0 +1,58 @@
+{% extends "painel/base.html" %}
+{% block titulo %}{{ modelo.nome }} — Modelos de e-mail — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p class="trilha"><a href="{% url 'cadastros:emails' %}">Modelos de e-mail</a> ›</p>
+<h1>{{ modelo.nome }} {% if not modelo.sistema %}<span class="selo selo-rascunho">Personalizado</span>{% endif %}</h1>
+<p class="apoio">{{ quando }}{% if enviados %} · <a href="{% url 'cadastros:envios' %}?modelo={{ modelo.pk }}">{{ enviados }} envio{{ enviados|pluralize }} no log</a>{% endif %}</p>
+
+{% if previa %}
+<section class="previa-texto previa-email" aria-labelledby="previa-titulo">
+  <p class="selo selo-rascunho" id="previa-titulo">Prévia com dados de exemplo</p>
+  <p><strong>Assunto:</strong> {{ previa.assunto }}</p>
+  <div class="corpo-email">{{ previa.corpo|linebreaks }}</div>
+</section>
+{% endif %}
+
+<div class="editor-email">
+<form method="post" novalidate class="editor-email-form">
+  {% csrf_token %}
+  <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
+  {% if erros.variaveis %}<p class="erro" role="alert">{{ erros.variaveis }}</p>{% endif %}
+  {% if not modelo.sistema %}
+  <div class="campo"><label for="nome">Nome do modelo *</label>
+    <input id="nome" name="nome" value="{{ nome }}" maxlength="120" {% if erros.nome %}aria-invalid="true"{% endif %}>
+    {% if erros.nome %}<p class="erro">{{ erros.nome }}</p>{% endif %}</div>
+  {% endif %}
+  <div class="campo"><label for="assunto">Assunto *</label>
+    <input id="assunto" name="assunto" value="{{ assunto }}" maxlength="200" {% if erros.assunto %}aria-invalid="true"{% endif %}>
+    {% if erros.assunto %}<p class="erro">{{ erros.assunto }}</p>{% endif %}</div>
+  <div class="campo"><label for="corpo">Texto *</label>
+    <textarea id="corpo" name="corpo" rows="14" {% if erros.corpo or erros.variaveis %}aria-invalid="true"{% endif %}>{{ corpo }}</textarea>
+    {% if erros.corpo %}<p class="erro">{{ erros.corpo }}</p>{% else %}<small class="apoio">Texto simples. Use as variáveis entre chaves, como {nome}.</small>{% endif %}</div>
+  {% if not modelo.sistema %}
+  <label class="opcao"><input type="checkbox" name="ativo" value="1" {% if modelo.ativo %}checked{% endif %}> Ativo (aparece para escolher nos e-mails automáticos)</label>
+  {% endif %}
+  <div class="acoes">
+    <span class="linha-botoes">
+      {% if modelo.sistema %}<button class="botao-secundario" name="acao" value="restaurar">Restaurar texto padrão</button>
+      {% else %}<button class="botao-secundario link-perigo" name="acao" value="excluir">Excluir modelo</button>{% endif %}
+    </span>
+    <span class="linha-botoes">
+      <button class="botao-secundario" name="acao" value="previa">Pré-visualizar</button>
+      <button class="botao-secundario" name="acao" value="teste">Enviar teste para mim</button>
+      <button class="botao" name="acao" value="salvar">Salvar</button>
+    </span>
+  </div>
+</form>
+<aside class="cartao-secao variaveis-email" aria-labelledby="variaveis-titulo">
+  <h2 id="variaveis-titulo">Variáveis deste e-mail</h2>
+  <dl>
+    {% for nome_var, descricao, ex in variaveis %}
+    <dt><code>{{ "{" }}{{ nome_var }}{{ "}" }}</code></dt><dd>{{ descricao }}</dd>
+    {% endfor %}
+  </dl>
+  <p class="apoio">O teste vai só para {{ request.user.email }}, com dados de exemplo, e não entra no log nem muda os envios programados.</p>
+  {% if em_uso %}<p class="apoio">Usado nos e-mails automáticos de: {% for c in em_uso %}<a href="{% url 'eventos:comunicacoes' c.evento_id %}">{{ c.evento.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+</aside>
+</div>
+{% endblock %}

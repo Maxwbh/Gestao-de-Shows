@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Compra confirmada — pedido #{{ pedido.numero }}{% endblock %}
+{% block conteudo %}
+<section class="cartao confirmado">
+  <h1>{% if pedido.situacao == "parcial" %}Pedido #{{ pedido.numero }}{% else %}✓ Compra confirmada{% endif %}</h1>
+  {% if pedido.situacao == "parcial" %}<p class="aviso">Parte dos ingressos deste pedido foi cancelada e reembolsada.</p>{% endif %}
+  <p class="apoio">Pedido #{{ pedido.numero }} · {% if pedido.total %}pagamento de R$ {{ pedido.total|floatformat:"2g" }} recebido{% else %}pedido gratuito{% endif %}</p>
+  {# A mensagem vem da situação real de cada ingresso (revisão de UX, P0). #}
+  <p class="confirmado-situacao" role="status">
+    {% if not emitindo %}
+      {% if prontos == 1 %}Seu ingresso está pronto.{% else %}Seus {{ prontos }} ingressos estão prontos.{% endif %} Cada participante também recebe o seu por e-mail.
+    {% elif not prontos %}
+      {% if emitindo == 1 %}O ingresso está sendo emitido. Ele aparece{% else %}Os {{ emitindo }} ingressos estão sendo emitidos. Eles aparecem{% endif %} aqui e em Meus ingressos em instantes, e cada participante recebe o seu por e-mail.
+    {% else %}
+      {{ prontos }} de {{ linhas|length }} ingressos prontos; {% if emitindo == 1 %}o outro está sendo emitido{% else %}os outros {{ emitindo }} estão sendo emitidos{% endif %} e aparece{{ emitindo|pluralize:",m" }} em instantes.
+    {% endif %}
+  </p>
+  <p><a class="botao-secundario" href="{% url 'pedidos:meus_ingressos' %}">Ver meus ingressos</a></p>
+
+  {% for g in grupos %}
+  <h2 class="confirmado-sessao">{{ g.sessao.evento.nome }}<br><span class="apoio">{{ g.sessao.inicio|date:"d/m/Y H:i" }} · {{ g.sessao.local.nome }}</span></h2>
+  <ul class="lista-ingressos">
+    {% for i in g.itens %}
+    <li class="cartao">
+      <strong>{{ i.participante_nome }}</strong> · {{ i.tipo_entrada.nome }}{% if i.tipo_entrada.eh_meia_entrada %}<span class="apoio"> · levar comprovante de meia</span>{% endif %}<br>
+      {% if i.situacao == "reembolsado" %}<span class="selo selo-cancelado">Cancelado · reembolsado</span>
+      {% elif i.em_reembolso %}<span class="selo selo-participante-aguardando">Cancelamento em análise</span>
+      {% elif i.ingresso.situacao == "disponivel" %}
+      <span class="selo selo-publicado com-icone">{% include "icones/circle-check.html" %}Disponível</span>
+      <span class="linha-botoes">
+        <a class="botao" href="{% url 'pedidos:ingresso' i.ingresso.codigo_curto %}">Abrir ingresso</a>
+        <a class="botao-secundario" href="{% url 'pedidos:ingresso_pdf' i.ingresso.codigo_curto %}">Baixar PDF</a>
+      </span>
+      {% if i.email_falhou %}<p class="aviso aviso-warning email-falhou">Não conseguimos enviar o e-mail para {{ i.participante_email }}. {% if i.email_tentaremos %}Tentaremos enviar novamente em alguns minutos, sem você precisar fazer nada.{% else %}Não vamos tentar de novo: abra o ingresso aqui ou baixe o PDF e envie você mesmo.{% endif %}</p>{% endif %}
+      {% else %}<span class="selo">Emitindo</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+  {% if cancelavel %}<p class="cancelar-link"><a href="{% url 'pedidos:cancelar' pedido.numero %}">Cancelar ingressos deste pedido</a></p>{% endif %}
+</section>
+{% endblock %}

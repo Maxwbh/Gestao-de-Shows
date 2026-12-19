@@ -1,0 +1,47 @@
+{% comment %}Forma de pagamento (B06, K04): Pix e cartão pelo link do C6 (HU-053, HU-054).
+Sem JavaScript tudo aparece e o botão diz "Continuar"; com JS, o botão mostra o total escolhido.{% endcomment %}
+{% if erro_pix == "recusa" %}
+  <div class="aviso aviso-error" role="alert"><p><strong>Não foi possível gerar {% if meio_erro == "cartao" %}o link do cartão{% else %}o Pix{% endif %}.</strong> Tente de novo ou escolha outro meio; se continuar, fale com a produtora.</p></div>
+{% elif erro_pix == "falha" or cobranca %}
+  <div class="aviso aviso-warning" role="status"><p><strong>{% if meio_erro == "cartao" or cobranca.meio == "cartao" %}Gerando o link do cartão…{% else %}Gerando o Pix…{% endif %}</strong> O banco não respondeu. Tente de novo: a cobrança é a mesma, sem duplicar.</p></div>
+{% endif %}
+{% if pix_disponivel or cartao %}
+<form method="post" class="form-meios" data-total="{{ total|floatformat:'2g' }}">{% csrf_token %}
+  <fieldset class="meios">
+    <legend class="apoio">Meios aceitos pela organização: {% if pix_disponivel %}Pix{% endif %}{% if pix_disponivel and cartao %} e {% endif %}{% if cartao %}cartão de crédito {{ parcelamento }}{% endif %}.</legend>
+    <div class="meios-opcoes">
+      {% if pix_disponivel %}
+      <label class="meio-opcao"><input type="radio" name="meio" value="pix" {% if meio_escolhido != "cartao" %}checked{% endif %}>
+        <span><strong>Pix</strong><span class="apoio">QR Code ou copia e cola · {{ texto_pix|default:"confirmação logo após o pagamento" }}</span></span></label>
+      {% endif %}
+      {% if cartao %}
+      <label class="meio-opcao"><input type="radio" name="meio" value="cartao" {% if meio_escolhido == "cartao" or not pix_disponivel %}checked{% endif %}>
+        <span><strong>Cartão de crédito</strong><span class="apoio">{{ resumo_cartao }}</span></span></label>
+      {% endif %}
+    </div>
+  </fieldset>
+  {% if cartao %}
+  <fieldset class="parcelas" id="parcelas">
+    <legend>Parcelas{% if resumo_parcelas %} · {{ resumo_parcelas }}{% endif %}</legend>
+    <div class="parcelas-opcoes">
+      {% for o in cartao %}
+      <label class="pilula"><input type="radio" name="parcelas" value="{{ o.n }}" data-texto="{{ o.texto }}" data-total="{{ o.total|floatformat:'2g' }}" {% if o.n == parcelas_escolhidas %}checked{% endif %}>{{ o.n }}x<span class="oculto"> — {{ o.texto }}</span></label>
+      {% endfor %}
+    </div>
+    <p class="parcela-detalhe" id="parcela-detalhe" aria-live="polite">{% for o in cartao %}{% if o.n == parcelas_escolhidas %}{{ o.texto }}{% endif %}{% endfor %}</p>
+    <details class="parcelas-tabela">
+      <summary>Ver o valor de todas as parcelas</summary>
+      <ul class="lista-simples">{% for o in cartao %}<li>{{ o.texto }}</li>{% endfor %}</ul>
+    </details>
+    <p class="apoio">Você paga num link do C6 com as parcelas escolhidas aqui; o cartão é digitado no site do banco. O link vale {{ minutos_pagar }} minutos.</p>
+  </fieldset>
+  {% endif %}
+  {% if pix_disponivel %}<p class="apoio so-pix">Depois de gerar o Pix, você tem {{ minutos_pagar }} minutos para pagar.</p>{% endif %}
+  <div class="linha-botoes">
+    <button class="botao" name="acao" value="pagar" id="botao-pagar">{% if erro_pix or cobranca %}Tentar de novo{% elif pix_disponivel and cartao %}Continuar{% elif cartao %}Ir para o pagamento com cartão{% else %}Gerar Pix{% if mostrar_total_pix %} de R$ {{ total|floatformat:"2g" }}{% endif %}{% endif %}</button>
+    <button class="botao-secundario" name="acao" value="{{ acao_secundaria }}">{{ rotulo_secundario }}</button>
+  </div>
+</form>
+{% else %}
+  <p class="aviso aviso-error" role="alert">Pagamento indisponível no momento. Tente mais tarde.</p>
+{% endif %}

@@ -1,0 +1,86 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Reembolsos — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Reembolsos</h1>
+  {% if decide %}<a class="botao" href="{% url 'financeiro:reembolso_novo' %}">Reembolso manual</a>{% endif %}
+</div>
+<p class="apoio">Pedidos de cancelamento dos compradores e reembolsos feitos pela equipe. O dinheiro volta pelo mesmo meio: Pix pela Cobranca-API; cartão no banco.</p>
+<p class="aviso aviso-warning">Cartão: a Cobranca-API ainda não faz estorno. Esses reembolsos ficam como <strong>"Fazer no banco"</strong>: faça no portal do C6 e marque como concluído com o comprovante.</p>
+{% if evento %}<p class="aviso">Só os reembolsos do evento <strong>{{ evento.nome }}</strong>. <a href="?f={{ filtro }}">Ver todos</a></p>{% endif %}
+{% if not decide %}<p class="aviso">Seu perfil vê os reembolsos. Aprovar, recusar e concluir é do Administrador e do Financeiro.</p>{% endif %}
+
+<nav class="abas" aria-label="Situação">
+  {% for chave, rotulo in filtros %}
+  <a href="?f={{ chave }}{% if evento %}&evento={{ evento.pk }}{% endif %}{% if origem %}&origem={{ origem }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if chave == filtro %}aria-current="page"{% endif %}>{{ rotulo }}{% for k, n in contagens.items %}{% if k == chave %} ({{ n }}){% endif %}{% endfor %}</a>
+  {% endfor %}
+</nav>
+
+<form method="get" class="filtros-participantes" role="search">
+  <input type="hidden" name="f" value="{{ filtro }}">
+  {% if evento %}<input type="hidden" name="evento" value="{{ evento.pk }}">{% endif %}
+  <div class="campo campo-busca">
+    <label for="q">Buscar</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="Número do pedido, nome ou e-mail">
+  </div>
+  <div class="campo">
+    <label for="origem">Origem</label>
+    <select id="origem" name="origem">
+      <option value="">Todas</option>
+      {% for valor, rotulo in origens %}<option value="{{ valor }}" {% if valor == origem %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo-botoes">
+    <button class="botao-secundario">Filtrar</button>
+    {% if filtrado %}<a href="?f={{ filtro }}">Limpar filtros</a>{% endif %}
+  </div>
+</form>
+
+{% if linhas %}
+<div class="tabela-rolagem">
+<table class="tabela tabela-reembolsos">
+  <thead><tr><th>Pedido</th><th>Cliente e motivo</th><th>Origem</th><th>Valor</th><th>Meio</th><th>Prazo CDC</th><th>Situação</th><th><span class="oculto">Ações</span></th></tr></thead>
+  <tbody>
+  {% for li in linhas %}{% with r=li.r %}
+    <tr>
+      <td class="cupom-codigo"><a href="{% url 'financeiro:reembolso' r.pk %}">#{{ r.pedido.numero }}</a></td>
+      <td><strong>{{ r.pedido.comprador.nome }}</strong><br><small class="apoio">{{ r.motivo|default:"Sem motivo informado"|truncatechars:60 }}</small><br><small class="apoio">{{ li.eventos }} · {% if li.kit %}kit{% else %}{{ li.n }} ingresso{{ li.n|pluralize }}{% endif %}{% if not r.total %} · parcial{% endif %}</small></td>
+      <td>{% if r.origem == "comprador" %}Comprador{% elif r.origem == "manual" %}Manual{% if r.solicitado_por %} ({{ r.solicitado_por.nome|cut:" "|truncatechars:12 }}){% endif %}{% else %}{{ r.get_origem_display }}{% endif %}</td>
+      <td class="numero">R$ {{ r.valor|floatformat:"2g" }}</td>
+      <td>{{ li.meio }}</td>
+      <td>{{ li.cdc }}</td>
+      <td>{% include "financeiro/_selo.html" %}</td>
+      <td><div class="acoes-linha">
+        {% if decide and r.situacao == "solicitado" %}
+        <form method="post" action="{% url 'financeiro:reembolso' r.pk %}">{% csrf_token %}<input type="hidden" name="voltar" value="lista">
+          <button class="botao-secundario" name="acao" value="aprovar">Aprovar<span class="oculto"> pedido #{{ r.pedido.numero }}</span></button></form>
+        <a class="link-perigo" href="{% url 'financeiro:reembolso' r.pk %}#recusar">Recusar<span class="oculto"> pedido #{{ r.pedido.numero }}</span></a>
+        {% elif decide and r.situacao == "fazer_no_banco" %}
+        <a class="botao-secundario" href="{% url 'financeiro:reembolso' r.pk %}#concluir">Marcar concluído<span class="oculto"> pedido #{{ r.pedido.numero }}</span></a>
+        {% elif decide and r.situacao == "processando" %}
+        <form method="post" action="{% url 'financeiro:reembolso' r.pk %}">{% csrf_token %}<input type="hidden" name="voltar" value="lista">
+          <button class="botao-secundario" name="acao" value="atualizar">Atualizar<span class="oculto"> pedido #{{ r.pedido.numero }}</span></button></form>
+        {% elif decide and r.situacao == "falhou" %}
+        <a class="botao-secundario" href="{% url 'financeiro:reembolso' r.pk %}">Ver o erro<span class="oculto"> pedido #{{ r.pedido.numero }}</span></a>
+        {% else %}
+        <a class="botao-secundario" href="{% url 'financeiro:reembolso' r.pk %}">Abrir<span class="oculto"> pedido #{{ r.pedido.numero }}</span></a>
+        {% endif %}
+      </div></td>
+    </tr>
+  {% endwith %}{% endfor %}
+  </tbody>
+</table>
+</div>
+{% if pagina.has_other_pages %}
+<nav class="linha-botoes" aria-label="Páginas">
+  {% if pagina.has_previous %}<a class="botao-secundario" href="?f={{ filtro }}&origem={{ origem }}&q={{ q|urlencode }}{% if evento %}&evento={{ evento.pk }}{% endif %}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  <span class="apoio">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="botao-secundario" href="?f={{ filtro }}&origem={{ origem }}&q={{ q|urlencode }}{% if evento %}&evento={{ evento.pk }}{% endif %}&pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+</nav>
+{% endif %}
+{% elif filtrado %}
+<p>Nenhum reembolso com esses filtros. <a href="?f={{ filtro }}">Limpar filtros</a></p>
+{% else %}
+<p>{% if filtro == "pendentes" %}Nenhum reembolso pendente.{% else %}Nenhum reembolso aqui.{% endif %}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Regras de venda — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<h1>Regras de venda</h1>
+<p class="apoio">Padrões que todos os eventos herdam. Mudanças valem para os pedidos novos; quem já está pagando mantém o prazo que recebeu. Meios de pagamento e parcelas ficam na <a href="{% url 'configuracoes:conta_recebimento' %}">conta de recebimento</a>.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <h2>Carrinho e pagamento</h2>
+  <div class="grade-2">
+    <div class="campo"><label for="reserva_minutos">Reserva do carrinho *</label>
+      <select id="reserva_minutos" name="reserva_minutos" aria-describedby="ajuda-reserva" {% if erros.reserva_minutos %}aria-invalid="true"{% endif %}>
+        {% for m in reservas %}<option value="{{ m }}" {% if dados.reserva_minutos == m|stringformat:"d" %}selected{% endif %}>{{ m }} minutos</option>{% endfor %}</select>
+      {% if erros.reserva_minutos %}<p class="erro">{{ erros.reserva_minutos }}</p>{% else %}<small class="apoio" id="ajuda-reserva">Quanto tempo os lugares ficam guardados enquanto o comprador preenche os dados.</small>{% endif %}</div>
+    <div class="campo"><label for="prazo_pagamento_minutos">Prazo para pagar *</label>
+      <select id="prazo_pagamento_minutos" name="prazo_pagamento_minutos" aria-describedby="ajuda-prazo" {% if erros.prazo_pagamento_minutos %}aria-invalid="true"{% endif %}>
+        {% for m in prazos %}<option value="{{ m }}" {% if dados.prazo_pagamento_minutos == m|stringformat:"d" %}selected{% endif %}>{{ m }} minutos</option>{% endfor %}</select>
+      {% if erros.prazo_pagamento_minutos %}<p class="erro">{{ erros.prazo_pagamento_minutos }}</p>{% else %}<small class="apoio" id="ajuda-prazo">Validade do Pix e do link do cartão. Depois disso o pedido expira e os lugares voltam à venda.</small>{% endif %}</div>
+  </div>
+  <div class="campo"><label for="limite_ingressos_por_pedido">Limite de ingressos por pedido *</label>
+    <input id="limite_ingressos_por_pedido" name="limite_ingressos_por_pedido" value="{{ dados.limite_ingressos_por_pedido }}" inputmode="numeric" maxlength="2" class="campo-curto" aria-describedby="ajuda-limite" {% if erros.limite_ingressos_por_pedido %}aria-invalid="true"{% endif %}>
+    {% if erros.limite_ingressos_por_pedido %}<p class="erro">{{ erros.limite_ingressos_por_pedido }}</p>{% else %}<small class="apoio" id="ajuda-limite">Padrão de cada ingresso novo. <strong>Pode mudar no evento</strong>, na etapa Ingressos. Sem limite por CPF.</small>{% endif %}</div>
+  <h2>Cancelamento e reembolso</h2>
+  <div class="grade-2">
+    <div class="campo"><label for="prazo_arrependimento_dias">Arrependimento (dias) *</label>
+      <input id="prazo_arrependimento_dias" name="prazo_arrependimento_dias" value="{{ dados.prazo_arrependimento_dias }}" inputmode="numeric" maxlength="2" class="campo-curto" aria-describedby="ajuda-arrep" {% if erros.prazo_arrependimento_dias %}aria-invalid="true"{% endif %}>
+      {% if erros.prazo_arrependimento_dias %}<p class="erro">{{ erros.prazo_arrependimento_dias }}</p>{% else %}<small class="apoio" id="ajuda-arrep">Dias depois da compra com reembolso integral. Nunca menos que 7 (CDC art. 49).</small>{% endif %}</div>
+    <div class="campo"><label for="cancelamento_ate_horas_antes">Reembolso automático até (horas antes da sessão) *</label>
+      <input id="cancelamento_ate_horas_antes" name="cancelamento_ate_horas_antes" value="{{ dados.cancelamento_ate_horas_antes }}" inputmode="numeric" maxlength="3" class="campo-curto" aria-describedby="ajuda-horas" {% if erros.cancelamento_ate_horas_antes %}aria-invalid="true"{% endif %}>
+      {% if erros.cancelamento_ate_horas_antes %}<p class="erro">{{ erros.cancelamento_ate_horas_antes }}</p>{% else %}<small class="apoio" id="ajuda-horas">Dentro do arrependimento e até este limite, o reembolso sai sozinho; fora disso, vai para análise.</small>{% endif %}</div>
+  </div>
+  <p class="apoio">O texto que o comprador aceita fica em <a href="{% url 'configuracoes:texto' 'politica' %}">Políticas e textos › Política padrão dos eventos</a>. Toda mudança fica na auditoria.</p>
+  <div class="acoes"><span></span><button class="botao">Salvar</button></div>
+</form>
+{% endblock %}

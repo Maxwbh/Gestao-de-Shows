@@ -1,0 +1,169 @@
+@startuml classes-kits-cupons
+!include estilo.iuml
+title Diagrama de classes — Kits e cupons
+hide empty members
+package "kits" {
+  class Kit {
+    {static} id : Long
+    nome : String
+    nome_normalizado : String
+    ativo : Boolean
+    descricao : Texto
+    preco : Dinheiro
+    quantidade_disponivel : Integer
+    ocupados : Integer
+    venda_inicio : DataHora[0..1]
+    venda_fim : DataHora[0..1]
+    pausado : Boolean
+    prefixo_codigo : String
+    --
+    + reservar(n): Boolean
+    + editar(nome)
+    + pausar()
+    + duplicar()
+  }
+  class ItemKit {
+    {static} id : Long
+    ordem : Integer
+    usos : Integer[0..1]
+    tipo_desconto : ItemKitTipoDesconto
+    valor_desconto : Decimal[0..1]
+    desconto_extra : Boolean
+    validade : ItemKitValidade
+    valido_de : DataHora[0..1]
+    valido_ate : DataHora[0..1]
+    desconto_definido_em : DataHora[0..1]
+    --
+    + definirDesconto(valor)
+  }
+  enum ItemKitTipoDesconto {
+    percentual
+    valor_ingresso
+    a_definir
+  }
+  ItemKit ..> ItemKitTipoDesconto
+  enum ItemKitValidade {
+    ate
+    entre
+    a_partir
+    sem_prazo
+  }
+  ItemKit ..> ItemKitValidade
+}
+package "cupons" {
+  class Cupom {
+    {static} id : Long
+    codigo : String
+    codigo_normalizado : String {unique}
+    origem : CupomOrigem
+    situacao : CupomSituacao
+    tipo_desconto : CupomTipoDesconto
+    valor_desconto : Decimal[0..1]
+    vale_para : CupomValePara
+    limite_usos : Integer[0..1]
+    usos_feitos : Integer
+    usos_por_cpf : Integer[0..1]
+    min_ingressos_pedido : Integer[0..1]
+    max_ingressos_pedido : Integer[0..1]
+    valido_de : DataHora[0..1]
+    valido_ate : DataHora[0..1]
+    destinatario_nome : String
+    destinatario_email : Email
+    enviado_em : DataHora[0..1]
+    motivo_regeracao : Texto
+    regerado_em : DataHora[0..1]
+    --
+    + validarPara(item): Motivo
+    + aplicar(item): UsoCupom
+    + reservarUso(): Boolean
+    + devolverUso()
+    + pausar()
+    + regerar(motivo): Cupom
+    + esgotado(): Boolean
+  }
+  enum CupomOrigem {
+    promocional
+    cortesia
+    kit
+  }
+  Cupom ..> CupomOrigem
+  enum CupomSituacao {
+    ativo
+    a_definir
+    pausado
+    cancelado
+    expirado
+    finalizado
+  }
+  Cupom ..> CupomSituacao
+  enum CupomTipoDesconto {
+    percentual
+    valor_ingresso
+    valor_pedido
+    gratuito
+    a_definir
+  }
+  Cupom ..> CupomTipoDesconto
+  enum CupomValePara {
+    inteira_e_meia
+    so_inteira
+    so_meia
+  }
+  Cupom ..> CupomValePara
+  class FaixaCupom {
+    {static} id : Long
+    ordem : Integer
+    quantidade : Integer
+    tipo_desconto : FaixaCupomTipoDesconto
+    valor_desconto : Decimal[0..1]
+    --
+    + temVaga(): Boolean
+  }
+  enum FaixaCupomTipoDesconto {
+    percentual
+    valor_ingresso
+    valor_pedido
+    gratuito
+    a_definir
+  }
+  FaixaCupom ..> FaixaCupomTipoDesconto
+  class UsoCupom {
+    {static} id : Long
+    situacao : UsoCupomSituacao
+    valor_desconto : Decimal
+    devolvido_em : DataHora[0..1]
+    --
+    + confirmar()
+    + devolver()
+  }
+  enum UsoCupomSituacao {
+    reservado
+    confirmado
+    devolvido
+  }
+  UsoCupom ..> UsoCupomSituacao
+}
+class Usuario <<contas>> #F4F7FC
+class Evento <<eventos>> #F4F7FC
+class TipoIngresso <<ingressos>> #F4F7FC
+class ItemPedido <<pedidos>> #F4F7FC
+class Pedido <<pedidos>> #F4F7FC
+Kit "*" --> "1" Evento : evento
+Kit "*" --> "0..1" Kit : duplicado_de
+Kit "1" *-- "*" ItemKit : kit
+ItemKit "*" --> "0..1" Usuario : desconto_definido_por
+Cupom "*" --> "0..1" ItemPedido : kit_vendido
+Cupom "*" --> "0..1" ItemKit : item_kit
+Cupom "*" --> "0..1" Usuario : titular
+Cupom "0..1" --> "0..1" Cupom : substituido_por
+Cupom "*" --> "0..1" Usuario : regerado_por
+Cupom "*" --> "0..1" Usuario : criado_por
+Cupom "*" --> "*" Evento : eventos
+Cupom "*" --> "*" TipoIngresso : tipos_ingresso
+Cupom "1" *-- "*" FaixaCupom : cupom
+UsoCupom "*" --> "1" Cupom : cupom
+UsoCupom "*" --> "1" Pedido : pedido
+UsoCupom "*" --> "0..1" ItemPedido : item
+UsoCupom "*" --> "1" Usuario : usuario
+UsoCupom "*" --> "0..1" FaixaCupom : faixa
+@enduml

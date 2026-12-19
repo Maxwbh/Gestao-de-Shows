@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Cancelar {% if eh_kit %}kit{% else %}ingressos{% endif %} — pedido #{{ pedido.numero }}{% endblock %}
+{% block conteudo %}
+<section class="cartao estreito cancelar-pedido">
+  <p class="apoio"><a href="{% url volta %}">← {% if eh_kit %}Meus kits{% else %}Meus ingressos{% endif %}</a></p>
+  <h1>Cancelar {% if eh_kit %}o kit{% else %}ingressos{% endif %}</h1>
+  <p class="apoio">Pedido #{{ pedido.numero }} · comprado em {{ pedido.confirmado_em|date:"d/m/Y H:i" }}</p>
+  <p class="aviso">Até {{ regras.prazo_arrependimento_dias }} dias depois da compra e até {{ regras.cancelamento_ate_horas_antes }} horas antes da sessão, o cancelamento é feito na hora, com devolução do valor pago. Fora desse prazo, o pedido vai para a análise da produtora.{% if eh_kit %} O kit é cancelado inteiro e só se nenhum cupom tiver sido usado.{% endif %}</p>
+  {% if erro %}<p class="aviso aviso-error" role="alert">{{ erro }}</p>{% endif %}
+
+  <form method="post">{% csrf_token %}
+    {% if avaliacao %}
+      {% for o in opcoes %}{% if o.item.pk in marcados %}<input type="hidden" name="item" value="{{ o.item.pk }}">{% endif %}{% endfor %}
+      <h2>Confira</h2>
+      <ul class="lista-ingressos">
+        {% for i in avaliacao.itens %}
+        <li class="cartao">{% if i.tipo == "kit" %}<strong>{{ i.kit.nome }}</strong>{% else %}<strong>{{ i.participante_nome|default:"Participante" }}</strong> · {{ i.tipo_entrada.nome }}<br><span class="apoio">{{ i.sessao.evento.nome }} · {{ i.sessao.inicio|date:"d/m/Y H:i" }}</span>{% endif %}
+          <span class="cancelar-valor">R$ {{ i.valor_final|floatformat:"2g" }}</span></li>
+        {% endfor %}
+      </ul>
+      <p class="aviso {% if avaliacao.automatico %}aviso-success{% else %}aviso-warning{% endif %}" role="status">
+        <strong>{% if avaliacao.automatico %}Cancelamento na hora{% else %}Vai para análise{% endif %}.</strong> {{ avaliacao.explicacao }}</p>
+      <p><strong>Valor a devolver: R$ {{ avaliacao.valor|floatformat:"2g" }}</strong>{% if pedido.meio_pagamento == "cartao" %} · no cartão usado na compra{% elif avaliacao.valor %} · no Pix que pagou o pedido{% endif %}</p>
+      <label for="motivo">Motivo <span class="apoio">(opcional)</span></label>
+      <textarea id="motivo" name="motivo" rows="3" maxlength="1000">{{ motivo }}</textarea>
+      <p class="apoio">{% if eh_kit %}Os cupons do kit deixam de valer.{% else %}Os ingressos cancelados deixam de valer na portaria e os lugares voltam para a venda.{% endif %}</p>
+      <div class="linha-botoes">
+        <button class="botao botao-perigo" name="acao" value="confirmar">Confirmar cancelamento</button>
+        <a class="botao-secundario" href="{% url 'pedidos:cancelar' pedido.numero %}">Voltar e mudar</a>
+      </div>
+    {% else %}
+      <fieldset>
+        <legend>{% if eh_kit %}Kit do pedido{% else %}Quais ingressos?{% endif %}</legend>
+        <ul class="lista-ingressos">
+          {% for o in opcoes %}
+          <li class="cartao">
+            <label class="opcao-cancelar">
+              <input type="checkbox" name="item" value="{{ o.item.pk }}" {% if not o.pode %}disabled{% elif eh_kit or o.item.pk in marcados %}checked{% endif %}>
+              <span>{% if o.item.tipo == "kit" %}<strong>{{ o.item.kit.nome }}</strong>{% else %}<strong>{{ o.item.participante_nome|default:"Participante" }}</strong> · {{ o.item.tipo_entrada.nome }}<br><span class="apoio">{{ o.item.sessao.evento.nome }} · {{ o.item.sessao.inicio|date:"d/m/Y H:i" }}</span>{% endif %}
+                <br>R$ {{ o.item.valor_final|floatformat:"2g" }}{% if not o.pode %} · <span class="apoio">{{ o.motivo }}</span>{% endif %}</span>
+            </label>
+          </li>
+          {% empty %}<li class="apoio">Nenhum item ativo neste pedido.</li>
+          {% endfor %}
+        </ul>
+      </fieldset>
+      <div class="linha-botoes"><button class="botao" name="acao" value="revisar">Continuar</button></div>
+    {% endif %}
+  </form>
+</section>
+{% endblock %}

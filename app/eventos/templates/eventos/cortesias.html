@@ -1,0 +1,73 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Cortesias — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="cortesias" %}
+
+{% if pode_emitir %}
+<form method="post" class="cartao-secao cortesia-nova" novalidate>
+  {% csrf_token %}
+  <h2>Nova cortesia</h2>
+  <p class="apoio">Cupom de 100% na Inteira, de uso único e nominal: só a conta com este e-mail usa, em qualquer sessão. O convidado recebe o código por e-mail e compra por R$ 0,00. A cortesia não reserva lugar: ocupa a sessão quando o convidado compra.</p>
+  <div class="grade-2">
+    <div class="campo">
+      <label for="nome">Nome do convidado</label>
+      <input id="nome" name="nome" value="{{ form.nome }}" maxlength="150" autocomplete="off" {% if erros.nome %}aria-invalid="true" aria-describedby="erro-nome"{% endif %}>
+      {% if erros.nome %}<p class="erro" id="erro-nome">{{ erros.nome }}</p>{% endif %}
+    </div>
+    <div class="campo">
+      <label for="email">E-mail do convidado</label>
+      <input id="email" name="email" type="email" value="{{ form.email }}" autocomplete="off" {% if erros.email %}aria-invalid="true" aria-describedby="erro-email"{% endif %}>
+      {% if erros.email %}<p class="erro" id="erro-email">{{ erros.email }}</p>{% endif %}
+    </div>
+  </div>
+  <p><button class="botao" name="acao" value="emitir">Emitir e enviar</button></p>
+</form>
+{% endif %}
+
+{% if confirmar %}
+<form method="post" class="aviso aviso-warning confirmar-cancelamento" role="alertdialog" aria-labelledby="titulo-confirmar">
+  {% csrf_token %}
+  <p id="titulo-confirmar"><strong>Cancelar a cortesia {{ confirmar.codigo }} de {{ confirmar.destinatario_nome }}?</strong> O cupom deixa de valer e o convidado não consegue mais usá-lo.</p>
+  <input type="hidden" name="confirmar" value="1">
+  <p class="linha-botoes">
+    <button class="botao" name="acao" value="cancelar-{{ confirmar.pk }}">Confirmar cancelamento</button>
+    <a class="botao-secundario" href="{% url 'eventos:cortesias' evento.pk %}">Voltar</a>
+  </p>
+</form>
+{% endif %}
+
+<h2>Cortesias do evento</h2>
+{% if linhas %}
+<p class="apoio">{{ linhas|length }} emitida{{ linhas|length|pluralize }} · {{ resumo.usado }} usada{{ resumo.usado|pluralize }} · {{ resumo.enviado }} aguardando a compra{% if resumo.nao_enviado %} · {{ resumo.nao_enviado }} sem e-mail enviado{% endif %}{% if resumo.pausado %} · {{ resumo.pausado }} pausada{{ resumo.pausado|pluralize }}{% endif %}{% if resumo.cancelado %} · {{ resumo.cancelado }} cancelada{{ resumo.cancelado|pluralize }}{% endif %}{% if resumo.expirado %} · {{ resumo.expirado }} expirada{{ resumo.expirado|pluralize }}{% endif %}</p>
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Convidado</th><th>Cupom</th><th>Emitida</th><th>Situação</th><th>Uso</th>{% if pode_emitir %}<th><span class="oculto">Ações</span></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for li in linhas %}
+    <tr>
+      <td><strong>{{ li.cupom.destinatario_nome }}</strong><br><small class="apoio">{{ li.cupom.destinatario_email }}</small></td>
+      <td><code>{{ li.cupom.codigo }}</code></td>
+      <td>{{ li.cupom.criado_em|date:"d/m/Y H:i" }}{% if li.cupom.enviado_em %}<br><small class="apoio">enviada {{ li.cupom.enviado_em|date:"d/m/Y H:i" }}</small>{% endif %}</td>
+      <td><span class="selo selo-cortesia-{{ li.situacao }}">{{ li.situacao_texto }}</span></td>
+      <td>{% if li.uso %}Pedido #{{ li.uso.pedido.numero }}{% if li.uso.item %}<br><small class="apoio">{{ li.uso.item.participante_nome }}</small>{% endif %}{% else %}—{% endif %}</td>
+      {% if pode_emitir %}
+      <td>
+        <form method="post" class="acoes-linha">
+          {% csrf_token %}
+          {% if li.pode_reenviar %}<button class="botao-secundario" name="acao" value="reenviar-{{ li.cupom.pk }}">Reenviar</button>{% endif %}
+          {% if li.pode_pausar %}<button class="botao-secundario" name="acao" value="pausar-{{ li.cupom.pk }}">Pausar</button>{% endif %}
+          {% if li.pode_retomar %}<button class="botao-secundario" name="acao" value="retomar-{{ li.cupom.pk }}">Retomar</button>{% endif %}
+          {% if li.pode_cancelar %}<button class="botao-secundario" name="acao" value="cancelar-{{ li.cupom.pk }}">Cancelar</button>{% endif %}
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="apoio">Cortesia usada vira participante com origem Cortesia. Não usada até o fim das vendas, expira. Emitir kit sem cobrança fica para a tela de Kits.</p>
+{% else %}
+<p>Nenhuma cortesia emitida ainda.</p>
+{% endif %}
+{% endblock %}

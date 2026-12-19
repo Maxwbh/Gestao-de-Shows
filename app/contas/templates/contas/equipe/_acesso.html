@@ -1,0 +1,12 @@
+<fieldset class="grupo opcoes-perfil" {% if erros.perfil %}aria-describedby="perfil-erro"{% endif %}>
+  <legend>Perfil *</legend>
+  {% for valor, rotulo, descricao in perfis %}
+  <label class="opcao-perfil"><input type="radio" name="perfil" value="{{ valor }}" {% if d.perfil == valor %}checked{% endif %}> <span><strong>{{ rotulo }}</strong><br><small class="apoio">{{ descricao }}</small></span></label>
+  {% endfor %}
+  {% if erros.perfil %}<p class="erro" id="perfil-erro">{{ erros.perfil }}</p>{% endif %}
+</fieldset>
+<fieldset class="grupo" {% if erros.eventos %}aria-describedby="eventos-erro"{% endif %}>
+  <legend>Eventos permitidos <span class="apoio">(nenhum marcado = todos; a Portaria precisa de pelo menos um)</span></legend>
+  {% for e in eventos %}<label class="pilula"><input type="checkbox" name="eventos" value="{{ e.pk }}" {% if e.pk in escolhidos %}checked{% endif %}> {{ e.nome }}</label>{% empty %}<p class="apoio">Nenhum evento cadastrado.</p>{% endfor %}
+  {% if erros.eventos %}<p class="erro" id="eventos-erro">{{ erros.eventos }}</p>{% endif %}
+</fieldset>

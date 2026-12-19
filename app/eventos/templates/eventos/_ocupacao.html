@@ -1,0 +1,9 @@
+{% for li in ocupacao %}
+<div class="ocupacao">
+  <p><strong>{{ li.sessao.inicio|date:"d/m/Y H:i" }}</strong> <span class="apoio">{{ li.sessao.evento_local.local.nome }}</span></p>
+  <p class="apoio">{{ li.vendidos }} vendidos{% if li.reservados %} · {{ li.reservados }} em reserva{% endif %} · {{ li.disponiveis }} disponíveis de {{ li.capacidade }}</p>
+  <div class="barra-ocupacao" role="progressbar" aria-valuenow="{{ li.percentual }}" aria-valuemin="0" aria-valuemax="100" aria-label="Ocupação"><span style="width: {{ li.percentual }}%"></span></div>
+</div>
+{% empty %}
+<p class="apoio">Sem sessões (evento idealizado).</p>
+{% endfor %}

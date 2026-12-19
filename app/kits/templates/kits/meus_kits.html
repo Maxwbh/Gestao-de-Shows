@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}Meus kits — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<h1>Meus kits</h1>
+<p class="apoio">Os cupons dos seus kits. Cada uso vale 1 ingresso Inteira na sessão que você escolher; o ingresso com QR Code aparece em Meus ingressos depois da compra.</p>
+{% for p in pendentes %}
+<p class="aviso aviso-warning" role="status">Pedido de kit #{{ p.numero }} {% if p.situacao == "aguardando" %}aguardando pagamento{% else %}reservado{% endif %}.
+  <a href="{% url 'pedidos:kit_pedido' p.numero %}">{% if p.situacao == "aguardando" %}{% if p.meio_pagamento == "cartao" %}Ver o pagamento{% else %}Ver o Pix{% endif %}{% else %}Continuar o pagamento{% endif %}</a></p>
+{% endfor %}
+{% for k in kits %}
+<section class="cartao kit-cartao" aria-labelledby="mk-{{ k.item.pk }}">
+  <div class="kit-cartao-topo">
+    <h2 id="mk-{{ k.item.pk }}">{{ k.kit.nome }}</h2>
+    <span class="selo">{% if k.sem_cobranca %}Emitido sem cobrança{% else %}Pago{% endif %} · pedido #{{ k.pedido.numero }}</span>
+  </div>
+  <p class="apoio">{{ k.evento.nome }} · {% if k.aberta %}venda de ingressos aberta{% elif k.abertura %}os cupons valem a partir de {{ k.abertura }}{% else %}os cupons valem quando a venda de ingressos abrir{% endif %}</p>
+  <table class="cupons-tabela">
+    <thead><tr><th scope="col">Cupom</th><th scope="col">Desconto</th><th scope="col">Usos</th><th scope="col">Situação</th><th scope="col"><span class="oculto">Ação</span></th></tr></thead>
+    <tbody>
+    {% for x in k.cupons %}
+    <tr>
+      <td class="cupom-codigo">{{ x.cupom.codigo }}</td>
+      <td>{{ x.desconto }}</td>
+      <td>{{ x.usos }}</td>
+      <td>{{ x.situacao }}</td>
+      <td>{% if x.usar %}<a class="botao-secundario" href="{% url 'pagina_evento' k.evento.slug %}?cupom={{ x.cupom.codigo|urlencode }}">Usar cupom</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if k.em_reembolso %}<p class="apoio"><span class="selo selo-participante-aguardando">Cancelamento em análise</span> A produtora responde por e-mail.</p>
+  {% elif k.cancelavel %}<p class="cancelar-link"><a href="{% url 'pedidos:cancelar' k.pedido.numero %}">Cancelar o kit<span class="oculto"> do pedido #{{ k.pedido.numero }}</span></a> <span class="apoio">· só enquanto nenhum cupom for usado</span></p>{% endif %}
+</section>
+{% empty %}
+<p class="cartao">Você ainda não tem kits. Os kits à venda aparecem na página de cada evento, em "Kits e pacotes".</p>
+{% endfor %}
+{% endblock %}

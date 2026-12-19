@@ -1,0 +1,34 @@
+{% extends "painel/base.html" %}
+{% block titulo %}{{ membro.usuario.nome }} — Equipe — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'configuracoes:equipe' %}">← Equipe</a></p>
+<div class="cabecalho">
+  <h1>{{ membro.usuario.nome }}{% if eu %} <small class="apoio">(você)</small>{% endif %}</h1>
+  <span class="selo selo-equipe-{{ membro.situacao }}">{{ membro.get_situacao_display }}</span>
+</div>
+<p class="apoio">{{ membro.usuario.email }} · na equipe desde {{ membro.criado_em|date:"d/m/Y" }} · último acesso: {% if membro.ultimo_acesso_em %}{{ membro.ultimo_acesso_em|date:"d/m/Y H:i" }}{% else %}nunca entrou{% endif %}{% if membro.suspenso_em %} · suspenso em {{ membro.suspenso_em|date:"d/m/Y H:i" }}{% endif %}</p>
+{% if ultimo_admin %}<p class="aviso aviso-warning">É o único Administrador ativo: o perfil e a situação não podem mudar até haver outro Administrador.</p>{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
+  <div class="cartao">
+    {% include "contas/equipe/_acesso.html" %}
+  </div>
+  <div class="acoes">
+    <a class="botao-secundario" href="{% url 'configuracoes:equipe' %}">Voltar</a>
+    <button class="botao" name="acao" value="salvar">Salvar acesso</button>
+  </div>
+</form>
+<section class="cartao-secao zona-acesso" aria-labelledby="acesso-titulo">
+  <h2 id="acesso-titulo">Acesso</h2>
+  <form method="post">{% csrf_token %}
+  {% if membro.situacao == "ativo" %}
+    <p class="apoio">Suspender corta o acesso no próximo clique. Pedidos, check-ins e registros feitos por esta pessoa continuam no histórico.</p>
+    <button class="botao botao-perigo" name="acao" value="suspender" {% if ultimo_admin %}disabled aria-disabled="true"{% endif %}>Suspender acesso</button>
+  {% else %}
+    <p class="apoio">Reativar devolve o acesso com o perfil e os eventos acima.</p>
+    <button class="botao-secundario" name="acao" value="reativar">Reativar acesso</button>
+  {% endif %}
+  </form>
+</section>
+{% endblock %}

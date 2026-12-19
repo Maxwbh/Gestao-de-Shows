@@ -1,0 +1,102 @@
+# Produção numa VPS: Caddy (HTTPS automático), web (gunicorn), worker e beat do Celery,
+# PostgreSQL 16 e Redis. Só o Caddy abre portas (80 e 443).
+# Uso: veja deploy/README.md. Comandos a partir desta pasta: docker compose ...
+name: gestao-shows
+
+x-app: &app
+  image: gestao-shows:${VERSAO:?rode ./deploy.sh (ele grava VERSAO no .env)}
+  build:
+    context: ../app
+    args:
+      VERSAO: ${VERSAO:-}
+  env_file: .env
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+    PGHOST: db
+    REDIS_URL: redis://redis:6379/0
+    DJANGO_MEDIA_ROOT: /app/media
+  volumes:
+    - midia:/app/media
+  restart: unless-stopped
+  logging: &log
+    driver: json-file
+    options: {max-size: "10m", max-file: "5"}
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMINIO: ${DOMINIO:?defina DOMINIO no .env}
+      EMAIL_ACME: ${EMAIL_ACME:?defina EMAIL_ACME no .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - midia:/srv/media:ro
+      - caddy_dados:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    logging: *log
+    depends_on:
+      web:
+        condition: service_healthy
+
+  web:
+    <<: *app
+
+  worker:
+    <<: *app
+    command: celery -A config worker -l info --concurrency ${WORKER_CONCURRENCY:-2}
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 10 > /dev/null"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+
+  beat:
+    <<: *app
+    command: celery -A config beat -l info
+    healthcheck:
+      disable: true
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${PGDATABASE:?defina PGDATABASE no .env}
+      POSTGRES_USER: ${PGUSER:?defina PGUSER no .env}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?defina PGPASSWORD no .env}
+    volumes:
+      - banco:/var/lib/postgresql/data
+    restart: unless-stopped
+    logging: *log
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    command: redis-server --appendonly yes
+    volumes:
+      - fila:/data
+    restart: unless-stopped
+    logging: *log
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  banco:
+  midia:
+  fila:
+  caddy_dados:
+  caddy_config:

@@ -1,0 +1,278 @@
+@startuml classes-evento
+!include estilo.iuml
+title Diagrama de classes — Evento, sessões e ingressos
+hide empty members
+package "cadastros" {
+  class Local {
+    {static} id : Long
+    nome : String
+    nome_normalizado : String
+    ativo : Boolean
+    cep : String
+    logradouro : String
+    numero : String
+    complemento : String
+    bairro : String
+    cidade : String
+    uf : String
+    fuso_horario : String
+    capacidade_maxima : Integer
+    tem_rampa : Boolean
+    tem_banheiro_adaptado : Boolean
+    estacionamento : String
+    observacoes : Texto
+    foto : Imagem
+    latitude : Decimal[0..1]
+    longitude : Decimal[0..1]
+  }
+  class TipoEntrada {
+    {static} id : Long
+    nome : String
+    nome_normalizado : String
+    ativo : Boolean
+    regra_preco : TipoEntradaRegraPreco
+    percentual_inteira : Percentual[0..1]
+    valor_fixo : Dinheiro[0..1]
+    eh_meia_entrada : Boolean
+    grupo_com_direito : String
+    documentos_aceitos : Texto
+    conta_na_cota_meia : Boolean
+    conta_no_maximo_meias : Boolean
+    exige_conferencia_portaria : Boolean
+  }
+  enum TipoEntradaRegraPreco {
+    percentual
+    valor_fixo
+    gratuito
+  }
+  TipoEntrada ..> TipoEntradaRegraPreco
+  class CategoriaEvento {
+    {static} id : Long
+    nome : String
+    nome_normalizado : String
+    ativo : Boolean
+    ordem : Integer
+  }
+  class VersaoTextoLegal {
+    {static} id : Long
+    tipo : VersaoTextoLegalTipo
+    versao : Integer
+    titulo : String
+    texto : Texto
+    situacao : VersaoTextoLegalSituacao
+    publicada_em : DataHora[0..1]
+    --
+    + publicar()
+    + criarRascunho()
+  }
+  enum VersaoTextoLegalTipo {
+    termos
+    privacidade
+    politica_evento
+  }
+  VersaoTextoLegal ..> VersaoTextoLegalTipo
+  enum VersaoTextoLegalSituacao {
+    rascunho
+    publicada
+    substituida
+  }
+  VersaoTextoLegal ..> VersaoTextoLegalSituacao
+}
+package "eventos" {
+  class Evento {
+    {static} id : Long
+    nome : String
+    slug : String {unique}
+    descricao : Texto
+    classificacao : EventoClassificacao
+    fuso_horario : String
+    status : EventoStatus
+    visibilidade : EventoVisibilidade
+    publicar_em : DataHora[0..1]
+    publicado_em : DataHora[0..1]
+    data_local_definidos_em : DataHora[0..1]
+    etapa_assistente : Integer
+    usa_politica_padrao : Boolean
+    limite_ingressos_por_pedido : Integer[0..1]
+    cancelado_em : DataHora[0..1]
+    motivo_cancelamento : Texto
+    --
+    + publicar()
+    + adiar(sessoes, motivo, prazo)
+    + cancelar(motivo)
+    + checklist(): Pendencias
+  }
+  enum EventoClassificacao {
+    L
+    10
+    12
+    14
+    16
+    18
+  }
+  Evento ..> EventoClassificacao
+  enum EventoStatus {
+    rascunho
+    publicado
+    vendas_encerradas
+    realizado
+    cancelado
+  }
+  Evento ..> EventoStatus
+  enum EventoVisibilidade {
+    publico
+    privado
+  }
+  Evento ..> EventoVisibilidade
+  class EventoLocal {
+    {static} id : Long
+    capacidade : Integer
+  }
+  class HistoricoStatusEvento {
+    {static} id : Long
+    de : HistoricoStatusEventoDe
+    para : HistoricoStatusEventoPara
+    em : DataHora
+  }
+  enum HistoricoStatusEventoDe {
+    rascunho
+    publicado
+    vendas_encerradas
+    realizado
+    cancelado
+  }
+  HistoricoStatusEvento ..> HistoricoStatusEventoDe
+  enum HistoricoStatusEventoPara {
+    rascunho
+    publicado
+    vendas_encerradas
+    realizado
+    cancelado
+  }
+  HistoricoStatusEvento ..> HistoricoStatusEventoPara
+  class ImagemEvento {
+    {static} id : Long
+    arquivo : Imagem
+    ordem : Integer
+    texto_alternativo : String
+  }
+  class Sessao {
+    {static} id : Long
+    inicio : DataHora
+    termino : DataHora[0..1]
+    abertura_portoes : DataHora[0..1]
+    ocupados : Integer
+    ativa : Boolean
+    --
+    + reservarLugares(n): Boolean
+    + liberarLugares(n)
+    + disponiveis(): Integer
+    + evento(): Evento
+    + local(): Local
+  }
+  class JanelaVenda {
+    {static} id : Long
+    tipo : JanelaVendaTipo
+    modo : JanelaVendaModo
+    inicio : DataHora[0..1]
+    fim : DataHora[0..1]
+    estado_manual : JanelaVendaEstadoManual
+    primeira_abertura_em : DataHora[0..1]
+    bloqueio_motivo : String
+    --
+    + abrir()
+    + fechar()
+    + estaAberta(agora): Boolean
+    + podeAbrir(): Motivo
+  }
+  enum JanelaVendaTipo {
+    kits
+    ingressos
+  }
+  JanelaVenda ..> JanelaVendaTipo
+  enum JanelaVendaModo {
+    manual
+    por_data
+  }
+  JanelaVenda ..> JanelaVendaModo
+  enum JanelaVendaEstadoManual {
+    aberta
+    fechada
+  }
+  JanelaVenda ..> JanelaVendaEstadoManual
+  class Adiamento {
+    {static} id : Long
+    motivo : Texto
+    prazo_reembolso_ate : Data
+    estender_validade_cupons : Boolean
+    participantes_avisados : Integer
+  }
+  class AdiamentoSessao {
+    {static} id : Long
+    inicio_anterior : DataHora
+    inicio_novo : DataHora
+  }
+}
+package "ingressos" {
+  class TipoIngresso {
+    {static} id : Long
+    nome : String
+    descricao : String
+    preco_inteira : Dinheiro
+    quantidade_por_sessao : Integer[0..1]
+    limite_por_pedido : Integer
+    venda_inicio : DataHora[0..1]
+    venda_fim : DataHora[0..1]
+    visivel : Boolean
+    ordem : Integer
+    ativo : Boolean
+    tem_meia : Boolean
+    meia_regra : TipoIngressoMeiaRegra
+    meia_percentual : Percentual
+    meia_valor : Dinheiro[0..1]
+    max_meias_por_sessao : Integer[0..1]
+    --
+    + precoMeia(): Dinheiro
+    + duplicar()
+  }
+  enum TipoIngressoMeiaRegra {
+    percentual
+    valor_fixo
+  }
+  TipoIngresso ..> TipoIngressoMeiaRegra
+  class TipoIngressoEntrada {
+    {static} id : Long
+  }
+  class EstoqueSessao {
+    {static} id : Long
+    ocupados : Integer
+    meias_ocupadas : Integer
+    --
+    + reservar(n, meias): Boolean
+    + liberar(n, meias)
+  }
+}
+class Usuario <<contas>> #F4F7FC
+VersaoTextoLegal "*" --> "0..1" Evento : evento
+VersaoTextoLegal "*" --> "0..1" Usuario : publicada_por
+Evento "*" --> "0..1" CategoriaEvento : categoria
+Evento "*" --> "0..1" Usuario : cancelado_por
+Evento "*" --> "1" Usuario : criado_por
+Evento "1" *-- "*" EventoLocal : evento
+EventoLocal "*" --> "1" Local : local
+Evento "1" *-- "*" HistoricoStatusEvento : evento
+HistoricoStatusEvento "*" --> "0..1" Usuario : usuario
+Evento "1" *-- "*" ImagemEvento : evento
+EventoLocal "1" *-- "*" Sessao : evento_local
+Evento "1" *-- "*" JanelaVenda : evento
+Adiamento "*" --> "1" Evento : evento
+Adiamento "*" --> "1" Usuario : feito_por
+Adiamento "1" *-- "*" AdiamentoSessao : adiamento
+AdiamentoSessao "*" --> "1" Sessao : sessao
+Evento "1" *-- "*" TipoIngresso : evento
+TipoIngresso "*" --> "*" TipoEntrada : tipos_entrada
+TipoIngresso "1" *-- "*" TipoIngressoEntrada : tipo_ingresso
+TipoIngressoEntrada "*" --> "1" TipoEntrada : tipo_entrada
+TipoIngresso "1" *-- "*" EstoqueSessao : tipo_ingresso
+Sessao "1" *-- "*" EstoqueSessao : sessao
+@enduml

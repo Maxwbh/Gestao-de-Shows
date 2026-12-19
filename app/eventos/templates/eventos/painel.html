@@ -1,0 +1,81 @@
+{% extends "painel/base.html" %}
+{% load static %}
+{% block titulo %}Painel — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="visao" %}
+
+<section class="faixa" aria-labelledby="faixa-titulo">
+  <h2 id="faixa-titulo" class="oculto">{% if escolhida %}Sessão de {{ escolhida.inicio|date:"d/m/Y H:i" }}{% else %}Evento todo{% endif %}</h2>
+  <div class="faixa-item">
+    <h3>Vendidos</h3>
+    <p class="faixa-valor">{{ ind.vendidos }} <span class="faixa-de">de {{ ind.capacidade }}</span></p>
+    <p class="apoio">{{ ind.percentual|floatformat:1 }}% · +{{ ind.vendidos_hoje }} hoje</p>
+  </div>
+  <div class="faixa-item">
+    <h3>Disponíveis</h3>
+    <p class="faixa-valor">{{ disponiveis }}</p>
+    <p class="apoio">lugares ainda à venda</p>
+  </div>
+  <div class="faixa-item">
+    <h3>Aguardando pagamento</h3>
+    <p class="faixa-valor">{{ ind.aguardando }}</p>
+    <p class="apoio">Pix com reserva ativa</p>
+  </div>
+  <div class="faixa-item">
+    <h3>Valor pago</h3>
+    <p class="faixa-valor">{{ ind.valor_pago }}</p>
+    <p class="apoio">{% if escolhida %}ingressos desta sessão{% else %}ingressos + kits{% endif %}, pagos − reembolsos{% if ind.devolvido %} ({{ ind.devolvido }} devolvidos){% endif %}</p>
+  </div>
+</section>
+<p class="apoio faixa-legenda" id="painel-atualizado" data-atualizar="60">{% if escolhida %}Sessão de {{ escolhida.inicio|date:"d/m/Y H:i" }}{% else %}Evento todo{% endif %} · atualizado às {{ agora|time:"H:i" }} · atualiza a cada minuto</p>
+
+<p class="situacao-vendas">
+  <span>Página <span class="selo selo-{{ evento.status }}">{{ evento.get_status_display }}</span>{% if evento.visibilidade == "privado" %} só por link{% endif %}</span>
+  {% for c in cartoes %}<span>{{ c.rotulo }} <span class="selo selo-{{ c.selo|lower }}">{{ c.selo }}</span></span>{% endfor %}
+  {% if pode_editar %}<a href="{% url 'eventos:vendas' evento.pk %}">Abrir ou fechar vendas</a>{% endif %}
+</p>
+
+<div class="indicadores indicadores-secundarios">
+  <section class="indicador">
+    <h3>Check-ins</h3>
+    <p class="indicador-valor">{{ ind.entradas }} / {{ ind.vendidos }}</p>
+    <p class="apoio">{{ ind.entradas_hoje }} hoje</p>
+  </section>
+  <section class="indicador">
+    <h3>Cupons de cortesia</h3>
+    <p class="indicador-valor">{{ ind.cortesias.usadas }} usado{{ ind.cortesias.usadas|pluralize }}</p>
+    <p class="apoio">de {{ ind.cortesias.emitidas }} emitido{{ ind.cortesias.emitidas|pluralize }} · {{ ind.cortesias.enviadas }} enviado{{ ind.cortesias.enviadas|pluralize }} · já nos vendidos</p>
+  </section>
+  {% if ind.kit %}
+  <section class="indicador">
+    <h3>Usos de cupom de kit restantes</h3>
+    <p class="indicador-valor">{{ ind.kit.restantes }}</p>
+    <p class="apoio">{{ ind.kit.feitos }} usos feitos · {{ ind.kit.cupons }} cupons{% if ind.kit.ilimitados %} ({{ ind.kit.ilimitados }} ilimitados){% endif %} · sem lugar reservado</p>
+  </section>
+  {% endif %}
+</div>
+
+<div class="painel-graficos">
+  <section class="cartao-secao">
+    <h3>Vendas por dia · últimos 14 dias</h3>
+    {% if grafico.total %}
+    <ol class="grafico-barras" aria-label="Ingressos vendidos por dia">
+      {% for d in grafico.dias %}
+      <li{% if d.hoje %} class="hoje"{% endif %}>
+        <span class="barra-valor">{{ d.n }}</span>
+        <span class="barra" style="height: {{ d.altura }}%"></span>
+        <span class="barra-dia">{{ d.dia|date:"d/m/Y" }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="apoio">Nenhuma venda nos últimos 14 dias.</p>
+    {% endif %}
+  </section>
+  <section class="cartao-secao">
+    <h3>Ocupação por sessão</h3>
+    {% include "eventos/_ocupacao.html" %}
+  </section>
+</div>
+<script src="{% static 'painel_evento.js' %}" defer></script>
+{% endblock %}

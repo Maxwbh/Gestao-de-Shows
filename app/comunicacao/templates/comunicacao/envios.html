@@ -1,0 +1,44 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Log de envios — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p class="trilha"><a href="{% url 'cadastros:emails' %}">Modelos de e-mail</a> ›</p>
+<h1>Log de envios</h1>
+<p class="apoio">Cada e-mail enviado pelo sistema, por destinatário. Falhas são tentadas de novo automaticamente.</p>
+<form method="get" class="filtros-participantes">
+  <div class="campo campo-busca"><label for="q">Buscar</label><input id="q" name="q" value="{{ f.q }}" placeholder="E-mail ou assunto" type="search"></div>
+  <div class="campo"><label for="situacao">Situação</label><select id="situacao" name="situacao"><option value="">Todas</option>
+    {% for v, r in situacoes %}<option value="{{ v }}" {% if f.situacao == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="modelo">Modelo</label><select id="modelo" name="modelo"><option value="">Todos</option>
+    {% for m in modelos %}<option value="{{ m.pk }}" {% if f.modelo == m.pk|stringformat:"d" %}selected{% endif %}>{{ m.nome }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="evento">Evento</label><select id="evento" name="evento"><option value="">Todos</option>
+    {% for e in eventos %}<option value="{{ e.pk }}" {% if f.evento == e.pk|stringformat:"d" %}selected{% endif %}>{{ e.nome }}</option>{% endfor %}</select></div>
+  <div class="campo"><button class="botao-secundario">Filtrar</button></div>
+</form>
+<p>{{ total }} envio{{ total|pluralize }}</p>
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Quando</th><th>Para</th><th>Modelo</th><th>Assunto</th><th>Evento</th><th>Situação</th></tr></thead>
+  <tbody>
+  {% for e in pagina %}
+  <tr>
+    <td class="numero">{{ e.enviado_em|default:e.criado_em|date:"d/m/Y H:i" }}</td>
+    <td>{{ e.destinatario_email }}{% if e.pedido %}<br><small class="apoio">Pedido #{{ e.pedido.numero }}</small>{% endif %}</td>
+    <td>{{ e.modelo.nome }}</td>
+    <td>{{ e.assunto }}</td>
+    <td>{{ e.evento.nome|default:"—" }}</td>
+    <td><span class="selo selo-envio-{{ e.situacao }}">{{ e.get_situacao_display }}</span>{% if e.tentativas > 1 %}<br><small class="apoio">{{ e.tentativas }} tentativas</small>{% endif %}
+      {% if e.erro %}<br><small class="apoio" title="{{ e.erro }}">{{ e.erro|truncatechars:60 }}</small>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="6">Nenhum envio encontrado.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if pagina.has_other_pages %}
+<nav class="paginacao" aria-label="Páginas">
+  {% if pagina.has_previous %}<a href="?q={{ f.q|urlencode }}&situacao={{ f.situacao }}&modelo={{ f.modelo }}&evento={{ f.evento }}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a href="?q={{ f.q|urlencode }}&situacao={{ f.situacao }}&modelo={{ f.modelo }}&evento={{ f.evento }}&pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

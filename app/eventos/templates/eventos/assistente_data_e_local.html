@@ -1,0 +1,134 @@
+{% extends "painel/assistente.html" %}
+{% load static %}
+{% block conteudo %}
+<form method="post" novalidate{% if evento.status == "rascunho" %} data-autosalvar{% if request.method == "POST" %} data-pendente{% endif %}{% endif %}>
+  {% csrf_token %}
+  {% if revisao %}<input type="hidden" name="revisao" value="1">{% endif %}
+  <input type="hidden" name="n_sessoes" value="{{ linhas|length }}">
+  {# Enter num campo salva (o primeiro botão do formulário é o padrão). #}
+  <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
+  <div class="cartao">
+    <h1>Data e local</h1>
+    {% if tem_erros %}<p class="aviso aviso-error" role="alert">Confira os campos destacados.</p>{% endif %}
+    {% if erro_geral %}<p class="erro">{{ erro_geral }}</p>{% endif %}
+    {% if sem_data_e_local %}
+    <div class="aviso" id="definir-depois">
+      {% if a_definir %}<p><strong>Data e local a definir.</strong> {{ texto_definir_depois }}</p>
+      {% else %}<p><strong>Ainda sem data e local?</strong> Na venda dos kits o evento pode estar só idealizado: informe data, local e capacidade depois, quando souber quantos espectadores esperar.</p>{% endif %}
+      {% include "eventos/_usos_de_cupons.html" %}
+      <p><button class="botao-secundario" name="acao" value="definir-depois">Definir depois</button></p>
+    </div>
+    {% else %}
+    {% include "eventos/_usos_de_cupons.html" %}
+    {% endif %}
+
+    <div class="linha-titulo">
+      <h2>Sessões * ({{ linhas|length }})</h2>
+      <span class="apoio">Fuso horário: {{ evento.fuso_horario }}</span>
+    </div>
+    {% for li in linhas %}
+    <details class="sessao-item"{% if not li.pronta %} open{% endif %}>
+    <summary class="sessao-resumo">{% if li.pronta %}<span><strong>{{ li.data }} {{ li.inicio }}</strong> · {{ li.local_nome }} · vende até {{ li.capacidade }} lugares</span> <span class="sessao-editar">Editar</span>{% else %}<span><strong>Sessão {{ li.n }}</strong>{% if li.data %} · {{ li.data }} {{ li.inicio }}{% endif %}</span>{% endif %}</summary>
+    <fieldset class="sessao">
+      <legend class="oculto">Sessão {{ li.n }}</legend>
+      <div class="sessao-acoes">
+        <button class="botao-secundario" name="acao" value="duplicar-{{ li.n }}">Duplicar</button>
+        {% if linhas|length > 1 %}<button class="botao-secundario perigo" name="acao" value="remover-{{ li.n }}">Remover</button>{% endif %}
+      </div>
+      <input type="hidden" name="sessao-{{ li.n }}-id" value="{{ li.id }}">
+      <div class="grade-sessao">
+        <div class="campo">
+          <label for="s{{ li.n }}-data">Data *</label>
+          <input type="text" inputmode="numeric" data-mascara="data" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" id="s{{ li.n }}-data" name="sessao-{{ li.n }}-data" value="{{ li.data }}" {% if li.erros.data %}aria-invalid="true"{% endif %}>
+          {% if li.erros.data %}<p class="erro">{{ li.erros.data }}</p>{% endif %}
+        </div>
+        <div class="campo">
+          <label for="s{{ li.n }}-inicio">Horário *</label>
+          <input type="text" inputmode="numeric" data-mascara="hora" placeholder="hh:mm" maxlength="5" autocomplete="off" id="s{{ li.n }}-inicio" name="sessao-{{ li.n }}-inicio" value="{{ li.inicio }}" {% if li.erros.inicio %}aria-invalid="true"{% endif %}>
+          {% if li.erros.inicio %}<p class="erro">{{ li.erros.inicio }}</p>{% endif %}
+        </div>
+        <div class="campo">
+          <label for="s{{ li.n }}-local">Local *</label>
+          <select id="s{{ li.n }}-local" name="sessao-{{ li.n }}-local" {% if li.erros.local %}aria-invalid="true"{% endif %}>
+            <option value="">Escolha o local</option>
+            {% for lc in locais %}<option value="{{ lc.pk }}" {% if li.local == lc.pk|stringformat:"s" %}selected{% endif %}>{{ lc.nome }} · {{ lc.cidade }}/{{ lc.uf }} · capacidade {{ lc.capacidade_maxima }}</option>{% endfor %}
+          </select>
+          {% if li.erros.local %}<p class="erro">{{ li.erros.local }}</p>{% endif %}
+        </div>
+      </div>
+      {% if li.capacidade and not li.erros.local %}<p class="apoio">Vende até <strong>{{ li.capacidade }} lugares</strong> (limite de venda deste evento no local) · <a href="#limites">Alterar limite</a></p>{% endif %}
+      <details class="mais-opcoes"{% if li.termino or li.abertura_portoes or li.erros.termino or li.erros.abertura_portoes %} open{% endif %}>
+        <summary>Término e abertura dos portões</summary>
+        <div class="grade-2">
+          <div class="campo">
+            <label for="s{{ li.n }}-termino">Término</label>
+            <input type="text" inputmode="numeric" data-mascara="hora" placeholder="hh:mm" maxlength="5" autocomplete="off" id="s{{ li.n }}-termino" name="sessao-{{ li.n }}-termino" value="{{ li.termino }}" {% if li.erros.termino %}aria-invalid="true"{% endif %}>
+            {% if li.erros.termino %}<p class="erro">{{ li.erros.termino }}</p>{% endif %}
+          </div>
+          <div class="campo">
+            <label for="s{{ li.n }}-abertura">Abertura dos portões</label>
+            <input type="text" inputmode="numeric" data-mascara="hora" placeholder="hh:mm" maxlength="5" autocomplete="off" id="s{{ li.n }}-abertura" name="sessao-{{ li.n }}-abertura_portoes" value="{{ li.abertura_portoes }}" {% if li.erros.abertura_portoes %}aria-invalid="true"{% endif %}>
+            {% if li.erros.abertura_portoes %}<p class="erro">{{ li.erros.abertura_portoes }}</p>{% endif %}
+          </div>
+        </div>
+      </details>
+    </fieldset>
+    </details>
+    {% endfor %}
+    <div class="linha-botoes">
+      <button class="link" name="acao" value="adicionar">+ Adicionar sessão</button>
+      {% if not local_form %}<button class="botao-secundario" name="acao" value="novo-local">+ Cadastrar novo local</button>{% endif %}
+    </div>
+    <p class="apoio">Cada sessão muda a data, o horário e o local; o resto é igual para todas. A data precisa estar no futuro e não pode repetir data e horário de outra sessão.</p>
+
+    {% if local_form %}
+    <fieldset class="novo-local">
+      <legend>Novo local</legend>
+      <p class="apoio">Fica salvo em Cadastros › Locais e já é escolhido para este evento.</p>
+      <div class="grade-2">
+        <div class="campo"><label for="novo-nome">Nome *</label>
+          <input id="novo-nome" name="novo-nome" value="{{ local_form.nome }}">{% if local_erros.nome %}<p class="erro">{{ local_erros.nome }}</p>{% endif %}</div>
+        <div class="campo"><label for="novo-endereco">Endereço *</label>
+          <input id="novo-endereco" name="novo-endereco" value="{{ local_form.endereco }}">{% if local_erros.endereco %}<p class="erro">{{ local_erros.endereco }}</p>{% endif %}</div>
+        <div class="campo"><label for="novo-cidade_uf">Cidade/UF *</label>
+          <input id="novo-cidade_uf" name="novo-cidade_uf" value="{{ local_form.cidade_uf }}" placeholder="Sete Lagoas/MG">{% if local_erros.cidade_uf %}<p class="erro">{{ local_erros.cidade_uf }}</p>{% endif %}</div>
+        <div class="campo"><label for="novo-capacidade">Capacidade máxima do local (lugares) *</label>
+          <input id="novo-capacidade" name="novo-capacidade" inputmode="numeric" value="{{ local_form.capacidade }}">{% if local_erros.capacidade %}<p class="erro">{{ local_erros.capacidade }}</p>{% endif %}</div>
+      </div>
+      <div class="linha-botoes">
+        <button class="botao-secundario" name="acao" value="cancelar-local">Cancelar</button>
+        <button class="botao" name="acao" value="salvar-local">Salvar local</button>
+      </div>
+    </fieldset>
+    {% endif %}
+
+    {% if capacidades %}
+    <section class="limites" id="limites" aria-labelledby="limites-titulo">
+      <h2 id="limites-titulo">Locais deste evento</h2>
+      <p class="apoio">A <strong>capacidade máxima</strong> é do local e vem de Cadastros › Locais. O <strong>limite de venda</strong> é deste evento: começa igual à capacidade e pode ser menor (ex.: palco avançado). Vale para todas as sessões no local, cada uma com estoque próprio.</p>
+      {% for c in capacidades %}
+      <div class="capacidade">
+        <p class="capacidade-local"><strong>{{ c.local.nome }}</strong><br><span class="apoio">Capacidade máxima do local: {{ c.local.capacidade_maxima }} lugares</span></p>
+        <div class="campo">
+          <label for="cap-{{ c.local.pk }}">Limite de venda deste evento</label>
+          <span class="capacidade-campo"><input id="cap-{{ c.local.pk }}" name="capacidade-{{ c.local.pk }}" value="{{ c.valor }}" inputmode="numeric" size="6" aria-describedby="{% if c.erro %}cap-{{ c.local.pk }}-erro {% endif %}cap-{{ c.local.pk }}-sessoes" {% if c.erro %}aria-invalid="true"{% endif %}> lugares por sessão</span>
+          {% if c.erro %}<p class="erro" id="cap-{{ c.local.pk }}-erro">{{ c.erro }}</p>{% endif %}
+          {% if c.sessoes %}<p class="apoio capacidade-sessoes" id="cap-{{ c.local.pk }}-sessoes">Vale para {% if c.sessoes|length == 1 %}a sessão{% else %}as {{ c.sessoes|length }} sessões{% endif %} neste local: {{ c.sessoes|join:", " }}.</p>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+    <p class="aviso"><strong>1 ingresso do espetáculo, em qualquer lugar.</strong> Cada sessão vende até o limite de venda deste evento no seu local. Não há lugar marcado.</p>
+  </div>
+  <div class="acoes acoes-fixas">
+    <span><a class="botao-secundario" href="{% url 'eventos:basico' evento.pk %}">← Voltar</a>
+      {% if evento.status == "rascunho" %}{% include "eventos/_estado_salvamento.html" %}{% endif %}</span>
+    <span>
+      <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
+      {% if revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao" name="acao" value="proximo">Salvar e continuar →</button>{% endif %}
+    </span>
+  </div>
+</form>
+<script src="{% static 'rascunho.js' %}" defer></script>
+{% endblock %}

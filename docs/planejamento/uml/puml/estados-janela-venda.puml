@@ -1,0 +1,23 @@
+@startuml estados-janela-venda
+!include estilo.iuml
+title Estados — Janela de venda de kits ou de ingressos (HU-147, HU-181)
+hide empty description
+
+state "Fechada" as fechada
+state "Agendada" as agendada
+state "Bloqueada\n(falta requisito)" as bloqueada
+state "Aberta" as aberta
+
+[*] --> fechada
+fechada --> agendada : modo por data
+fechada --> aberta : abrir manualmente\n[requisitos ok]
+agendada --> aberta : chegou o início\n[requisitos ok]
+agendada --> bloqueada : chegou o início\n[falta requisito]
+bloqueada --> aberta : requisito resolvido
+aberta --> fechada : fechar manualmente\nou chegou o fim
+note bottom of bloqueada
+  Ingressos: 1 ingresso ativo, nenhum kit com
+  desconto a definir e conta testada se houver pago.
+  Kits: 1 kit e conta de recebimento testada.
+end note
+@enduml

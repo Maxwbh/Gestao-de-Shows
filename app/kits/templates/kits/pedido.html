@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Kit — pedido #{{ pedido.numero }}{% endblock %}
+{% block conteudo %}
+{% if pedido.situacao == "confirmado" %}
+<section class="cartao" aria-labelledby="pedido-titulo">
+  <h1 id="pedido-titulo">✓ Kit pago! Pedido #{{ pedido.numero }}</h1>
+  <p>Pagamento de R$ {{ pedido.total|floatformat:"2g" }} recebido. Enviamos os cupons para {{ pedido.comprador.email }}.</p>
+  {% for k in kits %}
+  <h2>{{ k.kit.nome }}</h2>
+  <ul class="lista-simples">
+    {% for x in k.cupons %}<li><span class="cupom-codigo">{{ x.cupom.codigo }}</span> · {{ x.desconto }} · {{ x.usos }} · {{ x.situacao }}</li>{% endfor %}
+  </ul>
+  {% endfor %}
+  <p class="apoio">O kit não reserva lugar: cada uso do cupom compra 1 ingresso Inteira na sessão que você escolher.</p>
+  <p><a class="botao" href="{% url 'pedidos:meus_kits' %}">Ver meus cupons</a></p>
+</section>
+{% elif pedido.situacao == "reservado" or pedido.situacao == "aguardando" %}
+<h1>Pagamento do kit</h1>
+<div class="compra-grade">
+  <section class="cartao" aria-labelledby="resumo-titulo">
+    <h2 id="resumo-titulo">Resumo · pedido #{{ pedido.numero }}</h2>
+    <ul class="lista-simples">
+      {% for kit, n, soma in itens %}<li>{{ n }} × {{ kit.nome }} <strong>{{ soma }}</strong></li>{% endfor %}
+    </ul>
+    {% if evento %}<p class="apoio">{{ evento.nome }}</p>{% endif %}
+    <p class="kit-total"><span>Total</span> <span>R$ {{ pedido.total|floatformat:"2g" }}</span></p>
+    <p class="apoio">Regras do kit aceitas em {{ pedido.regras_kit_aceitas_em|date:"d/m/Y H:i" }}.</p>
+  </section>
+  <section class="cartao pagar" aria-labelledby="pagar-titulo">
+    {% if pedido.situacao == "aguardando" and cobranca %}
+      {% if cobranca.meio == "cartao" %}
+      <h2 id="pagar-titulo">Cartão de crédito</h2>
+      {% include "pedidos/_cartao.html" %}
+      {% else %}
+      <h2 id="pagar-titulo">Pix</h2>
+      {% include "pedidos/_pix.html" %}
+      {% endif %}
+    {% else %}
+      <h2 id="pagar-titulo">Forma de pagamento</h2>
+      {% include "pedidos/_cronometro.html" with fim=pedido.reserva_expira_em texto="Kit separado" %}
+      {% include "pedidos/_meios.html" %}
+    {% endif %}
+  </section>
+</div>
+<script src="{% static 'compra.js' %}" defer></script>
+{% else %}
+<section class="cartao estreito">
+  {% if pedido.situacao == "expirado" %}
+  <h1>O prazo do kit terminou</h1>
+  <p>O prazo do pedido #{{ pedido.numero }} terminou e o kit voltou para a venda. Nenhum valor foi cobrado.</p>
+  {% if evento %}<p><a class="botao" href="{% url 'pagina_evento' evento.slug %}#kits">Comprar de novo</a></p>{% endif %}
+  {% elif pedido.situacao == "pago_apos_expirar" %}
+  <h1>Pagamento recebido após o prazo</h1>
+  <p>O pagamento{% if pedido.meio_pagamento == "cartao" %} no cartão{% else %} Pix{% endif %} do pedido #{{ pedido.numero }} chegou depois do prazo. A produtora vai entrar em contato para liberar os cupons ou devolver o valor.</p>
+  {% else %}
+  <h1>Pedido #{{ pedido.numero }}</h1>
+  <p>Este pedido foi {{ pedido.get_situacao_display|lower }}.</p>
+  {% endif %}
+  <p><a href="{% url 'inicio' %}">Ver eventos</a></p>
+</section>
+{% endif %}
+{% endblock %}
