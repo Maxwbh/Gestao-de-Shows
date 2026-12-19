@@ -36,7 +36,7 @@
 - Se o e-mail falhar, o ingresso continua aqui e no PDF, com o aviso "Não conseguimos enviar o e-mail. Seu ingresso está aqui."
 - **Termos da interface:** **Ingresso para entrada** é a tela com o QR Code; **Comprovante de pagamento** é o registro financeiro do pedido (itens, descontos, total pago, meio de pagamento), aberto por um link no pedido.
 - Ingresso de Meia lembra de levar o documento que comprova o direito.
-- Ingressos comprados para outras pessoas aparecem na conta de quem comprou, com o nome de cada participante. Cancelar ou pedir reembolso segue a política ([HU-063](HU-063-solicitar-cancelamento-reembolso.md)).
+- Ingressos comprados para outras pessoas aparecem na conta de quem comprou, com o nome de cada participante. Cancelar ou pedir reembolso segue a política ([HU-063](HU-063-solicitar-cancelamento-reembolso.md)). Eles aparecem também na conta do participante com o mesmo e-mail confirmado, só para abrir e baixar ([HU-067](HU-067-ingressos-em-meu-nome.md)).
 - "Meus kits" ([HU-164](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)) é outro menu: lá ficam os cupons; aqui, só ingressos de uma sessão.
 - Outra situação (revisão do comprador, 09/12/2026): **Pagamento expirado** (o prazo de 15 minutos acabou; os lugares e os usos de cupom foram liberados e o comprador pode comprar de novo, [HU-050](../EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md)). A situação "Transferido" só existe a partir da Release 3 ([HU-062](HU-062-transferir-ingresso.md)).
 - Sem transferência de ingresso no MVP (Release 3, [HU-062](HU-062-transferir-ingresso.md)) (usuário, 09/12/2026).

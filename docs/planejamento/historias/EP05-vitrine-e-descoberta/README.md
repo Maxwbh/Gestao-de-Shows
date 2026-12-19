@@ -11,7 +11,7 @@
 | [HU-041](HU-041-busca-e-filtros.md) | Busca e filtros | S | SY |
 | [HU-042](HU-042-pagina-do-evento.md) | Página do evento | M | SY |
 | [HU-043](HU-043-compartilhar-evento.md) | Compartilhar evento | S | SY |
-| [HU-045](HU-045-adicionar-ao-calendario.md) | Adicionar ao calendário | C | OD |
+| [HU-045](HU-045-adicionar-ao-calendario.md) | Adicionar ao calendário | S | OD |
 <!-- indice:fim -->
 
 ## HUs removidas

@@ -81,7 +81,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 ## Todas as HUs por épico
 
 <!-- indice:inicio -->
-118 HUs ativas.
+119 HUs ativas.
 
 ### [EP01 — Contas e Permissões](EP01-contas-e-permissoes/README.md)
 
@@ -144,7 +144,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-041](EP05-vitrine-e-descoberta/HU-041-busca-e-filtros.md) | Busca e filtros | S | SY |
 | [HU-042](EP05-vitrine-e-descoberta/HU-042-pagina-do-evento.md) | Página do evento | M | SY |
 | [HU-043](EP05-vitrine-e-descoberta/HU-043-compartilhar-evento.md) | Compartilhar evento | S | SY |
-| [HU-045](EP05-vitrine-e-descoberta/HU-045-adicionar-ao-calendario.md) | Adicionar ao calendário | C | OD |
+| [HU-045](EP05-vitrine-e-descoberta/HU-045-adicionar-ao-calendario.md) | Adicionar ao calendário | S | OD |
 
 ### [EP06 — Carrinho, Checkout e Pagamento](EP06-carrinho-checkout-e-pagamento/README.md)
 
@@ -168,8 +168,9 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-061](EP07-area-do-participante/HU-061-editar-dados-do-participante.md) | Editar dados do participante | S | SY |
 | [HU-062](EP07-area-do-participante/HU-062-transferir-ingresso.md) | Transferir ingresso | C | SY |
 | [HU-063](EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md) | Solicitar cancelamento/reembolso | M | NV |
-| [HU-064](EP07-area-do-participante/HU-064-ingresso-na-carteira-digital.md) | Ingresso na carteira digital | C | NV |
+| [HU-064](EP07-area-do-participante/HU-064-ingresso-na-carteira-digital.md) | Ingresso na carteira digital | S | NV |
 | [HU-066](EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md) | Exportar/excluir meus dados | M | NV (LGPD) |
+| [HU-067](EP07-area-do-participante/HU-067-ingressos-em-meu-nome.md) | Ingressos em meu nome | S | NV |
 
 ### [EP08 — Check-in e Credenciamento](EP08-check-in-e-credenciamento/README.md)
 

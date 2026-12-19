@@ -11,8 +11,9 @@
 | [HU-061](HU-061-editar-dados-do-participante.md) | Editar dados do participante | S | SY |
 | [HU-062](HU-062-transferir-ingresso.md) | Transferir ingresso | C | SY |
 | [HU-063](HU-063-solicitar-cancelamento-reembolso.md) | Solicitar cancelamento/reembolso | M | NV |
-| [HU-064](HU-064-ingresso-na-carteira-digital.md) | Ingresso na carteira digital | C | NV |
+| [HU-064](HU-064-ingresso-na-carteira-digital.md) | Ingresso na carteira digital | S | NV |
 | [HU-066](HU-066-exportar-excluir-meus-dados.md) | Exportar/excluir meus dados | M | NV (LGPD) |
+| [HU-067](HU-067-ingressos-em-meu-nome.md) | Ingressos em meu nome | S | NV |
 <!-- indice:fim -->
 
 ## HUs removidas
