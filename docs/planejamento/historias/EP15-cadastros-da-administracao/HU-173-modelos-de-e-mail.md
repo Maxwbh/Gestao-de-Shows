@@ -5,7 +5,7 @@
 **Como** produtor, **quero** editar os modelos de e-mail enviados pelo sistema, **para** usar a linguagem da produtora.
 
 <!-- app -->
-**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Cadastros › Modelos de e-mail` com todos os modelos do sistema e personalizados; variáveis de cada tipo na tela, desconhecidas recusadas ao salvar; prévia com dados de exemplo; Enviar teste para mim (só para quem está logado, fora do log); Restaurar texto padrão; sistema não exclui. Log de envios por destinatário com filtros. O convite da equipe usa o modelo. Aguardando pagamento, Pix expirado e lembrete de usos do kit ainda não são enviados; o boleto é da Release 2.
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Cadastros › Modelos de e-mail` com todos os modelos do sistema e personalizados; variáveis de cada tipo na tela, desconhecidas recusadas ao salvar; prévia com dados de exemplo; Enviar teste para mim (só para quem está logado, fora do log); Restaurar texto padrão; sistema não exclui. Log de envios por destinatário com filtros. O convite da equipe usa o modelo. Aguardando pagamento (ao gerar o Pix ou o link do cartão), Pix expirado (pedido com Pix que expira) e lembrete de usos do kit (7 e 1 dia antes do fim das vendas) são enviados uma vez cada; o boleto é da Release 2.
 
 <a href="../../../imagens/aplicacao/APP-100-modelos-de-email.png"><img src="../../../imagens/aplicacao/APP-100-modelos-de-email.png" alt="Modelos de e-mail" width="720"></a>
 <a href="../../../imagens/aplicacao/APP-101-editar-modelo-de-email.png"><img src="../../../imagens/aplicacao/APP-101-editar-modelo-de-email.png" alt="Editar modelo com prévia" width="720"></a>

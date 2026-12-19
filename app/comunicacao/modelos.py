@@ -45,7 +45,7 @@ VARIAVEIS = {
     "quem": ("Quem convidou", "Ana Ribeiro"),
     "perfil": ("Perfil e o que ele faz", "Portaria (check-in dos eventos liberados)"),
     "eventos": ("Eventos liberados", "todos os eventos"),
-    "validade": ("Até quando o link vale", "22/12/2026 18:00"),
+    "validade": ("Até quando vale (pagamento ou convite)", "22/12/2026 18:00"),
 }
 
 
@@ -60,14 +60,12 @@ def _padroes():
 
     from .agendadas import MODELO_LEMBRETE
     from .avisos import MODELOS as AVISOS
+    from .lembretes import MODELO_AGUARDANDO, MODELO_PIX_EXPIRADO, MODELO_USOS_KIT
 
     return {
         C.CONFIRMACAO_PEDIDO: MODELO_CONFIRMACAO,
-        C.AGUARDANDO_PAGAMENTO: {"nome": "Aguardando pagamento", "assunto": "Pedido #{pedido}: falta pagar",
-                                 "corpo": "Olá, {nome}.\n\nSeu pedido #{pedido} do {evento} aguarda o pagamento: {link}\n"},
-        C.PIX_EXPIRADO: {"nome": "Pix expirado", "assunto": "Pedido #{pedido}: o Pix expirou",
-                         "corpo": ("Olá, {nome}.\n\nO Pix do pedido #{pedido} expirou e os lugares voltaram à venda. "
-                                   "Se ainda quiser ir ao {evento}, faça uma nova compra: {link}\n")},
+        C.AGUARDANDO_PAGAMENTO: MODELO_AGUARDANDO,
+        C.PIX_EXPIRADO: MODELO_PIX_EXPIRADO,
         C.BOLETO_EMITIDO: {"nome": "Boleto emitido (Release 2)", "assunto": "Pedido #{pedido}: boleto",
                            "corpo": "Olá, {nome}.\n\nLinha digitável do boleto do pedido #{pedido}:\n{linha_digitavel}\n"},
         C.LEMBRETE_EVENTO: MODELO_LEMBRETE,
@@ -80,9 +78,7 @@ def _padroes():
         C.DESCONTO_KIT_DEFINIDO: MODELO_DEFINIDO,
         C.DATA_LOCAL_DEFINIDOS: AVISOS[C.DATA_LOCAL_DEFINIDOS],
         C.VENDA_INGRESSOS_ABERTA: AVISOS[C.VENDA_INGRESSOS_ABERTA],
-        C.LEMBRETE_USOS_KIT: {"nome": "Lembrete de usos restantes do kit", "assunto": "{evento}: ainda restam usos no seu kit",
-                              "corpo": ("Olá, {nome}.\n\nVocê ainda tem {cupons_restantes} uso(s) nos cupons do seu kit:\n"
-                                        "{cupons}\n\nA venda de ingressos termina em {fim_vendas}. Comprar: {link}\n")},
+        C.LEMBRETE_USOS_KIT: MODELO_USOS_KIT,
         C.CORTESIA: CORTESIA,
         C.CONVITE_EQUIPE: MODELO_CONVITE,
     }
@@ -91,7 +87,7 @@ def _padroes():
 AGENDADA = ["nome", "evento", "data", "local", "link_ingresso", "pedido"]
 VARIAVEIS_DO_TIPO = {
     C.CONFIRMACAO_PEDIDO: ["nome", "evento", "sessao", "abertura", "local", "tipo", "codigo", "pedido", "link_ingresso", "aviso_meia"],
-    C.AGUARDANDO_PAGAMENTO: ["nome", "evento", "pedido", "link"],
+    C.AGUARDANDO_PAGAMENTO: ["nome", "evento", "pedido", "link", "validade"],
     C.PIX_EXPIRADO: ["nome", "evento", "pedido", "link"],
     C.BOLETO_EMITIDO: ["nome", "evento", "pedido", "linha_digitavel"],
     C.LEMBRETE_EVENTO: AGENDADA,
@@ -111,8 +107,8 @@ VARIAVEIS_DO_TIPO = {
 }
 QUANDO = {
     C.CONFIRMACAO_PEDIDO: "A cada ingresso emitido, para o participante.",
-    C.AGUARDANDO_PAGAMENTO: "Ainda não é enviado pelo sistema: a tela de pagamento mostra o Pix.",
-    C.PIX_EXPIRADO: "Ainda não é enviado pelo sistema.",
+    C.AGUARDANDO_PAGAMENTO: "Quando o Pix ou o link do cartão é gerado, com o link para voltar ao pagamento.",
+    C.PIX_EXPIRADO: "Quando o pedido com Pix expira sem pagamento e os lugares voltam à venda.",
     C.BOLETO_EMITIDO: "Release 2 (boleto).",
     C.LEMBRETE_EVENTO: "Nas comunicações agendadas do evento (dias ou horas antes da sessão).",
     C.EVENTO_ADIADO: "Ao adiar o evento, para compradores e titulares de kit.",
@@ -124,7 +120,7 @@ QUANDO = {
     C.DESCONTO_KIT_DEFINIDO: "Quando a produtora define o desconto a definir do kit.",
     C.DATA_LOCAL_DEFINIDOS: "Quando o evento ganha a 1ª sessão, para os titulares de kit.",
     C.VENDA_INGRESSOS_ABERTA: "Na 1ª abertura da venda de ingressos, para os titulares de kit com usos.",
-    C.LEMBRETE_USOS_KIT: "Ainda não é enviado pelo sistema (7 e 1 dia antes do fim das vendas).",
+    C.LEMBRETE_USOS_KIT: "7 e 1 dia antes do fim das vendas de ingressos, para os titulares com usos.",
     C.CORTESIA: "Ao emitir ou reenviar uma cortesia.",
     C.CONVITE_EQUIPE: "Ao convidar ou reenviar o convite da equipe.",
     C.PERSONALIZADO: "Nas comunicações agendadas dos eventos que o escolherem.",

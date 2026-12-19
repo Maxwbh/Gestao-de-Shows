@@ -143,6 +143,7 @@ CELERY_BEAT_SCHEDULE = {
     "retomar-avisos": {"task": "comunicacao.tasks.retomar_avisos", "schedule": 300.0},
     # Comunicações agendadas dos eventos: após a compra, antes e depois da sessão (HU-091).
     "enviar-comunicacoes-agendadas": {"task": "comunicacao.tasks.enviar_agendadas", "schedule": 900.0},
+    "lembrar-usos-kit": {"task": "comunicacao.tasks.lembrar_usos_kit", "schedule": 3600.0},
     # Devoluções de Pix em processamento (HU-082).
     "retomar-devolucoes-pix": {"task": "financeiro.tasks.retomar_devolucoes_pix", "schedule": 300.0},
 }

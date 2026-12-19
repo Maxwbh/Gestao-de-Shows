@@ -15,3 +15,11 @@ def enviar_agendadas():
     from .agendadas import varrer
 
     return varrer()
+
+
+@shared_task
+def lembrar_usos_kit():
+    """Titulares de kit com usos: 7 e 1 dia antes do fim das vendas de ingressos (HU-164)."""
+    from .lembretes import lembrar_usos_kit
+
+    return lembrar_usos_kit()

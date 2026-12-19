@@ -6,15 +6,19 @@ from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
-from comunicacao import agendadas
+from comum import datas
+from comunicacao import agendadas, lembretes
 from comunicacao import modelos as md
 from comunicacao.models import ComunicacaoAgendada, EnvioEmail, ModeloEmail
 from contas.models import Perfil
-from eventos.models import Sessao
-from pedidos.models import Ingresso
+from eventos.models import JanelaVenda, Sessao
+from pagamentos.models import Cobranca
+from pagamentos.servicos import expirar_pedido, processar_aviso
+from pedidos.models import Ingresso, Pedido
 from privacidade.models import RegistroAuditoria
 from tests.test_emissao import Pago
 from tests.test_eventos import membro
+from tests.test_kits_compra import ComKitAVenda
 
 C = ModeloEmail.Codigo
 
@@ -182,3 +186,64 @@ class Automaticos(ComAdm):
         self.criar("dias_antes", "3")
         type(self.e).objects.filter(pk=self.e.pk).update(status="cancelado")
         self.assertEqual(agendadas.varrer(self.sessao.inicio - timedelta(days=1)), 0)
+
+
+class Pagamento(Pago):
+    def gerar_pix(self):
+        pedido = self.ate_pagamento(1, 0)
+        mail.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("pedidos:pagamento", args=[pedido.numero]), {"acao": "pix"})
+        pedido.refresh_from_db()
+        return pedido
+
+    def test_aguardando_pagamento_com_link_e_horario(self):
+        pedido = self.gerar_pix()
+        self.assertEqual(len(mail.outbox), 1)
+        m = mail.outbox[0]
+        self.assertEqual((m.to, m.subject), (["maria@exemplo.test"], f"Pedido #{pedido.numero}: falta pagar"))
+        self.assertIn(reverse("pedidos:pagamento", args=[pedido.numero]), m.body)
+        self.assertIn(datas.exibir(pedido.pagamento_expira_em, self.e.fuso_horario), m.body)
+        self.assertTrue(EnvioEmail.objects.filter(pedido=pedido, modelo__codigo=C.AGUARDANDO_PAGAMENTO, situacao="enviado").exists())
+
+    def test_pix_expirado_uma_vez_e_reserva_sem_pix_nao_avisa(self):
+        pedido = self.gerar_pix()
+        mail.outbox.clear()
+        depois = pedido.pagamento_expira_em + timedelta(minutes=1)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertTrue(expirar_pedido(pedido.pk, depois))
+            self.assertFalse(expirar_pedido(pedido.pk, depois))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].subject, f"Pedido #{pedido.numero}: o Pix expirou")
+        self.assertIn(reverse("pagina_evento", args=[self.e.slug]), mail.outbox[0].body)
+        # Reserva que vence antes de gerar o Pix não manda e-mail.
+        Pedido.objects.filter(comprador__email="maria@exemplo.test").exclude(pk=pedido.pk).delete()
+        self.adicionar(1, 0)
+        _, reserva = self.continuar()
+        mail.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertTrue(expirar_pedido(reserva.pk, reserva.reserva_expira_em + timedelta(minutes=1)))
+        self.assertEqual(mail.outbox, [])
+
+
+class UsosDoKit(ComKitAVenda):
+    def test_7_e_1_dia_antes_do_fim_das_vendas(self):
+        pedido = self.reservar(1)
+        self.client.post(reverse("pedidos:kit_pedido", args=[pedido.numero]), {"acao": "pix"})
+        cobranca = Cobranca.objects.get(pedido=pedido)
+        with self.captureOnCommitCallbacks(execute=True):
+            processar_aviso("ev-k", cobranca.id_externo, cobranca.valor_cobrado, {}, timezone.now())
+        agora = timezone.now()
+        fim = agora + timedelta(days=10)
+        JanelaVenda.objects.update_or_create(evento=self.e, tipo=JanelaVenda.Tipo.INGRESSOS, defaults={
+            "modo": JanelaVenda.Modo.POR_DATA, "estado_manual": "", "inicio": agora - timedelta(days=1), "fim": fim})
+        mail.outbox.clear()
+        self.assertEqual(lembretes.lembrar_usos_kit(agora), 0)  # faltam 10 dias
+        self.assertEqual(lembretes.lembrar_usos_kit(fim - timedelta(days=6)), 1)
+        m = mail.outbox[0]
+        self.assertEqual((m.to, m.subject), (["maria@exemplo.test"], f"{self.e.nome}: ainda restam usos no seu kit"))
+        self.assertIn("Você ainda tem 15 uso(s)", m.body)
+        self.assertIn(datas.exibir(fim, self.e.fuso_horario), m.body)
+        self.assertEqual(lembretes.lembrar_usos_kit(fim - timedelta(days=5)), 0)  # 7 dias: uma vez só
+        self.assertEqual(lembretes.lembrar_usos_kit(fim - timedelta(hours=20)), 1)  # 1 dia
+        self.assertEqual(lembretes.lembrar_usos_kit(fim + timedelta(hours=1)), 0)  # vendas encerradas

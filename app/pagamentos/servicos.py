@@ -3,6 +3,7 @@
 Mostram, com o modelo de dados, a ordem das gravações e onde ficam as
 transações. A aplicação real acrescenta assinatura HMAC, logs e a fila.
 """
+import logging
 import secrets
 from datetime import timedelta
 
@@ -16,6 +17,8 @@ from kits.models import Kit
 from pedidos.models import Ingresso, Pedido
 
 from .models import AvisoPagamento, Cobranca
+
+log = logging.getLogger(__name__)
 
 
 class RecusaDaApi(Exception):
@@ -110,6 +113,7 @@ def _gerar(pedido, api, agora, prazo_para_pagar, dados, chamar):
     with transaction.atomic():
         if Pedido.objects.iniciar_pagamento(pedido.pk, cobranca.expira_em, agora):
             Cobranca.objects.filter(pk=cobranca.pk).update(situacao="criada", **campos)
+            transaction.on_commit(lambda: _avisar("avisar_aguardando", pedido.pk))
         else:
             Cobranca.objects.filter(pk=cobranca.pk).update(situacao="cancelada", erro="reserva vencida antes do QR", **campos)
             cobranca.refresh_from_db()
@@ -217,8 +221,20 @@ def expirar_pedido(pedido_id, agora, api=None):
         if not Pedido.objects.expirar(pedido_id, agora):
             return False
         _liberar(pedido_id)
+        if Cobranca.objects.filter(pedido_id=pedido_id, meio="pix", situacao="criada").exists():
+            transaction.on_commit(lambda: _avisar("avisar_pix_expirado", pedido_id))
         _cancelar_cobrancas(pedido_id, "expirada", api)
         return True
+
+
+def _avisar(nome, pedido_id):
+    """E-mail do pagamento (HU-173) depois do commit; um erro aqui nunca desfaz o pagamento."""
+    from comunicacao import lembretes
+
+    try:
+        getattr(lembretes, nome)(pedido_id)
+    except Exception:  # noqa: BLE001
+        log.exception("aviso_pagamento_falhou %s pedido=%s", nome, pedido_id)
 
 
 def desistir(pedido_id, api=None):
