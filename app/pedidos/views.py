@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 
 from comunicacao.models import EnvioEmail
 from eventos.models import Evento, Sessao
+from financeiro import reembolsos
 from ingressos.models import TipoIngresso
 from pagamentos.cobranca_api import obter_api, simulacao_ligada
 
@@ -289,16 +290,29 @@ def pedido(request, numero):
     if p.situacao in compra.ABERTOS:
         return redirect("pedidos:pagamento" if p.situacao == Pedido.Situacao.AGUARDANDO_PAGAMENTO else "pedidos:participantes",
                         numero=numero)
-    if p.situacao != Pedido.Situacao.CONFIRMADO:
+    if p.situacao not in reembolsos.REEMBOLSAVEIS:
         return _encerrado(request, p)
     linhas = _linhas(p)
     _marcar_email(p, linhas)
-    prontos = sum(1 for i in linhas if getattr(i, "ingresso", None) and i.ingresso.situacao == "disponivel")
+    _marcar_reembolso(p, linhas)
+    ativas = [i for i in linhas if i.situacao == "ativo"]
+    prontos = sum(1 for i in ativas if getattr(i, "ingresso", None) and i.ingresso.situacao == "disponivel")
     sessoes = {}
     for i in linhas:  # agrupado por sessão, na ordem da compra
         sessoes.setdefault(i.sessao_id, {"sessao": i.sessao, "itens": []})["itens"].append(i)
-    return render(request, "pedidos/confirmado.html", {"pedido": p, "linhas": linhas, "grupos": list(sessoes.values()),
-                                                       "prontos": prontos, "emitindo": len(linhas) - prontos})
+    return render(request, "pedidos/confirmado.html", {
+        "pedido": p, "linhas": ativas, "grupos": list(sessoes.values()), "prontos": prontos, "emitindo": len(ativas) - prontos,
+        "cancelavel": any(o.pode for o in reembolsos.opcoes(p, timezone.now())),
+    })
+
+
+def _marcar_reembolso(pedido, linhas):
+    """Marca nas linhas o cancelamento pedido (em análise) e o que já pode ser cancelado (HU-063)."""
+    abertos = reembolsos._em_reembolso(pedido)
+    podem = {o.item.pk for o in reembolsos.opcoes(pedido, timezone.now()) if o.pode}
+    for i in linhas:
+        i.em_reembolso = i.pk in abertos
+        i.cancelavel = i.pk in podem
 
 
 @login_required
@@ -318,6 +332,7 @@ def meus_ingressos(request):
             andamento.append((p, linhas))
             continue
         _marcar_email(p, linhas)
+        _marcar_reembolso(p, linhas)
         for linha in linhas:
             g = grupos.setdefault(linha.sessao_id, {"sessao": linha.sessao, "itens": []})
             g["itens"].append(linha)
@@ -372,3 +387,53 @@ def ingresso_pdf(request, codigo):
     resposta["Content-Disposition"] = f'attachment; filename="ingresso-{ing.codigo_curto}.pdf"'
     resposta["Cache-Control"] = "private, no-store"
     return resposta
+
+
+@login_required
+def cancelar(request, numero):
+    """B11: o comprador cancela ingressos ou o kit e pede o reembolso (HU-063).
+
+    Sem JavaScript, em dois passos: escolher os ingressos e revisar (automático ou em
+    análise, valor que volta), depois confirmar com o motivo opcional.
+    """
+    p = get_object_or_404(Pedido, numero=numero, comprador=request.user)
+    eh_kit = p.tipo == Pedido.Tipo.KITS
+    volta = "pedidos:meus_kits" if eh_kit else "pedidos:meus_ingressos"
+    if p.situacao not in reembolsos.REEMBOLSAVEIS or p.origem == Pedido.Origem.SEM_COBRANCA:
+        messages.error(request, "Este pedido não pode ser cancelado por aqui.")
+        return redirect(volta)
+    agora = timezone.now()
+    opcoes = reembolsos.opcoes(p, agora)
+    regras = reembolsos.regras()
+    contexto = {"pedido": p, "opcoes": opcoes, "regras": regras, "eh_kit": eh_kit, "volta": volta,
+                "marcados": {int(x) for x in request.GET.getlist("item") if x.isdigit()}, "erro": ""}
+    if not any(o.pode for o in opcoes):
+        contexto["erro"] = ("Não há ingressos que possam ser cancelados neste pedido." if not eh_kit
+                            else "Este kit não pode ser cancelado: algum cupom já foi usado ou o cancelamento já foi pedido.")
+    if request.method == "POST":
+        ids = request.POST.getlist("item")
+        contexto["marcados"] = {int(x) for x in ids if x.isdigit()}
+        try:
+            if request.POST.get("acao") == "confirmar":
+                r = reembolsos.solicitar(p, ids, request.user, request.POST.get("motivo", ""), agora)
+                r.refresh_from_db()  # a devolução do Pix roda logo depois do commit
+                messages.success(request, _mensagem_cancelamento(r))
+                return redirect(volta)
+            escolhidos = reembolsos._selecionar(p, ids, agora)
+            contexto["avaliacao"] = reembolsos.avaliar(p, escolhidos, agora, regras)
+            contexto["motivo"] = request.POST.get("motivo", "")
+        except reembolsos.ReembolsoRecusado as erro:
+            contexto["erro"] = str(erro)
+    return render(request, "pedidos/cancelar.html", contexto)
+
+
+def _mensagem_cancelamento(r):
+    valor = reembolsos.brl(r.valor)
+    S = r.Situacao
+    if r.situacao == S.SOLICITADO:
+        return "Pedido de cancelamento enviado para a análise da produtora. Você recebe a resposta por e-mail."
+    if r.situacao == S.CONCLUIDO:
+        return f"Cancelamento feito. {valor} devolvidos." if r.valor else "Cancelamento feito. Os lugares voltaram para a venda."
+    if r.situacao == S.FAZER_NO_BANCO:
+        return f"Cancelamento feito. O estorno de {valor} no cartão é feito pela produtora; você recebe um e-mail quando concluir."
+    return f"Cancelamento feito. A devolução de {valor} no Pix está em andamento; você recebe um e-mail quando concluir."

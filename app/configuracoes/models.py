@@ -48,6 +48,9 @@ class RegrasVenda(LinhaUnica):
     )
     limite_ingressos_por_pedido = models.PositiveSmallIntegerField(default=6)
     prazo_arrependimento_dias = models.PositiveSmallIntegerField(default=7)
+    # Política de cancelamento (HU-063): dentro do arrependimento e até tantas horas antes da
+    # sessão, o reembolso é automático; fora disso, o pedido vai para análise (HU-082).
+    cancelamento_ate_horas_antes = models.PositiveSmallIntegerField(default=48)
     cupons_por_pedido = models.PositiveSmallIntegerField(
         default=1, help_text="Cupons promocionais por pedido (HU-132). Cupom de kit segue a HU-164."
     )

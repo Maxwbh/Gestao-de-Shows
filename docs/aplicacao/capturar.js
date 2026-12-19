@@ -452,6 +452,30 @@ const [base, saida] = process.argv.slice(2);
   await convidada.goto(base + '/convite/convite-demo-carla/');
   await convidada.screenshot({ path: `${saida}/APP-76-aceitar-convite.png`, fullPage: true });
 
+  // Cancelar e reembolsar (HU-063, HU-082): o comprador cancela 1 ingresso no prazo e a equipe vê a fila.
+  await c.setViewportSize({ width: 1280, height: 800 });
+  await c.goto(base + '/meus-ingressos/');
+  await Promise.all([c.waitForNavigation(), c.locator('.cancelar-link a').first().click()]);
+  await tela('APP-78-cancelar-ingressos');
+  const numeroMaria = (await c.locator('.cancelar-pedido p.apoio').nth(1).textContent()).match(/#(\d+)/)[1];
+  await Promise.all([c.waitForNavigation(), c.click('button[value=revisar]')]);
+  await tela('APP-79-cancelar-revisao');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=confirmar]')]);
+  await tela('APP-80-ingresso-cancelado');
+  await p.goto(base + '/painel/financeiro/reembolsos/');
+  await foto('APP-81-reembolsos');
+  await Promise.all([p.waitForNavigation(), p.click('tr:has-text("Paula Reis") a:has-text("Recusar")')]);
+  await foto('APP-82-reembolso-em-analise');
+  await p.goto(base + '/painel/financeiro/reembolsos/?f=banco');
+  await Promise.all([p.waitForNavigation(), p.click('tr:has-text("Igor Matos") a:has-text("Marcar concluído")')]);
+  await foto('APP-83-reembolso-cartao');
+  await p.goto(`${base}/painel/financeiro/reembolsos/novo/?pedido=${numeroMaria}`);
+  await foto('APP-84-reembolso-manual');
+  await p.setViewportSize({ width: 360, height: 800 });
+  await p.goto(base + '/painel/financeiro/reembolsos/?f=todos');
+  await foto('APP-85-celular-reembolsos');
+  await p.setViewportSize({ width: 1280, height: 800 });
+
   // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
   const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
   await portaria.goto(base + '/entrar/?next=/painel/eventos/');

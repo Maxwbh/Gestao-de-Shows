@@ -33,6 +33,8 @@ class Reembolso(ModeloBase):
     valor = Dinheiro()
     # Arrependimento em 7 dias (CDC art. 49) (HU-063).
     dentro_do_arrependimento = models.BooleanField(default=False)
+    motivo = models.TextField(blank=True, help_text="Motivo dado por quem pediu (comprador ou equipe)")
+    tentativas = models.PositiveSmallIntegerField(default=0, help_text="Devoluções do Pix pedidas à Cobranca-API")
     solicitado_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     decidido_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     decidido_em = models.DateTimeField(null=True, blank=True)

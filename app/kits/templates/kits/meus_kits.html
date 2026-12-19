@@ -28,6 +28,8 @@
     {% endfor %}
     </tbody>
   </table>
+  {% if k.em_reembolso %}<p class="apoio"><span class="selo selo-participante-aguardando">Cancelamento em análise</span> A produtora responde por e-mail.</p>
+  {% elif k.cancelavel %}<p class="cancelar-link"><a href="{% url 'pedidos:cancelar' k.pedido.numero %}">Cancelar o kit<span class="oculto"> do pedido #{{ k.pedido.numero }}</span></a> <span class="apoio">· só enquanto nenhum cupom for usado</span></p>{% endif %}
 </section>
 {% empty %}
 <p class="cartao">Você ainda não tem kits. Os kits à venda aparecem na página de cada evento, em "Kits e pacotes".</p>

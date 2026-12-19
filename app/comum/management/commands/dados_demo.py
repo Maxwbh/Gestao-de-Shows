@@ -187,6 +187,60 @@ class Command(BaseCommand):
         Usuario.objects.create_user("maria@exemplo.test", SENHA, nome="Maria Souza", cpf="52998224725",
                                     celular="31987654321", email_confirmado_em=timezone.now())
 
+        reembolsos_demo(mostra, ana)
+
         ev.criar_evento(ana, "Festival Expressar 2027")
         self.stdout.write(self.style.SUCCESS(
             f"Pronto. Equipe: ana@expressar.test · Comprador: maria@exemplo.test · senha {SENHA}"))
+
+
+def _pedido_pago(numero, comprador, sessao, tipo, entradas, meio, parcelas, dias_atras):
+    """Pedido pago de exemplo, com ingressos emitidos e a cobrança paga (só nos dados fictícios)."""
+    from decimal import Decimal
+
+    from eventos.models import Sessao
+    from ingressos.models import EstoqueSessao
+    from pagamentos.models import Cobranca
+    from pedidos import emissao
+    from pedidos.carrinho import preco
+    from pedidos.models import Ingresso, ItemPedido, Pedido
+
+    pago = timezone.now() - timedelta(days=dias_atras)
+    total = sum((preco(tipo, e) for _, e in entradas), Decimal("0"))
+    pedido = Pedido.objects.create(numero=numero, tipo=Pedido.Tipo.INGRESSOS, comprador=comprador,
+                                   situacao=Pedido.Situacao.CONFIRMADO, reserva_expira_em=pago, confirmado_em=pago,
+                                   subtotal=total, total=total, meio_pagamento=meio)
+    Pedido.objects.filter(pk=pedido.pk).update(criado_em=pago)
+    Sessao.objects.reservar_lugares(sessao.pk, len(entradas))
+    for nome, e in entradas:
+        EstoqueSessao.objects.reservar(tipo, sessao.pk, 1)
+        item = ItemPedido.objects.create(pedido=pedido, tipo="ingresso", sessao=sessao, tipo_ingresso=tipo,
+                                         tipo_entrada=e, participante_nome=nome, participante_email=comprador.email,
+                                         preco_unitario=preco(tipo, e), valor_final=preco(tipo, e))
+        codigo = emissao.novo_codigo()
+        Ingresso.objects.create(item=item, sessao=sessao, codigo_curto=codigo, qr_token=emissao.token_qr(codigo),
+                                participante_nome=nome, participante_email=comprador.email, eh_meia=e.eh_meia_entrada,
+                                situacao=Ingresso.Situacao.DISPONIVEL, emitido_em=pago)
+    Cobranca.objects.create(pedido=pedido, meio=meio, valor=total, parcelas=parcelas, valor_cobrado=total,
+                            id_externo=f"DEMO{numero}", expira_em=pago + timedelta(minutes=15), situacao=Cobranca.Situacao.PAGA)
+    return pedido
+
+
+def reembolsos_demo(mostra, ana):
+    """Fila de reembolsos (HU-063, HU-082): um pedido fora do prazo em análise e um cartão para fazer no banco."""
+    from eventos.models import Sessao
+    from financeiro import reembolsos as rb
+    from ingressos.models import TipoIngresso
+
+    sessao = Sessao.objects.filter(evento_local__evento=mostra).order_by("inicio").first()
+    tipo = TipoIngresso.objects.filter(evento=mostra).first()
+    inteira = tipo.tipos_entrada.get(eh_meia_entrada=False)
+    meia = tipo.tipos_entrada.filter(eh_meia_entrada=True).first()
+    paula = Usuario.objects.create_user("paula@exemplo.test", SENHA, nome="Paula Reis", cpf="11144477735",
+                                        email_confirmado_em=timezone.now())
+    igor = Usuario.objects.create_user("igor@exemplo.test", SENHA, nome="Igor Matos", cpf="39053344705",
+                                       email_confirmado_em=timezone.now())
+    pedido = _pedido_pago(48190, paula, sessao, tipo, [("Paula Reis", inteira)], "pix", 1, 12)
+    rb.solicitar(pedido, [pedido.itens.get().pk], paula, "Viagem de trabalho na data da sessão", timezone.now())
+    pedido = _pedido_pago(48155, igor, sessao, tipo, [("Igor Matos", inteira), ("Lia Matos", meia)], "cartao", 3, 2)
+    rb.solicitar(pedido, [i.pk for i in pedido.itens.all()], igor, "Desistência (arrependimento)", timezone.now())

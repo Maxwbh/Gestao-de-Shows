@@ -700,3 +700,27 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .opcao-perfil input { margin-top: 4px; }
 .tabela-equipe td { vertical-align: top; }
 .zona-acesso { margin-top: 24px; }
+
+/* Cancelar e reembolsar (HU-063, HU-082) */
+.selo-reembolso-solicitado { background: #FEF3E2; color: #8A5300; }
+.selo-reembolso-aprovado, .selo-reembolso-processando { background: #E6EEFD; color: var(--ms-acao); }
+.selo-reembolso-fazer_no_banco, .selo-reembolso-falhou { background: #FDECEC; color: var(--ms-erro); }
+.selo-reembolso-concluido { background: #E7F6EF; color: var(--ms-sucesso); }
+.selo-reembolso-recusado { background: var(--ms-nevoa); color: var(--ms-apoio); }
+.tabela-reembolsos .acoes-linha { justify-content: flex-end; align-items: center; }
+.tabela-reembolsos td { vertical-align: top; }
+.link-perigo { color: var(--ms-erro); }
+.dados-reembolso { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin: 0; }
+.dados-reembolso dt { color: var(--ms-apoio); font-size: .9em; }
+.dados-reembolso dd { margin: 2px 0 0; }
+.decisao-reembolso { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 16px; align-items: stretch; }
+.decisao-reembolso .cartao-secao { margin-top: 16px; }
+.opcao-cancelar { display: flex; gap: 10px; align-items: flex-start; font-weight: normal; }
+.opcao-cancelar input { margin-top: 4px; }
+.cancelar-valor { float: right; }
+.cancelar-link { margin: 6px 0 0; font-size: .95em; }
+.cancelar-link a { color: var(--ms-apoio); }
+@media (max-width: 560px) { .tabela-reembolsos .acoes-linha { justify-content: flex-start; } }
+.tabela-reembolsos .numero { white-space: nowrap; }
+.tabela-reembolsos td:nth-child(2) { min-width: 200px; }
+.decisao-reembolso .cartao-secao { align-content: start; }

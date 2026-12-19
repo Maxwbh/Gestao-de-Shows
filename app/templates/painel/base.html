@@ -17,6 +17,10 @@
     <a href="{% url 'eventos:lista' %}" {% if menu == "eventos" %}aria-current="page"{% endif %}>{% include "icones/calendar.html" %}Meus eventos</a>
     <a href="{% url 'portaria:lista' %}">{% include "icones/scan-line.html" %}Portaria</a>
     <a href="{% url 'cupons:lista' %}" {% if menu == "cupons" %}aria-current="page"{% endif %}>{% include "icones/tag.html" %}Cupons</a>
+    {% if pode_reembolsos %}
+    <p class="menu-titulo">Financeiro</p>
+    <a href="{% url 'financeiro:reembolsos' %}" {% if menu == "reembolsos" %}aria-current="page"{% endif %}>{% include "icones/receipt.html" %}Reembolsos</a>
+    {% endif %}
     <p class="menu-titulo">Cadastros</p>
     <a href="{% url 'cadastros:locais' %}" {% if menu == "locais" %}aria-current="page"{% endif %}>{% include "icones/map-pin.html" %}Locais</a>
     {% if pode_configuracoes %}

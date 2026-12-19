@@ -2,7 +2,8 @@
 {% block titulo %}Compra confirmada — pedido #{{ pedido.numero }}{% endblock %}
 {% block conteudo %}
 <section class="cartao confirmado">
-  <h1>✓ Compra confirmada</h1>
+  <h1>{% if pedido.situacao == "parcial" %}Pedido #{{ pedido.numero }}{% else %}✓ Compra confirmada{% endif %}</h1>
+  {% if pedido.situacao == "parcial" %}<p class="aviso">Parte dos ingressos deste pedido foi cancelada e reembolsada.</p>{% endif %}
   <p class="apoio">Pedido #{{ pedido.numero }} · {% if pedido.total %}pagamento de R$ {{ pedido.total|floatformat:"2g" }} recebido{% else %}pedido gratuito{% endif %}</p>
   {# A mensagem vem da situação real de cada ingresso (revisão de UX, P0). #}
   <p class="confirmado-situacao" role="status">
@@ -22,7 +23,9 @@
     {% for i in g.itens %}
     <li class="cartao">
       <strong>{{ i.participante_nome }}</strong> · {{ i.tipo_entrada.nome }}{% if i.tipo_entrada.eh_meia_entrada %}<span class="apoio"> · levar comprovante de meia</span>{% endif %}<br>
-      {% if i.ingresso.situacao == "disponivel" %}
+      {% if i.situacao == "reembolsado" %}<span class="selo selo-cancelado">Cancelado · reembolsado</span>
+      {% elif i.em_reembolso %}<span class="selo selo-participante-aguardando">Cancelamento em análise</span>
+      {% elif i.ingresso.situacao == "disponivel" %}
       <span class="selo selo-publicado com-icone">{% include "icones/circle-check.html" %}Disponível</span>
       <span class="linha-botoes">
         <a class="botao" href="{% url 'pedidos:ingresso' i.ingresso.codigo_curto %}">Abrir ingresso</a>
@@ -34,5 +37,6 @@
     {% endfor %}
   </ul>
   {% endfor %}
+  {% if cancelavel %}<p class="cancelar-link"><a href="{% url 'pedidos:cancelar' pedido.numero %}">Cancelar ingressos deste pedido</a></p>{% endif %}
 </section>
 {% endblock %}

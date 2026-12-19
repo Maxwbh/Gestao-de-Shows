@@ -1,6 +1,6 @@
 # O que já foi desenvolvido
 
-Telas que já funcionam na aplicação Django (`app/`), com prints reais. Os dados são fictícios e vêm do comando `dados_demo`. Atualizado em 10/12/2026.
+Telas que já funcionam na aplicação Django (`app/`), com prints reais. Os dados são fictícios e vêm do comando `dados_demo`. Atualizado em 19/12/2026.
 
 A ordem do trabalho e o que falta estão no [plano de implementação](../planejamento/plano-de-implementacao.md). O protótipo navegável continua sendo a referência de como as telas devem ficar.
 
@@ -37,7 +37,8 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Tela de check-in ([HU-070](../planejamento/historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md), [HU-071](../planejamento/historias/EP08-check-in-e-credenciamento/HU-071-check-in-manual.md), [HU-074](../planejamento/historias/EP08-check-in-e-credenciamento/HU-074-alerta-de-meia-entrada.md)): no celular, confirmar a sessão, ler o QR (câmera, leitor ou código), verde ou vermelho com o motivo, já utilizado com leitor e hora, meia com documento conferido, busca manual, consultar resultado após falha de conexão e teste do leitor | Feito, sem fila offline (Release 2) |
 
 | 1 | Cupons no painel ([HU-130](../planejamento/historias/EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md), [HU-131](../planejamento/historias/EP10-marketing-e-comunicacao/HU-131-tipos-de-desconto.md), [HU-132](../planejamento/historias/EP10-marketing-e-comunicacao/HU-132-regras-de-uso-do-cupom.md), [HU-134](../planejamento/historias/EP10-marketing-e-comunicacao/HU-134-link-com-cupom-aplicado.md), [HU-135](../planejamento/historias/EP10-marketing-e-comunicacao/HU-135-gerenciar-cupons.md)): lista com busca e filtros, novo e editar com os quatro tipos de desconto, regras em Mais opções (validade, limites, mínimo e máximo de ingressos, tipos, faixas por uso), código e link para divulgar, pausar, retomar e duplicar; lotes de códigos únicos com CSV ([HU-133](../planejamento/historias/EP10-marketing-e-comunicacao/HU-133-geracao-de-cupons-em-massa.md)); R$ por pedido e mínimo/máximo valem na compra | Feito (18/12/2026) |
-São 465 testes automáticos, todos passando no CI.
+| 1 | Cancelar e reembolsar ([HU-063](../planejamento/historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md), [HU-082](../planejamento/historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)): o comprador cancela ingressos (ou o kit inteiro, sem uso dos cupons) em Meus ingressos e Meus kits; dentro dos 7 dias da compra e até 48 horas antes da sessão é na hora, fora disso vai para análise. Painel Financeiro › Reembolsos com fila, aprovar, recusar com motivo, cartão "Fazer no banco" com comprovante, devolução do Pix pela Cobranca-API e reembolso manual | Feito |
+São 486 testes automáticos, todos passando no CI.
 
 **Identidade e ícones.** O cabeçalho mostra **Gestão de Shows** e, ao lado, a área (Painel da produtora, Portaria) ou, para o comprador, o nome da produtora; a assinatura da M&S fica no rodapé de todas as telas (`templates/_marca.html` e `templates/_rodape.html`). Os menus usam uma única família de ícones (Lucide, em `templates/icones/`), sempre com o texto: Eventos, Meus kits, Meus ingressos, Carrinho, Meus eventos, Portaria, Cupons, Locais, Produtora, Conta de recebimento e Equipe. Nos formulários, há ícone só em Falha ao salvar, Tentar novamente e Ingresso disponível. No celular, o menu do comprador fica só com o texto.
 
@@ -405,6 +406,38 @@ O painel, o assistente e a compra se ajustam à largura do celular; tabelas larg
 <img src="../imagens/aplicacao/APP-29-celular-pix.png" alt="Pix no celular, antes do resumo" width="300">
 </p>
 
+### Cancelar e reembolsar
+
+O comprador cancela pelo link `Cancelar ingresso` em Meus ingressos (ou `Cancelar o kit` em Meus kits) e escolhe os ingressos ([HU-063](../planejamento/historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md)). A regra fica nas regras de venda: até 7 dias depois da compra (CDC art. 49) e até 48 horas antes da sessão, o cancelamento é feito na hora, com devolução do valor pago; fora disso, o pedido vai para a análise da produtora. Ingresso já usado ou de sessão que passou não aparece para cancelar. Kit: só inteiro e só sem nenhum uso dos cupons.
+
+![Cancelar ingressos](../imagens/aplicacao/APP-78-cancelar-ingressos.png)
+
+Antes de confirmar, a tela mostra se é na hora ou em análise, o valor e por onde ele volta. O motivo é opcional.
+
+![Revisão do cancelamento](../imagens/aplicacao/APP-79-cancelar-revisao.png)
+
+Cancelado, o ingresso deixa de valer na portaria, o lugar volta à venda e o uso do cupom volta se a venda de ingressos ainda estiver aberta. Pix: a devolução vai pela Cobranca-API (`PUT /pix/recebidos/{e2eid}/devolucao/{id}`), com o id gravado antes da chamada; se a resposta se perder, o worker consulta pelo mesmo id. O comprador recebe e-mail na análise, na recusa (com o motivo) e na conclusão.
+
+![Meus ingressos com o ingresso cancelado](../imagens/aplicacao/APP-80-ingresso-cancelado.png)
+
+**Financeiro › Reembolsos** ([HU-082](../planejamento/historias/EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)): fila com origem, valor, meio, prazo do CDC e situação, abas Pendentes, Fazer no banco, Concluídos, Recusados e Todos, busca por pedido, nome ou e-mail. Administrador e Financeiro decidem; o Produtor só vê; a Portaria não entra.
+
+![Reembolsos](../imagens/aplicacao/APP-81-reembolsos.png)
+
+No pedido em análise, `Aprovar` cancela os ingressos e devolve o valor; `Recusar` exige o motivo, que vai para o comprador, e os ingressos seguem válidos. O histórico mostra cada passo.
+
+![Reembolso em análise](../imagens/aplicacao/APP-82-reembolso-em-analise.png)
+
+Cartão: a Cobranca-API ainda não faz estorno. O reembolso fica "Fazer no banco": a equipe estorna no portal do C6 e marca como concluído com o comprovante.
+
+![Reembolso de cartão para fazer no banco](../imagens/aplicacao/APP-83-reembolso-cartao.png)
+
+`Reembolso manual` busca o pedido pelo número, escolhe os ingressos e exige o motivo; sai aprovado.
+
+![Reembolso manual](../imagens/aplicacao/APP-84-reembolso-manual.png)
+
+<img src="../imagens/aplicacao/APP-85-celular-reembolsos.png" alt="Reembolsos no celular" width="220">
+
 ## Rotas
 
 | Rota | Tela |
@@ -450,7 +483,11 @@ O painel, o assistente e a compra se ajustam à largura do celular; tabelas larg
 | `/pedido/<número>/participantes/`, `pagamento/`, `/pedido/<número>/` | Participantes, Pagamento e pedido confirmado |
 | `/e/<slug>/kit/<kit>/comprar/` | Comprar o kit: quantidade e aceite das regras |
 | `/pedido-kit/<número>/` e `.../situacao/` | Pagamento do kit (Pix), kit pago ou prazo vencido |
-| `/meus-kits/` | Meus kits: cupons, usos e Usar cupom |
+| `/meus-kits/` | Meus kits: cupons, usos, Usar cupom e Cancelar o kit |
+| `/pedido/<número>/cancelar/` | Cancelar ingressos ou o kit (`?item=<id>` já marca o ingresso) |
+| `/painel/financeiro/reembolsos/` | Reembolsos: fila (`?f=pendentes\|banco\|concluidos\|recusados\|todos&origem=&q=`) |
+| `/painel/financeiro/reembolsos/<id>/` | Reembolso: aprovar, recusar, concluir com comprovante, atualizar e tentar de novo (POST) |
+| `/painel/financeiro/reembolsos/novo/` | Reembolso manual (`?pedido=<número>`) |
 | `/meus-ingressos/` | Meus ingressos |
 | `/ingresso/<código>/`, `/ingresso/<código>/pdf/` | Ingresso para entrada e PDF, do dono ou com o link assinado do e-mail (`?a=`) |
 | `/pagamentos/aviso/pix/` | Evento de pagamento da Cobranca-API, com assinatura HMAC no cabeçalho `X-Signature: sha256=…` (no gateway, `EVENT_WEBHOOK_URL` aponta para cá) |
@@ -473,7 +510,7 @@ python manage.py migrate
 python manage.py dados_demo
 ```
 
-Cria a usuária Ana (Administradora, `ana@expressar.test` / `senha-demo-123`), os locais UNIFEMM (600 lugares) e Sede da Expressar (120) e quatro eventos: Festival Expressar 2026 em rascunho na etapa ⓸, com duas sessões, ingresso Inteira + Meia, três imagens e o cupom EXPR10-K7P2 (10%, só Inteira); Recital Infantil Expressar 2026 publicado, com ingresso gratuito e venda aberta; Mostra de Dança Contemporânea Expressar publicada, com duas sessões em março de 2027 na Sede, Inteira R$ 50,00 + Meia, cupom MOSTRA20 (20%, só Inteira) e venda de ingressos aberta; e Festival Expressar 2027, só com a etapa Básico. Também cria a conta de recebimento conectada (sandbox), a política padrão dos eventos e a compradora Maria (`maria@exemplo.test`, mesma senha, e-mail confirmado). As imagens são desenhadas pelo próprio comando (sem arte de terceiros). A equipe tem Eva e Bruno (Portaria), Paulo (Produtor), Fabiana (Financeiro), Rafael (Produtor suspenso) e o convite pendente de Carla, que abre em `/convite/convite-demo-carla/` (link fixo só nestes dados fictícios); todos com a mesma senha. As datas foram pensadas para 18/12/2026: rodado depois, o comando avança todas juntas, mantendo os intervalos, para as sessões não ficarem no passado.
+Cria a usuária Ana (Administradora, `ana@expressar.test` / `senha-demo-123`), os locais UNIFEMM (600 lugares) e Sede da Expressar (120) e quatro eventos: Festival Expressar 2026 em rascunho na etapa ⓸, com duas sessões, ingresso Inteira + Meia, três imagens e o cupom EXPR10-K7P2 (10%, só Inteira); Recital Infantil Expressar 2026 publicado, com ingresso gratuito e venda aberta; Mostra de Dança Contemporânea Expressar publicada, com duas sessões em março de 2027 na Sede, Inteira R$ 50,00 + Meia, cupom MOSTRA20 (20%, só Inteira) e venda de ingressos aberta; e Festival Expressar 2027, só com a etapa Básico. Também cria a conta de recebimento conectada (sandbox), a política padrão dos eventos e a compradora Maria (`maria@exemplo.test`, mesma senha, e-mail confirmado). As imagens são desenhadas pelo próprio comando (sem arte de terceiros). A equipe tem Eva e Bruno (Portaria), Paulo (Produtor), Fabiana (Financeiro), Rafael (Produtor suspenso) e o convite pendente de Carla, que abre em `/convite/convite-demo-carla/` (link fixo só nestes dados fictícios); todos com a mesma senha. Na fila de reembolsos ficam o pedido #48190 de Paula (Pix, comprado há 12 dias, em análise) e o #48155 de Igor (cartão em 3x, cancelado no prazo, para fazer no banco). As datas foram pensadas para 18/12/2026: rodado depois, o comando avança todas juntas, mantendo os intervalos, para as sessões não ficarem no passado.
 
 ## Testes
 
@@ -498,6 +535,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_cupons_gestao.py`](../../app/tests/test_cupons_gestao.py) | Cupons no painel: lista com filtros e permissões, criar com faixas, editar cupom usado com confirmação, faixas travadas, pausar, retomar e duplicar com auditoria; R$ por pedido dividido e um uso por pedido, mínimo e máximo de ingressos; lote em massa (códigos únicos de uso único, 10.000 códigos, validações, CSV com reservado e disponível, pausar e retomar o lote) |
 | [`test_cifra.py`](../../app/tests/test_cifra.py) | Token `bapi_` cifrado no banco e lido em claro, vazio continua vazio, texto legado lido e recifrado pelo comando, troca de chave, chave inválida e o aviso da checagem de produção |
 | [`test_equipe.py`](../../app/tests/test_equipe.py) | Equipe: só o Administrador, lista com filtros, convite com perfil e eventos e link de 7 dias (só o hash no banco), validações, aceite criando a conta ou com a conta existente e com outra conta logada, expirado, reenviar e cancelar, mudar perfil vale no próximo clique, suspender e reativar, último Administrador, último acesso |
+| [`test_reembolsos.py`](../../app/tests/test_reembolsos.py) | Cancelar e reembolsar: no prazo é na hora (Pix devolvido, lugar e estoque de volta, pedido parcial ou reembolsado), cartão fica Fazer no banco, fora dos 7 dias ou a menos de 48 h vai para análise, ingresso usado e sessão passada não cancelam, outro comprador não vê; fila com prazo CDC, aprovar, recusar com motivo e e-mail, concluir com comprovante, Produtor só vê e Portaria não entra; Pix com falha temporária consultado pelo mesmo id, recusa e Tentar de novo com id novo; manual exige motivo; uso do cupom volta só com a venda aberta; kit só sem uso |
 | [`test_conta_recebimento.py`](../../app/tests/test_conta_recebimento.py) | Só Administrador, senha para salvar, obrigatórios, credenciais .crt + .key ou .pfx + senha, token sem segredo guardado, situações, teste de conexão, certificado vencido e a vencer, cartão só no C6, meios por venda, cálculo das parcelas da HU, link do checklist |
 | [`test_pagina_evento.py`](../../app/tests/test_pagina_evento.py) | Formas de pagamento e parcelamento vindos da Conta de recebimento (só o maior número de parcelas), total preparado para o script, política, local com mapa e produtor na página e na prévia; Vendas até por sessão (janela por data, período do ingresso, sem fim ou fim depois da sessão não mostra); Fale com a produtora pelo WhatsApp (link com mensagem, número normalizado, sem número não aparece) |
 | [`test_painel_evento.py`](../../app/tests/test_painel_evento.py) | Painel do evento: cabeçalho do painel sem a área do comprador, faixa de leitura rápida (disponíveis), aba Sessões e ingressos com confirmação antes de abrir ou fechar; vendidos, valor pago com reembolso, aguardando, cortesias e check-ins; vendas por dia, ocupação e vendas por ingresso; lista leva ao painel e rascunho volta ao assistente; fechar e abrir venda com auditoria, kit sem cadastro não abre; filtro por sessão |

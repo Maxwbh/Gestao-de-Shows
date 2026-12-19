@@ -140,6 +140,8 @@ CELERY_BEAT_SCHEDULE = {
     "retomar-emissoes": {"task": "pedidos.tasks.retomar_emissoes", "schedule": 300.0},
     # Avisos aos titulares de kit que falharam ou ficaram pendentes (HU-015, HU-164).
     "retomar-avisos": {"task": "comunicacao.tasks.retomar_avisos", "schedule": 300.0},
+    # Devoluções de Pix em processamento (HU-082).
+    "retomar-devolucoes-pix": {"task": "financeiro.tasks.retomar_devolucoes_pix", "schedule": 300.0},
 }
 
 # Endereço público, para os links dos e-mails (o worker não tem a requisição).

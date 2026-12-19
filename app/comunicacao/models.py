@@ -16,6 +16,8 @@ class ModeloEmail(ModeloBase):
         LEMBRETE_EVENTO = "lembrete_evento", "Lembrete antes do evento"
         EVENTO_ADIADO = "evento_adiado", "Evento adiado"
         EVENTO_CANCELADO = "evento_cancelado", "Evento cancelado"
+        REEMBOLSO_SOLICITADO = "reembolso_solicitado", "Reembolso em análise"
+        REEMBOLSO_RECUSADO = "reembolso_recusado", "Reembolso recusado"
         REEMBOLSO_CONCLUIDO = "reembolso_concluido", "Reembolso concluído"
         CUPONS_DO_KIT = "cupons_kit", "Cupons do kit"
         DESCONTO_KIT_DEFINIDO = "desconto_kit_definido", "Desconto de kit definido"

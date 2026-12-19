@@ -211,9 +211,16 @@ def meus_kits(usuario, agora):
                     "restam": None if c.limite_usos is None else max(c.limite_usos - c.usos_feitos, 0),
                     "usar": aberta and situacao == "Disponível",
                 })
+            from financeiro import reembolsos
+
+            em_reembolso = item.pk in reembolsos._em_reembolso(p)
+            sem_cobranca = p.origem == Pedido.Origem.SEM_COBRANCA
             saida.append({"pedido": p, "item": item, "kit": item.kit, "evento": evento, "cupons": cupons,
-                          "aberta": aberta, "abertura": abertura_ingressos(evento),
-                          "sem_cobranca": p.origem == Pedido.Origem.SEM_COBRANCA})
+                          "aberta": aberta, "abertura": abertura_ingressos(evento), "sem_cobranca": sem_cobranca,
+                          "em_reembolso": em_reembolso,
+                          # Cancelar só o kit pago, inteiro e sem nenhum uso dos cupons (HU-063, HU-082).
+                          "cancelavel": not sem_cobranca and not em_reembolso and item.situacao == "ativo"
+                          and not reembolsos.kit_usado(item)})
     return saida
 
 

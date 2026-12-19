@@ -18,6 +18,16 @@
 
 <!-- /telas-adm -->
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Financeiro › Reembolsos`. Fila com origem, valor, meio, prazo do CDC e situação, abas Pendentes, Fazer no banco, Concluídos, Recusados e Todos, busca e filtro de origem. Administrador e Financeiro aprovam, recusam (motivo obrigatório, enviado ao comprador) e concluem o cartão com o comprovante; o Produtor só vê. Pix devolvido pela Cobranca-API (`PUT /pix/recebidos/{e2eid}/devolucao/{id}`) com o id gravado antes da chamada e consulta pelo worker; falha tem `Tentar de novo`. `Reembolso manual` pelo número do pedido, por ingresso, com motivo. Tudo vai para o histórico e a auditoria.
+
+<a href="../../../imagens/aplicacao/APP-81-reembolsos.png"><img src="../../../imagens/aplicacao/APP-81-reembolsos.png" alt="Reembolsos" width="720"></a>
+
+<a href="../../../imagens/aplicacao/APP-82-reembolso-em-analise.png"><img src="../../../imagens/aplicacao/APP-82-reembolso-em-analise.png" alt="Reembolso em análise" width="720"></a>
+
+<a href="../../../imagens/aplicacao/APP-83-reembolso-cartao.png"><img src="../../../imagens/aplicacao/APP-83-reembolso-cartao.png" alt="Reembolso de cartão para fazer no banco" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Fila com origem (pedido do comprador, adiamento, cancelamento do evento, manual), prazo do CDC art. 49 (7 dias da compra) e situação: Solicitado · Aprovado · Em processamento · Concluído · Recusado · Falhou.
 - Reembolso parcial (por ingresso) e total. Ao reembolsar, o ingresso é cancelado e volta à venda.

@@ -11,6 +11,10 @@ A aplicação fala com a API só por este contrato:
   (HU-054), sempre com ``juros_por=loja`` e ``parcelas_fixas``. Idempotente pela
   referência (``Idempotency-Key``). O comprador digita o cartão no site do banco.
 - ``cancelar_link(id_link)``: cancela o link ainda não pago.
+- ``devolver_pix(txid, valor, devolucao_id)`` → ``{"status": "..."}``: devolução
+  (total ou parcial) do Pix pago (HU-082). Status do BACEN: ``EM_PROCESSAMENTO``,
+  ``DEVOLVIDO`` ou ``NAO_REALIZADO``. ``consultar_devolucao(txid, devolucao_id)``
+  lê o mesmo status. Cartão não tem estorno na API: fica "Fazer no banco".
 
 ``ApiSimulada`` atende desenvolvimento, testes e demonstração: gera um código
 Pix no formato do BR Code, sem banco. O pagamento simulado entra pelo mesmo
@@ -72,6 +76,7 @@ class ApiSimulada:
     def __init__(self):
         self.criados = {}
         self.cancelados = []
+        self.devolucoes = {}
 
     def criar_pix(self, txid, valor, expira_em):
         self.criados[txid] = valor
@@ -88,6 +93,13 @@ class ApiSimulada:
 
     def cancelar_link(self, id_link):
         self.cancelados.append(id_link)
+
+    def devolver_pix(self, txid, valor, devolucao_id):
+        self.devolucoes[devolucao_id] = (txid, valor)
+        return {"status": "DEVOLVIDO"}
+
+    def consultar_devolucao(self, txid, devolucao_id):
+        return {"status": "DEVOLVIDO" if devolucao_id in self.devolucoes else "NAO_REALIZADO"}
 
 
 class ApiCobranca:
@@ -194,6 +206,28 @@ class ApiCobranca:
         if not str(dados.get("token", "")).startswith("bapi_"):
             raise FalhaTemporaria("Cobranca-API não devolveu o token bapi_")
         return {"token": dados["token"], "certificado": dados.get("certificado") or {}}
+
+    def _e2eid(self, txid):
+        """``GET /pix/{txid}``: o ``raw`` traz o ``pix[0].endToEndId`` do BACEN depois do pagamento."""
+        dados = self._chamar("GET", f"/pix/{urllib.parse.quote(txid)}", consulta=self._consulta())
+        recebidos = (dados.get("raw") or {}).get("pix") or []
+        e2eid = recebidos[0].get("endToEndId") if recebidos else None
+        if not e2eid:
+            raise RecusaDaApi(f"Pix {txid} sem endToEndId: o banco não mostra o pagamento")
+        return e2eid
+
+    def devolver_pix(self, txid, valor, devolucao_id):
+        """``PUT /pix/recebidos/{e2eid}/devolucao/{id}`` (HU-082). Repetir com o mesmo id não devolve duas vezes."""
+        e2eid = self._e2eid(txid)
+        dados = self._chamar("PUT", f"/pix/recebidos/{urllib.parse.quote(e2eid)}/devolucao/{urllib.parse.quote(devolucao_id)}",
+                             {"valor": f"{valor:.2f}"}, self._consulta(), chave_idempotencia=devolucao_id)
+        return {"status": str(dados.get("status") or "EM_PROCESSAMENTO")}
+
+    def consultar_devolucao(self, txid, devolucao_id):
+        e2eid = self._e2eid(txid)
+        dados = self._chamar("GET", f"/pix/recebidos/{urllib.parse.quote(e2eid)}/devolucao/{urllib.parse.quote(devolucao_id)}",
+                             consulta=self._consulta())
+        return {"status": str(dados.get("status") or "EM_PROCESSAMENTO")}
 
     def cancelar(self, txid):
         """Remove o Pix não pago. Roda depois do commit: falha só vai para o log

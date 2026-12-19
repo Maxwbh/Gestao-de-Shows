@@ -1,0 +1,83 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Reembolso do pedido #{{ r.pedido.numero }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p class="apoio"><a href="{% url 'financeiro:reembolsos' %}">← Reembolsos</a></p>
+<div class="cabecalho">
+  <h1>Reembolso · pedido #{{ r.pedido.numero }}</h1>
+  {% include "financeiro/_selo.html" %}
+</div>
+
+<section class="cartao-secao">
+  <h2>Pedido</h2>
+  <dl class="dados-reembolso">
+    <div><dt>Comprador</dt><dd>{{ r.pedido.comprador.nome }}<br><small class="apoio">{{ r.pedido.comprador.email }}</small></dd></div>
+    <div><dt>Origem</dt><dd>{{ r.get_origem_display }}{% if r.solicitado_por %} · {{ r.solicitado_por.nome }}{% endif %}<br><small class="apoio">{{ r.criado_em|date:"d/m/Y H:i" }}</small></dd></div>
+    <div><dt>Valor a devolver</dt><dd><strong>R$ {{ r.valor|floatformat:"2g" }}</strong>{% if not r.total %} · parcial{% endif %}<br><small class="apoio">pago no pedido: R$ {{ r.pedido.total|floatformat:"2g" }}</small></dd></div>
+    <div><dt>Meio</dt><dd>{{ linha.meio }}</dd></div>
+    <div><dt>Prazo CDC (7 dias)</dt><dd>{{ linha.cdc }}<br><small class="apoio">compra em {{ r.pedido.confirmado_em|date:"d/m/Y H:i" }} · arrependimento até {{ prazo|date:"d/m/Y H:i" }}</small></dd></div>
+    <div><dt>Motivo</dt><dd>{{ r.motivo|default:"Sem motivo informado"|linebreaksbr }}</dd></div>
+  </dl>
+</section>
+
+<section class="cartao-secao">
+  <h2>{% if linha.kit %}Kit{% else %}Ingressos{% endif %} ({{ itens|length }})</h2>
+  <ul class="lista-itens">
+    {% for ir in itens %}{% with i=ir.item %}
+    <li><span>{% if i.tipo == "kit" %}<strong>{{ i.kit.nome }}</strong> · {{ i.kit.evento.nome }} · os cupons do kit são cancelados{% else %}<strong>{{ i.participante_nome|default:"Participante" }}</strong> · {{ i.tipo_entrada.nome }} · {{ i.sessao.evento.nome }}, {{ i.sessao.inicio|date:"d/m/Y H:i" }}{% endif %}
+      · R$ {{ ir.valor|floatformat:"2g" }}
+      {% if i.situacao == "reembolsado" %}<span class="selo selo-cancelado">Cancelado</span>{% endif %}
+      {% if ir.uso_cupom_devolvido %}<small class="apoio">· uso do cupom devolvido</small>{% endif %}</span></li>
+    {% endwith %}{% endfor %}
+  </ul>
+  {% if r.situacao == "solicitado" %}<p class="apoio">Ao aprovar, {% if linha.kit %}o kit é cancelado e os cupons deixam de valer{% else %}os ingressos são cancelados e os lugares voltam à venda; o uso de cupom volta se a venda de ingressos ainda estiver aberta{% endif %}.</p>{% endif %}
+</section>
+
+{% if r.erro and r.situacao != "concluido" %}<p class="aviso aviso-error" role="alert">{{ r.erro }}</p>{% endif %}
+{% if r.situacao == "recusado" %}<p class="aviso">Recusado por {{ r.decidido_por.nome }} em {{ r.decidido_em|date:"d/m/Y H:i" }}. Motivo enviado ao comprador: {{ r.motivo_recusa }}</p>{% endif %}
+{% if r.situacao == "concluido" %}<p class="aviso aviso-success">Concluído em {{ r.concluido_em|date:"d/m/Y H:i" }}.{% if r.id_externo %} Devolução do Pix {{ r.id_externo }}.{% endif %}{% if r.comprovante %} <a href="{% url 'financeiro:comprovante' r.pk %}">Baixar comprovante</a>{% endif %}</p>{% endif %}
+{% if r.situacao == "processando" %}<p class="aviso">Devolução do Pix {{ r.id_externo|default:"" }} pedida à Cobranca-API. A situação é consultada sozinha a cada poucos minutos.</p>{% endif %}
+
+{% if decide %}
+  {% if r.situacao == "solicitado" %}
+  <div class="decisao-reembolso">
+    <section class="cartao-secao">
+      <h2>Aprovar</h2>
+      <p class="apoio">Devolve R$ {{ r.valor|floatformat:"2g" }} {% if linha.meio == "Pix" %}no Pix, pela Cobranca-API{% else %}— cartão: fica "Fazer no banco"{% endif %}.</p>
+      <form method="post">{% csrf_token %}<button class="botao" name="acao" value="aprovar">Aprovar reembolso</button></form>
+    </section>
+    <section class="cartao-secao" id="recusar">
+      <h2>Recusar</h2>
+      <form method="post">{% csrf_token %}
+        <div class="campo"><label for="motivo_recusa">Motivo *</label>
+          <textarea id="motivo_recusa" name="motivo_recusa" rows="3" maxlength="1000" required></textarea>
+          <small class="apoio">Vai para o comprador por e-mail. Os ingressos continuam válidos.</small></div>
+        <button class="botao-secundario link-perigo" name="acao" value="recusar">Recusar reembolso</button>
+      </form>
+    </section>
+  </div>
+  {% elif r.situacao == "fazer_no_banco" %}
+  <section class="cartao-secao" id="concluir">
+    <h2>Concluir no banco</h2>
+    <p class="apoio">Faça o estorno de R$ {{ r.valor|floatformat:"2g" }} no portal do C6 e anexe o comprovante. O comprador recebe um e-mail.</p>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      <div class="campo"><label for="comprovante">Comprovante do estorno *</label>
+        <input type="file" id="comprovante" name="comprovante" accept=".pdf,.png,.jpg,.jpeg" required></div>
+      <button class="botao" name="acao" value="concluir">Marcar concluído</button>
+    </form>
+  </section>
+  {% elif r.situacao == "processando" %}
+  <form method="post">{% csrf_token %}<button class="botao-secundario" name="acao" value="atualizar">Atualizar</button></form>
+  {% elif r.situacao == "falhou" %}
+  <form method="post">{% csrf_token %}<button class="botao" name="acao" value="tentar">Tentar de novo</button></form>
+  {% endif %}
+{% endif %}
+
+{% if historico %}
+<section class="cartao-secao">
+  <h2>Histórico</h2>
+  <ul class="lista-itens historico-reembolso">
+    {% for h in historico %}<li><span><small class="apoio">{{ h.em|date:"d/m/Y H:i" }}</small> · {{ h.usuario.nome|default:"Sistema" }} · {{ h.rotulo }}{% if h.situacao_txt %} → {{ h.situacao_txt }}{% endif %}{% if h.depois.motivo %} · {{ h.depois.motivo }}{% endif %}</span></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
