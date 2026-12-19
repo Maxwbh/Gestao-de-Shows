@@ -4,6 +4,16 @@
 
 **Como** comprador, **quero** pagar com cartão em até 12x, **para** caber no meu orçamento.
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): o cartão aparece na etapa Pagamento quando está ativo na conta de recebimento para a venda (ingressos ou kits, só no C6). O comprador escolhe de 1x até o máximo configurado e vê, para cada N, a parcela, o acréscimo e o total; acima do "sem juros até", o acréscimo é o da tabela da conta. O pagamento é no link do banco gerado pela Cobranca-API, com `juros_por` = `loja` e `parcelas_fixas` = N; os dados do cartão não passam pela aplicação. Ao voltar do banco, a tela aguarda a confirmação; o link é cancelado quando o prazo para pagar vence.
+
+<a href="../../../imagens/aplicacao/APP-66-pagamento-cartao.png"><img src="../../../imagens/aplicacao/APP-66-pagamento-cartao.png" alt="Pagamento com cartão em 7x" width="720"></a>
+
+<a href="../../../imagens/aplicacao/APP-67-cartao-retorno.png"><img src="../../../imagens/aplicacao/APP-67-cartao-retorno.png" alt="De volta do banco, aguardando a confirmação" width="720"></a>
+
+<a href="../../../imagens/aplicacao/APP-41-conta-de-recebimento.png"><img src="../../../imagens/aplicacao/APP-41-conta-de-recebimento.png" alt="Conta de recebimento com o cartão" width="720"></a>
+<!-- /app -->
+
 <!-- telas -->
 **Tela no protótipo:** S02 Conta de recebimento · K07 Compra com cartão parcelado
 

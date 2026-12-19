@@ -4,6 +4,14 @@
 
 **Como** administrador, **quero** que todos os cadastros sigam as mesmas regras, **para** não perder histórico nem quebrar eventos já vendidos.
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Cadastros › Locais segue as regras: situação Ativo/Inativo, local em uso (por evento) só é inativado, nunca excluído; reativar revalida; nome único sem diferenciar maiúsculas e acentos (o mesmo vale para tipos de entrada e categorias); lista com busca e filtro por situação; criação, alteração, inativação e exclusão na auditoria; só Administrador e Produtor. Datas e horas em dd/mm/aaaa hh:mm em todas as telas, com máscara nos campos. Ainda não há o formulário em painel lateral: o cadastro abre numa página própria.
+
+<a href="../../../imagens/aplicacao/APP-37-locais.png"><img src="../../../imagens/aplicacao/APP-37-locais.png" alt="Cadastros › Locais" width="720"></a>
+
+<a href="../../../imagens/aplicacao/APP-38-local-em-uso.png"><img src="../../../imagens/aplicacao/APP-38-local-em-uso.png" alt="Local em uso só pode ser inativado" width="720"></a>
+<!-- /app -->
+
 <!-- telas-adm -->
 **Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): A01 Locais · A02 Tipos de entrada · A01 (editar) Formulário de novo cadastro
 

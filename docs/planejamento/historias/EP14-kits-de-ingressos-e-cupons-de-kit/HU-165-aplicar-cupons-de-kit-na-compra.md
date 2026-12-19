@@ -4,6 +4,14 @@
 
 **Como** comprador que recebeu um cupom de kit, **quero** incluí-lo na tela de compra ao comprar meu ingresso, **para** ter o desconto do kit.
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): o titular vê os códigos em Meus kits e usa `Tenho um cupom` no carrinho (ou na etapa Pagamento). O código entra em cada Inteira elegível ainda sem cupom, até os usos que restam; outro cupom do kit cobre os ingressos seguintes, e o resumo mostra "N de M ingressos com desconto". Na Meia, a recusa é "Cupom não disponível para esta compra: vale só na Inteira". Os usos ficam reservados ao continuar e voltam se a reserva vencer; com total R$ 0,00, a tela passa a `Confirmar ingresso`. Teste: [`test_cupom_de_kit_na_compra.py`](../../../../app/tests/test_cupom_de_kit_na_compra.py).
+
+<a href="../../../imagens/aplicacao/APP-61-meus-kits.png"><img src="../../../imagens/aplicacao/APP-61-meus-kits.png" alt="Meus kits com os códigos dos cupons" width="720"></a>
+
+<a href="../../../imagens/aplicacao/APP-23-carrinho-com-cupom.png"><img src="../../../imagens/aplicacao/APP-23-carrinho-com-cupom.png" alt="Carrinho com cupom aplicado por ingresso" width="720"></a>
+<!-- /app -->
+
 <!-- telas -->
 **Tela no protótipo:** K06 Compra de ingressos
 
