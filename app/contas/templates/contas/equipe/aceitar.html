@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Convite para a equipe — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="estreito cartao acesso">
+<h1>Convite para a equipe</h1>
+{% if erro %}
+  <p class="aviso aviso-error" role="alert">{{ erro }}</p>
+  <p><a class="botao" href="{% url 'login' %}">Entrar</a></p>
+{% else %}
+  <p><strong>{{ convite.convidado_por.nome }}</strong> convidou você para a equipe com o perfil <strong>{{ perfil }}</strong>: {{ descricao|lower }}.</p>
+  <p class="apoio">Eventos: {{ eventos }} · convite para {{ convite.email }} · vale até {{ convite.expira_em|date:"d/m/Y H:i" }}</p>
+  {% if outra_conta %}
+    <p class="aviso aviso-warning" role="alert">Você entrou como {{ usuario.email }}, mas o convite é para {{ convite.email }}. Saia e entre com o e-mail do convite.</p>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ caminho }}"><button class="botao">Sair e voltar ao convite</button></form>
+  {% elif usuario %}
+    <form method="post">{% csrf_token %}<button class="botao">Aceitar convite</button></form>
+  {% elif existente %}
+    <p>Já existe uma conta com {{ convite.email }}. Entre com a sua senha para aceitar.</p>
+    <p><a class="botao" href="{% url 'login' %}?next={{ caminho|urlencode }}">Entrar e aceitar</a></p>
+    <p class="acesso-rodape"><a href="{% url 'password_reset' %}?next={{ caminho|urlencode }}">Esqueci minha senha</a></p>
+  {% else %}
+    <form method="post" class="formulario" novalidate>
+      {% csrf_token %}
+      <label for="email">E-mail</label>
+      <input id="email" type="email" value="{{ convite.email }}" readonly autocomplete="username">
+      <label for="nome">Seu nome</label>
+      <input id="nome" name="nome" value="{{ nome }}" autocomplete="name" {% if erros.nome %}aria-invalid="true" aria-describedby="nome-erro"{% endif %}>
+      {% if erros.nome %}<p class="erro" id="nome-erro">{{ erros.nome }}</p>{% endif %}
+      <label for="senha">Crie uma senha</label>
+      <div class="campo-senha">
+        <input id="senha" name="senha" type="password" autocomplete="new-password" {% if erros.senha %}aria-invalid="true" aria-describedby="senha-erro"{% else %}aria-describedby="senha-apoio"{% endif %}>
+        {% include "contas/_mostrar_senha.html" with alvo="senha" %}
+      </div>
+      {% if erros.senha %}<p class="erro" id="senha-erro">{{ erros.senha }}</p>{% else %}<p class="apoio" id="senha-apoio">Pelo menos 8 caracteres, sem ser só números.</p>{% endif %}
+      <label for="senha2">Repita a senha</label>
+      <input id="senha2" name="senha2" type="password" autocomplete="new-password" {% if erros.senha2 %}aria-invalid="true" aria-describedby="senha2-erro"{% endif %}>
+      {% if erros.senha2 %}<p class="erro" id="senha2-erro">{{ erros.senha2 }}</p>{% endif %}
+      <button class="botao">Criar senha e entrar na equipe</button>
+    </form>
+  {% endif %}
+{% endif %}
+</div>
+<script src="{% static 'senha.js' %}" defer></script>
+{% endblock %}

@@ -29,7 +29,7 @@ main { max-width: 1200px; }
 .cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .busca { display: flex; gap: 8px; margin: 12px 0 16px; max-width: 420px; }
 .busca input { flex: 1; min-width: 0; }
-.tabela-rolagem { overflow-x: auto; }
+.tabela-rolagem { overflow-x: auto; position: relative; } /* contém os textos .oculto (position: absolute) das ações */
 .tabela { width: 100%; border-collapse: collapse; }
 .tabela th { text-align: left; background: var(--ms-nevoa); }
 .tabela th, .tabela td { padding: 10px; border-bottom: 1px solid var(--ms-linha); vertical-align: top; }
@@ -687,3 +687,16 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .cupom-pronto .link-copiar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; margin-bottom: 8px; }
 .cupom-pronto .link-copiar label { grid-column: 1 / -1; }
 @media (max-width: 560px) { .linha-faixa { grid-template-columns: minmax(0, 1fr); } .tabela-cupons .acoes-linha { justify-content: flex-start; } }
+
+/* Equipe (S06, HU-004) */
+.selo-equipe-ativo { background: #E7F6EF; color: var(--ms-sucesso); }
+.selo-equipe-convidado { background: #E6EEFD; color: var(--ms-acao); }
+.selo-equipe-expirado, .selo-equipe-suspenso { background: #FEF3E2; color: #8A5300; }
+.opcoes-perfil { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; align-items: stretch; }
+.grupo .opcao-perfil + .erro, .opcoes-perfil .erro { grid-column: 1 / -1; }
+.opcoes-perfil legend { grid-column: 1 / -1; }
+.opcao-perfil { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--ms-linha); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.opcao-perfil:has(input:checked) { border-color: var(--ms-acao); background: #F3F7FF; }
+.opcao-perfil input { margin-top: 4px; }
+.tabela-equipe td { vertical-align: top; }
+.zona-acesso { margin-top: 24px; }

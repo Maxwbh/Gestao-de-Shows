@@ -16,7 +16,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 from cadastros.models import Local, TextoLegal, VersaoTextoLegal
 from configuracoes.models import ContaRecebimento, Produtora
-from contas.models import MembroEquipe, Perfil, Usuario
+from contas import equipe
+from contas.models import ConviteEquipe, MembroEquipe, Perfil, Usuario
 from cupons import gestao, lotes, rapido
 from eventos import imagens, publicacao
 from eventos import servicos as ev
@@ -64,6 +65,18 @@ class Command(BaseCommand):
         # Equipe da portaria (HU-176): adicionada ao evento na aba Portaria.
         for email, nome in [("eva@expressar.test", "Eva Martins"), ("bruno@expressar.test", "Bruno Costa")]:
             MembroEquipe.objects.create(usuario=Usuario.objects.create_user(email, SENHA, nome=nome), perfil=Perfil.PORTARIA)
+        # Equipe (HU-004): um de cada perfil, um suspenso e um convite pendente com link fixo de demonstração
+        # (/convite/convite-demo-carla/), só nestes dados fictícios.
+        MembroEquipe.objects.create(usuario=Usuario.objects.create_user("paulo@expressar.test", SENHA, nome="Paulo Lima"),
+                                    perfil=Perfil.PRODUTOR, ultimo_acesso_em=timezone.now() - timedelta(hours=3))
+        MembroEquipe.objects.create(usuario=Usuario.objects.create_user("fabiana@expressar.test", SENHA, nome="Fabiana Rocha"),
+                                    perfil=Perfil.FINANCEIRO)
+        MembroEquipe.objects.create(usuario=Usuario.objects.create_user("rafael@expressar.test", SENHA, nome="Rafael Dias"),
+                                    perfil=Perfil.PRODUTOR, situacao=MembroEquipe.Situacao.SUSPENSO,
+                                    suspenso_em=timezone.now() - timedelta(days=2))
+        ConviteEquipe.objects.create(nome="Carla Souza", email="carla@expressar.test", perfil=Perfil.PRODUTOR,
+                                     token_hash=equipe._hash("convite-demo-carla"), convidado_por=ana,
+                                     expira_em=timezone.now() + equipe.VALIDADE)
         # Produtora fictícia (HU-003): CNPJ inventado, com dígitos verificadores válidos.
         Produtora.objects.update_or_create(pk=1, defaults=dict(
             razao_social="Escola de Dança Expressar Ltda. (fictícia)", nome_fantasia="Expressar Sete Lagoas",
@@ -81,7 +94,13 @@ class Command(BaseCommand):
             tem_rampa=True, estacionamento="Rua em frente, sem estacionamento próprio (fictício)",
             observacoes="Entrada pelo portão lateral. Chegue com 30 minutos de antecedência (texto de exemplo).",
         )
-        agora = datetime(2026, 12, 1, tzinfo=ZoneInfo("America/Sao_Paulo"))
+        # As datas do exemplo foram pensadas para rodar em 18/12/2026; rodado depois, tudo anda
+        # junto (mesmos intervalos), para as sessões não ficarem no passado.
+        desloc = max(timedelta(0), timezone.localdate() - date(2026, 12, 18))
+        agora = datetime(2026, 12, 1, tzinfo=ZoneInfo("America/Sao_Paulo")) + desloc
+
+        def dia(ano, mes, d):
+            return date(ano, mes, d) + desloc
 
         festival = ev.criar_evento(ana, "Festival Expressar 2026 — Além da Terra do Nunca", descricao=(
             "Espetáculo de fim de ano da Escola de Dança Expressar, inspirado em Peter Pan. "
@@ -89,8 +108,8 @@ class Command(BaseCommand):
             "Duração aproximada de 2 horas, com intervalo. Dados fictícios de demonstração."))
         ev.salvar_data_e_local(
             festival,
-            [ev.SessaoInformada(date(2026, 12, 19), time(16, 30), unifemm.pk, termino=time(18, 30), abertura_portoes=time(15, 45)),
-             ev.SessaoInformada(date(2026, 12, 20), time(16, 30), unifemm.pk, termino=time(18, 30), abertura_portoes=time(15, 45))],
+            [ev.SessaoInformada(dia(2026, 12, 19), time(16, 30), unifemm.pk, termino=time(18, 30), abertura_portoes=time(15, 45)),
+             ev.SessaoInformada(dia(2026, 12, 20), time(16, 30), unifemm.pk, termino=time(18, 30), abertura_portoes=time(15, 45))],
             {unifemm.pk: 520}, agora,
         )
         form = {**ing.formulario_do_modelo(festival, "inteira_meia"), "preco_inteira": "80,00",
@@ -112,7 +131,7 @@ class Command(BaseCommand):
         festival.save()
 
         recital = ev.criar_evento(ana, "Recital Infantil Expressar 2026")
-        ev.salvar_data_e_local(recital, [ev.SessaoInformada(date(2026, 12, 18), time(19, 0), sede.pk)], {sede.pk: 100}, agora)
+        ev.salvar_data_e_local(recital, [ev.SessaoInformada(dia(2026, 12, 21), time(19, 0), sede.pk)], {sede.pk: 100}, agora)
         gratuito = {**ing.formulario_do_modelo(recital, "gratuito"), "nome": "Entrada do recital"}
         ing.salvar(recital, ing.validar(recital, gratuito))
         imagens.enviar(recital, [cartaz("recital.png", "Recital Infantil 2026", (60, 90, 160), (240, 170, 120), 4)])
@@ -136,8 +155,8 @@ class Command(BaseCommand):
             "Coreografias autorais das turmas avançadas e do grupo de competição. Duração de 1h20, sem intervalo. "
             "Dados fictícios de demonstração."))
         ev.salvar_data_e_local(mostra, [
-            ev.SessaoInformada(date(2027, 3, 13), time(20, 0), sede.pk, abertura_portoes=time(19, 30)),
-            ev.SessaoInformada(date(2027, 3, 14), time(18, 0), sede.pk, abertura_portoes=time(17, 30)),
+            ev.SessaoInformada(dia(2027, 3, 13), time(20, 0), sede.pk, abertura_portoes=time(19, 30)),
+            ev.SessaoInformada(dia(2027, 3, 14), time(18, 0), sede.pk, abertura_portoes=time(17, 30)),
         ], {sede.pk: 110}, agora)
         form = {**ing.formulario_do_modelo(mostra, "inteira_meia"), "preco_inteira": "50,00",
                 "descricao": "Acesso a uma sessão, lugar livre"}

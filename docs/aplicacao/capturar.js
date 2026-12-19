@@ -431,6 +431,27 @@ const [base, saida] = process.argv.slice(2);
   await Promise.all([p.waitForNavigation(), p.click('button[value=gerar]')]);
   await foto('APP-72-lote');
 
+  // Equipe e convites (HU-004).
+  await p.goto(base + '/painel/configuracoes/equipe/');
+  await foto('APP-73-equipe');
+  await p.click('a:has-text("Convidar pessoa")');
+  await p.fill('#nome', 'Marcos Alves');
+  await p.fill('#email', 'marcos@expressar.test');
+  await p.check('input[name=perfil][value=portaria]');
+  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Enviar convite")')]);
+  await foto('APP-74-convidar');
+  await p.check('input[name=eventos] >> nth=0');
+  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Enviar convite")')]);
+  await p.click('tr:has-text("Paulo Lima") a:has-text("Editar")');
+  await foto('APP-75-membro-equipe');
+  await p.setViewportSize({ width: 360, height: 800 });
+  await p.goto(base + '/painel/configuracoes/equipe/');
+  await foto('APP-77-celular-equipe');
+  await p.setViewportSize({ width: 1280, height: 800 });
+  const convidada = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
+  await convidada.goto(base + '/convite/convite-demo-carla/');
+  await convidada.screenshot({ path: `${saida}/APP-76-aceitar-convite.png`, fullPage: true });
+
   // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
   const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
   await portaria.goto(base + '/entrar/?next=/painel/eventos/');

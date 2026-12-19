@@ -11,6 +11,16 @@
 
 <!-- /telas -->
 
+<!-- app -->
+**Na aplicação** (18/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Configurações › Equipe`, só para o Administrador. Lista com quem está na equipe e os convites pendentes (Convidado, Convite expirado, Ativo, Suspenso), perfil, eventos permitidos e último acesso, com busca e filtros de perfil e situação. `Convidar pessoa` envia o e-mail com link de uso único válido por 7 dias (o banco guarda só o hash); `Reenviar` gera link e prazo novos e `Cancelar convite` desativa o link. Pelo link, a pessoa cria a senha ou entra com a conta que já tem. `Editar` muda perfil e eventos e tem `Suspender acesso` e `Reativar acesso`; ninguém é excluído. O último Administrador ativo não pode ser suspenso nem rebaixado. Tudo vai para a auditoria.
+
+<a href="../../../imagens/aplicacao/APP-73-equipe.png"><img src="../../../imagens/aplicacao/APP-73-equipe.png" alt="Equipe" width="720"></a>
+
+<a href="../../../imagens/aplicacao/APP-74-convidar.png"><img src="../../../imagens/aplicacao/APP-74-convidar.png" alt="Convidar pessoa" width="720"></a>
+
+<a href="../../../imagens/aplicacao/APP-76-aceitar-convite.png"><img src="../../../imagens/aplicacao/APP-76-aceitar-convite.png" alt="Aceitar o convite" width="720"></a>
+<!-- /app -->
+
 <!-- telas-adm -->
 **Demonstração da administração** ([administracao.html](../../../../prototipo/administracao/administracao.html)): S06 Equipe e convites
 

@@ -12,7 +12,7 @@
 <!-- /telas -->
 
 <!-- app -->
-**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Perfis do painel: Administrador e Produtor criam e editam eventos; Financeiro, Portaria, membros suspensos e compradores recebem acesso negado; o membro só vê os eventos permitidos. A gestão da equipe ainda não está pronta. Acesso negado mostra a página do sistema (17/12/2026), com o e-mail de quem entrou e a orientação de pedir ao administrador da equipe.
+**Na aplicação** (09/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Perfis do painel: Administrador e Produtor criam e editam eventos; Financeiro, Portaria, membros suspensos e compradores recebem acesso negado; o membro só vê os eventos permitidos. A gestão da equipe está em `Configurações › Equipe` ([HU-004](HU-004-equipe-convite-e-usuarios.md), 18/12/2026): perfil e eventos por pessoa, mudança vale no próximo clique e vai para a auditoria. Acesso negado mostra a página do sistema (17/12/2026), com o e-mail de quem entrou e a orientação de pedir ao administrador da equipe.
 
 <a href="../../../imagens/aplicacao/APP-65-acesso-negado.png"><img src="../../../imagens/aplicacao/APP-65-acesso-negado.png" alt="Acesso negado para o perfil Portaria no painel de eventos" width="720"></a>
 <!-- /app -->
