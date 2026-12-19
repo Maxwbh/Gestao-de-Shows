@@ -40,9 +40,9 @@ def _hash(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def auditar(usuario, acao, objeto_tipo, objeto_id, depois=None, antes=None):
+def auditar(usuario, acao, objeto_tipo, objeto_id, depois=None, antes=None, motivo=""):
     RegistroAuditoria.objects.create(usuario=usuario, acao=acao, objeto_tipo=objeto_tipo, objeto_id=str(objeto_id),
-                                     antes=antes, depois=depois)
+                                     antes=antes, depois=depois, motivo=motivo)
 
 
 def _eventos_txt(eventos):

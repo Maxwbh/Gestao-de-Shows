@@ -518,6 +518,16 @@ const [base, saida] = process.argv.slice(2);
   await p.goto(`${base}/painel/eventos/${mostra}/painel/comunicacoes/`);
   await foto('APP-103-emails-automaticos');
 
+  // Clientes e pedidos (HU-175): busca, ficha mascarada e corrigir nome do participante.
+  await p.goto(base + '/painel/cadastros/clientes/');
+  await foto('APP-104-clientes');
+  await p.goto(base + '/painel/cadastros/clientes/?q=maria');
+  await Promise.all([p.waitForNavigation(), p.click('a:has-text("Maria Souza")')]);
+  await foto('APP-105-ficha-do-cliente');
+  await Promise.all([p.waitForNavigation(), p.locator('a:has-text("Corrigir nome")').first().click()]);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await foto('APP-106-corrigir-nome');
+
   // Status, adiar e cancelar evento (HU-011, HU-017, HU-018).
   await p.goto(`${base}/painel/eventos/${festival}/painel/situacao/`);
   await foto('APP-86-status-do-evento');

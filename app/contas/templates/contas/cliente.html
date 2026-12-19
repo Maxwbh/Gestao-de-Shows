@@ -1,0 +1,96 @@
+{% extends "painel/base.html" %}
+{% block titulo %}{{ cliente.nome }} — Clientes e pedidos — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p class="trilha"><a href="{% url 'cadastros:clientes' %}">Clientes e pedidos</a> ›</p>
+<h1>{{ cliente.nome|default:"(sem nome)" }}</h1>
+
+<div class="painel-cartoes-2">
+  <section class="cartao-secao">
+    <h2>Contato</h2>
+    <dl class="lista-valores">
+      <div><dt>E-mail</dt><dd>{{ contato.email }}{% if cliente.email_confirmado_em %} <span class="selo selo-publicado">Confirmado</span>{% endif %}</dd></div>
+      <div><dt>CPF</dt><dd>{{ contato.cpf|default:"—" }}</dd></div>
+      <div><dt>Celular</dt><dd>{{ contato.celular|default:"—" }}</dd></div>
+      <div><dt>Conta criada em</dt><dd>{{ cliente.criado_em|date:"d/m/Y H:i"|default:"—" }}</dd></div>
+    </dl>
+    {% if not revelado %}
+    <form method="post">{% csrf_token %}<button class="botao-secundario" name="acao" value="revelar">Revelar contato</button>
+      <small class="apoio">Fica na auditoria.</small></form>
+    {% else %}<p class="apoio">Contato revelado agora; o acesso foi registrado na auditoria.</p>{% endif %}
+  </section>
+  <section class="cartao-secao">
+    <h2>Consentimentos</h2>
+    {% if consentimentos %}
+    <ul class="lista-simples">
+      {% for c in consentimentos %}
+      <li>{{ c.get_tipo_display }}{% if c.versao %} · versão {{ c.versao.versao }}{% endif %} · {% if c.concedido %}aceito{% else %}recusado{% endif %} em {{ c.em|date:"d/m/Y H:i" }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}<p>Nenhum consentimento registrado.</p>{% endif %}
+    <p class="apoio">Exportar ou excluir os dados a pedido do titular entra com o lote de LGPD.</p>
+  </section>
+</div>
+
+<h2>Pedidos</h2>
+{% for p in pedidos %}
+<section class="cartao-secao pedido-cliente" id="pedido-{{ p.pedido.numero }}">
+  <h3>Pedido #{{ p.pedido.numero }} <span class="selo selo-pedido-{{ p.pedido.situacao }}">{{ p.pedido.get_situacao_display }}</span></h3>
+  <p class="apoio">{{ p.pedido.criado_em|date:"d/m/Y H:i" }} · {% for e in p.eventos %}{{ e.nome }}{% if not forloop.last %}, {% endif %}{% endfor %} · Total R$ {{ p.pedido.total|floatformat:2 }}</p>
+  {% if p.ingressos %}
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <thead><tr><th>Ingresso</th><th>Participante</th><th>Sessão</th><th>Situação</th><th></th></tr></thead>
+    <tbody>
+    {% for i in p.ingressos %}{% with ing=i.ingresso %}
+    <tr>
+      <td>{{ i.tipo_entrada.nome }}{% if ing %}<br><small class="apoio">{{ ing.codigo_curto }}</small>{% endif %}</td>
+      <td>{{ ing.participante_nome|default:i.participante_nome }}</td>
+      <td class="numero">{{ i.sessao.inicio|date:"d/m/Y H:i" }}<br><small class="apoio">{{ i.sessao.evento_local.local.nome }}</small></td>
+      <td>{% if ing %}{{ ing.get_situacao_display }}{% elif i.situacao == "ativo" %}Ainda não emitido{% else %}{{ i.get_situacao_display }}{% endif %}</td>
+      <td>{% if ing and ing.situacao == "disponivel" %}
+        <form method="post" class="linha-botoes">{% csrf_token %}<input type="hidden" name="alvo" value="{{ ing.pk }}">
+          <button class="botao-secundario" name="acao" value="reenviar-ingresso">Reenviar</button>
+          <a class="botao-secundario" href="?corrigir={{ ing.pk }}#corrigir-{{ ing.pk }}">Corrigir nome</a></form>{% endif %}</td>
+    </tr>
+    {% if corrigindo and corrigindo.alvo == ing.pk %}
+    <tr><td colspan="5">
+      <form method="post" class="corrigir-nome" id="corrigir-{{ ing.pk }}" novalidate>{% csrf_token %}<input type="hidden" name="alvo" value="{{ ing.pk }}">
+        <div class="grade-2">
+          <div class="campo"><label for="nome-{{ ing.pk }}">Nome correto *</label>
+            <input id="nome-{{ ing.pk }}" name="nome" value="{{ corrigindo.nome|default:ing.participante_nome }}" maxlength="150" autofocus {% if erros.nome %}aria-invalid="true"{% endif %}>
+            {% if erros.nome %}<p class="erro">{{ erros.nome }}</p>{% endif %}</div>
+          <div class="campo"><label for="motivo-{{ ing.pk }}">Motivo *</label>
+            <input id="motivo-{{ ing.pk }}" name="motivo" value="{{ corrigindo.motivo }}" maxlength="500" placeholder="Ex.: nome digitado errado na compra" {% if erros.motivo %}aria-invalid="true"{% endif %}>
+            {% if erros.motivo %}<p class="erro">{{ erros.motivo }}</p>{% endif %}</div>
+        </div>
+        <p class="linha-botoes"><button class="botao" name="acao" value="corrigir-nome">Salvar nome</button>
+          <a class="botao-secundario" href="{% url 'cadastros:cliente' cliente.pk %}#pedido-{{ p.pedido.numero }}">Cancelar</a></p>
+        <p class="apoio">Vale até o check-in. O ingresso (tela e PDF) passa a mostrar o novo nome; a correção fica na auditoria com o motivo.</p>
+      </form>
+    </td></tr>
+    {% endif %}
+    {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+  {% if p.kits %}
+  <p>{% for k in p.kits %}{{ k.kit.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  {% if p.cupons %}
+  <ul class="lista-simples">
+    {% for c in p.cupons %}<li><code>{{ c.codigo }}</code> · {% if c.limite_usos %}{{ c.usos_feitos }} de {{ c.limite_usos }} usados{% else %}usos ilimitados ({{ c.usos_feitos }} feitos){% endif %} · {% if c.situacao == "ativo" %}{% if c.limite_usos and c.usos_feitos >= c.limite_usos %}Esgotado{% else %}Disponível{% endif %}{% else %}{{ c.get_situacao_display }}{% endif %}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if p.pago %}<form method="post">{% csrf_token %}<input type="hidden" name="alvo" value="{{ p.pedido.pk }}"><button class="botao-secundario" name="acao" value="reenviar-cupons">Reenviar cupons</button></form>{% endif %}
+  {% endif %}
+  {% if p.pago %}
+  <p class="linha-botoes">
+    {% if pode_reembolsar %}<a class="botao-secundario" href="{% url 'financeiro:reembolso_novo' %}?pedido={{ p.pedido.numero }}">Abrir reembolso</a>
+    {% else %}<small class="apoio">Reembolso: o Financeiro ou o Administrador abre pelo nº do pedido.</small>{% endif %}
+  </p>
+  {% endif %}
+</section>
+{% empty %}
+<p>Nenhum pedido.</p>
+{% endfor %}
+{% endblock %}

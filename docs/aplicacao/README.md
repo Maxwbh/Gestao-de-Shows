@@ -42,7 +42,8 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Financeiro › Recebimentos ([HU-080](../planejamento/historias/EP09-financeiro-e-recebimentos/HU-080-painel-financeiro-do-evento.md), [HU-081](../planejamento/historias/EP09-financeiro-e-recebimentos/HU-081-recebimentos-na-conta-da-produtora.md), [HU-182](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-182-caixa-antecipado-dos-kits.md)): por evento e período, receita bruta, descontos, pagos (ingressos e kits separados, com o acréscimo do cartão), reembolsos e valor pago; por meio de pagamento e por tipo de ingresso; recebimentos por pedido com CPF completo e CSV; aba Kits com o valor pago por data, os usos de cupons disponíveis comparados à capacidade das sessões e CSV | Feito |
 | 1 | Configurações de venda ([HU-112](../planejamento/historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md), [HU-172](../planejamento/historias/EP15-cadastros-da-administracao/HU-172-politicas-e-textos-legais.md), [HU-019](../planejamento/historias/EP02-gestao-de-eventos/HU-019-politica-do-evento.md)): regras de venda (reserva do carrinho, prazo para pagar, limite padrão por pedido, arrependimento de no mínimo 7 dias), políticas e textos com versões (rascunho, prévia, publicar com confirmação, histórico), política própria do evento e as páginas /termos/ e /privacidade/ | Feito |
 | 1 | E-mails ([HU-173](../planejamento/historias/EP15-cadastros-da-administracao/HU-173-modelos-de-e-mail.md), [HU-091](../planejamento/historias/EP10-marketing-e-comunicacao/HU-091-comunicacoes-automaticas-agendadas.md)): modelos de e-mail editáveis com variáveis por tipo, prévia com dados de exemplo, envio de teste, restaurar texto padrão e modelos personalizados; convite da equipe pelo modelo; log de envios por destinatário; e-mails automáticos do evento (após a compra, dias ou horas antes, após a sessão) | Feito |
-São 530 testes automáticos, todos passando no CI.
+| 1 | Clientes e pedidos ([HU-175](../planejamento/historias/EP15-cadastros-da-administracao/HU-175-clientes-e-pedidos.md)): busca por nome, e-mail, CPF, nº do pedido ou participante; ficha com contato mascarado (revelar fica na auditoria), consentimentos, pedidos, ingressos, kits e cupons; reenviar ingresso ou cupons, corrigir nome do participante até o check-in com motivo e abrir reembolso | Feito |
+São 536 testes automáticos, todos passando no CI.
 
 **Identidade e ícones.** O cabeçalho mostra **Gestão de Shows** e, ao lado, a área (Painel da produtora, Portaria) ou, para o comprador, o nome da produtora; a assinatura da M&S fica no rodapé de todas as telas (`templates/_marca.html` e `templates/_rodape.html`). Os menus usam uma única família de ícones (Lucide, em `templates/icones/`), sempre com o texto: Eventos, Meus kits, Meus ingressos, Carrinho, Meus eventos, Portaria, Cupons, Locais, Produtora, Conta de recebimento e Equipe. Nos formulários, há ícone só em Falha ao salvar, Tentar novamente e Ingresso disponível. No celular, o menu do comprador fica só com o texto.
 
@@ -460,6 +461,22 @@ No painel do evento, `Mais ações › E-mails automáticos` ([HU-091](../planej
 
 ![E-mails automáticos do evento](../imagens/aplicacao/APP-103-emails-automaticos.png)
 
+### Clientes e pedidos
+
+`Cadastros › Clientes e pedidos` ([HU-175](../planejamento/historias/EP15-cadastros-da-administracao/HU-175-clientes-e-pedidos.md)) localiza o comprador por nome, e-mail, CPF, nº do pedido ou nome/e-mail de um participante. A lista e a ficha mostram o contato **mascarado** (m***@exemplo.test, ***.982.247-**, (31) *****-4321); **Revelar contato** mostra tudo e fica na auditoria. A ficha traz os consentimentos e os pedidos (menos o carrinho em andamento), com situação, ingressos (código, participante, sessão, situação), kits e cupons (usos e situação). Ações, todas na auditoria:
+
+- **Reenviar** o ingresso disponível ao participante ou **Reenviar cupons** do kit pago ao titular; a mensagem mostra o destinatário mascarado e o envio vai para o log.
+- **Corrigir nome** do participante até o check-in, com motivo obrigatório; a tela e o PDF do ingresso passam a mostrar o novo nome.
+- **Abrir reembolso** leva ao reembolso manual do pedido (fluxo da HU-082), para Administrador e Financeiro.
+
+Administrador, Produtor e Financeiro entram; o Produtor com eventos liberados vê só os clientes e pedidos desses eventos. Exportar os dados a pedido do titular fica com o lote de LGPD.
+
+![Clientes e pedidos](../imagens/aplicacao/APP-104-clientes.png)
+
+![Ficha do cliente](../imagens/aplicacao/APP-105-ficha-do-cliente.png)
+
+![Corrigir nome do participante](../imagens/aplicacao/APP-106-corrigir-nome.png)
+
 ### Cancelar e reembolsar
 
 O comprador cancela pelo link `Cancelar ingresso` em Meus ingressos (ou `Cancelar o kit` em Meus kits) e escolhe os ingressos ([HU-063](../planejamento/historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md)). A regra fica nas regras de venda: até 7 dias depois da compra (CDC art. 49) e até 48 horas antes da sessão, o cancelamento é feito na hora, com devolução do valor pago; fora disso, o pedido vai para a análise da produtora. Ingresso já usado ou de sessão que passou não aparece para cancelar. Kit: só inteiro e só sem nenhum uso dos cupons.
@@ -568,6 +585,8 @@ Depois do cancelamento, a tela de status acompanha os reembolsos (reembolsados, 
 | `/painel/eventos/<id>/painel/politica/` | Política do evento: padrão ou texto próprio, com versões (`?versao=<id>` mostra uma versão antiga) |
 | `/painel/configuracoes/regras-de-venda/` | Regras de venda |
 | `/painel/configuracoes/textos/` e `.../textos/<termos\|privacidade\|politica>/` | Políticas e textos: vigente, rascunho, prévia, publicar e histórico (`?versao=<id>`) |
+| `/painel/cadastros/clientes/` | Clientes e pedidos (`?q=&pagina=`) |
+| `/painel/cadastros/clientes/<id>/` | Ficha do cliente: revelar contato, reenviar ingresso ou cupons, corrigir nome (`?corrigir=<ingresso>`) |
 | `/painel/cadastros/emails/` | Modelos de e-mail (POST `acao=novo` cria um personalizado) |
 | `/painel/cadastros/emails/<id>/` | Editar modelo: salvar, pré-visualizar, enviar teste, restaurar texto padrão e excluir (personalizado) |
 | `/painel/cadastros/emails/envios/` | Log de envios (`?q=&situacao=&modelo=&evento=&pagina=`) |
@@ -623,6 +642,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_equipe.py`](../../app/tests/test_equipe.py) | Equipe: só o Administrador, lista com filtros, convite com perfil e eventos e link de 7 dias (só o hash no banco), validações, aceite criando a conta ou com a conta existente e com outra conta logada, expirado, reenviar e cancelar, mudar perfil vale no próximo clique, suspender e reativar, último Administrador, último acesso |
 | [`test_cupom_de_kit_na_compra.py`](../../app/tests/test_cupom_de_kit_na_compra.py) | Cupom de kit na compra (HU-165): dois cupons do kit no mesmo pedido, um por Inteira até os usos restantes, total e usos gastos; recusa na Meia |
 | [`test_recebimentos.py`](../../app/tests/test_recebimentos.py) | Recebimentos: cartões, meio, tipo e pedido com CPF completo; reembolso concluído sai do valor pago; acréscimo do cartão no valor pago; pedido aguardando na lista; período e data inválida; CSV com CPF e auditoria; Produtor vê e Portaria não; caixa dos kits por data, público esperado e CSV |
+| [`test_clientes.py`](../../app/tests/test_clientes.py) | Clientes e pedidos: busca por nome, e-mail, CPF, nº do pedido e participante com contato mascarado; ficha mascarada e Revelar contato na auditoria; reenviar ingresso com destinatário mascarado; corrigir nome com motivo e só até o check-in; Produtor sem reembolso e só com os seus eventos, Portaria não entra; cupons do kit na ficha e reenvio |
 | [`test_emails.py`](../../app/tests/test_emails.py) | Modelos de e-mail: todos os do sistema na lista, Produtor entra e Portaria não; variável desconhecida recusada, prévia com exemplo, teste só para quem está logado e fora do log; salvar vale no próximo envio, Restaurar texto padrão e sistema não exclui; personalizado criar e excluir (não se estiver em uso); convite da equipe pelo modelo e no log. E-mails automáticos: dias antes um por ingresso, uma vez, e de novo se adiar; após a compra só para quem comprou depois; falha tentada de novo, pausar, não excluir com envios e validação; evento cancelado não envia. Aguardando pagamento com link e horário; Pix expirado uma vez e reserva sem Pix não avisa; usos do kit 7 e 1 dia antes do fim das vendas, uma vez cada |
 | [`test_textos_e_regras.py`](../../app/tests/test_textos_e_regras.py) | Regras de venda: salvar audita só o que mudou e o ingresso novo herda o limite, arrependimento nunca menos que 7 dias, só o Administrador; textos: rascunho a partir da vigente, prévia, publicar com confirmação e a anterior substituída, política sem os 7 dias recusada, publicada não muda, descartar; /termos/ e /privacidade/ públicos e link no cadastro; política própria do evento na página e no aceite do pedido |
 | [`test_reembolsos.py`](../../app/tests/test_reembolsos.py) | Cancelar e reembolsar: no prazo é na hora (Pix devolvido, lugar e estoque de volta, pedido parcial ou reembolsado), cartão fica Fazer no banco, fora dos 7 dias ou a menos de 48 h vai para análise, ingresso usado e sessão passada não cancelam, outro comprador não vê; fila com prazo CDC, aprovar, recusar com motivo e e-mail, concluir com comprovante, Produtor só vê e Portaria não entra; Pix com falha temporária consultado pelo mesmo id, recusa e Tentar de novo com id novo; manual exige motivo; uso do cupom volta só com a venda aberta; kit só sem uso |

@@ -501,8 +501,8 @@ def _texto_cupom(c):
     return f"- {c.codigo}: {desconto} · {usos}"
 
 
-def enviar_cupons(pedido_id):
-    """E-mail com os cupons de cada kit do pedido para o titular."""
+def enviar_cupons(pedido_id, reenvio=""):
+    """E-mail com os cupons de cada kit do pedido para o titular. ``reenvio`` (chave nova) manda de novo (HU-175)."""
     pedido = Pedido.objects.select_related("comprador").get(pk=pedido_id)
     ok = True
     for item in pedido.itens.filter(tipo=ItemPedido.Tipo.KIT).select_related("kit__evento"):
@@ -516,8 +516,9 @@ def enviar_cupons(pedido_id):
         valores = {"nome": pedido.comprador.nome, "kit": item.kit.nome, "evento": evento.nome,
                    "cupons": "\n".join(_texto_cupom(c) for c in cupons), "abertura": abertura,
                    "link": _link(evento, cupons[0].codigo)}
-        ok &= _enviar(_modelo(ModeloEmail.Codigo.CUPONS_DO_KIT, MODELO_CUPONS), f"kit:{item.pk}:cupons",
-                      pedido.comprador.email, valores, evento, pedido=pedido, usuario=pedido.comprador)
+        chave = f"kit:{item.pk}:cupons" + (f":reenvio:{reenvio}" if reenvio else "")
+        ok &= _enviar(_modelo(ModeloEmail.Codigo.CUPONS_DO_KIT, MODELO_CUPONS), chave, pedido.comprador.email, valores, evento,
+                      pedido=pedido, usuario=pedido.comprador)
     return ok
 
 
