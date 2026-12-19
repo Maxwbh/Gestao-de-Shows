@@ -42,6 +42,62 @@
   <a class="pilula" href="?situacao=pendente"{% if filtro == "pendente" %} aria-pressed="true"{% endif %}>Desconto pendente · {{ contagem.pendente }}</a>
 </nav>
 
+<section class="cartao-secao busca-cupom" id="busca-cupom" aria-labelledby="busca-cupom-titulo">
+  <h3 id="busca-cupom-titulo">Buscar cupom de kit</h3>
+  <form method="get" class="busca-cupom-form" action="#busca-cupom">
+    <label for="cupom-busca" class="oculto">Código do cupom</label>
+    <input id="cupom-busca" name="cupom" value="{{ busca }}" placeholder="Ex.: KITFAM-A3F8L" autocomplete="off" spellcheck="false">
+    <button class="botao-secundario">Buscar</button>
+  </form>
+  {% if busca and not achado %}<p class="aviso aviso-warning">Nenhum cupom de kit deste evento com o código {{ busca }}.</p>{% endif %}
+  {% if achado %}
+  {% with c=achado.cupom %}
+  <div class="cupom-achado">
+    <p class="cupom-codigo">{{ c.codigo }}</p>
+    <dl class="lista-valores">
+      <div><dt>Kit</dt><dd>{{ achado.kit.nome }} · pedido #{{ c.kit_vendido.pedido.numero }}</dd></div>
+      <div><dt>Titular</dt><dd>{{ achado.titular }} · {{ achado.email }}</dd></div>
+      <div><dt>Desconto</dt><dd>{{ achado.desconto }}</dd></div>
+      <div><dt>Usos</dt><dd>{{ achado.usos }}</dd></div>
+      <div><dt>Situação</dt><dd>{{ achado.situacao }}</dd></div>
+      {% if achado.anterior %}<div><dt>Substitui</dt><dd>{{ achado.anterior }}</dd></div>{% endif %}
+      {% if c.motivo_regeracao %}<div><dt>Motivo da troca</dt><dd>{{ c.motivo_regeracao }}</dd></div>{% endif %}
+    </dl>
+    {% if achado.linhas %}
+    <div class="tabela-rolagem">
+    <table class="tabela">
+      <caption class="oculto">Usos do cupom {{ c.codigo }}</caption>
+      <thead><tr><th scope="col">Data</th><th scope="col">Quem usou</th><th scope="col">Sessão</th><th scope="col">Pedido</th><th scope="col">Situação</th></tr></thead>
+      <tbody>{% for u in achado.linhas %}<tr><td class="numero">{{ u.quando }}</td><td>{{ u.quem }}</td><td class="numero">{{ u.sessao }}</td><td>#{{ u.pedido }}</td><td>{{ u.situacao }}</td></tr>{% endfor %}</tbody>
+    </table>
+    </div>
+    {% else %}<p class="apoio">Nenhum uso ainda.</p>{% endif %}
+    {% if pode_gerir and achado.pode_regerar %}
+    {% if confirmar %}
+    <form method="post" class="regerar-confirmar">
+      {% csrf_token %}
+      <h4>Regerar {{ c.codigo }}?</h4>
+      <ul>
+        <li>{{ c.codigo }} fica <strong>Finalizado</strong> e não aceita novos usos.</li>
+        <li>Os usos já feitos e os ingressos emitidos continuam valendo. Uso em pedido aguardando pagamento vale se o pedido for pago; se expirar, o uso passa para o código novo.</li>
+        <li>Um código novo, com {{ achado.novo_usos }}, vai para a conta de {{ achado.titular }}, que recebe e-mail.</li>
+      </ul>
+      <label for="motivo">Motivo <span class="apoio">(obrigatório, fica na auditoria)</span></label>
+      <textarea id="motivo" name="motivo" rows="2" required maxlength="500" placeholder="Ex.: código divulgado em grupo de WhatsApp"></textarea>
+      <div class="acoes-formulario">
+        <button class="botao botao-perigo" name="acao" value="regerar-{{ c.pk }}">Regerar cupom</button>
+        <a class="botao-secundario" href="?cupom={{ c.codigo|urlencode }}#busca-cupom">Voltar</a>
+      </div>
+    </form>
+    {% else %}
+    <p><a class="botao-secundario" href="?cupom={{ c.codigo|urlencode }}&amp;regerar=1#busca-cupom">Regerar<span class="oculto"> o cupom {{ c.codigo }}</span></a> <span class="apoio">Use quando o código vazar: o titular recebe um código novo com os usos que faltam.</span></p>
+    {% endif %}
+    {% endif %}
+  </div>
+  {% endwith %}
+  {% endif %}
+</section>
+
 {% for li in linhas %}
 {# Kit, situação, preço, vendidos e pendência numa leitura; Resolver pendência junto ao motivo (lote 3). #}
 <section class="cartao-secao kit-linha" aria-labelledby="kit-{{ li.kit.pk }}">

@@ -79,7 +79,7 @@
       <td><span class="selo selo-origem-{{ c.origem }}">{{ c.get_origem_display }}</span></td>
       <td>{{ li.eventos|join:", " }}</td>
       <td>{{ li.descricao }}</td>
-      <td>{{ c.usos_feitos }} / {% if c.limite_usos %}{{ c.limite_usos }}{% else %}<span aria-label="sem limite">∞</span>{% endif %}</td>
+      <td>{{ c.usos_feitos }} / {% if c.limite_usos is not None %}{{ c.limite_usos }}{% else %}<span aria-label="sem limite">∞</span>{% endif %}</td>
       <td><span class="selo selo-cupom-{{ li.situacao }}">{{ li.rotulo }}</span></td>
       <td><div class="acoes-linha">
         {% if c.lote_id %}

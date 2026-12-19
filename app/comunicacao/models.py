@@ -21,6 +21,7 @@ class ModeloEmail(ModeloBase):
         REEMBOLSO_CONCLUIDO = "reembolso_concluido", "Reembolso concluído"
         CUPONS_DO_KIT = "cupons_kit", "Cupons do kit"
         DESCONTO_KIT_DEFINIDO = "desconto_kit_definido", "Desconto de kit definido"
+        CUPOM_REGERADO = "cupom_regerado", "Cupom de kit substituído"
         DATA_LOCAL_DEFINIDOS = "data_local_definidos", "Data e local definidos (titulares de kit)"
         VENDA_INGRESSOS_ABERTA = "venda_ingressos_aberta", "Venda de ingressos aberta (titulares de kit)"
         LEMBRETE_USOS_KIT = "lembrete_usos_kit", "Lembrete de usos restantes do kit"

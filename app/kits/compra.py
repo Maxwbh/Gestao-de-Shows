@@ -203,11 +203,17 @@ def meus_kits(usuario, agora):
             evento = item.kit.evento
             aberta = sv.venda_ingressos_aberta(evento, agora)
             cupons = []
-            for c in Cupom.objects.filter(kit_vendido=item).order_by("pk"):
+            for c in Cupom.objects.filter(kit_vendido=item).select_related("substituido_por").order_by("pk"):
                 situacao = situacao_cupom(c)
+                if c.substituido_por_id:
+                    situacao = f"Substituído por {c.substituido_por.codigo}"
+                    usos = f"{c.usos_feitos} usado{'s' if c.usos_feitos != 1 else ''}"
+                elif c.limite_usos is not None:
+                    usos = f"{c.usos_feitos} de {c.limite_usos} usados"
+                else:
+                    usos = f"{c.usos_feitos} usados · ilimitado"
                 cupons.append({
-                    "cupom": c, "desconto": desconto_cupom(c), "situacao": situacao,
-                    "usos": f"{c.usos_feitos} de {c.limite_usos} usados" if c.limite_usos else f"{c.usos_feitos} usados · ilimitado",
+                    "cupom": c, "desconto": desconto_cupom(c), "situacao": situacao, "usos": usos,
                     "restam": None if c.limite_usos is None else max(c.limite_usos - c.usos_feitos, 0),
                     "usar": aberta and situacao == "Disponível",
                 })

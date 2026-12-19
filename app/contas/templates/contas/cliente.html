@@ -78,7 +78,7 @@
   <p>{% for k in p.kits %}{{ k.kit.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
   {% if p.cupons %}
   <ul class="lista-simples">
-    {% for c in p.cupons %}<li><code>{{ c.codigo }}</code> · {% if c.limite_usos %}{{ c.usos_feitos }} de {{ c.limite_usos }} usados{% else %}usos ilimitados ({{ c.usos_feitos }} feitos){% endif %} · {% if c.situacao == "ativo" %}{% if c.limite_usos and c.usos_feitos >= c.limite_usos %}Esgotado{% else %}Disponível{% endif %}{% else %}{{ c.get_situacao_display }}{% endif %}</li>{% endfor %}
+    {% for c in p.cupons %}<li><code>{{ c.codigo }}</code> · {% if c.limite_usos is not None %}{{ c.usos_feitos }} de {{ c.limite_usos }} usados{% else %}usos ilimitados ({{ c.usos_feitos }} feitos){% endif %} · {% if c.situacao == "ativo" %}{% if c.limite_usos and c.usos_feitos >= c.limite_usos %}Esgotado{% else %}Disponível{% endif %}{% else %}{{ c.get_situacao_display }}{% endif %}</li>{% endfor %}
   </ul>
   {% endif %}
   {% if p.pago %}<form method="post">{% csrf_token %}<input type="hidden" name="alvo" value="{{ p.pedido.pk }}"><button class="botao-secundario" name="acao" value="reenviar-cupons">Reenviar cupons</button></form>{% endif %}

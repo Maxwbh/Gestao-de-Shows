@@ -7,10 +7,12 @@ from django.urls import reverse
 from django.utils import timezone
 
 from contas.permissoes import exige, pode
+from cupons.models import Cupom
 from eventos.models import Evento
 from eventos.views import _acao_com_alvo, _evento, _topo_painel
 from ingressos.servicos import ler_dinheiro
 
+from . import regerar as rg
 from . import servicos as sv
 from .models import ItemKit, Kit
 
@@ -36,6 +38,15 @@ def lista(request, pk):
         if not pode(request.user, "cupons_kits"):
             raise PermissionDenied
         acao, alvo = _acao_com_alvo(request.POST.get("acao", ""))
+        if acao == "regerar" and alvo:
+            cupom = get_object_or_404(Cupom.objects.filter(eventos=evento, origem=Cupom.Origem.KIT), pk=alvo)
+            try:
+                novo = rg.regerar(cupom.pk, request.POST.get("motivo", ""), request.user)
+            except rg.RegeracaoRecusada as erro:
+                messages.error(request, str(erro))
+                return redirect(f"{url}?cupom={cupom.codigo}&regerar=1#busca-cupom")
+            messages.success(request, f"{cupom.codigo} finalizado. Código novo {novo.codigo} enviado ao titular por e-mail.")
+            return redirect(f"{url}?cupom={novo.codigo}#busca-cupom")
         if alvo and acao in ("pausar", "retomar", "duplicar"):
             kit = _kit(evento, alvo)
             if acao == "duplicar":
@@ -55,7 +66,11 @@ def lista(request, pk):
         or (filtro == "pendente" and li["pendentes"]))]
     topo = _topo_painel(request, evento, agora)
     topo.pop("sessoes")
+    busca = request.GET.get("cupom", "").strip()
+    achado = rg.buscar(evento, busca) if busca else None
     return render(request, "kits/lista.html", {
+        "busca": busca, "achado": rg.ficha(achado) if achado else None,
+        "confirmar": bool(achado) and request.GET.get("regerar") == "1" and pode(request.user, "cupons_kits"),
         **topo, "linhas": mostradas, "total": len(linhas), "filtro": filtro, "contagem": contagem,
         "resumo": sv.resumo(evento, linhas), "inteira": sv.brl(inteira) if inteira is not None else None,
         "pode_gerir": pode(request.user, "cupons_kits"), "aba": "kits",

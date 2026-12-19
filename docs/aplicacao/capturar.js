@@ -535,6 +535,21 @@ const [base, saida] = process.argv.slice(2);
   const pdf = await p.request.get(`${base}/painel/eventos/${mostra}/painel/bordero/?formato=pdf`);
   require('fs').writeFileSync(`${saida}/APP-108-bordero-pdf.pdf`, await pdf.body());
 
+  // Regerar cupom de kit vazado (HU-183): busca o 1º cupom da Maria, regera com motivo e mostra Meus kits.
+  await c.goto(base + '/meus-kits/');
+  const vazado = (await c.locator('.cupom-codigo').first().textContent()).trim();
+  await p.goto(`${base}/painel/eventos/${mostra}/painel/kits/?cupom=${encodeURIComponent(vazado)}`);
+  await foto('APP-109-buscar-cupom-de-kit');
+  await p.goto(`${base}/painel/eventos/${mostra}/painel/kits/?cupom=${encodeURIComponent(vazado)}&regerar=1`);
+  await p.fill('#motivo', 'Código divulgado em grupo de WhatsApp');
+  await p.evaluate(() => { document.activeElement.blur(); window.scrollTo(0, 0); });
+  await foto('APP-110-regerar-cupom');
+  await Promise.all([p.waitForNavigation(), p.click('button[value^=regerar-]')]);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await foto('APP-111-cupom-regerado');
+  await c.goto(base + '/meus-kits/');
+  await tela('APP-112-meus-kits-regerado');
+
   // Status, adiar e cancelar evento (HU-011, HU-017, HU-018).
   await p.goto(`${base}/painel/eventos/${festival}/painel/situacao/`);
   await foto('APP-86-status-do-evento');

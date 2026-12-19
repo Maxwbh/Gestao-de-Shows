@@ -190,7 +190,7 @@
         <td>{{ v.titular.nome }}<br><small class="apoio">{{ v.titular.email }}</small></td>
         <td>{{ v.pedido.criado_em|date:"d/m/Y H:i" }}</td>
         <td><span class="selo">{{ v.situacao }}</span></td>
-        <td>{% for c in v.cupons %}<code>{{ c.codigo }}</code> {{ c.usos_feitos }}{% if c.limite_usos %}/{{ c.limite_usos }}{% endif %} usos{% if c.situacao == "a_definir" %} · desconto a definir{% endif %}<br>{% empty %}—{% endfor %}</td>
+        <td>{% for c in v.cupons %}<code>{{ c.codigo }}</code> {{ c.usos_feitos }}{% if c.limite_usos is not None %}/{{ c.limite_usos }}{% endif %} usos{% if c.situacao == "a_definir" %} · desconto a definir{% endif %}<br>{% empty %}—{% endfor %}</td>
       </tr>
     {% endfor %}
     </tbody>

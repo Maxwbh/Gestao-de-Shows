@@ -23,7 +23,7 @@
   {% empty %}
   <p class="apoio">O link com o cupom aplicado aparece quando o evento estiver publicado.</p>
   {% endfor %}
-  <p class="apoio">Usos: {{ existente.usos_feitos }}{% if existente.limite_usos %} de {{ existente.limite_usos }}{% else %} · sem limite{% endif %}.</p>
+  <p class="apoio">Usos: {{ existente.usos_feitos }}{% if existente.limite_usos is not None %} de {{ existente.limite_usos }}{% else %} · sem limite{% endif %}.</p>
   <form method="post" action="{% url 'cupons:acao' existente.pk %}" class="linha-botoes">{% csrf_token %}
     <input type="hidden" name="voltar" value="{{ request.path }}">
     {% if existente.situacao == "pausado" %}<button class="botao-secundario" name="acao" value="retomar">Retomar</button>

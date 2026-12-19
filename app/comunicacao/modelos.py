@@ -46,6 +46,8 @@ VARIAVEIS = {
     "perfil": ("Perfil e o que ele faz", "Portaria (check-in dos eventos liberados)"),
     "eventos": ("Eventos liberados", "todos os eventos"),
     "validade": ("Até quando vale (pagamento ou convite)", "22/12/2026 18:00"),
+    "codigo_antigo": ("Código do cupom substituído", "KITFAM-A3F8L"),
+    "usos": ("Usos do cupom novo", "3 usos"),
 }
 
 
@@ -55,6 +57,7 @@ def _padroes():
     from cupons.cortesias import MODELO as CORTESIA
     from eventos.situacao import MODELOS as SITUACAO
     from financeiro.reembolsos import MODELOS as REEMBOLSO
+    from kits.regerar import MODELO as REGERADO
     from kits.servicos import MODELO_CUPONS, MODELO_DEFINIDO
     from pedidos.emissao import MODELO_CONFIRMACAO
 
@@ -76,6 +79,7 @@ def _padroes():
         C.REEMBOLSO_CONCLUIDO: REEMBOLSO["concluido"],
         C.CUPONS_DO_KIT: MODELO_CUPONS,
         C.DESCONTO_KIT_DEFINIDO: MODELO_DEFINIDO,
+        C.CUPOM_REGERADO: REGERADO,
         C.DATA_LOCAL_DEFINIDOS: AVISOS[C.DATA_LOCAL_DEFINIDOS],
         C.VENDA_INGRESSOS_ABERTA: AVISOS[C.VENDA_INGRESSOS_ABERTA],
         C.LEMBRETE_USOS_KIT: MODELO_USOS_KIT,
@@ -98,6 +102,7 @@ VARIAVEIS_DO_TIPO = {
     C.REEMBOLSO_CONCLUIDO: ["nome", "pedido", "itens", "valor", "como"],
     C.CUPONS_DO_KIT: ["nome", "evento", "kit", "cupons", "abertura", "link"],
     C.DESCONTO_KIT_DEFINIDO: ["nome", "evento", "kit", "codigo", "desconto", "link"],
+    C.CUPOM_REGERADO: ["nome", "evento", "kit", "codigo_antigo", "codigo", "desconto", "usos", "link"],
     C.DATA_LOCAL_DEFINIDOS: ["nome", "evento", "sessoes"],
     C.VENDA_INGRESSOS_ABERTA: ["nome", "evento", "sessoes", "cupons", "link"],
     C.LEMBRETE_USOS_KIT: ["nome", "evento", "cupons", "cupons_restantes", "fim_vendas", "link"],
@@ -118,6 +123,7 @@ QUANDO = {
     C.REEMBOLSO_CONCLUIDO: "Quando o reembolso é concluído.",
     C.CUPONS_DO_KIT: "Na compra do kit, com os códigos dos cupons.",
     C.DESCONTO_KIT_DEFINIDO: "Quando a produtora define o desconto a definir do kit.",
+    C.CUPOM_REGERADO: "Quando a produtora substitui um cupom de kit vazado por um código novo, para o titular.",
     C.DATA_LOCAL_DEFINIDOS: "Quando o evento ganha a 1ª sessão, para os titulares de kit.",
     C.VENDA_INGRESSOS_ABERTA: "Na 1ª abertura da venda de ingressos, para os titulares de kit com usos.",
     C.LEMBRETE_USOS_KIT: "7 e 1 dia antes do fim das vendas de ingressos, para os titulares com usos.",

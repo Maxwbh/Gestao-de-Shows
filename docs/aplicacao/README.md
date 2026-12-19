@@ -44,7 +44,8 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | E-mails ([HU-173](../planejamento/historias/EP15-cadastros-da-administracao/HU-173-modelos-de-e-mail.md), [HU-091](../planejamento/historias/EP10-marketing-e-comunicacao/HU-091-comunicacoes-automaticas-agendadas.md)): modelos de e-mail editáveis com variáveis por tipo, prévia com dados de exemplo, envio de teste, restaurar texto padrão e modelos personalizados; convite da equipe pelo modelo; log de envios por destinatário; e-mails automáticos do evento (após a compra, dias ou horas antes, após a sessão) | Feito |
 | 1 | Clientes e pedidos ([HU-175](../planejamento/historias/EP15-cadastros-da-administracao/HU-175-clientes-e-pedidos.md)): busca por nome, e-mail, CPF, nº do pedido ou participante; ficha com contato mascarado (revelar fica na auditoria), consentimentos, pedidos, ingressos, kits e cupons; reenviar ingresso ou cupons, corrigir nome do participante até o check-in com motivo e abrir reembolso | Feito |
 | 1 | Borderô por sessão ([HU-194](../planejamento/historias/EP16-incentivo-a-cultura/HU-194-bordero-por-sessao.md)): aba Borderô no painel do evento, por sessão ou o evento todo; ingressos válidos por tipo e preço, cortesias, reembolsos, resultado da bilheteria e público pelo check-in; PDF para assinar e CSV, com "Parcial" antes do fim da sessão | Feito |
-São 541 testes automáticos, todos passando no CI.
+| 1 | Regerar cupom de kit vazado ([HU-183](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md)): buscar cupom de kit com usos e titular mascarado; regerar com motivo finaliza o código antigo e manda ao titular um novo com os usos restantes; uso reservado que volta passa para o novo | Feito |
+São 547 testes automáticos, todos passando no CI.
 
 **Identidade e ícones.** O cabeçalho mostra **Gestão de Shows** e, ao lado, a área (Painel da produtora, Portaria) ou, para o comprador, o nome da produtora; a assinatura da M&S fica no rodapé de todas as telas (`templates/_marca.html` e `templates/_rodape.html`). Os menus usam uma única família de ícones (Lucide, em `templates/icones/`), sempre com o texto: Eventos, Meus kits, Meus ingressos, Carrinho, Meus eventos, Portaria, Cupons, Locais, Produtora, Conta de recebimento e Equipe. Nos formulários, há ícone só em Falha ao salvar, Tentar novamente e Ingresso disponível. No celular, o menu do comprador fica só com o texto.
 
@@ -272,6 +273,29 @@ Na página do evento, a seção **Kits e pacotes** mostra os kits ativos e não 
 <p>
 <img src="../imagens/aplicacao/APP-60-kit-pago.png" alt="Kit pago: Ver meus cupons" width="420">
 <img src="../imagens/aplicacao/APP-61-meus-kits.png" alt="Meus kits" width="420">
+</p>
+
+**Regerar cupom de kit vazado** ([HU-183](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md)). Na aba Kits, `Buscar cupom de kit` encontra o cupom pelo código e mostra:
+- o kit e o pedido;
+- o titular, com o e-mail mascarado;
+- o desconto e os usos ("2 de 5 usados · restam 3");
+- a situação e a lista de usos (data, quem usou, sessão, pedido, situação).
+
+`Regerar` (Administrador e Produtor, só em cupom com usos restantes) mostra o efeito e pede o motivo:
+- o código antigo fica **Finalizado** e não aceita novos usos;
+- os usos já feitos e os ingressos emitidos continuam valendo;
+- um código novo, com os usos restantes, vai para a conta do titular, que recebe o e-mail "Cupom de kit substituído" (editável em Modelos de e-mail);
+- se um uso reservado no código antigo voltar (Pix expirado ou cancelamento), ele passa para o código novo.
+
+O código antigo mostra "Finalizado · substituído por <novo> em dd/mm/aaaa hh:mm por <usuário>". Em **Meus kits**, o titular vê o antigo como Finalizado e o novo como Disponível. Os totais do kit não mudam, e a troca fica na auditoria com o motivo e os dois códigos.
+
+![Buscar cupom de kit](../imagens/aplicacao/APP-109-buscar-cupom-de-kit.png)
+
+![Regerar cupom: efeito e motivo](../imagens/aplicacao/APP-110-regerar-cupom.png)
+
+<p>
+<img src="../imagens/aplicacao/APP-111-cupom-regerado.png" alt="Cupom regerado: antigo Finalizado e novo com os usos restantes" width="420">
+<img src="../imagens/aplicacao/APP-112-meus-kits-regerado.png" alt="Meus kits depois da regeração" width="420">
 </p>
 
 A aba **Portaria** (só Administrador e Produtor) monta a equipe da portaria do evento: escolhe uma pessoa com o perfil Portaria e, se quiser, o portão. O acesso vale até 24 h depois do término da última sessão (ou do início, quando não há término) e acompanha mudanças nas sessões. Cada acesso aparece como Ativo, Expirado ou Revogado; `Revogar` vale na próxima leitura do operador e pode ser desfeito adicionando a pessoa de novo. Adicionar e revogar vão para a auditoria. Abaixo, a entrada por sessão (válidos, presentes, ainda não entraram e recusas à parte) e as últimas ocorrências da portaria. No fim da aba, o QR e o link da tela de check-in.
@@ -578,7 +602,7 @@ Depois do cancelamento, a tela de status acompanha os reembolsos (reembolsados, 
 | `/painel/configuracoes/equipe/<id>/` | Perfil, eventos, suspender e reativar |
 | `/painel/configuracoes/equipe/convites/<id>/` | Reenviar e cancelar convite (só POST) |
 | `/convite/<token>/` | Aceitar o convite (público) |
-| `/painel/eventos/<id>/painel/kits/` | Kits do evento: totais, filtros, pausar, retomar e duplicar |
+| `/painel/eventos/<id>/painel/kits/` | Kits do evento: totais, filtros, pausar, retomar e duplicar; buscar cupom de kit e regerar (`?cupom=&regerar=1`) |
 | `/painel/eventos/<id>/painel/kits/novo/` e `.../kits/<kit>/` | Novo kit e editar (com vendas, só o nome) |
 | `/painel/eventos/<id>/painel/kits/<kit>/definir/<item>/` | Definir o desconto a definir |
 | `/painel/eventos/<id>/painel/kits/<kit>/emitir/` | Emitir o kit sem cobrança |
@@ -669,6 +693,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_recebimentos.py`](../../app/tests/test_recebimentos.py) | Recebimentos: cartões, meio, tipo e pedido com CPF completo; reembolso concluído sai do valor pago; acréscimo do cartão no valor pago; pedido aguardando na lista; período e data inválida; CSV com CPF e auditoria; Produtor vê e Portaria não; caixa dos kits por data, público esperado e CSV |
 | [`test_clientes.py`](../../app/tests/test_clientes.py) | Clientes e pedidos: busca por nome, e-mail, CPF, nº do pedido e participante com contato mascarado; ficha mascarada e Revelar contato na auditoria; reenviar ingresso com destinatário mascarado; corrigir nome com motivo e só até o check-in; Produtor sem reembolso e só com os seus eventos, Portaria não entra; cupons do kit na ficha e reenvio |
 | [`test_bordero.py`](../../app/tests/test_bordero.py) | Borderô: válidos, meias, receita e resultado; reembolso concluído sai dos válidos e entra no fechamento; público pelo check-in e borderô final depois da sessão (CSV); PDF para assinar com auditoria; Financeiro entra, comprador não |
+| [`test_regerar_cupom.py`](../../app/tests/test_regerar_cupom.py) | Regerar cupom de kit: busca com usos, titular mascarado e confirmação; regerar finaliza o antigo, cria o novo com os usos restantes, manda e-mail e audita, sem mudar os totais; sem motivo não regera; uso reservado que volta passa para o código novo e o antigo recusa; Meus kits com Finalizado; Financeiro só busca, esgotado sem botão |
 | [`test_emails.py`](../../app/tests/test_emails.py) | Modelos de e-mail: todos os do sistema na lista, Produtor entra e Portaria não; variável desconhecida recusada, prévia com exemplo, teste só para quem está logado e fora do log; salvar vale no próximo envio, Restaurar texto padrão e sistema não exclui; personalizado criar e excluir (não se estiver em uso); convite da equipe pelo modelo e no log. E-mails automáticos: dias antes um por ingresso, uma vez, e de novo se adiar; após a compra só para quem comprou depois; falha tentada de novo, pausar, não excluir com envios e validação; evento cancelado não envia. Aguardando pagamento com link e horário; Pix expirado uma vez e reserva sem Pix não avisa; usos do kit 7 e 1 dia antes do fim das vendas, uma vez cada |
 | [`test_textos_e_regras.py`](../../app/tests/test_textos_e_regras.py) | Regras de venda: salvar audita só o que mudou e o ingresso novo herda o limite, arrependimento nunca menos que 7 dias, só o Administrador; textos: rascunho a partir da vigente, prévia, publicar com confirmação e a anterior substituída, política sem os 7 dias recusada, publicada não muda, descartar; /termos/ e /privacidade/ públicos e link no cadastro; política própria do evento na página e no aceite do pedido |
 | [`test_reembolsos.py`](../../app/tests/test_reembolsos.py) | Cancelar e reembolsar: no prazo é na hora (Pix devolvido, lugar e estoque de volta, pedido parcial ou reembolsado), cartão fica Fazer no banco, fora dos 7 dias ou a menos de 48 h vai para análise, ingresso usado e sessão passada não cancelam, outro comprador não vê; fila com prazo CDC, aprovar, recusar com motivo e e-mail, concluir com comprovante, Produtor só vê e Portaria não entra; Pix com falha temporária consultado pelo mesmo id, recusa e Tentar de novo com id novo; manual exige motivo; uso do cupom volta só com a venda aberta; kit só sem uso |

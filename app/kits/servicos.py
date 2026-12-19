@@ -156,8 +156,9 @@ def linha(kit, agora, inteira):
                            sem_cobranca=Count("pk", filter=Q(pedido__origem=Pedido.Origem.SEM_COBRANCA)))
     usos = []
     for n, item in enumerate(kit.itens.all(), 1):
-        c = Cupom.objects.filter(item_kit=item).exclude(situacao=Cupom.Situacao.FINALIZADO).aggregate(
-            n=Count("pk"), feitos=Sum("usos_feitos"), limite=Sum("limite_usos"))
+        # Cupom regerado (HU-183): o antigo fica com limite = usos feitos e o novo com o resto; conta os dois.
+        c = Cupom.objects.filter(item_kit=item).aggregate(
+            n=Count("pk", filter=~Q(situacao=Cupom.Situacao.FINALIZADO)), feitos=Sum("usos_feitos"), limite=Sum("limite_usos"))
         usos.append({"item": item, "n": n, "texto": texto_item(item.tipo_desconto, item.valor_desconto, item.usos),
                      "cupons": c["n"], "feitos": c["feitos"] or 0,
                      "total": None if item.usos is None else (c["limite"] or 0)})
@@ -173,9 +174,10 @@ def linha(kit, agora, inteira):
 
 def resumo(evento, linhas):
     vendidos = sum(li["vendidos"] for li in linhas)
-    cupons = Cupom.objects.filter(eventos=evento, origem=Cupom.Origem.KIT).exclude(situacao=Cupom.Situacao.FINALIZADO)
-    c = cupons.aggregate(n=Count("pk"), feitos=Sum("usos_feitos"),
-                         limite=Sum("limite_usos", filter=Q(limite_usos__isnull=False)))
+    todos = Cupom.objects.filter(eventos=evento, origem=Cupom.Origem.KIT)
+    cupons = todos.exclude(situacao=Cupom.Situacao.FINALIZADO)
+    c = todos.aggregate(n=Count("pk", filter=~Q(situacao=Cupom.Situacao.FINALIZADO)), feitos=Sum("usos_feitos"),
+                        limite=Sum("limite_usos", filter=Q(limite_usos__isnull=False)))
     pago = ItemPedido.objects.filter(kit__evento=evento, pedido__situacao__in=PAGOS).aggregate(s=Sum("valor_final"))["s"]
     return {
         "vendidos": vendidos, "disponiveis": sum(li["kit"].quantidade_disponivel for li in linhas),
@@ -507,7 +509,7 @@ def enviar_cupons(pedido_id, reenvio=""):
     ok = True
     for item in pedido.itens.filter(tipo=ItemPedido.Tipo.KIT).select_related("kit__evento"):
         evento = item.kit.evento
-        cupons = list(Cupom.objects.filter(kit_vendido=item).order_by("pk"))
+        cupons = list(Cupom.objects.filter(kit_vendido=item).exclude(situacao=Cupom.Situacao.FINALIZADO).order_by("pk"))
         if not cupons:
             continue
         agora = timezone.now()

@@ -138,3 +138,7 @@ def devolver_usos(usos):
                 situacao="devolvido").exists():
             continue
         Cupom.objects.devolver_uso(uso.cupom_id)
+        # Cupom de kit regerado (HU-183): o uso volta para o código novo.
+        from kits.regerar import devolver_uso_substituido
+
+        devolver_uso_substituido(uso.cupom_id)

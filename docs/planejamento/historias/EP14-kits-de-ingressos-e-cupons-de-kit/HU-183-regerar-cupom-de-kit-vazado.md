@@ -6,6 +6,15 @@
 
 > Decisão do usuário (04/12/2026): "O administrador busca o cupom vazado, clica em Regerar, informa o motivo; o novo cupom é gerado com os usos faltantes e o antigo é Finalizado."
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Buscar cupom de kit` na aba Kits do painel do evento, com usos, titular mascarado e a lista de usos. `Regerar` (Administrador e Produtor) mostra o efeito, exige o motivo, finaliza o código antigo e cria o novo com os usos restantes, com o e-mail "Cupom de kit substituído" ao titular e o registro na auditoria. Uso reservado que volta passa para o código novo.
+
+<a href="../../../imagens/aplicacao/APP-109-buscar-cupom-de-kit.png"><img src="../../../imagens/aplicacao/APP-109-buscar-cupom-de-kit.png" alt="Buscar cupom de kit" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-110-regerar-cupom.png"><img src="../../../imagens/aplicacao/APP-110-regerar-cupom.png" alt="Regerar cupom: efeito e motivo" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-111-cupom-regerado.png"><img src="../../../imagens/aplicacao/APP-111-cupom-regerado.png" alt="Cupom regerado" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-112-meus-kits-regerado.png"><img src="../../../imagens/aplicacao/APP-112-meus-kits-regerado.png" alt="Meus kits depois da regeração" width="720"></a>
+<!-- /app -->
+
 <!-- telas -->
 **Tela no protótipo:** K08 Buscar cupom e Regerar
 
