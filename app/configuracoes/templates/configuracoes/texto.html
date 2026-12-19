@@ -1,0 +1,8 @@
+{% extends "painel/base.html" %}
+{% block titulo %}{{ nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p class="trilha"><a href="{% url 'configuracoes:textos' %}">Políticas e textos</a> ›</p>
+<h1>{{ nome }}</h1>
+<p class="apoio">{{ ajuda }}{% if publico %} <a href="{{ publico }}" target="_blank" rel="noopener">Ver no site<span class="oculto"> (abre em nova aba)</span></a>{% endif %}</p>
+{% include "configuracoes/_editor_texto.html" %}
+{% endblock %}

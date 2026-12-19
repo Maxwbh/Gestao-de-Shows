@@ -151,6 +151,14 @@ class Command(BaseCommand):
                 "Cancelamento: até 7 dias após a compra e até 48 horas antes da sessão, com devolução integral.\n"
                 "Meia-entrada: apresente o documento que comprova o direito na entrada.\n"
                 "Crianças até 2 anos não pagam e entram no colo do responsável."))
+        VersaoTextoLegal.objects.create(
+            tipo=TextoLegal.TERMOS_DE_USO, versao=1, titulo="Termos de Uso", situacao="publicada", publicada_em=agora,
+            publicada_por=ana, texto=("Este site vende ingressos dos eventos da Escola de Dança Expressar.\n\n"
+                                      "Ao criar a conta, você confirma que os dados informados são verdadeiros."))
+        VersaoTextoLegal.objects.create(
+            tipo=TextoLegal.PRIVACIDADE, versao=1, titulo="Política de Privacidade", situacao="publicada", publicada_em=agora,
+            publicada_por=ana, texto=("Usamos nome, e-mail, CPF e celular só para emitir e validar os ingressos (LGPD).\n\n"
+                                      "Você pode pedir a exclusão dos seus dados a qualquer momento."))
         mostra = ev.criar_evento(ana, "Mostra de Dança Contemporânea Expressar", descricao=(
             "Coreografias autorais das turmas avançadas e do grupo de competição. Duração de 1h20, sem intervalo. "
             "Dados fictícios de demonstração."))

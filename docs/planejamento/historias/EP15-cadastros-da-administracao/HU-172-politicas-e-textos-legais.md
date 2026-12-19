@@ -4,6 +4,13 @@
 
 **Como** administrador, **quero** manter os Termos de Uso, a Política de Privacidade e as políticas padrão de cancelamento, transferência e meia-entrada, **para** exibi-las no site e registrar o aceite do comprador.
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Configurações › Políticas e textos` com Termos de Uso, Política de Privacidade e política padrão dos eventos. Publicada é somente leitura; rascunho a partir da vigente, prévia, publicar com confirmação (a anterior fica Substituída no histórico, com quem publicou). A política exige os 7 dias. Páginas `/termos/` e `/privacidade/`, com link no cadastro e no rodapé.
+
+<a href="../../../imagens/aplicacao/APP-95-politicas-e-textos.png"><img src="../../../imagens/aplicacao/APP-95-politicas-e-textos.png" alt="Políticas e textos" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-97-publicar-politica.png"><img src="../../../imagens/aplicacao/APP-97-publicar-politica.png" alt="Publicar nova versão" width="720"></a>
+<!-- /app -->
+
 <!-- telas -->
 **Tela no protótipo:** S04 Políticas e textos legais
 

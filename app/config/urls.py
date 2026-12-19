@@ -5,6 +5,7 @@ from django.contrib.auth import views as auth
 from django.urls import include, path
 
 from comum import views
+from configuracoes import views_venda
 from contas import views as contas
 from contas import views_equipe
 from eventos import views as eventos
@@ -18,6 +19,8 @@ urlpatterns = [
     path("entrar/", contas.Entrar.as_view(), name="login"),
     path("sair/", auth.LogoutView.as_view(), name="logout"),
     path("criar-conta/", contas.criar_conta, name="criar_conta"),
+    path("termos/", views_venda.termos, name="termos"),
+    path("privacidade/", views_venda.privacidade, name="privacidade"),
     path("conta/confirmar/<str:token>/", contas.confirmar_email, name="confirmar_email"),
     path("convite/<str:token>/", views_equipe.aceitar_convite, name="aceitar_convite"),
     path("conta/reenviar-confirmacao/", contas.reenviar_confirmacao, name="reenviar_confirmacao"),

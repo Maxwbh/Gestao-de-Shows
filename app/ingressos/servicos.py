@@ -18,6 +18,13 @@ from eventos.models import EventoLocal, Sessao
 from .models import EstoqueSessao, TipoIngresso, TipoIngressoEntrada
 
 LIMITE_POR_PEDIDO_PADRAO = 6
+
+
+def _limite_padrao():
+    """Herdado de Configurações › Regras de venda (HU-112)."""
+    from configuracoes.regras import limite_padrao
+
+    return limite_padrao()
 COTA_MEIA_LEI = Decimal("0.40")  # Lei 12.933/2013: só alerta, nunca é padrão
 
 
@@ -99,7 +106,7 @@ def formulario_vazio(evento):
         "meia_valor": "",
         "max_meias_por_sessao": "",
         "quantidade_por_sessao": str(cap) if cap else "",
-        "limite_por_pedido": str(LIMITE_POR_PEDIDO_PADRAO),
+        "limite_por_pedido": str(_limite_padrao()),
         "periodo": "janela",
         "venda_inicio": "",
         "venda_fim": "",
@@ -212,7 +219,7 @@ def validar(evento, form):
     elif cap is not None and d["quantidade_por_sessao"] > cap:
         e["quantidade_por_sessao"] = f"Quantidade {d['quantidade_por_sessao']} acima da capacidade da sessão (máx. {cap})"
 
-    d["limite_por_pedido"] = _inteiro(form.get("limite_por_pedido") or LIMITE_POR_PEDIDO_PADRAO)
+    d["limite_por_pedido"] = _inteiro(form.get("limite_por_pedido") or _limite_padrao())
     if d["limite_por_pedido"] is None:
         e["limite_por_pedido"] = "Informe o limite por pedido (ao menos 1)"
 

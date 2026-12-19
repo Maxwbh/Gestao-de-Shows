@@ -27,7 +27,9 @@
   <fieldset class="grupo acesso-aceite">
     <legend>Obrigatório</legend>
     <label class="opcao"><input type="checkbox" name="aceite" {% if form.aceite.value %}checked{% endif %}
-      {% if form.aceite.errors %}aria-invalid="true" aria-describedby="aceite-erro"{% endif %}> {{ form.aceite.label }}</label>
+      {% if form.aceite.errors %}aria-invalid="true" aria-describedby="aceite-erro"{% endif %}> Li e aceito os
+      <a href="{% url 'termos' %}" target="_blank" rel="noopener">Termos de Uso<span class="oculto"> (abre em nova aba)</span></a> e a
+      <a href="{% url 'privacidade' %}" target="_blank" rel="noopener">Política de Privacidade<span class="oculto"> (abre em nova aba)</span></a></label>
     {% if form.aceite.errors %}<p class="erro" id="aceite-erro">Marque o aceite para criar a conta.</p>{% endif %}
   </fieldset>
   <label class="opcao acesso-novidades"><input type="checkbox" name="novidades" {% if form.novidades.value %}checked{% endif %}> {{ form.novidades.label }}</label>

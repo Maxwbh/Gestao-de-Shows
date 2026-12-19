@@ -1,0 +1,31 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Política do evento — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="politica" %}
+
+<h2>Política do evento</h2>
+<p class="apoio">Aparece na página do evento e o comprador aceita na etapa Participantes. O pedido guarda a versão aceita.</p>
+<form method="post" class="cartao-secao">
+  {% csrf_token %}
+  <fieldset class="grupo"><legend>Qual política vale neste evento?</legend>
+    <label class="opcao"><input type="radio" name="acao" value="usar-padrao" {% if evento.usa_politica_padrao %}checked{% endif %}>
+      Usar a política padrão da produtora{% if padrao %} (versão {{ padrao.versao }}){% endif %}</label>
+    <label class="opcao"><input type="radio" name="acao" value="usar-propria" {% if not evento.usa_politica_padrao %}checked{% endif %} {% if not vigente %}disabled aria-describedby="ajuda-propria"{% endif %}>
+      Texto próprio do evento{% if vigente %} (versão {{ vigente.versao }}){% endif %}</label>
+    {% if not vigente %}<small class="apoio" id="ajuda-propria">Escreva e publique o texto próprio abaixo para poder escolhê-lo.</small>{% endif %}
+  </fieldset>
+  <p class="linha-botoes"><button class="botao-secundario">Aplicar</button>
+    {% if pode_configuracoes %}<a href="{% url 'configuracoes:texto' 'politica' %}">Editar a política padrão</a>{% endif %}</p>
+</form>
+
+{% if evento.usa_politica_padrao and padrao and not rascunho and not vista %}
+<details class="cartao-secao">
+  <summary>Ver a política padrão (versão {{ padrao.versao }})</summary>
+  <h3>{{ padrao.titulo }}</h3>
+  <div class="texto-legal">{{ padrao.texto|linebreaks }}</div>
+</details>
+{% endif %}
+
+<h2>Texto próprio</h2>
+{% include "configuracoes/_editor_texto.html" %}
+{% endblock %}

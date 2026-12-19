@@ -28,6 +28,8 @@
     <p class="menu-titulo">Configurações</p>
     <a href="{% url 'configuracoes:produtora' %}" {% if menu == "produtora" %}aria-current="page"{% endif %}>{% include "icones/building.html" %}Produtora</a>
     <a href="{% url 'configuracoes:conta_recebimento' %}" {% if menu == "conta" %}aria-current="page"{% endif %}>{% include "icones/wallet.html" %}Conta de recebimento</a>
+    <a href="{% url 'configuracoes:regras_venda' %}" {% if menu == "regras" %}aria-current="page"{% endif %}>{% include "icones/sliders.html" %}Regras de venda</a>
+    <a href="{% url 'configuracoes:textos' %}" {% if menu == "textos" %}aria-current="page"{% endif %}>{% include "icones/file-text.html" %}Políticas e textos</a>
     <a href="{% url 'configuracoes:equipe' %}" {% if menu == "equipe" %}aria-current="page"{% endif %}>{% include "icones/users.html" %}Equipe</a>
     {% endif %}
   </nav>

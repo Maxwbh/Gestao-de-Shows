@@ -486,6 +486,26 @@ const [base, saida] = process.argv.slice(2);
   await foto('APP-93-celular-recebimentos');
   await p.setViewportSize({ width: 1280, height: 800 });
 
+  // Configurações de venda (HU-112, HU-172, HU-019): regras, textos com versões e política do evento.
+  await p.goto(base + '/painel/configuracoes/regras-de-venda/');
+  await foto('APP-94-regras-de-venda');
+  await p.goto(base + '/painel/configuracoes/textos/');
+  await foto('APP-95-politicas-e-textos');
+  await p.goto(base + '/painel/configuracoes/textos/politica/');
+  await Promise.all([p.waitForNavigation(), p.click('button[value=criar-rascunho]')]);
+  await p.fill('#texto', (await p.inputValue('#texto')) + '\nTransferência: o ingresso não pode ser transferido.');
+  await Promise.all([p.waitForNavigation(), p.click('button[value=previa]')]);
+  await foto('APP-96-politica-previa');
+  await Promise.all([p.waitForNavigation(), p.click('#editor form:not(.confirmacao) button[value=publicar]')]);
+  await foto('APP-97-publicar-politica');
+  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Sim, substituir a versão vigente")')]);
+  await p.goto(`${base}/painel/eventos/${festival}/painel/politica/`);
+  await Promise.all([p.waitForNavigation(), p.click('button[value=criar-rascunho]')]);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await foto('APP-98-politica-do-evento');
+  await c.goto(base + '/termos/');
+  await tela('APP-99-termos-de-uso');
+
   // Status, adiar e cancelar evento (HU-011, HU-017, HU-018).
   await p.goto(`${base}/painel/eventos/${festival}/painel/situacao/`);
   await foto('APP-86-status-do-evento');

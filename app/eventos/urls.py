@@ -2,7 +2,7 @@ from django.urls import path
 
 from kits import views as kits
 
-from . import views, views_situacao
+from . import views, views_politica, views_situacao
 
 app_name = "eventos"
 
@@ -27,6 +27,7 @@ urlpatterns = [
     path("<int:pk>/painel/kits/<int:kit>/definir/<int:item>/", kits.definir, name="kit_definir"),
     path("<int:pk>/painel/kits/<int:kit>/emitir/", kits.emitir, name="kit_emitir"),
     path("<int:pk>/painel/situacao/", views_situacao.situacao, name="situacao"),
+    path("<int:pk>/painel/politica/", views_politica.politica, name="politica"),
     path("<int:pk>/painel/adiar/", views_situacao.adiar, name="adiar"),
     path("<int:pk>/painel/cancelar/", views_situacao.cancelar, name="cancelar"),
     path("<int:pk>/publicado/", views.publicado, name="publicado"),

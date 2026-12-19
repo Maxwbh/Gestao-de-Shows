@@ -4,6 +4,12 @@
 
 **Como** administrador do sistema, **quero** definir as regras padrão de venda, **para** que todos os eventos sigam as mesmas regras sem configurar de novo.
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Configurações › Regras de venda` com reserva do carrinho (5/10/15/30 min), prazo para pagar (10/15/30 min), limite padrão por pedido (herdado por cada ingresso novo e ajustável no evento), arrependimento de no mínimo 7 dias e reembolso automático até N horas antes. Vale para pedidos novos; auditoria só com o que mudou.
+
+<a href="../../../imagens/aplicacao/APP-94-regras-de-venda.png"><img src="../../../imagens/aplicacao/APP-94-regras-de-venda.png" alt="Regras de venda" width="720"></a>
+<!-- /app -->
+
 <!-- telas -->
 **Tela no protótipo:** S03 Regras de venda
 
