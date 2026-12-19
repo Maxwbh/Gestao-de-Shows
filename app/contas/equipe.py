@@ -12,7 +12,6 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 
 from django.conf import settings
-from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.urls import reverse
@@ -154,16 +153,28 @@ def _link(token):
     return f"{settings.SITE_URL}{reverse('aceitar_convite', args=[token])}"
 
 
+MODELO_CONVITE = {
+    "nome": "Convite da equipe", "assunto": "Convite para a equipe — Gestão de Shows",
+    "corpo": ("Olá, {nome}.\n\n{quem} convidou você para a equipe no Gestão de Shows, com o perfil {perfil}.\n"
+              "Eventos: {eventos}.\n\nPara aceitar, abra o link:\n{link}\n\n"
+              "O link vale até {validade}. Se você não esperava este convite, ignore esta mensagem."),
+}
+
+
 def _enviar(convite, token):
-    eventos = _eventos_txt(convite.eventos_permitidos.all())
-    send_mail(
-        "Convite para a equipe — Gestão de Shows",
-        f"Olá, {convite.nome}.\n\n{convite.convidado_por.nome} convidou você para a equipe no Gestão de Shows, "
-        f"com o perfil {Perfil(convite.perfil).label} ({DESCRICOES[convite.perfil].lower()}).\n"
-        f"Eventos: {eventos}.\n\nPara aceitar, abra o link:\n{_link(token)}\n\n"
-        f"O link vale até {datas.exibir(convite.expira_em, FUSO)}. Se você não esperava este convite, ignore esta mensagem.",
-        None, [convite.email],
-    )
+    """E-mail do convite pelo modelo editável (HU-173). O link carrega o token: o log guarda só o assunto."""
+    from uuid import uuid4
+
+    from comunicacao.models import ModeloEmail
+    from kits.servicos import _enviar as enviar_modelo
+    from kits.servicos import _modelo
+
+    modelo = _modelo(ModeloEmail.Codigo.CONVITE_EQUIPE, MODELO_CONVITE)
+    valores = {"nome": convite.nome, "quem": convite.convidado_por.nome,
+               "perfil": f"{Perfil(convite.perfil).label} ({DESCRICOES[convite.perfil].lower()})",
+               "eventos": _eventos_txt(convite.eventos_permitidos.all()), "link": _link(token),
+               "validade": datas.exibir(convite.expira_em, FUSO)}
+    enviar_modelo(modelo, f"convite:{convite.pk}:{uuid4().hex}", convite.email, valores, None)  # falha fica no log
 
 
 @transaction.atomic

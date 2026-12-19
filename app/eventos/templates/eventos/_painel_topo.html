@@ -16,6 +16,7 @@
           <a href="{% url 'cupons:novo' %}?evento={{ evento.pk }}">Novo cupom</a>
           <a href="{% url 'eventos:situacao' evento.pk %}">Status e histórico</a>
           <a href="{% url 'eventos:politica' evento.pk %}">Política do evento</a>
+          <a href="{% url 'eventos:comunicacoes' evento.pk %}">E-mails automáticos</a>
           {% if evento.status == "publicado" or evento.status == "vendas_encerradas" %}<a href="{% url 'eventos:adiar' evento.pk %}">Adiar evento</a>{% endif %}
           {% if evento.status != "realizado" and evento.status != "cancelado" %}<a class="link-perigo" href="{% url 'eventos:cancelar' evento.pk %}">Cancelar evento</a>{% endif %}
         </div>

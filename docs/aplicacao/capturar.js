@@ -506,6 +506,18 @@ const [base, saida] = process.argv.slice(2);
   await c.goto(base + '/termos/');
   await tela('APP-99-termos-de-uso');
 
+  // E-mails (HU-173, HU-091): modelos, editor com prévia, log de envios e e-mails automáticos do evento.
+  await p.goto(base + '/painel/cadastros/emails/');
+  await foto('APP-100-modelos-de-email');
+  await p.click('a:has-text("Confirmação do pedido com ingresso")');
+  await p.fill('#corpo', 'Olá, {nome}.\n\nSeu ingresso para {evento} ({sessao}) está pronto: {link_ingresso}\n\nLocal: {local}. Portões às {abertura}.\n{aviso_meia}\nNos vemos lá!\nEscola de Dança Expressar');
+  await Promise.all([p.waitForNavigation(), p.click('button[value=previa]')]);
+  await foto('APP-101-editar-modelo-de-email');
+  await p.goto(base + '/painel/cadastros/emails/envios/');
+  await foto('APP-102-log-de-envios');
+  await p.goto(`${base}/painel/eventos/${mostra}/painel/comunicacoes/`);
+  await foto('APP-103-emails-automaticos');
+
   // Status, adiar e cancelar evento (HU-011, HU-017, HU-018).
   await p.goto(`${base}/painel/eventos/${festival}/painel/situacao/`);
   await foto('APP-86-status-do-evento');

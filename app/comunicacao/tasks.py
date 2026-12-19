@@ -7,3 +7,11 @@ def retomar_avisos():
     from .avisos import retomar
 
     return retomar()
+
+
+@shared_task
+def enviar_agendadas():
+    """Comunicações automáticas dos eventos que já venceram (HU-091)."""
+    from .agendadas import varrer
+
+    return varrer()

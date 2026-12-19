@@ -24,6 +24,7 @@
     {% endif %}
     <p class="menu-titulo">Cadastros</p>
     <a href="{% url 'cadastros:locais' %}" {% if menu == "locais" %}aria-current="page"{% endif %}>{% include "icones/map-pin.html" %}Locais</a>
+    <a href="{% url 'cadastros:emails' %}" {% if menu == "emails" %}aria-current="page"{% endif %}>{% include "icones/mail.html" %}Modelos de e-mail</a>
     {% if pode_configuracoes %}
     <p class="menu-titulo">Configurações</p>
     <a href="{% url 'configuracoes:produtora' %}" {% if menu == "produtora" %}aria-current="page"{% endif %}>{% include "icones/building.html" %}Produtora</a>

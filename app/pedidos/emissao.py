@@ -198,12 +198,19 @@ def emitir(ingresso_id):
         situacao="disponivel", emitido_em=timezone.now(), erro_emissao="") == 1
 
 
+# O mesmo texto da migração que criou o modelo (comunicacao 0003): é o "Restaurar texto padrão".
+MODELO_CONFIRMACAO = {
+    "nome": "Confirmação do pedido com ingresso", "assunto": "Seu ingresso: {evento} · {sessao}",
+    "corpo": ("Olá, {nome}.\n\nSeu ingresso para {evento} está pronto.\n\nSessão: {sessao}\nAbertura dos portões: {abertura}\n"
+              "Local: {local}\nTipo: {tipo}\nCódigo do ingresso: {codigo}\n\nAbra o ingresso pelo link abaixo antes de ir ao "
+              "evento. O PDF vai anexo, para imprimir ou abrir sem internet.\n{link_ingresso}\n{aviso_meia}\n"
+              "Pedido #{pedido}. Dúvidas? Responda este e-mail.\n"),
+}
+
+
 def _modelo():
     modelo, _ = ModeloEmail.objects.get_or_create(
-        codigo=ModeloEmail.Codigo.CONFIRMACAO_PEDIDO,
-        defaults={"nome": "Confirmação do pedido com ingresso", "assunto": "Seu ingresso: {evento} · {sessao}",
-                  "corpo": "Olá, {nome}.\n\nSeu ingresso para {evento} ({sessao}): {link_ingresso}\n", "sistema": True},
-    )
+        codigo=ModeloEmail.Codigo.CONFIRMACAO_PEDIDO, defaults={**MODELO_CONFIRMACAO, "sistema": True})
     return modelo
 
 

@@ -196,6 +196,7 @@ class Command(BaseCommand):
                                     celular="31987654321", email_confirmado_em=timezone.now())
 
         reembolsos_demo(mostra, ana)
+        emails_demo(mostra, ana)
 
         ev.criar_evento(ana, "Festival Expressar 2027")
         self.stdout.write(self.style.SUCCESS(
@@ -232,6 +233,22 @@ def _pedido_pago(numero, comprador, sessao, tipo, entradas, meio, parcelas, dias
     Cobranca.objects.create(pedido=pedido, meio=meio, valor=total, parcelas=parcelas, valor_cobrado=total,
                             id_externo=f"DEMO{numero}", expira_em=pago + timedelta(minutes=15), situacao=Cobranca.Situacao.PAGA)
     return pedido
+
+
+def emails_demo(mostra, ana):
+    """Modelos de e-mail (HU-173) e e-mails automáticos da Mostra (HU-091): lembrete e agradecimento."""
+    from comunicacao import agendadas
+    from comunicacao import modelos as md
+    from comunicacao.models import ModeloEmail
+
+    md.garantir_todos()
+    lembrete = ModeloEmail.objects.get(codigo=ModeloEmail.Codigo.LEMBRETE_EVENTO)
+    agradecimento = md.criar_personalizado(ana)
+    md.salvar(agradecimento, "Agradecimento depois da apresentação", "Obrigado por ir ao {evento}",
+              "Olá, {nome}.\n\nObrigado por assistir ao {evento}! Até a próxima temporada da Expressar.\n", ana)
+    agendadas.criar(mostra, lembrete, "dias_antes", 2, ana)
+    agendadas.criar(mostra, lembrete, "horas_antes", 3, ana)
+    agendadas.criar(mostra, agradecimento, "apos_evento", 12, ana)
 
 
 def reembolsos_demo(mostra, ana):

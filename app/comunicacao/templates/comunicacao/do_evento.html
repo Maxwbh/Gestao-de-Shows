@@ -1,0 +1,51 @@
+{% extends "painel/base.html" %}
+{% block titulo %}E-mails automáticos — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="comunicacoes" %}
+
+<h2>E-mails automáticos</h2>
+<p class="apoio">Cada participante recebe um e-mail por ingresso, no momento escolhido. O sistema confere a cada 15 minutos; quem já recebeu não recebe de novo (se o evento for adiado, os lembretes valem para a nova data). <a href="{{ log }}">Ver o log de envios deste evento</a></p>
+
+{% if linhas %}
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Modelo</th><th>Quando</th><th>Enviados</th><th>Falhas</th><th>Situação</th><th></th></tr></thead>
+  <tbody>
+  {% for l in linhas %}
+  <tr>
+    <td><a href="{% url 'cadastros:email' l.c.modelo_id %}">{{ l.c.modelo.nome }}</a></td>
+    <td>{{ l.quando }}</td>
+    <td class="numero">{{ l.enviados }}</td>
+    <td class="numero">{{ l.falhas }}</td>
+    <td>{% if l.c.ativa %}<span class="selo selo-publicado">Ativa</span>{% else %}<span class="selo selo-rascunho">Pausada</span>{% endif %}</td>
+    <td><form method="post" class="linha-botoes">{% csrf_token %}<input type="hidden" name="comunicacao" value="{{ l.c.pk }}">
+      <button class="botao-secundario" name="acao" value="alternar">{% if l.c.ativa %}Pausar{% else %}Retomar{% endif %}</button>
+      {% if not l.enviados and not l.falhas %}<button class="botao-secundario link-perigo" name="acao" value="excluir">Excluir</button>{% endif %}</form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>Nenhum e-mail automático neste evento ainda.</p>
+{% endif %}
+
+<form method="post" class="cartao-secao" novalidate>
+  {% csrf_token %}
+  <h3>Novo e-mail automático</h3>
+  <div class="grade-3">
+    <div class="campo"><label for="modelo">Modelo *</label>
+      <select id="modelo" name="modelo" {% if erros.modelo %}aria-invalid="true"{% endif %}><option value="">—</option>
+        {% for m in modelos %}<option value="{{ m.pk }}" {% if dados.modelo == m.pk|stringformat:"d" %}selected{% endif %}>{{ m.nome }}</option>{% endfor %}</select>
+      {% if erros.modelo %}<p class="erro">{{ erros.modelo }}</p>{% else %}<small class="apoio">O lembrete do sistema ou um modelo criado em <a href="{% url 'cadastros:emails' %}">Modelos de e-mail</a>.</small>{% endif %}</div>
+    <div class="campo"><label for="gatilho">Quando *</label>
+      <select id="gatilho" name="gatilho" {% if erros.gatilho %}aria-invalid="true"{% endif %}>
+        {% for v, r in gatilhos %}<option value="{{ v }}" {% if dados.gatilho == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+      {% if erros.gatilho %}<p class="erro">{{ erros.gatilho }}</p>{% endif %}</div>
+    <div class="campo"><label for="deslocamento">Quantos (dias ou horas) *</label>
+      <input id="deslocamento" name="deslocamento" value="{{ dados.deslocamento }}" inputmode="numeric" maxlength="3" class="campo-curto" aria-describedby="ajuda-deslocamento" {% if erros.deslocamento %}aria-invalid="true"{% endif %}>
+      {% if erros.deslocamento %}<p class="erro">{{ erros.deslocamento }}</p>{% else %}<small class="apoio" id="ajuda-deslocamento">Dias em "Dias antes"; horas nos outros. Após a compra ou o evento, 0 = logo em seguida.</small>{% endif %}</div>
+  </div>
+  <div class="acoes"><span></span><button class="botao" name="acao" value="criar">Criar e-mail automático</button></div>
+</form>
+{% endblock %}
