@@ -4,6 +4,12 @@
 
 **Como** produtor/financeiro, **quero** acompanhar os valores pagos pelos compradores, **para** controlar o caixa.
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): a lista Recebimentos por pedido mostra comprador, **CPF completo**, meio (Pix, Cartão Nx), data do pagamento, valor pago pelo evento e situação. `Exportar CSV` por evento e período, com auditoria. Não há repasse, líquido de taxas nem parcelas futuras.
+
+<a href="../../../imagens/aplicacao/APP-91-recebimentos.png"><img src="../../../imagens/aplicacao/APP-91-recebimentos.png" alt="Recebimentos por pedido" width="720"></a>
+<!-- /app -->
+
 <!-- telas -->
 **Tela no protótipo:** F01 Recebimentos e resultado
 

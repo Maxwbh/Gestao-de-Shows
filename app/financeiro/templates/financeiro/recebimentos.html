@@ -1,0 +1,119 @@
+{% extends "painel/base.html" %}
+{% load financeiro %}
+{% block titulo %}Recebimentos — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>Recebimentos</h1></div>
+<p class="apoio">O dinheiro cai direto na conta da produtora (Pix e link do cartão do C6) pela Cobranca-API: sem repasse e sem taxa de conveniência. Aqui aparece o <strong>valor pago</strong> pelos compradores; taxas e descontos do banco ficam no extrato, fora do sistema.</p>
+
+{% if not evento %}
+<p class="aviso">Nenhum evento publicado ainda. Os recebimentos aparecem depois da primeira venda.</p>
+{% else %}
+<form method="get" class="filtros-participantes" role="search">
+  <input type="hidden" name="aba" value="{{ aba }}">
+  <div class="campo campo-busca">
+    <label for="evento">Evento</label>
+    <select id="evento" name="evento">
+      {% for e in eventos %}<option value="{{ e.pk }}" {% if e == evento %}selected{% endif %}>{{ e.nome }} ({{ e.get_status_display|lower }})</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="de">Pagos de</label>
+    <input type="text" inputmode="numeric" data-mascara="data" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" id="de" name="de" value="{{ form.de }}" {% if erros.de %}aria-invalid="true" aria-describedby="de-erro"{% endif %}>
+    {% if erros.de %}<p class="erro" id="de-erro">{{ erros.de }}</p>{% endif %}
+  </div>
+  <div class="campo">
+    <label for="ate">até</label>
+    <input type="text" inputmode="numeric" data-mascara="data" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" id="ate" name="ate" value="{{ form.ate }}" {% if erros.ate %}aria-invalid="true" aria-describedby="ate-erro"{% endif %}>
+    {% if erros.ate %}<p class="erro" id="ate-erro">{{ erros.ate }}</p>{% endif %}
+  </div>
+  <div class="campo-botoes">
+    <button class="botao-secundario">Ver</button>
+    {% if form.de or form.ate %}<a href="?evento={{ evento.pk }}&aba={{ aba }}">Desde a abertura</a>{% endif %}
+  </div>
+</form>
+
+<nav class="abas" aria-label="Financeiro do evento">
+  {% for chave, rotulo in abas %}<a href="?evento={{ evento.pk }}&aba={{ chave }}{% if form.de %}&de={{ form.de|urlencode }}{% endif %}{% if form.ate %}&ate={{ form.ate|urlencode }}{% endif %}" {% if chave == aba %}aria-current="page"{% endif %}>{{ rotulo }}</a>{% endfor %}
+  <a href="{% url 'financeiro:reembolsos' %}?f=todos&evento={{ evento.pk }}">Reembolsos</a>
+</nav>
+<p class="apoio">Período: {{ periodo.texto }}.</p>
+
+{% if aba == "resultado" %}
+<div class="indicadores indicadores-financeiro">
+  <section class="indicador"><h3>Receita bruta</h3><p class="indicador-valor">{{ r.bruta|brl }}</p><p class="apoio">{{ r.ingressos }} ingresso{{ r.ingressos|pluralize }} e {{ r.kits }} kit{{ r.kits|pluralize }} pelo preço de tabela</p></section>
+  <section class="indicador"><h3>Descontos</h3><p class="indicador-valor">− {{ r.descontos|brl }}</p><p class="apoio">cupons comuns, de kit e cortesias</p></section>
+  <section class="indicador"><h3>Pagos</h3><p class="indicador-valor">{{ r.pagos|brl }}</p><p class="apoio">ingressos {{ r.pagos_ingressos|brl }} · kits {{ r.pagos_kits|brl }}{% if r.acrescimo %} · inclui {{ r.acrescimo|brl }} de acréscimo do cartão{% endif %}</p></section>
+  <section class="indicador"><h3>Reembolsos</h3><p class="indicador-valor">− {{ r.reembolsos|brl }}</p><p class="apoio">{{ r.reembolsos_n }} concluído{{ r.reembolsos_n|pluralize }}{% if r.pendentes_n %} · {{ r.pendentes_n }} pendente{{ r.pendentes_n|pluralize }} ({{ r.pendentes|brl }}){% endif %}</p></section>
+  <section class="indicador indicador-destaque"><h3>Valor pago</h3><p class="indicador-valor">{{ r.valor_pago|brl }}</p><p class="apoio">pagos − reembolsos · taxas do banco: ver extrato</p></section>
+</div>
+
+<div class="painel-cartoes painel-cartoes-2">
+  <section class="cartao-secao">
+    <h2>Por meio de pagamento</h2>
+    {% if r.por_meio %}<dl class="lista-valores">
+      {% for m in r.por_meio %}<div><dt>{{ m.rotulo }}</dt><dd><strong>{{ m.valor|brl }}</strong> · {{ m.pedidos }} pedido{{ m.pedidos|pluralize }}{% if m.ingressos %} · {{ m.ingressos }} ingresso{{ m.ingressos|pluralize }}{% endif %}{% if m.kits %} · {{ m.kits }} kit{{ m.kits|pluralize }}{% endif %}</dd></div>{% endfor %}
+    </dl>{% else %}<p class="apoio">Nenhum pagamento no período.</p>{% endif %}
+  </section>
+  <section class="cartao-secao">
+    <h2>Por tipo de ingresso</h2>
+    {% if r.por_tipo %}<dl class="lista-valores">
+      {% for t in r.por_tipo %}<div><dt>{{ t.rotulo }}</dt><dd><strong>{{ t.valor|brl }}</strong> · {{ t.n }} {% if t.kit %}kit{{ t.n|pluralize }}{% else %}ingresso{{ t.n|pluralize }}{% endif %}{% if t.descontos %} · desconto {{ t.descontos|brl }}{% endif %}</dd></div>{% endfor %}
+    </dl>{% else %}<p class="apoio">Nenhum ingresso pago no período.</p>{% endif %}
+  </section>
+</div>
+
+<div class="cabecalho">
+  <h2>Recebimentos por pedido</h2>
+  {% if pode_exportar and pagina.paginator.count %}<a class="botao-secundario" href="?{{ consulta }}&exportar=pedidos">Exportar CSV</a>{% endif %}
+</div>
+{% if pagina.paginator.count %}
+<div class="tabela-rolagem">
+<table class="tabela tabela-recebimentos">
+  <thead><tr><th>Pedido</th><th>Comprador</th><th>CPF</th><th>Meio</th><th>Data do pagamento</th><th class="numero">Valor pago</th><th>Situação</th></tr></thead>
+  <tbody>
+  {% for li in pagina %}
+  <tr><td class="numero">#{{ li.numero }}</td><td>{{ li.comprador }}</td><td class="numero">{{ li.cpf|default:"—" }}</td><td>{{ li.meio }}</td>
+    <td class="numero" title="{{ li.pago_em_txt }}">{{ li.pago_em_data }}</td><td class="numero">{{ li.valor|brl }}</td><td><span class="selo selo-recebimento-{{ li.selo }}">{{ li.situacao }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if pagina.has_other_pages %}<p class="linha-botoes paginacao">
+  {% if pagina.has_previous %}<a class="botao-secundario" href="?{{ consulta }}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="botao-secundario" href="?{{ consulta }}&pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+</p>{% endif %}
+<p class="apoio">CPF completo nesta lista e no CSV, para a prestação de contas (Lei Rouanet). Valor pago = o que o comprador pagou por este evento (no cartão parcelado, com o acréscimo). O sistema não calcula taxas nem parcelas a receber: ver o extrato do banco.</p>
+{% else %}
+<p class="apoio">Nenhum pedido no período.</p>
+{% endif %}
+
+{% else %}
+<p class="apoio">Quanto os compradores já pagaram pelos kits, dia a dia, para planejar as contratações (local, luz, som) antes da venda de ingressos.</p>
+<div class="indicadores indicadores-financeiro">
+  <section class="indicador"><h3>Kits vendidos</h3><p class="indicador-valor">{{ r.kits }}</p></section>
+  <section class="indicador"><h3>Pago pelos kits</h3><p class="indicador-valor">{{ r.pagos_kits|brl }}</p></section>
+  <section class="indicador indicador-destaque"><h3>Usos de cupons disponíveis</h3><p class="indicador-valor">{{ publico.usos }}</p><p class="apoio">{% if publico.ilimitados %}+ {{ publico.ilimitados }} cupo{{ publico.ilimitados|pluralize:"m,ns" }} ilimitado{{ publico.ilimitados|pluralize }} (sem total){% else %}usos que restam nos cupons dos kits{% endif %}</p></section>
+</div>
+<section class="cartao-secao">
+  <h2>Público esperado</h2>
+  <p>Os usos que restam nos cupons indicam a procura dos titulares de kit. Valem para qualquer sessão: é só uma referência, nenhum lugar fica reservado. Some também a estimativa de público avulso.</p>
+  {% if publico.sessoes %}
+  <ul class="lista-simples">{% for s in publico.sessoes %}<li>{{ s.sessao.inicio|date:"d/m/Y H:i" }} · {{ s.sessao.local.nome }}: {{ s.disponiveis }} lugar{{ s.disponiveis|pluralize:"es" }} livre{{ s.disponiveis|pluralize }}{% if publico.usos %} · {% if s.cabe %}cabe o saldo de {{ publico.usos }} usos{% else %}<strong>menos que os {{ publico.usos }} usos</strong>{% endif %}{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p><strong>Data e local a definir.</strong> A comparação com a capacidade aparece quando as sessões forem cadastradas.</p>{% endif %}
+</section>
+<div class="cabecalho">
+  <h2>Valores pagos dos kits por data</h2>
+  {% if pode_exportar and dias %}<a class="botao-secundario" href="?{{ consulta }}&exportar=kits">Exportar CSV</a>{% endif %}
+</div>
+{% if dias %}
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Data</th><th class="numero">Kits vendidos</th><th class="numero">Valor pago</th><th class="numero">Reembolsos</th><th class="numero">Acumulado</th></tr></thead>
+  <tbody>{% for d in dias %}<tr><td class="numero">{{ d.dia_txt }}</td><td class="numero">{{ d.kits }}</td><td class="numero">{{ d.valor|brl }}</td><td class="numero">{% if d.reembolsos %}− {{ d.reembolsos|brl }}{% else %}—{% endif %}</td><td class="numero"><strong>{{ d.acumulado|brl }}</strong></td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% else %}<p class="apoio">Nenhum kit pago no período.</p>{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

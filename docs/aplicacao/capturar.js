@@ -476,6 +476,16 @@ const [base, saida] = process.argv.slice(2);
   await foto('APP-85-celular-reembolsos');
   await p.setViewportSize({ width: 1280, height: 800 });
 
+  // Financeiro › Recebimentos (HU-080, HU-081, HU-182): resultado, pedidos com CPF e caixa dos kits.
+  await p.goto(`${base}/painel/financeiro/?evento=${mostra}`);
+  await foto('APP-91-recebimentos');
+  await p.goto(`${base}/painel/financeiro/?evento=${mostra}&aba=kits`);
+  await foto('APP-92-caixa-dos-kits');
+  await p.setViewportSize({ width: 360, height: 800 });
+  await p.goto(`${base}/painel/financeiro/?evento=${mostra}`);
+  await foto('APP-93-celular-recebimentos');
+  await p.setViewportSize({ width: 1280, height: 800 });
+
   // Status, adiar e cancelar evento (HU-011, HU-017, HU-018).
   await p.goto(`${base}/painel/eventos/${festival}/painel/situacao/`);
   await foto('APP-86-status-do-evento');

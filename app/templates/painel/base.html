@@ -19,6 +19,7 @@
     <a href="{% url 'cupons:lista' %}" {% if menu == "cupons" %}aria-current="page"{% endif %}>{% include "icones/tag.html" %}Cupons</a>
     {% if pode_reembolsos %}
     <p class="menu-titulo">Financeiro</p>
+    <a href="{% url 'financeiro:recebimentos' %}" {% if menu == "recebimentos" %}aria-current="page"{% endif %}>{% include "icones/banknote.html" %}Recebimentos</a>
     <a href="{% url 'financeiro:reembolsos' %}" {% if menu == "reembolsos" %}aria-current="page"{% endif %}>{% include "icones/receipt.html" %}Reembolsos</a>
     {% endif %}
     <p class="menu-titulo">Cadastros</p>

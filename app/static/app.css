@@ -731,3 +731,19 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .em-linha { display: inline; }
 .lista-cancelamento { padding-left: 20px; margin: 0 0 8px; display: grid; gap: 6px; }
 .confirmacao-perigo { border: 2px solid var(--ms-erro); }
+
+/* Financeiro › Recebimentos (HU-080, HU-081, HU-182) */
+.indicadores-financeiro { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 16px; }
+.indicadores-financeiro .indicador { padding: 12px 14px; }
+.indicadores-financeiro .indicador-valor { font-size: 1.25rem; }
+.tabela-recebimentos td.numero { white-space: nowrap; }
+.indicador-destaque { border: 2px solid var(--ms-acao); }
+.painel-cartoes-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; margin-bottom: 16px; }
+.lista-valores { margin: 0; }
+.lista-valores > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--ms-linha); }
+.lista-valores > div:last-child { border-bottom: 0; }
+.lista-valores dd { margin: 0; text-align: right; }
+.selo-recebimento-pago { background: #E7F6EF; color: var(--ms-sucesso); }
+.selo-recebimento-aguardando { background: #FEF3E2; color: #8A5300; }
+.selo-recebimento-pendente { background: #FDECEC; color: var(--ms-erro); }
+.selo-recebimento-reembolsado { background: var(--ms-nevoa); color: var(--ms-apoio); }

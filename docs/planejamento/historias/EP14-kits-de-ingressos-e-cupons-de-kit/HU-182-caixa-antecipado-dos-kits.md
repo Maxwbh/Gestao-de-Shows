@@ -4,6 +4,12 @@
 
 **Como** produtor, **quero** ver quanto os compradores já pagaram pelos kits, por data, **para** planejar as contratações do espetáculo (local, iluminação, som) antes da venda de ingressos.
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): a aba Kits (caixa antecipado) em `Financeiro › Recebimentos` mostra kits vendidos, valor pago e reembolsos por data, com acumulado e CSV; e os usos de cupons disponíveis (ilimitados à parte) comparados aos lugares livres de cada sessão, ou "Data e local a definir". Os pagos de kits e de ingressos ficam separados nos cartões do resultado.
+
+<a href="../../../imagens/aplicacao/APP-92-caixa-dos-kits.png"><img src="../../../imagens/aplicacao/APP-92-caixa-dos-kits.png" alt="Caixa antecipado dos kits" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - O painel financeiro ([HU-080](../EP09-financeiro-e-recebimentos/HU-080-painel-financeiro-do-evento.md)) separa os kits dos ingressos avulsos.
 - Para os kits, mostra: kits vendidos, **valor pago** pelos compradores e reembolsos, por data.

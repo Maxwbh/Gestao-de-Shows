@@ -4,6 +4,12 @@
 
 **Como** produtor/financeiro, **quero** ver o resultado financeiro por evento, **para** acompanhar o caixa.
 
+<!-- app -->
+**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Financeiro › Recebimentos`, por evento e período de pagamento. Mostra receita bruta, descontos, pagos (ingressos e kits separados, com o acréscimo do cartão), reembolsos concluídos e pendentes e o **valor pago** (pagos − reembolsos); por meio de pagamento e por tipo de ingresso (tipo de entrada, com cupom, cupom de kit, cortesia, kits). Pedido com vários eventos: cada evento soma só os seus itens. Taxas do banco: extrato. CSV na lista de pedidos.
+
+<a href="../../../imagens/aplicacao/APP-91-recebimentos.png"><img src="../../../imagens/aplicacao/APP-91-recebimentos.png" alt="Recebimentos e resultado do evento" width="720"></a>
+<!-- /app -->
+
 <!-- telas -->
 **Tela no protótipo:** F01 Recebimentos e resultado
 
