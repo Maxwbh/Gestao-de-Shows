@@ -81,7 +81,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 ## Todas as HUs por épico
 
 <!-- indice:inicio -->
-119 HUs ativas.
+120 HUs ativas.
 
 ### [EP01 — Contas e Permissões](EP01-contas-e-permissoes/README.md)
 
@@ -159,6 +159,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-056](EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md) | Confirmação do pedido e envio do ingresso | M | SY/OD |
 | [HU-057](EP06-carrinho-checkout-e-pagamento/HU-057-pagamento-via-boleto.md) | Pagamento via boleto | S | SY |
 | [HU-058](EP06-carrinho-checkout-e-pagamento/HU-058-fila-virtual-em-alta-demanda.md) | Fila virtual em alta demanda | C | NV |
+| [HU-059](EP06-carrinho-checkout-e-pagamento/HU-059-compra-para-varias-pessoas.md) | Compra para várias pessoas | S | NV |
 
 ### [EP07 — Área do Participante](EP07-area-do-participante/README.md)
 

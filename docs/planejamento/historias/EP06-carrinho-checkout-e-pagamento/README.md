@@ -16,4 +16,5 @@
 | [HU-056](HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md) | Confirmação do pedido e envio do ingresso | M | SY/OD |
 | [HU-057](HU-057-pagamento-via-boleto.md) | Pagamento via boleto | S | SY |
 | [HU-058](HU-058-fila-virtual-em-alta-demanda.md) | Fila virtual em alta demanda | C | NV |
+| [HU-059](HU-059-compra-para-varias-pessoas.md) | Compra para várias pessoas | S | NV |
 <!-- indice:fim -->
