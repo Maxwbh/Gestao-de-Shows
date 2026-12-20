@@ -1,5 +1,5 @@
 """Status do evento (HU-011), adiar (HU-017) e cancelar (HU-018)."""
-from datetime import timedelta
+from datetime import UTC, timedelta
 from decimal import Decimal
 
 from django.core import mail
@@ -111,6 +111,12 @@ class Adiar(ComPedido):
         self.assertEqual(len(mail.outbox), len(st.destinatarios(self.e)))
         self.assertIn("Reforma do auditório", mail.outbox[0].body)
         self.assertIn(ad.prazo_reembolso_ate.strftime("%d/%m/%Y"), mail.outbox[0].body)
+        # HU-045: o .ics com o mesmo identificador e a nova data troca o compromisso na agenda.
+        nome, ics, tipo = mail.outbox[0].attachments[0]
+        self.assertEqual((nome, tipo.split(";")[0]), ("agenda.ics", "text/calendar"))
+        self.assertIn(f"UID:sessao-{self.sessao.pk}@", ics)
+        self.assertIn("METHOD:PUBLISH", ics)
+        self.assertIn(f"DTSTART:{self.sessao.inicio.astimezone(UTC).strftime('%Y%m%dT%H%M%SZ')}", ics)
         self.assertTrue(RegistroAuditoria.objects.filter(acao="evento.adiar").exists())
 
     def test_validacoes(self):
@@ -162,6 +168,11 @@ class Cancelar(ComPedido):
         r = self.cancelar()
         self.assertContains(r, "Evento cancelado.")
         self.assertContains(r, "Reembolsos do cancelamento")
+        aviso = next(m for m in mail.outbox if m.subject.endswith("foi cancelado"))
+        ics = aviso.attachments[0][1]  # HU-045: o convite cancelado apaga o compromisso da agenda
+        self.assertIn("METHOD:CANCEL", ics)
+        self.assertIn(f"UID:sessao-{self.sessao.pk}@", ics)
+        self.assertIn("STATUS:CANCELLED", ics)
         self.e.refresh_from_db()
         self.assertEqual((self.e.status, self.e.motivo_cancelamento, self.e.cancelado_por), ("cancelado", "Chuva forte", self.adm))
         aberto.refresh_from_db()

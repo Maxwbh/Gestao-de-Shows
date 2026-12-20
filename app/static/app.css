@@ -798,3 +798,10 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .acoes-pessoa { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; align-items: center; margin-top: .35rem; }
 .acoes-pessoa .form-reenviar { margin: 0; }
 .pessoa-correcao { display: inline-block; font-size: .875rem; }
+/* Agenda (HU-045) e carteira (HU-064). */
+.agenda-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; margin: .35rem 0; font-size: .9375rem; }
+.sessoes-linhas .agenda-links { margin: .15rem 0 .5rem; font-weight: 400; }
+.carteira-botoes { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.botao-carteira { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 8px; background: #000; color: #fff; text-decoration: none; font-weight: 600; }
+.botao-carteira:hover { background: #222; color: #fff; }
+.carteira-lado { margin-bottom: 1.5rem; }

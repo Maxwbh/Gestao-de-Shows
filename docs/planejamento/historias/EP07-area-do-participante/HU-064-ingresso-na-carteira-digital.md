@@ -6,6 +6,13 @@
 
 **Pedido do usuário** (19/12/2026): o e-mail dos ingressos traz o QR Code para a Carteira. Prioridade passou de C para S.
 
+<!-- app -->
+**Na aplicação** (20/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): Configurações › Carteira digital (Administrador) recebe o Issuer ID e o JSON da conta de serviço do Google e, da Apple, Pass Type ID, Team ID, certificado, chave e WWDR; as chaves ficam cifradas, não voltam para a tela e a chave da Apple é conferida com o certificado. Com as credenciais, o e-mail do ingresso, a tela do ingresso e Meus ingressos mostram `Adicionar à Carteira do Google` (link com JWT assinado) e `Adicionar à Apple Wallet` (.pkpass assinado), por participante e só em ingresso disponível. O passe leva o mesmo QR assinado, participante, evento, data, portões, local, tipo e código, a cor da produtora e, na Apple, a data e o local para aparecer na hora certa; sem CPF ou valor. **Ainda não:** atualizar o passe já salvo no adiamento ou no cancelamento (serviço de atualização da Apple e API do Google); até lá, a portaria recusa o QR de ingresso cancelado. Os botões usam texto; as artes oficiais do Google e da Apple entram quando as contas forem criadas.
+
+<a href="../../../imagens/aplicacao/APP-119-carteira-digital.png"><img src="../../../imagens/aplicacao/APP-119-carteira-digital.png" alt="Configurações: Carteira digital" width="720"></a>
+<a href="../../../imagens/aplicacao/APP-120-ingresso-agenda-e-carteira.png"><img src="../../../imagens/aplicacao/APP-120-ingresso-agenda-e-carteira.png" alt="Ingresso com a Carteira do Google e a agenda" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - **No e-mail do ingresso** ([HU-056](../EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md)), na tela Ingresso para entrada e em Meus ingressos: os botões oficiais `Adicionar à Carteira do Google` e `Adicionar à Apple Wallet`, um por participante.
 - **O passe:** o mesmo QR Code assinado do ingresso (a portaria lê igual), nome do participante, evento, sessão (data, hora e abertura dos portões), local, tipo (Inteira ou Meia) e código curto. Logo e cor vêm da produtora ([HU-003](../EP01-contas-e-permissoes/HU-003-dados-da-produtora.md)).

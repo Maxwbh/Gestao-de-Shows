@@ -55,7 +55,8 @@
       {% endif %}
       {% if sessoes %}
       <ul class="sessoes-linhas">
-        {% for s in sessoes %}<li>{{ s.inicio|date:"d/m/Y H:i" }}{% if locais|length > 1 %} · {{ s.evento_local.local.nome }}{% endif %}</li>{% endfor %}
+        {% for s in sessoes %}<li>{{ s.inicio|date:"d/m/Y H:i" }}{% if locais|length > 1 %} · {{ s.evento_local.local.nome }}{% endif %}
+          {% if not previa and evento.status != "cancelado" and evento.status != "realizado" %}{% include "pedidos/_agenda.html" with sessao=s %}{% endif %}</li>{% endfor %}
       </ul>
       {% else %}
       <p><strong>Data e local a definir</strong><br><span class="apoio">A data e o local serão anunciados depois da venda dos kits.</span></p>

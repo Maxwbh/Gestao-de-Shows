@@ -114,3 +114,26 @@ def termos(request):
 
 def privacidade(request):
     return texto_publico(request, TextoLegal.PRIVACIDADE)
+
+
+@exige("configuracoes")
+def carteira(request):
+    """Configurações › Carteira digital (HU-064). Sem JavaScript; segredos nunca voltam para a tela."""
+    from . import carteira as cart
+
+    erros, dados = {}, {}
+    if request.method == "POST":
+        acao = request.POST.get("acao", "")
+        if acao in ("remover-google", "remover-apple"):
+            cart.remover(acao[8:], request.user)
+            messages.success(request, "Credenciais removidas. O botão da carteira deixa de aparecer.")
+            return redirect("configuracoes:carteira")
+        erros = cart.salvar_google(request.POST, request.user) if acao == "google" else cart.salvar_apple(request.POST, request.user)
+        if not erros:
+            messages.success(request, "Carteira do Google configurada." if acao == "google" else "Apple Wallet configurada.")
+            return redirect("configuracoes:carteira")
+        dados = {k: v for k, v in request.POST.items() if k in ("google_emissor_id", "apple_pass_type_id", "apple_team_id")}
+    cfg = cart.atual()
+    return render(request, "configuracoes/carteira.html", {
+        "r": cart.resumo(cfg), "cfg": cfg, "dados": dados, "erros": erros, "menu": "carteira",
+    })

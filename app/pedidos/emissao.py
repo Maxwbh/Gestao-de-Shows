@@ -33,6 +33,7 @@ from django.utils.formats import date_format
 
 from comunicacao.models import EnvioEmail, ModeloEmail
 
+from . import agenda, carteira
 from .models import Ingresso
 
 log = logging.getLogger(__name__)
@@ -204,12 +205,13 @@ def emitir(ingresso_id):
         situacao="disponivel", emitido_em=timezone.now(), erro_emissao="") == 1
 
 
-# O mesmo texto das migrações do modelo (comunicacao 0003 e 0007): é o "Restaurar texto padrão".
+# O mesmo texto das migrações do modelo (comunicacao 0003, 0007 e 0008): é o "Restaurar texto padrão".
 MODELO_CONFIRMACAO = {
     "nome": "Confirmação do pedido com ingresso", "assunto": "Seu ingresso: {evento} · {sessao}",
     "corpo": ("Olá, {nome}.\n\nSeu ingresso para {evento} está pronto.\n\nSessão: {sessao}\nAbertura dos portões: {abertura}\n"
               "Local: {local}\nTipo: {tipo}\nCódigo do ingresso: {codigo}\n\nAbra o ingresso pelo link abaixo antes de ir ao "
-              "evento. O PDF vai anexo, para imprimir ou abrir sem internet.\n{link_ingresso}\n{aviso_meia}{aviso_conta}\n"
+              "evento. O PDF vai anexo, para imprimir ou abrir sem internet.\n{link_ingresso}\n{carteira}{adicionar_agenda}"
+              "{aviso_meia}{aviso_conta}\n"
               "Pedido #{pedido}. Dúvidas? Responda este e-mail.\n"),
 }
 
@@ -250,7 +252,9 @@ def enviar(ingresso_id, chave="confirmacao"):
         return None
     modelo = _modelo()
     d = detalhes(ingresso)
-    valores = {**d, "nome": d["participante"], "link_ingresso": link_acesso(ingresso),
+    link = link_acesso(ingresso)
+    valores = {**d, "nome": d["participante"], "link_ingresso": link,
+               "adicionar_agenda": agenda.texto_email(ingresso.sessao, link), "carteira": carteira.texto_email(ingresso, link),
                "aviso_meia": "\nLeve o documento que comprova a meia-entrada.\n" if d["meia"] else "",
                "aviso_conta": aviso_conta(ingresso)}
     assunto = _preencher(modelo.assunto, valores)[:200]
@@ -268,6 +272,8 @@ def enviar(ingresso_id, chave="confirmacao"):
         try:
             mensagem = EmailMessage(assunto, _preencher(modelo.corpo, valores), to=[envio.destinatario_email])
             mensagem.attach(f"ingresso-{ingresso.codigo_curto}.pdf", pdf(ingresso), "application/pdf")
+            # Convite da sessão (HU-045): o mesmo identificador nos avisos de adiamento e cancelamento.
+            mensagem.attach("agenda.ics", agenda.ics([ingresso.sessao], link), "text/calendar; method=PUBLISH; charset=utf-8")
             mensagem.send()
         except Exception as erro:  # noqa: BLE001 — falha de envio fica registrada e é retomada (HU-122)
             log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)

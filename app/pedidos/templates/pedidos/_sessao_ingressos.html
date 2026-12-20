@@ -3,6 +3,7 @@
   <h2 id="s{{ s.pk }}">{{ s.evento.nome }}</h2>
   <p class="sessao-ingressos-quando"><strong>{{ s.inicio|date:"d/m/Y H:i" }}</strong> · {{ s.local.nome }}{% if s.local.cidade %} · {{ s.local.cidade }}/{{ s.local.uf }}{% endif %}</p>
   <p class="apoio">{{ g.itens|length }} ingresso{{ g.itens|length|pluralize }}</p>
+  {% if not passada %}{% include "pedidos/_agenda.html" with sessao=s %}{% endif %}
   <ul class="lista-ingressos">
     {% for i in g.itens %}
     <li>
@@ -18,6 +19,7 @@
             <a class="botao" href="{% url 'pedidos:ingresso' i.ingresso.codigo_curto %}">Abrir ingresso<span class="oculto"> de {{ i.participante_nome }}</span></a>
             <a class="botao-secundario" href="{% url 'pedidos:ingresso_pdf' i.ingresso.codigo_curto %}">Baixar PDF</a>
           </span>
+          {% include "pedidos/_carteira.html" with ingresso=i.ingresso chave="" %}
           {% if i.em_reembolso %}<p class="apoio"><span class="selo selo-participante-aguardando">Cancelamento em análise</span> A produtora responde por e-mail.</p>
           {% elif i.cancelavel %}<p class="cancelar-link"><a href="{% url 'pedidos:cancelar' i.pedido.numero %}?item={{ i.pk }}">Cancelar ingresso<span class="oculto"> de {{ i.participante_nome }}</span></a></p>{% endif %}
           {% if i.email_falhou %}<p class="aviso aviso-warning email-falhou">Não conseguimos enviar o e-mail para {{ i.participante_email }}. {% if i.email_tentaremos %}Tentaremos enviar novamente em alguns minutos, sem você precisar fazer nada.{% else %}Não vamos tentar de novo: abra o ingresso aqui ou baixe o PDF e envie você mesmo.{% endif %}</p>{% endif %}

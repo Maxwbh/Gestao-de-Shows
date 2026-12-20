@@ -20,8 +20,8 @@ from financeiro import reembolsos
 from ingressos.models import TipoIngresso
 from pagamentos.cobranca_api import obter_api, simulacao_ligada
 
+from . import agenda, carteira, compra, correcao, emissao
 from . import carrinho as cart
-from . import compra, correcao, emissao
 from . import participantes as pessoas
 from .models import Ingresso, Pedido
 
@@ -455,6 +455,32 @@ def ingresso_pdf(request, codigo):
     resposta = HttpResponse(emissao.pdf(ing), content_type="application/pdf")
     resposta["Content-Disposition"] = f'attachment; filename="ingresso-{ing.codigo_curto}.pdf"'
     resposta["Cache-Control"] = "private, no-store"
+    return resposta
+
+
+def ingresso_carteira(request, codigo):
+    """Apple Wallet (HU-064): o .pkpass assinado, com o mesmo acesso do ingresso."""
+    ing, _, _ = _ingresso(request, codigo)
+    if ing is None:
+        return redirect(f"{reverse('login')}?{urlencode({'next': request.get_full_path()})}")
+    cfg = carteira.config()
+    if not carteira.disponivel(ing, cfg)["apple"]:
+        raise Http404
+    resposta = HttpResponse(carteira.pkpass(ing, cfg), content_type="application/vnd.apple.pkpass")
+    resposta["Content-Disposition"] = f'attachment; filename="ingresso-{ing.codigo_curto}.pkpass"'
+    resposta["Cache-Control"] = "private, no-store"
+    return resposta
+
+
+def agenda_sessao(request, pk):
+    """Convite .ics da sessão (HU-045): público, como a página do evento; sem dados do pedido."""
+    St = Evento.Status
+    sessao = get_object_or_404(Sessao.objects.select_related("evento_local__evento", "evento_local__local"), pk=pk,
+                               evento_local__evento__publicado_em__isnull=False,
+                               evento_local__evento__status__in=[St.PUBLICADO, St.VENDAS_ENCERRADAS, St.REALIZADO, St.CANCELADO])
+    cancelar = not sessao.ativa or sessao.evento.status == St.CANCELADO
+    resposta = HttpResponse(agenda.ics([sessao], cancelar=cancelar), content_type="text/calendar; charset=utf-8")
+    resposta["Content-Disposition"] = f'attachment; filename="{sessao.evento.slug}-{sessao.pk}.ics"'
     return resposta
 
 

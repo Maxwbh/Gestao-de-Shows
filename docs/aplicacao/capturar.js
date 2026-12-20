@@ -570,6 +570,21 @@ const [base, saida] = process.argv.slice(2);
   await Promise.all([c.waitForNavigation(), c.click('.corrigir-participante button.botao')]);
   await c.locator('li:has-text("Ana Clara Souza Lima")').scrollIntoViewIfNeeded();
   await tela('APP-118-participante-corrigido');
+  // Carteira digital (HU-064) e agenda (HU-045): a Administradora cola o JSON da conta de serviço do Google
+  // (chave gerada só para o print); o ingresso mostra a Carteira e a agenda; depois as credenciais saem.
+  const { privateKey } = require('crypto').generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const contaServico = JSON.stringify({ client_email: 'carteira@expressar-demo.iam.gserviceaccount.com',
+    private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) });
+  await p.goto(base + '/painel/configuracoes/carteira-digital/');
+  await p.fill('#google_emissor_id', '3388000000022222222');
+  await p.fill('#google_json', contaServico);
+  await Promise.all([p.waitForNavigation(), p.click('button[value=google]')]);
+  await foto('APP-119-carteira-digital');
+  await c.goto(base + '/meus-ingressos/');
+  await Promise.all([c.waitForNavigation(), c.locator('li:has-text("Ana Clara Souza Lima") a.botao:has-text("Abrir ingresso")').first().click()]);
+  await tela('APP-120-ingresso-agenda-e-carteira');
+  await p.goto(base + '/painel/configuracoes/carteira-digital/');
+  await Promise.all([p.waitForNavigation(), p.click('button[value=remover-google]')]);
   // Mesmo nome e e-mail em dois ingressos: a tela pede confirmação; depois, a reserva é desfeita.
   await c.goto(base + '/');
   await c.click('text=Recital Infantil Expressar 2026');

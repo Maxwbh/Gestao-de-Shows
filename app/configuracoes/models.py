@@ -145,3 +145,33 @@ class ContaRecebimento(LinhaUnica):
                 name="cartao_so_no_c6",
             ),
         ]
+
+
+class CarteiraDigital(LinhaUnica):
+    """Credenciais da Carteira do Google e da Apple Wallet (HU-064). Configuração, não código.
+
+    Sem as credenciais de um lado, o botão dele não aparece. As chaves privadas ficam cifradas
+    (``TextoCifrado``), como o token da Cobranca-API; certificados públicos ficam em claro.
+    """
+
+    google_emissor_id = models.CharField(max_length=30, blank=True, help_text="Issuer ID do Google Pay & Wallet Console")
+    google_conta_servico = models.EmailField(blank=True, help_text="client_email da conta de serviço")
+    google_chave_privada = TextoCifrado(blank=True, help_text="private_key da conta de serviço (PEM)")
+    apple_pass_type_id = models.CharField(max_length=120, blank=True, help_text="pass.com.exemplo.ingressos")
+    apple_team_id = models.CharField(max_length=20, blank=True)
+    apple_certificado = models.TextField(blank=True, help_text="Certificado do Pass Type ID (PEM)")
+    apple_chave_privada = TextoCifrado(blank=True, help_text="Chave privada do certificado (PEM, sem senha)")
+    apple_wwdr = models.TextField(blank=True, help_text="Certificado intermediário WWDR da Apple (PEM)")
+
+    class Meta:
+        verbose_name_plural = "carteira digital"
+        constraints = [models.CheckConstraint(condition=Q(id=1), name="carteira_linha_unica")]
+
+    @property
+    def google_pronta(self):
+        return bool(self.google_emissor_id and self.google_conta_servico and self.google_chave_privada)
+
+    @property
+    def apple_pronta(self):
+        return bool(self.apple_pass_type_id and self.apple_team_id and self.apple_certificado and self.apple_chave_privada
+                    and self.apple_wwdr)

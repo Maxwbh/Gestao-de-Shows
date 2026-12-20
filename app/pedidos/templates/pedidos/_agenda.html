@@ -1,0 +1,5 @@
+{% load agenda_e_carteira %}{% agenda_links sessao as ag %}
+<p class="agenda-links"><span class="apoio">Adicionar à agenda:</span>
+  <a href="{{ ag.google }}" target="_blank" rel="noopener">Google Agenda<span class="oculto"> (abre em nova aba)</span></a>
+  <a href="{{ ag.outlook }}" target="_blank" rel="noopener">Outlook<span class="oculto"> (abre em nova aba)</span></a>
+  <a href="{{ ag.ics }}" download>Arquivo .ics<span class="oculto"> para Apple Calendário e outras agendas</span></a></p>

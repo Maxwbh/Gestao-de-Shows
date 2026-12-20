@@ -439,14 +439,14 @@ def _sessoes_txt(evento):
     return "\n".join(linhas) or "- a definir"
 
 
-def _enviar_a_todos(codigo, chave, evento, destinos, valores):
+def _enviar_a_todos(codigo, chave, evento, destinos, valores, anexos=()):
     from comunicacao.models import ModeloEmail
     from kits.servicos import _enviar, _modelo
 
     modelo = _modelo(ModeloEmail.Codigo(codigo), MODELOS[codigo])
     ok = 0
     for email, nome in destinos.items():
-        ok += _enviar(modelo, f"{chave}:{email}", email, {**valores, "nome": nome}, evento)
+        ok += _enviar(modelo, f"{chave}:{email}", email, {**valores, "nome": nome}, evento, anexos=anexos)
     return ok
 
 
@@ -455,11 +455,22 @@ def avisar_adiamento(adiamento_id):
     sessoes = [x.sessao for x in ad.sessoes.select_related("sessao")]
     valores = {"evento": ad.evento.nome, "motivo": ad.motivo, "sessoes": _sessoes_txt(ad.evento),
                "prazo": ad.prazo_reembolso_ate.strftime("%d/%m/%Y"), "link": settings.SITE_URL + reverse("pedidos:meus_ingressos")}
-    return _enviar_a_todos("evento_adiado", f"adiamento:{ad.pk}", ad.evento, destinatarios(ad.evento, sessoes), valores)
+    from pedidos import agenda
+
+    # O .ics com o mesmo identificador troca a data na agenda de quem já adicionou (HU-045).
+    convite = ("agenda.ics", agenda.ics(Sessao.objects.filter(pk__in=[s.pk for s in sessoes]).select_related(
+        "evento_local__evento", "evento_local__local").order_by("inicio")), "text/calendar; method=PUBLISH; charset=utf-8")
+    return _enviar_a_todos("evento_adiado", f"adiamento:{ad.pk}", ad.evento, destinatarios(ad.evento, sessoes), valores, [convite])
 
 
 def avisar_cancelamento(evento_id, destinos):
     evento = Evento.objects.get(pk=evento_id)
     motivo = f"\n\nMotivo: {evento.motivo_cancelamento}" if evento.motivo_cancelamento else ""
     valores = {"evento": evento.nome, "motivo": motivo, "link": settings.SITE_URL + reverse("pedidos:meus_ingressos")}
-    return _enviar_a_todos("evento_cancelado", f"cancelamento:{evento.pk}", evento, destinos, valores)
+    from pedidos import agenda
+
+    # METHOD:CANCEL com os mesmos identificadores apaga o compromisso da agenda (HU-045).
+    convite = ("agenda.ics", agenda.ics(Sessao.objects.filter(evento_local__evento=evento).select_related(
+        "evento_local__evento", "evento_local__local").order_by("inicio"), cancelar=True),
+        "text/calendar; method=CANCEL; charset=utf-8")
+    return _enviar_a_todos("evento_cancelado", f"cancelamento:{evento.pk}", evento, destinos, valores, [convite])

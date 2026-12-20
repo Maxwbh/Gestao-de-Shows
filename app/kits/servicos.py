@@ -468,7 +468,7 @@ def _preencher(texto, valores):
     return texto
 
 
-def _enviar(modelo, chave, para, valores, evento, pedido=None, usuario=None):
+def _enviar(modelo, chave, para, valores, evento, pedido=None, usuario=None, anexos=()):
     assunto = _preencher(modelo.assunto, valores)[:200]
     envio, _ = EnvioEmail.objects.get_or_create(
         chave_idempotencia=chave[:120],
@@ -479,7 +479,10 @@ def _enviar(modelo, chave, para, valores, evento, pedido=None, usuario=None):
         return True
     envio.tentativas += 1
     try:
-        EmailMessage(assunto, _preencher(modelo.corpo, valores), to=[para]).send()
+        mensagem = EmailMessage(assunto, _preencher(modelo.corpo, valores), to=[para])
+        for anexo in anexos:  # (nome, conteúdo, tipo): o .ics do adiamento e do cancelamento (HU-045)
+            mensagem.attach(*anexo)
+        mensagem.send()
     except Exception as erro:  # noqa: BLE001 — fica registrado; o worker de e-mails tenta de novo
         log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)
         envio.situacao, envio.erro = EnvioEmail.Situacao.FALHOU, f"{type(erro).__name__}: {erro}"[:2000]

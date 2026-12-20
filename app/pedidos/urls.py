@@ -22,4 +22,6 @@ urlpatterns = [
     path("meus-ingressos/", views.meus_ingressos, name="meus_ingressos"),
     path("ingresso/<str:codigo>/", views.ingresso, name="ingresso"),
     path("ingresso/<str:codigo>/pdf/", views.ingresso_pdf, name="ingresso_pdf"),
+    path("ingresso/<str:codigo>/carteira.pkpass", views.ingresso_carteira, name="ingresso_carteira"),
+    path("sessao/<int:pk>/agenda.ics", views.agenda_sessao, name="agenda_sessao"),
 ]

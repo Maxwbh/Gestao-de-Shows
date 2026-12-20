@@ -34,7 +34,7 @@
 {% if passadas %}
 <details class="sessoes-passadas"{% if not futuras %} open{% endif %}>
   <summary>Sessões passadas ({{ passadas|length }})</summary>
-  {% for g in passadas %}{% include "pedidos/_sessao_ingressos.html" %}{% endfor %}
+  {% for g in passadas %}{% include "pedidos/_sessao_ingressos.html" with passada=True %}{% endfor %}
 </details>
 {% endif %}
 
