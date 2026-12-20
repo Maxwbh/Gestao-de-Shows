@@ -75,14 +75,19 @@ def dados_novo_ingresso():
 
 # --- Link de acesso do e-mail (o participante pode não ter conta) ---
 
+def _sal_acesso(ingresso):
+    # O e-mail entra no sal: corrigido o e-mail (HU-061), o link enviado ao endereço antigo deixa de abrir.
+    return f"{SAL_ACESSO}:{ingresso.participante_email.strip().lower()}"
+
+
 def link_acesso(ingresso):
-    chave = signing.dumps(ingresso.pk, salt=SAL_ACESSO)
+    chave = signing.dumps(ingresso.pk, salt=_sal_acesso(ingresso))
     return f"{settings.SITE_URL}{reverse('pedidos:ingresso', args=[ingresso.codigo_curto])}?a={chave}"
 
 
 def acesso_valido(ingresso, chave):
     try:
-        return signing.loads(chave or "", salt=SAL_ACESSO) == ingresso.pk
+        return signing.loads(chave or "", salt=_sal_acesso(ingresso)) == ingresso.pk
     except signing.BadSignature:
         return False
 

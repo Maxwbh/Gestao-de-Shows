@@ -14,7 +14,8 @@ from tests.test_eventos import membro
 
 POL = TextoLegal.POLITICA_EVENTO
 REGRAS = {"reserva_minutos": "10", "prazo_pagamento_minutos": "30", "limite_ingressos_por_pedido": "4",
-          "prazo_arrependimento_dias": "10", "cancelamento_ate_horas_antes": "24"}
+          "prazo_arrependimento_dias": "10", "cancelamento_ate_horas_antes": "24",
+          "correcoes_por_ingresso": "1", "correcao_ate_horas_antes": "24"}
 
 
 class Regras(Comprador):
@@ -47,6 +48,15 @@ class Regras(Comprador):
         self.assertContains(r, "Escolha 5, 10, 15 ou 30 minutos.")
         self.assertContains(r, "De 1 a 20 ingressos.")
         self.assertEqual(RegrasVenda.objects.get_or_create(pk=1)[0].prazo_arrependimento_dias, 7)
+
+    def test_correcao_dos_participantes(self):  # HU-061
+        self.assertContains(self.client.get(self.url), "Correções por ingresso")
+        r = self.client.post(self.url, {**REGRAS, "correcoes_por_ingresso": "9", "correcao_ate_horas_antes": "999"})
+        self.assertContains(r, "De 0 a 5 correções.")
+        self.assertContains(r, "De 0 a 720 horas.")
+        self.client.post(self.url, {**REGRAS, "correcoes_por_ingresso": "2", "correcao_ate_horas_antes": "48"})
+        regras = RegrasVenda.objects.get(pk=1)
+        self.assertEqual((regras.correcoes_por_ingresso, regras.correcao_ate_horas_antes), (2, 48))
 
     def test_so_o_administrador(self):
         self.client.force_login(membro("paulo@expressar.test", Perfil.PRODUTOR))

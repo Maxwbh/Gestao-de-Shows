@@ -24,6 +24,7 @@
     <li class="cartao">
       <strong>{{ i.participante_nome }}</strong> · {{ i.tipo_entrada.nome }}{% if i.tipo_entrada.eh_meia_entrada %}<span class="apoio"> · levar comprovante de meia</span>{% endif %}<br>
       {# Pedido por pessoa (HU-059): para onde foi, se chegou e se a pessoa já abriu. #}
+      {% for h in i.correcoes_texto %}<span class="apoio pessoa-correcao">{{ h }}</span><br>{% endfor %}
       <span class="apoio pessoa-envio">{{ i.email_mascarado }}{% if i.envio_texto %} · E-mail: {{ i.envio_texto }}{% endif %}{% if i.aberto_texto %} · {{ i.aberto_texto }}{% endif %}</span><br>
       {% if i.situacao == "reembolsado" %}<span class="selo selo-cancelado">Cancelado · reembolsado</span>
       {% elif i.em_reembolso %}<span class="selo selo-participante-aguardando">Cancelamento em análise</span>
@@ -33,7 +34,10 @@
         <a class="botao" href="{% url 'pedidos:ingresso' i.ingresso.codigo_curto %}">Abrir ingresso</a>
         <a class="botao-secundario" href="{% url 'pedidos:ingresso_pdf' i.ingresso.codigo_curto %}">Baixar PDF</a>
       </span>
-      {% if i.reenviavel %}<form method="post" class="form-reenviar">{% csrf_token %}<button class="link" name="acao" value="reenviar-{{ i.ingresso.pk }}">Reenviar ingresso<span class="oculto"> de {{ i.participante_nome }}</span></button></form>{% endif %}
+      {% if i.reenviavel or i.corrigivel %}<span class="acoes-pessoa">
+        {% if i.reenviavel %}<form method="post" class="form-reenviar">{% csrf_token %}<button class="link" name="acao" value="reenviar-{{ i.ingresso.pk }}">Reenviar ingresso<span class="oculto"> de {{ i.participante_nome }}</span></button></form>{% endif %}
+        {% if i.corrigivel %}<a class="link-corrigir" href="{% url 'pedidos:corrigir' pedido.numero i.ingresso.pk %}">Corrigir dados<span class="oculto"> de {{ i.participante_nome }}</span></a>{% endif %}
+      </span>{% endif %}
       {% if i.email_falhou %}<p class="aviso aviso-warning email-falhou">Não conseguimos enviar o e-mail para {{ i.participante_email }}. {% if i.email_tentaremos %}Tentaremos enviar novamente em alguns minutos, sem você precisar fazer nada.{% else %}Não vamos tentar de novo: abra o ingresso aqui ou baixe o PDF e envie você mesmo.{% endif %}</p>{% endif %}
       {% elif i.ingresso.situacao == "usado" %}
       <span class="selo">Usado na entrada</span>

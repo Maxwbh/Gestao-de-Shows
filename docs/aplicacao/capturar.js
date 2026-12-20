@@ -563,6 +563,13 @@ const [base, saida] = process.argv.slice(2);
   await c.goto(base + '/meus-ingressos/');
   await Promise.all([c.waitForNavigation(), c.locator('li:has-text("Ana Clara Souza") a:has-text("Pedido #")').first().click()]);
   await tela('APP-115-pedido-por-pessoa');
+  // Corrigir dados do participante (HU-061): erro de digitação no nome da Ana Clara.
+  await Promise.all([c.waitForNavigation(), c.locator('li:has-text("Ana Clara Souza") a.link-corrigir').first().click()]);
+  await c.fill('#nome', 'Ana Clara Souza Lima');
+  await tela('APP-117-corrigir-participante');
+  await Promise.all([c.waitForNavigation(), c.click('.corrigir-participante button.botao')]);
+  await c.locator('li:has-text("Ana Clara Souza Lima")').scrollIntoViewIfNeeded();
+  await tela('APP-118-participante-corrigido');
   // Mesmo nome e e-mail em dois ingressos: a tela pede confirmação; depois, a reserva é desfeita.
   await c.goto(base + '/');
   await c.click('text=Recital Infantil Expressar 2026');

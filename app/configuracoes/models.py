@@ -54,6 +54,10 @@ class RegrasVenda(LinhaUnica):
     cupons_por_pedido = models.PositiveSmallIntegerField(
         default=1, help_text="Cupons promocionais por pedido (HU-132). Cupom de kit segue a HU-164."
     )
+    # Correção de nome e e-mail do participante pelo comprador (HU-061): quantas vezes por ingresso
+    # e até quantas horas antes da sessão. 0 correções desliga.
+    correcoes_por_ingresso = models.PositiveSmallIntegerField(default=1)
+    correcao_ate_horas_antes = models.PositiveSmallIntegerField(default=24)
 
     class Meta:
         verbose_name_plural = "regras de venda"

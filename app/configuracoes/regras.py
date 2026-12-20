@@ -10,7 +10,7 @@ from contas.equipe import auditar
 from .models import RegrasVenda
 
 CAMPOS = ("reserva_minutos", "prazo_pagamento_minutos", "limite_ingressos_por_pedido", "prazo_arrependimento_dias",
-          "cancelamento_ate_horas_antes")
+          "cancelamento_ate_horas_antes", "correcoes_por_ingresso", "correcao_ate_horas_antes")
 RESERVAS = (5, 10, 15, 30)
 PRAZOS_PAGAR = (10, 15, 30)
 
@@ -45,6 +45,10 @@ def validar(d):
         erros["prazo_arrependimento_dias"] = "No máximo 90 dias."
     if v["cancelamento_ate_horas_antes"] is None or v["cancelamento_ate_horas_antes"] > 720:
         erros["cancelamento_ate_horas_antes"] = "De 0 a 720 horas."
+    if v["correcoes_por_ingresso"] is None or v["correcoes_por_ingresso"] > 5:
+        erros["correcoes_por_ingresso"] = "De 0 a 5 correções."
+    if v["correcao_ate_horas_antes"] is None or v["correcao_ate_horas_antes"] > 720:
+        erros["correcao_ate_horas_antes"] = "De 0 a 720 horas."
     return v, erros
 
 

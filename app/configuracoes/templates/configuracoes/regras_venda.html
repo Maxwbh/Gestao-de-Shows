@@ -28,6 +28,15 @@
       <input id="cancelamento_ate_horas_antes" name="cancelamento_ate_horas_antes" value="{{ dados.cancelamento_ate_horas_antes }}" inputmode="numeric" maxlength="3" class="campo-curto" aria-describedby="ajuda-horas" {% if erros.cancelamento_ate_horas_antes %}aria-invalid="true"{% endif %}>
       {% if erros.cancelamento_ate_horas_antes %}<p class="erro">{{ erros.cancelamento_ate_horas_antes }}</p>{% else %}<small class="apoio" id="ajuda-horas">Dentro do arrependimento e até este limite, o reembolso sai sozinho; fora disso, vai para análise.</small>{% endif %}</div>
   </div>
+  <h2>Correção dos participantes</h2>
+  <div class="grade-2">
+    <div class="campo"><label for="correcoes_por_ingresso">Correções por ingresso *</label>
+      <input id="correcoes_por_ingresso" name="correcoes_por_ingresso" value="{{ dados.correcoes_por_ingresso }}" inputmode="numeric" maxlength="1" class="campo-curto" aria-describedby="ajuda-correcoes" {% if erros.correcoes_por_ingresso %}aria-invalid="true"{% endif %}>
+      {% if erros.correcoes_por_ingresso %}<p class="erro">{{ erros.correcoes_por_ingresso }}</p>{% else %}<small class="apoio" id="ajuda-correcoes">Quantas vezes o comprador corrige o nome e o e-mail de cada participante. 0 desliga.</small>{% endif %}</div>
+    <div class="campo"><label for="correcao_ate_horas_antes">Correção até (horas antes da sessão) *</label>
+      <input id="correcao_ate_horas_antes" name="correcao_ate_horas_antes" value="{{ dados.correcao_ate_horas_antes }}" inputmode="numeric" maxlength="3" class="campo-curto" aria-describedby="ajuda-correcao-horas" {% if erros.correcao_ate_horas_antes %}aria-invalid="true"{% endif %}>
+      {% if erros.correcao_ate_horas_antes %}<p class="erro">{{ erros.correcao_ate_horas_antes }}</p>{% else %}<small class="apoio" id="ajuda-correcao-horas">Só para erro de digitação da mesma pessoa. O QR Code não muda.</small>{% endif %}</div>
+  </div>
   <p class="apoio">O texto que o comprador aceita fica em <a href="{% url 'configuracoes:texto' 'politica' %}">Políticas e textos › Política padrão dos eventos</a>. Toda mudança fica na auditoria.</p>
   <div class="acoes"><span></span><button class="botao">Salvar</button></div>
 </form>

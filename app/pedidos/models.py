@@ -247,3 +247,22 @@ class Ingresso(ModeloBase):
             models.Index(fields=["sessao", "situacao"]),
             models.Index(fields=["situacao", "atualizado_em"], name="ingresso_emissao_pendente"),
         ]
+
+
+class CorrecaoParticipante(ModeloBase):
+    """Correção de nome e e-mail do participante pelo comprador (HU-061): o histórico do pedido.
+
+    Corrige a mesma pessoa (erro de digitação); o ingresso, o código e o QR continuam os mesmos.
+    Trocar por outra pessoa é transferência (HU-062)."""
+
+    ingresso = models.ForeignKey(Ingresso, on_delete=models.PROTECT, related_name="correcoes")
+    usuario = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, related_name="+")
+    nome_antes = models.CharField(max_length=150)
+    nome_depois = models.CharField(max_length=150)
+    email_antes = models.EmailField()
+    email_depois = models.EmailField()
+
+    class Meta:
+        verbose_name = "correção de participante"
+        verbose_name_plural = "correções de participante"
+        ordering = ["criado_em", "pk"]

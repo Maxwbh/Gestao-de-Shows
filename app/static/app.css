@@ -794,3 +794,7 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .comprado-por { margin: .15rem 0 .35rem; }
 .confirmar-para-ver form { margin-top: .5rem; }
 .confirmar-repetidos { border-left: 4px solid var(--ms-alerta); }
+/* Ações por pessoa no pedido: reenviar e corrigir dados (HU-059, HU-061). */
+.acoes-pessoa { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; align-items: center; margin-top: .35rem; }
+.acoes-pessoa .form-reenviar { margin: 0; }
+.pessoa-correcao { display: inline-block; font-size: .875rem; }

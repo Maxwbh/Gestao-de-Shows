@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Corrigir dados do participante — pedido #{{ pedido.numero }}{% endblock %}
+{% block conteudo %}
+<section class="cartao estreito corrigir-participante">
+  <p class="apoio"><a href="{% url 'pedidos:pedido' pedido.numero %}">← Pedido #{{ pedido.numero }}</a></p>
+  <h1>Corrigir dados do participante</h1>
+  <p class="apoio">{{ ing.sessao.evento.nome }} · {{ ing.sessao.inicio|date:"d/m/Y H:i" }} · código {{ ing.codigo_curto }}</p>
+  {# HU-061: só erro de digitação da mesma pessoa; o QR Code não muda. #}
+  <p class="aviso">Use para corrigir um erro de digitação da <strong>mesma pessoa</strong>. Trocar por outra pessoa não é possível. O ingresso e o QR Code continuam os mesmos.</p>
+  <p class="apoio">{% if restantes == 1 %}Resta 1 correção{% else %}Restam {{ restantes }} correções{% endif %} para este ingresso, até {{ ate }}.</p>
+  {% if erros.geral %}<p class="aviso aviso-error" role="alert">{{ erros.geral }}</p>{% endif %}
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="campo"><label for="nome">Nome do participante *</label>
+      <input id="nome" name="nome" value="{{ dados.nome }}" maxlength="150" autocomplete="off" {% if erros.nome %}aria-invalid="true" aria-describedby="erro-nome"{% endif %}>
+      {% if erros.nome %}<p class="erro" id="erro-nome">{{ erros.nome }}</p>{% endif %}</div>
+    <div class="campo"><label for="email">E-mail do participante *</label>
+      <input id="email" name="email" type="email" value="{{ dados.email }}" maxlength="254" autocomplete="off" aria-describedby="{% if erros.email %}erro-email{% else %}ajuda-email{% endif %}" {% if erros.email %}aria-invalid="true"{% endif %}>
+      {% if erros.email %}<p class="erro" id="erro-email">{{ erros.email }}</p>{% else %}<small class="apoio" id="ajuda-email">Se o e-mail mudar, o ingresso vai para o novo e-mail e o link enviado antes deixa de abrir.</small>{% endif %}</div>
+    <div class="linha-botoes">
+      <button class="botao">Salvar correção</button>
+      <a class="botao-secundario" href="{% url 'pedidos:pedido' pedido.numero %}">Voltar ao pedido</a>
+    </div>
+  </form>
+  {% if historico %}<h2>Correções anteriores</h2><ul class="apoio">{% for h in historico %}<li>{{ h }}</li>{% endfor %}</ul>{% endif %}
+</section>
+{% endblock %}

@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from comum import datas
 from comunicacao.models import EnvioEmail
 from eventos.models import Evento, Sessao
 from financeiro import reembolsos
@@ -20,7 +21,7 @@ from ingressos.models import TipoIngresso
 from pagamentos.cobranca_api import obter_api, simulacao_ligada
 
 from . import carrinho as cart
-from . import compra, emissao
+from . import compra, correcao, emissao
 from . import participantes as pessoas
 from .models import Ingresso, Pedido
 
@@ -311,8 +312,10 @@ def pedido(request, numero):
     linhas = _linhas(p)
     _marcar_email(p, linhas)
     _marcar_reembolso(p, linhas)
-    for i in linhas:  # pedido por pessoa: e-mail mascarado, envio e 1ª abertura (HU-059)
+    regras, agora = correcao.regras_atuais(), timezone.now()
+    for i in linhas:  # pedido por pessoa: e-mail mascarado, envio, 1ª abertura (HU-059) e correções (HU-061)
         pessoas.pessoa(i)
+        correcao.marcar(i, regras, agora)
     ativas = [i for i in linhas if i.situacao == "ativo"]
     prontos = sum(1 for i in ativas if getattr(i, "ingresso", None) and i.ingresso.situacao in ("disponivel", "usado", "cancelado"))
     sessoes = {}
@@ -321,6 +324,40 @@ def pedido(request, numero):
     return render(request, "pedidos/confirmado.html", {
         "pedido": p, "linhas": ativas, "grupos": list(sessoes.values()), "prontos": prontos, "emitindo": len(ativas) - prontos,
         "cancelavel": any(o.pode for o in reembolsos.opcoes(p, timezone.now())),
+    })
+
+
+@login_required
+def corrigir(request, numero, ingresso):
+    """Corrigir nome e e-mail do participante, para erro de digitação da mesma pessoa (HU-061)."""
+    p = _pedido(request, numero)
+    ing = get_object_or_404(Ingresso.objects.select_related("item__pedido", "sessao__evento_local__evento"),
+                            pk=ingresso, item__pedido=p)
+    regras = correcao.regras_atuais()
+    motivo = correcao.bloqueio(ing, regras, timezone.now(), ing.item_id in reembolsos._em_reembolso(p))
+    if motivo:
+        messages.error(request, motivo)
+        return redirect("pedidos:pedido", numero=numero)
+    dados, erros = {"nome": ing.participante_nome, "email": ing.participante_email}, {}
+    if request.method == "POST":
+        dados = correcao.ler(request.POST)
+        try:
+            feita, erros = correcao.corrigir(p, ing.pk, request.user, dados)
+        except correcao.CorrecaoRecusada as erro:
+            messages.error(request, str(erro))
+            return redirect("pedidos:pedido", numero=numero)
+        if feita:
+            if feita.email_antes.lower() != feita.email_depois:
+                messages.success(request, f"Dados corrigidos. O ingresso foi enviado para {pessoas._mascarar(feita.email_depois)}; "
+                                          "o link enviado antes deixou de abrir.")
+            else:
+                messages.success(request, f"Dados corrigidos. O ingresso com o nome novo foi enviado para "
+                                          f"{pessoas._mascarar(feita.email_depois)}.")
+            return redirect("pedidos:pedido", numero=numero)
+    fuso = ing.sessao.evento.fuso_horario
+    return render(request, "pedidos/corrigir.html", {
+        "pedido": p, "ing": ing, "dados": dados, "erros": erros, "restantes": correcao.restantes(ing, regras),
+        "ate": datas.exibir(correcao.prazo(ing, regras), fuso), "historico": correcao.historico(ing),
     })
 
 
