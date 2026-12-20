@@ -18,6 +18,7 @@ import io
 import logging
 import secrets
 from datetime import timedelta
+from urllib.parse import urlencode
 
 import segno
 from django.conf import settings
@@ -177,7 +178,7 @@ def pdf(ingresso):
 
 def _carregar(ingresso_id):
     return Ingresso.objects.select_related(
-        "sessao__evento_local__evento", "sessao__evento_local__local", "item__tipo_entrada", "item__pedido"
+        "sessao__evento_local__evento", "sessao__evento_local__local", "item__tipo_entrada", "item__pedido__comprador"
     ).get(pk=ingresso_id)
 
 
@@ -198,14 +199,29 @@ def emitir(ingresso_id):
         situacao="disponivel", emitido_em=timezone.now(), erro_emissao="") == 1
 
 
-# O mesmo texto da migração que criou o modelo (comunicacao 0003): é o "Restaurar texto padrão".
+# O mesmo texto das migrações do modelo (comunicacao 0003 e 0007): é o "Restaurar texto padrão".
 MODELO_CONFIRMACAO = {
     "nome": "Confirmação do pedido com ingresso", "assunto": "Seu ingresso: {evento} · {sessao}",
     "corpo": ("Olá, {nome}.\n\nSeu ingresso para {evento} está pronto.\n\nSessão: {sessao}\nAbertura dos portões: {abertura}\n"
               "Local: {local}\nTipo: {tipo}\nCódigo do ingresso: {codigo}\n\nAbra o ingresso pelo link abaixo antes de ir ao "
-              "evento. O PDF vai anexo, para imprimir ou abrir sem internet.\n{link_ingresso}\n{aviso_meia}\n"
+              "evento. O PDF vai anexo, para imprimir ou abrir sem internet.\n{link_ingresso}\n{aviso_meia}{aviso_conta}\n"
               "Pedido #{pedido}. Dúvidas? Responda este e-mail.\n"),
 }
+
+
+def aviso_conta(ingresso):
+    """Para quem ganhou o ingresso: criar conta ou entrar para vê-lo no site (HU-067). Vazio para o comprador."""
+    from contas.models import Usuario
+
+    email = ingresso.participante_email.strip().lower()
+    if email == ingresso.item.pedido.comprador.email.strip().lower():
+        return ""
+    meus = reverse("pedidos:meus_ingressos")
+    if Usuario.objects.filter(email__iexact=email).exists():
+        link = f"{settings.SITE_URL}{reverse('login')}?{urlencode({'next': meus})}"
+        return f"\nEntre na sua conta para ver o ingresso no site:\n{link}\n"
+    link = f"{settings.SITE_URL}{reverse('criar_conta')}?{urlencode({'email': email, 'next': meus})}"
+    return f"\nCrie sua conta com este e-mail para ver o ingresso no site:\n{link}\n"
 
 
 def _modelo():
@@ -230,7 +246,8 @@ def enviar(ingresso_id, chave="confirmacao"):
     modelo = _modelo()
     d = detalhes(ingresso)
     valores = {**d, "nome": d["participante"], "link_ingresso": link_acesso(ingresso),
-               "aviso_meia": "\nLeve o documento que comprova a meia-entrada.\n" if d["meia"] else ""}
+               "aviso_meia": "\nLeve o documento que comprova a meia-entrada.\n" if d["meia"] else "",
+               "aviso_conta": aviso_conta(ingresso)}
     assunto = _preencher(modelo.assunto, valores)[:200]
     envio, _ = EnvioEmail.objects.get_or_create(
         chave_idempotencia=f"ingresso:{ingresso.pk}:{chave}",

@@ -21,6 +21,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.formats import date_format
 
+from contas.clientes import mascarar_email
 from contas.cpf import mascarar, so_digitos
 from contas.models import Perfil
 from contas.permissoes import perfil_de
@@ -240,7 +241,8 @@ def buscar(sessao, termo, limite=20):
     termo = (termo or "").strip().lstrip("#")
     if len(termo) < 2:
         return []
-    filtro = Q(participante_nome__icontains=termo) | Q(codigo_curto__iexact=termo.replace("-", ""))
+    # Nome sem diferença de maiúsculas nem de acentos: "maria" acha Maria e Maria João (HU-059).
+    filtro = Q(participante_nome__unaccent__icontains=termo) | Q(codigo_curto__iexact=termo.replace("-", ""))
     digitos = so_digitos(termo)
     if digitos and digitos == termo.replace(".", "").replace("-", ""):
         if len(digitos) < 11:
@@ -251,7 +253,8 @@ def buscar(sessao, termo, limite=20):
           .exclude(situacao__in=[Ingresso.Situacao.EMITINDO, Ingresso.Situacao.FALHA_EMISSAO])
           .select_related("item__tipo_entrada", "item__pedido__comprador", "entrada")
           .order_by("participante_nome")[:limite])
-    return [{"ingresso": i, "cpf": mascarar(i.item.pedido.comprador.cpf or ""), "situacao": situacao_curta(i)} for i in qs]
+    return [{"ingresso": i, "cpf": mascarar(i.item.pedido.comprador.cpf or ""), "email": mascarar_email(i.participante_email),
+             "situacao": situacao_curta(i)} for i in qs]
 
 
 def situacao_curta(ingresso):

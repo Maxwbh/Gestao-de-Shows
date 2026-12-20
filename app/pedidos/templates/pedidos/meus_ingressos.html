@@ -2,6 +2,15 @@
 {% block titulo %}Meus ingressos — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <h1>Meus ingressos</h1>
+{% if confirmar_email %}
+<div class="aviso aviso-warning confirmar-para-ver" role="status">
+  <p>Há ingressos em seu nome comprados por outra pessoa. Confirme seu e-mail para ver os ingressos em seu nome.</p>
+  <form method="post" action="{% url 'reenviar_confirmacao' %}">{% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'pedidos:meus_ingressos' %}">
+    <button class="botao-secundario">Reenviar o link de confirmação</button>
+  </form>
+</div>
+{% endif %}
 {% for p, linhas in andamento %}
 <section class="cartao pedido-cartao pedido-andamento" aria-labelledby="p{{ p.numero }}">
   <div class="linha-titulo">
@@ -29,7 +38,7 @@
 </details>
 {% endif %}
 
-{% if not andamento and not futuras and not passadas %}
+{% if not andamento and not futuras and not passadas and not confirmar_email %}
 <section class="cartao">
   <p>Você ainda não tem ingressos.</p>
   <p><a class="botao" href="{% url 'inicio' %}">Ver eventos</a></p>

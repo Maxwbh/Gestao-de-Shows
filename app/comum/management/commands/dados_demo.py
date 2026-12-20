@@ -194,6 +194,8 @@ class Command(BaseCommand):
 
         Usuario.objects.create_user("maria@exemplo.test", SENHA, nome="Maria Souza", cpf="52998224725",
                                     celular="31987654321", email_confirmado_em=timezone.now())
+        # Participante que ganha um ingresso da Maria nos prints e o vê na própria conta (HU-067).
+        Usuario.objects.create_user("anaclara@exemplo.test", SENHA, nome="Ana Clara Souza", email_confirmado_em=timezone.now())
 
         reembolsos_demo(mostra, ana)
         emails_demo(mostra, ana)

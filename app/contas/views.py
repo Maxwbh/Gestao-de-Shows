@@ -85,7 +85,8 @@ class Entrar(auth.LoginView):
 
 def criar_conta(request):
     """B04: cadastro do comprador. Entra na hora e envia o link de confirmação (HU-001)."""
-    form = CriarContaForm(request.POST or None)
+    # Vindo do e-mail do ingresso, o cadastro já chega com o e-mail do participante (HU-067).
+    form = CriarContaForm(request.POST or None, initial={"email": request.GET.get("email", "")[:254]})
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         with transaction.atomic():

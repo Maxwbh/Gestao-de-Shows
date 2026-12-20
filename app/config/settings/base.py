@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # unaccent: a busca da portaria ignora acentos ("joao" acha "João", HU-059).
+    "django.contrib.postgres",
     *MODULOS,
 ]
 

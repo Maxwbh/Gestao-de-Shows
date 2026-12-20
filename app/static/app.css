@@ -787,3 +787,10 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .regerar-confirmar h4, .regerar-confirmar ul { margin: 0; }
 .regerar-confirmar textarea { font: inherit; }
 .regerar-confirmar .acoes-formulario { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Pedido por pessoa (HU-059) e ingressos em meu nome (HU-067) */
+.pessoa-envio { display: inline-block; margin: .15rem 0 .35rem; }
+.form-reenviar { margin: .35rem 0 0; }
+.comprado-por { margin: .15rem 0 .35rem; }
+.confirmar-para-ver form { margin-top: .5rem; }
+.confirmar-repetidos { border-left: 4px solid var(--ms-alerta); }

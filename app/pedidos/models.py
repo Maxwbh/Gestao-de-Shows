@@ -239,6 +239,8 @@ class Ingresso(ModeloBase):
     tentativas_emissao = models.PositiveSmallIntegerField(default=0)
     erro_emissao = models.TextField(blank=True)
     cancelado_em = models.DateTimeField(null=True, blank=True)
+    # 1ª vez que o participante abriu o ingresso, pelo link do e-mail ou pela conta (HU-059).
+    aberto_em = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         indexes = [

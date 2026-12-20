@@ -196,7 +196,7 @@ class IngressoParaEntrada(Pago):
         self.assertContains(tela, "Próximas sessões")
         self.assertContains(tela, 'class="cartao sessao-ingressos"', count=1)
         self.assertContains(tela, "3 ingressos")
-        self.assertContains(tela, f"Pedido #{self.pedido.numero} · Confirmado", count=3)
+        self.assertContains(tela, f"Pedido #{self.pedido.numero}</a> · Confirmado", count=3)
         self.assertNotContains(tela, "Sessões passadas")
         self.assertLess(html.index("Festival Expressar 2026"), html.index("Abrir ingresso"))
         Sessao.objects.filter(pk=self.sessao.pk).update(inicio=timezone.now() - timedelta(days=1))

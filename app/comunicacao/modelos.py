@@ -30,6 +30,8 @@ VARIAVEIS = {
     "pedido": ("Número do pedido", "100245"),
     "link_ingresso": ("Link do ingresso do participante", "https://ingressos.exemplo/ingresso/K7P2QX/"),
     "aviso_meia": ("Lembrete do documento da meia-entrada (vazio se não for meia)", "\nLeve o documento que comprova a meia-entrada.\n"),
+    "aviso_conta": ("Convite para criar conta ou entrar e ver o ingresso no site (vazio para o comprador)",
+                    "\nCrie sua conta com este e-mail para ver o ingresso no site:\nhttps://ingressos.exemplo/criar-conta/\n"),
     "link": ("Link da página (evento, compra ou Meus ingressos)", "https://ingressos.exemplo/e/festival-expressar-2026/"),
     "kit": ("Nome do kit", "Kit Família"),
     "cupons": ("Cupons e usos", "- KITFAM01: 100% · 5 usos"),
@@ -90,7 +92,8 @@ def _padroes():
 
 AGENDADA = ["nome", "evento", "data", "local", "link_ingresso", "pedido"]
 VARIAVEIS_DO_TIPO = {
-    C.CONFIRMACAO_PEDIDO: ["nome", "evento", "sessao", "abertura", "local", "tipo", "codigo", "pedido", "link_ingresso", "aviso_meia"],
+    C.CONFIRMACAO_PEDIDO: ["nome", "evento", "sessao", "abertura", "local", "tipo", "codigo", "pedido", "link_ingresso", "aviso_meia",
+                           "aviso_conta"],
     C.AGUARDANDO_PAGAMENTO: ["nome", "evento", "pedido", "link", "validade"],
     C.PIX_EXPIRADO: ["nome", "evento", "pedido", "link"],
     C.BOLETO_EMITIDO: ["nome", "evento", "pedido", "linha_digitavel"],

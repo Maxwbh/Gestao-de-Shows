@@ -37,7 +37,7 @@
     {% for a in achados %}
     <li><a href="?q={{ termo|urlencode }}&amp;ingresso={{ a.ingresso.pk }}">
       <strong>{{ a.ingresso.participante_nome }}</strong>
-      <small class="apoio">{{ a.ingresso.item.tipo_entrada.nome }} · pedido #{{ a.ingresso.item.pedido.numero }}{% if a.cpf %} · CPF {{ a.cpf }}{% endif %}</small>
+      <small class="apoio">{{ a.ingresso.item.tipo_entrada.nome }} · {{ a.email }} · código {{ a.ingresso.codigo_curto }} · pedido #{{ a.ingresso.item.pedido.numero }}{% if a.cpf %} · CPF {{ a.cpf }}{% endif %}</small>
       <small>{{ a.situacao }}</small>
     </a></li>
     {% endfor %}

@@ -21,6 +21,7 @@ from pagamentos import servicos as pagamentos
 from pagamentos.models import Cobranca
 
 from . import carrinho as cart
+from . import participantes
 from .models import AceitePolitica, Carrinho, ItemCarrinho, Pedido
 from .servicos import ItemCompra, LimitePorPedido, MeiasEsgotadas, SemLugar, reservar_pedido
 
@@ -158,6 +159,8 @@ def ler_participantes(pedido, dados):
         email = dados.get(f"email-{item.pk}", "").strip().lower()
         if not nome:
             erros[f"nome-{item.pk}"] = "Informe o nome do participante."
+        elif participantes.letras(nome) < 2:
+            erros[f"nome-{item.pk}"] = "Informe pelo menos 2 letras no nome."
         if not email:
             erros[f"email-{item.pk}"] = "Informe o e-mail do participante."
         else:
@@ -166,6 +169,10 @@ def ler_participantes(pedido, dados):
             except ValidationError:
                 erros[f"email-{item.pk}"] = "E-mail inválido."
         valores[item.pk] = (nome, email)
+    # Mesmo nome e e-mail em dois ingressos: provável erro de digitação; segue com a confirmação (HU-059).
+    _mesmo_email, iguais = participantes.repetidos(list(valores.values()))
+    if iguais and not erros and not dados.get("confirmar-repetidos"):
+        erros["repetidos"] = participantes.texto_iguais(iguais)
     for _evento, versao in politicas(pedido):
         if not dados.get(f"politica-{versao.pk}"):
             erros[f"politica-{versao.pk}"] = "Marque o aceite desta política."

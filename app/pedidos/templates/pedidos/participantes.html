@@ -51,6 +51,16 @@
       </section>
       {% endfor %}
 
+      {% if erros.repetidos %}
+      <section class="cartao confirmar-repetidos" aria-labelledby="confirmar-repetidos-titulo">
+        <h2 id="confirmar-repetidos-titulo">Mesma pessoa mais de uma vez?</h2>
+        <p>{{ erros.repetidos }}</p>
+        <label class="opcao"><input type="checkbox" id="confirmar-repetidos" name="confirmar-repetidos" value="1" aria-describedby="confirmar-repetidos-apoio">
+          Sim, é a mesma pessoa; pode seguir</label>
+        <p class="apoio" id="confirmar-repetidos-apoio">Se foi engano, corrija o nome ou o e-mail do ingresso acima. Cada ingresso é um lugar na sessão.</p>
+      </section>
+      {% endif %}
+
       {# Ação principal depois do aceite, na ordem de leitura e de teclado; no celular, junto ao total. #}
       <div class="cartao acao-final">
         <p class="acao-final-total"><span>Total</span> <strong>R$ {{ pedido.total|floatformat:"2g" }}</strong></p>

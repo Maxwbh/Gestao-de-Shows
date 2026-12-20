@@ -7,7 +7,8 @@
     {% for i in g.itens %}
     <li>
       <strong>{{ i.participante_nome|default:"Participante a informar" }}</strong> · {{ i.tipo_entrada.nome }}<br>
-      <span class="apoio">Pedido #{{ i.pedido.numero }} · {% if i.pedido.situacao == "confirmado" or i.pedido.situacao == "parcial" %}Confirmado{% else %}{{ i.pedido.get_situacao_display }}{% endif %}</span>
+      {% if i.de_outro %}<span class="selo selo-info comprado-por">Comprado por {{ i.comprado_por }}</span>
+      {% else %}<span class="apoio"><a href="{% url 'pedidos:pedido' i.pedido.numero %}">Pedido #{{ i.pedido.numero }}</a> · {% if i.pedido.situacao == "confirmado" or i.pedido.situacao == "parcial" %}Confirmado{% else %}{{ i.pedido.get_situacao_display }}{% endif %}</span>{% endif %}
       {% if i.situacao == "reembolsado" %}<span class="selo selo-cancelado">Cancelado · reembolsado</span>
       {% elif i.pedido.situacao == "confirmado" or i.pedido.situacao == "parcial" %}
         {% if i.ingresso.situacao == "disponivel" or i.ingresso.situacao == "usado" %}

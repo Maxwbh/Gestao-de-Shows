@@ -21,6 +21,7 @@ from pagamentos.cobranca_api import obter_api, simulacao_ligada
 
 from . import carrinho as cart
 from . import compra, emissao
+from . import participantes as pessoas
 from .models import Ingresso, Pedido
 
 PASSOS = ("Ingressos", "Participantes", "Pagamento")
@@ -159,6 +160,10 @@ def participantes(request, numero):
         valores, erros = compra.ler_participantes(pedido, request.POST)
         if not erros:
             compra.salvar_participantes(pedido, valores, [v for _, v in politicas], request.META.get("REMOTE_ADDR"), timezone.now())
+            # E-mail repetido é permitido (criança com o e-mail do responsável); só avisa (HU-059).
+            mesmo_email, _iguais = pessoas.repetidos([valores[i.pk] for i in linhas])
+            for texto in pessoas.texto_mesmo_email(mesmo_email):
+                messages.info(request, texto)
             return redirect("pedidos:pagamento", numero=numero)
         for linha in linhas:
             linha.participante_nome, linha.participante_email = valores[linha.pk]
@@ -175,6 +180,8 @@ def participantes(request, numero):
             resumo_erros.append((f"nome-{linha.pk}", f"Informe o nome do participante do ingresso {n}"))
         if linha.erro_email:
             resumo_erros.append((f"email-{linha.pk}", f"Confira o e-mail do participante do ingresso {n}"))
+    if erros.get("repetidos"):
+        resumo_erros.append(("confirmar-repetidos", "Confirme os ingressos com o mesmo nome e e-mail"))
     politicas = [(e, v, v.pk in marcadas, erros.get(f"politica-{v.pk}")) for e, v in politicas]
     resumo_erros += [(f"politica-{v.pk}", f"Marque o aceite da política de {e.nome}") for e, v, _m, erro in politicas if erro]
     return render(request, "pedidos/participantes.html", {
@@ -287,6 +294,15 @@ def pedido(request, numero):
         if compra.refazer(p):
             messages.success(request, "Os ingressos voltaram ao carrinho. Confira e continue.")
         return redirect("pedidos:carrinho")
+    acao = request.POST.get("acao", "") if request.method == "POST" else ""
+    if acao.startswith("reenviar-") and acao[9:].isdigit():
+        try:
+            ing = pessoas.reenviar(p, int(acao[9:]))
+        except pessoas.ReenvioRecusado as erro:
+            messages.error(request, str(erro))
+        else:
+            messages.success(request, f"Ingresso de {ing.participante_nome} reenviado para {pessoas._mascarar(ing.participante_email)}.")
+        return redirect("pedidos:pedido", numero=numero)
     if p.situacao in compra.ABERTOS:
         return redirect("pedidos:pagamento" if p.situacao == Pedido.Situacao.AGUARDANDO_PAGAMENTO else "pedidos:participantes",
                         numero=numero)
@@ -295,8 +311,10 @@ def pedido(request, numero):
     linhas = _linhas(p)
     _marcar_email(p, linhas)
     _marcar_reembolso(p, linhas)
+    for i in linhas:  # pedido por pessoa: e-mail mascarado, envio e 1ª abertura (HU-059)
+        pessoas.pessoa(i)
     ativas = [i for i in linhas if i.situacao == "ativo"]
-    prontos = sum(1 for i in ativas if getattr(i, "ingresso", None) and i.ingresso.situacao == "disponivel")
+    prontos = sum(1 for i in ativas if getattr(i, "ingresso", None) and i.ingresso.situacao in ("disponivel", "usado", "cancelado"))
     sessoes = {}
     for i in linhas:  # agrupado por sessão, na ordem da compra
         sessoes.setdefault(i.sessao_id, {"sessao": i.sessao, "itens": []})["itens"].append(i)
@@ -336,15 +354,22 @@ def meus_ingressos(request):
         for linha in linhas:
             g = grupos.setdefault(linha.sessao_id, {"sessao": linha.sessao, "itens": []})
             g["itens"].append(linha)
+    # Ingressos que outras pessoas compraram para o e-mail confirmado desta conta (HU-067).
+    for ing in pessoas.em_meu_nome(request.user).select_related(
+            "item__pedido__comprador", "item__tipo_entrada", "sessao__evento_local__evento", "sessao__evento_local__local"):
+        linha = ing.item
+        linha.de_outro, linha.comprado_por = True, pessoas.primeiro_nome(linha.pedido.comprador.nome)
+        grupos.setdefault(linha.sessao_id, {"sessao": ing.sessao, "itens": []})["itens"].append(linha)
     futuras = sorted((g for g in grupos.values() if g["sessao"].inicio >= agora), key=lambda g: g["sessao"].inicio)
     passadas = sorted((g for g in grupos.values() if g["sessao"].inicio < agora), key=lambda g: g["sessao"].inicio, reverse=True)
     for g in futuras + passadas:
         g["itens"].sort(key=lambda i: (i.pedido.criado_em, i.pk))
-    return render(request, "pedidos/meus_ingressos.html", {"andamento": andamento, "futuras": futuras, "passadas": passadas})
+    return render(request, "pedidos/meus_ingressos.html", {"andamento": andamento, "futuras": futuras, "passadas": passadas,
+                                                          "confirmar_email": pessoas.aguardando_confirmacao(request.user)})
 
 
 def _ingresso(request, codigo):
-    """O comprador logado ou quem tem o link do e-mail (participante sem conta) (HU-056)."""
+    """O comprador logado, o participante logado com o e-mail confirmado (HU-067) ou quem tem o link do e-mail (HU-056)."""
     ingresso = Ingresso.objects.select_related(
         "item__pedido__comprador", "item__tipo_entrada", "sessao__evento_local__evento", "sessao__evento_local__local",
     ).filter(codigo_curto=codigo).first()
@@ -352,10 +377,15 @@ def _ingresso(request, codigo):
         raise Http404
     chave = request.GET.get("a", "")
     dono = request.user.is_authenticated and ingresso.item.pedido.comprador_id == request.user.pk
-    if not dono and not emissao.acesso_valido(ingresso, chave):
+    participante = pessoas.e_participante(request.user, ingresso)
+    pelo_link = emissao.acesso_valido(ingresso, chave)
+    if not dono and not participante and not pelo_link:
         if not request.user.is_authenticated:
             return None, chave, False
         raise Http404
+    # 1ª abertura pelo participante: pelo link do e-mail ou pela própria conta; a do comprador não conta (HU-059).
+    if participante or (pelo_link and not dono):
+        pessoas.registrar_abertura(ingresso)
     return ingresso, chave, dono
 
 
@@ -373,6 +403,8 @@ def ingresso(request, codigo):
         "ing": ing, "d": emissao.detalhes(ing), "situacao": emissao.situacao_texto(ing), "qr": qr, "chave": chave,
         "posicao": pos + 1, "total": len(irmaos), "anterior": irmaos[pos - 1] if pos else None,
         "proximo": irmaos[pos + 1] if pos + 1 < len(irmaos) else None, "dono": dono,
+        "comprado_por": "" if dono else pessoas.primeiro_nome(ing.item.pedido.comprador.nome),
+        "na_conta": request.user.is_authenticated,
     })
 
 

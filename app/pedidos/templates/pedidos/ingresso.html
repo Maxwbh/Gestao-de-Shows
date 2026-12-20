@@ -25,13 +25,14 @@
     <dt>Tipo</dt><dd>{{ d.tipo }}</dd>
     <dt>Abertura dos portões</dt><dd>{{ d.abertura }}</dd>
     <dt>Local</dt><dd>{{ d.local }}</dd>
-    <dt>Pedido</dt><dd>#{{ d.pedido }}</dd>
+    {% if dono %}<dt>Pedido</dt><dd>#{{ d.pedido }}</dd>{% endif %}
   </dl>
+  {% if comprado_por %}<p class="apoio ingresso-comprado-por">Comprado por {{ comprado_por }}. Para cancelar ou trocar, fale com quem comprou.</p>{% endif %}
   {% if d.meia %}<p class="aviso aviso-warning">Leve o documento que comprova a meia-entrada.</p>{% endif %}
   {% if qr %}
   <p><a class="botao botao-largo" href="{% url 'pedidos:ingresso_pdf' d.codigo %}{% if chave %}?a={{ chave|urlencode }}{% endif %}">Baixar PDF</a></p>
   <p class="apoio">Baixe o PDF para abrir sem internet. A primeira leitura do QR Code na portaria vale; não compartilhe.</p>
   {% endif %}
-  {% if dono %}<p><a href="{% url 'pedidos:meus_ingressos' %}">Voltar para Meus ingressos</a></p>{% endif %}
+  {% if na_conta %}<p><a href="{% url 'pedidos:meus_ingressos' %}">Voltar para Meus ingressos</a></p>{% endif %}
 </article>
 {% endblock %}

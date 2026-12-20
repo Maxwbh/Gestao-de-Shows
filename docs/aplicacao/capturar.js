@@ -550,6 +550,34 @@ const [base, saida] = process.argv.slice(2);
   await c.goto(base + '/meus-kits/');
   await tela('APP-112-meus-kits-regerado');
 
+  // Ingressos em meu nome (HU-067): a Ana Clara ganhou da Maria um ingresso da Mostra e entra com o e-mail confirmado.
+  const anaClara = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
+  await anaClara.goto(base + '/entrar/?next=/meus-ingressos/');
+  await anaClara.fill('#id_username', 'anaclara@exemplo.test');
+  await anaClara.fill('#id_password', 'senha-demo-123');
+  await Promise.all([anaClara.waitForNavigation(), anaClara.click('button[type=submit]')]);
+  await anaClara.screenshot({ path: `${saida}/APP-113-ingressos-em-meu-nome.png`, fullPage: true });
+  await Promise.all([anaClara.waitForNavigation(), anaClara.locator('a.botao:has-text("Abrir ingresso")').first().click()]);
+  await anaClara.screenshot({ path: `${saida}/APP-114-ingresso-da-participante.png`, fullPage: true });
+  // Pedido por pessoa (HU-059): a Maria vê para onde foi cada ingresso, se chegou e quem já abriu.
+  await c.goto(base + '/meus-ingressos/');
+  await Promise.all([c.waitForNavigation(), c.locator('li:has-text("Ana Clara Souza") a:has-text("Pedido #")').first().click()]);
+  await tela('APP-115-pedido-por-pessoa');
+  // Mesmo nome e e-mail em dois ingressos: a tela pede confirmação; depois, a reserva é desfeita.
+  await c.goto(base + '/');
+  await c.click('text=Recital Infantil Expressar 2026');
+  await c.locator('.linha-qtd input').nth(0).fill('2');
+  await c.locator('.linha-qtd input').nth(0).press('Tab');
+  await c.waitForFunction(() => /2 ingressos/.test(document.querySelector('.quadro-compra button.botao-largo').textContent));
+  await Promise.all([c.waitForNavigation(), c.click('.quadro-compra button.botao-largo')]);
+  await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
+  await c.locator('input[name^=nome-]').nth(1).fill('Maria Souza');
+  await c.locator('input[name^=email-]').nth(1).fill('Maria@Exemplo.test');
+  await c.check('input[name^=politica-]');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await tela('APP-116-mesma-pessoa-duas-vezes');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=voltar]')]);
+
   // Status, adiar e cancelar evento (HU-011, HU-017, HU-018).
   await p.goto(`${base}/painel/eventos/${festival}/painel/situacao/`);
   await foto('APP-86-status-do-evento');
