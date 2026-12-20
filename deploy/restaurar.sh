@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
 # Restaura um backup. APAGA o banco atual (e a mídia, se informada).
 # Uso: ./restaurar.sh /var/backups/gestao-shows/banco-AAAAMMDD-HHMMSS.dump [midia-AAAAMMDD-HHMMSS.tar.gz]
 set -euo pipefail

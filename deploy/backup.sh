@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
 # Cópia do banco (pg_dump) e da mídia, guardada por BACKUP_DIAS dias. Rode todo dia pelo cron.
 set -euo pipefail
 cd "$(dirname "$0")"

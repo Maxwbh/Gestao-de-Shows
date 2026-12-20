@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
 # Publica uma versão: baixa o código, reconstrói a imagem, faz backup, migra o banco e reinicia.
 # Uso: ./deploy.sh [branch ou tag]   (padrão: main)
 set -euo pipefail
