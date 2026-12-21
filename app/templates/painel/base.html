@@ -2,7 +2,7 @@
 {% load static %}
 {% block topo %}
 <header class="topo topo-painel">
-  {% include "_marca.html" with destino="eventos:lista" area="Painel da produtora" %}
+  {% include "_marca.html" with destino=inicio_painel|default:"eventos:lista" area="Painel da produtora" %}
   <nav aria-label="Conta">
     <a href="{% url 'inicio' %}" target="_blank" rel="noopener">Ver o site<span class="oculto"> (abre em nova aba)</span></a>
     <span class="apoio">{{ user.nome }}</span>
@@ -13,11 +13,13 @@
 {% block corpo %}
 <div class="painel">
   <nav class="menu-lateral" aria-label="Painel">
+    {% if pode_eventos %}
     <p class="menu-titulo">Eventos</p>
     <a href="{% url 'eventos:lista' %}" {% if menu == "eventos" %}aria-current="page"{% endif %}>{% include "icones/calendar.html" %}Meus eventos</a>
-    <a href="{% url 'portaria:lista' %}">{% include "icones/scan-line.html" %}Portaria</a>
+    {% if pode_checkin %}<a href="{% url 'portaria:lista' %}">{% include "icones/scan-line.html" %}Portaria</a>{% endif %}
     {% if pode_bilheteria %}<a href="{% url 'bilheteria:lista' %}">{% include "icones/ticket.html" %}Bilheteria</a>{% endif %}
     <a href="{% url 'cupons:lista' %}" {% if menu == "cupons" %}aria-current="page"{% endif %}>{% include "icones/tag.html" %}Cupons</a>
+    {% endif %}
     {% if pode_reembolsos %}
     <p class="menu-titulo">Financeiro</p>
     <a href="{% url 'financeiro:recebimentos' %}" {% if menu == "recebimentos" %}aria-current="page"{% endif %}>{% include "icones/banknote.html" %}Recebimentos</a>
@@ -27,9 +29,11 @@
     {% endif %}
     <p class="menu-titulo">Cadastros</p>
     {% if pode_reembolsos %}<a href="{% url 'cadastros:clientes' %}" {% if menu == "clientes" %}aria-current="page"{% endif %}>{% include "icones/user-search.html" %}Clientes e pedidos</a>{% endif %}
+    {% if pode_eventos %}
     <a href="{% url 'cadastros:locais' %}" {% if menu == "locais" %}aria-current="page"{% endif %}>{% include "icones/map-pin.html" %}Locais</a>
-    {% if pode_eventos %}<a href="{% url 'incentivo:entidades' %}" {% if menu == "entidades" %}aria-current="page"{% endif %}>{% include "icones/school.html" %}Entidades</a>{% endif %}
+    <a href="{% url 'incentivo:entidades' %}" {% if menu == "entidades" %}aria-current="page"{% endif %}>{% include "icones/school.html" %}Entidades</a>
     <a href="{% url 'cadastros:emails' %}" {% if menu == "emails" %}aria-current="page"{% endif %}>{% include "icones/mail.html" %}Modelos de e-mail</a>
+    {% endif %}
     {% if pode_configuracoes %}
     <p class="menu-titulo">Configurações</p>
     <a href="{% url 'configuracoes:produtora' %}" {% if menu == "produtora" %}aria-current="page"{% endif %}>{% include "icones/building.html" %}Produtora</a>

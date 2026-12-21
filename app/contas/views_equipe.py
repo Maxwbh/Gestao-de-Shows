@@ -10,7 +10,7 @@ from eventos.models import Evento
 
 from . import equipe
 from .models import ConviteEquipe, MembroEquipe, Perfil, Usuario
-from .permissoes import exige
+from .permissoes import INICIO, exige
 
 
 def _eventos():
@@ -89,9 +89,7 @@ def convite_acao(request, pk):
 
 
 def _destino(membro):
-    if membro.perfil == Perfil.BILHETERIA:
-        return "bilheteria:lista"
-    return "portaria:lista" if membro.perfil == Perfil.PORTARIA else "eventos:lista"
+    return INICIO[Perfil(membro.perfil)]
 
 
 def aceitar_convite(request, token):

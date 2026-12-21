@@ -2,7 +2,7 @@
 <div class="evento-topo">
   <div class="evento-topo-linha">
     <div>
-      <p class="trilha"><a href="{% url 'eventos:lista' %}">Meus eventos</a> ›</p>
+      <p class="trilha">{% if pode_editar %}<a href="{% url 'eventos:lista' %}">Meus eventos</a>{% else %}<a href="{% url 'financeiro:recebimentos' %}?evento={{ evento.pk }}">Recebimentos</a>{% endif %} ›</p>
       <h1>{{ evento.nome }} <span class="selo selo-{{ evento.status }}">{{ evento.get_status_display }}</span></h1>
     </div>
     <div class="evento-topo-acoes">

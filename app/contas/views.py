@@ -69,15 +69,11 @@ class Entrar(auth.LoginView):
     template_name = "registration/login.html"
 
     def get_default_redirect_url(self):
-        """Sem ?next: a Portaria vai direto para a tela de check-in (P04)."""
-        from .models import Perfil
-        from .permissoes import perfil_de
+        """Sem ?next: a equipe vai para a tela do seu perfil (a Portaria, direto ao check-in, P04); o comprador, à vitrine."""
+        from .permissoes import inicio_da_equipe
 
-        if perfil_de(self.request.user) == Perfil.PORTARIA:
-            return resolve_url("portaria:lista")
-        if perfil_de(self.request.user) == Perfil.BILHETERIA:
-            return resolve_url("bilheteria:lista")
-        return super().get_default_redirect_url()
+        inicio = inicio_da_equipe(self.request.user)
+        return resolve_url(inicio) if inicio else super().get_default_redirect_url()
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)

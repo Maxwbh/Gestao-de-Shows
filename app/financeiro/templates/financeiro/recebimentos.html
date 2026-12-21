@@ -35,6 +35,8 @@
 <nav class="abas" aria-label="Financeiro do evento">
   {% for chave, rotulo in abas %}<a href="?evento={{ evento.pk }}&aba={{ chave }}{% if form.de %}&de={{ form.de|urlencode }}{% endif %}{% if form.ate %}&ate={{ form.ate|urlencode }}{% endif %}" {% if chave == aba %}aria-current="page"{% endif %}>{{ rotulo }}</a>{% endfor %}
   <a href="{% url 'financeiro:reembolsos' %}?f=todos&evento={{ evento.pk }}">Reembolsos</a>
+  <a href="{% url 'eventos:participantes' evento.pk %}">Participantes</a>
+  <a href="{% url 'eventos:bordero' evento.pk %}">Borderô</a>
 </nav>
 <p class="apoio">Período: {{ periodo.texto }}.</p>
 

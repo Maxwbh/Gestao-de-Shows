@@ -36,6 +36,17 @@ def perfil_de(usuario):
     return Perfil(membro.perfil) if membro else None
 
 
+# Primeira tela de cada perfil depois do login e do aceite do convite.
+INICIO = {Perfil.ADMINISTRADOR: "eventos:lista", Perfil.PRODUTOR: "eventos:lista", Perfil.FINANCEIRO: "financeiro:recebimentos",
+          Perfil.PORTARIA: "portaria:lista", Perfil.BILHETERIA: "bilheteria:lista"}
+
+
+def inicio_da_equipe(usuario):
+    """Nome da rota da tela inicial do perfil, ou None para quem não é da equipe."""
+    perfil = perfil_de(usuario)
+    return INICIO.get(perfil) if perfil else None
+
+
 def pode(usuario, acao):
     return perfil_de(usuario) in ACOES[acao]
 
