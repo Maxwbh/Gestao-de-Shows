@@ -4,6 +4,12 @@
 
 **Como** administrador, **quero** cadastrar as regras de cada lei de incentivo, **para** que o evento incentivado siga os percentuais, tetos e obrigações daquela lei sem depender de alteração no sistema.
 
+<!-- app -->
+**Na aplicação** (21/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Configurações › Regras de incentivo`, só para o Administrador: a Lei Rouanet vem pré-carregada e editável, com cotas, marcas, texto de crédito e o aviso para conferir o texto oficial. Os eventos já marcados guardam a cópia da regra. As imagens oficiais das marcas são enviadas pelo administrador.
+
+<a href="../../../imagens/aplicacao/APP-134-regra-lei-rouanet.png"><img src="../../../imagens/aplicacao/APP-134-regra-lei-rouanet.png" alt="Regra da Lei Rouanet" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - `Configurações › Regras de incentivo` lista as regras com nome, órgão, norma de referência e situação (ativa ou inativa). Segue as regras gerais dos cadastros ([HU-177](../EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md)).
 - O sistema já traz a regra **Lei Rouanet (IN MinC nº 29/2026)** preenchida e editável:

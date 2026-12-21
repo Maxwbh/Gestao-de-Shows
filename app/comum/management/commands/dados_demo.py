@@ -134,6 +134,17 @@ class Command(BaseCommand):
         rapido.salvar(festival, cupom, ana)
         festival.etapa_assistente = 4
         festival.save()
+        # Incentivo à cultura (HU-191): projeto fictício pela regra da Lei Rouanet pré-carregada.
+        from incentivo import servicos as incentivo
+        from incentivo.models import RegraIncentivo
+
+        rouanet = RegraIncentivo.objects.filter(nome__startswith="Lei Rouanet").first()
+        if rouanet:
+            leitura = incentivo.ler({"regra": str(rouanet.pk), "numero_projeto": "Pronac 26-0042 (fictício)",
+                                     "proponente": "Escola de Dança Expressar",
+                                     "pat-nome-0": "Mineradora Alfa (fictícia)", "pat-valor-0": "30.000,00",
+                                     "pat-nome-1": "Banco Beta (fictício)", "pat-valor-1": "10.000,00"})
+            incentivo.salvar(festival, leitura, ana)
 
         recital = ev.criar_evento(ana, "Recital Infantil Expressar 2026")
         ev.salvar_data_e_local(recital, [ev.SessaoInformada(dia(2026, 12, 21), time(19, 0), sede.pk)], {sede.pk: 100}, agora)

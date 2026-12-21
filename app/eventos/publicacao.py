@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from django.db import transaction
 from django.db.models import Q
+from django.urls import reverse
 from django.utils import timezone
 
 from comum import datas
@@ -59,6 +60,7 @@ class Item:
     etapa: str = ""  # rota do assistente que corrige ("basico", "data_e_local", "ingresso"); vazio = fora do assistente
     corrigir: str = ""
     link: str = ""  # nome de rota fora do assistente (ex.: a conta de recebimento)
+    url: str = ""  # endereço pronto de uma tela do evento fora do assistente (ex.: a aba Incentivo)
 
 
 def _sessoes(evento):
@@ -154,6 +156,10 @@ def checklist(evento, agora):
         Item("Texto alternativo em todas as imagens", not sem_texto,
              f"{sem_texto} imagem(ns) sem texto alternativo", "basico", "Ajustar em Básico"),
     ]
+    from incentivo.servicos import pendencias
+
+    url_incentivo = reverse("incentivo:evento", args=[evento.pk])
+    recomendados += [Item(falta, False, falta, corrigir="Ajustar em Incentivo", url=url_incentivo) for falta in pendencias(evento)]
     return {
         "publicar": publicar,
         "data_e_local_definidos": definido,

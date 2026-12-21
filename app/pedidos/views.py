@@ -436,12 +436,14 @@ def ingresso(request, codigo):
     pos = irmaos.index(ing.codigo_curto)
     qr = segno.make(ing.qr_token, error="q").svg_inline(scale=8, border=2, title="QR Code do ingresso") \
         if emissao.mostra_qr(ing) else None
+    from incentivo.servicos import divulgacao
+
     return render(request, "pedidos/ingresso.html", {
         "ing": ing, "d": emissao.detalhes(ing), "situacao": emissao.situacao_texto(ing), "qr": qr, "chave": chave,
         "posicao": pos + 1, "total": len(irmaos), "anterior": irmaos[pos - 1] if pos else None,
         "proximo": irmaos[pos + 1] if pos + 1 < len(irmaos) else None, "dono": dono,
         "comprado_por": "" if dono else pessoas.primeiro_nome(ing.item.pedido.comprador.nome),
-        "na_conta": request.user.is_authenticated,
+        "na_conta": request.user.is_authenticated, "incentivo": divulgacao(ing.sessao.evento, "ingresso"),
     })
 
 

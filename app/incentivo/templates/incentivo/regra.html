@@ -1,0 +1,115 @@
+{% extends "painel/base.html" %}
+{% block titulo %}{% if regra %}{{ regra.nome }}{% else %}Nova regra de incentivo{% endif %} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'incentivo:regras' %}">← Regras de incentivo</a></p>
+<h1>{% if regra %}{{ regra.nome }}{% else %}Nova regra de incentivo{% endif %}</h1>
+<p class="aviso">{% if d.norma %}Norma de referência: {{ d.norma }}. {% endif %}{{ aviso }}</p>
+{% if n_eventos %}<p class="apoio">{{ n_eventos }} evento{{ n_eventos|pluralize }} usa{{ n_eventos|pluralize:"m" }} esta regra e mantê{{ n_eventos|pluralize:"m" }} os valores de quando {{ n_eventos|pluralize:"foi,foram" }} marcado{{ n_eventos|pluralize }}.</p>{% endif %}
+{% if erros %}<p class="erro" role="alert">Confira os campos marcados.</p>{% endif %}
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <h2>Identificação</h2>
+  <div class="grade-3">
+    <div class="campo"><label for="nome">Nome *</label>
+      <input id="nome" name="nome" value="{{ d.nome }}" maxlength="120" {% if erros.nome %}aria-invalid="true" aria-describedby="e-nome"{% endif %}>
+      {% if erros.nome %}<p class="erro" id="e-nome">{{ erros.nome }}</p>{% endif %}</div>
+    <div class="campo"><label for="orgao">Órgão</label><input id="orgao" name="orgao" value="{{ d.orgao }}" maxlength="160"></div>
+    <div class="campo"><label for="norma">Norma de referência</label><input id="norma" name="norma" value="{{ d.norma }}" maxlength="200" placeholder="Ex.: IN MinC nº 29/2026"></div>
+  </div>
+
+  <h2>Preços, meia e público</h2>
+  <div class="grade-3">
+    <div class="campo"><label for="preco_medio_inteiro_max">Preço médio do inteiro até (R$)</label>
+      <input id="preco_medio_inteiro_max" name="preco_medio_inteiro_max" value="{{ d.preco_medio_inteiro_max }}" inputmode="decimal" class="campo-curto" {% if erros.preco_medio_inteiro_max %}aria-invalid="true"{% endif %}>
+      {% if erros.preco_medio_inteiro_max %}<p class="erro">{{ erros.preco_medio_inteiro_max }}</p>{% endif %}</div>
+    <div class="campo"><label for="valor_por_pessoa_max">Valor por pessoa beneficiada até (R$)</label>
+      <input id="valor_por_pessoa_max" name="valor_por_pessoa_max" value="{{ d.valor_por_pessoa_max }}" inputmode="decimal" class="campo-curto" {% if erros.valor_por_pessoa_max %}aria-invalid="true"{% endif %}>
+      {% if erros.valor_por_pessoa_max %}<p class="erro">{{ erros.valor_por_pessoa_max }}</p>{% endif %}</div>
+    <div class="campo"><label for="meia_estudante_min">Meia de estudante, mínimo (% dos vendidos)</label>
+      <input id="meia_estudante_min" name="meia_estudante_min" value="{{ d.meia_estudante_min }}" inputmode="decimal" class="campo-curto" {% if erros.meia_estudante_min %}aria-invalid="true"{% endif %}>
+      {% if erros.meia_estudante_min %}<p class="erro">{{ erros.meia_estudante_min }}</p>{% endif %}</div>
+    <div class="campo"><label for="tipo_meia_estudante">Tipo de entrada da meia de estudante</label>
+      <select id="tipo_meia_estudante" name="tipo_meia_estudante"><option value="">—</option>
+        {% for t in meias %}<option value="{{ t.pk }}" {% if d.tipo_meia_estudante == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.nome }}</option>{% endfor %}</select>
+      <small class="apoio">Os tipos de meia vêm de Tipos de entrada.</small></div>
+    <div class="campo"><label for="acoes_formativas_pct">Ações formativas (% do público previsto)</label>
+      <input id="acoes_formativas_pct" name="acoes_formativas_pct" value="{{ d.acoes_formativas_pct }}" inputmode="decimal" class="campo-curto" {% if erros.acoes_formativas_pct %}aria-invalid="true"{% endif %}>
+      {% if erros.acoes_formativas_pct %}<p class="erro">{{ erros.acoes_formativas_pct }}</p>{% endif %}</div>
+    <div class="campo"><label for="acoes_formativas_min">Ações formativas: de (pessoas)</label>
+      <input id="acoes_formativas_min" name="acoes_formativas_min" value="{{ d.acoes_formativas_min }}" inputmode="numeric" class="campo-curto"></div>
+    <div class="campo"><label for="acoes_formativas_max">até (pessoas)</label>
+      <input id="acoes_formativas_max" name="acoes_formativas_max" value="{{ d.acoes_formativas_max }}" inputmode="numeric" class="campo-curto" {% if erros.acoes_formativas_max %}aria-invalid="true"{% endif %}>
+      {% if erros.acoes_formativas_max %}<p class="erro">{{ erros.acoes_formativas_max }}</p>{% endif %}</div>
+    <div class="campo"><label for="prazo_prestacao_dias">Prestação de contas (dias após a última sessão)</label>
+      <input id="prazo_prestacao_dias" name="prazo_prestacao_dias" value="{{ d.prazo_prestacao_dias }}" inputmode="numeric" class="campo-curto"></div>
+    <div class="campo"><label for="guarda_anos">Guarda dos dados e documentos (anos)</label>
+      <input id="guarda_anos" name="guarda_anos" value="{{ d.guarda_anos }}" inputmode="numeric" class="campo-curto"></div>
+  </div>
+
+  <h2>Cotas do plano de distribuição</h2>
+  <p class="apoio">A base de cálculo é o total de ingressos do plano (a capacidade das sessões). A sobra de uma cota máxima pode ir para outra.</p>
+  <div class="tabela-rolagem">
+  <table class="tabela tabela-form">
+    <thead><tr><th>Cota</th><th>Tipo</th><th>Limite</th><th>%</th><th>Preço máximo (R$)</th><th>Sobra vai para</th><th>Ativa</th></tr></thead>
+    <tbody>
+    {% for c in cotas %}
+      <tr>
+        <td><input type="hidden" name="cota" value="{{ c.i }}"><input type="hidden" name="cota-{{ c.i }}-pk" value="{{ c.pk }}"><input type="hidden" name="cota-{{ c.i }}-chave" value="{{ c.chave }}">
+          <label class="oculto" for="cota-{{ c.i }}-nome">Nome da cota</label>
+          <input id="cota-{{ c.i }}-nome" name="cota-{{ c.i }}-nome" value="{{ c.nome }}" maxlength="120" placeholder="{% if not c.pk %}Nova cota{% endif %}">
+        </td>
+        <td><label class="oculto" for="cota-{{ c.i }}-tipo">Tipo</label><select id="cota-{{ c.i }}-tipo" name="cota-{{ c.i }}-tipo">{% for v, r in tipos %}<option value="{{ v }}" {% if c.tipo == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></td>
+        <td><label class="oculto" for="cota-{{ c.i }}-limite">Limite</label><select id="cota-{{ c.i }}-limite" name="cota-{{ c.i }}-limite">{% for v, r in limites %}<option value="{{ v }}" {% if c.limite == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></td>
+        <td><label class="oculto" for="cota-{{ c.i }}-percentual">Percentual</label><input id="cota-{{ c.i }}-percentual" name="cota-{{ c.i }}-percentual" value="{{ c.percentual }}" inputmode="decimal" class="campo-curto"></td>
+        <td><label class="oculto" for="cota-{{ c.i }}-preco_maximo">Preço máximo</label><input id="cota-{{ c.i }}-preco_maximo" name="cota-{{ c.i }}-preco_maximo" value="{{ c.preco_maximo }}" inputmode="decimal" class="campo-curto"></td>
+        <td><label class="oculto" for="cota-{{ c.i }}-sobra_para">Sobra vai para</label><select id="cota-{{ c.i }}-sobra_para" name="cota-{{ c.i }}-sobra_para"><option value="">—</option>{% for o in cotas %}{% if o.chave and o.chave != c.chave %}<option value="{{ o.chave }}" {% if c.sobra_para == o.chave %}selected{% endif %}>{{ o.nome }}</option>{% endif %}{% endfor %}</select></td>
+        <td><label><input type="checkbox" name="cota-{{ c.i }}-ativa" value="1" {% if c.ativa %}checked{% endif %}><span class="oculto"> Ativa</span></label></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% for k, v in erros.items %}{% if k|slice:":5" == "cota-" %}<p class="erro">Cota {{ k|slice:"5:"|add:"1" }}: {{ v }}</p>{% endif %}{% endfor %}
+
+  <h2>Divulgação</h2>
+  <div class="campo"><label for="texto_credito">Texto padrão de crédito</label>
+    <textarea id="texto_credito" name="texto_credito" rows="3">{{ d.texto_credito }}</textarea></div>
+  <label class="opcao"><input type="checkbox" name="exige_classificacao" value="1" {% if d.exige_classificacao %}checked{% endif %}> Exige a classificação indicativa em destaque na página</label>
+  <p class="rotulo">Marcas obrigatórias</p>
+  <p class="apoio">Envie as marcas oficiais (PNG, JPG ou WebP, até 2 MB) conforme o manual de marcas da lei.</p>
+  <div class="tabela-rolagem">
+  <table class="tabela tabela-form">
+    <thead><tr><th>Marca</th><th>Imagem</th><th>Página</th><th>Ingresso</th><th>E-mails</th><th>Remover</th></tr></thead>
+    <tbody>
+    {% for m in marcas %}
+      <tr>
+        <td><input type="hidden" name="marca" value="{{ m.i }}"><input type="hidden" name="marca-{{ m.i }}-pk" value="{{ m.pk }}">
+          <label class="oculto" for="marca-{{ m.i }}-nome">Nome da marca</label>
+          <input id="marca-{{ m.i }}-nome" name="marca-{{ m.i }}-nome" value="{{ m.nome }}" maxlength="120" placeholder="{% if not m.pk %}Nova marca{% endif %}"></td>
+        <td>{% if m.imagem %}<img src="{{ m.imagem.url }}" alt="{{ m.nome }}" class="marca-mini"><br>{% elif m.pk %}<span class="selo selo-alerta">Sem imagem</span><br>{% endif %}
+          <label class="oculto" for="marca-{{ m.i }}-imagem">Imagem</label><input type="file" id="marca-{{ m.i }}-imagem" name="marca-{{ m.i }}-imagem" accept="image/png,image/jpeg,image/webp"></td>
+        <td><input type="checkbox" name="marca-{{ m.i }}-na_pagina" value="1" aria-label="Na página" {% if m.na_pagina %}checked{% endif %}></td>
+        <td><input type="checkbox" name="marca-{{ m.i }}-no_ingresso" value="1" aria-label="No ingresso" {% if m.no_ingresso %}checked{% endif %}></td>
+        <td><input type="checkbox" name="marca-{{ m.i }}-nos_emails" value="1" aria-label="Nos e-mails" {% if m.nos_emails %}checked{% endif %}></td>
+        <td>{% if m.pk %}<input type="checkbox" name="marca-{{ m.i }}-remover" value="1" aria-label="Remover {{ m.nome }}">{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% for k, v in erros.items %}{% if k|slice:":6" == "marca-" %}<p class="erro">Marca {{ k|slice:"6:"|add:"1" }}: {{ v }}</p>{% endif %}{% endfor %}
+
+  <div class="linha-botoes fim">
+    <a class="botao-secundario" href="{% url 'incentivo:regras' %}">Voltar</a>
+    <button class="botao" name="acao" value="salvar">Salvar regra</button>
+  </div>
+</form>
+{% if regra %}
+<form method="post" class="linha-botoes">
+  {% csrf_token %}
+  {% if regra.ativo %}<button class="botao-secundario" name="acao" value="inativar">Inativar regra</button>
+  <small class="apoio">Regra inativa não aparece para novos eventos; os já marcados continuam.</small>
+  {% else %}<button class="botao-secundario" name="acao" value="ativar">Ativar regra</button>{% endif %}
+</form>
+{% endif %}
+{% endblock %}

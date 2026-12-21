@@ -6,9 +6,9 @@
 {$DOMINIO} {
 	encode zstd gzip
 
-	# Só as pastas públicas da mídia: fotos de locais, imagens de eventos e logo da produtora.
+	# Só as pastas públicas da mídia: fotos de locais, imagens de eventos, marcas do incentivo e logo da produtora.
 	# PDFs de ingresso, comprovantes e exportações LGPD nunca saem por aqui.
-	@midia_publica path /media/eventos/* /media/locais/* /media/produtora/*
+	@midia_publica path /media/eventos/* /media/incentivo/* /media/locais/* /media/produtora/*
 	handle @midia_publica {
 		root * /srv
 		header Cache-Control "public, max-age=604800"

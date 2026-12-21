@@ -827,17 +827,22 @@ def cortesias(request, pk):
         raise Http404
     agora = timezone.now()
     url = reverse("eventos:cortesias", args=[evento.pk])
-    form, erros, confirmar = {"nome": "", "email": ""}, {}, None
+    from incentivo.servicos import cotas_do_evento
+
+    cotas = [c for c in cotas_do_evento(evento) if c["tipo"] == "gratuita"]
+    form, erros, confirmar = {"nome": "", "email": "", "cota": ""}, {}, None
     if request.method == "POST":
         if not pode(request.user, "cupons_kits"):
             raise PermissionDenied
         acao, alvo = _acao_com_alvo(request.POST.get("acao", ""))
         if acao == "emitir":
             nome, email, erros = ct.validar(request.POST.get("nome", ""), request.POST.get("email", ""))
-            form = {"nome": nome, "email": email}
+            cota = request.POST.get("cota", "")
+            cota = cota if cota in {c["chave"] for c in cotas} else ""
+            form = {"nome": nome, "email": email, "cota": cota}
             if not erros:
                 try:
-                    cupom, enviado = ct.emitir(evento, nome, email, request.user)
+                    cupom, enviado = ct.emitir(evento, nome, email, request.user, cota)
                 except ct.CortesiaRecusada as erro:
                     messages.error(request, str(erro))
                 else:
@@ -876,6 +881,7 @@ def cortesias(request, pk):
     return render(request, "eventos/cortesias.html", {
         **topo, "linhas": [ct.linha(c, agora) for c in cupons], "resumo": ct.resumo(cupons, agora),
         "form": form, "erros": erros, "confirmar": confirmar, "pode_emitir": pode(request.user, "cupons_kits"),
+        "cotas": cotas,
     })
 
 
@@ -1034,6 +1040,9 @@ def _pagina(request, evento, previa):
     from pedidos.carrinho import marcar_vendas_ate
 
     marcar_vendas_ate(evento, contexto["sessoes"])
+    from incentivo.servicos import divulgacao
+
+    contexto["incentivo"] = divulgacao(evento, "pagina")
     if contexto["produtora"] and not previa:
         from configuracoes.servicos import link_whatsapp
 

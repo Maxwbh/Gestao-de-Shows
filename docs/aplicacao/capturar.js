@@ -671,6 +671,14 @@ const [base, saida] = process.argv.slice(2);
   const paginaFestival = (await p.locator('a:has-text("Ver página")').getAttribute('href')).replace(/^https?:\/\/[^/]+/, '');
   await c.goto(base + paginaFestival + '?acesso=alunos2026');
   await tela('APP-132-ingresso-com-codigo-de-acesso');
+  // Incentivo à cultura (HU-190, HU-191, HU-192): regras, a regra da Lei Rouanet, a aba do evento e as marcas na página.
+  await c.locator('section[aria-labelledby="incentivo-titulo"]').screenshot({ path: `${saida}/APP-136-apoio-cultural-na-pagina.png` });
+  await p.goto(`${base}/painel/incentivo/regras/`);
+  await foto('APP-133-regras-de-incentivo');
+  await p.click('a:has-text("Editar")');
+  await foto('APP-134-regra-lei-rouanet');
+  await p.goto(`${base}/painel/incentivo/eventos/${festival}/`);
+  await foto('APP-135-evento-incentivado-e-plano');
 
   // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
   const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();

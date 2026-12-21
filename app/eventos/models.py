@@ -167,6 +167,8 @@ class Sessao(ModeloBase):
     abertura_portoes = models.DateTimeField(null=True, blank=True)
     ocupados = models.PositiveIntegerField(default=0)
     ativa = models.BooleanField(default=True)
+    # Sessão exclusiva de uma cota do incentivo (HU-192): conta inteira para ela.
+    cota_exclusiva = models.CharField(max_length=40, blank=True)
 
     class Meta:
         verbose_name = "sessão"

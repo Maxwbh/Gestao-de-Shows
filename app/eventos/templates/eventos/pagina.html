@@ -66,7 +66,7 @@
       {% endfor %}
     </div>
     <div class="pagina-detalhes">
-      <p class="apoio">Classificação: {{ evento.get_classificacao_display }}</p>
+      {% if incentivo.classificacao_destaque %}<p><span class="classificacao-destaque">Classificação indicativa: {{ evento.get_classificacao_display }}</span></p>{% else %}<p class="apoio">Classificação: {{ evento.get_classificacao_display }}</p>{% endif %}
       {% if evento.descricao %}<div class="descricao">{{ evento.descricao|linebreaks }}</div>{% endif %}
       <p class="apoio">Crianças até 2 anos não pagam: entram no colo do responsável, sem ingresso.</p>
 
@@ -205,6 +205,8 @@
         <p class="apoio">Dúvidas sobre o evento. Para o seu pedido, tenha o número dele em mãos.</p>{% endif %}
       </section>
       {% endif %}
+
+      {% if incentivo %}{% include "incentivo/_divulgacao.html" with d=incentivo %}{% endif %}
     </div>
   </div>
 </div>

@@ -37,6 +37,7 @@ MODULOS = [
     "portaria",
     "comunicacao",
     "privacidade",
+    "incentivo",
 ]
 
 INSTALLED_APPS = [

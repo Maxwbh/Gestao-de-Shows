@@ -137,6 +137,22 @@ def _latin1(texto):
     return texto.encode("latin-1", "replace").decode("latin-1")
 
 
+def _credito_pdf(doc, ingresso):
+    """Marcas e texto de crédito do evento incentivado no PDF (HU-191)."""
+    from incentivo.servicos import divulgacao
+
+    d = divulgacao(ingresso.sessao.evento, "ingresso")
+    if not d:
+        return
+    doc.ln(4)
+    doc.set_font("Helvetica", "B", 10)
+    if d["marcas"]:
+        doc.multi_cell(0, 6, _latin1(" · ".join(m["nome"] for m in d["marcas"])), new_x="LMARGIN", new_y="NEXT")
+    doc.set_font("Helvetica", "", 9)
+    partes = [d["texto"]] + ([f"Projeto {d['projeto']}"] if d["projeto"] else [])
+    doc.multi_cell(0, 5, _latin1(" ".join(x for x in partes if x)), new_x="LMARGIN", new_y="NEXT")
+
+
 def pdf(ingresso):
     """PDF do ingresso, com o mesmo conteúdo da tela (HU-056). Devolve bytes."""
     from fpdf import FPDF
@@ -173,6 +189,7 @@ def pdf(ingresso):
         doc.ln(3)
         doc.set_font("Helvetica", "B", 11)
         doc.multi_cell(0, 7, _latin1("Leve o documento que comprova a meia-entrada."), new_x="LMARGIN", new_y="NEXT")
+    _credito_pdf(doc, ingresso)
     doc.ln(6)
     doc.set_font("Helvetica", "", 9)
     doc.multi_cell(0, 5, _latin1("Um ingresso = uma pessoa = uma entrada. Não compartilhe o QR Code: a primeira leitura vale. "
@@ -250,6 +267,8 @@ def enviar(ingresso_id, chave="confirmacao"):
     ingresso = _carregar(ingresso_id)
     if ingresso.situacao != Ingresso.Situacao.DISPONIVEL:
         return None
+    from incentivo.servicos import texto_email
+
     modelo = _modelo()
     d = detalhes(ingresso)
     link = link_acesso(ingresso)
@@ -270,7 +289,8 @@ def enviar(ingresso_id, chave="confirmacao"):
             return envio.situacao
         envio.tentativas += 1
         try:
-            mensagem = EmailMessage(assunto, _preencher(modelo.corpo, valores), to=[envio.destinatario_email])
+            corpo = _preencher(modelo.corpo, valores) + texto_email(ingresso.sessao.evento)
+            mensagem = EmailMessage(assunto, corpo, to=[envio.destinatario_email])
             mensagem.attach(f"ingresso-{ingresso.codigo_curto}.pdf", pdf(ingresso), "application/pdf")
             # Convite da sessão (HU-045): o mesmo identificador nos avisos de adiamento e cancelamento.
             mensagem.attach("agenda.ics", agenda.ics([ingresso.sessao], link), "text/calendar; method=PUBLISH; charset=utf-8")

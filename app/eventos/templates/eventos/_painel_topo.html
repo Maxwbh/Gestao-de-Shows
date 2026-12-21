@@ -48,6 +48,7 @@
     <a href="{% url 'eventos:participantes' evento.pk %}{% if escolhida %}?sessao={{ q }}{% endif %}"{% if aba == "participantes" %} aria-current="page"{% endif %}>Participantes</a>
     {% if pode_editar %}<a href="{% url 'eventos:portaria' evento.pk %}{% if escolhida %}?sessao={{ q }}{% endif %}"{% if aba == "portaria" %} aria-current="page"{% endif %}>Portaria</a>{% endif %}
     <a href="{% url 'eventos:bordero' evento.pk %}{% if escolhida %}?sessao={{ q }}{% endif %}"{% if aba == "bordero" %} aria-current="page"{% endif %}>Borderô</a>
+    {% if pode_editar %}<a href="{% url 'incentivo:evento' evento.pk %}"{% if aba == "incentivo" %} aria-current="page"{% endif %}>Incentivo</a>{% endif %}
     {% endwith %}
   </nav>
 </div>

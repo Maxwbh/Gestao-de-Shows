@@ -1,0 +1,130 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Incentivo — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="incentivo" %}
+
+{% if confirmar_desmarcar %}
+<section class="cartao-secao aviso aviso-warning" role="alert">
+  <h2>Desmarcar o incentivo?</h2>
+  <p>Este evento já tem vendas. As marcas e o texto de crédito saem da página, dos ingressos e dos e-mails, o plano de distribuição deixa de ser acompanhado e as cotas dos cupons e das sessões são apagadas. A mudança fica no histórico.</p>
+  <form method="post" class="linha-botoes">
+    {% csrf_token %}<input type="hidden" name="acao" value="desmarcar"><input type="hidden" name="confirmar" value="1">
+    <a class="botao-secundario" href="{% url 'incentivo:evento' evento.pk %}">Manter incentivado</a>
+    <button class="botao botao-perigo">Desmarcar mesmo assim</button>
+  </form>
+</section>
+{% endif %}
+
+{% if not inc %}
+<section class="cartao-secao">
+  <h2>Evento incentivado</h2>
+  <p class="apoio">Marque quando o evento for realizado com recursos de uma lei de incentivo à cultura. O evento guarda uma cópia da regra escolhida, mostra as marcas obrigatórias e acompanha o plano de distribuição por cotas.</p>
+  {% if not regras %}<p class="aviso aviso-warning">Nenhuma regra de incentivo ativa. {% if pode_configuracoes %}<a href="{% url 'incentivo:regras' %}">Cadastre uma regra</a>.{% else %}Peça a um administrador para cadastrar.{% endif %}</p>{% endif %}
+</section>
+{% endif %}
+
+{% if regras or inc %}
+<section class="cartao-secao">
+  <h2>{% if inc %}Dados do projeto{% else %}Marcar como incentivado{% endif %}</h2>
+  {% if inc %}<p class="apoio">Regra: <strong>{{ inc.regra_copia.nome }}</strong>. Cópia guardada em {{ inc.criado_em|date:"d/m/Y H:i" }}{% if inc.marcado_por %} por {{ inc.marcado_por.nome|default:inc.marcado_por.email }}{% endif %}.</p>{% endif %}
+  {% if erros %}<p class="erro" role="alert">Confira os campos marcados.</p>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="grade-3">
+      <div class="campo"><label for="regra">Regra de incentivo *</label>
+        <select id="regra" name="regra" {% if erros.regra %}aria-invalid="true" aria-describedby="e-regra"{% endif %}>
+          <option value="">Escolha</option>
+          {% for r in regras %}<option value="{{ r.pk }}" {% if dados.regra == r.pk|stringformat:"s" %}selected{% endif %}>{{ r.nome }}</option>{% endfor %}
+          {% if inc and not inc.regra.ativo %}<option value="{{ inc.regra_id }}" selected>{{ inc.regra.nome }} (inativa)</option>{% endif %}
+        </select>
+        {% if erros.regra %}<p class="erro" id="e-regra">{{ erros.regra }}</p>{% endif %}
+        {% if inc %}<small class="apoio">Trocar a regra copia os valores dela de novo.</small>{% endif %}</div>
+      <div class="campo"><label for="numero_projeto">Número do projeto (Pronac ou equivalente)</label>
+        <input id="numero_projeto" name="numero_projeto" value="{{ dados.numero_projeto }}" maxlength="40" {% if erros.numero_projeto %}aria-invalid="true"{% endif %}>
+        {% if erros.numero_projeto %}<p class="erro">{{ erros.numero_projeto }}</p>{% endif %}</div>
+      <div class="campo"><label for="proponente">Proponente</label>
+        <input id="proponente" name="proponente" value="{{ dados.proponente }}" maxlength="160"></div>
+    </div>
+    <p class="rotulo">Patrocinadores</p>
+    <p class="apoio">A cota de patrocinador é dividida na proporção do valor investido.</p>
+    <div class="tabela-rolagem">
+    <table class="tabela tabela-form">
+      <thead><tr><th>Nome</th><th>CNPJ</th><th>Valor investido (R$)</th></tr></thead>
+      <tbody>
+      {% for p in patrocinadores %}
+        <tr>
+          <td><label class="oculto" for="pat-nome-{{ p.n }}">Nome do patrocinador {{ forloop.counter }}</label><input id="pat-nome-{{ p.n }}" name="pat-nome-{{ p.n }}" value="{{ p.nome }}" maxlength="160"></td>
+          <td><label class="oculto" for="pat-cnpj-{{ p.n }}">CNPJ do patrocinador {{ forloop.counter }}</label><input id="pat-cnpj-{{ p.n }}" name="pat-cnpj-{{ p.n }}" value="{{ p.cnpj }}" maxlength="18"></td>
+          <td><label class="oculto" for="pat-valor-{{ p.n }}">Valor investido pelo patrocinador {{ forloop.counter }}</label><input id="pat-valor-{{ p.n }}" name="pat-valor-{{ p.n }}" value="{{ p.valor }}" inputmode="decimal" class="campo-curto"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% for k, v in erros.items %}{% if k|slice:":4" == "pat-" %}<p class="erro">{{ v }}</p>{% endif %}{% endfor %}
+    <div class="linha-botoes fim"><button class="botao" name="acao" value="salvar">{% if inc %}Salvar dados{% else %}Marcar como incentivado{% endif %}</button></div>
+  </form>
+</section>
+{% endif %}
+
+{% if inc %}
+{% if pendencias %}
+<section class="cartao-secao">
+  <h2>Pendências</h2>
+  <ul class="lista-avisos">{% for f in pendencias %}<li>{{ f }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section class="cartao-secao">
+  <div class="bordero-topo">
+    <div>
+      <h2>Plano de distribuição</h2>
+      <p class="apoio">{{ plano.capacidade }} ingressos no plano (capacidade das sessões) · {{ plano.vendidos }} vendidos. Os avisos não bloqueiam a venda.</p>
+    </div>
+    <div class="bordero-acoes">
+      <a class="botao-secundario" href="?exportar=pdf">Baixar PDF</a>
+      <a class="botao-secundario" href="?exportar=csv">Baixar CSV</a>
+    </div>
+  </div>
+  {% if avisos %}<div class="aviso aviso-warning" role="status"><ul class="lista-avisos">{% for a in avisos %}<li>{{ a }}</li>{% endfor %}</ul></div>{% endif %}
+  {% for parte in plano.por_sessao %}
+  <h3>Sessão de {{ parte.sessoes.0.inicio|date:"d/m/Y H:i" }} · {{ parte.capacidade }} ingressos</h3>
+  {% include "incentivo/_cotas.html" with p=parte %}
+  {% endfor %}
+  {% if plano.por_sessao %}<h3>Total do evento</h3>{% endif %}
+  {% include "incentivo/_cotas.html" with p=plano %}
+  <dl class="lista-valores">
+    <div><dt>Preço médio do inteiro</dt><dd>{% if plano.preco_medio is not None %}R$ {{ plano.preco_medio|floatformat:2 }}{% if not plano.preco_medio_vendas %} (pelos preços cadastrados){% endif %}{% else %}—{% endif %}{% if plano.preco_medio_max %} · teto R$ {{ plano.preco_medio_max|floatformat:2 }}{% endif %}</dd></div>
+    <div><dt>Meia de estudante</dt><dd>{{ plano.meia_pct }}% dos vendidos{% if plano.meia_min %} · mínimo {{ plano.meia_min|floatformat:"-2" }}%{% endif %}</dd></div>
+  </dl>
+  {% if plano.patrocinadores %}
+  <p class="rotulo">Cota de patrocinador por patrocinador</p>
+  <ul>{% for x in plano.patrocinadores %}<li>{{ x.nome }}: {{ x.parte }}% · até {{ x.ate }} ingresso{{ x.ate|pluralize }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if sobras %}<p class="rotulo">Sobras</p><ul>{% for s in sobras %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+  <p class="apoio">Para a cota gratuita, emita cortesias com a cota escolhida em <a href="{% url 'eventos:cortesias' evento.pk %}">Cortesias</a> ou crie cupons de 100% com a cota. {{ aviso }}</p>
+</section>
+
+{% if todas_sessoes %}
+<section class="cartao-secao">
+  <h2>Sessões exclusivas</h2>
+  <p class="apoio">Uma sessão exclusiva (por exemplo, para escolas) conta inteira para a cota escolhida.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% for s in todas_sessoes %}
+    <div class="campo"><label for="sessao-{{ s.pk }}">Sessão de {{ s.inicio|date:"d/m/Y H:i" }}</label>
+      <select id="sessao-{{ s.pk }}" name="sessao-{{ s.pk }}"><option value="">Venda normal</option>
+        {% for c in cotas %}<option value="{{ c.chave }}" {% if s.cota_exclusiva == c.chave %}selected{% endif %}>Exclusiva: {{ c.nome }}</option>{% endfor %}</select></div>
+    {% endfor %}
+    <div class="linha-botoes fim"><button class="botao-secundario" name="acao" value="sessoes">Salvar sessões exclusivas</button></div>
+  </form>
+</section>
+{% endif %}
+
+<section class="cartao-secao">
+  <h2>Deixar de ser incentivado</h2>
+  <p class="apoio">As marcas e o texto de crédito saem da página, dos ingressos e dos e-mails.</p>
+  <form method="post">{% csrf_token %}<button class="botao-secundario link-perigo" name="acao" value="desmarcar">Desmarcar incentivo</button></form>
+</section>
+{% endif %}
+{% endblock %}

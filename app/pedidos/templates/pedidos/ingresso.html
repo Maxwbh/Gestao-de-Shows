@@ -35,6 +35,7 @@
   {% include "pedidos/_carteira.html" with ingresso=ing chave=chave %}
   {% endif %}
   {% if ing.situacao == "disponivel" %}{% include "pedidos/_agenda.html" with sessao=ing.sessao %}{% endif %}
+  {% if incentivo %}{% include "incentivo/_divulgacao.html" with d=incentivo %}{% endif %}
   {% if na_conta %}<p><a href="{% url 'pedidos:meus_ingressos' %}">Voltar para Meus ingressos</a></p>{% endif %}
 </article>
 {% endblock %}

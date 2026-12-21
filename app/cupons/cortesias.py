@@ -102,7 +102,7 @@ def _novo_codigo(evento):
     raise CortesiaRecusada("Não foi possível gerar um código livre. Tente de novo.")
 
 
-def emitir(evento, nome, email, usuario):
+def emitir(evento, nome, email, usuario, cota=""):
     """Cria o cupom de cortesia e manda o e-mail ao convidado. Devolve (cupom, enviado)."""
     from eventos import publicacao
 
@@ -112,10 +112,11 @@ def emitir(evento, nome, email, usuario):
                 cupom = Cupom.objects.create(
                     codigo=_novo_codigo(evento), origem=Cupom.Origem.CORTESIA, tipo_desconto="gratuito",
                     vale_para=Cupom.ValePara.SO_INTEIRA, limite_usos=1, destinatario_nome=nome, destinatario_email=email,
-                    criado_por=usuario,
+                    criado_por=usuario, cota_incentivo=cota,
                 )
                 cupom.eventos.add(evento)
-                publicacao.auditar(usuario, "cortesia.emitir", evento, {"cupom": cupom.codigo, "email": email})
+                depois = {"cupom": cupom.codigo, "email": email, **({"cota": cota} if cota else {})}
+                publicacao.auditar(usuario, "cortesia.emitir", evento, depois)
             break
         except IntegrityError:  # código gerado ao mesmo tempo por outra emissão: tenta outro
             continue

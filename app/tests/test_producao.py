@@ -10,7 +10,7 @@ from django.test import SimpleTestCase
 from comum import observabilidade
 
 DEPLOY = settings.BASE_DIR.parent / "deploy"
-PUBLICAS = {"eventos", "locais", "produtora"}
+PUBLICAS = {"eventos", "incentivo", "locais", "produtora"}
 
 
 class Sentry(SimpleTestCase):

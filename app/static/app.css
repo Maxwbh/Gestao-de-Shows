@@ -823,3 +823,13 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .codigo-acesso { margin: 0 0 1rem; }
 .codigo-acesso summary { cursor: pointer; color: var(--ms-acao); }
 .codigo-acesso form { margin-top: .5rem; }
+
+/* Incentivo à cultura (HU-190 a HU-192) */
+.selo-alerta { background: #FEF3E2; color: #8A5300; }
+.marca-mini { max-height: 40px; max-width: 120px; object-fit: contain; }
+.tabela-form input:not([type="checkbox"]), .tabela-form select { min-width: 110px; width: 100%; }
+.lista-avisos { margin: 0; padding-left: 20px; }
+.marcas-incentivo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 12px 0; }
+.marcas-incentivo img { max-height: 48px; max-width: 160px; object-fit: contain; }
+.credito-incentivo { font-size: .9em; color: var(--ms-apoio); }
+.classificacao-destaque { display: inline-block; font-weight: 700; padding: 4px 10px; border: 2px solid var(--ms-tinta); border-radius: 6px; }

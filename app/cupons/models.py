@@ -124,6 +124,8 @@ class Cupom(ModeloBase):
     regerado_em = models.DateTimeField(null=True, blank=True)
     criado_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     # Geração em massa (HU-133).
+    # Evento incentivado (HU-192): cota do plano de distribuição a que a cortesia pertence (chave da cota).
+    cota_incentivo = models.CharField(max_length=40, blank=True)
     lote = models.ForeignKey(LoteCupons, on_delete=models.PROTECT, null=True, blank=True, related_name="cupons")
 
     class Meta:

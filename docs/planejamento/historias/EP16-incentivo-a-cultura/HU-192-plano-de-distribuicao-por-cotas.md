@@ -4,6 +4,12 @@
 
 **Como** produtor, **quero** montar o plano de distribuição do evento incentivado e acompanhar cada cota, **para** cumprir os percentuais aprovados e não descobrir o problema só na prestação de contas.
 
+<!-- app -->
+**Na aplicação** (21/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): meta × realizado por sessão e no total, preço médio, meia de estudante, parte de cada patrocinador, sobras, sessões exclusivas, cortesia com cota e exportação em PDF e CSV; os avisos não bloqueiam a venda.
+
+<a href="../../../imagens/aplicacao/APP-135-evento-incentivado-e-plano.png"><img src="../../../imagens/aplicacao/APP-135-evento-incentivado-e-plano.png" alt="Aba Incentivo com o plano de distribuição" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - A aba do evento "Incentivo" mostra, por sessão e no total, a quantidade estimada de ingressos e, para cada cota da regra, a meta (quantidade e %) e o realizado.
 - O realizado é calculado pelo que o sistema já registra:

@@ -19,6 +19,14 @@
       <input id="email" name="email" type="email" value="{{ form.email }}" autocomplete="off" {% if erros.email %}aria-invalid="true" aria-describedby="erro-email"{% endif %}>
       {% if erros.email %}<p class="erro" id="erro-email">{{ erros.email }}</p>{% endif %}
     </div>
+    {% if cotas %}
+  <div class="campo">
+    <label for="cota">Cota do plano de distribuição</label>
+    <select id="cota" name="cota"><option value="">Nenhuma</option>
+      {% for c in cotas %}<option value="{{ c.chave }}" {% if form.cota == c.chave %}selected{% endif %}>{{ c.nome }}</option>{% endfor %}</select>
+    <small class="apoio">O ingresso desta cortesia conta para a cota escolhida.</small>
+  </div>
+  {% endif %}
   </div>
   <p><button class="botao" name="acao" value="emitir">Emitir e enviar</button></p>
 </form>

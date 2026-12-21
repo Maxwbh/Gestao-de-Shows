@@ -92,7 +92,7 @@
           {% for i in check.recomendados %}
           <li class="{% if i.ok %}ok{% else %}atencao{% endif %}">
             <span aria-hidden="true">{% if i.ok %}✓{% else %}!{% endif %}</span>
-            <span>{% if i.ok %}{{ i.texto }}{% else %}{{ i.falta }} <a href="{% url 'eventos:'|add:i.etapa evento.pk %}?revisao=1">{{ i.corrigir }}</a>{% endif %}</span>
+            <span>{% if i.ok %}{{ i.texto }}{% else %}{{ i.falta }} {% if i.url %}<a href="{{ i.url }}">{{ i.corrigir }}</a>{% else %}<a href="{% url 'eventos:'|add:i.etapa evento.pk %}?revisao=1">{{ i.corrigir }}</a>{% endif %}{% endif %}</span>
           </li>
           {% endfor %}
         </ul>
