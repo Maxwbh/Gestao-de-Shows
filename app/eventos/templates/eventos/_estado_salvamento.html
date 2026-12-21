@@ -1,0 +1,5 @@
+{# Estado do salvamento automático (HU-141); o rascunho.js atualiza o texto. #}
+<span class="estado-salvamento">
+  <span class="estado-texto" role="status">{% if evento and evento.status == "rascunho" and request.method != "POST" %}Salvo às {{ evento.atualizado_em|date:"H:i" }}{% endif %}</span>
+  <button type="button" class="botao-secundario tentar-de-novo com-icone" hidden>{% include "icones/rotate-cw.html" %}Tentar novamente</button>
+</span>

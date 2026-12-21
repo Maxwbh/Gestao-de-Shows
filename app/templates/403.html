@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Acesso negado · Gestão de Shows{% endblock %}
+{% block conteudo %}
+<section class="cartao acesso-negado">
+  <h1>Acesso negado</h1>
+  <p>O seu perfil não dá acesso a esta página.{% if user.is_authenticated %} Você entrou como <strong>{{ user.email }}</strong>.{% endif %}</p>
+  <p class="apoio">Se precisa dela, peça ao administrador da equipe para mudar o seu perfil. A mudança vale no próximo clique.</p>
+  <p><a class="botao-secundario" href="{% url 'inicio' %}">Ir para os eventos</a></p>
+</section>
+{% endblock %}

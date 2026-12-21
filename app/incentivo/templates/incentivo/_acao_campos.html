@@ -1,0 +1,14 @@
+<div class="grade-2">
+  <div class="campo"><label for="titulo">Título *</label><input id="titulo" name="titulo" value="{{ d.titulo }}" maxlength="160" placeholder="Ex.: Oficina de dança contemporânea" {% if erros.titulo %}aria-invalid="true"{% endif %}>
+    {% if erros.titulo %}<p class="erro">{{ erros.titulo }}</p>{% endif %}</div>
+  <div class="campo"><label for="local">Local *</label><input id="local" name="local" value="{{ d.local }}" maxlength="200" {% if erros.local %}aria-invalid="true"{% endif %}>
+    {% if erros.local %}<p class="erro">{{ erros.local }}</p>{% endif %}</div>
+  <div class="campo"><label for="data">Data *</label><input id="data" name="data" value="{{ d.data }}" placeholder="dd/mm/aaaa" inputmode="numeric" class="campo-curto" {% if erros.data %}aria-invalid="true" aria-describedby="e-data"{% endif %}>
+    {% if erros.data %}<p class="erro" id="e-data">{{ erros.data }}</p>{% endif %}</div>
+  <div class="campo"><label for="hora">Hora *</label><input id="hora" name="hora" value="{{ d.hora }}" placeholder="hh:mm" inputmode="numeric" class="campo-curto"></div>
+  <div class="campo"><label for="publico_alvo">Público-alvo</label><input id="publico_alvo" name="publico_alvo" value="{{ d.publico_alvo }}" maxlength="200" placeholder="Ex.: alunos e professores da rede pública"></div>
+  <div class="campo"><label for="vagas">Vagas *</label><input id="vagas" name="vagas" value="{{ d.vagas }}" inputmode="numeric" class="campo-curto" {% if erros.vagas %}aria-invalid="true"{% endif %}>
+    {% if erros.vagas %}<p class="erro">{{ erros.vagas }}</p>{% endif %}</div>
+  <div class="campo"><label for="entidade">Escola ou entidade</label><select id="entidade" name="entidade"><option value="">Aberta ao público</option>
+    {% for e in entidades %}<option value="{{ e.pk }}" {% if d.entidade == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.nome }}</option>{% endfor %}</select></div>
+</div>

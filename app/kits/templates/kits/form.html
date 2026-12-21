@@ -1,0 +1,204 @@
+{% extends "painel/base.html" %}
+{% block titulo %}{% if kit %}{{ kit.nome }}{% else %}Novo kit{% endif %} — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'eventos:kits' evento.pk %}">← Kits do evento</a></p>
+<header class="cartao-secao">
+  <h1>{% if kit %}{{ kit.nome }}{% else %}Novo kit{% endif %}</h1>
+  <p><strong>{{ evento.nome }}</strong> ·
+    {% for li in sessoes_evento %}{{ li.sessao.inicio|date:"d/m/Y H:i" }}{% if not forloop.last %} e {% endif %}{% empty %}Data e local a definir{% endfor %}
+    · {% if resumo.inteira %}Inteira {{ resumo.inteira }}{% else %}Ingresso ainda não cadastrado{% endif %}</p>
+  <p class="apoio">{{ evento.get_status_display }} · venda de ingressos {% if resumo.ingressos_abertos %}aberta{% elif resumo.ingressos_em %}agendada para {{ resumo.ingressos_em }}{% else %}fechada{% endif %}</p>
+</header>
+
+{% if com_vendas %}
+<p class="aviso aviso-warning">Kit com vendas: só o nome muda. Preço, quantidade, descrição, período de venda, cupons, usos, desconto e período de uso ficam como estão. Para outra condição, crie um novo kit (ou use Duplicar).</p>
+{% endif %}
+
+<form method="post" class="kit-form" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="n_itens" value="{{ f.itens|length }}">
+  <div class="kit-colunas{% if revisao %} kit-colunas-revisao{% endif %}">
+    <div>
+      {% if revisao %}
+      <section class="cartao-secao kit-revisao" aria-labelledby="titulo-revisao">
+        <h2 id="titulo-revisao">Revisão antes de salvar</h2>
+        {# Revisão em três grupos; as regras ficam recolhidas (revisão de UX, 4ª rodada). #}
+        <div class="kit-revisao-grupos">
+          <section><h3>Preço e quantidade</h3>
+            <dl class="leitura-linhas">
+              <div><dt>Evento</dt><dd>{{ evento.nome }}</dd></div>
+              <div><dt>Preço</dt><dd>{{ resumo.preco }} · {{ resumo.quantidade }} kits</dd></div>
+            </dl></section>
+          <section><h3>Cupons</h3>
+            <dl class="leitura-linhas">
+              <div><dt>Cupons</dt><dd>Gera {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }} por kit: {{ resumo.composicao }}</dd></div>
+              <div><dt>Códigos</dt><dd><code>{{ resumo.codigo }}</code>, 1 por cupom e kit vendido</dd></div>
+              {% if resumo.maximo %}<div><dt>Desconto máx.</dt><dd>{{ resumo.maximo }} por kit</dd></div>{% endif %}
+            </dl></section>
+          <section><h3>Períodos</h3>
+            <dl class="leitura-linhas">
+              <div><dt>Sessões</dt><dd>{% for li in sessoes_evento %}{{ li.sessao.inicio|date:"d/m/Y H:i" }}{% if not forloop.last %}, {% endif %}{% empty %}Data e local a definir; os cupons valem em qualquer sessão cadastrada depois{% endfor %}</dd></div>
+              <div><dt>Venda do kit</dt><dd>{{ resumo.venda }}</dd></div>
+              <div><dt>Uso</dt><dd>{{ resumo.uso }}</dd></div>
+            </dl></section>
+        </div>
+        {% if resumo.a_definir %}<p class="aviso aviso-warning">Com desconto a definir, a venda de ingressos não abre até você definir em Kits.</p>{% endif %}
+        <details class="mais-opcoes">
+          <summary>Como funcionam os cupons</summary>
+          <p class="apoio">Cada kit comprado gera códigos próprios para o comprador. Quem tem o código compra ingressos Inteira com a própria conta e informa o código em cada Inteira: cada ingresso gasta 1 uso. Os usos podem ser gastos em várias compras até acabar; pedido não pago devolve os usos. Usos não feitos até o fim das vendas expiram. Reembolso do kit só se nenhum uso foi feito.</p>
+        </details>
+        <p class="apoio">Ao clicar em Salvar kit, o kit é salvo com a venda definida acima: {{ resumo.venda }}.</p>
+        <p class="linha-botoes">
+          <button class="botao" name="acao" value="salvar">Salvar kit</button>
+          <button class="botao-secundario" name="acao" value="voltar">Voltar e ajustar</button>
+          <a class="link-limpar" href="{% url 'eventos:kits' evento.pk %}">Cancelar</a>
+        </p>
+      </section>
+      {% endif %}
+      {% if erros %}
+      <div class="aviso aviso-error" role="alert"><p><strong>Para salvar, corrija:</strong></p>
+        <ul>{% for k, e in erros.items %}<li>{{ e }}</li>{% endfor %}</ul></div>
+      {% endif %}
+
+      {# Na revisão, o formulário fica oculto (os valores seguem no envio) e a revisão é o único resumo (lote 3). #}
+      <div class="kit-etapas"{% if revisao %} hidden{% endif %}>
+      <section class="cartao-secao">
+        <h2>1. Dados do kit</h2>
+        <div class="grade-2">
+          <div class="campo">
+            <label for="nome">Nome do kit</label>
+            <input id="nome" name="nome" value="{{ f.nome }}" maxlength="120" required {% if erros.nome %}aria-invalid="true"{% endif %}>
+            {% if erros.nome %}<p class="erro">{{ erros.nome }}</p>{% endif %}
+          </div>
+          <div class="campo">
+            <label for="prefixo">Prefixo dos cupons</label>
+            <input id="prefixo" name="prefixo" value="{{ f.prefixo }}" maxlength="8" autocapitalize="characters" placeholder="EXPR26" {% if com_vendas %}disabled{% endif %} {% if erros.prefixo %}aria-invalid="true"{% endif %}>
+            {% if erros.prefixo %}<p class="erro">{{ erros.prefixo }}</p>{% endif %}
+          </div>
+          <div class="campo">
+            <label for="preco">Preço do kit (R$)</label>
+            <input id="preco" name="preco" value="{{ f.preco }}" inputmode="decimal" placeholder="250,00" {% if com_vendas %}disabled{% endif %} {% if erros.preco %}aria-invalid="true"{% endif %}>
+            {% if erros.preco %}<p class="erro">{{ erros.preco }}</p>{% endif %}
+          </div>
+          <div class="campo">
+            <label for="quantidade">Kits à venda</label>
+            <input id="quantidade" name="quantidade" value="{{ f.quantidade }}" inputmode="numeric" {% if com_vendas %}disabled{% endif %} {% if erros.quantidade %}aria-invalid="true"{% endif %}>
+            {% if erros.quantidade %}<p class="erro">{{ erros.quantidade }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="campo">
+          <label for="descricao">Descrição <small class="apoio">(aparece na página do evento)</small></label>
+          <textarea id="descricao" name="descricao" rows="2" placeholder="Ex.: 5 ingressos gratuitos e 20% em mais 10" {% if com_vendas %}disabled{% endif %}>{{ f.descricao }}</textarea>
+        </div>
+      </section>
+
+      <section class="cartao-secao">
+        <h2>2. Cupons</h2>
+        <p class="apoio">Cada linha é 1 cupom por kit vendido, com os usos da linha; cada uso vale 1 ingresso Inteira, em qualquer sessão.</p>
+        {% if not com_vendas %}
+        <p class="linha-botoes kit-exemplos">
+          {% for chave, texto in exemplos %}
+          <button class="{% if forloop.first %}botao-secundario{% else %}link{% endif %}" name="acao" value="exemplo:{{ chave }}" formnovalidate>{{ texto }}</button>
+          {% endfor %}
+        </p>
+        {% endif %}
+        {% for item in f.itens %}
+        <fieldset class="kit-item"{% if com_vendas %} disabled{% endif %}>
+          <legend>Cupom {{ forloop.counter }}</legend>
+          <div class="kit-item-campos">
+            <div class="campo">
+              <label for="usos-{{ forloop.counter0 }}">Usos do cupom</label>
+              <input id="usos-{{ forloop.counter0 }}" name="usos-{{ forloop.counter0 }}" value="{{ item.usos }}" inputmode="numeric" size="4">
+              <label class="apoio kit-ilimitado"><input type="checkbox" name="ilimitado-{{ forloop.counter0 }}" value="1"{% if item.ilimitado %} checked{% endif %}> Ilimitado</label>
+            </div>
+            <div class="campo" role="radiogroup" aria-label="Tipo de desconto do cupom {{ forloop.counter }}">
+              <span class="rotulo">Tipo de desconto</span>
+              <span class="linha-botoes">
+                {% for valor, rotulo in tipos.items %}
+                <label class="pilula"><input type="radio" name="tipo-{{ forloop.parentloop.counter0 }}" value="{{ valor }}"{% if item.tipo == valor %} checked{% endif %}> {{ rotulo }}</label>
+                {% endfor %}
+              </span>
+            </div>
+            <div class="campo">
+              <label for="valor-{{ forloop.counter0 }}">Valor (% ou R$)</label>
+              <input id="valor-{{ forloop.counter0 }}" name="valor-{{ forloop.counter0 }}" value="{{ item.valor }}" inputmode="decimal" size="8">
+            </div>
+            {% if f.itens|length > 1 and not com_vendas %}
+            <button class="botao-secundario kit-remover" name="acao" value="remover-{{ forloop.counter0 }}" formnovalidate aria-label="Remover o cupom {{ forloop.counter }}">✕</button>
+            {% endif %}
+          </div>
+          {% if item.erro %}<p class="erro">{{ item.erro }}</p>{% elif item.previa %}<p class="apoio">{{ item.previa }}</p>{% elif item.tipo == "a_definir" %}<p class="apoio">O desconto é definido depois em Kits; a venda de ingressos só abre com ele definido.</p>{% endif %}
+        </fieldset>
+        {% endfor %}
+        {% if not com_vendas and f.itens|length < 10 %}<p><button class="botao-secundario" name="acao" value="adicionar" formnovalidate>+ Adicionar cupom</button></p>{% endif %}
+      </section>
+
+      <section class="cartao-secao">
+        <h2>3. Validade</h2>
+        <div class="grade-2">
+          <fieldset class="kit-periodo"{% if com_vendas %} disabled{% endif %}>
+            <legend>Período de venda do kit</legend>
+            <p class="apoio">Opcional. Vazio = segue a venda de kits do evento.</p>
+            <div class="campo"><label for="venda_inicio">Início</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="venda_inicio" name="venda_inicio" value="{{ f.venda_inicio }}"></div>
+            <div class="campo"><label for="venda_fim">Fim</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="venda_fim" name="venda_fim" value="{{ f.venda_fim }}"></div>
+            {% if erros.venda %}<p class="erro">{{ erros.venda }}</p>{% endif %}
+          </fieldset>
+          <fieldset class="kit-periodo"{% if com_vendas %} disabled{% endif %}>
+            <legend>Período de uso dos cupons</legend>
+            <label class="pilula"><input type="radio" name="uso" value="sem_prazo"{% if f.uso != "entre" %} checked{% endif %}> Até o fim da venda de ingressos</label>
+            <label class="pilula"><input type="radio" name="uso" value="entre"{% if f.uso == "entre" %} checked{% endif %}> Definir início e/ou fim</label>
+            <div class="campo"><label for="uso_de">De</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="uso_de" name="uso_de" value="{{ f.uso_de }}"></div>
+            <div class="campo"><label for="uso_ate">Até</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="uso_ate" name="uso_ate" value="{{ f.uso_ate }}"></div>
+            {% if erros.uso %}<p class="erro">{{ erros.uso }}</p>{% endif %}
+          </fieldset>
+        </div>
+        <p class="apoio"><small>Usos não feitos até o fim das vendas expiram, sem reembolso nem crédito. Reembolso de kit: só do kit inteiro e só se nenhum uso foi feito.</small></p>
+      </section>
+      </div>
+    </div>
+
+    {% if not revisao %}
+    <aside class="cartao-secao kit-resumo" aria-label="Resumo do kit">
+      <h2>Resumo do kit</h2>
+      <p class="kit-destaque"><strong>Gera {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }} por kit</strong><br><small>{{ resumo.composicao }} · cada uso vale 1 Inteira, em qualquer sessão</small></p>
+      <h3>Códigos dos cupons</h3><p><code>{{ resumo.codigo }}</code><br><small class="apoio">1 código por cupom, por kit vendido</small></p>
+      <h3>Preço do kit</h3><p>{{ resumo.preco }}{% if resumo.quantidade %}<br><small class="apoio">{{ resumo.quantidade }} kits à venda{% if resumo.potencial %} · até {{ resumo.potencial }} se todos venderem{% endif %}</small>{% endif %}</p>
+      <h3>Desconto máximo por kit</h3><p>{% if resumo.maximo %}{{ resumo.maximo }}{% else %}Valor em reais calculado quando o ingresso for cadastrado{% endif %}</p>
+      <h3>Venda do kit</h3><p>{{ resumo.venda }}</p>
+      <h3>Uso dos cupons</h3><p>{{ resumo.uso }}</p>
+      {% if resumo.a_definir %}<p class="aviso aviso-warning">Com desconto a definir, a venda de ingressos não abre até você definir em Kits.</p>{% endif %}
+      {% if not revisao %}
+      <p><button class="botao botao-largo" name="acao" value="{% if com_vendas %}salvar{% else %}revisar{% endif %}">{% if com_vendas %}Salvar nome{% else %}Revisar e salvar{% endif %}</button></p>
+      {% endif %}
+      <p><a class="botao-secundario botao-largo" href="{% url 'eventos:kits' evento.pk %}">Cancelar</a></p>
+    </aside>
+    {% endif %}
+  </div>
+</form>
+
+{% if kit %}
+<section class="cartao-secao">
+  <h2>Vendas do kit</h2>
+  {% if vendas %}
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <thead><tr><th>Pedido</th><th>Titular</th><th>Data</th><th>Situação</th><th>Cupons e usos</th></tr></thead>
+    <tbody>
+    {% for v in vendas %}
+      <tr>
+        <td>#{{ v.pedido.numero }}</td>
+        <td>{{ v.titular.nome }}<br><small class="apoio">{{ v.titular.email }}</small></td>
+        <td>{{ v.pedido.criado_em|date:"d/m/Y H:i" }}</td>
+        <td><span class="selo">{{ v.situacao }}</span></td>
+        <td>{% for c in v.cupons %}<code>{{ c.codigo }}</code> {{ c.usos_feitos }}{% if c.limite_usos is not None %}/{{ c.limite_usos }}{% endif %} usos{% if c.situacao == "a_definir" %} · desconto a definir{% endif %}<br>{% empty %}—{% endfor %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="apoio">Nenhuma venda ainda.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+@startuml sequencia-compra-kit
+!include estilo.iuml
+title Sequência — Compra do kit e geração dos cupons (HU-163, HU-164)
+autonumber
+
+actor Comprador
+participant "Site" as Site
+participant "Kits" as Kits
+participant "Pedidos" as Ped
+database "PostgreSQL" as DB
+participant "Cobranças" as Cob
+participant "API de cobrança\n(banco)" as API
+participant "Cupons" as Cup
+participant "E-mail" as Mail
+
+Comprador -> Site : escolhe o kit (venda de kits aberta)
+note right : O evento pode estar só idealizado:\n"Data e local a definir" (HU-015, HU-168).\nO comprador aceita isso, com as regras\ndo kit, antes de pagar.
+Site -> Kits : reservar(1)
+Kits -> DB : UPDATE kit SET ocupados = ocupados + 1\nWHERE ocupados < quantidade_disponivel\n(expirar devolve o kit, uma vez)
+Kits -> DB : Pedido(tipo = kits, reservado)
+note right : Pedido de kit é separado\ndo pedido de ingressos.
+
+Comprador -> Site : paga (meio liberado para kits)
+Site -> Cob : gerar cobrança (como no Pix de ingressos)
+Cob -> DB : Cobranca(criando, txid próprio) e commit
+Cob -> API : PUT cobrança com o txid (idempotente)
+Cob -> DB : QR ou link devolvido: Cobranca(criada);\nPedido reservado → aguardando (UPDATE condicional)
+note right : Recusa ou timeout: igual à compra de\ningressos (sequencia-compra-pix).
+API -> Cob : aviso de pagamento (HMAC)
+group mesma transação (processar_aviso)
+Cob -> DB : INSERT AvisoPagamento (chave_evento única)
+Cob -> DB : Pedido aguardando → confirmado\n(UPDATE condicional; 0 linha = expirado → pago_apos_expirar)
+Cob -> Cup : gerar cupons do kit
+loop cada ItemKit
+  Cup -> DB : Cupom(origem = kit, vale só Inteira,\nlimite_usos = usos do item,\ncódigo com prefixo do kit)
+  alt desconto do item = a definir
+    Cup -> DB : situacao = a_definir
+  else
+    Cup -> DB : situacao = ativo
+  end
+end
+end
+Cup -> Mail : on_commit: e-mail com os códigos dos cupons
+@enduml

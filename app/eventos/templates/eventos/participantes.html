@@ -1,0 +1,84 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Participantes — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="participantes" %}
+
+<form method="get" class="filtros-participantes" role="search">
+  {% if escolhida %}<input type="hidden" name="sessao" value="{{ escolhida.pk }}">{% endif %}
+  <div class="campo campo-busca">
+    <label for="q">Buscar</label>
+    <input type="search" id="q" name="q" value="{{ filtros.q }}" placeholder="Nome, CPF, e-mail ou nº do pedido">
+  </div>
+  <div class="campo">
+    <label for="situacao">Situação</label>
+    <select id="situacao" name="situacao">
+      <option value="">Todas</option>
+      {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if filtros.situacao == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="origem">Origem</label>
+    <select id="origem" name="origem">
+      <option value="">Todas</option>
+      {% for valor, rotulo in origens %}<option value="{{ valor }}" {% if filtros.origem == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="entrada">Tipo de entrada</label>
+    <select id="entrada" name="entrada">
+      <option value="">Todos</option>
+      {% for t in entradas %}<option value="{{ t.pk }}" {% if filtros.entrada == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.nome }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo-botoes">
+    <button class="botao-secundario">Filtrar</button>
+    {% if filtros.q or filtros.situacao or filtros.origem or filtros.entrada %}<a href="?{% if escolhida %}sessao={{ escolhida.pk }}{% endif %}">Limpar</a>{% endif %}
+  </div>
+  {% if pode_exportar %}<a class="botao-secundario exportar" href="?{{ exportar }}">Exportar CSV</a>{% endif %}
+</form>
+
+{% if linhas %}
+<div class="tabela-rolagem">
+<table class="tabela tabela-participantes">
+  <thead><tr><th>Participante</th><th>Sessão</th><th>Tipo</th><th>Origem</th><th>Pedido</th><th>Situação</th>{% if pode_editar %}<th><span class="oculto">Ações</span></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for li in linhas %}
+    <tr>
+      <td><strong>{{ li.nome }}</strong><br><small class="apoio">{{ li.email }}{% if li.cpf %} · CPF {{ li.cpf }}{% endif %}</small></td>
+      <td>{{ li.sessao.inicio|date:"d/m/Y H:i" }}</td>
+      <td>{{ li.tipo }}</td>
+      <td><span class="selo selo-origem-{{ li.origem }}">{{ li.origem_texto }}</span></td>
+      <td>#{{ li.pedido }}</td>
+      <td><span class="selo selo-participante-{{ li.situacao }}">{{ li.situacao_texto }}</span></td>
+      {% if pode_editar %}
+      <td>
+        {% if li.pode_reenviar %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="volta" value="{{ request.GET.urlencode }}">
+          <button class="botao-secundario" name="acao" value="reenviar-{{ li.item.pk }}" aria-label="Reenviar ingresso de {{ li.nome }}">Reenviar</button>
+        </form>
+        {% endif %}
+      </td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="apoio">
+  {{ pagina.paginator.count }} participante{{ pagina.paginator.count|pluralize }}{% if escolhida %} na sessão{% else %}{% if varias %} nas {{ chips|length }} sessões{% endif %}{% endif %}{% if pagina.paginator.num_pages > 1 %} · página {{ pagina.number }} de {{ pagina.paginator.num_pages }}{% endif %}.
+  CPF do comprador, mascarado. Exportação só para Administrador, Produtor e Financeiro, registrada na auditoria.
+</p>
+{% if pagina.paginator.num_pages > 1 %}
+<nav class="linha-botoes" aria-label="Páginas">
+  {% if pagina.has_previous %}<a class="botao-secundario" href="?{{ consulta }}{% if consulta %}&{% endif %}pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  {% if pagina.has_next %}<a class="botao-secundario" href="?{{ consulta }}{% if consulta %}&{% endif %}pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+</nav>
+{% endif %}
+{% elif filtros.q or filtros.situacao or filtros.origem or filtros.entrada %}
+<p>Nenhum participante com esses filtros.</p>
+{% else %}
+<p>Nenhum participante ainda. Os ingressos comprados aparecem aqui.</p>
+{% endif %}
+{% endblock %}

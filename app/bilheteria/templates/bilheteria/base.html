@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Bilheteria{% if evento %} — {{ evento.nome }}{% endif %} — Gestão de Shows{% endblock %}
+{% block topo %}
+<header class="topo topo-portaria">
+  {% include "_marca.html" with destino="bilheteria:lista" area="Bilheteria" %}
+  <nav aria-label="Bilheteria">
+    <span class="apoio">{{ user.nome }}</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sair</button></form>
+  </nav>
+</header>
+{% endblock %}
+{% block corpo %}
+<div class="portaria bilheteria">
+  {% for m in messages %}<p class="aviso aviso-{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+  {% block conteudo %}{% endblock %}
+</div>
+{% endblock %}

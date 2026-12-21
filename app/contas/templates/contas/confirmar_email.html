@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Confirmar e-mail — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="estreito">
+<h1>Confirmar e-mail</h1>
+<p class="aviso aviso-error" role="alert">{{ erro }}</p>
+<p><a class="botao" href="{% url 'pedidos:carrinho' %}">Ir para o carrinho</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Status e histórico — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="situacao" %}
+
+<h2>Status do evento</h2>
+{% if confirmar %}
+<form method="post" class="confirmacao" role="alertdialog" aria-labelledby="confirmar-titulo">
+  {% csrf_token %}<input type="hidden" name="confirmar" value="1">
+  <h3 id="confirmar-titulo">Marcar como realizado?</h3>
+  <p>As vendas fecham e o evento não volta a ser publicado. O beat já faz isso sozinho 12 horas depois da última sessão.</p>
+  <p class="linha-botoes">
+    <button class="botao" name="acao" value="mudar-realizado">Sim, marcar como realizado</button>
+    <a class="botao-secundario" href="{% url 'eventos:situacao' evento.pk %}">Voltar</a>
+  </p>
+</form>
+{% endif %}
+
+<div class="painel-cartoes">
+  <section class="cartao-secao">
+    <h3>Agora <span class="selo selo-{{ evento.status }}">{{ evento.get_status_display }}</span></h3>
+    {% if evento.status == "cancelado" %}<p>Cancelado em {{ evento.cancelado_em|date:"d/m/Y H:i" }}{% if evento.cancelado_por %} por {{ evento.cancelado_por.nome|default:evento.cancelado_por.email }}{% endif %}.</p>
+    {% if evento.motivo_cancelamento %}<p class="apoio">Motivo: {{ evento.motivo_cancelamento }}</p>{% endif %}
+    {% elif evento.status == "realizado" %}<p>O evento já aconteceu. O status não muda mais.</p>
+    {% elif evento.status == "rascunho" %}<p>Ainda não publicado. Publique pela <a href="{% url 'eventos:revisar' evento.pk %}">etapa 4</a>.</p>
+    {% elif evento.status == "vendas_encerradas" %}<p>A página continua no ar, sem vendas.</p>
+    {% else %}<p>Página no ar e vendas pelas datas da etapa 4.</p>{% endif %}
+    {% if acoes %}
+    <form method="post" class="linha-botoes">{% csrf_token %}
+      {% for a in acoes %}
+      <button class="botao-secundario" name="acao" value="mudar-{{ a.para }}" {% if a.motivo %}disabled aria-describedby="motivo-{{ a.para }}"{% endif %}>{{ a.rotulo }}</button>
+      {% endfor %}
+    </form>
+    {% for a in acoes %}{% if a.motivo %}<p class="apoio" id="motivo-{{ a.para }}">{{ a.rotulo }}: {{ a.motivo }}.</p>{% endif %}{% endfor %}
+    {% endif %}
+  </section>
+  {% if pode_adiar or pode_cancelar %}
+  <section class="cartao-secao">
+    <h3>Adiar ou cancelar</h3>
+    <p class="apoio">Adiar muda a data e mantém ingressos e kits; quem não puder ir pede o reembolso integral no prazo. Cancelar reembolsa todos e não dá para desfazer.</p>
+    <p class="linha-botoes">
+      {% if pode_adiar %}<a class="botao-secundario" href="{% url 'eventos:adiar' evento.pk %}">Adiar evento</a>{% endif %}
+      {% if pode_cancelar %}<a class="botao-secundario link-perigo" href="{% url 'eventos:cancelar' evento.pk %}">Cancelar evento</a>{% endif %}
+    </p>
+  </section>
+  {% endif %}
+</div>
+
+{% if acompanhamento %}
+<h2>Reembolsos do cancelamento</h2>
+<div class="indicadores">
+  <section class="indicador"><h3>Reembolsados</h3><p class="indicador-valor">{{ acompanhamento.concluidos }}</p></section>
+  <section class="indicador"><h3>Pix em andamento</h3><p class="indicador-valor">{{ acompanhamento.processando }}</p></section>
+  <section class="indicador"><h3>Cartão: fazer no banco</h3><p class="indicador-valor">{{ acompanhamento.banco }}</p></section>
+  <section class="indicador"><h3>Com falha</h3><p class="indicador-valor">{{ acompanhamento.falhou }}</p></section>
+</div>
+<p class="linha-botoes">
+  <a class="botao-secundario" href="{{ link_reembolsos }}">Ver os {{ acompanhamento.total }} reembolso{{ acompanhamento.total|pluralize }}</a>
+  {% if acompanhamento.falhou %}<form method="post" class="em-linha">{% csrf_token %}<button class="botao-secundario" name="acao" value="reprocessar">Reprocessar as falhas do Pix</button></form>{% endif %}
+</p>
+{% endif %}
+
+{% if adiamentos %}
+<h2>Adiamentos</h2>
+<ul class="lista-simples">
+  {% for ad in adiamentos %}
+  <li><strong>{{ ad.criado_em|date:"d/m/Y H:i" }}</strong> por {{ ad.feito_por.nome|default:ad.feito_por.email }} · reembolso até {{ ad.prazo_reembolso_ate|date:"d/m/Y" }} · {{ ad.participantes_avisados }} avisado{{ ad.participantes_avisados|pluralize }}<br>
+    <small class="apoio">{{ ad.motivo }}</small>
+    <ul>{% for x in ad.sessoes.all %}<li>{{ x.sessao.local.nome }}: {{ x.inicio_anterior|date:"d/m/Y H:i" }} → {{ x.inicio_novo|date:"d/m/Y H:i" }}</li>{% endfor %}</ul>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<h2>Histórico de status</h2>
+{% if historico %}
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Quando</th><th>De</th><th>Para</th><th>Quem</th></tr></thead>
+  <tbody>
+  {% for h in historico %}
+  <tr><td class="numero">{{ h.em|date:"d/m/Y H:i" }}</td><td>{{ h.get_de_display }}</td><td>{{ h.get_para_display }}</td>
+    <td>{% if h.usuario %}{{ h.usuario.nome|default:h.usuario.email }}{% else %}Automático{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="apoio">Nenhuma mudança de status ainda.</p>
+{% endif %}
+{% endblock %}

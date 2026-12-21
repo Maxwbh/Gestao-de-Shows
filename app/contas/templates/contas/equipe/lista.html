@@ -1,0 +1,65 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Equipe — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Equipe</h1>
+  <a class="botao" href="{% url 'configuracoes:equipe_convidar' %}">Convidar pessoa</a>
+</div>
+<p class="apoio">Busque pelo e-mail antes de convidar. Use Editar para mudar o perfil ou suspender o acesso.</p>
+<p class="apoio">{{ totais.ativo }} ativo{{ totais.ativo|pluralize }} · {{ totais.convidado }} convite{{ totais.convidado|pluralize }} pendente{{ totais.convidado|pluralize }}{% if totais.expirado %} · {{ totais.expirado }} convite{{ totais.expirado|pluralize }} expirado{{ totais.expirado|pluralize }}{% endif %}{% if totais.suspenso %} · {{ totais.suspenso }} suspenso{{ totais.suspenso|pluralize }}{% endif %}</p>
+<form method="get" class="filtros-participantes" role="search">
+  <div class="campo campo-busca">
+    <label for="q">Buscar</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="Nome ou e-mail">
+  </div>
+  <div class="campo">
+    <label for="perfil">Perfil</label>
+    <select id="perfil" name="perfil">
+      <option value="">Todos</option>
+      {% for valor, rotulo in perfis %}<option value="{{ valor }}" {% if valor == perfil %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="situacao">Situação</label>
+    <select id="situacao" name="situacao">
+      {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if valor == situacao %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo-botoes">
+    <button class="botao-secundario">Filtrar</button>
+    {% if filtrado %}<a href="{% url 'configuracoes:equipe' %}">Limpar filtros</a>{% endif %}
+  </div>
+</form>
+{% if linhas %}
+<div class="tabela-rolagem">
+<table class="tabela tabela-equipe">
+  <thead><tr><th>Pessoa</th><th>Perfil</th><th>Eventos</th><th>Situação</th><th>Último acesso</th><th><span class="oculto">Ações</span></th></tr></thead>
+  <tbody>
+  {% for li in linhas %}
+    <tr>
+      <td><strong>{{ li.nome }}</strong>{% if li.tipo == "membro" and li.obj.usuario_id == request.user.pk %} <small class="apoio">(você)</small>{% endif %}<br><small class="apoio">{{ li.email }}</small></td>
+      <td>{% for valor, rotulo in perfis %}{% if valor == li.perfil %}{{ rotulo }}{% endif %}{% endfor %}</td>
+      <td>{{ li.eventos }}</td>
+      <td><span class="selo selo-equipe-{{ li.situacao }}">{{ li.rotulo }}</span>{% if li.detalhe %}<br><small class="apoio">{{ li.detalhe }}</small>{% endif %}</td>
+      <td>{% if li.tipo == "membro" %}{{ li.ultimo_acesso }}{% else %}<span class="apoio">—</span>{% endif %}</td>
+      <td><div class="acoes-linha">
+        {% if li.tipo == "membro" %}
+        <a class="botao-secundario" href="{% url 'configuracoes:equipe_membro' li.obj.pk %}">Editar<span class="oculto"> {{ li.nome }}</span></a>
+        {% else %}
+        <form method="post" action="{% url 'configuracoes:equipe_convite' li.obj.pk %}" class="acoes-linha">{% csrf_token %}
+          <button class="botao-secundario" name="acao" value="reenviar">Reenviar<span class="oculto"> convite de {{ li.email }}</span></button>
+          <button class="botao-secundario" name="acao" value="cancelar">Cancelar convite<span class="oculto"> de {{ li.email }}</span></button>
+        </form>
+        {% endif %}
+      </div></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% elif filtrado %}
+<p>Ninguém com esses filtros. <a href="{% url 'configuracoes:equipe' %}">Limpar filtros</a></p>
+{% else %}
+<p>Ninguém na equipe ainda. Use <strong>Convidar pessoa</strong>.</p>
+{% endif %}
+{% endblock %}

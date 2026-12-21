@@ -1,0 +1,228 @@
+# Manual do Administrador
+
+Use **Cadastros** para atender compradores, manter locais e entidades e preparar e-mails. Em **Configurações**, defina os dados da produtora, os recebimentos, os acessos e as regras de venda.
+
+| O que você precisa fazer? | Onde começar |
+|---|---|
+| Preparar o primeiro evento | [Roteiro de implantação](#2-fluxo-da-implantação) |
+| Reenviar um ingresso ou corrigir um nome | [Clientes e pedidos](#clientes-e-pedidos) |
+| Conferir endereço e capacidade | [Locais](#locais) |
+| Cadastrar uma escola ou instituição | [Entidades](#entidades) |
+| Alterar uma mensagem automática | [Modelos de e-mail](#modelos-de-e-mail) |
+| Convidar alguém ou suspender o acesso | [Equipe](#5-equipe) |
+| Resolver uma pendência de recebimento | [Conta de recebimento](#4-conta-de-recebimento) |
+
+Para montar um evento, consulte o [manual do Produtor](produtor.md). Para conferir recebimentos e reembolsos, veja o [manual do Financeiro](financeiro.md).
+
+## Sumário
+
+1. [Primeiro acesso](#1-primeiro-acesso)
+2. [Fluxo da implantação](#2-fluxo-da-implantação)
+3. [Produtora](#3-produtora)
+4. [Conta de recebimento](#4-conta-de-recebimento)
+5. [Equipe](#5-equipe)
+6. [Regras de venda](#6-regras-de-venda)
+7. [Políticas e textos](#7-políticas-e-textos)
+8. [Regras de incentivo](#8-regras-de-incentivo)
+9. [Carteira digital](#9-carteira-digital)
+10. [Boas práticas](#10-boas-práticas)
+11. [Cadastros](#11-cadastros)
+
+## 1. Primeiro acesso
+
+Entre em `/entrar/` com o e-mail e a senha. A sessão dura 8 horas. Depois de 5 senhas erradas, o login fica bloqueado por 15 minutos; use `Esqueci minha senha`, que manda um link válido por 1 hora.
+
+![Entrar](../imagens/aplicacao/APP-01-entrar.png)
+
+O painel abre em **Meus eventos**. Se estiver na página pública, use **Painel** para voltar. O menu lateral tem os grupos Eventos, Financeiro, Cadastros e **Configurações**, que só o Administrador vê.
+
+![Meus eventos do Administrador](../imagens/aplicacao/APP-02-meus-eventos.png)
+
+## 2. Fluxo da implantação
+
+Antes de abrir uma venda paga, confirme que a conta de recebimento está **Conectada**.
+
+| Etapa | O que conferir antes de continuar |
+|---|---|
+| 1. Produtora | Nome e contato que o comprador verá na página do evento. |
+| 2. Conta de recebimento | Ambiente, banco, meios de pagamento e resultado do teste de conexão. |
+| 3. Regras de venda | Tempo de reserva, prazo para pagar e limite por pedido. |
+| 4. Políticas e textos | Versão publicada de cada documento e prévia do texto do evento. |
+| 5. Cadastros | Pesquise os locais existentes e confira os modelos de e-mail. |
+| 6. Equipe | Confira o perfil e os eventos permitidos de cada pessoa. |
+
+Abra **Meus eventos** para iniciar o cadastro. Na revisão, confira separadamente a publicação da página e a abertura de cada venda.
+
+## 3. Produtora
+
+`Configurações › Produtora` guarda os dados que aparecem na página do evento, no borderô e no rodapé dos e-mails.
+
+1. Digite o CNPJ e clique em **Buscar CNPJ**. Confira a razão social e o endereço. Se a consulta estiver indisponível, preencha os campos manualmente.
+2. Confira o nome fantasia, o e-mail de contato e o **Telefone/WhatsApp**. Com um número válido (DDD + número), a página do evento mostra `Fale com a produtora pelo WhatsApp`.
+3. Clique em `Salvar`. Cada gravação fica na auditoria.
+
+Exemplo: CNPJ `12.345.678/0001-95`, nome fantasia "Expressar Sete Lagoas", telefone "(31) 99999-0000".
+
+![Dados da produtora](../imagens/aplicacao/APP-40-produtora.png)
+
+> Se a Receita disser que a situação não é ATIVA, a tela avisa. Confira com a contabilidade antes de seguir.
+
+## 4. Conta de recebimento
+
+`Configurações › Conta de recebimento` liga o banco que recebe o Pix e o cartão, direto na conta da produtora. Não há repasse nem taxa de conveniência.
+
+1. Escolha o ambiente (**Sandbox** para testes, **Produção** para valer) e o banco (cartão só no C6).
+2. Preencha agência, conta, convênio e chave Pix.
+3. Informe as credenciais do banco: client ID, client secret e o certificado (`.crt` + `.key`, ou `.pfx` + senha). Elas vão uma única vez ao serviço de cobrança; depois, os campos ficam em branco.
+4. Escolha os meios para **kits** e para **ingressos** (pelo menos um em cada). No cartão, defina as parcelas e o "sem juros até".
+5. Confira os dados, informe sua senha e clique em **Salvar**.
+6. Clique em `Testar conexão`: o sistema cria e cancela um Pix de R$ 0,01. A situação deve ficar **Conectada**.
+
+![Conta de recebimento conectada](../imagens/aplicacao/APP-41-conta-de-recebimento.png)
+
+Para habilitar **Pix Automático** no C6, escolha de 2 a 6 parcelas na venda de kits.
+
+| Situação | Como proceder |
+|---|---|
+| Não testada | Clique em **Testar conexão**. Repita o teste ao mudar banco, agência, conta, convênio, chave Pix ou ambiente. |
+| Com erro | Leia o motivo, corrija os dados indicados, salve e repita o teste. |
+| Conectada | Confira se os meios desejados estão habilitados em cada venda. Se houver aviso de vencimento do certificado, programe a renovação. |
+
+O aviso aparece a partir de 30 dias antes do vencimento do certificado.
+
+## 5. Equipe
+
+Em **Configurações › Equipe**, busque o e-mail da pessoa. Se já estiver na lista, use **Editar**. Para um convite pendente ou expirado, use **Reenviar**.
+
+### Qual perfil escolher?
+
+| Se a pessoa precisa… | Escolha |
+|---|---|
+| Configurar o sistema, a conta de recebimento e os acessos | **Administrador** |
+| Organizar eventos, ingressos, kits e cupons | **Produtor** |
+| Conferir pagamentos, pedidos e reembolsos | **Financeiro** |
+| Validar ingressos na entrada | **Portaria** |
+| Vender ingressos presencialmente | **Bilheteria** |
+
+### Convidar uma pessoa
+
+1. Clique em **Convidar pessoa** e informe nome e e-mail.
+2. Escolha um perfil. Marque os eventos permitidos ou **Todos os eventos**. Para **Portaria**, selecione pelo menos um evento específico.
+3. Confira o resumo do acesso e clique em **Enviar convite**.
+
+O link vale por **7 dias** e pode ser usado uma vez. A pessoa entra com a conta existente ou cria uma senha. **Reenviar** gera um novo link. **Cancelar convite** invalida o convite.
+
+![Convite para a Portaria com um evento selecionado](../imagens/manuais/ADM-74-convidar.png)
+
+### Alterar ou suspender o acesso
+
+| O que fazer | Na lista da equipe, abra **Editar** e… |
+|---|---|
+| Trocar perfil ou eventos | Ajuste a seleção e clique em **Salvar acesso**. A mudança vale no próximo clique. |
+| Suspender | Clique em **Suspender acesso**. O histórico fica preservado. |
+| Reativar | Confira o perfil e os eventos salvos. Se precisar alterá-los, salve primeiro. Depois clique em **Reativar acesso**. |
+
+Mantenha pelo menos um Administrador ativo. Para organizar a entrada, consulte o [manual do Produtor](produtor.md#10-portaria-do-evento).
+
+![Perfil, eventos permitidos e situação do acesso](../imagens/manuais/ADM-75-membro-equipe.png)
+
+## 6. Regras de venda
+
+Em **Configurações › Regras de venda**, confira os padrões aplicados a novos pedidos.
+
+| Regra | Opções | Padrão |
+|---|---|---|
+| Reserva do carrinho | 5, 10, 15 ou 30 min | 5 min |
+| Prazo para pagar (Pix e link do cartão) | 10, 15 ou 30 min | 15 min |
+| Limite de ingressos por pedido | número | 6 |
+| Arrependimento | mínimo configurável de 7 dias | 7 dias |
+| Reembolso automático até | horas antes da sessão | 48 h |
+| Correção de dados do participante | vezes e prazo | 1 vez, até 24 h antes |
+
+A reserva cobre o preenchimento dos dados. O prazo para pagar começa quando o sistema gera o Pix ou o link do cartão. Pedidos que já aguardam pagamento mantêm o prazo anterior.
+
+![Regras de venda](../imagens/aplicacao/APP-94-regras-de-venda.png)
+
+## 7. Políticas e textos
+
+`Configurações › Políticas e textos` tem os Termos de Uso, a Política de Privacidade e a política padrão dos eventos, cada um com versões.
+
+1. `Criar rascunho a partir da vigente`.
+2. Edite e clique em `Pré-visualizar` para ler como o comprador vai ler.
+3. `Publicar` pede a confirmação de substituir a versão vigente. A anterior fica no histórico.
+
+A política precisa manter o arrependimento de 7 dias. O pedido guarda a versão aceita pelo comprador.
+
+![Políticas e textos](../imagens/aplicacao/APP-95-politicas-e-textos.png)
+
+![Publicar substitui a versão vigente](../imagens/aplicacao/APP-97-publicar-politica.png)
+
+## 8. Regras de incentivo
+
+`Configurações › Regras de incentivo` guarda as leis de incentivo à cultura. A **Lei Rouanet** vem pré-carregada: confira os valores com o texto oficial e envie as imagens das marcas obrigatórias. O evento incentivado guarda uma cópia da regra, então mudar a regra depois não muda o evento.
+
+![Regra da Lei Rouanet](../imagens/aplicacao/APP-134-regra-lei-rouanet.png)
+
+## 9. Carteira digital
+
+`Configurações › Carteira digital` liga os botões `Adicionar à Carteira do Google` e `Adicionar à Apple Wallet` no ingresso. Informe as credenciais do Google (Issuer ID e JSON da conta de serviço) e da Apple (Pass Type ID, Team ID, certificado, chave e WWDR). As chaves ficam cifradas e não voltam para a tela. Sem credenciais, nada muda para o comprador.
+
+![Carteira digital](../imagens/aplicacao/APP-119-carteira-digital.png)
+
+## 10. Boas práticas
+
+- Dê a cada pessoa o perfil mínimo para o trabalho dela. A Portaria não precisa ver o Financeiro.
+- Quando alguém sai da equipe, suspenda o acesso no mesmo dia.
+- Teste a conta de recebimento depois de qualquer mudança no banco.
+- Leia a política na prévia antes de publicar: o comprador aceita exatamente aquele texto.
+- Dúvidas comuns: [FAQ](faq.md#administrador).
+
+## 11. Cadastros
+
+Antes de criar um registro, pesquise os existentes. Em **Locais** e **Entidades**, a lista começa pelos ativos. Se faltar um registro, selecione **Todos** ou **Todas** e clique em **Buscar**. Use **Limpar filtros** para voltar à lista inicial.
+
+### Clientes e pedidos
+
+1. Abra **Cadastros › Clientes e pedidos**. Busque pelo número do pedido, pelo CPF do comprador ou pelo nome ou e-mail do comprador ou participante.
+2. Abra a ficha pelo nome do comprador. Se pesquisou um participante, o resultado mostra quem fez a compra.
+3. Confira o evento, a sessão e o pedido antes de agir. Use **Revelar contato** apenas quando precisar conferir os dados completos. A consulta fica registrada na auditoria.
+
+| Solicitação | Ação na ficha |
+|---|---|
+| O participante perdeu o ingresso | Confira o participante e use **Reenviar** no ingresso correspondente. |
+| O titular perdeu os cupons | Localize o kit pago e use **Reenviar cupons**. |
+| O nome está incorreto | Antes do check-in, use **Corrigir nome**, informe o nome correto e o motivo e clique em **Salvar nome**. |
+| O comprador pediu cancelamento | Confira o pedido e siga o [procedimento de reembolso](financeiro.md#4-reembolsos). |
+
+![Ficha com contato, pedidos e ações por ingresso](../imagens/aplicacao/APP-105-ficha-do-cliente.png)
+
+### Locais
+
+1. Em **Cadastros › Locais**, busque pelo nome ou pela cidade. Se o local já existir, use **Editar**. Se aparecer **complete o CEP**, conclua o cadastro rápido nessa mesma ficha.
+2. Para incluir um espaço, clique em **Novo local**. Informe o nome e o CEP, clique em **Buscar endereço** e confira número, bairro, cidade e UF. Se a busca falhar, preencha o endereço à mão.
+3. Confira o fuso e a **capacidade máxima do local**. Complete as informações de acessibilidade, estacionamento e orientações ao público. Clique em **Salvar local**.
+
+**Exemplo.** Se o espaço comporta 600 pessoas e uma produção vai vender 520 lugares por sessão, cadastre **600** no local. Em **Data e local** do evento, defina o limite de venda de **520**.
+
+Se o sistema recusar uma redução de capacidade, confira os eventos que usam o local e os respectivos limites. **Inativar local** retira o espaço das novas escolhas e preserva os vínculos existentes. Para voltar a usá-lo, filtre por **Inativos**, abra **Editar** e clique em **Reativar local**.
+
+![Consulta de CEP e dados do local](../imagens/aplicacao/APP-39-local-pelo-cep.png)
+
+### Entidades
+
+Use este cadastro para escolas e instituições que recebem cortesias ou participam de ações formativas.
+
+1. Em **Cadastros › Entidades**, pesquise pelo nome, responsável ou CNPJ completo. Se encontrar a entidade inativa, clique em **Editar** e depois em **Ativar entidade**.
+2. Clique em **Nova entidade**. O CNPJ é opcional. **Buscar CNPJ** preenche nome, e-mail e telefone quando esses campos estão vazios.
+3. Confira **Nome** e **Tipo**, informe o responsável e os contatos disponíveis e clique em **Salvar entidade**.
+
+Se o sistema indicar nome duplicado, pesquise novamente com a situação **Todas**. Para distribuir cortesias, abra o evento correspondente e selecione a entidade cadastrada.
+
+### Modelos de e-mail
+
+1. Em **Cadastros › Modelos de e-mail**, pesquise pelo nome ou assunto. Confira a coluna **Quando é enviado** para identificar a mensagem correta.
+2. Clique em **Editar**. Para uma comunicação personalizada, use **Novo modelo**. Preserve as variáveis entre chaves, como `{nome}`.
+3. Clique em **Pré-visualizar** e depois em **Enviar teste para mim**. Confira assunto, destinatário de teste, links e substituição das variáveis. Clique em **Salvar**.
+4. Para investigar uma mensagem que não chegou, use **Ver o log de envios** na lista de modelos. Para recuperar o conteúdo original de um modelo do sistema, use **Restaurar texto padrão**.
+
+![Edição do modelo, variáveis e prévia](../imagens/aplicacao/APP-101-editar-modelo-de-email.png)

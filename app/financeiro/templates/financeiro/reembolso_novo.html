@@ -1,0 +1,38 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Reembolso manual — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p class="apoio"><a href="{% url 'financeiro:reembolsos' %}">← Reembolsos</a></p>
+<h1>Reembolso manual</h1>
+<p class="apoio">Para exceções: pedido duplicado, problema na entrada, acordo com o comprador. O reembolso sai aprovado; os ingressos são cancelados e voltam à venda. Kit: só inteiro e sem nenhum uso dos cupons.</p>
+{% if erro %}<p class="aviso aviso-error" role="alert">{{ erro }}</p>{% endif %}
+
+<form method="get" class="filtros-participantes" role="search">
+  <div class="campo"><label for="pedido">Número do pedido</label>
+    <input id="pedido" name="pedido" value="{{ numero }}" inputmode="numeric" placeholder="Ex.: 48213"></div>
+  <div class="campo-botoes"><button class="botao-secundario">Buscar pedido</button></div>
+</form>
+
+{% if pedido %}
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="pedido" value="{{ pedido.numero }}">
+  <section class="cartao-secao">
+    <h2>Pedido #{{ pedido.numero }} · {{ pedido.comprador.nome }}</h2>
+    <p class="apoio">{{ pedido.comprador.email }} · pago em {{ pedido.confirmado_em|date:"d/m/Y H:i" }} · R$ {{ pedido.total|floatformat:"2g" }} · arrependimento até {{ prazo|date:"d/m/Y H:i" }}</p>
+    <fieldset><legend>{% if pedido.tipo == "kits" %}Kit{% else %}Ingressos a reembolsar{% endif %}</legend>
+      <ul class="lista-itens">
+      {% for o in opcoes %}
+        <li><label class="opcao-cancelar"><input type="checkbox" name="item" value="{{ o.item.pk }}" {% if not o.pode %}disabled{% elif pedido.tipo == "kits" or o.item.pk in marcados %}checked{% endif %}>
+          <span>{% if o.item.tipo == "kit" %}<strong>{{ o.item.kit.nome }}</strong>{% else %}<strong>{{ o.item.participante_nome|default:"Participante" }}</strong> · {{ o.item.tipo_entrada.nome }} · {{ o.item.sessao.evento.nome }}, {{ o.item.sessao.inicio|date:"d/m/Y H:i" }}{% endif %}
+            · R$ {{ o.item.valor_final|floatformat:"2g" }}{% if not o.pode %} · <span class="apoio">{{ o.motivo }}</span>{% endif %}</span></label></li>
+      {% empty %}<li class="apoio">Nenhum item ativo neste pedido.</li>
+      {% endfor %}
+      </ul>
+    </fieldset>
+    <div class="campo"><label for="motivo">Motivo *</label>
+      <textarea id="motivo" name="motivo" rows="3" maxlength="1000" required>{{ motivo }}</textarea>
+      <small class="apoio">Fica no histórico do reembolso.</small></div>
+    <div class="linha-botoes"><button class="botao">Registrar reembolso</button></div>
+  </section>
+</form>
+{% endif %}
+{% endblock %}

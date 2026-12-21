@@ -1,0 +1,33 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Emitir sem cobrança — {{ kit.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'eventos:kits' evento.pk %}">← Kits do evento</a></p>
+<section class="cartao-secao">
+  <h1>Emitir kit sem cobrança</h1>
+  <p><strong>{{ kit.nome }}</strong> · {{ composicao }}</p>
+  <p class="apoio">O kit vai para a conta de um comprador, com R$ 0,00 no valor pago, e conta como vendido ({{ restam }} disponíve{{ restam|pluralize:"l,is" }}). Os cupons são gerados na hora e o titular recebe o e-mail com os códigos.</p>
+
+  {% if titular and not erro %}
+  <form method="post" class="aviso aviso-warning" role="alertdialog" aria-labelledby="titulo-confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="email" value="{{ email }}">
+    <input type="hidden" name="confirmar" value="1">
+    <p id="titulo-confirmar"><strong>Emitir {{ kit.nome }} para {{ titular.nome }} ({{ titular.email }})?</strong> Sem cobrança; fica registrado na auditoria com o seu nome.</p>
+    <p class="linha-botoes">
+      <button class="botao">Confirmar emissão</button>
+      <a class="botao-secundario" href="{% url 'eventos:kit_emitir' evento.pk kit.pk %}">Voltar</a>
+    </p>
+  </form>
+  {% else %}
+  <form method="post" class="filtros-participantes" novalidate>
+    {% csrf_token %}
+    <div class="campo campo-busca">
+      <label for="email">E-mail da conta do comprador</label>
+      <input id="email" name="email" type="email" value="{{ email }}" autocomplete="off" required {% if erro %}aria-invalid="true" aria-describedby="erro-email"{% endif %}>
+      {% if erro %}<p class="erro" id="erro-email">{{ erro }}</p>{% endif %}
+    </div>
+    <div class="campo-botoes"><button class="botao">Continuar</button></div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

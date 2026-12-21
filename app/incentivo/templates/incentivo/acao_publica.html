@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Inscrição: {{ acao.titulo }}{% endblock %}
+{% block conteudo %}
+<article class="cartao-secao">
+  <p class="apoio">{{ acao.evento.nome }} · ação formativa gratuita</p>
+  <h1>{{ acao.titulo }}</h1>
+  <p><strong>{{ inicio }}</strong> · {{ acao.local }}{% if acao.publico_alvo %}<br>Para: {{ acao.publico_alvo }}{% endif %}</p>
+  {% if feito %}
+  <p class="aviso aviso-success" role="status">Inscrição feita, {{ form.nome }}. Até lá!</p>
+  {% elif not acao.inscricao_aberta %}
+  <p class="aviso aviso-warning">As inscrições estão encerradas.</p>
+  {% elif n.vagas_livres == 0 %}
+  <p class="aviso aviso-warning">As vagas acabaram.</p>
+  {% else %}
+  <p class="apoio">{{ n.vagas_livres }} vaga{{ n.vagas_livres|pluralize }} livre{{ n.vagas_livres|pluralize }}.</p>
+  {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="campo"><label for="nome">Nome *</label><input id="nome" name="nome" value="{{ form.nome }}" maxlength="150" autocomplete="name"></div>
+    <div class="campo"><label for="email">E-mail *</label><input id="email" name="email" type="email" value="{{ form.email }}" autocomplete="email"></div>
+    <div class="campo"><label for="escola">Escola ou entidade</label><input id="escola" name="escola" value="{{ form.escola }}" maxlength="160"></div>
+    <p class="apoio">Usamos seus dados só para a lista de presença desta ação e a prestação de contas do projeto.</p>
+    <button class="botao botao-largo">Inscrever</button>
+  </form>
+  {% endif %}
+</article>
+{% endblock %}

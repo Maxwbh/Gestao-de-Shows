@@ -1,0 +1,40 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Definir desconto — {{ kit.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'eventos:kits' evento.pk %}">← Kits do evento</a></p>
+<section class="cartao-secao kit-definir">
+  <h1>Definir desconto</h1>
+  <p><strong>{{ kit.nome }}</strong> · cupom {{ item.ordem|add:1 }} · {% if op.ilimitado %}usos ilimitados{% else %}{{ item.usos }} usos por kit{% endif %}</p>
+  <p class="aviso aviso-warning">{% if op.prazo %}A venda de ingressos (agendada para {{ op.prazo }}) só abre depois que este desconto for definido{% if op.dias is not None %} · faltam {{ op.dias }} dia{{ op.dias|pluralize }}{% endif %}.{% else %}A venda de ingressos só abre depois que este desconto for definido (ainda sem data).{% endif %}</p>
+  <p>Muda: {{ op.cupons }} cupo{{ op.cupons|pluralize:"m,ns" }} já gerado{{ op.cupons|pluralize }}{% if not op.ilimitado %} ({{ op.usos }} usos){% endif %} e os próximos kits vendidos. Não muda: {% for o in outros %}o cupom {{ o.ordem|add:1 }}, {% endfor %}outros kits e a Meia (cupom de kit vale só na Inteira).</p>
+
+  {% if valor %}
+  <form method="post" class="aviso aviso-success" role="alertdialog" aria-labelledby="titulo-confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="valor" value="{{ escolha }}">
+    <input type="hidden" name="confirmar" value="1">
+    <p id="titulo-confirmar"><strong>Definir {{ texto_valor }} em cada uso?</strong>{% if previa %} {{ previa }}.{% endif %} Os titulares recebem um e-mail. Depois que um cupom for usado, o desconto não muda mais.</p>
+    <p class="linha-botoes">
+      <button class="botao">Confirmar {{ texto_valor }}</button>
+      <a class="botao-secundario" href="{% url 'eventos:kit_definir' evento.pk kit.pk item.pk %}">Escolher outro</a>
+    </p>
+  </form>
+  {% else %}
+  <form method="post">
+    {% csrf_token %}
+    <fieldset class="kit-periodo">
+      <legend>Percentual de desconto</legend>
+      <p class="linha-botoes">
+        {% for r in rapidas %}<button class="pilula" name="valor" value="{{ r }}">{{ r }}%</button>{% endfor %}
+      </p>
+      <div class="campo">
+        <label for="outro">Outro valor (1 a 100%)</label>
+        <input id="outro" name="outro" inputmode="numeric" size="4" {% if erro %}aria-invalid="true"{% endif %}>
+        {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+      </div>
+      <p><button class="botao-secundario">Ver prévia</button></p>
+    </fieldset>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

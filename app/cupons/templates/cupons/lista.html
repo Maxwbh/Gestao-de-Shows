@@ -1,0 +1,113 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Cupons — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Cupons</h1>
+  <div class="linha-botoes">
+    <a class="botao-secundario" href="{% url 'cupons:desempenho' %}{% if evento %}?evento={{ evento }}{% endif %}">Desempenho</a>
+    <a class="botao-secundario" href="{% url 'cupons:novo_lote' %}{% if evento %}?evento={{ evento }}{% endif %}">Gerar em massa</a>
+    <a class="botao" href="{% url 'cupons:novo' %}{% if evento %}?evento={{ evento }}{% endif %}">Criar cupom</a>
+  </div>
+</div>
+<p class="apoio">Cupons promocionais de todos os eventos. Os cupons de kit ficam na aba Kits de cada evento; as cortesias são emitidas na aba Cortesias.</p>
+<form method="get" class="filtros-participantes" role="search">
+  <div class="campo campo-busca">
+    <label for="q">Buscar código</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="Ex.: EXPRESSAR10" autocapitalize="characters">
+  </div>
+  <div class="campo">
+    <label for="evento">Evento</label>
+    <select id="evento" name="evento">
+      <option value="">Todos</option>
+      {% for e in eventos %}<option value="{{ e.pk }}" {% if evento == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.nome }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if valor == status %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="origem">Tipo</label>
+    <select id="origem" name="origem">
+      {% for valor, rotulo in origens %}<option value="{{ valor }}" {% if valor == origem %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo-botoes">
+    <button class="botao-secundario">Filtrar</button>
+    {% if filtrado %}<a href="{% url 'cupons:lista' %}">Limpar filtros</a>{% endif %}
+  </div>
+</form>
+{% if lotes %}
+<section aria-labelledby="lotes-titulo" class="secao-lotes">
+  <h2 id="lotes-titulo">Lotes de códigos únicos</h2>
+  <div class="tabela-rolagem">
+  <table class="tabela tabela-cupons">
+    <thead><tr><th>Lote</th><th>Evento</th><th>Desconto</th><th>Códigos</th><th>Status</th><th><span class="oculto">Ações</span></th></tr></thead>
+    <tbody>
+    {% for li in lotes %}
+      <tr>
+        <td><code class="codigo">{{ li.lote.prefixo }}-…</code><br><small class="apoio">Gerado em {{ li.lote.criado_em|date:"d/m/Y H:i" }}</small></td>
+        <td>{{ li.eventos|join:", " }}</td>
+        <td>{{ li.descricao }}</td>
+        <td>{{ li.usados }} usado{{ li.usados|pluralize }} de {{ li.lote.quantidade }}<br><small class="apoio">{{ li.disponiveis }} disponíve{{ li.disponiveis|pluralize:"l,is" }}{% if li.pausados %} · {{ li.pausados }} pausado{{ li.pausados|pluralize }}{% endif %}</small></td>
+        <td><span class="selo selo-cupom-{{ li.situacao }}">{% if li.situacao == "ativo" %}Ativo{% elif li.situacao == "pausado" %}Pausado{% elif li.situacao == "esgotado" %}Todos usados{% elif li.situacao == "expirado" %}Expirado{% else %}Agendado{% endif %}</span></td>
+        <td><div class="acoes-linha">
+          <a class="botao-secundario" href="{% url 'cupons:lote' li.lote.pk %}">Ver lote<span class="oculto"> {{ li.lote.prefixo }}</span></a>
+          <a class="botao-secundario" href="{% url 'cupons:lote' li.lote.pk %}?exportar=csv">Baixar CSV<span class="oculto"> do lote {{ li.lote.prefixo }}</span></a>
+        </div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% if cortesias %}<p class="aviso">Cortesias: {{ cortesias }}. Para emitir, use Meus eventos › Painel › Cortesias.</p>{% endif %}
+{% if linhas %}
+<p class="apoio" role="status">{{ linhas|length }} cupo{{ linhas|length|pluralize:"m,ns" }}</p>
+<div class="tabela-rolagem">
+<table class="tabela tabela-cupons">
+  <thead><tr><th>Código</th><th>Tipo</th><th>Evento</th><th>Desconto</th><th>Usos</th><th>Status</th><th><span class="oculto">Ações</span></th></tr></thead>
+  <tbody>
+  {% for li in linhas %}{% with c=li.cupom %}
+    <tr>
+      <td><code class="codigo">{{ c.codigo }}</code>
+        {% if c.origem == "cortesia" %}<br><small class="apoio">{{ c.destinatario_nome|default:c.destinatario_email }} · nominal</small>{% endif %}
+        {% if li.faixa %}<br><small class="apoio">{{ li.faixa }}</small>{% endif %}
+        {% if c.lote_id %}<br><small class="apoio">Lote {{ c.lote.prefixo }} · uso único</small>{% endif %}</td>
+      <td><span class="selo selo-origem-{{ c.origem }}">{{ c.get_origem_display }}</span></td>
+      <td>{{ li.eventos|join:", " }}</td>
+      <td>{{ li.descricao }}</td>
+      <td>{{ c.usos_feitos }} / {% if c.limite_usos is not None %}{{ c.limite_usos }}{% else %}<span aria-label="sem limite">∞</span>{% endif %}</td>
+      <td><span class="selo selo-cupom-{{ li.situacao }}">{{ li.rotulo }}</span></td>
+      <td><div class="acoes-linha">
+        {% if c.lote_id %}
+        <a class="botao-secundario" href="{% url 'cupons:lote' c.lote_id %}?q={{ c.codigo }}">Ver no lote<span class="oculto"> {{ c.lote.prefixo }}</span></a>
+        {% elif c.origem == "promocional" %}
+        <a class="botao-secundario" href="{% url 'cupons:editar' c.pk %}">Editar<span class="oculto"> {{ c.codigo }}</span></a>
+        <details class="mais-acoes">
+          <summary class="botao-secundario">Mais ações<span class="oculto"> de {{ c.codigo }}</span></summary>
+          <form method="post" action="{% url 'cupons:acao' c.pk %}" class="mais-acoes-lista">{% csrf_token %}
+            <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+            {% if c.situacao == "pausado" %}<button name="acao" value="retomar">Retomar</button>
+            {% elif c.situacao == "ativo" %}<button name="acao" value="pausar">Pausar</button>{% endif %}
+            <button name="acao" value="duplicar">Duplicar</button>
+          </form>
+        </details>
+        {% else %}
+        {% with ev=c.eventos.first %}{% if ev %}<a href="{% url 'eventos:cortesias' ev.pk %}">Ver em Cortesias</a>{% endif %}{% endwith %}
+        {% endif %}
+      </div></td>
+    </tr>
+  {% endwith %}{% endfor %}
+  </tbody>
+</table>
+</div>
+{% elif filtrado %}
+<p>Nenhum cupom com esses filtros. <a href="{% url 'cupons:lista' %}">Limpar filtros</a></p>
+{% elif not lotes %}
+<p>Nenhum cupom ainda. Use <strong>Criar cupom</strong> para começar.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Desempenho dos cupons — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'cupons:lista' %}{% if evento %}?evento={{ evento }}{% endif %}">← Cupons</a></p>
+<div class="cabecalho">
+  <h1>Desempenho dos cupons</h1>
+  <div class="linha-botoes"><a class="botao-secundario" href="?{{ exportar }}">Baixar CSV</a></div>
+</div>
+<p class="apoio">Só o que foi pago: ingressos ativos com o cupom. Pedidos aguardando pagamento aparecem à parte; reembolsos e pedidos expirados não entram. Os códigos de um lote somam numa linha. Atualizado às {{ agora|date:"H:i" }}.</p>
+<form method="get" class="filtros-participantes">
+  <div class="campo">
+    <label for="evento">Evento</label>
+    <select id="evento" name="evento">
+      <option value="">Todos</option>
+      {% for e in eventos %}<option value="{{ e.pk }}" {% if evento == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.nome }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="origem">Tipo</label>
+    <select id="origem" name="origem">
+      {% for valor, rotulo in origens %}<option value="{{ valor }}" {% if valor == origem %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="ordem">Ordenar por</label>
+    <select id="ordem" name="ordem">
+      {% for valor, rotulo in ordens %}<option value="{{ valor }}" {% if valor == ordem %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo-botoes"><button class="botao-secundario">Filtrar</button></div>
+</form>
+{% if linhas %}
+<dl class="numeros-checkin">
+  <div><dt>Ingressos com cupom</dt><dd>{{ totais.ingressos }}</dd></div>
+  <div><dt>Receita gerada</dt><dd>{{ totais.receita_brl }}</dd></div>
+  <div><dt>Desconto concedido</dt><dd>{{ totais.desconto_brl }}</dd></div>
+  <div><dt>Aguardando pagamento</dt><dd>{{ totais.aguardando }}</dd></div>
+</dl>
+<div class="tabela-rolagem">
+<table class="tabela tabela-cupons">
+  <thead><tr><th>Cupom</th><th>Evento</th><th>Desconto</th><th class="num">Usos pagos</th><th class="num">Pedidos</th><th class="num">Ingressos</th><th class="num">Receita gerada</th><th class="num">Desconto concedido</th></tr></thead>
+  <tbody>
+  {% for g in linhas %}
+    <tr>
+      <td><code class="codigo">{{ g.rotulo }}</code><br><small class="apoio">{{ g.origem }}{% if g.codigos > 1 %} · lote de {{ g.codigos }} códigos{% endif %}{% if g.aguardando %} · {{ g.aguardando }} aguardando pagamento{% endif %}</small></td>
+      <td>{{ g.eventos|join:", " }}</td>
+      <td>{{ g.descricao }}</td>
+      <td class="num">{{ g.usos }}</td>
+      <td class="num">{{ g.pedidos }}</td>
+      <td class="num">{{ g.ingressos }}</td>
+      <td class="num">{{ g.receita_brl }}</td>
+      <td class="num">{{ g.desconto_brl }}{% if g.desconto_pct %}<br><small class="apoio">{{ g.desconto_pct }}% do bruto</small>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="vazio">Nenhum cupom promocional ou cortesia nos eventos escolhidos.</p>
+{% endif %}
+{% endblock %}

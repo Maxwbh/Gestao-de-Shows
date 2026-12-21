@@ -1,0 +1,59 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Lote de {{ lote.entidade.nome }} — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="incentivo" %}
+{% include "incentivo/_sub.html" %}
+<p><a href="{% url 'incentivo:lotes' evento.pk %}">← Cortesias para entidades</a></p>
+
+{% if confirmar %}
+<form method="post" class="aviso aviso-warning confirmar-cancelamento" role="alertdialog" aria-labelledby="titulo-confirmar">
+  {% csrf_token %}<input type="hidden" name="confirmar" value="1">
+  <p id="titulo-confirmar"><strong>{% if confirmar == "cancelar" %}Cancelar o lote de {{ lote.entidade.nome }}?{% else %}Liberar os ingressos sem uso?{% endif %}</strong> Os ingressos sem check-in deixam de valer, os lugares voltam para a sessão e a quantidade fica liberada para redistribuir na mesma cota. A mudança fica na auditoria.</p>
+  <div class="linha-botoes"><a class="botao-secundario" href="{% url 'incentivo:lote' lote.pk %}">Voltar</a><button class="botao botao-perigo" name="acao" value="{{ confirmar }}">{% if confirmar == "cancelar" %}Cancelar lote{% else %}Liberar sem uso{% endif %}</button></div>
+</form>
+{% endif %}
+
+<section class="cartao-secao">
+  <div class="bordero-topo">
+    <div>
+      <h2>{{ lote.entidade.nome }} <span class="selo {% if lote.situacao == 'ativo' %}selo-publicado{% else %}selo-cancelado{% endif %}">{{ lote.get_situacao_display }}</span></h2>
+      <p class="apoio">{{ lote.entidade.get_tipo_display }}{% if lote.entidade.responsavel %} · Responsável: {{ lote.entidade.responsavel }}{% endif %} · Sessão de {{ lote.sessao.inicio|date:"d/m/Y H:i" }} · Cota: {{ lote.nome_cota|default:"nenhuma" }} · Emitido em {{ lote.criado_em|date:"d/m/Y H:i" }}</p>
+    </div>
+    <div class="bordero-acoes">
+      <a class="botao" href="?baixar=comprovante">Baixar comprovante</a>
+      <a class="botao-secundario" href="?baixar=ingressos">PDF dos ingressos</a>
+    </div>
+  </div>
+  <dl class="numeros-checkin">
+    <div><dt>Emitidos</dt><dd>{{ n.emitidos }}</dd></div>
+    <div><dt>Resgatados (com nome)</dt><dd>{{ n.resgatados }}</dd></div>
+    <div><dt>Presentes</dt><dd>{{ n.presentes }}</dd></div>
+    {% if lote.liberados %}<div><dt>Liberados</dt><dd>{{ lote.liberados }}</dd></div>{% endif %}
+  </dl>
+  <div class="campo"><label for="link-entidade">Link para a entidade</label>
+    <input id="link-entidade" value="{{ link_entidade }}" readonly>
+    <small class="apoio">Envie ao responsável: o link abre os ingressos e o PDF, sem login, e permite preencher o nome de cada beneficiário.</small></div>
+  {% if lote.situacao == "ativo" %}
+  <form method="post" class="linha-botoes">{% csrf_token %}
+    <button class="botao-secundario" name="acao" value="liberar">Liberar sem uso</button>
+    <button class="botao-secundario link-perigo" name="acao" value="cancelar">Cancelar lote</button>
+  </form>
+  {% endif %}
+  {% if lote.liberados %}<p><a class="botao-secundario" href="{% url 'incentivo:lotes' evento.pk %}?redistribuir={{ lote.pk }}">Redistribuir {{ lote.liberados }} na mesma cota</a></p>{% endif %}
+</section>
+
+<section class="cartao-secao">
+  <h2>Ingressos</h2>
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <thead><tr><th>Código</th><th>Beneficiário</th><th>Situação</th></tr></thead>
+    <tbody>
+    {% for i in ingressos %}
+      <tr><td><code>{{ i.codigo_curto }}</code></td><td>{{ i.participante_nome }}</td>
+        <td>{% if i.situacao == "usado" %}<span class="selo selo-publicado">Presente</span>{% elif i.situacao == "cancelado" %}<span class="selo selo-cancelado">Cancelado</span>{% else %}{{ i.get_situacao_display }}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

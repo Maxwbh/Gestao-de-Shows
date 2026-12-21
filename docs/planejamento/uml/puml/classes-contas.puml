@@ -1,0 +1,175 @@
+@startuml classes-contas
+!include estilo.iuml
+title Diagrama de classes — Contas e configurações
+hide empty members
+package "contas" {
+  class Usuario {
+    {static} id : Long
+    nome : String
+    email : Email {unique}
+    email_confirmado_em : DataHora[0..1]
+    cpf : String[0..1] {unique}
+    celular : String
+    tentativas_login_invalidas : Integer
+    bloqueado_ate : DataHora[0..1]
+    is_active : Boolean
+    is_staff : Boolean
+    --
+    + confirmarEmail()
+    + bloquearPorTentativas()
+  }
+  class MembroEquipe {
+    {static} id : Long
+    perfil : MembroEquipePerfil
+    situacao : MembroEquipeSituacao
+    ultimo_acesso_em : DataHora[0..1]
+    suspenso_em : DataHora[0..1]
+    --
+    + suspender()
+    + reativar()
+    + mudarPerfil(perfil)
+  }
+  enum MembroEquipePerfil {
+    administrador
+    produtor
+    financeiro
+    portaria
+  }
+  MembroEquipe ..> MembroEquipePerfil
+  enum MembroEquipeSituacao {
+    ativo
+    suspenso
+  }
+  MembroEquipe ..> MembroEquipeSituacao
+  class ConviteEquipe {
+    {static} id : Long
+    nome : String
+    email : Email
+    perfil : ConviteEquipePerfil
+    token_hash : String {unique}
+    expira_em : DataHora
+    situacao : ConviteEquipeSituacao
+    reenviado_em : DataHora[0..1]
+    --
+    + reenviar()
+    + cancelar()
+    + aceitar(usuario)
+  }
+  enum ConviteEquipePerfil {
+    administrador
+    produtor
+    financeiro
+    portaria
+  }
+  ConviteEquipe ..> ConviteEquipePerfil
+  enum ConviteEquipeSituacao {
+    pendente
+    aceito
+    cancelado
+    expirado
+  }
+  ConviteEquipe ..> ConviteEquipeSituacao
+}
+package "configuracoes" {
+  class Produtora {
+    cep : String
+    logradouro : String
+    numero : String
+    complemento : String
+    bairro : String
+    cidade : String
+    uf : String
+    {static} id : Integer
+    razao_social : String
+    nome_fantasia : String
+    cnpj : String {unique}
+    inscricao_municipal : String
+    email_contato : Email
+    telefone : String
+    site : URL
+    redes_sociais : JSON
+    logo : Arquivo
+    cor_destaque : String
+  }
+  class RegrasVenda {
+    {static} id : Integer
+    reserva_minutos : RegrasVendaReservaMinutos
+    prazo_pagamento_minutos : RegrasVendaPrazoPagamentoMinutos
+    limite_ingressos_por_pedido : Integer
+    prazo_arrependimento_dias : Integer
+    cupons_por_pedido : Integer
+  }
+  enum RegrasVendaReservaMinutos {
+    5
+    10
+    15
+    30
+  }
+  RegrasVenda ..> RegrasVendaReservaMinutos
+  enum RegrasVendaPrazoPagamentoMinutos {
+    10
+    15
+    30
+  }
+  RegrasVenda ..> RegrasVendaPrazoPagamentoMinutos
+  class ContaRecebimento {
+    {static} id : Integer
+    banco : ContaRecebimentoBanco
+    agencia : String
+    conta : String
+    convenio : String
+    carteira : String
+    chave_pix : String
+    ambiente : ContaRecebimentoAmbiente
+    token_cobranca_api : TextoCifrado
+    certificado_cn : String
+    certificado_cnpj : String
+    certificado_valido_ate : Data[0..1]
+    situacao : ContaRecebimentoSituacao
+    testado_em : DataHora[0..1]
+    ultimo_erro : Texto
+    kits_pix : Boolean
+    kits_cartao : Boolean
+    kits_boleto : Boolean
+    ingressos_pix : Boolean
+    ingressos_cartao : Boolean
+    ingressos_boleto : Boolean
+    cartao_parcelas_max : Integer
+    cartao_sem_juros_ate : Integer
+    cartao_taxa_base : Percentual
+    cartao_adicional_por_parcela : Percentual
+    cartao_tarifa_por_venda : Dinheiro
+    cartao_repassar_tarifa : Boolean
+    boleto_vencimento_dias_uteis : Integer
+    boleto_aceitar_ate_dias_antes : Integer
+    --
+    + testarConexao()
+    + salvarCredenciais(clientId, secret, certificado)
+  }
+  enum ContaRecebimentoBanco {
+    c6
+    sicoob
+    inter
+    itau
+  }
+  ContaRecebimento ..> ContaRecebimentoBanco
+  enum ContaRecebimentoAmbiente {
+    sandbox
+    producao
+  }
+  ContaRecebimento ..> ContaRecebimentoAmbiente
+  enum ContaRecebimentoSituacao {
+    nao_configurada
+    nao_testada
+    conectada
+    com_erro
+  }
+  ContaRecebimento ..> ContaRecebimentoSituacao
+}
+class Evento <<eventos>> #F4F7FC
+MembroEquipe "0..1" --> "1" Usuario : usuario
+MembroEquipe "*" --> "*" Evento : eventos_permitidos
+ConviteEquipe "*" --> "1" Usuario : convidado_por
+ConviteEquipe "*" --> "0..1" Usuario : aceito_por
+ConviteEquipe "*" --> "*" Evento : eventos_permitidos
+@enduml

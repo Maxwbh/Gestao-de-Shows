@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Comprar {{ c.kit.nome }} — {{ evento.nome }}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'pagina_evento' evento.slug %}#kits">← {{ evento.nome }}</a></p>
+<section class="cartao estreito" aria-labelledby="comprar-titulo">
+  <h1 id="comprar-titulo">Comprar {{ c.kit.nome }}</h1>
+  <p>{{ c.cupons }}, por kit. Cada kit gera códigos novos, só seus. <strong>Você recebe cupons, não ingressos.</strong></p>
+  {% if erro %}<div class="aviso aviso-error" role="alert"><p>{{ erro }}</p></div>{% endif %}
+  {% if not c.a_venda %}
+    <p class="aviso aviso-warning" role="status">{{ c.kit.nome }}: {{ c.motivo|default:"fora de venda" }}.</p>
+    <p><a class="botao-secundario" href="{% url 'pagina_evento' evento.slug %}#kits">Voltar ao evento</a></p>
+  {% else %}
+  <form method="post">{% csrf_token %}
+    <div class="campo">
+      <label for="quantidade">Quantidade de kits</label>
+      <div class="kit-qtd">
+        <button class="botao-secundario" name="acao" value="menos" aria-label="Menos um kit" {% if quantidade <= 1 %}disabled{% endif %}>−</button>
+        <input type="number" id="quantidade" name="quantidade" min="1" max="{{ limite }}" value="{{ quantidade }}" inputmode="numeric">
+        <button class="botao-secundario" name="acao" value="mais" aria-label="Mais um kit" {% if quantidade >= limite %}disabled{% endif %}>+</button>
+      </div>
+      <p class="apoio">Você recebe {{ c.n_cupons }} cupo{{ c.n_cupons|pluralize:"m,ns" }} por kit · {{ quantidade }} kit{{ quantidade|pluralize }} = {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }} · restam {{ c.restam }} kit{{ c.restam|pluralize }}</p>
+    </div>
+    <p class="kit-total"><span>Total ({{ quantidade }} × {{ c.preco }})</span> <span>{{ resumo.total }}</span></p>
+    <p class="apoio">Pagamento por Pix, sem taxa: o QR Code vale 15 minutos. Os cupons são gerados quando o pagamento é confirmado.</p>
+    <div class="kit-aceite">
+      <label><input type="checkbox" name="aceite" value="1" {% if aceite %}checked{% endif %}>
+        <span><strong>Li e aceito as regras do kit:</strong> cada uso vale 1 Inteira, em qualquer sessão; uso dos cupons {{ uso }}
+        Usos não gastos expiram no fim das vendas; reembolso do kit só sem nenhum uso.{% if sem_data %} <strong>Data e local ainda não definidos</strong>; se o evento for cancelado, vale a política de cancelamento do evento.{% endif %}</span></label>
+    </div>
+    <p class="apoio"><strong>Dados da sua conta (titular dos cupons):</strong> {{ conta }}</p>
+    <div class="linha-botoes">
+      <button class="botao" name="acao" value="continuar">Continuar para o Pix de {{ resumo.total }}</button>
+      <a class="botao-secundario" href="{% url 'pagina_evento' evento.slug %}#kits">Cancelar</a>
+    </div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "portaria/base.html" %}
+{% block conteudo %}
+<h1>Confirme a sessão</h1>
+<p class="portaria-evento"><strong>{{ evento.nome }}</strong></p>
+{% if sessoes %}
+<p class="apoio">As leituras valem só para a sessão confirmada. Ingresso de outra sessão aparece como recusado.</p>
+<form method="post" class="portaria-sessoes">
+  {% csrf_token %}
+  <fieldset>
+    <legend class="oculto">Sessão de trabalho</legend>
+    {% for s in sessoes %}
+    <label class="opcao-sessao">
+      <input type="radio" name="sessao" value="{{ s.pk }}"{% if s == sugerida %} checked{% endif %} required>
+      <span><strong>{{ s.inicio|date:"d/m/Y H:i" }}</strong><br><small class="apoio">{{ s.evento_local.local.nome }}{% if s.abertura_portoes %} · portões {{ s.abertura_portoes|date:"H:i" }}{% endif %}</small></span>
+    </label>
+    {% endfor %}
+  </fieldset>
+  <button class="botao botao-largo">Confirmar e começar</button>
+</form>
+{% else %}
+<p class="aviso aviso-warning">Este evento ainda não tem sessão com data e local.</p>
+{% endif %}
+{% endblock %}

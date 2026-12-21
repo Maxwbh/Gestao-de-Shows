@@ -1,0 +1,73 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Sessões e ingressos — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="vendas" %}
+
+<h2>Vendas</h2>
+{% if confirmacao %}
+<form method="post" class="confirmacao" role="alertdialog" aria-labelledby="confirmacao-titulo" aria-describedby="confirmacao-efeito">
+  {% csrf_token %}
+  {% if escolhida %}<input type="hidden" name="sessao" value="{{ escolhida.pk }}">{% endif %}
+  <input type="hidden" name="confirmar" value="1">
+  <h3 id="confirmacao-titulo">{{ confirmacao.titulo }}</h3>
+  <p id="confirmacao-efeito">{{ confirmacao.efeito }}</p>
+  <p class="linha-botoes">
+    <button class="botao{% if confirmacao.acao == 'fechar' %} botao-perigo{% endif %}" name="acao" value="{{ confirmacao.acao }}-{{ confirmacao.tipo }}">{% if confirmacao.acao == "abrir" %}Sim, abrir{% else %}Sim, fechar{% endif %} {{ confirmacao.rotulo|lower }}</button>
+    <a class="botao-secundario" href="{% url 'eventos:vendas' evento.pk %}{% if escolhida %}?sessao={{ escolhida.pk }}{% endif %}">Cancelar</a>
+  </p>
+</form>
+{% endif %}
+<div class="painel-cartoes">
+  <section class="cartao-secao">
+    <h3>Página do evento <span class="selo selo-{{ evento.status }}">{{ evento.get_status_display }}</span></h3>
+    <p>{% if evento.status == "publicado" %}Aberta ao público{% if evento.publicado_em %} desde {{ evento.publicado_em|date:"d/m/Y H:i" }}{% endif %}{% else %}{{ evento.get_status_display }}{% endif %}</p>
+    <p class="apoio">{% if evento.visibilidade == "privado" %}Só por link (fora da vitrine){% else %}Visibilidade pública{% endif %}</p>
+  </section>
+  {% for c in cartoes %}
+  <section class="cartao-secao">
+    <h3>{{ c.rotulo }} <span class="selo selo-{{ c.selo|lower }}">{{ c.selo }}</span></h3>
+    {% if c.linha != c.selo %}<p>{{ c.linha }}</p>{% endif %}
+    {% if c.janela %}<p class="apoio">Modo: {% if c.janela.estado_manual %}{{ c.janela.get_estado_manual_display|lower }}{% else %}{{ c.janela.get_modo_display|lower }}{% endif %}</p>{% endif %}
+    {% if c.motivos and not c.aberta %}<p class="aviso aviso-warning">Não pode abrir: {{ c.motivos|join:"; " }}</p>{% endif %}
+    {% if evento.status == "publicado" %}
+    <form method="post">
+      {% csrf_token %}
+      {% if escolhida %}<input type="hidden" name="sessao" value="{{ escolhida.pk }}">{% endif %}
+      <button class="botao-secundario" name="acao" value="{% if c.aberta %}fechar{% else %}abrir{% endif %}-{{ c.tipo }}">{{ c.botao }}</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+<p class="apoio">Abrir ou fechar aqui vale na hora e pede confirmação. Para abrir e fechar por data, use <a href="{% url 'eventos:revisar' evento.pk %}">Checklist e datas de venda</a>.</p>
+
+<div class="titulo-com-acao">
+  <h2>Sessões</h2>
+  <a class="botao-secundario" href="{% url 'eventos:data_e_local' evento.pk %}">Editar sessões</a>
+</div>
+<section class="cartao-secao">
+  {% include "eventos/_ocupacao.html" %}
+</section>
+
+<div class="titulo-com-acao">
+  <h2>Ingressos</h2>
+  <a class="botao-secundario" href="{% url 'eventos:ingresso' evento.pk %}">Editar ingressos</a>
+</div>
+<section class="cartao-secao">
+  <h3>Vendas por ingresso{% if escolhida %} · sessão de {{ escolhida.inicio|date:"d/m/Y H:i" }}{% endif %}</h3>
+  {% if ingressos %}
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <thead><tr><th>Ingresso</th><th>Entrada</th><th class="num">Vendidos</th><th class="num">Com cupom</th><th class="num">Valor</th></tr></thead>
+    <tbody>
+    {% for li in ingressos %}
+      <tr><td>{{ li.tipo_ingresso__nome }}</td><td>{{ li.tipo_entrada__nome }}</td><td class="num">{{ li.n }}</td><td class="num">{{ li.cupom }}</td><td class="num">{{ li.valor }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="apoio">Nenhum ingresso vendido ainda.</p>
+  {% endif %}
+</section>
+{% endblock %}

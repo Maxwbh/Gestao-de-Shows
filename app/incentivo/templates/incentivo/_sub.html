@@ -1,0 +1,8 @@
+{% if inc %}
+<nav class="sub-abas" aria-label="Incentivo">
+  <a href="{% url 'incentivo:evento' evento.pk %}"{% if sub == "plano" %} aria-current="page"{% endif %}>Projeto e plano</a>
+  <a href="{% url 'incentivo:lotes' evento.pk %}"{% if sub == "lotes" %} aria-current="page"{% endif %}>Cortesias para entidades</a>
+  <a href="{% url 'incentivo:acoes' evento.pk %}"{% if sub == "acoes" %} aria-current="page"{% endif %}>Ações formativas</a>
+  <a href="{% url 'incentivo:relatorio' evento.pk %}"{% if sub == "relatorio" %} aria-current="page"{% endif %}>Relatório</a>
+</nav>
+{% endif %}

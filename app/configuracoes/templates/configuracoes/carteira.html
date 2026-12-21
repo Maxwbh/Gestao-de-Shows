@@ -1,0 +1,50 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Carteira digital — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<h1>Carteira digital</h1>
+<p class="apoio">Com as credenciais, o e-mail do ingresso, a tela do ingresso e Meus ingressos mostram os botões para guardar o ingresso no celular. O passe leva o mesmo QR Code do ingresso, o nome do participante, o evento, a data, o local, o tipo e o código; nunca CPF ou valor. Sem credenciais, o botão não aparece e o resto segue igual. As chaves ficam cifradas e não voltam para esta tela.</p>
+
+<section class="cartao carteira-lado" aria-labelledby="google-titulo">
+  <h2 id="google-titulo">Carteira do Google</h2>
+  <p>{% if r.google.pronta %}<span class="selo selo-publicado">Configurada</span> <span class="apoio">Emissor {{ r.google.emissor }} · {{ r.google.conta }}</span>{% else %}<span class="selo">Não configurada</span>{% endif %}</p>
+  <p class="apoio">No Google Pay &amp; Wallet Console: crie a conta de emissor (Issuer ID) e autorize uma conta de serviço do Google Cloud com a Google Wallet API. Baixe a chave JSON da conta de serviço.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="campo"><label for="google_emissor_id">Issuer ID *</label>
+      <input id="google_emissor_id" name="google_emissor_id" value="{{ dados.google_emissor_id|default:cfg.google_emissor_id }}" inputmode="numeric" maxlength="30" class="campo-medio" {% if erros.google_emissor_id %}aria-invalid="true" aria-describedby="erro-emissor"{% endif %}>
+      {% if erros.google_emissor_id %}<p class="erro" id="erro-emissor">{{ erros.google_emissor_id }}</p>{% endif %}</div>
+    <div class="campo"><label for="google_json">JSON da conta de serviço{% if not r.google.pronta %} *{% endif %}</label>
+      <textarea id="google_json" name="google_json" rows="4" autocomplete="off" spellcheck="false" aria-describedby="{% if erros.google_json %}erro-json{% else %}ajuda-json{% endif %}" {% if erros.google_json %}aria-invalid="true"{% endif %}></textarea>
+      {% if erros.google_json %}<p class="erro" id="erro-json">{{ erros.google_json }}</p>{% else %}<small class="apoio" id="ajuda-json">{% if r.google.pronta %}Chave guardada. Deixe em branco para manter.{% else %}Cole o conteúdo do arquivo .json baixado.{% endif %}</small>{% endif %}</div>
+    <div class="linha-botoes"><button class="botao" name="acao" value="google">Salvar Carteira do Google</button>
+      {% if r.google.pronta %}<button class="botao-secundario" name="acao" value="remover-google">Remover</button>{% endif %}</div>
+  </form>
+</section>
+
+<section class="cartao carteira-lado" aria-labelledby="apple-titulo">
+  <h2 id="apple-titulo">Apple Wallet</h2>
+  <p>{% if r.apple.pronta %}<span class="selo selo-publicado">Configurada</span> <span class="apoio">{{ r.apple.pass_type_id }} · equipe {{ r.apple.team_id }}{% if r.apple.validade %} · certificado vale até {{ r.apple.validade|date:"d/m/Y" }}{% endif %}</span>{% else %}<span class="selo">Não configurada</span>{% endif %}</p>
+  <p class="apoio">No Apple Developer Program (pago, anual): crie o Pass Type ID e o certificado dele; exporte o certificado e a chave em PEM. O WWDR é o certificado intermediário da Apple.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="grade-2">
+      <div class="campo"><label for="apple_pass_type_id">Pass Type ID *</label>
+        <input id="apple_pass_type_id" name="apple_pass_type_id" value="{{ dados.apple_pass_type_id|default:cfg.apple_pass_type_id }}" maxlength="120" {% if erros.apple_pass_type_id %}aria-invalid="true" aria-describedby="erro-pass"{% endif %}>
+        {% if erros.apple_pass_type_id %}<p class="erro" id="erro-pass">{{ erros.apple_pass_type_id }}</p>{% endif %}</div>
+      <div class="campo"><label for="apple_team_id">Team ID *</label>
+        <input id="apple_team_id" name="apple_team_id" value="{{ dados.apple_team_id|default:cfg.apple_team_id }}" maxlength="20" class="campo-medio" {% if erros.apple_team_id %}aria-invalid="true" aria-describedby="erro-team"{% endif %}>
+        {% if erros.apple_team_id %}<p class="erro" id="erro-team">{{ erros.apple_team_id }}</p>{% endif %}</div>
+    </div>
+    <div class="campo"><label for="apple_certificado">Certificado do Pass Type ID (PEM){% if not r.apple.pronta %} *{% endif %}</label>
+      <textarea id="apple_certificado" name="apple_certificado" rows="3" spellcheck="false" {% if erros.apple_certificado %}aria-invalid="true" aria-describedby="erro-cert"{% endif %}></textarea>
+      {% if erros.apple_certificado %}<p class="erro" id="erro-cert">{{ erros.apple_certificado }}</p>{% elif r.apple.pronta %}<small class="apoio">Guardado. Deixe em branco para manter.</small>{% endif %}</div>
+    <div class="campo"><label for="apple_chave_privada">Chave privada (PEM, sem senha){% if not r.apple.pronta %} *{% endif %}</label>
+      <textarea id="apple_chave_privada" name="apple_chave_privada" rows="3" autocomplete="off" spellcheck="false" {% if erros.apple_chave_privada %}aria-invalid="true" aria-describedby="erro-chave"{% endif %}></textarea>
+      {% if erros.apple_chave_privada %}<p class="erro" id="erro-chave">{{ erros.apple_chave_privada }}</p>{% elif r.apple.pronta %}<small class="apoio">Guardada (cifrada). Deixe em branco para manter.</small>{% endif %}</div>
+    <div class="campo"><label for="apple_wwdr">Certificado WWDR da Apple (PEM){% if not r.apple.pronta %} *{% endif %}</label>
+      <textarea id="apple_wwdr" name="apple_wwdr" rows="3" spellcheck="false" {% if erros.apple_wwdr %}aria-invalid="true" aria-describedby="erro-wwdr"{% endif %}></textarea>
+      {% if erros.apple_wwdr %}<p class="erro" id="erro-wwdr">{{ erros.apple_wwdr }}</p>{% elif r.apple.pronta %}<small class="apoio">Guardado. Deixe em branco para manter.</small>{% endif %}</div>
+    <div class="linha-botoes"><button class="botao" name="acao" value="apple">Salvar Apple Wallet</button>
+      {% if r.apple.pronta %}<button class="botao-secundario" name="acao" value="remover-apple">Remover</button>{% endif %}</div>
+  </form>
+</section>
+<p class="apoio">Toda mudança fica na auditoria, sem as chaves.</p>
+{% endblock %}

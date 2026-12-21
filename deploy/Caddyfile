@@ -1,0 +1,31 @@
+# HTTPS automático (Let's Encrypt) para o domínio do .env. O e-mail recebe os avisos do certificado.
+{
+	email {$EMAIL_ACME}
+}
+
+{$DOMINIO} {
+	encode zstd gzip
+
+	# Só as pastas públicas da mídia: fotos de locais, imagens de eventos, marcas do incentivo e logo da produtora.
+	# PDFs de ingresso, comprovantes e exportações LGPD nunca saem por aqui.
+	@midia_publica path /media/eventos/* /media/incentivo/* /media/locais/* /media/produtora/*
+	handle @midia_publica {
+		root * /srv
+		header Cache-Control "public, max-age=604800"
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+	handle /media/* {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy web:8000
+	}
+
+	# Tamanho máximo de envio (imagem de evento, comprovante).
+	request_body {
+		max_size 12MB
+	}
+}
+

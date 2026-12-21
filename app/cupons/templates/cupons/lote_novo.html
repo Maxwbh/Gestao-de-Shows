@@ -1,0 +1,84 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Gerar cupons em massa — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'cupons:lista' %}">← Cupons</a></p>
+<div class="cabecalho"><h1>Gerar cupons em massa</h1></div>
+<p class="apoio">Para sorteios, ações e listas de clientes: cada código vale 1 uso, todos com as mesmas regras. Depois de gerar, baixe o CSV com os códigos.</p>
+<form method="post" novalidate class="form-cupom">
+  {% csrf_token %}
+  <button class="oculto" name="acao" value="atualizar" tabindex="-1" aria-hidden="true">Atualizar resumo</button>
+  <div class="cartao">
+    <fieldset class="grupo" {% if erros.eventos %}aria-describedby="eventos-erro"{% endif %}>
+      <legend>Evento *</legend>
+      {% for e in eventos %}<label class="pilula"><input type="checkbox" name="eventos" value="{{ e.pk }}" {% if e.pk|stringformat:"s" in form.eventos %}checked{% endif %}> {{ e.nome }}</label>{% endfor %}
+      {% if erros.eventos %}<p class="erro" id="eventos-erro">{{ erros.eventos }}</p>{% endif %}
+    </fieldset>
+    <div class="grade-2">
+      <div class="campo">
+        <label for="prefixo">Prefixo *</label>
+        <input id="prefixo" name="prefixo" value="{{ form.prefixo }}" maxlength="20" placeholder="Ex.: SORTEIO" autocapitalize="characters" {% if erros.prefixo %}aria-invalid="true" aria-describedby="prefixo-erro"{% else %}aria-describedby="prefixo-apoio"{% endif %}>
+        {% if erros.prefixo %}<p class="erro" id="prefixo-erro">{{ erros.prefixo }}</p>{% else %}<p class="apoio" id="prefixo-apoio">Os códigos ficam como {{ form.prefixo|default:"SORTEIO"|upper }}-K7P2QX.</p>{% endif %}
+      </div>
+      <div class="campo">
+        <label for="quantidade">Quantidade *</label>
+        <input id="quantidade" name="quantidade" value="{{ form.quantidade }}" inputmode="numeric" {% if erros.quantidade %}aria-invalid="true" aria-describedby="quantidade-erro"{% else %}aria-describedby="quantidade-apoio"{% endif %}>
+        {% if erros.quantidade %}<p class="erro" id="quantidade-erro">{{ erros.quantidade }}</p>{% else %}<p class="apoio" id="quantidade-apoio">Até 10.000 códigos.</p>{% endif %}
+      </div>
+    </div>
+    <fieldset class="grupo">
+      <legend>Desconto *</legend>
+      {% for chave, rotulo in tipos %}<label class="pilula"><input type="radio" name="tipo_desconto" value="{{ chave }}" {% if form.tipo_desconto == chave %}checked{% endif %}> {{ rotulo }}</label>{% endfor %}
+      <div class="campo campo-valor">
+        <label for="valor">Valor <span class="apoio">(% ou R$; não vale para Ingresso gratuito)</span></label>
+        <input id="valor" name="valor" value="{{ form.valor }}" inputmode="decimal" {% if erros.valor %}aria-invalid="true" aria-describedby="valor-erro"{% endif %}>
+        {% if erros.valor %}<p class="erro" id="valor-erro">{{ erros.valor }}</p>{% endif %}
+        <p class="apoio">Uso único: com desconto por ingresso, o código vale para 1 ingresso; com R$ por pedido, para 1 pedido.</p>
+      </div>
+    </fieldset>
+    <fieldset class="grupo">
+      <legend>Aplicar a</legend>
+      {% for chave, rotulo in vale_para %}<label class="pilula"><input type="radio" name="vale_para" value="{{ chave }}" {% if form.vale_para == chave %}checked{% endif %}> {{ rotulo }}</label>{% endfor %}
+    </fieldset>
+    <details class="mais-opcoes" {% if mais_opcoes %}open{% endif %}>
+      <summary>Mais opções: validade e ingressos</summary>
+      <div class="grade-2">
+        <div class="campo">
+          <label for="valido_de">Válido de</label>
+          <input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="valido_de" name="valido_de" value="{{ form.valido_de }}" {% if erros.valido_de %}aria-invalid="true"{% endif %}>
+          {% if erros.valido_de %}<p class="erro">{{ erros.valido_de }}</p>{% else %}<p class="apoio">Vazio = já vale</p>{% endif %}
+        </div>
+        <div class="campo">
+          <label for="valido_ate">Até</label>
+          <input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="valido_ate" name="valido_ate" value="{{ form.valido_ate }}" {% if erros.valido_ate %}aria-invalid="true"{% endif %}>
+          {% if erros.valido_ate %}<p class="erro">{{ erros.valido_ate }}</p>{% else %}<p class="apoio">Vazio = até o fim das vendas</p>{% endif %}
+        </div>
+        <div class="campo">
+          <label for="min_ingressos_pedido">Mínimo de ingressos no pedido</label>
+          <input id="min_ingressos_pedido" name="min_ingressos_pedido" value="{{ form.min_ingressos_pedido }}" inputmode="numeric" placeholder="Sem mínimo" {% if erros.min_ingressos_pedido %}aria-invalid="true"{% endif %}>
+          {% if erros.min_ingressos_pedido %}<p class="erro">{{ erros.min_ingressos_pedido }}</p>{% endif %}
+        </div>
+        <div class="campo">
+          <label for="max_ingressos_pedido">Máximo de ingressos no pedido</label>
+          <input id="max_ingressos_pedido" name="max_ingressos_pedido" value="{{ form.max_ingressos_pedido }}" inputmode="numeric" placeholder="Sem máximo" {% if erros.max_ingressos_pedido %}aria-invalid="true"{% endif %}>
+          {% if erros.max_ingressos_pedido %}<p class="erro">{{ erros.max_ingressos_pedido }}</p>{% endif %}
+        </div>
+      </div>
+      <fieldset class="grupo">
+        <legend>Só para estes ingressos <span class="apoio">(opcional; nenhum marcado = todos)</span></legend>
+        {% for ev, tipos_ev in tipos_por_evento %}
+          {% for t in tipos_ev %}<label class="pilula"><input type="checkbox" name="tipos_ingresso" value="{{ t.pk }}" {% if t.pk|stringformat:"s" in form.tipos_ingresso %}checked{% endif %}> {{ t.nome }}{% if tipos_por_evento|length > 1 %} · {{ ev.nome }}{% endif %}</label>{% empty %}<p class="apoio">{{ ev.nome }}: nenhum ingresso cadastrado.</p>{% endfor %}
+        {% empty %}<p class="apoio">Escolha o evento e clique em Atualizar resumo para ver os ingressos.</p>{% endfor %}
+      </fieldset>
+    </details>
+    <div class="caixa resumo-cupom" aria-live="polite">
+      <h2>Resumo</h2>
+      <p>{% if resumo %}{{ resumo }}{% else %}<span class="apoio">Informe o desconto para ver o resumo.</span>{% endif %}</p>
+      <button class="botao-secundario" name="acao" value="atualizar">Atualizar resumo</button>
+    </div>
+  </div>
+  <div class="acoes">
+    <a class="botao-secundario" href="{% url 'cupons:lista' %}">Voltar à lista</a>
+    <button class="botao" name="acao" value="gerar">Gerar códigos</button>
+  </div>
+</form>
+{% endblock %}

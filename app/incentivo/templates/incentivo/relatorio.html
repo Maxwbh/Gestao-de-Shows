@@ -1,0 +1,113 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Relatório de democratização — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="incentivo" %}
+{% include "incentivo/_sub.html" %}
+
+<section class="cartao-secao">
+  <div class="bordero-topo">
+    <div>
+      <h2>Relatório de democratização de acesso</h2>
+      <p class="apoio">{{ r.inc.regra_copia.nome }} · Projeto {{ r.inc.numero_projeto|default:"sem número" }}. Para anexar ao relatório de execução do objeto: o sistema não envia nada ao Salic, você faz o upload.</p>
+    </div>
+    <div class="bordero-acoes">
+      <a class="botao" href="?exportar=pdf">Baixar PDF</a>
+      <a class="botao-secundario" href="?exportar=csv">Baixar CSV</a>
+    </div>
+  </div>
+  {% if r.prazo %}
+  <p class="aviso {% if r.dias_restantes is not None and r.dias_restantes < 15 %}aviso-warning{% endif %}">Prazo da prestação de contas: <strong>{{ r.prazo|date:"d/m/Y H:i" }}</strong>{% if r.dias_restantes is not None %}{% if r.dias_restantes >= 0 %} · faltam {{ r.dias_restantes }} dia{{ r.dias_restantes|pluralize }}{% else %} · prazo vencido{% endif %}{% endif %} (fim da última sessão + {{ r.inc.regra_copia.prazo_prestacao_dias }} dias).</p>
+  {% endif %}
+  <form method="post" class="filtros" novalidate>{% csrf_token %}
+    <div class="campo"><label for="avisos_prazo">Avisar por e-mail quantos dias antes do prazo</label>
+      <input id="avisos_prazo" name="avisos_prazo" value="{{ avisos_prazo }}" class="campo-curto" {% if erros.avisos_prazo %}aria-invalid="true"{% endif %}>
+      {% if erros.avisos_prazo %}<p class="erro">{{ erros.avisos_prazo }}</p>{% else %}<small class="apoio">Dias separados por vírgula. O e-mail vai para o contato da produtora.</small>{% endif %}</div>
+    <button class="botao-secundario" name="acao" value="avisos">Salvar avisos</button>
+  </form>
+</section>
+
+{% for parte in partes_total %}
+<section class="cartao-secao">
+  <h3>{% if parte != r.total %}Sessão de {% endif %}{{ parte.titulo }}</h3>
+  {% if parte.fora %}<div class="aviso aviso-error" role="status"><strong>Fora da regra</strong><ul class="lista-avisos">{% for m in parte.fora %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <thead><tr><th scope="col">Cota</th><th scope="col">Regra</th><th scope="col" class="num">Meta</th><th scope="col" class="num">Emitidos</th><th scope="col" class="num">Presentes</th><th scope="col">Situação</th></tr></thead>
+    <tbody>
+    {% for x in parte.plano.cotas %}
+      <tr><td>{{ x.nome }}</td><td>{{ x.regra_txt }}</td><td class="num">{% if x.limite == "minimo" %}≥ {% else %}≤ {% endif %}{{ x.meta }}</td><td class="num">{{ x.realizado }}</td><td class="num">{{ x.presentes }}</td>
+        <td>{% if x.ok %}<span class="selo selo-publicado">Ok</span>{% else %}<span class="selo selo-alerta">Fora da regra</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <dl class="lista-valores">
+    <div><dt>Público presente</dt><dd>{{ parte.presentes }}</dd></div>
+    <div><dt>Vendidos</dt><dd>{{ parte.plano.vendidos }}</dd></div>
+    <div><dt>Preço médio do inteiro</dt><dd>{% if parte.plano.preco_medio is not None %}R$ {{ parte.plano.preco_medio|floatformat:2 }}{% else %}—{% endif %}</dd></div>
+    <div><dt>Meia-entrada por tipo</dt><dd>{% for nome, n in parte.meias %}{{ nome }}: {{ n }}{% if not forloop.last %} · {% endif %}{% empty %}nenhuma{% endfor %}</dd></div>
+  </dl>
+</section>
+{% endfor %}
+
+<section class="cartao-secao">
+  <h2>Cortesias por entidade</h2>
+  {% if r.lotes %}
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <thead><tr><th>Entidade</th><th>Sessão</th><th>Cota</th><th class="num">Emitidos</th><th class="num">Presentes</th><th>Comprovante</th></tr></thead>
+    <tbody>
+    {% for li in r.lotes %}
+      <tr><td>{{ li.lote.entidade.nome }}</td><td>{{ li.lote.sessao.inicio|date:"d/m/Y H:i" }}</td><td>{{ li.lote.nome_cota|default:"—" }}</td><td class="num">{{ li.emitidos }}</td><td class="num">{{ li.presentes }}</td>
+        <td><a href="{% url 'incentivo:lote' li.lote.pk %}?baixar=comprovante">PDF<span class="oculto"> do comprovante de {{ li.lote.entidade.nome }}</span></a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="vazio">Nenhum lote emitido. <a href="{% url 'incentivo:lotes' evento.pk %}">Emitir cortesias para uma entidade</a>.</p>{% endif %}
+</section>
+
+<section class="cartao-secao">
+  <h2>Medidas de acessibilidade e de ampliação de acesso</h2>
+  {% for tipo, lista in r.medidas.items %}
+  <p class="rotulo">{% if tipo == "acessibilidade" %}Acessibilidade{% else %}Ampliação de acesso{% endif %}</p>
+  {% if lista %}
+  <ul class="lista-medidas">
+    {% for m in lista %}
+    <li><span>{{ m.descricao }} <small class="apoio">· {% if m.sessao %}sessão de {{ m.sessao.inicio|date:"d/m/Y H:i" }}{% else %}todas as sessões{% endif %}</small>{% if m.foto %} · <a href="{% url 'incentivo:foto_medida' m.pk %}" target="_blank" rel="noopener">foto<span class="oculto"> (abre em nova aba)</span></a>{% endif %}</span>
+      <form method="post">{% csrf_token %}<button class="link link-perigo" name="acao" value="remover-{{ m.pk }}">Remover<span class="oculto"> {{ m.descricao }}</span></button></form></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="vazio">Nenhuma registrada.</p>{% endif %}
+  {% endfor %}
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <p class="rotulo">Registrar medida</p>
+    <div class="grade-2">
+      <div class="campo"><label for="tipo">Tipo</label><select id="tipo" name="tipo">{% for v, rt in tipos_medida %}<option value="{{ v }}" {% if medida.tipo == v %}selected{% endif %}>{{ rt }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="sessao-medida">Sessão</label><select id="sessao-medida" name="sessao"><option value="">Todas as sessões</option>{% for s in todas_sessoes %}<option value="{{ s.pk }}" {% if medida.sessao == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.inicio|date:"d/m/Y H:i" }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="campo"><label for="descricao">Descrição *</label><input id="descricao" name="descricao" value="{{ medida.descricao }}" maxlength="300" placeholder="Ex.: intérprete de Libras, audiodescrição, transporte gratuito para escolas" {% if erros.descricao %}aria-invalid="true"{% endif %}>
+      {% if erros.descricao %}<p class="erro">{{ erros.descricao }}</p>{% endif %}</div>
+    <div class="campo"><label for="foto">Foto (opcional)</label><input type="file" id="foto" name="foto" accept="image/png,image/jpeg,image/webp">
+      {% if erros.foto %}<p class="erro">{{ erros.foto }}</p>{% else %}<small class="apoio">PNG, JPG ou WebP até 5 MB. Fica privada: só a equipe do painel abre.</small>{% endif %}</div>
+    <div class="linha-botoes fim"><button class="botao-secundario" name="acao" value="medida">Registrar medida</button></div>
+  </form>
+</section>
+
+<section class="cartao-secao">
+  <h2>Ações formativas</h2>
+  <p>Meta da regra: <strong>{% if r.acoes.meta is not None %}{{ r.acoes.meta }} pessoas{% else %}—{% endif %}</strong> · Presentes: <strong>{{ r.acoes.presentes }}</strong> {% if r.acoes.ok %}<span class="selo selo-publicado">Ok</span>{% else %}<span class="selo selo-alerta">Abaixo da meta</span>{% endif %}</p>
+  <ul>{% for li in r.acoes.linhas %}<li><a href="{% url 'incentivo:acao' li.acao.pk %}">{{ li.acao.titulo }}</a> · {{ li.acao.inicio|date:"d/m/Y H:i" }} · {{ li.presentes }} de {{ li.inscritos }} inscritos presentes{% if li.acao.foto %} · com foto{% endif %}</li>{% empty %}<li>Nenhuma ação registrada. <a href="{% url 'incentivo:acoes' evento.pk %}">Cadastrar ação formativa</a>.</li>{% endfor %}</ul>
+</section>
+
+<section class="cartao-secao">
+  <h2>Anexos</h2>
+  <p class="apoio">Baixe e anexe junto com o relatório.</p>
+  <ul>
+    {% for rotulo, url in r.borderos %}<li><a href="{{ url }}">Borderô da sessão de {{ rotulo }} (PDF)</a></li>{% endfor %}
+    {% for li in r.lotes %}<li><a href="{% url 'incentivo:lote' li.lote.pk %}?baixar=comprovante">Comprovante do lote de {{ li.lote.entidade.nome }} (PDF)</a></li>{% endfor %}
+    {% for li in r.acoes.linhas %}<li><a href="{% url 'incentivo:acao' li.acao.pk %}?baixar=csv">Lista de presença de {{ li.acao.titulo }} (CSV)</a></li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

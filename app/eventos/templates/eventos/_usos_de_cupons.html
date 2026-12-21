@@ -1,0 +1,4 @@
+{% if usos_de_cupons or cupons_ilimitados %}
+<p class="apoio" id="usos-de-cupons">{% if usos_de_cupons %}Usos de cupons disponíveis: <strong>{{ usos_de_cupons }}</strong>{% endif %}{% if cupons_ilimitados %}{% if usos_de_cupons %} · {% endif %}{{ cupons_ilimitados }} cupom(ns) de kit sem limite de usos{% endif %}{% if capacidade_total %} · capacidade total das sessões: <strong>{{ capacidade_total }}</strong>{% endif %}.
+  Referência para estimar o público, junto com o público avulso esperado; não bloqueia o cadastro.</p>
+{% endif %}

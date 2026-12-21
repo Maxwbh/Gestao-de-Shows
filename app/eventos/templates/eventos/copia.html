@@ -1,0 +1,24 @@
+{% extends "painel/base.html" %}
+{% block titulo %}{{ titulo }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p>{% if evento %}<a href="{% url 'eventos:painel' evento.pk %}">← {{ evento.nome }}</a>{% else %}<a href="{% url 'eventos:modelos' %}">← Modelos de evento</a>{% endif %}</p>
+<div class="cartao estreito">
+  <h1>{{ titulo }}</h1>
+  <p>{{ texto }}</p>
+  <p class="rotulo">Vai junto</p>
+  <ul class="lista-simples">{% for parte in vai %}<li>{{ parte|capfirst }}</li>{% endfor %}<li>Descrição, classificação e visibilidade</li></ul>
+  <p class="apoio">{{ nao_vai }} Ingresso oculto ganha um código de acesso novo.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="campo">
+      <label for="nome">{{ rotulo }}</label>
+      <input type="text" id="nome" name="nome" value="{{ nome }}" maxlength="160" required {% if erro %}aria-invalid="true" aria-describedby="nome-erro"{% endif %}>
+      {% if erro %}<p class="erro" id="nome-erro">{{ erro }}</p>{% endif %}
+    </div>
+    <div class="linha-botoes">
+      <button class="botao">{{ botao }}</button>
+      <a class="botao-secundario" href="{% if evento %}{% url 'eventos:painel' evento.pk %}{% else %}{% url 'eventos:modelos' %}{% endif %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

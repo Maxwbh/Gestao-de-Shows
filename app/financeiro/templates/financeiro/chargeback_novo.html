@@ -1,0 +1,32 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Registrar chargeback — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p class="apoio"><a href="{% url 'financeiro:chargebacks' %}">← Chargebacks</a></p>
+<h1>Registrar chargeback</h1>
+<p class="apoio">Use quando o banco avisar a contestação de um pagamento com cartão. O pedido sai do caixa, os ingressos sem entrada passam a ser recusados na portaria e os cupons do kit são cancelados. Se a contestação for ganha, tudo volta.</p>
+{% if erro %}<p class="aviso aviso-error" role="alert">{{ erro }}</p>{% endif %}
+<form method="get" class="filtros-participantes" role="search">
+  <div class="campo"><label for="pedido">Número do pedido</label>
+    <input id="pedido" name="pedido" value="{{ numero }}" inputmode="numeric" placeholder="Ex.: 48213"></div>
+  <div class="campo-botoes"><button class="botao-secundario">Buscar pedido</button></div>
+</form>
+{% if pedido %}
+<form method="post" novalidate>{% csrf_token %}
+  <input type="hidden" name="pedido" value="{{ pedido.numero }}">
+  <section class="cartao-secao">
+    <h2>Pedido #{{ pedido.numero }} · {{ pedido.comprador.nome }}</h2>
+    <p class="apoio">Pago em {{ pedido.confirmado_em|date:"d/m/Y H:i" }} · {{ total }} · cartão</p>
+    <div class="campo"><label for="valor">Valor contestado *</label>
+      <input id="valor" name="valor" value="{{ d.valor }}" inputmode="decimal"{% if erros.valor %} aria-invalid="true"{% endif %}>
+      {% if erros.valor %}<p class="erro">{{ erros.valor }}</p>{% endif %}</div>
+    <div class="campo"><label for="avisado_em">Data do aviso do banco *</label>
+      <input id="avisado_em" name="avisado_em" value="{{ d.avisado_em }}" placeholder="dd/mm/aaaa"{% if erros.avisado_em %} aria-invalid="true"{% endif %}>
+      {% if erros.avisado_em %}<p class="erro">{{ erros.avisado_em }}</p>{% endif %}</div>
+    <div class="campo"><label for="motivo">Motivo ou código informado pelo banco *</label>
+      <textarea id="motivo" name="motivo" rows="3" maxlength="1000"{% if erros.motivo %} aria-invalid="true"{% endif %}>{{ d.motivo }}</textarea>
+      {% if erros.motivo %}<p class="erro">{{ erros.motivo }}</p>{% endif %}</div>
+    <div class="linha-botoes"><button class="botao botao-perigo">Registrar e bloquear</button></div>
+  </section>
+</form>
+{% endif %}
+{% endblock %}

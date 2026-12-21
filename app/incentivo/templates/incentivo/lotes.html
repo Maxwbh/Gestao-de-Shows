@@ -1,0 +1,54 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Cortesias para entidades — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="incentivo" %}
+{% include "incentivo/_sub.html" %}
+
+<section class="cartao-secao">
+  <h2>{% if origem %}Redistribuir cortesias de {{ origem.entidade.nome }}{% else %}Novo lote para uma entidade{% endif %}</h2>
+  <p class="apoio">O lote emite os ingressos na hora (R$ 0,00), reserva os lugares da sessão e conta para a cota escolhida. A entidade recebe um link com os ingressos e o PDF, e o responsável pode preencher o nome de cada beneficiário.</p>
+  {% if not entidades %}<p class="aviso aviso-warning">Cadastre a entidade em <a href="{% url 'incentivo:nova_entidade' %}">Cadastros › Entidades</a>.</p>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="redistribuir" value="{{ dados.redistribuir }}">
+    <div class="grade-2">
+      <div class="campo"><label for="entidade">Entidade *</label>
+        <select id="entidade" name="entidade" {% if erros.entidade %}aria-invalid="true"{% endif %}><option value="">Escolha</option>
+          {% for e in entidades %}<option value="{{ e.pk }}" {% if dados.entidade == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.nome }}</option>{% endfor %}</select>
+        {% if erros.entidade %}<p class="erro">{{ erros.entidade }}</p>{% endif %}</div>
+      <div class="campo"><label for="sessao">Sessão *</label>
+        <select id="sessao" name="sessao" {% if erros.sessao %}aria-invalid="true"{% endif %}><option value="">Escolha</option>
+          {% for s in todas_sessoes %}<option value="{{ s.pk }}" {% if dados.sessao == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.inicio|date:"d/m/Y H:i" }} · {{ s.evento_local.local.nome }}</option>{% endfor %}</select>
+        {% if erros.sessao %}<p class="erro">{{ erros.sessao }}</p>{% endif %}</div>
+      <div class="campo"><label for="quantidade">Quantidade *</label>
+        <input id="quantidade" name="quantidade" value="{{ dados.quantidade }}" inputmode="numeric" class="campo-curto" {% if erros.quantidade %}aria-invalid="true"{% endif %}>
+        {% if erros.quantidade %}<p class="erro">{{ erros.quantidade }}</p>{% elif origem %}<small class="apoio">Até {{ origem.liberados }} liberados no lote de origem.</small>{% endif %}</div>
+      <div class="campo"><label for="cota">Cota do plano</label>
+        <select id="cota" name="cota" {% if erros.cota %}aria-invalid="true"{% endif %}><option value="">Nenhuma</option>
+          {% for c in cotas %}<option value="{{ c.chave }}" {% if dados.cota == c.chave %}selected{% endif %}>{{ c.nome }}</option>{% endfor %}</select>
+        {% if erros.cota %}<p class="erro">{{ erros.cota }}</p>{% endif %}</div>
+    </div>
+    <div class="linha-botoes fim">{% if origem %}<a class="botao-secundario" href="{% url 'incentivo:lotes' evento.pk %}">Cancelar</a>{% endif %}<button class="botao">Emitir lote</button></div>
+  </form>
+</section>
+
+<section class="cartao-secao">
+  <h2>Lotes</h2>
+  {% if linhas %}
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <thead><tr><th>Entidade</th><th>Sessão</th><th>Cota</th><th class="num">Emitidos</th><th class="num">Resgatados</th><th class="num">Presentes</th><th>Situação</th><th><span class="oculto">Ações</span></th></tr></thead>
+    <tbody>
+    {% for li in linhas %}
+      <tr><td><strong>{{ li.lote.entidade.nome }}</strong>{% if li.lote.redistribuido_de %}<br><small class="apoio">Redistribuído de {{ li.lote.redistribuido_de.entidade.nome }}</small>{% endif %}</td>
+        <td>{{ li.lote.sessao.inicio|date:"d/m/Y H:i" }}</td><td>{{ li.lote.nome_cota|default:"—" }}</td>
+        <td class="num">{{ li.emitidos }}</td><td class="num">{{ li.resgatados }}</td><td class="num">{{ li.presentes }}</td>
+        <td><span class="selo {% if li.lote.situacao == 'ativo' %}selo-publicado{% else %}selo-cancelado{% endif %}">{{ li.lote.get_situacao_display }}</span>{% if li.lote.liberados %}<br><small class="apoio">{{ li.lote.liberados }} liberados</small>{% endif %}</td>
+        <td><a class="botao-secundario" href="{% url 'incentivo:lote' li.lote.pk %}">Abrir<span class="oculto"> lote de {{ li.lote.entidade.nome }}</span></a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="vazio">Nenhum lote emitido.</p>{% endif %}
+</section>
+{% endblock %}

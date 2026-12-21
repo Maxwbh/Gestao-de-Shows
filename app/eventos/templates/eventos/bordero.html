@@ -1,0 +1,64 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Borderô — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="bordero" %}
+
+<div class="bordero-topo">
+  <div>
+    <h2>Borderô · {{ b.titulo_sessao }}</h2>
+    <p class="apoio">{% if b.parcial %}<span class="selo selo-recebimento-aguardando">Parcial</span> {% endif %}{{ emissao }}</p>
+  </div>
+  <div class="bordero-acoes">
+    {% with q=escolhida.pk|stringformat:"s" %}
+    <a class="botao" href="?{% if escolhida %}sessao={{ q }}&amp;{% endif %}formato=pdf">Baixar PDF para assinar</a>
+    <a class="botao-secundario" href="?{% if escolhida %}sessao={{ q }}&amp;{% endif %}formato=csv">Baixar CSV</a>
+    {% endwith %}
+  </div>
+</div>
+{% if b.parcial %}<p class="aviso aviso-warning">A sessão ainda não terminou: os números podem mudar. O PDF sai marcado como parcial.</p>{% endif %}
+
+<section class="cartao-secao">
+  <dl class="lista-valores">
+    {% for rotulo, valor in cabecalho %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}
+  </dl>
+</section>
+
+<section class="cartao-secao">
+  <h3>Ingressos válidos</h3>
+  {% if linhas %}
+  <div class="tabela-rolagem">
+  <table class="tabela tabela-bordero">
+    <thead><tr><th scope="col">Ingresso</th><th scope="col" class="num">Preço</th><th scope="col" class="num">Quantidade</th><th scope="col" class="num">Receita bruta</th><th scope="col" class="num">Descontos</th><th scope="col" class="num">Valor pago</th></tr></thead>
+    <tbody>
+    {% for li in linhas %}
+      <tr><td>{{ li.rotulo }}</td><td class="num">{{ li.preco_txt }}</td><td class="num">{{ li.n }}</td><td class="num">{{ li.bruta_txt }}</td><td class="num">{{ li.descontos_txt }}</td><td class="num">{{ li.pago_txt }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">Total</th><td></td><td class="num"><strong>{{ b.validos }}</strong></td><td class="num"><strong>{{ totais.bruta }}</strong></td><td class="num"><strong>{{ totais.descontos }}</strong></td><td class="num"><strong>{{ totais.pago }}</strong></td></tr></tfoot>
+  </table>
+  </div>
+  {% else %}
+  <p>Nenhum ingresso válido nesta sessão ainda.</p>
+  {% endif %}
+  {% if b.cortesias %}
+  <p class="apoio">Cortesias, já incluídas acima: {% for c in b.cortesias %}{{ c.codigo }} ({{ c.n }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  {% endif %}
+</section>
+
+<div class="painel-cartoes-2 bordero-cartoes">
+  <section class="cartao-secao">
+    <h3>Fechamento</h3>
+    <dl class="lista-valores">
+      {% for rotulo, valor in resumo %}<div><dt>{{ rotulo }}</dt><dd>{% if forloop.last %}<strong>{{ valor }}</strong>{% else %}{{ valor }}{% endif %}</dd></div>{% endfor %}
+    </dl>
+    <p class="apoio">Valores pagos pelos compradores. Taxas do Pix e do cartão ficam no extrato do banco.{% if b.pendentes_n %} {{ b.pendentes_n }} ingresso{{ b.pendentes_n|pluralize }} com reembolso em andamento conta{{ b.pendentes_n|pluralize:"m" }} como válido{{ b.pendentes_n|pluralize }}.{% endif %}</p>
+  </section>
+  <section class="cartao-secao">
+    <h3>Público</h3>
+    <dl class="lista-valores">
+      {% for rotulo, valor in publico %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}
+    </dl>
+    <p class="apoio">Entradas registradas na portaria. O PDF traz os campos de assinatura da produtora e do responsável pelo local.</p>
+  </section>
+</div>
+{% endblock %}

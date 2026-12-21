@@ -1,0 +1,42 @@
+{% extends "portaria/base.html" %}
+{% load static %}
+{% block conteudo %}
+{% include "portaria/_resultado.html" %}
+
+<form method="post" action="{% url 'portaria:ler' evento.pk %}" class="portaria-leitura" data-leitura data-consultar="{% url 'portaria:consultar' evento.pk chave %}">
+  {% csrf_token %}
+  <input type="hidden" name="chave" value="{{ chave }}">
+  <div class="portaria-camera" data-camera hidden>
+    <video playsinline muted aria-label="Câmera para ler o QR"></video>
+  </div>
+  <div class="campo">
+    <label for="codigo">QR ou código do ingresso</label>
+    <input id="codigo" name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus
+           placeholder="Aponte o leitor ou digite o código" inputmode="text">
+  </div>
+  <button class="botao botao-largo">Validar</button>
+  <button type="button" class="botao-secundario botao-largo" data-abrir-camera hidden>Usar a câmera</button>
+  <section class="leitura leitura-sem-conexao" data-sem-conexao hidden role="alert">
+    <p class="leitura-selo">Sem conexão · nada registrado</p>
+    <p class="leitura-titulo"><span aria-hidden="true">⌁</span> Sem conexão</p>
+    <p class="leitura-detalhe">Entrada não confirmada.</p>
+    <p class="leitura-orientacao">Não libere a entrada. Tente de novo; se a conexão não voltar, chame o responsável.
+      Se a leitura chegou a ser enviada, <a href="{% url 'portaria:consultar' evento.pk chave %}">consulte o resultado</a> antes de ler de novo.</p>
+    <button class="botao botao-largo">Tentar de novo</button>
+  </section>
+</form>
+
+<section class="cartao-secao portaria-ultimas">
+  <h2>Últimas leituras</h2>
+  {% if ultimas %}
+  <ul>
+    {% for quando, nome, origem, situacao in ultimas %}
+    <li><span>{{ quando|date:"H:i" }} · {{ nome }}</span> <small class="{% if situacao == 'Liberado' %}texto-sucesso{% else %}texto-erro{% endif %}">{{ situacao }}</small></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="apoio">Nenhuma leitura nesta sessão ainda.</p>
+  {% endif %}
+</section>
+<script src="{% static 'portaria.js' %}" defer></script>
+{% endblock %}

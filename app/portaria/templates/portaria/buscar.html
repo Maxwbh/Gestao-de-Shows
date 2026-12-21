@@ -1,0 +1,50 @@
+{% extends "portaria/base.html" %}
+{% block conteudo %}
+{% if escolhido %}
+<section class="cartao-secao">
+  <h1>{{ escolhido.ingresso.participante_nome }}</h1>
+  <dl class="leitura-linhas">
+    <div><dt>Tipo</dt><dd>{{ escolhido.ingresso.item.tipo_entrada.nome }}</dd></div>
+    <div><dt>Pedido</dt><dd>#{{ escolhido.ingresso.item.pedido.numero }}</dd></div>
+    <div><dt>Código</dt><dd>{{ escolhido.ingresso.codigo_curto }}</dd></div>
+    <div><dt>Situação</dt><dd>{{ escolhido.situacao }}</dd></div>
+  </dl>
+  {% if escolhido.apto %}
+  <form method="post" action="{% url 'portaria:ler' evento.pk %}">
+    {% csrf_token %}
+    <input type="hidden" name="chave" value="{{ chave }}">
+    <input type="hidden" name="origem" value="busca">
+    {% if escolhido.ingresso.eh_meia %}
+    <label class="opcao-sessao"><input type="checkbox" name="documento" value="1" required> <span>Documento da meia-entrada conferido</span></label>
+    {% endif %}
+    <button class="botao botao-largo" name="acao" value="ingresso-{{ escolhido.ingresso.pk }}">Confirmar entrada</button>
+  </form>
+  {% endif %}
+  <p><a href="{% url 'portaria:buscar' evento.pk %}{% if termo %}?q={{ termo|urlencode }}{% endif %}">Voltar à busca</a></p>
+</section>
+{% else %}
+<form method="get" class="portaria-leitura" role="search">
+  <div class="campo">
+    <label for="q">Nome, CPF ou nº do pedido</label>
+    <input id="q" name="q" value="{{ termo }}" autocomplete="off" autofocus minlength="2">
+  </div>
+  <button class="botao botao-largo">Buscar nesta sessão</button>
+</form>
+{% if curto %}<p class="apoio">Digite pelo menos 2 caracteres.</p>
+{% elif termo %}
+  {% if achados %}
+  <ul class="portaria-achados">
+    {% for a in achados %}
+    <li><a href="?q={{ termo|urlencode }}&amp;ingresso={{ a.ingresso.pk }}">
+      <strong>{{ a.ingresso.participante_nome }}</strong>
+      <small class="apoio">{{ a.ingresso.item.tipo_entrada.nome }} · {{ a.email }} · código {{ a.ingresso.codigo_curto }} · pedido #{{ a.ingresso.item.pedido.numero }}{% if a.cpf %} · CPF {{ a.cpf }}{% endif %}</small>
+      <small>{{ a.situacao }}</small>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="aviso aviso-warning">Nada encontrado nesta sessão. Confira a sessão do ingresso ou peça o QR.</p>
+  {% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}
