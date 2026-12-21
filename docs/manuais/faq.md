@@ -1,0 +1,184 @@
+# Perguntas frequentes
+
+Respostas curtas, agrupadas por perfil. O passo a passo completo está no [manual de cada perfil](README.md).
+
+- [Geral](#geral)
+- [Administrador](#administrador)
+- [Produtor](#produtor)
+- [Financeiro](#financeiro)
+- [Portaria](#portaria)
+- [Bilheteria](#bilheteria)
+- [Cliente](#cliente)
+
+## Geral
+
+**Esqueci a senha. O que faço?**
+Na tela de entrar, `Esqueci minha senha`. O link chega por e-mail e vale por 1 hora, uma vez só.
+
+**Errei a senha várias vezes e não consigo entrar.**
+Depois de 5 erros, o login fica bloqueado por 15 minutos. Espere ou use `Esqueci minha senha`.
+
+**Apareceu "Acesso negado". Por quê?**
+O seu perfil não abre aquela tela, ou o seu acesso foi suspenso. Peça ao Administrador para conferir o seu perfil e os eventos liberados. A mudança vale no próximo clique.
+
+**Estou no site e quero voltar ao painel.**
+Use o link **Painel** no cabeçalho (aparece para quem é da equipe).
+
+**Por quanto tempo fico logado?**
+8 horas. Depois, entre de novo.
+
+**O sistema cobra taxa de conveniência?**
+Não. O cliente paga o preço do ingresso e o dinheiro cai direto na conta da produtora.
+
+**Como as datas aparecem?**
+Sempre como dd/mm/aaaa hh:mm, em 24 horas, no fuso do local do evento.
+
+## Administrador
+
+**O convite expirou antes de a pessoa aceitar.**
+Em `Equipe`, `Reenviar`: sai um link novo, válido por mais 7 dias. O anterior deixa de valer.
+
+**Uma pessoa saiu da equipe. Posso excluí-la?**
+Não há exclusão. `Suspender acesso` corta o acesso na hora e mantém o histórico.
+
+**Não consigo suspender o Administrador.**
+O sistema sempre mantém um Administrador ativo. Promova outra pessoa antes.
+
+**A conta de recebimento voltou para "Não testada".**
+Algum dado do banco mudou (banco, agência, conta, chave ou ambiente). Clique em `Testar conexão`.
+
+**Mudei as regras de venda. Vale para quem já comprou?**
+Não. Vale para os pedidos novos.
+
+**Posso apagar uma versão antiga dos termos?**
+Não. As versões ficam no histórico, porque cada cliente aceitou uma delas.
+
+**Como limitar uma pessoa a um evento?**
+Em `Equipe › Editar`, marque os eventos permitidos. Sem nenhum marcado, ela vê todos.
+
+## Produtor
+
+**Publiquei, mas ninguém consegue comprar.**
+Veja a aba **Sessões e ingressos**: a venda de ingressos pode estar fechada ou com uma pendência (conta de recebimento, ingresso, kit com desconto a definir). A revisão mostra o motivo em **O que falta**.
+
+**Posso vender kits sem ter data e local?**
+Pode. Na etapa Data e local, `Definir depois`. A venda de ingressos só abre depois de cadastrar a sessão.
+
+**Mudei o preço de um ingresso. Quem já comprou paga a diferença?**
+Não. A mudança vale para as próximas compras.
+
+**Não consigo remover uma sessão.**
+Sessão com vendas não é removida. Para mudar a data, use `Adiar evento`.
+
+**Como mostrar a página só para algumas pessoas?**
+Publique como **Só por link**: a página fica fora da vitrine e só abre com o link.
+
+**Um cupom de kit vazou nas redes. E agora?**
+Aba **Kits › Buscar cupom de kit › Regerar**. O código antigo deixa de valer e o titular recebe um novo com os usos que restavam.
+
+**O kit tem um cupom "a definir" e a venda de ingressos não abre.**
+Clique em `Resolver pendência` no kit e escolha o desconto. Os titulares recebem um e-mail.
+
+**Cortesia reserva lugar?**
+Não. O convidado escolhe a sessão ao usar o cupom, enquanto houver lugar.
+
+**Fechei a venda por engano. As compras pagas somem?**
+Não. Fechar só impede novas compras. Abra de novo na aba **Sessões e ingressos**.
+
+**A portaria liberou alguém por engano.**
+Aba **Portaria › Desfazer entrada**, com o motivo. O ingresso volta a valer.
+
+**Posso reaproveitar o evento do ano passado?**
+`Mais ações › Duplicar evento`. A nova edição nasce em rascunho, sem datas nem vendas.
+
+## Financeiro
+
+**Onde vejo quanto entrou?**
+`Recebimentos`, escolhendo o evento. O **valor pago** é o que os clientes pagaram menos os reembolsos.
+
+**Por que o valor não bate com o extrato?**
+O sistema mostra o que o cliente pagou. As taxas do Pix e do cartão ficam no extrato do banco.
+
+**O cliente pediu reembolso no cartão. O sistema devolve?**
+Ainda não. O pedido vai para **Fazer no banco**: estorne no portal do C6 e anexe o comprovante.
+
+**O cliente pediu reembolso por WhatsApp.**
+`Reembolsos › Reembolso manual`, com o nº do pedido e o motivo.
+
+**Recebi o e-mail de divergência da conciliação.**
+Abra `Conciliação`, veja o tipo da divergência e `Resolver` com o que foi feito. A que voltar a bater fecha sozinha.
+
+**O banco avisou um chargeback.**
+`Chargebacks`, registre o pedido, o valor e a data. Quando o banco decidir, registre se foi ganha ou perdida.
+
+**Por que aparece o CPF completo nos recebimentos?**
+Para a prestação de contas das leis de incentivo. Em outras telas, o CPF aparece mascarado.
+
+**Como chego ao borderô?**
+Em `Recebimentos`, escolha o evento e clique em **Borderô**.
+
+## Portaria
+
+**Não aparece nenhum evento para mim.**
+O Produtor ainda não incluiu você na portaria do evento, ou o acesso venceu (24 h depois da última sessão).
+
+**A câmera não abre.**
+Permita o uso da câmera no navegador. Se não der, digite o código curto embaixo do QR ou use `Buscar`.
+
+**Apareceu "Outra sessão".**
+O ingresso é de outro dia ou horário. Oriente a pessoa a voltar na sessão do ingresso.
+
+**A internet caiu no meio da leitura.**
+Quando voltar, toque em `Consultar resultado` antes de ler o ingresso de novo.
+
+**A pessoa diz que não entrou, mas aparece "Já utilizado".**
+A tela mostra o leitor, a hora e quem leu. Chame o Produtor; se foi engano, ele desfaz a entrada.
+
+**Quem comprou na bilheteria precisa passar pelo leitor?**
+Não. O ingresso da bilheteria já sai com a entrada feita.
+
+## Bilheteria
+
+**A sessão não aparece na lista.**
+A venda na porta vai até o fim da sessão (ou 3 horas depois do início). Sessão encerrada não aparece.
+
+**Registrei a venda errada.**
+`Desfazer venda` em até 15 minutos, com o motivo. Depois disso, chame o Produtor.
+
+**O sistema recebe o pagamento?**
+Não. Você recebe em dinheiro ou na maquininha; o sistema só registra a venda.
+
+**O cliente não tem e-mail.**
+Não precisa. Nome e e-mail são opcionais; a entrada já sai feita.
+
+## Cliente
+
+**Não recebi o ingresso por e-mail.**
+Veja a caixa de spam. O ingresso também está em `Meus ingressos`, com `Abrir ingresso` e `Baixar PDF`. Na tela do pedido, `Reenviar ingresso`.
+
+**Paguei o Pix, mas a tela não mudou.**
+A confirmação costuma levar alguns segundos. Se o prazo vencer sem confirmação, fale com a produtora pelo WhatsApp da página do evento.
+
+**A reserva expirou.**
+Os lugares voltaram à venda. Monte o carrinho de novo.
+
+**O cupom não foi aceito.**
+A mensagem diz o motivo: vencido, esgotado, só na Inteira, mínimo de ingressos ou outro evento.
+
+**Comprei para outras pessoas. Elas recebem o ingresso?**
+Sim. Cada participante recebe o seu ingresso no e-mail informado.
+
+**Posso cancelar?**
+Até 7 dias depois da compra e até 48 h antes da sessão, o cancelamento é na hora. Fora disso, o pedido vai para análise da produtora.
+
+**Comprei meia-entrada. Preciso levar documento?**
+Sim. A portaria confere o documento na entrada.
+
+**O kit garante lugar?**
+Não. O kit dá cupons de desconto; o lugar é escolhido quando a venda de ingressos abrir.
+
+**Uma parcela do Pix Automático atrasou.**
+Os cupons ficam suspensos até o pagamento. Em `Meus kits`, `Pagar parcela com Pix`.
+
+**O evento foi adiado. E o meu ingresso?**
+Continua valendo para a nova data. Se não puder ir, cancele dentro do prazo informado no e-mail e receba o valor integral.

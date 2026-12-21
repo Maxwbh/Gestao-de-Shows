@@ -69,6 +69,7 @@ O backend é um **monólito modular em Django**, com PostgreSQL, templates Djang
 | [`deploy/`](deploy/README.md) | Produção numa VPS: Compose, Caddy, deploy, backup e restauração |
 | [`docs/planejamento/`](docs/planejamento/) | Visão do produto, HUs, requisitos, arquitetura, modelo de dados, UML, plano, revisões e [roteiro de homologação](docs/planejamento/homologacao.md) |
 | [`docs/aplicacao/`](docs/aplicacao/README.md) | O que já foi desenvolvido, com as telas reais e o script que as captura |
+| [`docs/manuais/`](docs/manuais/README.md) | Manual do usuário de cada perfil (Administrador, Produtor, Financeiro, Portaria, Bilheteria e Cliente) e o FAQ |
 | [`docs/imagens/`](docs/imagens/README.md) | Todas as imagens: telas reais (`aplicacao/`), telas do protótipo (`prototipo/`, `prototipo-administracao/`) e as do README |
 | [`prototipo/`](prototipo/README.md) | Os três protótipos (canvas navegável, assistente autônomo e demonstração da administração) e os scripts de captura |
 | [`marca/`](marca/) | Kit de marca M&S do Brasil v0.7 |
