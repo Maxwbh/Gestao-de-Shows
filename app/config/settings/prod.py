@@ -31,7 +31,7 @@ from comum import observabilidade  # noqa: E402
 
 observabilidade.iniciar(
     env("SENTRY_DSN", ""),
-    ambiente=env("SENTRY_AMBIENTE", "producao"),
+    ambiente=env("SENTRY_AMBIENTE", AMBIENTE if AMBIENTE != "desenvolvimento" else "producao"),  # noqa: F405
     versao=env("VERSAO", ""),
     amostra_desempenho=float(env("SENTRY_AMOSTRA_DESEMPENHO", "0")),
 )

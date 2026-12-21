@@ -169,6 +169,8 @@ CEP_TIMEOUT = float(env("CEP_TIMEOUT", "4"))
 # Cobranca-API do banco (HU-053, HU-121). "simulada" gera o QR sem banco: desenvolvimento,
 # testes e demonstração. "on" usa o gateway real; sandbox ou produção é só a configuração
 # abaixo e a credencial do banco cadastrada no gateway.
+# Onde roda: "desenvolvimento", "homologacao" ou "producao". A base de teste (base_homologacao) só roda na homologação.
+AMBIENTE = env("AMBIENTE", "desenvolvimento")
 COBRANCA_API = env("COBRANCA_API", "simulada")
 COBRANCA_API_URL = env("COBRANCA_API_URL", "")
 COBRANCA_TENANT_ID = env("COBRANCA_TENANT_ID", "expressar")

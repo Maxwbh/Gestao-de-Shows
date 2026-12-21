@@ -17,7 +17,7 @@ Dependem das [decisões em aberto](roadmap.md#decisões-em-aberto), que são con
 | Projeto no Sentry | TI | Em aberto |
 | Celular Android e iPhone para a portaria e para o comprador | Expressar | — |
 
-Use **só dados fictícios** e e-mails da equipe. O comando `dados_demo` não roda fora do desenvolvimento.
+Use **só dados fictícios** e e-mails da equipe. O comando `dados_demo` não roda fora do desenvolvimento; na homologação, use o `base_homologacao` ([seção 2](#2-montar-o-ambiente)).
 
 ## 2. Montar o ambiente
 
@@ -25,10 +25,24 @@ Siga o [deploy](../../deploy/README.md) numa VPS de homologação (pode ser meno
 
 - `DOMINIO`, `DJANGO_ALLOWED_HOSTS` e `SITE_URL` com o subdomínio de homologação;
 - `COBRANCA_API` com o modo real (não `simulada`), `COBRANCA_API_URL`, `COBRANCA_TENANT_ID`, `COBRANCA_CHAVE_PIX` e `COBRANCA_AVISO_SEGREDO`;
-- `SENTRY_AMBIENTE=homologacao`;
+- `AMBIENTE=homologacao` (libera o comando da base de teste; o Sentry usa o mesmo nome);
 - chaves próprias (`DJANGO_SECRET_KEY`, `DJANGO_CHAVES_CIFRA`, `PGPASSWORD`): nunca as mesmas da produção.
 
 No gateway da Cobranca-API, cadastre `https://SUBDOMINIO/pagamentos/aviso/pix/` com o mesmo segredo.
+
+### Base de teste
+
+Com o banco vazio, crie a equipe e o Festival Expressar (dados fictícios):
+
+```bash
+docker compose exec web python manage.py base_homologacao --admin=EMAIL --produtor=EMAIL --financeiro=EMAIL --portaria=EMAIL --bilheteria=EMAIL
+```
+
+- Cria um usuário por perfil, com **senha aleatória mostrada só uma vez** (anote; um e-mail que já existe mantém a senha).
+- Cria a produtora, os locais UNIFEMM e Sede, os textos legais e o **Festival Expressar — Além da Terra do Nunca**, publicado, com duas sessões daqui a 45 e 46 dias, ingressos Inteira e Meia, um ingresso oculto, um cupom e o **Kit Expressar**. A venda de kits e de ingressos fica aberta.
+- Não cria pedidos nem pagamentos: esses vêm dos casos, pelo sandbox.
+- Só roda com `AMBIENTE=homologacao` e com o banco sem eventos. Na produção, recusa.
+- Falta a conta de recebimento (caso B3). Com a base criada, os casos B1 e B5 já estão feitos (confira os menus de cada perfil).
 
 ## 3. Casos
 
@@ -49,7 +63,7 @@ Marque cada caso na [tabela de resultados](#4-resultados). "Painel" é a área d
 
 | # | Caso | Como | Esperado |
 |---|---|---|---|
-| B1 | Administrador | `createsuperuser` e entrar no painel | Painel abre |
+| B1 | Administrador | `base_homologacao` (ou `createsuperuser`) e entrar no painel | Painel abre |
 | B2 | Produtora | Cadastros › Produtora: razão social, CNPJ (busca), logo | Dados na página do evento e no rodapé dos e-mails |
 | B3 | Conta de recebimento | Ambiente **Sandbox**, banco C6, credenciais, token; `Testar conexão` | Situação **Conectada**; cartão e Pix ligados para ingressos e kits |
 | B4 | Regras de venda e textos | Conferir reserva (5 min), prazo do Pix (15 min), termos e política publicados | Valores na tela do comprador |
@@ -156,5 +170,5 @@ Um caso que falhou vira uma issue com os passos, o esperado e o que aconteceu (s
 - Nova VPS (ou banco novo), com `.env` e chaves próprios; nada da homologação vai para a produção.
 - Conta de recebimento no ambiente **Produção**, com as credenciais de produção do C6, e `Testar conexão`.
 - Endereço dos avisos de produção cadastrado no gateway.
-- `SENTRY_AMBIENTE=producao`, monitor externo do `/saude/` ligado e backup diário com cópia fora da VPS.
+- `AMBIENTE=producao` (o comando da base de teste para de rodar; o Sentry segue o mesmo nome), monitor externo do `/saude/` ligado e backup diário com cópia fora da VPS.
 - Um pedido real de valor baixo, pago e reembolsado, antes de abrir a venda ao público.
