@@ -2,6 +2,8 @@
 
 [Índice das HUs](../README.md) · [EP02 — Gestão de Eventos](README.md)
 
+> **Versão futura, sem previsão de lançamento** (decisão de 21/12/2026): não é essencial para o funcionamento do sistema. Veja o [roadmap](../../roadmap.md#versão-futura-sem-previsão-de-lançamento).
+
 > Fora do MVP (usuário, 09/12/2026): Release 2.
 
 **Como** produtor, **quero** configurar perguntas personalizadas (texto, múltipla escolha, sim/não) por participante ou por pedido, **para** coletar informações necessárias (tamanho de camiseta, restrição alimentar etc.).

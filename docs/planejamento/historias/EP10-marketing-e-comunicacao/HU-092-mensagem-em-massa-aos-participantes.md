@@ -2,6 +2,8 @@
 
 [Índice das HUs](../README.md) · [EP10 — Marketing e Comunicação](README.md)
 
+> **Versão futura, sem previsão de lançamento** (decisão de 21/12/2026): não é essencial para o funcionamento do sistema. Veja o [roadmap](../../roadmap.md#versão-futura-sem-previsão-de-lançamento).
+
 **Como** produtor, **quero** enviar um comunicado a todos os participantes (ou filtrados por ingresso), **para** avisos de última hora.
 
 **Critérios de aceite** (usuário, 09/12/2026)

@@ -2,6 +2,8 @@
 
 [Índice das HUs](../README.md) · [EP06 — Carrinho, Checkout e Pagamento](README.md)
 
+> **Versão futura, sem previsão de lançamento** (decisão de 21/12/2026): não é essencial para o funcionamento do sistema. Veja o [roadmap](../../roadmap.md#versão-futura-sem-previsão-de-lançamento).
+
 > Fora do MVP (usuário, 09/12/2026): Release 2. No MVP o comprador paga com Pix ou cartão.
 
 **Como** comprador, **quero** pagar com boleto, **para** quando não tenho cartão nem Pix.

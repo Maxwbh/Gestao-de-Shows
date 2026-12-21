@@ -2,6 +2,8 @@
 
 [Índice das HUs](../README.md) · [EP15 — Cadastros da administração](README.md)
 
+> **Versão futura, sem previsão de lançamento** (decisão de 21/12/2026): não é essencial para o funcionamento do sistema. Veja o [roadmap](../../roadmap.md#versão-futura-sem-previsão-de-lançamento).
+
 > Fora do MVP (usuário, 09/12/2026): Release 2, junto com a busca ([HU-041](../EP05-vitrine-e-descoberta/HU-041-busca-e-filtros.md)).
 
 **Como** produtor, **quero** manter a lista de categorias usada no assistente e na vitrine, **para** classificar meus eventos de modo consistente.

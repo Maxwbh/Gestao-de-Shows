@@ -2,6 +2,8 @@
 
 [Índice das HUs](../README.md) · [EP07 — Área do Participante](README.md)
 
+> **Versão futura, sem previsão de lançamento** (decisão de 21/12/2026): não é essencial para o funcionamento do sistema. Veja o [roadmap](../../roadmap.md#versão-futura-sem-previsão-de-lançamento).
+
 > **Fora do MVP (usuário, 09/12/2026):** "não permitir transferência na V1; deixar para a V3". No MVP o ingresso não pode ser transferido. Os critérios abaixo ficam como proposta para a Release 3; antes dela, decidir se o comprador pode pedir reembolso de ingresso transferido e se um ingresso recebido pode ser transferido de novo.
 
 **Como** comprador, **quero** transferir um ingresso do meu pedido para outra pessoa pelo e-mail dela, **para** quando eu não puder ir.
