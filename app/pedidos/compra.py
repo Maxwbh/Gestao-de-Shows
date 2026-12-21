@@ -12,6 +12,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import IntegrityError, transaction
 from django.db.models import Count, F, Sum
+from django.utils import timezone
 
 from cadastros.models import TextoLegal, VersaoTextoLegal
 from configuracoes.models import ContaRecebimento, RegrasVenda
@@ -218,6 +219,23 @@ def gerar_pix(pedido, api, agora):
         return None, "falha"
 
 
+def gerar_pix_automatico(pedido, api, agora, n):
+    """Pix Automático do kit (HU-184): 1ª parcela no QR que autoriza as próximas. Erros como ``gerar_pix``."""
+    from pagamentos import pix_automatico
+
+    _, prazo = prazos()
+    try:
+        cobranca = pix_automatico.gerar(pedido, api, agora, n, prazo)
+    except ValueError:
+        return None, "parcelas"
+    except pagamentos.RecusaDaApi:
+        return None, "recusa"
+    except pagamentos.FalhaTemporaria:
+        return None, "falha"
+    Pedido.objects.filter(pk=pedido.pk).update(meio_pagamento="pix_auto")
+    return cobranca, None
+
+
 # --- Cartão pelo link do C6 (HU-054) ---
 
 def conta_cartao(venda="ingressos"):
@@ -273,6 +291,13 @@ def contexto_meios(pedido, venda, pix_ok):
     opcoes = opcoes_parcelas(pedido.total, conta) if conta else None
     contexto = {"pix_disponivel": pix_ok, "cartao": opcoes, "total": pedido.total,
                 "minutos_pagar": int(prazos()[1].total_seconds() // 60), "parcelas_escolhidas": 1}
+    if venda == "kits":
+        from pagamentos import pix_automatico
+
+        planos = pix_automatico.opcoes(pedido, timezone.now())
+        contexto["pix_automatico"] = planos
+        contexto["pix_automatico_sem_cpf"] = not planos and pix_automatico.motivo_sem_cpf(pedido)
+        contexto["parcelas_pa_escolhidas"] = contexto["pix_automatico_max"] = planos[-1].n if planos else 0
     if conta:
         maximo, sem_juros = conta.cartao_parcelas_max, min(conta.cartao_sem_juros_ate, conta.cartao_parcelas_max)
         contexto["parcelamento"] = texto_parcelamento(maximo)
@@ -303,6 +328,12 @@ def pagar(pedido, post, venda, pix_ok, api, agora, retorno):
     ``erro``: "recusa" ou "falha" da API, "indisponivel" (meio desligado) ou "parcelas" (número inválido).
     """
     meio = "pix" if post.get("acao") == "pix" else post.get("meio") or ("pix" if pix_ok else "cartao")
+    if meio == "pix_auto":
+        if venda != "kits":
+            return None, "indisponivel", meio
+        texto = post.get("parcelas_pa") or ""
+        cobranca, erro = gerar_pix_automatico(pedido, api, agora, int(texto) if texto.isdigit() else 0)
+        return cobranca, erro, meio
     if meio == "cartao":
         conta = conta_cartao(venda)
         if conta is None or not pedido.total:

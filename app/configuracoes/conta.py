@@ -23,10 +23,10 @@ from .models import ContaRecebimento
 BANCOS = ContaRecebimento.Banco.choices
 AMBIENTES = ContaRecebimento.Ambiente.choices
 CONTA = ["banco", "agencia", "conta", "convenio", "carteira", "chave_pix", "ambiente"]
-MEIOS = ["kits_pix", "kits_cartao", "ingressos_pix", "ingressos_cartao"]
+MEIOS = ["kits_pix", "kits_cartao", "kits_pix_automatico", "ingressos_pix", "ingressos_cartao"]
 CARTAO = ["cartao_parcelas_max", "cartao_sem_juros_ate", "cartao_taxa_base", "cartao_adicional_por_parcela",
           "cartao_tarifa_por_venda"]
-CAMPOS = CONTA + MEIOS + CARTAO + ["cartao_repassar_tarifa"]
+CAMPOS = CONTA + MEIOS + CARTAO + ["cartao_repassar_tarifa", "pix_automatico_parcelas_max"]
 CREDENCIAIS = ["client_id", "client_secret", "pfx_senha"]
 EXEMPLO = Decimal("80.00")  # Inteira do exemplo da tela (HU-007)
 AVISO_CERTIFICADO_DIAS = 30
@@ -45,13 +45,13 @@ def dados_de(conta):
     dados = {c: getattr(conta, c) for c in CAMPOS}
     for c in ("cartao_taxa_base", "cartao_adicional_por_parcela", "cartao_tarifa_por_venda"):
         dados[c] = _decimal_br(Decimal(str(dados[c])).quantize(Decimal("0.01")))
-    for c in ("cartao_parcelas_max", "cartao_sem_juros_ate"):
+    for c in ("cartao_parcelas_max", "cartao_sem_juros_ate", "pix_automatico_parcelas_max"):
         dados[c] = str(dados[c])
     return dados | {c: "" for c in CREDENCIAIS} | {"certificado_tipo": "pem"}
 
 
 def ler(post, arquivos):
-    dados = {c: (post.get(c) or "").strip() for c in CONTA + CARTAO + CREDENCIAIS}
+    dados = {c: (post.get(c) or "").strip() for c in CONTA + CARTAO + CREDENCIAIS + ["pix_automatico_parcelas_max"]}
     dados |= {c: post.get(c) == "on" for c in MEIOS + ["cartao_repassar_tarifa"]}
     dados["certificado_tipo"] = "pfx" if post.get("certificado_tipo") == "pfx" else "pem"
     dados["arquivos"] = {n: arquivos.get(n) for n in ("crt", "key", "pfx") if arquivos.get(n)}
@@ -154,6 +154,10 @@ def validar(dados, conta):
 
     if dados["banco"] != ContaRecebimento.Banco.C6 and (dados["kits_cartao"] or dados["ingressos_cartao"]):
         erros["meios"] = "Cartão só disponível no C6: desligue o cartão ou escolha o C6"
+    if dados["banco"] != ContaRecebimento.Banco.C6 and dados["kits_pix_automatico"]:
+        erros["pix_automatico"] = "Pix Automático só disponível no C6: desligue o Pix Automático ou escolha o C6"
+    if dados["kits_pix_automatico"] and _inteiro(dados["pix_automatico_parcelas_max"]) not in range(2, 7):
+        erros["pix_automatico_parcelas_max"] = "Escolha de 2 a 6 parcelas"
     if not (dados["kits_pix"] or dados["kits_cartao"]):
         erros["meios_kits"] = "Ative ao menos um meio para a venda de kits"
     if not (dados["ingressos_pix"] or dados["ingressos_cartao"]):
@@ -214,6 +218,8 @@ def salvar(dados, usuario):
     for c in CONTA + MEIOS + ["cartao_repassar_tarifa"]:
         setattr(conta, c, dados[c])
     conta.cartao_parcelas_max = int(dados["cartao_parcelas_max"])
+    if _inteiro(dados["pix_automatico_parcelas_max"]) in range(2, 7):
+        conta.pix_automatico_parcelas_max = int(dados["pix_automatico_parcelas_max"])
     conta.cartao_sem_juros_ate = int(dados["cartao_sem_juros_ate"])
     for c in ("cartao_taxa_base", "cartao_adicional_por_parcela", "cartao_tarifa_por_venda"):
         setattr(conta, c, _numero(dados[c]))
@@ -284,8 +290,9 @@ def pagamento_da_venda(conta, venda="ingressos"):
     """Meios ativos para a venda (kits ou ingressos) e o parcelamento do cartão, para mostrar ao comprador."""
     if conta is None:
         return None
-    meios = [nome for campo, nome in (("pix", "Pix"), ("cartao", "Cartão de crédito"), ("boleto", "Boleto"))
-             if getattr(conta, f"{venda}_{campo}")]
+    meios = [nome for campo, nome in (("pix", "Pix"), ("pix_automatico", f"Pix Automático em até {conta.pix_automatico_parcelas_max}x"),
+                                      ("cartao", "Cartão de crédito"), ("boleto", "Boleto"))
+             if getattr(conta, f"{venda}_{campo}", False) and (campo != "pix_automatico" or conta.banco == "c6")]
     cartao = getattr(conta, f"{venda}_cartao")
     return {
         "meios": meios,

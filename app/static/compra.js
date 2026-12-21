@@ -28,13 +28,21 @@
   document.querySelectorAll(".form-meios").forEach(function (form) {
     var botao = form.querySelector("#botao-pagar"), detalhe = form.querySelector("#parcela-detalhe");
     var parcelas = form.querySelector("#parcelas"), soPix = form.querySelector(".so-pix");
+    var parcelasPa = form.querySelector("#parcelas-pa"), detalhePa = form.querySelector("#parcela-pa-detalhe");
     if (!botao || /Tentar de novo/.test(botao.textContent)) return;
     function atualizar() {
       var meio = form.querySelector("input[name=meio]:checked");
       var cartao = meio && meio.value === "cartao";
+      var auto = meio && meio.value === "pix_auto";
       if (parcelas) parcelas.hidden = !cartao;
-      if (soPix) soPix.hidden = cartao;
-      if (cartao) {
+      if (parcelasPa) parcelasPa.hidden = !auto;
+      if (soPix) soPix.hidden = cartao || auto;
+      if (auto) {
+        var pa = form.querySelector("input[name=parcelas_pa]:checked");
+        if (!pa) return;
+        if (detalhePa) detalhePa.textContent = pa.dataset.texto;
+        botao.textContent = "Gerar Pix da 1ª parcela de R$ " + pa.dataset.primeira;
+      } else if (cartao) {
         var p = form.querySelector("input[name=parcelas]:checked");
         if (!p) return;
         if (detalhe) detalhe.textContent = p.dataset.texto;

@@ -16,6 +16,13 @@ A aplicação fala com a API só por este contrato:
   ``DEVOLVIDO`` ou ``NAO_REALIZADO``. ``consultar_devolucao(txid, devolucao_id)``
   lê o mesmo status. Cartão não tem estorno na API: fica "Fazer no banco".
 
+- Pix Automático (HU-184, Jornada 3 do BACEN): ``criar_location_recorrencia()`` →
+  id do locrec; ``criar_recorrencia(...)`` → idRec; ``criar_pix`` da 1ª parcela com o
+  mesmo txid da ativação; ``qr_recorrencia(id_rec, txid)`` → copia e cola do QR
+  composto (paga a 1ª e autoriza as próximas); ``criar_cobranca_recorrente(txid,
+  id_rec, valor, vencimento, info)`` agenda cada parcela (cobr) no banco;
+  ``consultar_cobranca_recorrente(txid)`` e ``cancelar_recorrencia(id_rec)``.
+
 ``ApiSimulada`` atende desenvolvimento, testes e demonstração: gera um código
 Pix no formato do BR Code, sem banco. O pagamento simulado entra pelo mesmo
 ``processar_aviso`` que trata o aviso assinado do banco.
@@ -100,6 +107,28 @@ class ApiSimulada:
 
     def consultar_devolucao(self, txid, devolucao_id):
         return {"status": "DEVOLVIDO" if devolucao_id in self.devolucoes else "NAO_REALIZADO"}
+
+    # Pix Automático (HU-184)
+    def criar_location_recorrencia(self):
+        return str(len(self.criados) + 1)
+
+    def criar_recorrencia(self, contrato, objeto, devedor_nome, devedor_cpf, data_inicial, data_final, valor, loc, txid):
+        id_rec = f"RR00000000{data_inicial:%Y%m%d}{txid[:11]}"
+        self.criados[id_rec] = valor
+        return id_rec
+
+    def qr_recorrencia(self, id_rec, txid):
+        return br_code(self.chave, self.criados[txid], txid) if txid in self.criados else ""
+
+    def criar_cobranca_recorrente(self, txid, id_rec, valor, vencimento, info=""):
+        self.criados[txid] = valor
+        return {"status": "CRIADA"}
+
+    def consultar_cobranca_recorrente(self, txid):
+        return {"status": "ATIVA"}
+
+    def cancelar_recorrencia(self, id_rec):
+        self.cancelados.append(id_rec)
 
 
 class ApiCobranca:
@@ -228,6 +257,58 @@ class ApiCobranca:
         dados = self._chamar("GET", f"/pix/recebidos/{urllib.parse.quote(e2eid)}/devolucao/{urllib.parse.quote(devolucao_id)}",
                              consulta=self._consulta())
         return {"status": str(dados.get("status") or "EM_PROCESSAMENTO")}
+
+    # --- Pix Automático (HU-184): /pix-automatico ---
+
+    def criar_location_recorrencia(self):
+        """``POST /pix-automatico/locations``: o locrec que liga o QR à recorrência."""
+        dados = self._chamar("POST", "/pix-automatico/locations", consulta=self._consulta())
+        if not dados.get("id"):
+            raise FalhaTemporaria("Cobranca-API não devolveu o locrec")
+        return str(dados["id"])
+
+    def criar_recorrencia(self, contrato, objeto, devedor_nome, devedor_cpf, data_inicial, data_final, valor, loc, txid):
+        """``POST /pix-automatico/recorrencias`` mensal de valor fixo, com o locrec e o txid da ativação (Jornada 3)."""
+        corpo = {
+            "tenant_id": self.tenant_id, "provider": "on", "banco": self.banco,
+            "account_config": {"chave_pix": self.chave_pix},
+            "recorrencia": {
+                "contrato": contrato, "objeto": objeto[:140], "devedor": {"nome": devedor_nome, "documento": devedor_cpf},
+                "periodicidade": "MENSAL", "data_inicial": data_inicial.isoformat(), "data_final": data_final.isoformat(),
+                "valor_fixo": f"{valor:.2f}", "politica_retentativa": "PERMITE_3R_7D",
+                "loc": int(loc) if str(loc).isdigit() else None, "txid_ativacao": txid,
+            },
+        }
+        dados = self._chamar("POST", "/pix-automatico/recorrencias", corpo, chave_idempotencia=f"rec-{txid}")
+        id_rec = dados.get("idRec") or dados.get("id_rec")
+        if not id_rec:
+            raise FalhaTemporaria("Cobranca-API não devolveu o idRec")
+        return str(id_rec)
+
+    def qr_recorrencia(self, id_rec, txid):
+        """``GET /pix-automatico/recorrencias/{idRec}?txid=``: ``dadosQR.pixCopiaECola`` do QR composto."""
+        dados = self._chamar("GET", f"/pix-automatico/recorrencias/{urllib.parse.quote(id_rec)}",
+                             consulta=self._consulta() | {"txid": txid})
+        return str(((dados.get("dadosQR") or {}).get("pixCopiaECola")) or "")
+
+    def criar_cobranca_recorrente(self, txid, id_rec, valor, vencimento, info=""):
+        """``PUT /pix-automatico/cobrancas/{txid}``: agenda a parcela (o BACEN quer pelo menos 2 dias antes)."""
+        corpo = {"tenant_id": self.tenant_id, "provider": "on", "banco": self.banco,
+                 "account_config": {"chave_pix": self.chave_pix},
+                 "cobranca": {"id_rec": id_rec, "valor": f"{valor:.2f}", "data_vencimento": vencimento.isoformat(),
+                              "info_adicional": info[:140] or None}}
+        return self._chamar("PUT", f"/pix-automatico/cobrancas/{urllib.parse.quote(txid)}", corpo, chave_idempotencia=txid)
+
+    def consultar_cobranca_recorrente(self, txid):
+        return self._chamar("GET", f"/pix-automatico/cobrancas/{urllib.parse.quote(txid)}", consulta=self._consulta())
+
+    def cancelar_recorrencia(self, id_rec):
+        """``PATCH /pix-automatico/recorrencias/{idRec}`` status CANCELADA. Depois do commit: falha só vai para o log."""
+        try:
+            self._chamar("PATCH", f"/pix-automatico/recorrencias/{urllib.parse.quote(id_rec)}", {"status": "CANCELADA"},
+                         self._consulta())
+        except (RecusaDaApi, FalhaTemporaria) as erro:
+            log.warning("cancelar recorrência %s falhou: %s", id_rec, erro)
 
     def cancelar(self, txid):
         """Remove o Pix não pago. Roda depois do commit: falha só vai para o log

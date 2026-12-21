@@ -177,6 +177,8 @@ def motivo_do_cupom(cupom, item, usuario, agora):
     """Mesma regra do pedido, sem reservar uso (HU-052). None = vale."""
     if cupom is None:
         return "Cupom não encontrado"
+    if cupom.situacao == Cupom.Situacao.SUSPENSO:
+        return "Cupom suspenso: há parcela do Pix Automático do kit em atraso"
     if cupom.situacao != Cupom.Situacao.ATIVO:
         return "Cupom indisponível"
     if cupom.limite_usos is not None and cupom.usos_feitos >= cupom.limite_usos:

@@ -5,7 +5,12 @@
 {% if pedido.situacao == "confirmado" %}
 <section class="cartao" aria-labelledby="pedido-titulo">
   <h1 id="pedido-titulo">✓ Kit pago! Pedido #{{ pedido.numero }}</h1>
+  {% if parcelamento %}
+  <p>1ª parcela do Pix Automático recebida. Enviamos os cupons para {{ pedido.comprador.email }}.</p>
+  <p class="apoio parcelamento">{{ parcelamento.texto }}. O banco debita as próximas parcelas no vencimento; parcela não paga suspende os cupons ainda sem uso até o pagamento.</p>
+  {% else %}
   <p>Pagamento de R$ {{ pedido.total|floatformat:"2g" }} recebido. Enviamos os cupons para {{ pedido.comprador.email }}.</p>
+  {% endif %}
   {% for k in kits %}
   <h2>{{ k.kit.nome }}</h2>
   <ul class="lista-simples">
@@ -33,7 +38,8 @@
       <h2 id="pagar-titulo">Cartão de crédito</h2>
       {% include "pedidos/_cartao.html" %}
       {% else %}
-      <h2 id="pagar-titulo">Pix</h2>
+      <h2 id="pagar-titulo">{% if cobranca.meio == "pix_auto" %}Pix Automático · 1ª parcela{% else %}Pix{% endif %}</h2>
+      {% if texto_recorrencia %}<p class="apoio parcelamento">{{ texto_recorrencia }}. Ao pagar, o app do seu banco pede a autorização das próximas parcelas.</p>{% endif %}
       {% include "pedidos/_pix.html" %}
       {% endif %}
     {% else %}
@@ -52,7 +58,7 @@
   {% if evento %}<p><a class="botao" href="{% url 'pagina_evento' evento.slug %}#kits">Comprar de novo</a></p>{% endif %}
   {% elif pedido.situacao == "pago_apos_expirar" %}
   <h1>Pagamento recebido após o prazo</h1>
-  <p>O pagamento{% if pedido.meio_pagamento == "cartao" %} no cartão{% else %} Pix{% endif %} do pedido #{{ pedido.numero }} chegou depois do prazo. A produtora vai entrar em contato para liberar os cupons ou devolver o valor.</p>
+  <p>O pagamento{% if pedido.meio_pagamento == "cartao" %} no cartão{% elif pedido.meio_pagamento == "pix_auto" %} da 1ª parcela do Pix Automático{% else %} Pix{% endif %} do pedido #{{ pedido.numero }} chegou depois do prazo. A produtora vai entrar em contato para liberar os cupons ou devolver o valor.</p>
   {% else %}
   <h1>Pedido #{{ pedido.numero }}</h1>
   <p>Este pedido foi {{ pedido.get_situacao_display|lower }}.</p>

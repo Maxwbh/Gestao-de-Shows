@@ -14,7 +14,10 @@ from django.utils import timezone
 
 from eventos import publicacao
 from eventos.models import Evento
-from pagamentos.cobranca_api import obter_api, simulacao_ligada
+from pagamentos import pix_automatico
+from pagamentos.cobranca_api import chave_simulada, obter_api, simulacao_ligada
+from pagamentos.models import ParcelaPix
+from pagamentos.servicos import FalhaTemporaria, RecusaDaApi
 from pedidos import compra as pc
 from pedidos.models import Pedido
 
@@ -74,6 +77,8 @@ def _contexto(pedido, erro_pix=None):
         "url_situacao": reverse("pedidos:kit_situacao", args=[pedido.numero]),
         "url_pagamento": reverse("pedidos:kit_pedido", args=[pedido.numero]),
         "texto_reservado": "O kit continua separado para você até o horário acima.",
+        "texto_recorrencia": pix_automatico.texto(cobranca.recorrencia) if cobranca and cobranca.meio == "pix_auto"
+        and hasattr(cobranca, "recorrencia") else "",
     }
 
 
@@ -110,6 +115,7 @@ def pedido(request, numero):
     contexto["retorno"] = bool(request.GET.get("retorno"))
     if p.situacao == Pedido.Situacao.CONFIRMADO:
         contexto["kits"] = [k for k in compra.meus_kits(request.user, agora) if k["pedido"].pk == p.pk]
+        contexto["parcelamento"] = pix_automatico.resumo(p)
     return render(request, "kits/pedido.html", contexto)
 
 
@@ -135,4 +141,29 @@ def meus_kits(request):
         pc.atualizar(p, agora, api)
     return render(request, "kits/meus_kits.html", {
         "kits": compra.meus_kits(request.user, agora), "pendentes": compra.pendentes(request.user),
+    })
+
+
+@login_required
+def parcela(request, pk):
+    """HU-184: "Pagar parcela com Pix" para a parcela do Pix Automático em atraso."""
+    p = get_object_or_404(ParcelaPix.objects.select_related("recorrencia__pedido"), pk=pk,
+                          recorrencia__pedido__comprador=request.user)
+    agora, erro = timezone.now(), None
+    if request.method == "POST":
+        if request.POST.get("acao") == "simular" and simulacao_ligada() and p.txid_avulso:
+            pix_automatico.processar_aviso_parcela(chave_simulada(), p, True, p.valor, {"simulado": True}, agora)
+            messages.success(request, f"Parcela {p.numero} paga. Os cupons do kit voltaram a valer.")
+            return redirect("pedidos:meus_kits")
+        try:
+            pix_automatico.pix_da_parcela(p, obter_api(), agora)
+            return redirect("pedidos:kit_parcela", pk=p.pk)
+        except (RecusaDaApi, FalhaTemporaria):
+            erro = "Não foi possível gerar o Pix agora. Tente de novo em instantes."
+    p.refresh_from_db()
+    valido = p.situacao == ParcelaPix.Situacao.EM_ATRASO and p.pix_copia_e_cola and p.pix_expira_em and p.pix_expira_em > agora
+    qr = segno.make(p.pix_copia_e_cola, error="m").svg_inline(scale=5, title="QR Code do Pix") if valido else None
+    return render(request, "kits/parcela.html", {
+        "parcela": p, "rec": p.recorrencia, "pedido": p.recorrencia.pedido, "qr": qr, "valido": valido, "erro": erro,
+        "simular": simulacao_ligada(), "valor": pix_automatico.brl(p.valor),
     })

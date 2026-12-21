@@ -118,6 +118,9 @@ class ContaRecebimento(LinhaUnica):
     cartao_adicional_por_parcela = Percentual(default=1.29)
     cartao_tarifa_por_venda = Dinheiro(default=0.35)
     cartao_repassar_tarifa = models.BooleanField(default=True)
+    # Pix Automático do BACEN na venda de kits (HU-184): Jornada 3, mensal, só no C6.
+    kits_pix_automatico = models.BooleanField(default=False)
+    pix_automatico_parcelas_max = models.PositiveSmallIntegerField(default=6)
     # Boleto (Release 2, HU-057).
     boleto_vencimento_dias_uteis = models.PositiveSmallIntegerField(default=1)
     boleto_aceitar_ate_dias_antes = models.PositiveSmallIntegerField(default=7)
@@ -144,6 +147,12 @@ class ContaRecebimento(LinhaUnica):
                 condition=Q(banco="c6") | (Q(kits_cartao=False) & Q(ingressos_cartao=False)),
                 name="cartao_so_no_c6",
             ),
+            models.CheckConstraint(
+                condition=Q(pix_automatico_parcelas_max__gte=2, pix_automatico_parcelas_max__lte=6),
+                name="pix_automatico_2_a_6",
+            ),
+            # O C6 é o único banco com o Pix Automático validado na Cobranca-API (HU-184).
+            models.CheckConstraint(condition=Q(banco="c6") | Q(kits_pix_automatico=False), name="pix_automatico_so_no_c6"),
         ]
 
 

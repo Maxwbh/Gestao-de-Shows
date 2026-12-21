@@ -25,6 +25,7 @@ class ModeloEmail(ModeloBase):
         DATA_LOCAL_DEFINIDOS = "data_local_definidos", "Data e local definidos (titulares de kit)"
         VENDA_INGRESSOS_ABERTA = "venda_ingressos_aberta", "Venda de ingressos aberta (titulares de kit)"
         LEMBRETE_USOS_KIT = "lembrete_usos_kit", "Lembrete de usos restantes do kit"
+        PARCELA_EM_ATRASO = "parcela_atraso", "Parcela do Pix Automático em atraso"
         CORTESIA = "cortesia", "Cortesia"
         CONVITE_EQUIPE = "convite_equipe", "Convite da equipe"
         PERSONALIZADO = "personalizado", "Personalizado"

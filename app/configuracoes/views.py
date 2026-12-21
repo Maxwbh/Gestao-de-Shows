@@ -76,5 +76,6 @@ def conta_recebimento(request):
     return render(request, "configuracoes/conta_recebimento.html", {
         "dados": dados, "erros": erros, "conta": atual, "bancos": conta.BANCOS, "ambientes": conta.AMBIENTES,
         "situacoes": situacoes, "linhas": linhas, "exemplo": conta.EXEMPLO, "parcelas": range(1, 13),
+        "parcelas_pix_automatico": range(2, 7),
         "linha_certificado": linha_certificado, "certificado_atencao": certificado_atencao, "menu": "conta",
     })

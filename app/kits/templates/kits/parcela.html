@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Parcela {{ parcela.numero }} — pedido #{{ pedido.numero }}{% endblock %}
+{% block conteudo %}
+<section class="cartao estreito" aria-labelledby="parcela-titulo">
+  <h1 id="parcela-titulo">Parcela {{ parcela.numero }}/{{ rec.parcelas }} · pedido #{{ pedido.numero }}</h1>
+  {% if parcela.situacao == "paga" %}
+  <p class="aviso aviso-success" role="status">Parcela paga em {{ parcela.paga_em|date:"d/m/Y H:i" }}.</p>
+  {% elif parcela.situacao != "atraso" %}
+  <p>Esta parcela vence em {{ parcela.vencimento|date:"d/m/Y" }} e é debitada pelo banco no Pix Automático.</p>
+  {% else %}
+  <p>Venceu em {{ parcela.vencimento|date:"d/m/Y" }} e não foi paga depois das tentativas do banco. Os cupons do kit ainda sem uso voltam a valer assim que o pagamento for confirmado.</p>
+  {% if erro %}<p class="aviso aviso-error" role="alert">{{ erro }}</p>{% endif %}
+  <p class="total-grande">{{ valor }}</p>
+  {% if valido %}
+  <div class="qr-pix">{{ qr|safe }}</div>
+  <label for="pix-codigo">Pix copia e cola</label>
+  <textarea id="pix-codigo" rows="3" readonly>{{ parcela.pix_copia_e_cola }}</textarea>
+  <div class="linha-botoes">
+    <button type="button" class="botao" data-copiar="#pix-codigo">Copiar código Pix</button>
+    <a class="botao-secundario" href="{% url 'pedidos:kit_parcela' parcela.pk %}">Atualizar</a>
+  </div>
+  <p class="apoio">O Pix vale até {{ parcela.pix_expira_em|date:"d/m/Y H:i" }}.</p>
+  {% if simular %}
+  <form method="post" class="simulacao">{% csrf_token %}
+    <p class="apoio">Ambiente de desenvolvimento: o banco é simulado.</p>
+    <button class="botao-secundario" name="acao" value="simular">Simular pagamento</button>
+  </form>
+  {% endif %}
+  {% else %}
+  <form method="post">{% csrf_token %}<button class="botao" name="acao" value="gerar">Gerar Pix de {{ valor }}</button></form>
+  {% endif %}
+  {% endif %}
+  <p><a href="{% url 'pedidos:meus_kits' %}">Voltar para Meus kits</a></p>
+</section>
+<script src="{% static 'compra.js' %}" defer></script>
+{% endblock %}

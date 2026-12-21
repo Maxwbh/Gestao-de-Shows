@@ -102,4 +102,5 @@ class TipoDesconto(models.TextChoices):
 class MeioPagamento(models.TextChoices):
     PIX = "pix", "Pix"
     CARTAO = "cartao", "Cartão de crédito"
+    PIX_AUTOMATICO = "pix_auto", "Pix Automático"
     BOLETO = "boleto", "Boleto (Release 2)"

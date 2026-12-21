@@ -69,7 +69,7 @@ def _padroes():
 
     from .agendadas import MODELO_LEMBRETE
     from .avisos import MODELOS as AVISOS
-    from .lembretes import MODELO_AGUARDANDO, MODELO_PIX_EXPIRADO, MODELO_USOS_KIT
+    from .lembretes import MODELO_AGUARDANDO, MODELO_PARCELA_ATRASO, MODELO_PIX_EXPIRADO, MODELO_USOS_KIT
 
     return {
         C.CONFIRMACAO_PEDIDO: MODELO_CONFIRMACAO,
@@ -89,6 +89,7 @@ def _padroes():
         C.DATA_LOCAL_DEFINIDOS: AVISOS[C.DATA_LOCAL_DEFINIDOS],
         C.VENDA_INGRESSOS_ABERTA: AVISOS[C.VENDA_INGRESSOS_ABERTA],
         C.LEMBRETE_USOS_KIT: MODELO_USOS_KIT,
+        C.PARCELA_EM_ATRASO: MODELO_PARCELA_ATRASO,
         C.CORTESIA: CORTESIA,
         C.CONVITE_EQUIPE: MODELO_CONVITE,
     }
@@ -113,6 +114,7 @@ VARIAVEIS_DO_TIPO = {
     C.DATA_LOCAL_DEFINIDOS: ["nome", "evento", "sessoes"],
     C.VENDA_INGRESSOS_ABERTA: ["nome", "evento", "sessoes", "cupons", "link"],
     C.LEMBRETE_USOS_KIT: ["nome", "evento", "cupons", "cupons_restantes", "fim_vendas", "link"],
+    C.PARCELA_EM_ATRASO: ["nome", "evento", "pedido", "parcela", "valor", "vencimento", "link"],
     C.CORTESIA: ["nome", "evento", "sessoes", "codigo", "link"],
     C.CONVITE_EQUIPE: ["nome", "quem", "perfil", "eventos", "link", "validade"],
     C.PERSONALIZADO: AGENDADA,
@@ -134,6 +136,7 @@ QUANDO = {
     C.DATA_LOCAL_DEFINIDOS: "Quando o evento ganha a 1ª sessão, para os titulares de kit.",
     C.VENDA_INGRESSOS_ABERTA: "Na 1ª abertura da venda de ingressos, para os titulares de kit com usos.",
     C.LEMBRETE_USOS_KIT: "7 e 1 dia antes do fim das vendas de ingressos, para os titulares com usos.",
+    C.PARCELA_EM_ATRASO: "Quando uma parcela do Pix Automático do kit não é paga depois das tentativas do banco.",
     C.CORTESIA: "Ao emitir ou reenviar uma cortesia.",
     C.CONVITE_EQUIPE: "Ao convidar ou reenviar o convite da equipe.",
     C.PERSONALIZADO: "Nas comunicações agendadas dos eventos que o escolherem.",

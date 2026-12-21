@@ -86,7 +86,14 @@
       <fieldset class="opcoes"><legend>Venda de kits</legend>
         <label class="pilula"><input type="checkbox" name="kits_pix" {% if dados.kits_pix %}checked{% endif %}> Pix</label>
         <label class="pilula"><input type="checkbox" name="kits_cartao" {% if dados.kits_cartao %}checked{% endif %}> Cartão de crédito</label>
+        <label class="pilula"><input type="checkbox" name="kits_pix_automatico" {% if dados.kits_pix_automatico %}checked{% endif %}> Pix Automático</label>
         <label class="pilula" aria-disabled="true"><input type="checkbox" disabled> Boleto · Release 2</label>
+        <div class="campo"><label for="pix_automatico_parcelas_max">Pix Automático · parcelas no máximo</label>
+          <select id="pix_automatico_parcelas_max" name="pix_automatico_parcelas_max" {% if erros.pix_automatico_parcelas_max %}aria-invalid="true"{% endif %}>
+            {% for n in parcelas_pix_automatico %}<option value="{{ n }}" {% if dados.pix_automatico_parcelas_max == n|stringformat:"d" %}selected{% endif %}>{{ n }}x mensais</option>{% endfor %}</select>
+          <p class="apoio">A 1ª parcela no QR, que autoriza as próximas no banco do comprador; a última vence pelo menos 7 dias antes da 1ª sessão. Só no C6.</p>
+          {% if erros.pix_automatico_parcelas_max %}<p class="erro">{{ erros.pix_automatico_parcelas_max }}</p>{% endif %}
+          {% if erros.pix_automatico %}<p class="erro">{{ erros.pix_automatico }}</p>{% endif %}</div>
         {% if erros.meios_kits %}<p class="erro">{{ erros.meios_kits }}</p>{% endif %}
       </fieldset>
       <fieldset class="opcoes"><legend>Venda de ingressos</legend>

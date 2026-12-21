@@ -87,6 +87,7 @@ class Cupom(ModeloBase):
         CANCELADO = "cancelado", "Cancelado"
         EXPIRADO = "expirado", "Expirado"
         FINALIZADO = "finalizado", "Finalizado (substituído, HU-183)"
+        SUSPENSO = "suspenso", "Suspenso (parcela do Pix Automático em atraso, HU-184)"
 
     codigo = models.CharField(max_length=40)
     codigo_normalizado = models.CharField(max_length=40, unique=True, editable=False)

@@ -69,7 +69,11 @@ def gerar_cartao(pedido, api, agora, parcelas, acrescimo, retorno, prazo_para_pa
 
 
 def _cancelar_na_api(api, cobranca):
-    if cobranca.meio == "cartao":
+    if cobranca.meio == "pix_auto":
+        from . import pix_automatico
+
+        pix_automatico.cancelar_na_api(api, cobranca)
+    elif cobranca.meio == "cartao":
         if cobranca.id_link:
             api.cancelar_link(cobranca.id_link)
     else:
@@ -144,6 +148,11 @@ def processar_aviso(chave_evento, txid, valor_pago, payload, agora):
                 resultado = AvisoPagamento.Resultado.DIVERGENTE
             elif Pedido.objects.confirmar_pagamento(pedido_id, agora):
                 Cobranca.objects.filter(pk=cobranca.pk).update(situacao="paga", pago_em=agora, valor_pago=valor_pago)
+                if cobranca.meio == "pix_auto":
+                    # 1ª parcela paga: recorrência ativa e as próximas parcelas agendadas (HU-184).
+                    from . import pix_automatico
+
+                    pix_automatico.ativar(cobranca.pk)
                 _efeitos_da_confirmacao(pedido_id)
                 # transaction.on_commit(lambda: fila.enfileirar_emissao(pedido_id))
                 resultado = AvisoPagamento.Resultado.PROCESSADO
@@ -221,7 +230,7 @@ def expirar_pedido(pedido_id, agora, api=None):
         if not Pedido.objects.expirar(pedido_id, agora):
             return False
         _liberar(pedido_id)
-        if Cobranca.objects.filter(pedido_id=pedido_id, meio="pix", situacao="criada").exists():
+        if Cobranca.objects.filter(pedido_id=pedido_id, meio__in=["pix", "pix_auto"], situacao="criada").exists():
             transaction.on_commit(lambda: _avisar("avisar_pix_expirado", pedido_id))
         _cancelar_cobrancas(pedido_id, "expirada", api)
         return True
@@ -261,6 +270,10 @@ def _cancelar_cobrancas(pedido_id, situacao, api):
     """Pix removido ou link do cartão cancelado na API depois do commit (HU-054: o link vale 7 dias no banco)."""
     abertas = list(Cobranca.objects.filter(pedido_id=pedido_id, situacao__in=["criando", "criada"]))
     Cobranca.objects.filter(pedido_id=pedido_id, situacao__in=["criando", "criada"]).update(situacao=situacao)
+    if any(c.meio == "pix_auto" for c in abertas):
+        from . import pix_automatico
+
+        pix_automatico.marcar_canceladas([c.pk for c in abertas])
     if api is not None:
         for cobranca in abertas:
             transaction.on_commit(lambda c=cobranca: _cancelar_na_api(api, c))

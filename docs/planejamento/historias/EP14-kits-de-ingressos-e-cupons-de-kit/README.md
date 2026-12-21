@@ -69,4 +69,5 @@
 | [HU-181](HU-181-abrir-e-fechar-a-venda-de-kits.md) | Abrir e fechar a venda de kits e de ingressos | M | NV |
 | [HU-182](HU-182-caixa-antecipado-dos-kits.md) | Caixa antecipado dos kits | M | NV |
 | [HU-183](HU-183-regerar-cupom-de-kit-vazado.md) | Regerar cupom de kit vazado | M | NV |
+| [HU-184](HU-184-pix-automatico-do-kit.md) | Pix Automático do kit | G | NV |
 <!-- indice:fim -->

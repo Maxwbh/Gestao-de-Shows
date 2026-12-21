@@ -390,6 +390,31 @@ const [base, saida] = process.argv.slice(2);
   await c.goto(base + '/meus-kits/');
   await tela('APP-61-meus-kits');
 
+  // Pix Automático do kit (HU-184): 1ª parcela no QR que autoriza as próximas; parcela em atraso suspende os cupons.
+  await c.goto(base + '/');
+  await c.click('text=Mostra de Dança Contemporânea Expressar');
+  await c.click('#kits a:has-text("Comprar kit")');
+  await c.check('input[name=aceite]');
+  await c.click('button[value=continuar]');
+  await c.check('input[name=meio][value=pix_auto]');
+  await c.check('input[name=parcelas_pa][value="3"]');
+  await tela('APP-121-kit-pix-automatico');
+  await c.click('button[value=pagar]');
+  await tela('APP-122-kit-pix-automatico-qr');
+  await c.click('button[value=simular]');
+  await tela('APP-123-kit-pix-automatico-pago');
+  if (process.env.MANAGE_PY) {
+    // Sem banco de verdade: a parcela 2 passa a "em atraso" como se o banco tivesse desistido das tentativas.
+    require('child_process').execSync(`${process.env.MANAGE_PY} shell -c "from pagamentos.models import ParcelaPix as P; `
+      + `from pagamentos import pix_automatico as pa; pa.em_atraso(P.objects.filter(numero=2).order_by('-pk').first(), 'demo')"`);
+    await c.goto(base + '/meus-kits/');
+    await tela('APP-124-meus-kits-parcela-em-atraso');
+    await c.click('a:has-text("Pagar parcela com Pix")');
+    await c.click('button[value=gerar]');
+    await tela('APP-125-pagar-parcela-com-pix');
+    await c.click('button[value=simular]');
+  }
+
   // Pedido gratuito (HU-120): total R$ 0,00 e `Confirmar ingresso`, sem meio de pagamento.
   await c.goto(base + '/');
   await c.click('text=Recital Infantil Expressar 2026');

@@ -221,7 +221,10 @@ def meus_kits(usuario, agora):
 
             em_reembolso = item.pk in reembolsos._em_reembolso(p)
             sem_cobranca = p.origem == Pedido.Origem.SEM_COBRANCA
+            from pagamentos import pix_automatico
+
             saida.append({"pedido": p, "item": item, "kit": item.kit, "evento": evento, "cupons": cupons,
+                          "parcelamento": pix_automatico.resumo(p),
                           "aberta": aberta, "abertura": abertura_ingressos(evento), "sem_cobranca": sem_cobranca,
                           "em_reembolso": em_reembolso,
                           # Cancelar só o kit pago, inteiro e sem nenhum uso dos cupons (HU-063, HU-082).

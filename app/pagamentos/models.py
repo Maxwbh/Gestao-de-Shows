@@ -97,3 +97,71 @@ class AvisoPagamento(models.Model):
     class Meta:
         verbose_name = "aviso de pagamento"
         verbose_name_plural = "avisos de pagamento"
+
+
+class RecorrenciaPix(ModeloBase):
+    """Pix Automático do BACEN no kit (HU-184): o vínculo de recorrência (``rec``).
+
+    Jornada 3: a 1ª parcela é a ``cobranca`` (Pix imediato) e o mesmo QR autoriza a
+    recorrência no app do banco do comprador. As parcelas seguintes são ``ParcelaPix``,
+    agendadas no banco (``cobr``) 3 dias antes de cada vencimento.
+    """
+
+    class Situacao(models.TextChoices):
+        CRIANDO = "criando", "Criando no banco"
+        AGUARDANDO = "aguardando", "Aguardando a 1ª parcela"
+        ATIVA = "ativa", "Ativa"
+        CONCLUIDA = "concluida", "Concluída"
+        CANCELADA = "cancelada", "Cancelada"
+        FALHOU = "falhou", "Falhou ao criar"
+
+    cobranca = models.OneToOneField(Cobranca, on_delete=models.PROTECT, related_name="recorrencia")
+    pedido = models.ForeignKey("pedidos.Pedido", on_delete=models.PROTECT, related_name="recorrencias")
+    id_rec = models.CharField(max_length=40, blank=True, db_index=True, help_text="idRec do BACEN")
+    loc = models.CharField(max_length=40, blank=True, help_text="id do locrec")
+    parcelas = models.PositiveSmallIntegerField()
+    valor_primeira = Dinheiro()
+    valor_parcela = Dinheiro()
+    data_inicial = models.DateField()
+    data_final = models.DateField()
+    situacao = models.CharField(max_length=10, choices=Situacao.choices, default=Situacao.CRIANDO)
+    cancelada_pelo_pagador = models.BooleanField(default=False)
+    erro = models.TextField(blank=True)
+
+    class Meta:
+        verbose_name = "recorrência do Pix Automático"
+        constraints = [models.CheckConstraint(condition=Q(parcelas__gte=2, parcelas__lte=6), name="recorrencia_2_a_6")]
+
+
+class ParcelaPix(ModeloBase):
+    """Parcela 2 em diante do Pix Automático (HU-184). A 1ª é a cobrança da recorrência."""
+
+    class Situacao(models.TextChoices):
+        AGENDADA = "agendada", "Agendada"
+        ENVIADA = "enviada", "Enviada ao banco"
+        PAGA = "paga", "Paga"
+        EM_ATRASO = "atraso", "Em atraso"
+        CANCELADA = "cancelada", "Cancelada"
+
+    recorrencia = models.ForeignKey(RecorrenciaPix, on_delete=models.CASCADE, related_name="parcelas_pix")
+    numero = models.PositiveSmallIntegerField()
+    valor = Dinheiro()
+    vencimento = models.DateField()
+    txid = models.CharField(max_length=35, unique=True, help_text="txid do cobr no banco")
+    situacao = models.CharField(max_length=10, choices=Situacao.choices, default=Situacao.AGENDADA)
+    enviada_em = models.DateTimeField(null=True, blank=True)
+    paga_em = models.DateTimeField(null=True, blank=True)
+    tentativas = models.PositiveSmallIntegerField(default=0)
+    erro = models.TextField(blank=True)
+    # Parcela em atraso paga com um Pix comum ("Pagar parcela com Pix").
+    txid_avulso = models.CharField(max_length=35, blank=True, db_index=True)
+    pix_copia_e_cola = models.TextField(blank=True)
+    pix_expira_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "parcela do Pix Automático"
+        ordering = ["recorrencia", "numero"]
+        constraints = [
+            models.UniqueConstraint(fields=["recorrencia", "numero"], name="parcela_unica_na_recorrencia"),
+            models.CheckConstraint(condition=Q(numero__gte=2, numero__lte=6), name="parcela_2_a_6"),
+        ]

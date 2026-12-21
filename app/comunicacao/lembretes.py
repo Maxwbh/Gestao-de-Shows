@@ -39,6 +39,12 @@ MODELO_USOS_KIT = {
               "A venda de ingressos termina em {fim_vendas}. Depois disso os cupons não valem mais.\n\n"
               "Comprar com o cupom: {link}\n"),
 }
+MODELO_PARCELA_ATRASO = {
+    "nome": "Parcela do Pix Automático em atraso", "assunto": "Kit do {evento}: parcela {parcela} não foi paga",
+    "corpo": ("Olá, {nome}.\n\nA parcela {parcela} de {valor} do Pix Automático do pedido #{pedido}, com vencimento em "
+              "{vencimento}, não foi paga depois das tentativas do banco.\n\nOs cupons do kit que ainda têm usos estão "
+              "suspensos até o pagamento. Ingressos já emitidos continuam válidos.\n\nPagar parcela com Pix: {link}\n"),
+}
 PRAZOS_KIT = (7, 1)  # dias antes do fim das vendas
 
 
@@ -85,6 +91,24 @@ def avisar_pix_expirado(pedido_id):
     valores = {"nome": pedido.comprador.nome or pedido.comprador.email, "evento": evento.nome, "pedido": pedido.numero,
                "link": settings.SITE_URL + reverse("pagina_evento", args=[evento.slug])}
     return _enviar(C.PIX_EXPIRADO, MODELO_PIX_EXPIRADO, f"pedido:{pedido.pk}:pix_expirado", pedido.comprador.email,
+                   valores, evento, pedido=pedido, usuario=pedido.comprador)
+
+
+def avisar_parcela_em_atraso(parcela_id):
+    """HU-184: uma vez por parcela, com o link de Meus kits para pagar com Pix."""
+    from pagamentos.models import ParcelaPix
+
+    p = ParcelaPix.objects.select_related("recorrencia__pedido__comprador").get(pk=parcela_id)
+    pedido = p.recorrencia.pedido
+    evento = _evento_do_pedido(pedido)
+    if p.situacao != ParcelaPix.Situacao.EM_ATRASO or evento is None:
+        return False
+    from pagamentos.pix_automatico import brl
+
+    valores = {"nome": pedido.comprador.nome or pedido.comprador.email, "evento": evento.nome, "pedido": pedido.numero,
+               "parcela": f"{p.numero}/{p.recorrencia.parcelas}", "valor": brl(p.valor),
+               "vencimento": p.vencimento.strftime("%d/%m/%Y"), "link": settings.SITE_URL + reverse("pedidos:meus_kits")}
+    return _enviar(C.PARCELA_EM_ATRASO, MODELO_PARCELA_ATRASO, f"parcela:{p.pk}:atraso", pedido.comprador.email,
                    valores, evento, pedido=pedido, usuario=pedido.comprador)
 
 

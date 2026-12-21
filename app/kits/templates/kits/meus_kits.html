@@ -14,6 +14,13 @@
     <span class="selo">{% if k.sem_cobranca %}Emitido sem cobrança{% else %}Pago{% endif %} · pedido #{{ k.pedido.numero }}</span>
   </div>
   <p class="apoio">{{ k.evento.nome }} · {% if k.aberta %}venda de ingressos aberta{% elif k.abertura %}os cupons valem a partir de {{ k.abertura }}{% else %}os cupons valem quando a venda de ingressos abrir{% endif %}</p>
+  {% if k.parcelamento %}
+  <p class="apoio parcelamento">{{ k.parcelamento.texto }}</p>
+  {% for a in k.parcelamento.atrasadas %}
+  <div class="aviso aviso-error" role="alert"><p><strong>Parcela {{ a.numero }}/{{ k.parcelamento.rec.parcelas }} em atraso.</strong> Venceu em {{ a.vencimento|date:"d/m/Y" }} e não foi paga: os cupons ainda sem uso estão suspensos até o pagamento.</p>
+    <p><a class="botao" href="{% url 'pedidos:kit_parcela' a.pk %}">Pagar parcela com Pix</a></p></div>
+  {% endfor %}
+  {% endif %}
   <table class="cupons-tabela">
     <thead><tr><th scope="col">Cupom</th><th scope="col">Desconto</th><th scope="col">Usos</th><th scope="col">Situação</th><th scope="col"><span class="oculto">Ação</span></th></tr></thead>
     <tbody>

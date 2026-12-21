@@ -81,7 +81,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 ## Todas as HUs por épico
 
 <!-- indice:inicio -->
-120 HUs ativas.
+121 HUs ativas.
 
 ### [EP01 — Contas e Permissões](EP01-contas-e-permissoes/README.md)
 
@@ -257,6 +257,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-181](EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md) | Abrir e fechar a venda de kits e de ingressos | M | NV |
 | [HU-182](EP14-kits-de-ingressos-e-cupons-de-kit/HU-182-caixa-antecipado-dos-kits.md) | Caixa antecipado dos kits | M | NV |
 | [HU-183](EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md) | Regerar cupom de kit vazado | M | NV |
+| [HU-184](EP14-kits-de-ingressos-e-cupons-de-kit/HU-184-pix-automatico-do-kit.md) | Pix Automático do kit | G | NV |
 
 ### [EP15 — Cadastros da administração](EP15-cadastros-da-administracao/README.md)
 

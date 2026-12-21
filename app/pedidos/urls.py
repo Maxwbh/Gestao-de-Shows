@@ -19,6 +19,7 @@ urlpatterns = [
     path("pedido-kit/<int:numero>/", kits.pedido, name="kit_pedido"),
     path("pedido-kit/<int:numero>/situacao/", kits.situacao, name="kit_situacao"),
     path("meus-kits/", kits.meus_kits, name="meus_kits"),
+    path("meus-kits/parcela/<int:pk>/", kits.parcela, name="kit_parcela"),
     path("meus-ingressos/", views.meus_ingressos, name="meus_ingressos"),
     path("ingresso/<str:codigo>/", views.ingresso, name="ingresso"),
     path("ingresso/<str:codigo>/pdf/", views.ingresso_pdf, name="ingresso_pdf"),

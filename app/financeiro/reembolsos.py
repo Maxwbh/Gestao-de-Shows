@@ -131,7 +131,7 @@ def avaliar(pedido, itens, agora, r=None):
     horas = timedelta(hours=r.cancelamento_ate_horas_antes)
     sessoes = [i.sessao for i in itens if i.tipo == ItemPedido.Tipo.INGRESSO]
     em_cima = [s for s in sessoes if s.inicio - agora < horas]
-    valor = sum((i.valor_final for i in itens), Decimal("0"))
+    valor = _teto(pedido, sum((i.valor_final for i in itens), Decimal("0")))
     adiamento = _adiamento(itens, agora)
     if adiamento:
         texto = (f"O evento foi adiado e o reembolso integral vale até {adiamento.prazo_reembolso_ate.strftime('%d/%m/%Y')}: "
@@ -180,10 +180,18 @@ def _selecionar(pedido, ids, agora):
     return escolhidos
 
 
+def _teto(pedido, valor):
+    """Kit no Pix Automático (HU-184): devolve no máximo o que já foi pago (1ª parcela + parcelas pagas)."""
+    from pagamentos import pix_automatico
+
+    pago = pix_automatico.valor_pago(pedido)
+    return valor if pago is None else min(valor, pago)
+
+
 def _criar(pedido, itens, origem, usuario, motivo, dentro):
     ativos = pedido.itens.filter(situacao=ItemPedido.Situacao.ATIVO).count()
     reembolso = Reembolso.objects.create(
-        pedido=pedido, origem=origem, total=len(itens) == ativos, valor=sum((i.valor_final for i in itens), Decimal("0")),
+        pedido=pedido, origem=origem, total=len(itens) == ativos, valor=_teto(pedido, sum((i.valor_final for i in itens), Decimal("0"))),
         dentro_do_arrependimento=dentro, solicitado_por=usuario, motivo=(motivo or "").strip()[:1000],
     )
     ItemReembolso.objects.bulk_create([ItemReembolso(reembolso=reembolso, item=i, valor=i.valor_final) for i in itens])
@@ -340,6 +348,11 @@ def _efetivar(r, usuario, agora, api):
     restam = pedido.itens.filter(situacao=ItemPedido.Situacao.ATIVO).exists()
     pedido.situacao = Pedido.Situacao.PARCIALMENTE_REEMBOLSADO if restam else Pedido.Situacao.REEMBOLSADO
     pedido.save(update_fields=["situacao", "atualizado_em"])
+    if pedido.tipo == Pedido.Tipo.KITS and not restam:
+        from pagamentos import pix_automatico
+        from pagamentos.cobranca_api import obter_api
+
+        pix_automatico.cancelar_do_pedido(pedido.pk, api or obter_api())
     r.decidido_por, r.decidido_em = usuario, agora
     cobranca = _cobranca_paga(pedido)
     if r.valor <= 0:
