@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import F, Q, Sum
 from django.utils import timezone
 
@@ -75,7 +75,13 @@ def _cobranca_paga(pedido):
 
 
 def kit_usado(item):
-    """Algum cupom do kit vendido já foi usado (reservado ou confirmado)?"""
+    """Algum cupom do kit vendido já foi usado (reservado ou confirmado)?
+
+    Dentro de uma transação, trava os cupons do kit: um uso no checkout ao mesmo tempo espera o reembolso
+    (que cancela os cupons) ou é visto aqui.
+    """
+    if connection.in_atomic_block:
+        list(Cupom.objects.select_for_update().filter(kit_vendido=item).values_list("pk", flat=True))
     return UsoCupom.objects.filter(cupom__kit_vendido=item).exclude(situacao=UsoCupom.Situacao.DEVOLVIDO).exists()
 
 

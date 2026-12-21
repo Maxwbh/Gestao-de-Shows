@@ -124,7 +124,16 @@ def ganho(cb, usuario, nota, agora):
             Ingresso.objects.filter(pk=pk, situacao=Ingresso.Situacao.CANCELADO).update(
                 situacao=antes, cancelado_em=None, atualizado_em=agora)
         for pk, antes in cb.bloqueados.get("cupons", {}).items():
-            Cupom.objects.filter(pk=pk, situacao=Cupom.Situacao.CANCELADO).update(situacao=antes, atualizado_em=agora)
+            cupom = Cupom.objects.select_related("item_kit").filter(pk=pk, situacao=Cupom.Situacao.CANCELADO).first()
+            if cupom is None:
+                continue
+            item = cupom.item_kit
+            if antes == Cupom.Situacao.DESCONTO_A_DEFINIR and item and item.tipo_desconto != Cupom.Situacao.DESCONTO_A_DEFINIR:
+                # O desconto foi definido durante a contestação: o cupom volta já com ele.
+                Cupom.objects.filter(pk=pk).update(situacao=Cupom.Situacao.ATIVO, tipo_desconto=item.tipo_desconto,
+                                                   valor_desconto=item.valor_desconto, atualizado_em=agora)
+            else:
+                Cupom.objects.filter(pk=pk).update(situacao=antes, atualizado_em=agora)
         Pedido.objects.filter(pk=cb.pedido_id, situacao=P.CHARGEBACK).update(situacao=cb.situacao_pedido_antes)
         _auditar(usuario, "financeiro.chargeback_ganho", cb.pedido, {"chargeback": cb.pk})
 

@@ -155,11 +155,13 @@ def salvar(evento, leitura, usuario, cupom=None):
     novo = cupom is None
     if novo:
         cupom = Cupom(origem=Cupom.Origem.PROMOCIONAL, criado_por=usuario)
+    else:
+        cupom = Cupom.objects.select_for_update().get(pk=cupom.pk)  # usos e situação não são sobrescritos
     for campo, valor in leitura.dados.items():
         setattr(cupom, campo, valor)
     try:
         with transaction.atomic():
-            cupom.save()
+            cupom.save() if novo else cupom.save(update_fields=[*leitura.dados, "codigo_normalizado", "atualizado_em"])
     except IntegrityError:
         return None, {"codigo": f"O código {cupom.codigo} já existe. Corrija ou gere outro."}
     if novo:

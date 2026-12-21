@@ -378,6 +378,8 @@ def _validade(de, ate):
 @transaction.atomic
 def salvar(evento, v, usuario, kit=None):
     """Cria ou atualiza. Kit com vendas: só o nome."""
+    if kit is not None:
+        kit = Kit.objects.select_for_update().get(pk=kit.pk)  # a venda que chega durante a edição não é sobrescrita
     if kit is not None and tem_vendas(kit):
         antes = kit.nome
         kit.nome = v.nome if isinstance(v, Valido) else v
@@ -390,7 +392,11 @@ def salvar(evento, v, usuario, kit=None):
                          ("quantidade_disponivel", v.quantidade), ("descricao", v.descricao),
                          ("venda_inicio", v.venda_inicio), ("venda_fim", v.venda_fim)):
         setattr(kit, campo, valor)
-    kit.save()
+    if novo:
+        kit.save()
+    else:
+        kit.save(update_fields=["nome", "nome_normalizado", "prefixo_codigo", "preco", "quantidade_disponivel", "descricao",
+                                "venda_inicio", "venda_fim", "atualizado_em"])
     kit.itens.all().delete()
     for ordem, (tipo, valor, usos) in enumerate(v.itens):
         ItemKit.objects.create(kit=kit, ordem=ordem, usos=usos, tipo_desconto=tipo, valor_desconto=valor,
@@ -584,6 +590,12 @@ def definir_desconto(item, valor, usuario):
                       .select_related("titular"))
         Cupom.objects.filter(pk__in=[c.pk for c in cupons]).update(
             situacao=Cupom.Situacao.ATIVO, tipo_desconto="percentual", valor_desconto=valor)
+        # Pix Automático com parcela em atraso (HU-184): o cupom definido agora nasce suspenso, como os outros do kit.
+        from pagamentos.models import ParcelaPix
+
+        atrasados = ParcelaPix.objects.filter(situacao=ParcelaPix.Situacao.EM_ATRASO).values("recorrencia__pedido_id")
+        Cupom.objects.filter(pk__in=[c.pk for c in cupons], kit_vendido__pedido_id__in=atrasados).update(
+            situacao=Cupom.Situacao.SUSPENSO)
         publicacao.auditar(usuario, "kit.definir_desconto", evento,
                            {"kit": item.kit_id, "item": item.pk, "valor": str(valor), "cupons": len(cupons)},
                            {"tipo_desconto": "a_definir"})

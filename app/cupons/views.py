@@ -34,6 +34,14 @@ def lista(request):
     })
 
 
+ALHEIO = "Este cupom vale também para eventos que não estão liberados para você: só quem vê todos eles pode alterá-lo."
+
+
+def _de_outros_eventos(cupom, usuario):
+    """Cupom que vale também em evento fora dos liberados ao membro (HU-005): só consulta."""
+    return cupom.eventos.exclude(pk__in=eventos_visiveis(usuario, Evento.objects.all()).values("pk")).exists()
+
+
 @exige("cupons_kits")
 def cupom(request, pk=None):
     eventos = _eventos(request.user)
@@ -44,6 +52,9 @@ def cupom(request, pk=None):
             return redirect("cupons:lote", pk=existente.lote_id)  # código de lote segue as regras do lote
     inicial = eventos.filter(pk=request.GET.get("evento")).first() if request.GET.get("evento", "").isdecimal() else None
     form, erros, leitura = gestao.formulario(existente, inicial), {}, None
+    if request.method == "POST" and existente and _de_outros_eventos(existente, request.user):
+        messages.error(request, ALHEIO)
+        return redirect("cupons:editar", pk=existente.pk)
     if request.method == "POST":
         form = gestao.ler_post(request.POST)
         acao = request.POST.get("acao")
@@ -82,6 +93,9 @@ def cupom(request, pk=None):
 def acao(request, pk):
     c = get_object_or_404(Cupom.objects.filter(origem=Cupom.Origem.PROMOCIONAL, eventos__in=_eventos(request.user)).distinct(), pk=pk)
     o_que = request.POST.get("acao")
+    if _de_outros_eventos(c, request.user):
+        messages.error(request, ALHEIO)
+        o_que = ""
     if o_que in ("pausar", "retomar"):
         if gestao.pausar(c, o_que == "pausar", request.user):
             messages.success(request, f"Cupom {c.codigo} pausado: novos usos estão bloqueados; pedidos já feitos seguem."

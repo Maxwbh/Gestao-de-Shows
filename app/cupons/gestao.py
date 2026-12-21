@@ -321,6 +321,9 @@ def validar(form, eventos_permitidos, cupom=None):
             erros["faixas"] = "Faixas valem por ingresso: use percentual, R$ por ingresso ou gratuito no cupom"
     d["faixas"] = faixas
     pede = False
+    if usado and not erros and (cupom.tipo_desconto == TipoDesconto.VALOR_POR_PEDIDO) != (tipo == TipoDesconto.VALOR_POR_PEDIDO):
+        # O uso é contado por pedido ou por ingresso conforme o tipo: trocar depois dos usos desconta errado na devolução.
+        erros["valor"] = "Com usos feitos, o desconto por pedido não pode virar por ingresso (nem o contrário). Crie outro cupom."
     if usado and not erros:
         mudou = (cupom.tipo_desconto, cupom.valor_desconto, cupom.vale_para) != (tipo, d["valor_desconto"], d["vale_para"])
         if mudou and not form.get("confirmar"):
@@ -337,17 +340,20 @@ def salvar(leitura, usuario, cupom=None):
     antes = None if novo else {"desconto": descricao(cupom), "situacao": cupom.situacao}
     if novo:
         cupom = Cupom(origem=Cupom.Origem.PROMOCIONAL, criado_por=usuario)
-    for campo, valor in leitura.dados.items():
-        if campo != "faixas":
-            setattr(cupom, campo, valor)
+    else:
+        # Relido com trava: usos e situação mudam no checkout e em outra aba; só os campos do formulário são gravados.
+        cupom = Cupom.objects.select_for_update().get(pk=cupom.pk)
+    campos = [c for c in leitura.dados if c != "faixas"]
+    for campo in campos:
+        setattr(cupom, campo, leitura.dados[campo])
     try:
         with transaction.atomic():
-            cupom.save()
+            cupom.save() if novo else cupom.save(update_fields=[*campos, "codigo_normalizado", "atualizado_em"])
     except IntegrityError:
         return None, {"codigo": f"O código {cupom.codigo} já existe. Corrija ou gere outro."}
     cupom.eventos.set(leitura.eventos)
     cupom.tipos_ingresso.set(leitura.tipos)
-    if cupom.usos_feitos == 0:
+    if not cupom.usos.exists():  # uso devolvido ainda aponta para a faixa
         cupom.faixas.all().delete()
         for ordem, f in enumerate(leitura.dados["faixas"], 1):
             FaixaCupom.objects.create(cupom=cupom, ordem=ordem, **f)

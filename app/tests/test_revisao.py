@@ -127,3 +127,79 @@ class EntradasForjadas(ComCartaoPago):
         with self.settings(COBRANCA_AVISO_SEGREDO="segredo"):
             r = self.client.post(reverse("aviso_pix"), b"{}", content_type="application/json", HTTP_X_SIGNATURE="sha256=ção")
         self.assertEqual(r.status_code, 401)
+
+
+# --- Lote 2: cupons e kits ---
+
+from decimal import Decimal  # noqa: E402
+
+from cupons.models import Cupom, FaixaCupom, UsoCupom  # noqa: E402
+from tests.test_cupons_gestao import ComCupons  # noqa: E402
+
+
+class CuponsRevisao(ComCupons):
+    def usar(self, c):
+        pedido = self.ate_pagamento(1, 0)
+        self.client.force_login(self.u)
+        self.client.post(reverse("pedidos:pagamento", args=[pedido.numero]), {"acao": "cupom", "codigo": c.codigo})
+        self.client.force_login(self.adm)
+        return pedido
+
+    def dados(self, c, **extra):
+        return {"eventos": [self.e.pk], "codigo": c.codigo, "tipo_desconto": "percentual", "valor": "10",
+                "vale_para": "inteira_e_meia", "acao": "salvar", "confirmar_desconto": "1"} | extra
+
+    def test_com_usos_nao_troca_desconto_por_pedido_e_por_ingresso(self):
+        c = self.cupom("MOSTRA10")
+        self.usar(c)
+        tela = self.client.post(reverse("cupons:editar", args=[c.pk]), self.dados(c, tipo_desconto="valor_pedido", valor="20"))
+        self.assertContains(tela, "não pode virar por ingresso")
+        c.refresh_from_db()
+        self.assertEqual(c.tipo_desconto, "percentual")
+
+    def test_editar_nao_sobrescreve_os_usos_feitos(self):
+        c = self.cupom("MOSTRA10")
+        # Uso reservado no checkout depois de a tela de edição ter carregado o cupom.
+        Cupom.objects.filter(pk=c.pk).update(usos_feitos=7, situacao=Cupom.Situacao.PAUSADO)
+        from cupons import gestao
+        from eventos.models import Evento
+
+        leitura = gestao.validar(gestao.ler_post(_post(self.dados(c, valor="15"))), Evento.objects.all(), c)
+        gestao.salvar(leitura, self.adm, c)  # c ainda tem usos_feitos=0 e situação ativa em memória
+        c.refresh_from_db()
+        self.assertEqual((c.usos_feitos, c.situacao, c.valor_desconto), (7, Cupom.Situacao.PAUSADO, Decimal("15")))
+
+    def test_editar_cupom_com_faixa_depois_de_uso_devolvido(self):
+        c = self.cupom("MOSTRA10")
+        faixa = FaixaCupom.objects.create(cupom=c, ordem=1, quantidade=2, tipo_desconto="percentual", valor_desconto=Decimal("50"))
+        pedido = self.usar(c)
+        UsoCupom.objects.filter(cupom=c).update(situacao=UsoCupom.Situacao.DEVOLVIDO, faixa=faixa)
+        Cupom.objects.filter(pk=c.pk).update(usos_feitos=0)
+        r = self.client.post(reverse("cupons:editar", args=[c.pk]), self.dados(c, valor="12"))
+        self.assertLess(r.status_code, 500)
+        self.assertTrue(pedido.pk)
+
+    def test_membro_restrito_nao_altera_cupom_de_outros_eventos(self):
+        outro = self.evento("Outro evento")
+        c = self.cupom("DOISEVENTOS")
+        c.eventos.add(outro)
+        paulo = membro("paulo@expressar.test", Perfil.PRODUTOR)
+        paulo.membro_equipe.eventos_permitidos.set([self.e])
+        self.client.force_login(paulo)
+        r = self.client.post(reverse("cupons:editar", args=[c.pk]), self.dados(c, valor="50"), follow=True)
+        self.assertContains(r, "não estão liberados para você")
+        c.refresh_from_db()
+        self.assertEqual(set(c.eventos.all()), {self.e, outro})
+        self.assertEqual(c.valor_desconto, Decimal("10"))
+        self.client.post(reverse("cupons:acao", args=[c.pk]), {"acao": "pausar"})
+        c.refresh_from_db()
+        self.assertEqual(c.situacao, Cupom.Situacao.ATIVO)
+
+
+def _post(dados):
+    from django.http import QueryDict
+
+    q = QueryDict(mutable=True)
+    for k, v in dados.items():
+        q.setlist(k, [str(x) for x in v]) if isinstance(v, list) else q.__setitem__(k, v)
+    return q
