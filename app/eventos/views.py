@@ -574,7 +574,7 @@ def _resumo(evento, agora):
 
     sessoes = publicacao._sessoes(evento)
     cupons = list(rapido.cupons_do_evento(evento))
-    cupom = cupons[0] if cupons else None
+    cupom = rapido.da_pagina(evento, agora)  # nunca um cupom privado, pausado, vencido ou esgotado
     precos = []
     for t in TipoIngresso.objects.filter(evento=evento, ativo=True, visivel=True):
         linhas = [("Inteira", "inteira", t.preco_inteira)]

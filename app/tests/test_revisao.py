@@ -1,20 +1,27 @@
 """Revisão profunda (21/12/2026): correções de permissão, dinheiro e entradas que davam erro 500."""
 import re
-from datetime import timedelta
+from datetime import time, timedelta
 
 from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
 from contas.models import Perfil, Usuario
+from eventos import copia
+from eventos import servicos as ev
+from eventos.models import JanelaVenda, ModeloEvento, Sessao
+from eventos.servicos import SessaoInformada
 from financeiro import painel
 from financeiro import reembolsos as rb
 from financeiro.models import Chargeback, Reembolso
+from ingressos.models import TipoIngresso
+from ingressos.servicos import duplicar as duplicar_ingresso
 from ingressos.servicos import ler_dinheiro
+from pedidos.carrinho import motivo_fora_de_venda
 from pedidos.models import Pedido
 from tests.test_chargeback import Base as ComCartaoPago
 from tests.test_compra import SENHA
-from tests.test_eventos import membro
+from tests.test_eventos import SP, membro
 
 
 class Dinheiro(ComCartaoPago):
@@ -203,3 +210,85 @@ def _post(dados):
     for k, v in dados.items():
         q.setlist(k, [str(x) for x in v]) if isinstance(v, list) else q.__setitem__(k, v)
     return q
+
+
+class EventosRevisao(ComCartaoPago):
+    def test_cupom_da_pagina_e_o_de_lancamento_valendo(self):
+        from cupons import rapido
+        from cupons.models import Cupom
+
+        agora = timezone.now()
+        form = {**rapido.formulario(self.e), "codigo": "LANCA10"}
+        lanca, _ = rapido.salvar(self.e, rapido.validar(self.e, form), self.adm)
+        self.assertEqual(rapido.da_pagina(self.e, agora), lanca)
+        Cupom.objects.filter(pk=lanca.pk).update(valido_ate=agora - timedelta(hours=1))
+        self.assertIsNone(rapido.da_pagina(self.e, agora))
+        Cupom.objects.filter(pk=lanca.pk).update(valido_ate=None, na_pagina=False)  # promocional comum não aparece
+        self.assertIsNone(rapido.da_pagina(self.e, agora))
+
+    def _informar(self, sessao, **mudar):
+        local = timezone.localtime(sessao.inicio, SP)
+        return SessaoInformada(mudar.get("data", local.date()), mudar.get("inicio", local.time().replace(second=0, microsecond=0)),
+                               self.unifemm.pk, id=sessao.pk)
+
+    def test_sessao_passada_sem_mudanca_nao_bloqueia_editar(self):
+        Sessao.objects.filter(pk=self.sessao.pk).update(inicio=(timezone.now() - timedelta(days=2)).replace(second=0, microsecond=0))
+        self.sessao.refresh_from_db()
+        outra = SessaoInformada((timezone.now() + timedelta(days=90)).astimezone(SP).date(), time(20, 0), self.unifemm.pk)
+        r = ev.salvar_data_e_local(self.e, [self._informar(self.sessao), outra], {self.unifemm.pk: 520}, timezone.now())
+        self.assertTrue(r.ok, r.erros)
+        # Mudar a passada para outro horário no passado continua recusado.
+        r = ev.salvar_data_e_local(self.e, [self._informar(self.sessao, inicio=time(9, 0)), outra], {self.unifemm.pk: 520},
+                                   timezone.now())
+        self.assertIn("sessao-1-data", r.erros)
+
+    def test_sessao_com_pedido_reembolsado_nao_e_removida_sem_erro(self):
+        Sessao.objects.filter(pk=self.sessao.pk).update(ocupados=0)  # como depois de reembolsar tudo
+        nova = SessaoInformada((timezone.now() + timedelta(days=90)).astimezone(SP).date(), time(20, 0), self.unifemm.pk)
+        r = ev.salvar_data_e_local(self.e, [nova], {self.unifemm.pk: 520}, timezone.now())
+        self.assertIn("não pode ser removida", r.erros["sessoes"])
+        self.assertTrue(Sessao.objects.filter(pk=self.sessao.pk).exists())
+
+    def test_membro_restrito_continua_vendo_o_evento_que_criou(self):
+        paulo = membro("paulo@expressar.test", Perfil.PRODUTOR)
+        paulo.membro_equipe.eventos_permitidos.set([self.e])
+        criado = ev.criar_evento(paulo, "Mostra de inverno")
+        copia_ = copia.duplicar(self.e, paulo)
+        self.assertEqual(set(paulo.membro_equipe.eventos_permitidos.all()), {self.e, criado, copia_})
+        livre = membro("caio@expressar.test", Perfil.PRODUTOR)
+        ev.criar_evento(livre, "Outro")
+        self.assertFalse(livre.membro_equipe.eventos_permitidos.exists())  # sem restrição continua vendo todos
+
+    def test_periodo_proprio_respeita_fechar_venda(self):
+        agora = timezone.now()
+        TipoIngresso.objects.filter(pk=self.tipo.pk).update(venda_inicio=agora - timedelta(days=1),
+                                                            venda_fim=agora + timedelta(days=5))
+        self.tipo.refresh_from_db()
+        self.assertIsNone(motivo_fora_de_venda(self.sessao, self.tipo, self.inteira, agora))
+        JanelaVenda.objects.filter(evento=self.e, tipo=JanelaVenda.Tipo.INGRESSOS).update(
+            estado_manual=JanelaVenda.Manual.FECHADA)
+        self.assertEqual(motivo_fora_de_venda(self.sessao, self.tipo, self.inteira, agora), "Vendas fechadas")
+
+    def test_duplicar_ingresso_oculto_gera_outro_link(self):
+        TipoIngresso.objects.filter(pk=self.tipo.pk).update(visivel=False, codigo_acesso="ABCD1234")
+        self.tipo.refresh_from_db()
+        novo = duplicar_ingresso(self.tipo)
+        self.assertTrue(novo.codigo_acesso)
+        self.assertNotEqual(novo.codigo_acesso, "ABCD1234")
+
+    def test_modelo_de_evento_nao_liberado_some_para_o_membro(self):
+        modelo = ModeloEvento.objects.create(nome="Festival", dados=copia.fotografar(self.e), evento_origem=self.e,
+                                             criado_por=self.adm)
+        paulo = membro("paulo@expressar.test", Perfil.PRODUTOR)
+        paulo.membro_equipe.eventos_permitidos.set([self.evento("Outro evento")])
+        self.client.force_login(paulo)
+        self.assertEqual(self.client.get(reverse("eventos:usar_modelo", args=[modelo.pk])).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("eventos:modelos")), "Festival")
+
+    def test_modelo_com_email_ou_entrada_apagados_ainda_cria(self):
+        dados = copia.fotografar(self.e)
+        dados["comunicacoes"] = [{"modelo_id": 999999, "gatilho": "antes", "deslocamento": 1, "ativa": True}]
+        dados["ingressos"][0]["entradas"].append(999999)
+        novo = copia.criar(dados, "Edição nova", self.adm)
+        self.assertFalse(novo.comunicacoes.exists())
+        self.assertEqual(TipoIngresso.objects.filter(evento=novo).count(), 1)

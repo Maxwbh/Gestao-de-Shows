@@ -42,6 +42,17 @@ def cupons_do_evento(evento):
     ).order_by("criado_em")
 
 
+def da_pagina(evento, agora):
+    """Cupom de lançamento que a página pública mostra: só se estiver valendo agora (HU-130)."""
+    for c in cupons_do_evento(evento).filter(na_pagina=True, lote__isnull=True, situacao=Cupom.Situacao.ATIVO):
+        if (c.valido_de and c.valido_de > agora) or (c.valido_ate and c.valido_ate <= agora):
+            continue
+        if c.limite_usos is not None and c.usos_feitos >= c.limite_usos:
+            continue
+        return c
+    return None
+
+
 def formulario(evento, cupom=None):
     if cupom is None:
         return {"codigo": gerar_codigo(evento, 10), "tipo_desconto": TipoDesconto.PERCENTUAL, "valor": "10",
@@ -154,7 +165,7 @@ def salvar(evento, leitura, usuario, cupom=None):
     """Grava o cupom promocional do evento. Devolve (cupom, erros); a corrida pelo mesmo código vira erro de campo."""
     novo = cupom is None
     if novo:
-        cupom = Cupom(origem=Cupom.Origem.PROMOCIONAL, criado_por=usuario)
+        cupom = Cupom(origem=Cupom.Origem.PROMOCIONAL, criado_por=usuario, na_pagina=True)
     else:
         cupom = Cupom.objects.select_for_update().get(pk=cupom.pk)  # usos e situação não são sobrescritos
     for campo, valor in leitura.dados.items():

@@ -326,6 +326,8 @@ def duplicar(original):
         tipo.pk = None
         tipo._state.adding = True
         tipo.nome = f"{tipo.nome} (cópia)"[:120]
+        if not tipo.visivel:  # cada ingresso oculto tem o próprio link (HU-024)
+            tipo.codigo_acesso = gerar_codigo_acesso()
         tipo.ordem = ordem
         tipo.save()
         TipoIngressoEntrada.objects.bulk_create([TipoIngressoEntrada(tipo_ingresso=tipo, tipo_entrada=t) for t in aceitos])

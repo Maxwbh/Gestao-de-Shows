@@ -50,6 +50,15 @@ def eventos_visiveis(usuario, queryset):
     return queryset
 
 
+def liberar_criador(usuario, evento):
+    """Quem só vê alguns eventos continua vendo o evento que acabou de criar (HU-005)."""
+    if usuario is None or usuario.is_superuser:
+        return
+    membro = MembroEquipe.objects.filter(usuario=usuario).first()
+    if membro and membro.eventos_permitidos.exists():
+        membro.eventos_permitidos.add(evento)
+
+
 def exige(acao):
     """Decorator de view: sem login vai para o login; sem o perfil, 403.
 

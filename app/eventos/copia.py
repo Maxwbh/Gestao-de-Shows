@@ -16,8 +16,8 @@ from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils import timezone
 
-from cadastros.models import TextoLegal, VersaoTextoLegal
-from comunicacao.models import ComunicacaoAgendada
+from cadastros.models import TextoLegal, TipoEntrada, VersaoTextoLegal
+from comunicacao.models import ComunicacaoAgendada, ModeloEmail
 from ingressos.models import TipoIngresso, TipoIngressoEntrada
 from ingressos.servicos import gerar_codigo_acesso
 
@@ -92,6 +92,9 @@ def criar(dados, nome, usuario, copiar_imagens=True):
     if not evento.categoria_id:
         evento.categoria = servicos.categoria_padrao()
         evento.save(update_fields=["categoria"])
+    from contas.permissoes import liberar_criador
+
+    liberar_criador(usuario, evento)
     ativos = set(Local.objects.filter(pk__in=[li["local_id"] for li in dados["locais"]], ativo=True).values_list("pk", flat=True))
     for li in dados["locais"]:
         if li["local_id"] in ativos:
@@ -105,9 +108,12 @@ def criar(dados, nome, usuario, copiar_imagens=True):
         if not campos["visivel"]:
             campos["codigo_acesso"] = gerar_codigo_acesso()
         tipo = TipoIngresso.objects.create(evento=evento, **campos)
-        for entrada_id in d["entradas"]:
+        for entrada_id in TipoEntrada.objects.filter(pk__in=d["entradas"]).values_list("pk", flat=True):  # apagada no modelo: pula
             TipoIngressoEntrada.objects.create(tipo_ingresso=tipo, tipo_entrada_id=entrada_id)
+    modelos = set(ModeloEmail.objects.filter(pk__in=[c["modelo_id"] for c in dados["comunicacoes"]]).values_list("pk", flat=True))
     for c in dados["comunicacoes"]:
+        if c["modelo_id"] not in modelos:
+            continue
         ComunicacaoAgendada.objects.create(evento=evento, **c)
     if dados.get("politica"):
         VersaoTextoLegal.objects.create(

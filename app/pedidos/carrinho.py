@@ -102,11 +102,16 @@ def motivo_fora_de_venda(sessao, tipo_ingresso, tipo_entrada, agora, codigos=())
         return "Ingresso indisponível"
     if not tipo_ingresso.tipos_entrada.filter(pk=tipo_entrada.pk).exists():
         return "Tipo de entrada indisponível"
+    j = publicacao.janela(evento, JanelaVenda.Tipo.INGRESSOS)
     if tipo_ingresso.venda_inicio or tipo_ingresso.venda_fim:
+        # Período próprio troca só as datas: Fechar venda e os requisitos valem igual (HU-181).
+        if publicacao.requisitos_venda(evento, JanelaVenda.Tipo.INGRESSOS) or (
+                j and j.estado_manual == JanelaVenda.Manual.FECHADA):
+            return "Vendas fechadas"
         if (tipo_ingresso.venda_inicio and agora < tipo_ingresso.venda_inicio) or (
                 tipo_ingresso.venda_fim and agora >= tipo_ingresso.venda_fim):
             return "Fora do período de venda deste ingresso"
-    elif not publicacao.aberta(evento, publicacao.janela(evento, JanelaVenda.Tipo.INGRESSOS), agora):
+    elif not publicacao.aberta(evento, j, agora):
         return "Vendas fechadas"
     return None
 

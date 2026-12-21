@@ -99,6 +99,8 @@ class Cupom(ModeloBase):
     # Limites (HU-132). Vazio = sem limite.
     limite_usos = models.PositiveIntegerField(null=True, blank=True)
     usos_feitos = models.PositiveIntegerField(default=0)
+    # Cupom de lançamento (HU-130): o único que aparece na página pública do evento.
+    na_pagina = models.BooleanField(default=False)
     usos_por_cpf = models.PositiveSmallIntegerField(null=True, blank=True)
     min_ingressos_pedido = models.PositiveSmallIntegerField(null=True, blank=True)
     max_ingressos_pedido = models.PositiveSmallIntegerField(null=True, blank=True)

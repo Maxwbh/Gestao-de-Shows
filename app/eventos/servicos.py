@@ -8,6 +8,7 @@ from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from django.db import transaction
+from django.db.models import ProtectedError
 from django.utils.text import slugify
 
 from cadastros.models import CategoriaEvento, Local
@@ -41,8 +42,10 @@ def validar_basico(nome):
 
 def criar_evento(usuario, nome, classificacao=Evento.Classificacao.LIVRE, descricao=""):
     """Etapa 1: só o nome é obrigatório para salvar o rascunho (HU-010, HU-140)."""
+    from contas.permissoes import liberar_criador
+
     nome = nome.strip()
-    return Evento.objects.create(
+    evento = Evento.objects.create(
         nome=nome,
         slug=_slug_livre(nome),
         classificacao=classificacao,
@@ -51,6 +54,8 @@ def criar_evento(usuario, nome, classificacao=Evento.Classificacao.LIVRE, descri
         criado_por=usuario,
         etapa_assistente=2,
     )
+    liberar_criador(usuario, evento)
+    return evento
 
 
 def atualizar_basico(evento, nome, classificacao, descricao):
@@ -141,6 +146,7 @@ def validar_data_e_local(evento, sessoes, capacidades, agora):
     if not sessoes:
         erros["sessoes"] = "Cadastre ao menos uma sessão"
     vistas = {}
+    salvas = dict(Sessao.objects.filter(evento_local__evento=evento).values_list("pk", "inicio")) if evento.pk else {}
     for n, s in enumerate(sessoes, start=1):
         if s.data is None:
             erros[f"sessao-{n}-data"] = "Informe a data"
@@ -151,7 +157,7 @@ def validar_data_e_local(evento, sessoes, capacidades, agora):
         if s.data is None or s.inicio is None:
             continue
         inicio = _quando(evento, s.data, s.inicio)
-        if inicio <= agora:
+        if inicio <= agora and salvas.get(s.id) != inicio:  # sessão que já aconteceu e não mudou pode ficar
             erros[f"sessao-{n}-data"] = "A data precisa estar no futuro"
         if (s.data, s.inicio) in vistas:
             erros[f"sessao-{n}-inicio"] = f"Mesma data e horário da Sessão {vistas[(s.data, s.inicio)]}"
@@ -211,7 +217,13 @@ def salvar_data_e_local(evento, sessoes, capacidades, agora):
                 el.save(update_fields=["capacidade", "atualizado_em"])
             por_local[local_id] = el
 
-        Sessao.objects.filter(pk__in=set(existentes) - manter).delete()
+        try:
+            with transaction.atomic():
+                Sessao.objects.filter(pk__in=set(existentes) - manter).delete()
+        except ProtectedError:  # pedido expirado, reembolsado ou adiamento ainda apontam para ela
+            r.erros["sessoes"] = "Uma sessão com pedidos (mesmo cancelados ou reembolsados) não pode ser removida"
+            transaction.set_rollback(True)
+            return r
         # Sessões que ficam trocam de horário entre si sem bater na unicidade.
         for pk in manter:
             Sessao.objects.filter(pk=pk).update(inicio=_quando(evento, date(1000, 1, 1), time(0)) + timedelta(minutes=pk))
@@ -232,7 +244,13 @@ def salvar_data_e_local(evento, sessoes, capacidades, agora):
             else:
                 r.ids.append(Sessao.objects.create(**campos).pk)
 
-        EventoLocal.objects.filter(evento=evento).exclude(pk__in=[el.pk for el in por_local.values()]).delete()
+        try:
+            with transaction.atomic():
+                EventoLocal.objects.filter(evento=evento).exclude(pk__in=[el.pk for el in por_local.values()]).delete()
+        except ProtectedError:
+            r.erros["sessoes"] = "Um local com pedidos neste evento não pode ser removido"
+            transaction.set_rollback(True)
+            return r
         if evento.etapa_assistente < 3:
             evento.etapa_assistente = 3
         avisar = evento.status == Evento.Status.PUBLICADO and evento.data_local_definidos_em is None

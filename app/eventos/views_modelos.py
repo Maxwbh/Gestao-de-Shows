@@ -1,16 +1,22 @@
 """Duplicar evento (HU-014) e modelos de evento (HU-013). Funciona sem JavaScript."""
 from django.contrib import messages
 from django.db import IntegrityError
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from contas.permissoes import exige
+from contas.permissoes import eventos_visiveis, exige
 
 from . import copia, publicacao, servicos
-from .models import ModeloEvento
+from .models import Evento, ModeloEvento
 from .views import _evento
 
 NAO_VAI = "Sessões e datas, períodos de venda, vendas, participantes, cupons, cortesias, kits e portaria não são copiados."
+
+
+def _modelos(usuario):
+    """Modelos de eventos que o membro vê; o de evento apagado fica para todos (HU-005)."""
+    return ModeloEvento.objects.filter(Q(evento_origem__isnull=True) | Q(evento_origem__in=eventos_visiveis(usuario, Evento.objects.all())))
 
 
 def _nome(request, padrao, maximo=160):
@@ -68,7 +74,7 @@ def salvar_modelo(request, pk):
 
 @exige("eventos")
 def modelos(request):
-    lista = list(ModeloEvento.objects.select_related("criado_por", "evento_origem"))
+    lista = list(_modelos(request.user).select_related("criado_por", "evento_origem"))
     for m in lista:
         m.resumo = copia.resumo(m.dados)
     return render(request, "eventos/modelos.html", {"modelos": lista, "menu": "eventos"})
@@ -77,7 +83,7 @@ def modelos(request):
 @exige("eventos")
 def usar_modelo(request, modelo):
     """HU-013: evento novo em rascunho com o que o modelo guarda; segue para a etapa 1 do assistente."""
-    m = get_object_or_404(ModeloEvento, pk=modelo)
+    m = get_object_or_404(_modelos(request.user), pk=modelo)
     nome, erro = ("", "")
     if request.method == "POST":
         nome, erro = _nome(request, "")
@@ -96,7 +102,7 @@ def usar_modelo(request, modelo):
 @exige("eventos")
 @require_POST
 def excluir_modelo(request, modelo):
-    m = get_object_or_404(ModeloEvento, pk=modelo)
+    m = get_object_or_404(_modelos(request.user), pk=modelo)
     nome = m.nome
     m.delete()
     messages.success(request, f"Modelo “{nome}” excluído. Os eventos criados com ele não mudam.")
