@@ -2,6 +2,7 @@
 import re
 from datetime import time, timedelta
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 from django.core import mail
 from django.urls import reverse
@@ -10,7 +11,7 @@ from django.utils import timezone
 from contas.models import Perfil, Usuario
 from eventos import copia
 from eventos import servicos as ev
-from eventos.models import JanelaVenda, ModeloEvento, Sessao
+from eventos.models import Evento, JanelaVenda, ModeloEvento, Sessao
 from eventos.servicos import SessaoInformada
 from financeiro import painel
 from financeiro import reembolsos as rb
@@ -18,10 +19,13 @@ from financeiro.models import Chargeback, Reembolso
 from ingressos.models import TipoIngresso
 from ingressos.servicos import duplicar as duplicar_ingresso
 from ingressos.servicos import ler_dinheiro
+from pagamentos.models import Cobranca
+from pagamentos.servicos import processar_aviso
+from pedidos import compra
 from pedidos.carrinho import motivo_fora_de_venda
-from pedidos.models import Ingresso, Pedido
+from pedidos.models import Carrinho, Ingresso, Pedido
 from tests.test_chargeback import Base as ComCartaoPago
-from tests.test_compra import SENHA
+from tests.test_compra import SENHA, Comprador
 from tests.test_eventos import SP, membro
 from tests.test_incentivo_b import ComEntidade
 
@@ -341,3 +345,52 @@ class Planilhas(ComCartaoPago):
         _, erros = regras.validar(d, [], [])
         self.assertEqual(erros["prazo_prestacao_dias"], "Use um número até 32.767")
         self.assertNotIn("guarda_anos", erros)
+
+
+class PedidosRevisao(Comprador):
+    def test_clique_duplo_em_continuar_fica_num_pedido_so(self):
+        self.u = self.comprador()
+        self.client.force_login(self.u)
+        self.adicionar(1, 0)
+        carrinho = Carrinho.objects.get(usuario=self.u)
+        agora = timezone.now()
+        primeiro = compra.continuar(self.u, carrinho, agora)
+        self.assertEqual(compra.continuar(self.u, carrinho, agora), primeiro)  # o 2º chega com o carrinho já vazio
+        self.assertEqual(Pedido.objects.filter(comprador=self.u).count(), 1)
+
+    def test_refazer_duas_vezes_nao_duplica_o_carrinho(self):
+        pedido = self.ate_pagamento(1, 0)
+        Pedido.objects.filter(pk=pedido.pk).update(situacao=Pedido.Situacao.EXPIRADO)
+        pedido.refresh_from_db()
+        compra.refazer(pedido)
+        compra.refazer(pedido)
+        self.assertEqual(Carrinho.objects.get(usuario=self.u).itens.count(), 1)
+
+    def test_pix_pago_de_pedido_desistido_vai_para_o_financeiro(self):
+        pedido = self.ate_pagamento(1, 0)
+        self.client.post(reverse("pedidos:pagamento", args=[pedido.numero]), {"acao": "pix"})
+        cobranca = Cobranca.objects.get(pedido=pedido)
+        Pedido.objects.filter(pk=pedido.pk).update(situacao=Pedido.Situacao.CANCELADO)
+        r = processar_aviso("ev-desistiu", cobranca.id_externo, cobranca.valor_cobrado, {}, timezone.now())
+        self.assertEqual(r, "apos_expirar")
+        pedido.refresh_from_db()
+        cobranca.refresh_from_db()
+        self.assertEqual(pedido.situacao, Pedido.Situacao.PAGO_APOS_EXPIRAR)
+        self.assertEqual(cobranca.valor_pago, cobranca.valor_cobrado)
+
+    def test_cupom_nao_muda_com_pix_ja_gerado(self):
+        pedido = self.ate_pagamento(1, 0)
+        self.client.post(reverse("pedidos:pagamento", args=[pedido.numero]), {"acao": "pix"})
+        n, motivo = compra.aplicar_cupom_no_pedido(pedido, "QUALQUER", self.u, timezone.now())
+        self.assertEqual(n, 0)
+        self.assertIn("Pix já foi gerado", motivo)
+
+
+class FusoDoEvento(ComCartaoPago):
+    def test_ingresso_mostra_o_horario_no_fuso_do_evento(self):
+        from pedidos.emissao import detalhes
+
+        Evento.objects.filter(pk=self.e.pk).update(fuso_horario="America/Manaus")
+        ingresso = Ingresso.objects.filter(item__pedido=self.pedido).select_related("sessao__evento_local__evento").first()
+        manaus = timezone.localtime(ingresso.sessao.inicio, ZoneInfo("America/Manaus"))
+        self.assertEqual(detalhes(ingresso)["sessao"], manaus.strftime("%d/%m/%Y %H:%M"))

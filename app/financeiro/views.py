@@ -35,7 +35,7 @@ def _linha(r, agora):
     if cobranca and cobranca.meio == "cartao":
         meio = f"Cartão {cobranca.parcelas}x" if cobranca.parcelas > 1 else "Cartão"
     elif cobranca:
-        meio = "Pix"
+        meio = "Pix Automático" if cobranca.meio == "pix_auto" else "Pix"
     else:
         meio = "—"
     prazo = rb.prazo_cdc(pedido)

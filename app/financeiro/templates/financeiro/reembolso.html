@@ -42,7 +42,7 @@
   <div class="decisao-reembolso">
     <section class="cartao-secao">
       <h2>Aprovar</h2>
-      <p class="apoio">Devolve R$ {{ r.valor|floatformat:"2g" }} {% if linha.meio == "Pix" %}no Pix, pela Cobranca-API{% else %}— cartão: fica "Fazer no banco"{% endif %}.</p>
+      <p class="apoio">Devolve R$ {{ r.valor|floatformat:"2g" }} {% if linha.meio == "Pix" %}no Pix, pela Cobranca-API{% elif linha.meio == "Pix Automático" %}— Pix Automático: fica "Fazer no banco"{% else %}— cartão: fica "Fazer no banco"{% endif %}.</p>
       <form method="post">{% csrf_token %}<button class="botao" name="acao" value="aprovar">Aprovar reembolso</button></form>
     </section>
     <section class="cartao-secao" id="recusar">

@@ -349,7 +349,6 @@ def contexto_da_compra(request):
 
     Devolve None se o carrinho do visitante está vazio (a seleção pode ter expirado).
     """
-    from django.utils import timezone
 
     from comum import datas
 
@@ -366,6 +365,6 @@ def contexto_da_compra(request):
         evento, sessao = f"{len(eventos)} eventos", f"{len(sessoes)} sessões"
     else:
         evento = primeira.evento.nome
-        quando = datas.exibir(timezone.localtime(primeira.inicio))
+        quando = datas.exibir(primeira.inicio, primeira.evento.fuso_horario)
         sessao = f"{quando} · {primeira.local.nome}" if len(sessoes) == 1 else f"{len(sessoes)} sessões"
     return {"evento": evento, "sessao": sessao, "quantidade": len(itens), "codigo": request.session.get("codigo_cupom", "")}

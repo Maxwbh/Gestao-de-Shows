@@ -83,8 +83,8 @@ class PedidoQuerySet(models.QuerySet):
         ).update(situacao="expirado") == 1
 
     def registrar_pago_apos_expirar(self, pedido_id):
-        """expirado → pago_apos_expirar (fila do Financeiro, sem emissão)."""
-        return self.filter(pk=pedido_id, situacao="expirado").update(situacao="pago_apos_expirar") == 1
+        """expirado ou cancelado (desistência) → pago_apos_expirar (fila do Financeiro, sem emissão)."""
+        return self.filter(pk=pedido_id, situacao__in=["expirado", "cancelado"]).update(situacao="pago_apos_expirar") == 1
 
 
 class Pedido(ModeloBase):

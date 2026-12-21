@@ -29,8 +29,8 @@ from django.db.models import F
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
-from django.utils.formats import date_format
 
+from comum import datas
 from comunicacao.models import EnvioEmail, ModeloEmail
 
 from . import agenda, carteira
@@ -99,10 +99,11 @@ def detalhes(ingresso):
     sessao = ingresso.sessao
     local = sessao.local
     item = ingresso.item
+    fuso = sessao.evento.fuso_horario  # horário do evento, não o do servidor
     return {
         "evento": sessao.evento.nome,
-        "sessao": date_format(timezone.localtime(sessao.inicio), "d/m/Y H:i"),
-        "abertura": date_format(timezone.localtime(sessao.abertura_portoes), "H:i") if sessao.abertura_portoes else "a confirmar",
+        "sessao": datas.exibir(sessao.inicio, fuso),
+        "abertura": datas.exibir(sessao.abertura_portoes, fuso)[-5:] if sessao.abertura_portoes else "a confirmar",
         "local": f"{local.nome} — {local.logradouro}{', ' + local.numero if local.numero else ''}, {local.cidade}/{local.uf}",
         "tipo": item.tipo_entrada.nome,
         "participante": ingresso.participante_nome,
@@ -118,7 +119,7 @@ def situacao_texto(ingresso):
     if ingresso.situacao == Ingresso.Situacao.USADO:
         entrada = getattr(ingresso, "entrada", None)
         quando = entrada.registrada_em if entrada else ingresso.atualizado_em
-        return f"Usado em {date_format(timezone.localtime(quando), 'd/m/Y H:i')}"
+        return f"Usado em {datas.exibir(quando, ingresso.sessao.evento.fuso_horario)}"
     if ingresso.situacao == Ingresso.Situacao.CANCELADO:
         return "Cancelado"
     return "Emitindo ingresso"

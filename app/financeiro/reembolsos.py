@@ -502,7 +502,8 @@ def avisar(reembolso_id, tipo):
 
     r = Reembolso.objects.select_related("pedido__comprador").get(pk=reembolso_id)
     pedido, comprador = r.pedido, r.pedido.comprador
-    como = {"pix": "no Pix que pagou o pedido", "cartao": "no cartão usado na compra (o prazo do extrato é o do seu banco)"}
+    como = {"pix": "no Pix que pagou o pedido", "cartao": "no cartão usado na compra (o prazo do extrato é o do seu banco)",
+            "pix_auto": "na conta que pagou o Pix Automático"}
     valores = {"nome": comprador.nome, "pedido": pedido.numero, "valor": brl(r.valor), "itens": _itens_txt(r),
                "motivo": r.motivo_recusa, "como": como.get(meio(pedido), "pelo mesmo meio de pagamento"),
                "link": settings.SITE_URL + reverse("pedidos:meus_ingressos")}

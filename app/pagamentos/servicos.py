@@ -82,6 +82,11 @@ def _cancelar_na_api(api, cobranca):
 
 def _gerar(pedido, api, agora, prazo_para_pagar, dados, chamar):
     with transaction.atomic():
+        # Trava o pedido e relê o total: um cupom mudado ao mesmo tempo não fica fora da cobrança.
+        total = Pedido.objects.select_for_update().values_list("total", flat=True).get(pk=pedido.pk)
+        if total != pedido.total and dados["meio"] in ("pix", "cartao"):  # Pix Automático cobra a parcela
+            dados = {**dados, "valor_cobrado": dados["valor_cobrado"] - pedido.total + total}
+            pedido.total = total
         aberta = Cobranca.objects.select_for_update().filter(pedido=pedido, situacao__in=["criando", "criada"]).first()
         if aberta is not None and aberta.situacao == "criada":
             return aberta  # QR ou link já gerado (clique repetido): devolve o mesmo
@@ -156,7 +161,7 @@ def processar_aviso(chave_evento, txid, valor_pago, payload, agora):
                 _efeitos_da_confirmacao(pedido_id)
                 # transaction.on_commit(lambda: fila.enfileirar_emissao(pedido_id))
                 resultado = AvisoPagamento.Resultado.PROCESSADO
-            elif Pedido.objects.registrar_pago_apos_expirar(pedido_id):
+            elif cobranca.pago_em is None and Pedido.objects.registrar_pago_apos_expirar(pedido_id):
                 Cobranca.objects.filter(pk=cobranca.pk).update(pago_em=agora, valor_pago=valor_pago)
                 resultado = AvisoPagamento.Resultado.APOS_EXPIRAR
             else:

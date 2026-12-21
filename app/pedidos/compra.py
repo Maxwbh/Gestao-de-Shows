@@ -7,6 +7,7 @@ reserva vencer. Prazos: reserva de 5 min e 15 min para pagar, ou o que estiver
 nas regras de venda (HU-112), gravados no pedido.
 """
 import secrets
+from collections import Counter
 from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -46,13 +47,22 @@ def _novo_numero():
     return 10000 + secrets.randbelow(90000000)
 
 
+def _recem_criado(usuario, agora):
+    """Carrinho vazio logo depois de Continuar (clique duplo): segue no pedido que acabou de ser criado."""
+    recente = Pedido.objects.filter(comprador=usuario, situacao__in=ABERTOS,
+                                    criado_em__gte=agora - timedelta(minutes=2)).order_by("-pk").first()
+    if recente is None:
+        raise NaoPodeContinuar("Seu carrinho está vazio.")
+    return recente
+
+
 def continuar(usuario, carrinho, agora):
     """Reserva todos os ingressos do carrinho num pedido (HU-050). Levanta NaoPodeContinuar."""
     if usuario.email_confirmado_em is None:
         raise NaoPodeContinuar(f"Confirme seu e-mail para continuar. Enviamos o link para {usuario.email}.")
     r = cart.resumo(carrinho, usuario, agora)
     if not r.quantidade:
-        raise NaoPodeContinuar("Seu carrinho está vazio.")
+        return _recem_criado(usuario, agora)
     if r.problemas:
         raise NaoPodeContinuar("Remova do carrinho o que não está mais à venda: " + "; ".join(r.problemas))
     invalidos = [linha.motivo_cupom for _, _, linhas in r.grupos for linha in linhas if linha.motivo_cupom]
@@ -68,6 +78,10 @@ def continuar(usuario, carrinho, agora):
     for tentativa in range(3):
         try:
             with transaction.atomic():
+                # Clique duplo em Continuar: o segundo espera o primeiro e segue no pedido que ele criou.
+                list(Carrinho.objects.select_for_update().filter(pk=carrinho.pk).values_list("pk", flat=True))
+                if not carrinho.itens.exists():
+                    return _recem_criado(usuario, agora)
                 pedido = reservar_pedido(usuario, itens, _novo_numero(), agora, prazo_reserva=reserva)
                 carrinho.itens.all().delete()
             return pedido
@@ -117,7 +131,16 @@ def refazer(pedido):
     """Reserva vencida: os mesmos ingressos voltam ao carrinho para tentar de novo."""
     if pedido.situacao != Pedido.Situacao.EXPIRADO or pedido.itens.filter(tipo="ingresso").count() == 0:
         return None
-    return devolver_ao_carrinho(pedido)
+    with transaction.atomic():
+        carrinho, _ = Carrinho.objects.get_or_create(usuario=pedido.comprador)
+        list(Carrinho.objects.select_for_update().filter(pk=carrinho.pk).values_list("pk", flat=True))
+        # Refazer de novo não duplica: se o carrinho já tem esses ingressos, fica como está.
+        chave = ("sessao_id", "tipo_ingresso_id", "tipo_entrada_id")
+        no_carrinho = Counter(carrinho.itens.values_list(*chave))
+        do_pedido = Counter(pedido.itens.filter(tipo="ingresso").values_list(*chave))
+        if all(no_carrinho[k] >= n for k, n in do_pedido.items()):
+            return carrinho
+        return devolver_ao_carrinho(pedido)
 
 
 # --- Participantes e políticas (B05) ---
@@ -422,6 +445,9 @@ def aplicar_cupom_no_pedido(pedido, codigo, usuario, agora):
         return 0, "Todos os ingressos já têm cupom. Remova um para usar outro código"
     n, motivo = 0, None
     with transaction.atomic():
+        # Trava o pedido: gerar o Pix ao mesmo tempo espera, e o valor da cobrança sai com o total novo.
+        if not pode_mudar_cupom(Pedido.objects.select_for_update().get(pk=pedido.pk), agora):
+            return 0, "Não é possível mudar o cupom: o Pix já foi gerado ou a reserva venceu"
         for item in sem_cupom:
             motivo_item = cart.motivo_do_cupom(cupom, item, usuario, agora)
             if motivo_item:
@@ -446,6 +472,8 @@ def tirar_cupom_do_pedido(pedido, codigo, agora):
     if not pode_mudar_cupom(pedido, agora):
         return 0
     with transaction.atomic():
+        if not pode_mudar_cupom(Pedido.objects.select_for_update().get(pk=pedido.pk), agora):
+            return 0
         usos = list(UsoCupom.objects.select_for_update().filter(
             pedido=pedido, situacao="reservado", cupom__codigo_normalizado=codigo.strip().upper()))
         devolver_usos(usos)
