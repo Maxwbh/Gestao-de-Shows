@@ -20,7 +20,7 @@ O operador valida ingressos; o responsável pela portaria prepara a equipe, acom
 4. **Desfazer check-in ([HU-077](historias/EP08-check-in-e-credenciamento/HU-077-desfazer-check-in.md)):** fica fora do MVP; os critérios orientam a Release 2.
 5. **Um ingresso, uma entrada:** a entrada é registrada pelo par ingresso + leitor. Leituras simultâneas em leitores diferentes: só a primeira vale e o outro leitor vê "Já utilizado" com hora e leitor; nova leitura no mesmo leitor é recusada em vermelho ("Já utilizado neste leitor"); só a consulta do resultado depois de falha de conexão mostra "Entrada confirmada" ([HU-070](historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md)).
 6. **Perfis do MVP:** Administrador, Produtor, Financeiro e Portaria; o perfil Marketing sai do MVP ([HU-005](historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)).
-7. **Falha de conexão:** o MVP segue online; "Sem conexão · entrada não confirmada" e a consulta do resultado antes de repetir estão na [HU-070](historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md). O check-in offline segue na Release 2 ([HU-072](historias/EP08-check-in-e-credenciamento/HU-072-consulta-offline-na-portaria.md)).
+7. **Falha de conexão:** o MVP segue online; "Sem conexão · entrada não confirmada" e a consulta do resultado antes de repetir estão na [HU-070](historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md). O check-in offline ficou para a versão futura (21/12/2026, [HU-072](historias/EP08-check-in-e-credenciamento/HU-072-consulta-offline-na-portaria.md)).
 
 ## Menu
 

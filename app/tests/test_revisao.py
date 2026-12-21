@@ -28,6 +28,7 @@ from tests.test_chargeback import Base as ComCartaoPago
 from tests.test_compra import SENHA, Comprador
 from tests.test_eventos import SP, membro
 from tests.test_incentivo_b import ComEntidade
+from tests.test_kits_compra import ComKitAVenda
 
 
 class Dinheiro(ComCartaoPago):
@@ -394,3 +395,15 @@ class FusoDoEvento(ComCartaoPago):
         ingresso = Ingresso.objects.filter(item__pedido=self.pedido).select_related("sessao__evento_local__evento").first()
         manaus = timezone.localtime(ingresso.sessao.inicio, ZoneInfo("America/Manaus"))
         self.assertEqual(detalhes(ingresso)["sessao"], manaus.strftime("%d/%m/%Y %H:%M"))
+
+
+class KitCliqueDuplo(ComKitAVenda):
+    def test_clique_duplo_em_pagar_fica_num_pedido_so(self):
+        from kits.models import Kit
+
+        primeiro = self.reservar(2)
+        self.assertEqual(self.reservar(2), primeiro)
+        self.assertEqual(Pedido.objects.filter(tipo=Pedido.Tipo.KITS).count(), 1)
+        self.assertEqual(Kit.objects.get(pk=self.kit.pk).ocupados, 2)
+        self.reservar(1)  # outra quantidade é outro pedido
+        self.assertEqual(Pedido.objects.filter(tipo=Pedido.Tipo.KITS).count(), 2)

@@ -109,7 +109,7 @@ Lado do comprador, nesta ordem:
 | Cartão | Link do banco pela Cobranca-API; parcelas e "sem juros até" configuráveis ([HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md), [HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)) |
 | Meios de pagamento | Configurados separadamente para kits e para ingressos ([HU-007](historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)) |
 | Taxa de conveniência | Fora do produto: o produto não cobra taxa (usuário, 11/12/2026; [HU-055](historias/EP06-carrinho-checkout-e-pagamento/HU-055-taxa-de-conveniencia.md)) |
-| Check-in offline | Release 2 ([HU-072](historias/EP08-check-in-e-credenciamento/HU-072-consulta-offline-na-portaria.md)) |
+| Check-in offline | Versão futura ([HU-072](historias/EP08-check-in-e-credenciamento/HU-072-consulta-offline-na-portaria.md)) |
 | Local | Exemplo UNIFEMM, 600 lugares por sessão, sem setores; cadastro de local completo ([HU-020](historias/EP03-local-do-evento/HU-020-cadastro-de-locais.md)) |
 | Porte | 2 eventos de 2 sessões, cerca de 400 ingressos vendidos por sessão |
 | Cupom de kit | Só na Inteira; com outro cupom ou na Meia: "Cupom não disponível para esta compra" ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)) |

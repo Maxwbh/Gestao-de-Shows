@@ -65,8 +65,8 @@ Decisão do usuário (21/12/2026): o que não é essencial para o funcionamento 
 
 ## Futuro (sem release definida)
 
-- **Incentivo à cultura** (usuário, 19/12/2026): regras de cada lei como configuração, já com a Lei Rouanet (IN MinC nº 29/2026), evento incentivado com marcas e créditos, plano de distribuição por cotas, cortesias para entidades, borderô por sessão, relatório de democratização de acesso e ações formativas ([HU-190](historias/EP16-incentivo-a-cultura/HU-190-regras-de-incentivo.md) a [HU-196](historias/EP16-incentivo-a-cultura/HU-196-acoes-formativas-e-lista-de-presenca.md); [pesquisa](incentivo-a-cultura.md)). O borderô ([HU-194](historias/EP16-incentivo-a-cultura/HU-194-bordero-por-sessao.md)) também serve a eventos sem incentivo.
-- **Anonimização dos dados pessoais** (usuário, 09/12/2026): "Excluir minha conta" e a anonimização de nome, e-mail, celular e CPF ([HU-066](historias/EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md)). No MVP, o comprador baixa os dados; pedidos de exclusão são registrados na [HU-180](historias/EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) e tratados fora do sistema.
+- ~~**Incentivo à cultura**~~ Feito em 21/12/2026 ([HU-190](historias/EP16-incentivo-a-cultura/HU-190-regras-de-incentivo.md) a [HU-196](historias/EP16-incentivo-a-cultura/HU-196-acoes-formativas-e-lista-de-presenca.md); [pesquisa](incentivo-a-cultura.md)): regras de cada lei como configuração, já com a Lei Rouanet, evento incentivado, plano por cotas, cortesias para entidades, borderô por sessão, relatório de democratização e ações formativas.
+- **Anonimização dos dados pessoais** (usuário, 09/12/2026; faz parte da LGPD, na versão futura): "Excluir minha conta" e a anonimização de nome, e-mail, celular e CPF ([HU-066](historias/EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md)). No MVP, o comprador baixa os dados; pedidos de exclusão são registrados na [HU-180](historias/EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) e tratados fora do sistema.
 
 ## Decisões em aberto
 
@@ -76,7 +76,7 @@ São configuração, sem desenvolvimento no produto (usuário, 21/12/2026).
 2. Confirmar o banco único (C6 recomendado, por ser o único com cartão), o convênio, as taxas reais do contrato C6, a tarifa do Pix e o fluxo de estorno do cartão.
 3. ~~Cobrar ou não taxa de conveniência do comprador.~~ Decidido: o produto não cobra taxa de conveniência (usuário, 11/12/2026).
 4. Política de cancelamento (prazo mínimo antes do evento) — validar com jurídico.
-5. Check-in: PWA web ou app nativo.
+5. ~~Check-in: PWA web ou app nativo.~~ Resolvido na implementação: check-in pela web no celular da portaria, por QR Code ou busca ([HU-070](historias/EP08-check-in-e-credenciamento/HU-070-check-in-por-qr-code.md), [HU-071](historias/EP08-check-in-e-credenciamento/HU-071-check-in-manual.md)); a consulta offline ([HU-072](historias/EP08-check-in-e-credenciamento/HU-072-consulta-offline-na-portaria.md)) ficou para a versão futura.
 6. Testar no sandbox do C6 o link com parcelas fixas e `juros_por=loja`.
 7. ~~Destino dos cupons de 100% não usados até o fim das vendas.~~ Decidido em 04/12/2026: expiram, sem reembolso nem crédito ([HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md)).
 8. ~~Alterações depois de vendas: troca de local e redução de capacidade.~~ Decidido em 04/12/2026: o sistema mostra aviso (importante, se a capacidade ficar abaixo dos ingressos comprados) e o administrador trata fora do sistema ([HU-015](historias/EP02-gestao-de-eventos/HU-015-multiplas-sessoes.md)).

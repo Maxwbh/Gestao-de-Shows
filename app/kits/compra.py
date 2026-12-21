@@ -8,11 +8,13 @@
 - 1 item do pedido por kit: cada kit gera os seus cupons na confirmação.
 """
 from dataclasses import dataclass
+from datetime import timedelta
 
 from django.db import IntegrityError, transaction
-from django.db.models import F
+from django.db.models import Count, F
 
 from configuracoes.models import ContaRecebimento
+from contas.models import Usuario
 from cupons.models import Cupom
 from eventos import publicacao
 from eventos.models import JanelaVenda
@@ -141,6 +143,13 @@ def reservar(usuario, kit, quantidade, aceite, agora):
     for tentativa in range(3):
         try:
             with transaction.atomic():
+                # Clique duplo em Pagar: o segundo espera o primeiro e segue no pedido que ele criou.
+                list(Usuario.objects.select_for_update().filter(pk=usuario.pk).values_list("pk", flat=True))
+                recente = (Pedido.objects.filter(comprador=usuario, tipo=Pedido.Tipo.KITS, situacao=Pedido.Situacao.RESERVADO,
+                                                 criado_em__gte=agora - timedelta(minutes=2), itens__kit=kit)
+                           .annotate(n=Count("itens")).filter(n=quantidade).order_by("-pk").first())
+                if recente is not None:
+                    return recente
                 if not Kit.objects.filter(pk=kit.pk, ocupados__lte=F("quantidade_disponivel") - quantidade).update(
                         ocupados=F("ocupados") + quantidade):
                     raise CompraRecusada(f"Restam {_plural(disponiveis(Kit.objects.get(pk=kit.pk)), 'kit', 'kits')}. "

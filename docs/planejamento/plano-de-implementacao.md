@@ -210,5 +210,5 @@ Como rodar: veja o [README](../../README.md#como-rodar).
 1. ~~Criar `app/` com o esqueleto do marco 0 e o Docker Compose.~~ Feito.
 2. ~~Copiar os modelos, serviços e testes do planejamento; gerar e versionar as migrações.~~ Feito.
 3. ~~Ligar o CI e confirmar os testes verdes.~~ Feito.
-4. Começar o marco 1 pelo cadastro do evento (o administrador vem primeiro, como no [roadmap](roadmap.md)).
-5. Pedir já o acesso ao sandbox do banco: é o maior risco de prazo ([estimativa](estimativa.md#riscos-que-mexem-no-número)).
+4. ~~Começar o marco 1 pelo cadastro do evento (o administrador vem primeiro, como no [roadmap](roadmap.md)).~~ Feito: o desenvolvimento da versão atual foi concluído em 21/12/2026.
+5. Pedir o acesso ao sandbox do banco e fazer a homologação: é o maior risco de prazo ([estimativa](estimativa.md#riscos-que-mexem-no-número)).
