@@ -11,6 +11,7 @@ from contas.permissoes import eventos_visiveis, exige
 from eventos.models import Evento
 from kits.servicos import _link as link_do_evento
 
+from . import desempenho as dsp
 from . import gestao, lotes
 from .models import Cupom, LoteCupons
 
@@ -157,4 +158,25 @@ def lote(request, pk):
         "codigos": [(c, lotes.ROTULOS_CSV[situacoes[c.pk]], situacoes[c.pk]) for c in pagina],
         "rotulo": gestao.ROTULOS[linha["situacao"]],
         "links": [(e, link_do_evento(e)) for e in linha["exemplo"].eventos.filter(status=Evento.Status.PUBLICADO)],
+    })
+
+
+@exige("cupons_kits")
+def desempenho(request):
+    """Desempenho por cupom (HU-137): usos pagos, ingressos, receita e desconto; CSV com os mesmos números."""
+    from django.utils import timezone
+
+    eventos = _eventos(request.user)
+    evento, origem, ordem = (request.GET.get(c, "").strip() for c in ("evento", "origem", "ordem"))
+    linhas = dsp.linhas(eventos, evento if evento.isdigit() else "", origem, ordem or "receita")
+    if request.GET.get("exportar") == "csv":
+        resposta = HttpResponse(dsp.csv_texto(linhas), content_type="text/csv; charset=utf-8")
+        resposta["Content-Disposition"] = 'attachment; filename="desempenho-dos-cupons.csv"'
+        return resposta
+    exportar = request.GET.copy()
+    exportar["exportar"] = "csv"
+    return render(request, "cupons/desempenho.html", {
+        "linhas": linhas, "totais": dsp.totais(linhas), "evento": evento, "origem": origem, "ordem": ordem or "receita",
+        "eventos": eventos.order_by("nome"), "origens": dsp.ORIGENS, "ordens": dsp.ORDENS, "menu": "cupons",
+        "exportar": exportar.urlencode(), "agora": timezone.localtime(),
     })

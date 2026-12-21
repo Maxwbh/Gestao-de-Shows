@@ -818,3 +818,8 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .faixa-barra { height: 10px; border-radius: 999px; background: var(--ms-nevoa); overflow: hidden; }
 .faixa-barra span { display: block; height: 100%; background: var(--ms-acao); }
 .faixa-n { text-align: right; }
+
+/* Código de acesso do ingresso oculto (HU-034) */
+.codigo-acesso { margin: 0 0 1rem; }
+.codigo-acesso summary { cursor: pointer; color: var(--ms-acao); }
+.codigo-acesso form { margin-top: .5rem; }

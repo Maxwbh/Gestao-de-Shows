@@ -13,6 +13,8 @@
         <div class="mais-acoes-lista">
           <a href="{% url 'eventos:basico' evento.pk %}">Editar evento</a>
           <a href="{% url 'eventos:revisar' evento.pk %}">Checklist e datas de venda</a>
+          <a href="{% url 'eventos:duplicar' evento.pk %}">Duplicar evento</a>
+          <a href="{% url 'eventos:salvar_modelo' evento.pk %}">Salvar como modelo</a>
           <a href="{% url 'cupons:novo' %}?evento={{ evento.pk }}">Novo cupom</a>
           <a href="{% url 'eventos:situacao' evento.pk %}">Status e histórico</a>
           <a href="{% url 'eventos:politica' evento.pk %}">Política do evento</a>

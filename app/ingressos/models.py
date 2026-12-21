@@ -27,6 +27,8 @@ class TipoIngresso(ModeloBase):
     venda_inicio = models.DateTimeField(null=True, blank=True)
     venda_fim = models.DateTimeField(null=True, blank=True)
     visivel = models.BooleanField(default=True)
+    # Ingresso oculto (HU-034): só aparece na página com este código, digitado ou no link ?acesso=CÓDIGO.
+    codigo_acesso = models.CharField(max_length=40, blank=True)
     ordem = models.PositiveSmallIntegerField(default=0)
     ativo = models.BooleanField(default=True)
     # Meia-entrada configurável por evento (HU-032).
@@ -49,6 +51,7 @@ class TipoIngresso(ModeloBase):
                 condition=Q(venda_fim__isnull=True) | Q(venda_inicio__isnull=True) | Q(venda_fim__gt=F("venda_inicio")),
                 name="tipo_ingresso_periodo_valido",
             ),
+            models.CheckConstraint(condition=Q(visivel=True) | ~Q(codigo_acesso=""), name="oculto_tem_codigo_de_acesso"),
         ]
 
 

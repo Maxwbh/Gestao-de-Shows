@@ -421,7 +421,7 @@ def data_e_local(request, pk):
 
 
 MAIS_OPCOES = ("descricao", "tipos_meia", "meia_regra", "meia_percentual", "meia_valor", "max_meias_por_sessao",
-               "limite_por_pedido", "periodo", "venda_inicio", "venda_fim", "visivel")
+               "limite_por_pedido", "periodo", "venda_inicio", "venda_fim", "visivel", "codigo_acesso")
 
 
 def _ler_formulario_ingresso(request, evento, tipos):
@@ -435,7 +435,7 @@ def _ler_formulario_ingresso(request, evento, tipos):
         "tipos_meia": request.POST.getlist("tipos_meia"),
         "visivel": request.POST.get("visivel", "1") == "1",
     }
-    leitura = ing.validar(evento, {**request.POST.dict(), "tipos_meia": form["tipos_meia"]})
+    leitura = ing.validar(evento, {**request.POST.dict(), "tipos_meia": form["tipos_meia"]}, editando)
     if not leitura.ok:
         return form, editando, leitura.erros, None
     tipo = ing.salvar(evento, leitura, editando)
@@ -454,11 +454,14 @@ def _autosalvar_ingresso(request, evento, tipos):
     if not request.POST.get("form_aberto"):
         return _salvo()
     editando = tipos.filter(pk=request.POST.get("editando") or None).first()
-    leitura = ing.validar(evento, {**request.POST.dict(), "tipos_meia": request.POST.getlist("tipos_meia")})
+    leitura = ing.validar(evento, {**request.POST.dict(), "tipos_meia": request.POST.getlist("tipos_meia")}, editando)
     if not leitura.ok:
         return _nao_salvo(f"Ingresso não salvo. {next(iter(leitura.erros.values()))}.".replace("..", "."))
     tipo = ing.salvar(evento, leitura, editando)
-    return _salvo({"editando": str(tipo.pk)})
+    campos = {"editando": str(tipo.pk)}
+    if tipo.codigo_acesso:
+        campos["codigo_acesso"] = tipo.codigo_acesso  # código gerado volta para o campo (HU-034)
+    return _salvo(campos)
 
 
 @exige("eventos")
@@ -1080,8 +1083,22 @@ def pagina(request, slug):
         # Link do e-mail aos titulares de kit (HU-164): o código fica preenchido no carrinho.
         request.session["codigo_cupom"] = codigo
         contexto["cupom_do_link"] = codigo
+    # Ingresso oculto (HU-034): código digitado no quadro ou no link ?acesso=CÓDIGO.
+    from ingressos.models import TipoIngresso
+
+    contexto["tem_ocultos"] = TipoIngresso.objects.filter(evento=evento, ativo=True, visivel=False).exists()
+    acesso = request.GET.get("acesso", "").strip()[:40]
+    if acesso and contexto["tem_ocultos"]:
+        liberados = carrinho.liberar_codigo(request, evento, acesso)
+        if liberados:
+            nomes = ", ".join(f"“{t.nome}”" for t in liberados)
+            contexto["acesso_ok"] = f"Código aceito: {nomes} liberado{'s' if len(liberados) > 1 else ''} para compra."
+        else:
+            contexto["acesso_erro"] = "Código não encontrado para este evento. Confira as letras e os números."
+            contexto["acesso_digitado"] = acesso
     if contexto["vendas"]["ingressos_abertos"]:
-        contexto["venda_sessoes"], contexto["venda_linhas"] = carrinho.opcoes_de_compra(evento, timezone.now())
+        contexto["venda_sessoes"], contexto["venda_linhas"] = carrinho.opcoes_de_compra(
+            evento, timezone.now(), carrinho.codigos_liberados(request, evento))
         if contexto["venda_linhas"]:
             menor = min(linha["preco"] for linha in contexto["venda_linhas"])
             contexto["a_partir"] = carrinho.brl(menor) if menor else "Gratuito"

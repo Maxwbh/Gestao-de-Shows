@@ -112,6 +112,18 @@
       <h2 id="ingressos-titulo">Ingressos</h2>
       <p class="situacao-vendas">{{ vendas.linhas|join:" · " }}</p>
       {% if cupom_do_link %}<p class="aviso">Cupom <strong>{{ cupom_do_link }}</strong>: fica preenchido no carrinho; aplique para ver o desconto.</p>{% endif %}
+      {% if acesso_ok %}<p class="aviso" role="status">{{ acesso_ok }}</p>{% endif %}
+      {% if tem_ocultos and vendas.ingressos_abertos %}
+      <details class="codigo-acesso" {% if acesso_erro %}open{% endif %}>
+        <summary>Tenho um código de acesso</summary>
+        <form method="get" class="linha-busca">
+          <label for="acesso" class="oculto">Código de acesso</label>
+          <input type="text" id="acesso" name="acesso" value="{{ acesso_digitado }}" maxlength="40" autocomplete="off" placeholder="Código de pré-venda ou fã-clube" {% if acesso_erro %}aria-invalid="true" aria-describedby="acesso-erro"{% endif %}>
+          <button class="botao-secundario">Liberar</button>
+        </form>
+        {% if acesso_erro %}<p class="erro" id="acesso-erro">{{ acesso_erro }}</p>{% endif %}
+      </details>
+      {% endif %}
       {% if venda_linhas and venda_sessoes %}
       <form method="post" action="{% url 'pedidos:adicionar' evento.slug %}" class="quadro-compra">
         {% csrf_token %}
@@ -126,7 +138,7 @@
           <legend class="rotulo">2. Quantidade</legend>
           {% for l in venda_linhas %}
           <div class="linha-qtd">
-            <label for="{{ l.campo }}">{% if l.com_nome %}{{ l.ingresso.nome }} · {% endif %}{{ l.entrada.nome }}<br><strong>{% if l.preco %}{{ l.preco_brl }}{% else %}Gratuito{% endif %}</strong></label>
+            <label for="{{ l.campo }}">{% if l.com_nome %}{{ l.ingresso.nome }} · {% endif %}{{ l.entrada.nome }}{% if l.exclusivo %} <span class="selo">Exclusivo</span>{% endif %}<br><strong>{% if l.preco %}{{ l.preco_brl }}{% else %}Gratuito{% endif %}</strong></label>
             <input type="number" id="{{ l.campo }}" name="{{ l.campo }}" min="0" max="{{ l.limite }}" value="0" inputmode="numeric"
                    data-preco="{{ l.preco|stringformat:'s' }}" data-tipo="{{ l.ingresso.pk }}" data-nome="{{ l.entrada.nome }}">
           </div>

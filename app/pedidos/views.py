@@ -57,7 +57,7 @@ def adicionar(request, slug):
             if n > 0:
                 escolhas.append((tipo, entrada, min(n, 50)))
     try:
-        n = cart.adicionar(cart.obter(request, criar=True), sessao, escolhas, agora)
+        n = cart.adicionar(cart.obter(request, criar=True), sessao, escolhas, agora, cart.codigos_liberados(request, evento))
     except cart.ForaDeVenda as erro:
         messages.error(request, str(erro))
         return redirect("pagina_evento", slug=slug)

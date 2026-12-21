@@ -3,13 +3,18 @@ from django.urls import path
 from comunicacao import views as emails
 from kits import views as kits
 
-from . import views, views_politica, views_situacao
+from . import views, views_modelos, views_politica, views_situacao
 
 app_name = "eventos"
 
 urlpatterns = [
     path("", views.lista, name="lista"),
     path("novo/", views.basico, name="novo"),
+    path("modelos/", views_modelos.modelos, name="modelos"),
+    path("modelos/<int:modelo>/usar/", views_modelos.usar_modelo, name="usar_modelo"),
+    path("modelos/<int:modelo>/excluir/", views_modelos.excluir_modelo, name="excluir_modelo"),
+    path("<int:pk>/duplicar/", views_modelos.duplicar, name="duplicar"),
+    path("<int:pk>/salvar-modelo/", views_modelos.salvar_modelo, name="salvar_modelo"),
     path("<int:pk>/assistente/1/", views.basico, name="basico"),
     path("<int:pk>/assistente/2/", views.data_e_local, name="data_e_local"),
     path("<int:pk>/assistente/3/", views.ingresso, name="ingresso"),

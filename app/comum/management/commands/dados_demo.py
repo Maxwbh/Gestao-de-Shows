@@ -115,6 +115,11 @@ class Command(BaseCommand):
         form = {**ing.formulario_do_modelo(festival, "inteira_meia"), "preco_inteira": "80,00",
                 "descricao": "Acesso a uma sessão, em qualquer lugar da plateia"}
         ing.salvar(festival, ing.validar(festival, form))
+        # Ingresso oculto (HU-034): pré-venda das famílias dos alunos, só com o código ALUNOS2026.
+        oculto = {**ing.formulario_do_modelo(festival, "inteira_meia"), "nome": "Pré-venda famílias de alunos",
+                  "preco_inteira": "60,00", "visivel": "0", "codigo_acesso": "ALUNOS2026",
+                  "descricao": "Exclusivo para as famílias dos alunos da Expressar"}
+        ing.salvar(festival, ing.validar(festival, oculto))
         imagens.enviar(festival, [
             cartaz("capa.png", "Terra do Nunca", (24, 40, 92), (88, 60, 140), 1),
             cartaz("palco.png", "Festival Expressar 2026", (12, 70, 90), (30, 130, 140), 2),

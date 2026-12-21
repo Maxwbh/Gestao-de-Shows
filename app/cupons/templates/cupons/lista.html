@@ -4,6 +4,7 @@
 <div class="cabecalho">
   <h1>Cupons</h1>
   <div class="linha-botoes">
+    <a class="botao-secundario" href="{% url 'cupons:desempenho' %}{% if evento %}?evento={{ evento }}{% endif %}">Desempenho</a>
     <a class="botao-secundario" href="{% url 'cupons:novo_lote' %}{% if evento %}?evento={{ evento }}{% endif %}">Gerar em massa</a>
     <a class="botao" href="{% url 'cupons:novo' %}{% if evento %}?evento={{ evento }}{% endif %}">Criar cupom</a>
   </div>

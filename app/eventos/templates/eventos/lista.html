@@ -3,7 +3,10 @@
 {% block conteudo %}
 <div class="cabecalho">
   <h1>Meus eventos</h1>
-  <a class="botao" href="{% url 'eventos:novo' %}">Criar evento</a>
+  <div class="linha-botoes">
+    <a class="botao-secundario" href="{% url 'eventos:modelos' %}">Criar a partir de modelo</a>
+    <a class="botao" href="{% url 'eventos:novo' %}">Criar evento</a>
+  </div>
 </div>
 <form method="get" class="filtros-eventos" role="search" aria-label="Buscar e filtrar eventos">
   <div class="campo filtro-busca"><label for="q">Evento ou local</label>

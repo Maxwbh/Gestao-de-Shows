@@ -658,6 +658,20 @@ const [base, saida] = process.argv.slice(2);
   await p.goto(base + paginaMostra.replace(/^https?:\/\/[^/]+/, ''));
   await foto('APP-90-pagina-evento-cancelado');
 
+  // Lote do produtor: duplicar (HU-014), modelo (HU-013), desempenho do cupom (HU-137) e ingresso oculto (HU-034).
+  await p.goto(`${base}/painel/eventos/${festival}/duplicar/`);
+  await foto('APP-129-duplicar-evento');
+  await p.goto(`${base}/painel/eventos/${festival}/salvar-modelo/`);
+  await p.fill('#nome', 'Festival de fim de ano');
+  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Salvar modelo")')]);
+  await foto('APP-130-modelos-de-evento');
+  await p.goto(base + '/painel/cupons/desempenho/');
+  await foto('APP-131-desempenho-dos-cupons');
+  await p.goto(`${base}/painel/eventos/${festival}/painel/`);
+  const paginaFestival = (await p.locator('a:has-text("Ver página")').getAttribute('href')).replace(/^https?:\/\/[^/]+/, '');
+  await c.goto(base + paginaFestival + '?acesso=alunos2026');
+  await tela('APP-132-ingresso-com-codigo-de-acesso');
+
   // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
   const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
   await portaria.goto(base + '/entrar/?next=/painel/eventos/');

@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import Q
 
 from cupons.models import Cupom, UsoCupom
 from cupons.servicos import CupomRecusado, calcular_desconto, usos_do_comprador, validar_para
@@ -70,14 +71,34 @@ def preco(tipo_ingresso, tipo_entrada):
     return tipo_ingresso.preco_inteira
 
 
-def motivo_fora_de_venda(sessao, tipo_ingresso, tipo_entrada, agora):
-    """None se pode vender; senão o motivo em texto."""
+def codigos_liberados(request, evento):
+    """Códigos de ingresso oculto que esta visita já digitou para o evento (HU-034)."""
+    return set(request.session.get("acessos", {}).get(str(evento.pk), []))
+
+
+def liberar_codigo(request, evento, texto):
+    """Confere o código de acesso; se abre algum ingresso oculto do evento, guarda na sessão e devolve os ingressos."""
+    from ingressos.models import TipoIngresso
+    from ingressos.servicos import normalizar_codigo_acesso
+
+    codigo = normalizar_codigo_acesso(texto)
+    tipos = list(TipoIngresso.objects.filter(evento=evento, ativo=True, visivel=False, codigo_acesso=codigo)) if codigo else []
+    if tipos:
+        acessos = request.session.get("acessos", {})
+        acessos[str(evento.pk)] = sorted(set(acessos.get(str(evento.pk), [])) | {codigo})
+        request.session["acessos"] = acessos
+    return tipos
+
+
+def motivo_fora_de_venda(sessao, tipo_ingresso, tipo_entrada, agora, codigos=()):
+    """None se pode vender; senão o motivo em texto. Oculto só com o código de acesso (HU-034)."""
     evento = sessao.evento
     if evento.status != Evento.Status.PUBLICADO:
         return "Evento indisponível"
     if not sessao.ativa or sessao.inicio <= agora:
         return "Sessão encerrada"
-    if tipo_ingresso.evento_id != evento.pk or not (tipo_ingresso.ativo and tipo_ingresso.visivel):
+    liberado = tipo_ingresso.visivel or (tipo_ingresso.codigo_acesso and tipo_ingresso.codigo_acesso in codigos)
+    if tipo_ingresso.evento_id != evento.pk or not (tipo_ingresso.ativo and liberado):
         return "Ingresso indisponível"
     if not tipo_ingresso.tipos_entrada.filter(pk=tipo_entrada.pk).exists():
         return "Tipo de entrada indisponível"
@@ -118,7 +139,7 @@ def marcar_vendas_ate(evento, sessoes):
     return sessoes
 
 
-def opcoes_de_compra(evento, agora):
+def opcoes_de_compra(evento, agora, codigos=()):
     """Quadro de ingressos da página do evento: sessões à venda e preços por tipo de entrada (B02)."""
     from ingressos.models import TipoIngresso
 
@@ -129,7 +150,8 @@ def opcoes_de_compra(evento, agora):
         s.situacao = "Esgotado" if s.disponiveis == 0 else ("Últimos ingressos" if s.disponiveis <= 20 else "Disponível")
     marcar_vendas_ate(evento, sessoes)
     linhas = []
-    tipos = list(TipoIngresso.objects.filter(evento=evento, ativo=True, visivel=True).order_by("ordem"))
+    tipos = list(TipoIngresso.objects.filter(evento=evento, ativo=True).filter(
+        Q(visivel=True) | Q(codigo_acesso__in=list(codigos))).order_by("ordem"))
     for t in tipos:
         for e in t.tipos_entrada.order_by("eh_meia_entrada", "nome"):
             valor = preco(t, e)
@@ -137,7 +159,7 @@ def opcoes_de_compra(evento, agora):
                 continue
             linhas.append({"campo": f"q-{t.pk}-{e.pk}", "ingresso": t, "entrada": e, "preco": valor,
                            "preco_brl": brl(valor), "limite": t.limite_por_pedido,
-                           "com_nome": len(tipos) > 1})
+                           "com_nome": len(tipos) > 1, "exclusivo": not t.visivel})
     return sessoes, linhas
 
 
@@ -147,14 +169,14 @@ class ForaDeVenda(Exception):
     pass
 
 
-def adicionar(carrinho, sessao, escolhas, agora):
+def adicionar(carrinho, sessao, escolhas, agora, codigos=()):
     """``escolhas``: [(tipo_ingresso, tipo_entrada, quantidade)]. Levanta ForaDeVenda com o motivo."""
     total = 0
     with transaction.atomic():
         for tipo, entrada, n in escolhas:
             if n <= 0:
                 continue
-            motivo = motivo_fora_de_venda(sessao, tipo, entrada, agora)
+            motivo = motivo_fora_de_venda(sessao, tipo, entrada, agora, codigos)
             if motivo:
                 raise ForaDeVenda(motivo)
             ja = carrinho.itens.filter(tipo_ingresso=tipo).count()
@@ -283,7 +305,8 @@ def resumo(carrinho, usuario, agora, limpar_cupons_invalidos=False):
     cupons = OrderedDict()
     for item in itens:
         valor = preco(item.tipo_ingresso, item.tipo_entrada) or Decimal("0")
-        linha = Linha(item, valor, fora_de_venda=motivo_fora_de_venda(item.sessao, item.tipo_ingresso, item.tipo_entrada, agora) or "")
+        linha = Linha(item, valor, fora_de_venda=motivo_fora_de_venda(
+            item.sessao, item.tipo_ingresso, item.tipo_entrada, agora, {item.tipo_ingresso.codigo_acesso}) or "")
         if item.codigo_cupom:
             logado = usuario is not None and usuario.is_authenticated
             cupom = _cupom(item.codigo_cupom)

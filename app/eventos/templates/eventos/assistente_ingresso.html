@@ -38,7 +38,8 @@
       {% for li in linhas %}
       <div class="item-ingresso">
         <div>
-          <strong>{{ li.tipo.nome }}</strong>{% if not li.tipo.visivel %} <span class="selo">Oculto</span>{% endif %}<br>
+          <strong>{{ li.tipo.nome }}</strong>{% if not li.tipo.visivel %} <span class="selo">Oculto · código {{ li.tipo.codigo_acesso }}</span>{% endif %}<br>
+          {% if not li.tipo.visivel and evento.slug %}<span class="apoio">Link: <code>{{ request.scheme }}://{{ request.get_host }}{% url 'pagina_evento' evento.slug %}?acesso={{ li.tipo.codigo_acesso }}</code></span><br>{% endif %}
           <span class="apoio">{% if li.tipo.preco_inteira %}Inteira R$ {{ li.preco }}{% else %}Gratuito{% endif %}{% if li.meia %} · Meia R$ {{ li.meia }} ({{ li.n_meias }} tipo{{ li.n_meias|pluralize }}){% endif %} · {{ li.tipo.quantidade_por_sessao }} por sessão · até {{ li.tipo.limite_por_pedido }} por pedido</span>
         </div>
         <div class="linha-botoes">
@@ -172,7 +173,13 @@
       <p class="rotulo">Visibilidade</p>
       <div class="linha-botoes">
         <label class="pilula"><input type="radio" name="visivel" value="1" {% if form.visivel %}checked{% endif %}> Visível na página</label>
-        <label class="pilula"><input type="radio" name="visivel" value="0" {% if not form.visivel %}checked{% endif %}> Oculto (só com link)</label>
+        <label class="pilula"><input type="radio" name="visivel" value="0" {% if not form.visivel %}checked{% endif %}> Oculto (só com código ou link)</label>
+      </div>
+      <div class="campo">
+        <label for="codigo_acesso">Código de acesso <span class="apoio">(só para o oculto)</span></label>
+        <input type="text" id="codigo_acesso" name="codigo_acesso" value="{{ form.codigo_acesso }}" maxlength="40" autocomplete="off" placeholder="Ex.: FACLUBE-2027" {% if erros.codigo_acesso %}aria-invalid="true" aria-describedby="codigo-erro"{% endif %}>
+        {% if erros.codigo_acesso %}<p class="erro" id="codigo-erro">{{ erros.codigo_acesso }}</p>{% endif %}
+        <p class="apoio">Em branco, o sistema gera um. Quem digita o código na página do evento, ou abre o link com ele, vê e compra este ingresso.</p>
       </div>
       </details>
       <div class="linha-botoes fim">

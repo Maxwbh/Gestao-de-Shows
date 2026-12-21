@@ -1,0 +1,31 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Modelos de evento — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'eventos:lista' %}">← Meus eventos</a></p>
+<div class="cabecalho"><h1>Modelos de evento</h1></div>
+<p class="apoio">Configurações prontas para eventos recorrentes: ingressos, locais e capacidade, e-mails automáticos, política e imagens. Para criar um modelo, abra o evento e use Mais ações › Salvar como modelo.</p>
+{% if modelos %}
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Modelo</th><th>O que traz</th><th>Criado</th><th><span class="oculto">Ações</span></th></tr></thead>
+  <tbody>
+  {% for m in modelos %}
+    <tr>
+      <td><strong>{{ m.nome }}</strong>{% if m.evento_origem %}<br><small class="apoio">de {{ m.evento_origem.nome }}</small>{% endif %}</td>
+      <td>{{ m.resumo|join:" · " }}</td>
+      <td>{{ m.criado_em|date:"d/m/Y H:i" }}<br><small class="apoio">{{ m.criado_por.nome|default:m.criado_por.email }}</small></td>
+      <td><div class="acoes-linha">
+        <a class="botao" href="{% url 'eventos:usar_modelo' m.pk %}">Criar evento<span class="oculto"> do modelo {{ m.nome }}</span></a>
+        <form method="post" action="{% url 'eventos:excluir_modelo' m.pk %}">{% csrf_token %}
+          <button class="botao-secundario">Excluir<span class="oculto"> {{ m.nome }}</span></button>
+        </form>
+      </div></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="vazio">Nenhum modelo ainda. Abra um evento e use Mais ações › Salvar como modelo.</p>
+{% endif %}
+{% endblock %}

@@ -4,6 +4,8 @@ Cada ingresso tem um preço só (não há lote). A meia é configurada no própr
 ingresso: tipos de meia aceitos, regra de preço e máximo por sessão (vazio =
 sem limite). O ingresso vale igual para todas as sessões do evento.
 """
+import re
+import secrets
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
@@ -42,6 +44,15 @@ def tipos_de_meia():
 def capacidade_maxima(evento):
     """Maior capacidade do evento entre os seus locais; None sem sessões."""
     return EventoLocal.objects.filter(evento=evento).aggregate(m=Max("capacidade"))["m"]
+
+
+def normalizar_codigo_acesso(texto):
+    return re.sub(r"\s+", "", (texto or "")).upper()[:40]
+
+
+def gerar_codigo_acesso():
+    """Código do ingresso oculto (HU-034): 8 caracteres sem 0/O e 1/I, fáceis de ditar."""
+    return "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(8))
 
 
 def ler_dinheiro(texto):
@@ -111,6 +122,7 @@ def formulario_vazio(evento):
         "venda_inicio": "",
         "venda_fim": "",
         "visivel": True,
+        "codigo_acesso": "",
     }
 
 
@@ -143,6 +155,7 @@ def formulario_do_ingresso(tipo):
         "venda_inicio": datas.exibir(tipo.venda_inicio, fuso),
         "venda_fim": datas.exibir(tipo.venda_fim, fuso),
         "visivel": tipo.visivel,
+        "codigo_acesso": tipo.codigo_acesso,
     }
 
 
@@ -172,7 +185,7 @@ def _data_hora(texto, fuso):
     return datas.ler_data_hora(texto, fuso)
 
 
-def validar(evento, form):
+def validar(evento, form, tipo=None):
     """Confere o formulário (strings, como vêm da tela). Erros por campo."""
     r = Leitura()
     e, d = r.erros, r.dados
@@ -234,6 +247,17 @@ def validar(evento, form):
         elif d["venda_inicio"] and d["venda_fim"] <= d["venda_inicio"]:
             e["venda_fim"] = "O fim das vendas precisa ser depois do início"
     d["visivel"] = form.get("visivel", "1") in ("1", True)
+    # Ingresso oculto (HU-034): código próprio ou gerado; visível não guarda código.
+    d["codigo_acesso"] = ""
+    if not d["visivel"]:
+        codigo = normalizar_codigo_acesso(form.get("codigo_acesso", ""))
+        if not codigo:
+            codigo = (tipo.codigo_acesso if tipo else "") or gerar_codigo_acesso()
+        if not re.fullmatch(r"[A-Z0-9-]{4,40}", codigo):
+            e["codigo_acesso"] = "Use de 4 a 40 letras, números ou hífen"
+        elif TipoIngresso.objects.filter(evento=evento, codigo_acesso=codigo).exclude(pk=getattr(tipo, "pk", None)).exists():
+            e["codigo_acesso"] = "Outro ingresso do evento já usa este código"
+        d["codigo_acesso"] = codigo
 
     # Lei 12.933/2013: só alerta se o máximo de Meias ficar abaixo de 40% (HU-032, HU-171).
     maximo, qtd = d["max_meias_por_sessao"], d["quantidade_por_sessao"]
@@ -253,6 +277,7 @@ def salvar(evento, leitura, tipo=None):
     campos = {k: d[k] for k in (
         "nome", "descricao", "preco_inteira", "tem_meia", "meia_regra", "meia_percentual", "meia_valor",
         "max_meias_por_sessao", "quantidade_por_sessao", "limite_por_pedido", "venda_inicio", "venda_fim", "visivel",
+        "codigo_acesso",
     )}
     with transaction.atomic():
         if tipo is None:

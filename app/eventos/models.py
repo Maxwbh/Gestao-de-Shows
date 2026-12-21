@@ -249,3 +249,24 @@ class AdiamentoSessao(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["adiamento", "sessao"], name="adiamento_sessao_unica")]
+
+
+class ModeloEvento(ModeloBase):
+    """Modelo de evento (HU-013): fotografia das configurações de um evento para criar os próximos.
+
+    ``dados`` guarda o mesmo conteúdo que a duplicação copia (``eventos.copia``):
+    descrição, classificação, locais e capacidades, ingressos, e-mails automáticos,
+    política própria e imagens (copiadas para ``modelos/``). Mudar o evento de
+    origem depois não muda o modelo.
+    """
+
+    nome = models.CharField(max_length=120)
+    dados = models.JSONField()
+    evento_origem = models.ForeignKey(Evento, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    criado_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        verbose_name = "modelo de evento"
+        verbose_name_plural = "modelos de evento"
+        ordering = ["nome"]
+        constraints = [models.UniqueConstraint(fields=["nome"], name="modelo_evento_nome_unico")]
