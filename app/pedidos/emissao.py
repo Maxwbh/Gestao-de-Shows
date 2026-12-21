@@ -161,6 +161,23 @@ def pdf(ingresso):
     doc = FPDF(format="A4", unit="mm")
     doc.set_title(_latin1(f"Ingresso {d['codigo']} - {d['evento']}"))
     doc.set_author("Gestão de Shows")
+    _pagina(doc, ingresso, d)
+    return bytes(doc.output())
+
+
+def pdf_varios(ingressos):
+    """Vários ingressos num PDF, um por página (lote de cortesias da entidade, HU-193)."""
+    from fpdf import FPDF
+
+    doc = FPDF(format="A4", unit="mm")
+    doc.set_title("Ingressos")
+    doc.set_author("Gestão de Shows")
+    for ingresso in ingressos:
+        _pagina(doc, ingresso, detalhes(ingresso))
+    return bytes(doc.output())
+
+
+def _pagina(doc, ingresso, d):
     doc.add_page()
     doc.set_auto_page_break(False)
     doc.set_font("Helvetica", "B", 20)
@@ -194,7 +211,6 @@ def pdf(ingresso):
     doc.set_font("Helvetica", "", 9)
     doc.multi_cell(0, 5, _latin1("Um ingresso = uma pessoa = uma entrada. Não compartilhe o QR Code: a primeira leitura vale. "
                                  "O comprovante de pagamento não serve para entrar."), new_x="LMARGIN", new_y="NEXT")
-    return bytes(doc.output())
 
 
 # --- Emissão ---

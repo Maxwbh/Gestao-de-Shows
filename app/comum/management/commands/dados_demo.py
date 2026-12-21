@@ -215,6 +215,7 @@ class Command(BaseCommand):
 
         reembolsos_demo(mostra, ana)
         emails_demo(mostra, ana)
+        incentivo_demo(festival, ana)
 
         ev.criar_evento(ana, "Festival Expressar 2027")
         self.stdout.write(self.style.SUCCESS(
@@ -267,6 +268,54 @@ def emails_demo(mostra, ana):
     agendadas.criar(mostra, lembrete, "dias_antes", 2, ana)
     agendadas.criar(mostra, lembrete, "horas_antes", 3, ana)
     agendadas.criar(mostra, agradecimento, "apos_evento", 12, ana)
+
+
+def incentivo_demo(festival, ana):
+    """Incentivo, lote B (HU-193, 195, 196): escola com lote de cortesias, medidas de acesso e uma oficina."""
+    from django.core.files.uploadedfile import SimpleUploadedFile as Arquivo
+
+    from comum.models import normalizar
+    from eventos.models import Sessao
+    from incentivo import acoes as ac
+    from incentivo import entidades as ent
+    from incentivo.models import Entidade, MedidaAcesso
+
+    if not hasattr(festival, "incentivo"):
+        return
+    sessao = Sessao.objects.filter(evento_local__evento=festival).order_by("inicio").first()
+    if sessao is None:
+        return
+    escola = Entidade.objects.create(nome="Escola Estadual Monsenhor Messias (fictícia)", tipo=Entidade.Tipo.ESCOLA_PUBLICA,
+                                     responsavel="Diretora Helena Prado", email="escola@exemplo.test", telefone="(31) 3771-0001")
+    Entidade.objects.create(nome="Associação Cultural Bairro Vivo (fictícia)", tipo=Entidade.Tipo.ENTIDADE_SOCIAL,
+                            responsavel="Rui Campos", email="bairrovivo@exemplo.test")
+    leitura = ent.ler_lote(festival, {"entidade": str(escola.pk), "sessao": str(sessao.pk), "quantidade": "30", "cota": "social"},
+                           festival.incentivo.regra_copia["cotas"], [sessao])
+    lote = ent.gerar(festival, leitura, ana)
+    for n, ingresso in enumerate(ent.ingressos(lote)[:12], start=1):
+        ingresso.participante_nome = f"Aluno(a) fictício(a) {n:02d}"
+        ingresso.save(update_fields=["participante_nome"])
+    MedidaAcesso.objects.create(evento=festival, tipo="acessibilidade", descricao="Intérprete de Libras no palco", sessao=sessao)
+    MedidaAcesso.objects.create(evento=festival, tipo="acessibilidade", descricao="Rampas e lugares reservados para cadeirantes")
+    MedidaAcesso.objects.create(evento=festival, tipo="ampliacao", descricao="Transporte gratuito para as escolas da rede pública",
+                                sessao=sessao)
+    dia = timezone.localtime(sessao.inicio, festival_fuso(festival)) - timedelta(days=7)
+    d = {"titulo": "Oficina de dança para alunos da rede pública", "data": dia.strftime("%d/%m/%Y"), "hora": "14:00",
+         "local": "Sede da Expressar", "publico_alvo": "Alunos e professores da rede pública", "vagas": "40",
+         "entidade": str(escola.pk)}
+    valores, _ = ac.validar(d, festival.fuso_horario)
+    acao = ac.salvar(festival, d, valores, ana)
+    nomes = ["Beatriz Lima", "Caio Nunes", "Davi Rocha", "Elisa Prado", "Fábio Souza", "Gabi Torres", "Hugo Alves", "Iara Melo"]
+    for nome in nomes:
+        ac.inscrever(acao, nome, normalizar(nome.split()[0]) + "@exemplo.test", "EE Monsenhor Messias (fictícia)")
+    ac.importar_csv(acao, Arquivo("lista.csv", "Joana Dias;;EE Monsenhor Messias (fictícia)\nLucas Reis;;\n".encode()))
+    ac.marcar_presenca(acao, list(acao.inscricoes.values_list("pk", flat=True)[:6]), timezone.now())
+
+
+def festival_fuso(festival):
+    from zoneinfo import ZoneInfo
+
+    return ZoneInfo(festival.fuso_horario)
 
 
 def reembolsos_demo(mostra, ana):

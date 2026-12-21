@@ -25,6 +25,7 @@
     <p class="menu-titulo">Cadastros</p>
     {% if pode_reembolsos %}<a href="{% url 'cadastros:clientes' %}" {% if menu == "clientes" %}aria-current="page"{% endif %}>{% include "icones/user-search.html" %}Clientes e pedidos</a>{% endif %}
     <a href="{% url 'cadastros:locais' %}" {% if menu == "locais" %}aria-current="page"{% endif %}>{% include "icones/map-pin.html" %}Locais</a>
+    {% if pode_eventos %}<a href="{% url 'incentivo:entidades' %}" {% if menu == "entidades" %}aria-current="page"{% endif %}>{% include "icones/school.html" %}Entidades</a>{% endif %}
     <a href="{% url 'cadastros:emails' %}" {% if menu == "emails" %}aria-current="page"{% endif %}>{% include "icones/mail.html" %}Modelos de e-mail</a>
     {% if pode_configuracoes %}
     <p class="menu-titulo">Configurações</p>

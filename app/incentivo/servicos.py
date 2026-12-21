@@ -208,6 +208,7 @@ class LinhaCota:
     preco_maximo: Decimal | None
     meta: int = 0
     realizado: int = 0
+    presentes: int = 0
     sobra_para: str = ""
 
     @property
@@ -236,6 +237,7 @@ class Plano:
     preco_medio_vendas: bool = False
     patrocinadores: list = field(default_factory=list)
     por_sessao: list = field(default_factory=list)
+    itens: list = field(default_factory=list)
 
     @property
     def meia_pct(self):
@@ -253,21 +255,40 @@ def _meta(cota, capacidade):
     return math.ceil(bruto) if cota.limite == CotaIncentivo.Limite.MINIMO else math.floor(bruto)
 
 
-def _contar(itens, sessoes, cotas, c):
-    """Soma o realizado de cada cota, a meia de estudante e as Inteiras vendidas."""
+def _presente(item):
+    from pedidos.models import Ingresso
+
+    ingresso = getattr(item, "ingresso", None)
+    return ingresso is not None and ingresso.situacao == Ingresso.Situacao.USADO
+
+
+def _somar(linha, item):
+    linha.realizado += 1
+    if _presente(item):
+        linha.presentes += 1
+
+
+def _contar(itens, sessoes, cotas, c, lotes=None):
+    """Soma o realizado (emitidos) e os presentes de cada cota, a meia de estudante e as Inteiras vendidas.
+
+    ``lotes``: {pedido_id: cota} dos lotes de cortesia das entidades (HU-193)."""
+    lotes = lotes or {}
     por_chave = {x.chave: x for x in cotas}
     exclusivas = {s.pk: s.cota_exclusiva for s in sessoes if s.cota_exclusiva in por_chave}
     meia_id = c.get("tipo_meia_estudante_id")
     meias, vendidos, inteiras = 0, 0, []
     for item in itens:
         if item.sessao_id in exclusivas:
-            por_chave[exclusivas[item.sessao_id]].realizado += 1
+            _somar(por_chave[exclusivas[item.sessao_id]], item)
             continue
-        cotas_do_item = {u.cupom.cota_incentivo for u in item.usos_cupom.all() if u.situacao != "devolvido"}
         if item.valor_final == 0:
+            if lotes.get(item.pedido_id) in por_chave:
+                _somar(por_chave[lotes[item.pedido_id]], item)
+                continue
+            cotas_do_item = {u.cupom.cota_incentivo for u in item.usos_cupom.all() if u.situacao != "devolvido"}
             for chave in cotas_do_item:
                 if chave in por_chave and por_chave[chave].tipo == CotaIncentivo.Tipo.GRATUITA:
-                    por_chave[chave].realizado += 1
+                    _somar(por_chave[chave], item)
                     break
             continue
         vendidos += 1
@@ -277,7 +298,7 @@ def _contar(itens, sessoes, cotas, c):
             inteiras.append(item.preco_unitario)
         for x in cotas:
             if x.tipo == CotaIncentivo.Tipo.PRECO_MAXIMO and x.preco_maximo is not None and item.valor_final <= x.preco_maximo:
-                x.realizado += 1
+                _somar(x, item)
     return meias, vendidos, inteiras
 
 
@@ -297,8 +318,11 @@ def plano(evento, sessao=None):
         x.meta = _meta(x, p.capacidade)
     itens = list(ItemPedido.objects.filter(tipo=ItemPedido.Tipo.INGRESSO, situacao=ItemPedido.Situacao.ATIVO,
                                            sessao__in=sessoes, pedido__situacao__in=PAGOS)
-                 .select_related("tipo_entrada").prefetch_related("usos_cupom__cupom"))
-    p.meias_estudante, p.vendidos, inteiras = _contar(itens, sessoes, p.cotas, c)
+                 .select_related("tipo_entrada", "ingresso").prefetch_related("usos_cupom__cupom"))
+    from .entidades import cota_dos_lotes
+
+    p.itens = itens
+    p.meias_estudante, p.vendidos, inteiras = _contar(itens, sessoes, p.cotas, c, cota_dos_lotes(evento))
     p.meia_min = Decimal(c["meia_estudante_min"]) if c.get("meia_estudante_min") else None
     p.preco_medio_max = Decimal(c["preco_medio_inteiro_max"]) if c.get("preco_medio_inteiro_max") else None
     if inteiras:

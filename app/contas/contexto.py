@@ -6,4 +6,5 @@ def permissoes(request):
     usuario = getattr(request, "user", None)
     if not (usuario and usuario.is_authenticated):
         return {}
-    return {"pode_configuracoes": pode(usuario, "configuracoes"), "pode_reembolsos": pode(usuario, "participantes")}
+    return {"pode_configuracoes": pode(usuario, "configuracoes"), "pode_reembolsos": pode(usuario, "participantes"),
+            "pode_eventos": pode(usuario, "eventos")}

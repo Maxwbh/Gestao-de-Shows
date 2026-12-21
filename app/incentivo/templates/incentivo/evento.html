@@ -2,6 +2,7 @@
 {% block titulo %}Incentivo — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="incentivo" %}
+{% include "incentivo/_sub.html" with sub="plano" %}
 
 {% if confirmar_desmarcar %}
 <section class="cartao-secao aviso aviso-warning" role="alert">

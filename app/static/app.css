@@ -833,3 +833,5 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .marcas-incentivo img { max-height: 48px; max-width: 160px; object-fit: contain; }
 .credito-incentivo { font-size: .9em; color: var(--ms-apoio); }
 .classificacao-destaque { display: inline-block; font-weight: 700; padding: 4px 10px; border: 2px solid var(--ms-tinta); border-radius: 6px; }
+.lista-medidas { list-style: none; padding: 0; margin: 0 0 12px; }
+.lista-medidas li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--ms-linha); }

@@ -28,6 +28,7 @@ class ModeloEmail(ModeloBase):
         PARCELA_EM_ATRASO = "parcela_atraso", "Parcela do Pix Automático em atraso"
         CORTESIA = "cortesia", "Cortesia"
         CONVITE_EQUIPE = "convite_equipe", "Convite da equipe"
+        PRAZO_PRESTACAO = "prazo_prestacao", "Prazo da prestação de contas (incentivo)"
         PERSONALIZADO = "personalizado", "Personalizado"
 
     codigo = models.CharField(max_length=30, choices=Codigo.choices)

@@ -679,6 +679,20 @@ const [base, saida] = process.argv.slice(2);
   await foto('APP-134-regra-lei-rouanet');
   await p.goto(`${base}/painel/incentivo/eventos/${festival}/`);
   await foto('APP-135-evento-incentivado-e-plano');
+  // Incentivo, lote B (HU-193, HU-195, HU-196): lotes das entidades, página da entidade, ação formativa e relatório.
+  await p.goto(`${base}/painel/incentivo/eventos/${festival}/entidades/`);
+  await foto('APP-137-cortesias-para-entidades');
+  await p.click('td a:has-text("Abrir")');
+  await foto('APP-138-lote-da-entidade');
+  await c.goto(base + (await p.inputValue('#link-entidade')).replace(/^https?:\/\/[^/]+/, ''));
+  await tela('APP-139-ingressos-da-entidade');
+  await p.goto(`${base}/painel/incentivo/eventos/${festival}/acoes/`);
+  await p.click('td a:has-text("Abrir")');
+  await foto('APP-140-acao-formativa-e-presenca');
+  await c.goto(base + (await p.inputValue('#link-inscricao')).replace(/^https?:\/\/[^/]+/, ''));
+  await tela('APP-141-inscricao-na-acao');
+  await p.goto(`${base}/painel/incentivo/eventos/${festival}/relatorio/`);
+  await foto('APP-142-relatorio-de-democratizacao');
 
   // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
   const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();

@@ -4,6 +4,12 @@
 
 **Como** produtor, **quero** um relatório final do evento incentivado, **para** anexar ao relatório de execução do objeto no Salic ou no sistema da lei.
 
+<!-- app -->
+**Na aplicação** (21/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): relatório por sessão e no total com gratuitos, meias, preço médio e público pelo check-in, lotes das entidades, medidas de acessibilidade e de ampliação com foto privada, ações formativas e prazo da prestação de contas com avisos por e-mail; PDF e CSV. Os borderôs e comprovantes ficam em links, não embutidos.
+
+<a href="../../../imagens/aplicacao/APP-142-relatorio-de-democratizacao.png"><img src="../../../imagens/aplicacao/APP-142-relatorio-de-democratizacao.png" alt="Relatório de democratização de acesso" width="720"></a>
+<!-- /app -->
+
 **Critérios de aceite**
 - Por sessão e no total, o relatório mostra:
   - cada cota com meta e realizado (emitidos e presentes);

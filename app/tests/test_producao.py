@@ -53,7 +53,7 @@ class MidiaNoCaddy(SimpleTestCase):
 
     def test_todo_arquivo_enviado_e_publico_ou_privado_por_decisao(self):
         """Campo de arquivo novo precisa entrar numa das listas: público (Caddy) ou só pela view."""
-        privadas = {"ingressos", "lgpd", "reembolsos"}
+        privadas = {"ingressos", "lgpd", "prestacao", "reembolsos"}
         pastas = set()
         for modelo in apps.get_models():
             for campo in modelo._meta.get_fields():

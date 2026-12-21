@@ -150,6 +150,8 @@ CELERY_BEAT_SCHEDULE = {
     # Devoluções de Pix em processamento (HU-082).
     "agendar-parcelas-pix-automatico": {"task": "pagamentos.tasks.agendar_parcelas_pix", "schedule": 3600.0},
     "retomar-devolucoes-pix": {"task": "financeiro.tasks.retomar_devolucoes_pix", "schedule": 300.0},
+    # Prazo da prestação de contas dos eventos incentivados: avisos 15 e 5 dias antes (HU-195).
+    "avisar-prazos-incentivo": {"task": "incentivo.tasks.avisar_prazos", "schedule": 3600.0},
 }
 
 # Endereço público, para os links dos e-mails (o worker não tem a requisição).

@@ -54,6 +54,9 @@ VARIAVEIS = {
     "validade": ("Até quando vale (pagamento ou convite)", "22/12/2026 18:00"),
     "codigo_antigo": ("Código do cupom substituído", "KITFAM-A3F8L"),
     "usos": ("Usos do cupom novo", "3 usos"),
+    "lei": ("Lei de incentivo do evento", "Lei Rouanet (IN MinC nº 29/2026)"),
+    "projeto": ("Número do projeto incentivado", "Pronac 26-0042"),
+    "dias": ("Dias até o fim do prazo", "15"),
 }
 
 
@@ -63,6 +66,7 @@ def _padroes():
     from cupons.cortesias import MODELO as CORTESIA
     from eventos.situacao import MODELOS as SITUACAO
     from financeiro.reembolsos import MODELOS as REEMBOLSO
+    from incentivo.relatorio import MODELO_PRAZO
     from kits.regerar import MODELO as REGERADO
     from kits.servicos import MODELO_CUPONS, MODELO_DEFINIDO
     from pedidos.emissao import MODELO_CONFIRMACAO
@@ -92,6 +96,7 @@ def _padroes():
         C.PARCELA_EM_ATRASO: MODELO_PARCELA_ATRASO,
         C.CORTESIA: CORTESIA,
         C.CONVITE_EQUIPE: MODELO_CONVITE,
+        C.PRAZO_PRESTACAO: MODELO_PRAZO,
     }
 
 
@@ -117,6 +122,7 @@ VARIAVEIS_DO_TIPO = {
     C.PARCELA_EM_ATRASO: ["nome", "evento", "pedido", "parcela", "valor", "vencimento", "link"],
     C.CORTESIA: ["nome", "evento", "sessoes", "codigo", "link"],
     C.CONVITE_EQUIPE: ["nome", "quem", "perfil", "eventos", "link", "validade"],
+    C.PRAZO_PRESTACAO: ["evento", "lei", "projeto", "prazo", "dias", "link"],
     C.PERSONALIZADO: AGENDADA,
 }
 QUANDO = {
@@ -139,6 +145,7 @@ QUANDO = {
     C.PARCELA_EM_ATRASO: "Quando uma parcela do Pix Automático do kit não é paga depois das tentativas do banco.",
     C.CORTESIA: "Ao emitir ou reenviar uma cortesia.",
     C.CONVITE_EQUIPE: "Ao convidar ou reenviar o convite da equipe.",
+    C.PRAZO_PRESTACAO: "Antes do fim do prazo da prestação de contas do evento incentivado (padrão: 15 e 5 dias), para a produtora.",
     C.PERSONALIZADO: "Nas comunicações agendadas dos eventos que o escolherem.",
 }
 

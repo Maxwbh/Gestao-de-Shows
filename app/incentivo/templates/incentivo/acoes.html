@@ -1,0 +1,35 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Ações formativas — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="incentivo" %}
+{% include "incentivo/_sub.html" %}
+
+<section class="cartao-secao">
+  <h2>Ações formativas</h2>
+  <p class="apoio">Oficinas, ensaios abertos e palestras gratuitas, a contrapartida exigida em projetos com bilheteria.</p>
+  <p>Meta da regra: <strong>{% if resumo.meta is not None %}{{ resumo.meta }} pessoas{% else %}—{% endif %}</strong> · Presentes: <strong>{{ resumo.presentes }}</strong> · Inscritos: {{ resumo.inscritos }} {% if resumo.ok %}<span class="selo selo-publicado">Ok</span>{% else %}<span class="selo selo-alerta">Abaixo da meta</span>{% endif %}</p>
+  {% if resumo.linhas %}
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <thead><tr><th>Ação</th><th>Data e hora</th><th>Local</th><th class="num">Vagas</th><th class="num">Inscritos</th><th class="num">Presentes</th><th><span class="oculto">Ações</span></th></tr></thead>
+    <tbody>
+    {% for li in resumo.linhas %}
+      <tr><td><strong>{{ li.acao.titulo }}</strong>{% if li.acao.entidade %}<br><small class="apoio">{{ li.acao.entidade.nome }}</small>{% endif %}</td><td>{{ li.acao.inicio|date:"d/m/Y H:i" }}</td><td>{{ li.acao.local }}</td>
+        <td class="num">{{ li.acao.vagas }}</td><td class="num">{{ li.inscritos }}</td><td class="num">{{ li.presentes }}</td>
+        <td><a class="botao-secundario" href="{% url 'incentivo:acao' li.acao.pk %}">Abrir<span class="oculto"> {{ li.acao.titulo }}</span></a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="vazio">Nenhuma ação cadastrada.</p>{% endif %}
+</section>
+
+<section class="cartao-secao">
+  <h2>Nova ação formativa</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "incentivo/_acao_campos.html" %}
+    <div class="linha-botoes fim"><button class="botao">Criar ação</button></div>
+  </form>
+</section>
+{% endblock %}

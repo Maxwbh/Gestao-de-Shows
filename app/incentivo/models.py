@@ -95,6 +95,8 @@ class EventoIncentivado(ModeloBase):
     numero_projeto = models.CharField(max_length=40, blank=True, help_text="Ex.: Pronac")
     proponente = models.CharField(max_length=160, blank=True)
     marcado_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, related_name="+")
+    # Avisos por e-mail antes do fim do prazo da prestação de contas (HU-195), em dias.
+    avisos_prazo = models.CharField(max_length=20, default="15,5")
 
     class Meta:
         verbose_name = "evento incentivado"
@@ -108,3 +110,108 @@ class Patrocinador(ModeloBase):
 
     class Meta:
         ordering = ["pk"]
+
+
+# --- Lote B: entidades, lotes de cortesia, relatório e ações formativas (HU-193, HU-195, HU-196) ---
+
+class Entidade(CadastroBase):
+    """Escola ou entidade que recebe cortesias e ações formativas (HU-193)."""
+
+    class Tipo(models.TextChoices):
+        ESCOLA_PUBLICA = "escola_publica", "Escola pública"
+        ENTIDADE_SOCIAL = "entidade_social", "Entidade social"
+        OUTRA = "outra", "Outra"
+
+    cnpj = models.CharField(max_length=14, blank=True)
+    tipo = models.CharField(max_length=20, choices=Tipo.choices, default=Tipo.ESCOLA_PUBLICA)
+    responsavel = models.CharField(max_length=150, blank=True)
+    email = models.EmailField(blank=True)
+    telefone = models.CharField(max_length=20, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["nome_normalizado"], name="entidade_nome_unico")]
+
+
+class LoteCortesia(ModeloBase):
+    """Lote de cortesias de uma entidade numa sessão (HU-193): um pedido sem cobrança com os ingressos."""
+
+    class Situacao(models.TextChoices):
+        ATIVO = "ativo", "Ativo"
+        CANCELADO = "cancelado", "Cancelado"
+
+    evento = models.ForeignKey("eventos.Evento", on_delete=models.CASCADE, related_name="lotes_cortesia")
+    entidade = models.ForeignKey(Entidade, on_delete=models.PROTECT, related_name="lotes")
+    sessao = models.ForeignKey("eventos.Sessao", on_delete=models.PROTECT, related_name="+")
+    quantidade = models.PositiveIntegerField()
+    cota = models.CharField(max_length=40, blank=True)
+    pedido = models.OneToOneField("pedidos.Pedido", on_delete=models.PROTECT, related_name="lote_cortesia")
+    situacao = models.CharField(max_length=10, choices=Situacao.choices, default=Situacao.ATIVO)
+    liberados = models.PositiveIntegerField(default=0, help_text="Ingressos sem uso liberados para redistribuir")
+    redistribuido_de = models.ForeignKey("self", on_delete=models.PROTECT, null=True, blank=True, related_name="redistribuicoes")
+    criado_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        ordering = ["-criado_em"]
+        constraints = [models.CheckConstraint(condition=Q(quantidade__gte=1), name="lote_cortesia_quantidade")]
+
+    @property
+    def nome_cota(self):
+        """Nome da cota na cópia da regra do evento; a chave, se a cota não estiver mais lá."""
+        if not self.cota:
+            return ""
+        inc = getattr(self.evento, "incentivo", None)
+        cotas = inc.regra_copia.get("cotas", []) if inc else []
+        return next((c["nome"] for c in cotas if c["chave"] == self.cota), self.cota)
+
+
+class MedidaAcesso(ModeloBase):
+    """Medida de acessibilidade ou de ampliação de acesso registrada pelo produtor (HU-195)."""
+
+    class Tipo(models.TextChoices):
+        ACESSIBILIDADE = "acessibilidade", "Acessibilidade"
+        AMPLIACAO = "ampliacao", "Ampliação de acesso"
+
+    evento = models.ForeignKey("eventos.Evento", on_delete=models.CASCADE, related_name="medidas_acesso")
+    tipo = models.CharField(max_length=15, choices=Tipo.choices)
+    descricao = models.CharField(max_length=300)
+    sessao = models.ForeignKey("eventos.Sessao", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    # Privada: só pela view do painel (pode ter pessoas na foto).
+    foto = models.ImageField(upload_to="prestacao/", blank=True)
+
+    class Meta:
+        ordering = ["tipo", "pk"]
+
+
+class AcaoFormativa(ModeloBase):
+    """Oficina, ensaio aberto ou palestra gratuita (HU-196), com inscrição por link ou CSV."""
+
+    evento = models.ForeignKey("eventos.Evento", on_delete=models.CASCADE, related_name="acoes_formativas")
+    titulo = models.CharField(max_length=160)
+    inicio = models.DateTimeField()
+    local = models.CharField(max_length=200)
+    publico_alvo = models.CharField(max_length=200, blank=True)
+    vagas = models.PositiveIntegerField()
+    entidade = models.ForeignKey(Entidade, on_delete=models.PROTECT, null=True, blank=True, related_name="acoes")
+    inscricao_aberta = models.BooleanField(default=True)
+    foto = models.ImageField(upload_to="prestacao/", blank=True)
+
+    class Meta:
+        ordering = ["inicio", "pk"]
+
+
+class InscricaoAcao(ModeloBase):
+    class Origem(models.TextChoices):
+        LINK = "link", "Link"
+        CSV = "csv", "Lista importada"
+        PAINEL = "painel", "Painel"
+
+    acao = models.ForeignKey(AcaoFormativa, on_delete=models.CASCADE, related_name="inscricoes")
+    nome = models.CharField(max_length=150)
+    email = models.EmailField(blank=True)
+    escola = models.CharField(max_length=160, blank=True)
+    origem = models.CharField(max_length=6, choices=Origem.choices, default=Origem.LINK)
+    presente_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["nome", "pk"]
+        constraints = [models.UniqueConstraint(fields=["acao", "email"], condition=~Q(email=""), name="inscricao_email_unico")]

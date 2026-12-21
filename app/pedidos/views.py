@@ -377,7 +377,8 @@ def meus_ingressos(request):
     agora = timezone.now()
     api = obter_api()
     andamento, grupos = [], {}
-    for p in Pedido.objects.filter(comprador=request.user, tipo=Pedido.Tipo.INGRESSOS).exclude(
+    # Lotes de cortesia das entidades (HU-193) ficam no painel, não nos ingressos de quem emitiu.
+    for p in Pedido.objects.filter(comprador=request.user, tipo=Pedido.Tipo.INGRESSOS, lote_cortesia__isnull=True).exclude(
             situacao=Pedido.Situacao.CANCELADO).order_by("-criado_em")[:50]:
         compra.atualizar(p, agora, api)
         if p.situacao == Pedido.Situacao.EXPIRADO:

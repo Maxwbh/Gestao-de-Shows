@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Cortesias de {{ lote.entidade.nome }} — {{ lote.evento.nome }}{% endblock %}
+{% block conteudo %}
+<article class="cartao-secao">
+  <h1>{{ lote.evento.nome }}</h1>
+  <p><strong>Cortesias para {{ lote.entidade.nome }}</strong><br>Sessão de {{ sessao }} · {{ lote.sessao.evento_local.local.nome }}</p>
+  <p class="apoio">Cada ingresso vale para uma pessoa e tem QR Code para a entrada. Baixe o PDF para imprimir ou abra cada ingresso pelo link. Se quiser, preencha o nome de cada beneficiário: ele aparece no ingresso.</p>
+  <p><a class="botao botao-largo" href="?pdf=1">Baixar o PDF com todos os ingressos</a></p>
+  {% if linhas %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="tabela-rolagem">
+    <table class="tabela tabela-form">
+      <thead><tr><th>Ingresso</th><th>Nome do beneficiário (opcional)</th></tr></thead>
+      <tbody>
+      {% for li in linhas %}
+        <tr><td><a href="{{ li.link }}" target="_blank" rel="noopener"><code>{{ li.ing.codigo_curto }}</code><span class="oculto"> (abre em nova aba)</span></a>{% if li.ing.situacao == "usado" %} <span class="selo selo-publicado">Presente</span>{% endif %}</td>
+          <td><label class="oculto" for="nome-{{ li.ing.pk }}">Nome do beneficiário do ingresso {{ li.ing.codigo_curto }}</label><input id="nome-{{ li.ing.pk }}" name="nome-{{ li.ing.pk }}" value="{{ li.nome }}" maxlength="150" autocomplete="off"></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <div class="linha-botoes fim"><button class="botao">Salvar nomes</button></div>
+  </form>
+  {% else %}<p class="vazio">Este lote não tem ingressos válidos.</p>{% endif %}
+</article>
+{% endblock %}
