@@ -3,7 +3,7 @@
 {% block conteudo %}
 <p><a href="{% url 'configuracoes:equipe' %}">← Equipe</a></p>
 <h1>Convidar pessoa</h1>
-<p class="apoio">A pessoa recebe um e-mail com o link para criar a senha (ou usar a conta que já tem) e entrar na equipe. O link vale por 7 dias.</p>
+<p class="apoio">O convite chega por e-mail e vale por 7 dias.</p>
 <form method="post" novalidate>
   {% csrf_token %}
   <div class="cartao">

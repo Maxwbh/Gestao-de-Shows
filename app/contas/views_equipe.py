@@ -35,7 +35,7 @@ def lista(request):
 
 @exige("configuracoes")
 def convidar(request):
-    d, erros = equipe.Leitura(perfil=Perfil.PRODUTOR), {}
+    d, erros = equipe.Leitura(), {}
     if request.method == "POST":
         d = equipe.validar_convite(equipe.ler(request.POST, _eventos()))
         erros = d.erros
@@ -51,6 +51,7 @@ def convidar(request):
 def membro(request, pk):
     m = get_object_or_404(MembroEquipe.objects.select_related("usuario"), pk=pk)
     d = equipe.Leitura(nome=m.usuario.nome, email=m.usuario.email, perfil=m.perfil, eventos=list(m.eventos_permitidos.all()))
+    d.todos = not d.eventos and d.perfil != Perfil.PORTARIA
     erros = {}
     if request.method == "POST":
         acao = request.POST.get("acao")

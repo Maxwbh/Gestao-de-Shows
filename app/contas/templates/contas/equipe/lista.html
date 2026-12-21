@@ -5,7 +5,7 @@
   <h1>Equipe</h1>
   <a class="botao" href="{% url 'configuracoes:equipe_convidar' %}">Convidar pessoa</a>
 </div>
-<p class="apoio">Quem trabalha no painel e na portaria. O perfil define o que cada pessoa vê e faz; a mudança vale no próximo clique. Ninguém é excluído: suspender corta o acesso e mantém o histórico.</p>
+<p class="apoio">Busque pelo e-mail antes de convidar. Use Editar para mudar o perfil ou suspender o acesso.</p>
 <p class="apoio">{{ totais.ativo }} ativo{{ totais.ativo|pluralize }} · {{ totais.convidado }} convite{{ totais.convidado|pluralize }} pendente{{ totais.convidado|pluralize }}{% if totais.expirado %} · {{ totais.expirado }} convite{{ totais.expirado|pluralize }} expirado{{ totais.expirado|pluralize }}{% endif %}{% if totais.suspenso %} · {{ totais.suspenso }} suspenso{{ totais.suspenso|pluralize }}{% endif %}</p>
 <form method="get" class="filtros-participantes" role="search">
   <div class="campo campo-busca">

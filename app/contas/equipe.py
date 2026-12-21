@@ -26,11 +26,11 @@ VALIDADE = timedelta(days=7)
 FUSO = "America/Sao_Paulo"
 
 DESCRICOES = {
-    Perfil.ADMINISTRADOR: "Tudo, inclusive configurações, conta de recebimento e equipe",
-    Perfil.PRODUTOR: "Eventos, cadastros, cupons, kits, participantes e check-in",
-    Perfil.FINANCEIRO: "Financeiro e reembolsos; consulta participantes e exporta dados",
-    Perfil.PORTARIA: "Só o check-in dos eventos atribuídos",
-    Perfil.BILHETERIA: "Só a venda presencial na bilheteria dos eventos permitidos",
+    Perfil.ADMINISTRADOR: "Configura o sistema, gerencia a equipe e tem acesso a todas as áreas",
+    Perfil.PRODUTOR: "Gerencia eventos, kits, cupons, cadastros e operação na entrada",
+    Perfil.FINANCEIRO: "Confere pagamentos, reembolsos e pedidos",
+    Perfil.PORTARIA: "Confere ingressos e registra entradas",
+    Perfil.BILHETERIA: "Vende ingressos na entrada do evento",
 }
 SITUACOES = [("", "Todas"), ("convidado", "Convidado"), ("expirado", "Convite expirado"), ("ativo", "Ativo"),
              ("suspenso", "Suspenso")]
@@ -112,6 +112,7 @@ class Leitura:
     email: str = ""
     perfil: str = ""
     eventos: list = field(default_factory=list)
+    todos: bool = False
 
     @property
     def ok(self):
@@ -132,8 +133,16 @@ def ler(post, eventos_qs, com_contato=True):
         d.erros["perfil"] = "Escolha o perfil"
     ids = [int(x) for x in post.getlist("eventos") if x.isdecimal()]
     d.eventos = list(eventos_qs.filter(pk__in=ids).order_by("nome"))
-    if d.perfil == Perfil.PORTARIA and not d.eventos:
-        d.erros["eventos"] = "A Portaria precisa de ao menos um evento"
+    d.todos = post.get("todos") == "1"
+    if d.perfil == Perfil.PORTARIA and (d.todos or not d.eventos):
+        d.todos = False
+        d.erros["eventos"] = "A Portaria precisa de ao menos um evento. Selecione os eventos permitidos."
+    elif d.todos and ids:
+        d.erros["eventos"] = "Escolha todos os eventos ou marque eventos específicos."
+    elif len(set(ids)) != len(d.eventos):
+        d.erros["eventos"] = "Um evento ficou indisponível. Confira a seleção."
+    elif "escolher_eventos" in post and not d.todos and not d.eventos:
+        d.erros["eventos"] = "Marque um evento ou escolha Todos os eventos."
     return d
 
 

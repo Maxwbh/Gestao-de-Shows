@@ -31,6 +31,20 @@ class ComEquipe(Base):
         return re.search(r"http://testserver(/convite/\S+/)", mail.outbox[indice].body).group(1)
 
 
+class EscolhaDeAcesso(ComEquipe):
+    def test_convite_exige_escolha_explicita(self):
+        dados = {"perfil": "produtor", "eventos": [], "escolher_eventos": "1"}
+        self.assertContains(self.convidar(**dados), "Marque um evento")
+        self.assertFalse(ConviteEquipe.objects.exists())
+        self.assertEqual(self.convidar(todos="1", **dados).status_code, 302)
+        self.assertFalse(ConviteEquipe.objects.get().eventos_permitidos.exists())
+
+    def test_portaria_e_selecao_conflitante(self):
+        self.assertContains(self.convidar(todos="1"), "A Portaria precisa")
+        self.assertContains(self.convidar(perfil="produtor", todos="1"), "Escolha todos os eventos ou")
+        self.assertFalse(ConviteEquipe.objects.exists())
+
+
 class Lista(ComEquipe):
     def test_so_o_administrador(self):
         self.client.force_login(membro("paulo@expressar.test", Perfil.PRODUTOR))

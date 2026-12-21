@@ -92,40 +92,39 @@ O aviso aparece a partir de 30 dias antes do vencimento do certificado.
 
 ## 5. Equipe
 
-`Configurações › Equipe` lista quem está na equipe e os convites pendentes.
+Em **Configurações › Equipe**, busque o e-mail da pessoa. Se já estiver na lista, use **Editar**. Para um convite pendente ou expirado, use **Reenviar**.
 
-![Equipe](../imagens/aplicacao/APP-73-equipe.png)
+### Qual perfil escolher?
+
+| Se a pessoa precisa… | Escolha |
+|---|---|
+| Configurar o sistema, a conta de recebimento e os acessos | **Administrador** |
+| Organizar eventos, ingressos, kits e cupons | **Produtor** |
+| Conferir pagamentos, pedidos e reembolsos | **Financeiro** |
+| Validar ingressos na entrada | **Portaria** |
+| Vender ingressos presencialmente | **Bilheteria** |
 
 ### Convidar uma pessoa
 
-Busque o e-mail na lista antes de convidar. Se houver um convite pendente ou expirado, use **Reenviar**. Se a pessoa estiver suspensa, confira o acesso em **Editar**.
+1. Clique em **Convidar pessoa** e informe nome e e-mail.
+2. Escolha um perfil. Marque os eventos permitidos ou **Todos os eventos**. Para **Portaria**, selecione pelo menos um evento específico.
+3. Confira o resumo do acesso e clique em **Enviar convite**.
 
-1. `Convidar pessoa`: nome, e-mail e perfil.
-2. Confira **Eventos permitidos**. Para **Portaria**, marque pelo menos um evento. Nos demais perfis, deixar tudo desmarcado permite acesso a **todos os eventos**. Para restringir, selecione os eventos autorizados.
-3. Confira o destinatário e clique em **Enviar convite**. O e-mail leva um link de uso único, válido por **7 dias**. `Reenviar` gera um link novo; `Cancelar convite` desativa o link.
+O link vale por **7 dias** e pode ser usado uma vez. A pessoa entra com a conta existente ou cria uma senha. **Reenviar** gera um novo link. **Cancelar convite** invalida o convite.
 
-![Convidar pessoa](../imagens/aplicacao/APP-74-convidar.png)
-
-Quem recebe o convite abre o link e usa a conta existente ou cria uma senha. O sistema abre a tela do perfil atribuído.
-
-![Aceitar convite](../imagens/aplicacao/APP-76-aceitar-convite.png)
+![Convite para a Portaria com um evento selecionado](../imagens/manuais/ADM-74-convidar.png)
 
 ### Alterar ou suspender o acesso
 
-`Editar` troca o perfil e os eventos (vale no próximo clique) e tem `Suspender acesso` e `Reativar acesso`. Ninguém é excluído: suspender corta o acesso e mantém o histórico. Antes de suspender ou trocar o perfil do último Administrador ativo, habilite outro Administrador.
+| O que fazer | Na lista da equipe, abra **Editar** e… |
+|---|---|
+| Trocar perfil ou eventos | Ajuste a seleção e clique em **Salvar acesso**. A mudança vale no próximo clique. |
+| Suspender | Clique em **Suspender acesso**. O histórico fica preservado. |
+| Reativar | Confira o perfil e os eventos salvos. Se precisar alterá-los, salve primeiro. Depois clique em **Reativar acesso**. |
 
-![Editar acesso](../imagens/aplicacao/APP-75-membro-equipe.png)
+Mantenha pelo menos um Administrador ativo. Para organizar a entrada, consulte o [manual do Produtor](produtor.md#10-portaria-do-evento).
 
-### Exemplo de equipe
-
-| Pessoa | Perfil | Eventos |
-|---|---|---|
-| Paulo | Produtor | Todos |
-| Fabiana | Financeiro | Todos |
-| Eva e Bruno | Portaria | Festival Expressar |
-| Caio | Bilheteria | Todos |
-
-A equipe da portaria de cada evento é montada pelo Produtor, na aba Portaria do evento (veja o [manual do Produtor](produtor.md#10-portaria-do-evento)).
+![Perfil, eventos permitidos e situação do acesso](../imagens/manuais/ADM-75-membro-equipe.png)
 
 ## 6. Regras de venda
 
