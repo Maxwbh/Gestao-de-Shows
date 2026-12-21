@@ -148,7 +148,7 @@ Marque cada caso na [tabela de resultados](#4-resultados). "Painel" é a área d
 
 ## 4. Resultados
 
-Copie a tabela, preencha e guarde junto com a data e a versão (`VERSAO` no `.env`).
+Preencha a [planilha de homologação](https://claude.ai/artifact/292WeVpiW76JPodA4pRd7g): tem os 48 casos, a Situação em lista (Não testado / Ok / Falhou), os 7 critérios do marco e o resumo "Pronta para produção". Ela é privada; compartilhe com quem vai testar pelo botão de compartilhar. Sem acesso a ela, copie a tabela abaixo, preencha e guarde junto com a data e a versão (`VERSAO` no `.env`).
 
 | Caso | Situação (Ok / Falhou / Não testado) | Data | Quem | Observação |
 |---|---|---|---|---|
