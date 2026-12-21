@@ -2,6 +2,8 @@
 
 [Índice das HUs](../README.md) · [EP07 — Área do Participante](README.md)
 
+> **Versão futura, sem previsão de lançamento** (decisão de 21/12/2026): o lote de LGPD fica para o futuro, sem montar agora. Veja o [roadmap](../../roadmap.md#versão-futura-sem-previsão-de-lançamento).
+
 **Como** usuário, **quero** baixar meus dados e solicitar exclusão da conta, **para** exercer meus direitos pela LGPD.
 
 <!-- telas-adm -->

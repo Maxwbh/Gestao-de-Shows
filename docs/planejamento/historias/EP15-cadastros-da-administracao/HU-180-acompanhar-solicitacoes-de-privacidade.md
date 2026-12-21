@@ -2,6 +2,8 @@
 
 [Índice das HUs](../README.md) · [EP15 — Cadastros da administração](README.md)
 
+> **Versão futura, sem previsão de lançamento** (decisão de 21/12/2026): o lote de LGPD fica para o futuro, sem montar agora. Veja o [roadmap](../../roadmap.md#versão-futura-sem-previsão-de-lançamento).
+
 **Como** responsável pelos dados da produtora, **quero** registrar e acompanhar solicitações de titulares, **para** executar o atendimento com rastreabilidade.
 
 <!-- telas -->

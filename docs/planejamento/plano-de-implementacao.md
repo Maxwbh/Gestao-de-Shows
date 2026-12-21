@@ -190,6 +190,8 @@ Check-in por QR e manual ([HU-070](historias/EP08-check-in-e-credenciamento/HU-0
 
 ## Decisões que travam o começo
 
+As que seguem em aberto são configuração e homologação técnica, sem desenvolvimento no produto (usuário, 21/12/2026). O desenvolvimento da versão atual está concluído; a LGPD ficou para a versão futura.
+
 | Decisão | Precisa estar decidida antes de | Situação |
 |---|---|---|
 | ~~Worker: Celery ou Django-Q~~ | Marco 1 (expiração e emissão) | Decidido: Celery com Redis (09/12/2026) |

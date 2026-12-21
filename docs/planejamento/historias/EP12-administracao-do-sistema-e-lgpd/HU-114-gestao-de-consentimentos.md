@@ -2,6 +2,8 @@
 
 [Índice das HUs](../README.md) · [EP12 — Administração do sistema e LGPD](README.md)
 
+> **Versão futura, sem previsão de lançamento** (decisão de 21/12/2026): o lote de LGPD fica para o futuro, sem montar agora. Veja o [roadmap](../../roadmap.md#versão-futura-sem-previsão-de-lançamento).
+
 **Como** administrador, **quero** registrar os consentimentos de comunicação de marketing, **para** cumprir a LGPD.
 
 <!-- telas -->
