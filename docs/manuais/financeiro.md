@@ -58,33 +58,33 @@ Exemplo, na Mostra de Dança: 7 ingressos, receita bruta R$ 325,00; Pix R$ 50,00
 
 A aba **Kits (caixa antecipado)** mostra quanto já entrou com os kits, dia a dia, para a escola planejar as contratações antes da venda de ingressos.
 
-![Caixa antecipado dos kits](../imagens/aplicacao/APP-92-caixa-dos-kits.png)
+![Caixa antecipado dos kits](../imagens/manuais/FINANCEIRO-92-caixa-dos-kits.png)
 
 ## 4. Reembolsos
 
 `Reembolsos` tem as abas **Pendentes**, **Fazer no banco**, **Concluídos**, **Recusados** e **Todos**, com busca por pedido, nome ou e-mail.
 
-![Fila de reembolsos](../imagens/aplicacao/APP-81-reembolsos.png)
+![Fila de reembolsos](../imagens/manuais/FINANCEIRO-81-reembolsos.png)
 
 **Pedido em análise** (fora dos 7 dias da compra ou a menos de 48 h da sessão):
 
 1. Abra o pedido e leia o histórico.
 2. `Aprovar` cancela os ingressos e devolve o valor; `Recusar` exige o motivo, que vai ao cliente por e-mail. Na recusa, os ingressos continuam valendo.
 
-![Reembolso em análise](../imagens/aplicacao/APP-82-reembolso-em-analise.png)
+![Reembolso em análise](../imagens/manuais/FINANCEIRO-82-reembolso-em-analise.png)
 
 **Cartão (Fazer no banco)**: o sistema ainda não estorna cartão sozinho.
 
 1. Estorne o valor no portal do C6.
 2. Volte ao reembolso, anexe o comprovante e marque como concluído.
 
-![Reembolso de cartão para fazer no banco](../imagens/aplicacao/APP-83-reembolso-cartao.png)
+![Reembolso de cartão para fazer no banco](../imagens/manuais/FINANCEIRO-83-reembolso-cartao.png)
 
 **Pix Automático** (kit parcelado): também é "Fazer no banco", e o valor devolvido nunca passa do que já foi pago.
 
 **Reembolso manual**: `Reembolso manual` busca o pedido pelo número, escolhe os ingressos e exige o motivo. Use quando o cliente pede por WhatsApp ou e-mail.
 
-![Reembolso manual](../imagens/aplicacao/APP-84-reembolso-manual.png)
+![Reembolso manual](../imagens/manuais/FINANCEIRO-84-reembolso-manual.png)
 
 ## 5. Conciliação
 
@@ -100,7 +100,7 @@ A aba **Kits (caixa antecipado)** mostra quanto já entrou com os kits, dia a di
 
 `Resolver` pede o que foi feito. Todo dia o sistema confere o dia anterior e manda e-mail ao Administrador e ao Financeiro se achar divergência nova. Vendas da bilheteria ficam fora (o dinheiro não passa pelo banco).
 
-![Conciliação](../imagens/aplicacao/APP-143-conciliacao.png)
+![Conciliação](../imagens/manuais/FINANCEIRO-143-conciliacao.png)
 
 ## 6. Clientes e pedidos
 
@@ -112,7 +112,7 @@ Na ficha, você pode:
 - `Corrigir nome` do participante até o check-in, com motivo;
 - `Abrir reembolso` e `Registrar chargeback`.
 
-![Ficha do cliente](../imagens/aplicacao/APP-105-ficha-do-cliente.png)
+![Ficha do cliente](../imagens/manuais/FINANCEIRO-105-ficha-do-cliente.png)
 
 ## 7. Chargebacks
 
@@ -122,9 +122,9 @@ O banco avisa a contestação do cartão por fora do sistema; registre à mão e
 2. O pedido sai do caixa, os ingressos ainda não usados passam a ser recusados na portaria e os cupons do kit são cancelados.
 3. Quando o banco decidir, registre o resultado: **ganha** devolve tudo como estava; **perdida** devolve os lugares à venda.
 
-![Registrar chargeback](../imagens/aplicacao/APP-144-registrar-chargeback.png)
+![Registrar chargeback](../imagens/manuais/FINANCEIRO-144-registrar-chargeback.png)
 
-![Chargeback em contestação](../imagens/aplicacao/APP-145-chargeback-aberto.png)
+![Chargeback em contestação](../imagens/manuais/FINANCEIRO-145-chargeback-aberto.png)
 
 ## 8. Participantes e borderô
 
@@ -133,7 +133,7 @@ Em `Recebimentos`, com o evento escolhido, os links **Participantes** e **Border
 - **Participantes**: a lista por ingresso, com busca e `Exportar CSV` (o Financeiro não reenvia).
 - **Borderô**: o fechamento de cada sessão, com `Baixar PDF para assinar` e CSV. Antes do fim da sessão, aparece **Parcial**.
 
-![Borderô da sessão](../imagens/aplicacao/APP-107-bordero.png)
+![Borderô da sessão](../imagens/manuais/FINANCEIRO-107-bordero.png)
 
 ![PDF do borderô para assinar](../imagens/aplicacao/APP-108-bordero-pdf.png)
 

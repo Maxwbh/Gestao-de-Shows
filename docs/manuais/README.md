@@ -27,6 +27,20 @@ pip install markdown pillow
 python3 docs/manuais/gerar_pdf.py
 ```
 
+## Prints
+
+Os prints dos manuais do Produtor e do Financeiro mostram o menu de cada perfil e ficam em `docs/imagens/manuais/`. Para refazer, com o servidor rodando com `CELERY_EAGER=1` sobre um banco recém-criado com `dados_demo`:
+
+```bash
+node docs/manuais/capturar.js http://localhost:8000 /tmp/prints-manuais
+```
+
+```bash
+python3 prototipo/capturas/otimizar.py /tmp/prints-manuais docs/imagens/manuais
+```
+
+Os outros manuais usam os prints de [`docs/aplicacao`](../aplicacao/README.md#como-atualizar-os-prints), porque o menu é o mesmo (Administrador) ou não há menu do painel (Portaria, Bilheteria e Cliente).
+
 ## Quem pode o quê
 
 | Ação | Administrador | Produtor | Financeiro | Portaria | Bilheteria |
