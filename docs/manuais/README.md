@@ -13,6 +13,20 @@ Manuais do Gestão de Shows, um por perfil, para a equipe da Escola de Dança Ex
 
 Dúvidas comuns de todos os perfis estão no [FAQ](faq.md).
 
+## Em PDF
+
+Para enviar ou imprimir, cada manual tem o seu PDF em [`pdf/`](pdf/): [índice](pdf/manuais-indice.pdf), [Administrador](pdf/manual-administrador.pdf), [Produtor](pdf/manual-produtor.pdf), [Financeiro](pdf/manual-financeiro.pdf), [Portaria](pdf/manual-portaria.pdf), [Bilheteria](pdf/manual-bilheteria.pdf), [Cliente](pdf/manual-cliente.pdf) e [FAQ](pdf/faq.pdf). Os links entre manuais levam ao PDF do outro manual.
+
+Depois de mudar um manual, gere os PDFs de novo, na raiz do repositório (precisa do Node com o Playwright e de internet para baixar o Mermaid):
+
+```bash
+pip install markdown pillow
+```
+
+```bash
+python3 docs/manuais/gerar_pdf.py
+```
+
 ## Quem pode o quê
 
 | Ação | Administrador | Produtor | Financeiro | Portaria | Bilheteria |
