@@ -12,14 +12,13 @@ Só consulta: pedidos pagos, cupons, reembolsos e entradas da portaria.
 - Público = entradas registradas na portaria (QR ou busca manual).
 - Antes do fim da sessão (término ou, sem término, início + 4 h) o borderô é "Parcial".
 """
-import csv
 import io
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import timedelta
 from decimal import Decimal
 
-from comum import datas
+from comum import datas, planilha
 from comum.cnpj import formatar as formatar_cnpj
 from financeiro import painel as fin
 from financeiro.models import ItemReembolso, Reembolso
@@ -216,7 +215,7 @@ def texto_emissao(b, usuario, situacao=True):
 
 def csv_bordero(b, produtora, usuario):
     saida = io.StringIO()
-    w = csv.writer(saida, delimiter=";")
+    w = planilha.escritor(saida)
     w.writerow(["Borderô", texto_emissao(b, usuario)])
     for rotulo, valor in cabecalho(b, produtora):
         w.writerow([rotulo, valor])

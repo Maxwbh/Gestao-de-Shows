@@ -6,7 +6,6 @@ O lote tem um prefixo, a quantidade (até 10.000) e as regras do cupom; cada có
 Lotes e na busca por código. O CSV traz cada código com a situação, o pedido e a
 data de uso.
 """
-import csv
 import io
 import secrets
 
@@ -14,7 +13,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
-from comum import datas
+from comum import datas, planilha
 from comum.models import TipoDesconto
 from eventos import publicacao
 from ingressos.models import TipoIngresso
@@ -211,7 +210,7 @@ def csv_texto(lote, agora=None):
             .select_related("pedido").order_by("criado_em"):
         usos.setdefault(uso.cupom_id, uso)
     saida = io.StringIO()
-    w = csv.writer(saida, delimiter=";")
+    w = planilha.escritor(saida)
     w.writerow(["Código", "Situação", "Pedido", "Data de uso"])
     for c in lote.cupons.order_by("codigo"):
         uso = usos.get(c.pk)

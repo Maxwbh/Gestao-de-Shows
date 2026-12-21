@@ -12,7 +12,7 @@ from django.core import signing
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from comum import datas
+from comum import datas, planilha
 
 from .models import AcaoFormativa, Entidade, InscricaoAcao
 
@@ -170,7 +170,7 @@ def acao_do_link(chave):
 
 def csv_presenca(acao):
     saida = io.StringIO()
-    w = csv.writer(saida, delimiter=";")
+    w = planilha.escritor(saida)
     w.writerow(["Nome", "E-mail", "Escola ou entidade", "Inscrição", "Presença"])
     fuso = acao.evento.fuso_horario
     for i in acao.inscricoes.all():

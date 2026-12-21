@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 
 from django.core import signing
 from django.db import IntegrityError, transaction
+from django.db.models import F
 from django.utils import timezone
 
 from comum import cnpj as busca_cnpj
@@ -149,7 +150,7 @@ def gerar(evento, leitura, usuario, agora=None):
     with transaction.atomic():
         if origem is not None:
             if LoteCortesia.objects.filter(pk=origem.pk, liberados__gte=leitura.quantidade).update(
-                    liberados=origem.liberados - leitura.quantidade) != 1:
+                    liberados=F("liberados") - leitura.quantidade) != 1:
                 raise LoteRecusado("Os ingressos liberados deste lote já foram redistribuídos.")
         if not Sessao.objects.reservar_lugares(leitura.sessao.pk, leitura.quantidade):
             raise LoteRecusado(f"A sessão não tem {leitura.quantidade} lugares livres.")

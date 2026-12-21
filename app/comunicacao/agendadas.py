@@ -112,7 +112,9 @@ def _ingressos(c, agora):
 
     if c.evento.status in (Evento.Status.RASCUNHO, Evento.Status.CANCELADO):
         return Ingresso.objects.none()
-    base = Ingresso.objects.filter(sessao__evento_local__evento=c.evento, sessao__ativa=True)
+    # Lote de entidade (HU-196) vai todo para o e-mail de quem gerou: não recebe uma comunicação por ingresso.
+    base = Ingresso.objects.filter(sessao__evento_local__evento=c.evento, sessao__ativa=True,
+                                   item__pedido__lote_cortesia__isnull=True)
     validos = base.filter(situacao=Ingresso.Situacao.DISPONIVEL)
     n = c.deslocamento
     if c.gatilho == G.APOS_COMPRA:

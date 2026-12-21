@@ -2,7 +2,6 @@
 
 O sistema não envia nada ao Salic: o produtor baixa o PDF e o CSV e faz o upload.
 """
-import csv
 import io
 import logging
 from dataclasses import dataclass, field
@@ -13,7 +12,7 @@ from django.core.mail import EmailMessage
 from django.urls import reverse
 from django.utils import timezone
 
-from comum import datas
+from comum import datas, planilha
 from pedidos.carrinho import brl
 from pedidos.models import Ingresso
 
@@ -119,7 +118,7 @@ def montar(evento, agora):
 def csv_texto(r):
     fuso = r.evento.fuso_horario
     saida = io.StringIO()
-    w = csv.writer(saida, delimiter=";")
+    w = planilha.escritor(saida)
     w.writerow(["Relatório de democratização de acesso", r.evento.nome])
     if r.inc:
         w.writerow(["Lei", r.inc.regra_copia["nome"], "Projeto", r.inc.numero_projeto, "Proponente", r.inc.proponente])

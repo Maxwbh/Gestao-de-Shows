@@ -112,7 +112,9 @@ def validar(dados, local=None):
         cap = int(dados["capacidade_maxima"])
     except ValueError:
         cap = 0
-    if cap <= 0:
+    if cap > 1_000_000:
+        erros["capacidade_maxima"] = "Use até 1.000.000 lugares"
+    elif cap <= 0:
         erros["capacidade_maxima"] = "Informe a capacidade máxima em lugares (número inteiro positivo)"
     elif cap < capacidade_em_uso(local):
         maior = local.eventos.select_related("evento").order_by("-capacidade").first()

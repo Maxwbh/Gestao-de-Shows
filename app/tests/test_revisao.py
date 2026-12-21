@@ -1,6 +1,7 @@
 """Revisão profunda (21/12/2026): correções de permissão, dinheiro e entradas que davam erro 500."""
 import re
 from datetime import time, timedelta
+from decimal import Decimal
 
 from django.core import mail
 from django.urls import reverse
@@ -18,10 +19,11 @@ from ingressos.models import TipoIngresso
 from ingressos.servicos import duplicar as duplicar_ingresso
 from ingressos.servicos import ler_dinheiro
 from pedidos.carrinho import motivo_fora_de_venda
-from pedidos.models import Pedido
+from pedidos.models import Ingresso, Pedido
 from tests.test_chargeback import Base as ComCartaoPago
 from tests.test_compra import SENHA
 from tests.test_eventos import SP, membro
+from tests.test_incentivo_b import ComEntidade
 
 
 class Dinheiro(ComCartaoPago):
@@ -138,7 +140,6 @@ class EntradasForjadas(ComCartaoPago):
 
 # --- Lote 2: cupons e kits ---
 
-from decimal import Decimal  # noqa: E402
 
 from cupons.models import Cupom, FaixaCupom, UsoCupom  # noqa: E402
 from tests.test_cupons_gestao import ComCupons  # noqa: E402
@@ -292,3 +293,51 @@ class EventosRevisao(ComCartaoPago):
         novo = copia.criar(dados, "Edição nova", self.adm)
         self.assertFalse(novo.comunicacoes.exists())
         self.assertEqual(TipoIngresso.objects.filter(evento=novo).count(), 1)
+
+
+class IncentivoRevisao(ComEntidade):
+    def test_comunicacao_agendada_nao_vai_por_ingresso_de_lote(self):
+        from comunicacao import agendadas
+        from comunicacao.models import ComunicacaoAgendada, ModeloEmail
+
+        _, lote = self.lote(3)
+        c = ComunicacaoAgendada.objects.create(evento=self.e, modelo=ModeloEmail.objects.first(),
+                                               gatilho=ComunicacaoAgendada.Gatilho.DIAS_ANTES, deslocamento=400)
+        ids = set(agendadas._ingressos(c, timezone.now()).values_list("pk", flat=True))
+        self.assertFalse(ids & set(Ingresso.objects.filter(item__pedido=lote.pedido).values_list("pk", flat=True)))
+
+    def test_ingresso_conta_numa_cota_de_preco_so(self):
+        from types import SimpleNamespace
+
+        from incentivo import servicos as inc
+
+        barata = inc.LinhaCota("popular", "Popular", "preco_maximo", "", Decimal(10), Decimal("20.00"), meta=1)
+        media = inc.LinhaCota("media", "Média", "preco_maximo", "", Decimal(10), Decimal("50.00"), meta=5)
+        item = SimpleNamespace(sessao_id=None, valor_final=Decimal("15.00"), pedido_id=1, tipo_entrada_id=None,
+                               preco_unitario=Decimal("15.00"), ingresso=None)
+        inc._contar([item, item, item], [], [media, barata], {})
+        self.assertEqual((barata.realizado, media.realizado), (1, 2))  # enche a mais barata e passa para a próxima
+
+
+class Planilhas(ComCartaoPago):
+    def test_celula_que_vira_formula_ganha_apostrofo(self):
+        from comum.planilha import celula
+
+        self.assertEqual(celula('=HYPERLINK("x")'), "'=HYPERLINK(\"x\")")
+        self.assertEqual(celula("@SUM(A1)"), "'@SUM(A1)")
+        self.assertEqual(celula("-10,00"), "-10,00")
+        self.assertEqual(celula("Maria"), "Maria")
+        self.assertEqual(celula(-5), -5)
+
+    def test_limites_que_davam_erro_500(self):
+        from cadastros import servicos as cad
+        from incentivo import regras
+
+        dados = dict.fromkeys(cad.CAMPOS, "") | {"nome": "Teatro novo", "uf": "MG", "fuso_horario": "America/Sao_Paulo",
+                                                 "capacidade_maxima": "99999999999"}
+        self.assertEqual(cad.validar(dados)["capacidade_maxima"], "Use até 1.000.000 lugares")
+        d, _, _ = regras.formulario()
+        d.update({"prazo_prestacao_dias": "99999", "guarda_anos": "5"})
+        _, erros = regras.validar(d, [], [])
+        self.assertEqual(erros["prazo_prestacao_dias"], "Use um número até 32.767")
+        self.assertNotIn("guarda_anos", erros)

@@ -9,7 +9,6 @@ O plano usa só o que o sistema já registra:
 - preço médio do inteiro = média do preço unitário das Inteiras vendidas (sem venda: dos preços cadastrados).
 Os avisos não bloqueiam a venda.
 """
-import csv
 import io
 import math
 from dataclasses import dataclass, field
@@ -19,7 +18,7 @@ from decimal import Decimal
 from django.core.files.storage import default_storage
 from django.db import transaction
 
-from comum import datas
+from comum import datas, planilha
 from pedidos.carrinho import brl
 from pedidos.models import ItemPedido, Pedido
 
@@ -277,6 +276,8 @@ def _contar(itens, sessoes, cotas, c, lotes=None):
     exclusivas = {s.pk: s.cota_exclusiva for s in sessoes if s.cota_exclusiva in por_chave}
     meia_id = c.get("tipo_meia_estudante_id")
     meias, vendidos, inteiras = 0, 0, []
+    tetos = sorted((x for x in cotas if x.tipo == CotaIncentivo.Tipo.PRECO_MAXIMO and x.preco_maximo is not None),
+                   key=lambda x: x.preco_maximo)
     for item in itens:
         if item.sessao_id in exclusivas:
             _somar(por_chave[exclusivas[item.sessao_id]], item)
@@ -296,9 +297,10 @@ def _contar(itens, sessoes, cotas, c, lotes=None):
             meias += 1
         if item.tipo_entrada_id and not item.tipo_entrada.eh_meia_entrada:
             inteiras.append(item.preco_unitario)
-        for x in cotas:
-            if x.tipo == CotaIncentivo.Tipo.PRECO_MAXIMO and x.preco_maximo is not None and item.valor_final <= x.preco_maximo:
-                _somar(x, item)
+        # Um ingresso conta numa cota de preço só: a de teto mais baixo que ainda falta, senão a de teto mais baixo.
+        cabe = [x for x in tetos if item.valor_final <= x.preco_maximo]
+        if cabe:
+            _somar(next((x for x in cabe if getattr(x, "meta", None) is None or x.realizado < x.meta), cabe[0]), item)
     return meias, vendidos, inteiras
 
 
@@ -378,7 +380,7 @@ def sobras(p):
 
 def csv_texto(p, fuso):
     saida = io.StringIO()
-    w = csv.writer(saida, delimiter=";")
+    w = planilha.escritor(saida)
     w.writerow(["Sessão", "Ingressos do plano", "Cota", "Regra", "Meta", "Realizado", "Situação"])
     for parte in (p.por_sessao or [p]) + ([p] if p.por_sessao else []):
         rotulo = "Total" if parte is p and p.por_sessao else (

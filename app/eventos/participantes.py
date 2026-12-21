@@ -7,11 +7,11 @@ do Financeiro (HU-121).
 Situação: Presente (entrou na portaria) · Pago · Aguardando (Pix gerado) · Cancelado.
 Origem: Kit (cupom de kit), Cortesia (cupom de cortesia) ou Venda.
 """
-import csv
 import io
 
 from django.db.models import Case, CharField, Exists, OuterRef, Prefetch, Q, Value, When
 
+from comum import planilha
 from contas.cpf import mascarar, so_digitos
 from cupons.models import Cupom, UsoCupom
 from pedidos.models import ItemPedido, Pedido
@@ -104,7 +104,7 @@ def linha(item):
 
 def csv_texto(itens, fuso):
     saida = io.StringIO()
-    w = csv.writer(saida, delimiter=";")
+    w = planilha.escritor(saida)
     w.writerow(["Participante", "E-mail", "CPF do comprador", "Sessão", "Local", "Tipo", "Origem", "Pedido", "Situação"])
     for item in itens:
         li = linha(item)

@@ -6,7 +6,6 @@ sempre o **valor pago** pelos compradores (no cartão parcelado, com o acréscim
 descontos do banco ficam no extrato, fora do sistema. Pedido com ingressos de vários eventos:
 cada evento soma só os seus itens, e o acréscimo do cartão é dividido pelo valor de cada item.
 """
-import csv
 import io
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -16,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 from django.db.models import Q
 
-from comum import datas
+from comum import datas, planilha
 from pedidos.models import ItemPedido, Pedido
 
 from .models import ItemReembolso, Reembolso
@@ -259,7 +258,7 @@ def pedidos(evento, periodo):
 
 def csv_pedidos(linhas):
     saida = io.StringIO()
-    w = csv.writer(saida, delimiter=";")
+    w = planilha.escritor(saida)
     w.writerow(["Pedido", "Comprador", "CPF", "Meio", "Data do pagamento", "Valor pago", "Situação"])
     for li in linhas:
         w.writerow([li["numero"], li["comprador"], li["cpf"], li["meio"], li["pago_em_txt"], _num(li["valor"]), li["situacao"]])
@@ -296,7 +295,7 @@ def kits_por_data(evento, periodo):
 
 def csv_kits(linhas):
     saida = io.StringIO()
-    w = csv.writer(saida, delimiter=";")
+    w = planilha.escritor(saida)
     w.writerow(["Data", "Kits vendidos", "Valor pago", "Reembolsos", "Valor pago no dia", "Acumulado"])
     for d in linhas:
         w.writerow([d["dia_txt"], d["kits"], _num(d["valor"]), _num(d["reembolsos"]), _num(d["liquido"]), _num(d["acumulado"])])

@@ -114,6 +114,8 @@ def validar(d, cotas, marcas, regra=None):
         v[k] = int(d[k]) if d[k].isdecimal() else None
         if d[k] and v[k] is None:
             e[k] = "Use um número inteiro"
+        elif v[k] is not None and v[k] > 32767:  # campos do banco com até 32.767
+            e[k] = "Use um número até 32.767"
     if v["acoes_formativas_min"] and v["acoes_formativas_max"] and v["acoes_formativas_min"] > v["acoes_formativas_max"]:
         e["acoes_formativas_max"] = "O máximo precisa ser maior que o mínimo"
     v["tipo_meia_estudante"] = TipoEntrada.objects.filter(pk=d["tipo_meia_estudante"], eh_meia_entrada=True).first() \

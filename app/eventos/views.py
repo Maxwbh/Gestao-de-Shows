@@ -21,7 +21,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from cadastros.models import Local
-from comum import datas
+from comum import datas, planilha
 from comunicacao.avisos import cupons_de_kit_ilimitados, usos_de_cupons_disponiveis
 from contas.permissoes import eventos_visiveis, exige
 
@@ -983,13 +983,12 @@ def relatorio_checkin(request, pk):
     sessoes = topo.pop("sessoes")
     linhas = correcoes.relatorio(evento, sessoes)
     if request.GET.get("exportar") == "csv":
-        import csv
         import io
 
         publicacao.auditar(request.user, "checkin.relatorio_exportar", evento,
                            {"formato": "csv", "sessao": topo["escolhida"].pk if topo["escolhida"] else None})
         saida = io.StringIO()
-        csv.writer(saida, delimiter=";").writerows(correcoes.csv_linhas(linhas, evento.fuso_horario))
+        planilha.escritor(saida).writerows(correcoes.csv_linhas(linhas, evento.fuso_horario))
         resposta = HttpResponse("\ufeff" + saida.getvalue(), content_type="text/csv; charset=utf-8")
         resposta["Content-Disposition"] = f'attachment; filename="checkin-{evento.slug}.csv"'
         return resposta

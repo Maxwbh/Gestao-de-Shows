@@ -7,11 +7,11 @@ ficam de fora: são o próprio produto vendido, não uma promoção.
 
 Calculado a cada abertura da tela, sem cache: o número é o do momento.
 """
-import csv
 import io
 from collections import OrderedDict
 from decimal import Decimal
 
+from comum import planilha
 from pedidos.carrinho import brl
 from pedidos.models import ItemPedido
 
@@ -94,7 +94,7 @@ def totais(linhas_):
 def csv_texto(linhas_):
     saida = io.StringIO()
     saida.write("\ufeff")
-    w = csv.writer(saida, delimiter=";")
+    w = planilha.escritor(saida)
     w.writerow(["Cupom", "Tipo", "Códigos", "Eventos", "Desconto", "Usos pagos", "Pedidos", "Ingressos vendidos",
                 "Receita gerada (R$)", "Desconto concedido (R$)", "Desconto sobre o bruto (%)", "Aguardando pagamento"])
     for g in linhas_:
