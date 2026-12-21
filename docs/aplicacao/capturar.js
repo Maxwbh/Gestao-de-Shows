@@ -694,6 +694,28 @@ const [base, saida] = process.argv.slice(2);
   await p.goto(`${base}/painel/incentivo/eventos/${festival}/relatorio/`);
   await foto('APP-142-relatorio-de-democratizacao');
 
+  // Financeiro (HU-083, HU-084): conciliação pedido × banco e chargeback registrado à mão.
+  await p.goto(base + '/painel/financeiro/conciliacao/');
+  await foto('APP-143-conciliacao');
+  await p.goto(base + '/painel/financeiro/chargebacks/novo/?pedido=48231');
+  await foto('APP-144-registrar-chargeback');
+  await p.goto(base + '/painel/financeiro/chargebacks/');
+  await p.locator("tr", { hasText: "#48230" }).locator("a:has-text(\"Abrir\")").click();
+  await foto('APP-145-chargeback-aberto');
+
+  // Bilheteria (HU-085): o papel Bilheteria vende na porta e a entrada já fica feita.
+  const caixa = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
+  await caixa.goto(base + '/entrar/');
+  await caixa.fill('#id_username', 'caio@expressar.test');
+  await caixa.fill('#id_password', 'senha-demo-123');
+  await Promise.all([caixa.waitForNavigation(), caixa.click('button[type=submit]')]);
+  await caixa.screenshot({ path: `${saida}/APP-146-bilheteria-sessoes.png`, fullPage: true });
+  await Promise.all([caixa.waitForNavigation(), caixa.locator('a.bilheteria-sessao', { hasText: 'Mostra' }).first().click()]);
+  await caixa.locator('.bilheteria-itens input').first().fill('1');
+  await caixa.check('input[name=meio][value=cartao_pos]');
+  await Promise.all([caixa.waitForNavigation(), caixa.click('button:has-text("Registrar venda")')]);
+  await caixa.screenshot({ path: `${saida}/APP-147-bilheteria-venda.png`, fullPage: true });
+
   // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
   const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
   await portaria.goto(base + '/entrar/?next=/painel/eventos/');

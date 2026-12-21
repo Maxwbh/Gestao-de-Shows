@@ -89,6 +89,8 @@ def convite_acao(request, pk):
 
 
 def _destino(membro):
+    if membro.perfil == Perfil.BILHETERIA:
+        return "bilheteria:lista"
     return "portaria:lista" if membro.perfil == Perfil.PORTARIA else "eventos:lista"
 
 

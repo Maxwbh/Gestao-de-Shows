@@ -65,6 +65,7 @@ class Perfil(models.TextChoices):
     PRODUTOR = "produtor", "Produtor"
     FINANCEIRO = "financeiro", "Financeiro"
     PORTARIA = "portaria", "Portaria"
+    BILHETERIA = "bilheteria", "Bilheteria"
 
 
 class MembroEquipe(ModeloBase):

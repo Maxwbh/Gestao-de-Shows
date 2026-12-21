@@ -4,6 +4,12 @@
 
 **Como** financeiro da produtora, **quero** conciliar automaticamente pedidos com as transações do banco (conciliação da Cobranca-API), **para** identificar divergências.
 
+<!-- app -->
+**Na aplicação** (21/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Financeiro › Conciliação` confere as cobranças do período com a Cobranca-API (Pix com valor; cartão só pela situação, porque o link não traz o valor) e os Pix recebidos sem pedido; divergências abertas e resolvidas, sem duplicar; conferência automática do dia anterior com e-mail ao Financeiro.
+
+<a href="../../../imagens/aplicacao/APP-143-conciliacao.png"><img src="../../../imagens/aplicacao/APP-143-conciliacao.png" alt="Conciliação com divergências abertas" width="720"></a>
+<!-- /app -->
+
 <!-- telas -->
 **Tela no protótipo:** F03 Conciliação
 

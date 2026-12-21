@@ -1,0 +1,79 @@
+{% extends "bilheteria/base.html" %}
+{% block conteudo %}
+<section class="portaria-cabecalho" aria-label="Sessão">
+  <p class="portaria-evento"><strong>{{ evento.nome }}</strong></p>
+  <p>{{ sessao.inicio|date:"d/m/Y H:i" }} · {{ sessao.evento_local.local.nome }} · {{ sessao.livres }} lugar{{ sessao.livres|pluralize:"es" }} livre{{ sessao.livres|pluralize }}
+    <a href="{% url 'bilheteria:lista' %}" class="portaria-trocar">Trocar sessão</a></p>
+</section>
+
+<h1>Nova venda</h1>
+{% if d.erros.itens %}<p class="erro" role="alert">{{ d.erros.itens }}</p>{% endif %}
+<form method="post" novalidate class="bilheteria-form">
+  {% csrf_token %}
+  <table class="tabela bilheteria-itens">
+    <thead><tr><th scope="col">Ingresso</th><th scope="col" class="num">Preço</th><th scope="col" class="num">Qtd.</th></tr></thead>
+    <tbody>
+      {% for l in linhas %}
+      <tr>
+        <td><label for="{{ l.campo }}">{% if linhas|length > 2 %}{{ l.ingresso.nome }} · {% endif %}{{ l.entrada.nome }}</label></td>
+        <td class="num">{{ l.preco_brl }}</td>
+        <td class="num"><input id="{{ l.campo }}" name="{{ l.campo }}" inputmode="numeric" size="3" maxlength="2"
+          value="{% for k, v in d.valores.items %}{% if k == l.campo %}{{ v }}{% endif %}{% endfor %}"
+          {% for k, v in d.erros.items %}{% if k == l.campo %}aria-invalid="true"{% endif %}{% endfor %}>
+          {% for k, v in d.erros.items %}{% if k == l.campo %}<p class="erro">{{ v }}</p>{% endif %}{% endfor %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3">Este evento ainda não tem ingresso ativo.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if total_txt %}<p class="bilheteria-total">Total: <strong>{{ total_txt }}</strong></p>{% endif %}
+
+  <fieldset class="campo">
+    <legend>Como pagou *</legend>
+    {% for chave, rotulo in meios.items %}
+    <label class="opcao"><input type="radio" name="meio" value="{{ chave }}"{% if d.meio == chave %} checked{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+    <p class="apoio">Venda gratuita não precisa. O dinheiro não passa pelo sistema: só fica registrado.</p>
+    {% if d.erros.meio %}<p class="erro">{{ d.erros.meio }}</p>{% endif %}
+  </fieldset>
+
+  <label class="opcao campo"><input type="checkbox" name="documento_meia" value="1"{% if d.documento_meia %} checked{% endif %}>
+    Conferi o documento da meia-entrada</label>
+  {% if d.erros.documento_meia %}<p class="erro">{{ d.erros.documento_meia }}</p>{% endif %}
+
+  <details{% if d.nome or d.email or d.erros.email %} open{% endif %}>
+    <summary>Nome e e-mail (opcional)</summary>
+    <div class="campo"><label for="nome">Nome de quem comprou</label><input id="nome" name="nome" value="{{ d.nome }}" maxlength="150" autocomplete="off"></div>
+    <div class="campo"><label for="email">E-mail para receber os ingressos</label>
+      <input id="email" name="email" type="email" value="{{ d.email }}" autocomplete="off"{% if d.erros.email %} aria-invalid="true"{% endif %}>
+      {% if d.erros.email %}<p class="erro">{{ d.erros.email }}</p>{% endif %}</div>
+  </details>
+  <button class="botao botao-largo">Registrar venda e liberar entrada</button>
+</form>
+
+<h2>Vendas desta sessão</h2>
+{% if vendas.lista %}
+<dl class="numeros-checkin">
+  <div><dt>Ingressos</dt><dd>{{ vendas.ingressos }}</dd></div>
+  <div><dt>Total</dt><dd>{{ vendas.total }}</dd></div>
+  {% for m in vendas.por_meio %}<div><dt>{{ m.rotulo }}</dt><dd>{{ m.valor }}</dd></div>{% endfor %}
+</dl>
+<table class="tabela">
+  <thead><tr><th scope="col">Venda</th><th scope="col">Hora</th><th scope="col" class="num">Ingressos</th><th scope="col">Meio</th><th scope="col" class="num">Valor</th><th scope="col">Quem vendeu</th><th scope="col"><span class="oculto">Ações</span></th></tr></thead>
+  <tbody>
+    {% for p in vendas.lista %}
+    <tr>
+      <td>#{{ p.numero }}{% if p.situacao == "cancelado" %} <span class="selo">Desfeita</span>{% endif %}</td>
+      <td>{{ p.confirmado_em|date:"d/m/Y H:i" }}</td>
+      <td class="num">{{ p.ingressos_n }}</td><td>{{ p.meio_txt }}</td><td class="num">{{ p.total_txt }}</td>
+      <td>{{ p.emitido_por.nome }}</td>
+      <td>{% if p.pode_desfazer %}<a href="{% url 'bilheteria:desfazer' p.pk %}">Desfazer</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="apoio">Nenhuma venda nesta sessão ainda.</p>
+{% endif %}
+{% endblock %}

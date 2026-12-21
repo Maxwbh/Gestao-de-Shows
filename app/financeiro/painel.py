@@ -25,7 +25,9 @@ ZERO = Decimal("0")
 CENTAVO = Decimal("0.01")
 P = Pedido.Situacao
 PAGOS = [P.CONFIRMADO, P.PARCIALMENTE_REEMBOLSADO, P.REEMBOLSADO]
-MEIOS = OrderedDict([("pix", "Pix"), ("cartao", "Cartão (link C6)"), ("zero", "Sem valor (R$ 0,00)")])
+MEIOS = OrderedDict([("pix", "Pix"), ("cartao", "Cartão (link C6)"), ("dinheiro", "Bilheteria: dinheiro"),
+                     ("cartao_pos", "Bilheteria: cartão na maquininha"), ("pix_pos", "Bilheteria: Pix na maquininha"),
+                     ("zero", "Sem valor (R$ 0,00)")])
 SITUACAO_PEDIDO = {P.AGUARDANDO_PAGAMENTO: "Aguardando pagamento", P.CONFIRMADO: "Pago", P.PARCIALMENTE_REEMBOLSADO:
                    "Parcialmente reembolsado", P.REEMBOLSADO: "Reembolsado"}
 
@@ -87,6 +89,8 @@ def _cobranca(pedido):
 def meio(pedido):
     if pedido.total <= 0:
         return "zero"
+    if pedido.origem == Pedido.Origem.BILHETERIA:
+        return pedido.meio_pagamento if pedido.meio_pagamento in MEIOS else "dinheiro"
     c = _cobranca(pedido)
     return c.meio if c and c.meio in MEIOS else "pix"
 
@@ -96,6 +100,8 @@ def meio_texto(pedido):
         return "Sem cobrança (cortesia)"
     if pedido.total <= 0:
         return "Gratuito"
+    if pedido.origem == Pedido.Origem.BILHETERIA:
+        return MEIOS.get(pedido.meio_pagamento, "Bilheteria")
     c = _cobranca(pedido)
     if c and c.meio == "cartao":
         return f"Cartão {c.parcelas}x"

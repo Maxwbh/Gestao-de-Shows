@@ -835,3 +835,12 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .classificacao-destaque { display: inline-block; font-weight: 700; padding: 4px 10px; border: 2px solid var(--ms-tinta); border-radius: 6px; }
 .lista-medidas { list-style: none; padding: 0; margin: 0 0 12px; }
 .lista-medidas li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--ms-linha); }
+
+/* Bilheteria (HU-085) */
+.bilheteria-sessao { display: grid; gap: 2px; text-align: left; padding: 12px 16px; }
+.bilheteria-sessao span { color: var(--ms-apoio); font-size: .95rem; }
+.bilheteria-itens input { width: 4.5rem; text-align: right; }
+.bilheteria-total { font-size: 1.15rem; }
+.bilheteria-form details { margin: 12px 0; }
+.bilheteria-form .opcao { justify-content: flex-start; }
+.bilheteria-form .opcao input { width: auto; flex: none; }

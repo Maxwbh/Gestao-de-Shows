@@ -71,6 +71,9 @@ class Command(BaseCommand):
                                     perfil=Perfil.PRODUTOR, ultimo_acesso_em=timezone.now() - timedelta(hours=3))
         MembroEquipe.objects.create(usuario=Usuario.objects.create_user("fabiana@expressar.test", SENHA, nome="Fabiana Rocha"),
                                     perfil=Perfil.FINANCEIRO)
+        # Bilheteria (HU-085): vende na porta do evento.
+        caio = Usuario.objects.create_user("caio@expressar.test", SENHA, nome="Caio Nunes")
+        MembroEquipe.objects.create(usuario=caio, perfil=Perfil.BILHETERIA)
         MembroEquipe.objects.create(usuario=Usuario.objects.create_user("rafael@expressar.test", SENHA, nome="Rafael Dias"),
                                     perfil=Perfil.PRODUTOR, situacao=MembroEquipe.Situacao.SUSPENSO,
                                     suspenso_em=timezone.now() - timedelta(days=2))
@@ -216,6 +219,8 @@ class Command(BaseCommand):
         reembolsos_demo(mostra, ana)
         emails_demo(mostra, ana)
         incentivo_demo(festival, ana)
+        bilheteria_demo(mostra, caio)
+        financeiro_demo(mostra, ana)
 
         ev.criar_evento(ana, "Festival Expressar 2027")
         self.stdout.write(self.style.SUCCESS(
@@ -336,3 +341,48 @@ def reembolsos_demo(mostra, ana):
     rb.solicitar(pedido, [pedido.itens.get().pk], paula, "Viagem de trabalho na data da sessão", timezone.now())
     pedido = _pedido_pago(48155, igor, sessao, tipo, [("Igor Matos", inteira), ("Lia Matos", meia)], "cartao", 3, 2)
     rb.solicitar(pedido, [i.pk for i in pedido.itens.all()], igor, "Desistência (arrependimento)", timezone.now())
+
+
+def bilheteria_demo(mostra, caio):
+    """Duas vendas na porta (HU-085), registradas pelo Caio na primeira sessão da Mostra."""
+    from bilheteria import servicos as bs
+    from eventos.models import Sessao
+
+    sessao = Sessao.objects.filter(evento_local__evento=mostra).order_by("inicio").first()
+    linhas = bs.opcoes(sessao)
+    inteira = next(linha for linha in linhas if not linha["entrada"].eh_meia_entrada)
+    for qtd, meio in [("2", "dinheiro"), ("1", "pix_pos")]:
+        bs.vender(sessao, bs.ler({inteira["campo"]: qtd, "meio": meio}, linhas), caio)
+
+
+def financeiro_demo(mostra, ana):
+    """Um chargeback aberto (HU-084) e uma conferência com divergências (HU-083), só nos dados fictícios."""
+    from decimal import Decimal
+
+    from eventos.models import Sessao
+    from financeiro import chargebacks as cb
+    from financeiro.models import Conciliacao, Divergencia
+    from ingressos.models import TipoIngresso
+    from pedidos.models import Pedido
+
+    sessao = Sessao.objects.filter(evento_local__evento=mostra).order_by("inicio").last()
+    tipo = TipoIngresso.objects.filter(evento=mostra).first()
+    inteira = tipo.tipos_entrada.get(eh_meia_entrada=False)
+    davi = Usuario.objects.create_user("davi@exemplo.test", SENHA, nome="Davi Prado", cpf="74682489070",
+                                       email_confirmado_em=timezone.now())
+    pedido = _pedido_pago(48230, davi, sessao, tipo, [("Davi Prado", inteira), ("Rita Prado", inteira)], "cartao", 1, 9)
+    dados, _ = cb.ler({"valor": "100,00", "avisado_em": timezone.localdate().strftime("%d/%m/%Y"),
+                    "motivo": "Código 4837 do banco: portador não reconhece a compra"}, pedido)
+    cb.registrar(pedido, dados, ana, timezone.now())
+    # Outro pedido no cartão, pago, para a tela de registrar chargeback.
+    _pedido_pago(48231, davi, sessao, tipo, [("Davi Prado", inteira)], "cartao", 1, 4)
+    hoje = timezone.localdate()
+    conc = Conciliacao.objects.create(de=hoje - timedelta(days=7), ate=hoje - timedelta(days=1), executada_por=ana,
+                                      conferidas=3, recebidos=2, novas=2)
+    paula = Pedido.objects.get(numero=48190)
+    cobranca = paula.cobrancas.get()
+    Divergencia.objects.create(conciliacao=conc, tipo=Divergencia.Tipo.VALOR, cobranca=cobranca, pedido=paula,
+                               identificador=cobranca.id_externo, valor_sistema=cobranca.valor_cobrado,
+                               valor_banco=cobranca.valor_cobrado - Decimal("5"), detalhe="Diferença de R$ 5,00")
+    Divergencia.objects.create(conciliacao=conc, tipo=Divergencia.Tipo.SEM_PEDIDO, identificador="E00000000202612181030DEMO01",
+                               valor_banco=Decimal("35"), detalhe="Pix sem txid (QR estático ou transferência)")

@@ -103,10 +103,12 @@ class Pedido(ModeloBase):
         REEMBOLSADO = "reembolsado", "Reembolsado"
         PARCIALMENTE_REEMBOLSADO = "parcial", "Parcialmente reembolsado"
         PAGO_APOS_EXPIRAR = "pago_apos_expirar", "Pago após expirar (resolução financeira, HU-121)"
+        CHARGEBACK = "chargeback", "Contestado no cartão (chargeback, HU-084)"
 
     class Origem(models.TextChoices):
         ONLINE = "online", "Compra no site"
         SEM_COBRANCA = "sem_cobranca", "Kit emitido sem cobrança (cortesia, HU-035)"
+        BILHETERIA = "bilheteria", "Venda na bilheteria (HU-085)"
 
     numero = models.PositiveBigIntegerField(unique=True, help_text="Número público, ex.: #48213")
     tipo = models.CharField(max_length=10, choices=Tipo.choices)

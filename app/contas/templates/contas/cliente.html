@@ -86,6 +86,7 @@
   {% if p.pago %}
   <p class="linha-botoes">
     {% if pode_reembolsar %}<a class="botao-secundario" href="{% url 'financeiro:reembolso_novo' %}?pedido={{ p.pedido.numero }}">Abrir reembolso</a>
+    <a class="botao-secundario" href="{% url 'financeiro:chargeback_novo' %}?pedido={{ p.pedido.numero }}">Registrar chargeback</a>
     {% else %}<small class="apoio">Reembolso: o Financeiro ou o Administrador abre pelo nº do pedido.</small>{% endif %}
   </p>
   {% endif %}

@@ -276,12 +276,14 @@ def _preencher(texto, valores):
     return texto
 
 
-def enviar(ingresso_id, chave="confirmacao"):
+def enviar(ingresso_id, chave="confirmacao", aceitar_usado=False):
     """Manda o ingresso ao participante, uma vez por chave (HU-056). Devolve a situação do envio.
 
-    ``chave`` distingue o envio da confirmação dos reenvios pedidos pela equipe (HU-101)."""
+    ``chave`` distingue o envio da confirmação dos reenvios pedidos pela equipe (HU-101).
+    ``aceitar_usado``: venda na bilheteria, em que o ingresso já sai com a entrada feita (HU-085)."""
     ingresso = _carregar(ingresso_id)
-    if ingresso.situacao != Ingresso.Situacao.DISPONIVEL:
+    validas = (Ingresso.Situacao.DISPONIVEL, Ingresso.Situacao.USADO) if aceitar_usado else (Ingresso.Situacao.DISPONIVEL,)
+    if ingresso.situacao not in validas:
         return None
     from incentivo.servicos import texto_email
 

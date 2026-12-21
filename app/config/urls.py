@@ -31,6 +31,7 @@ urlpatterns = [
     path("senha/pronta/", contas.SenhaPronta.as_view(), name="password_reset_complete"),
     path("painel/eventos/", include("eventos.urls")),
     path("portaria/", include("portaria.urls")),
+    path("bilheteria/", include("bilheteria.urls")),
     path("painel/cadastros/", include("cadastros.urls")),
     path("painel/cupons/", include("cupons.urls")),
     path("painel/configuracoes/", include("configuracoes.urls")),

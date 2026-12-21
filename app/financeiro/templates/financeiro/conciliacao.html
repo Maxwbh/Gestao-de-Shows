@@ -1,0 +1,56 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Conciliação — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<h1>Conciliação</h1>
+<p class="apoio">Confere cada cobrança com o banco pela Cobranca-API: se foi paga e, no Pix, quanto. Também procura Pix recebidos sem pedido. Todo dia o sistema confere o dia anterior sozinho e avisa o Financeiro por e-mail se achar divergência. Taxas do cartão e o líquido do banco ficam no extrato do banco.</p>
+<p class="aviso">Cartão: a Cobranca-API devolve só a situação do link, sem o valor; a conferência do cartão é de situação. Vendas da bilheteria não passam pelo banco e ficam fora.</p>
+
+<section class="cartao-secao">
+  <h2>Conferir agora</h2>
+  {% if erro %}<p class="aviso aviso-error" role="alert">{{ erro }}</p>{% endif %}
+  <form method="post" class="filtros-participantes">
+    {% csrf_token %}<input type="hidden" name="acao" value="conciliar">
+    <div class="campo"><label for="de">De</label><input id="de" name="de" value="{{ form.de }}" placeholder="dd/mm/aaaa"></div>
+    <div class="campo"><label for="ate">Até</label><input id="ate" name="ate" value="{{ form.ate }}" placeholder="dd/mm/aaaa"></div>
+    <div class="campo-botoes"><button class="botao">Conciliar</button></div>
+  </form>
+  <small class="apoio">Até {{ max_dias }} dias por vez. Repetir não duplica: a divergência que voltou a bater fecha sozinha.</small>
+  {% if execucoes %}
+  <h3>Últimas conferências</h3>
+  <ul class="lista-simples">
+    {% for c in execucoes %}<li>{{ c.criado_em|date:"d/m/Y H:i" }} · {{ c.de|date:"d/m/Y" }} a {{ c.ate|date:"d/m/Y" }} · {{ c.conferidas }} cobrança{{ c.conferidas|pluralize }}, {{ c.recebidos }} Pix recebido{{ c.recebidos|pluralize }} · {{ c.novas }} nova{{ c.novas|pluralize }} · {% if c.executada_por %}{{ c.executada_por.nome }}{% else %}automática{% endif %}{% if c.erro %} · <span class="perigo">{{ c.erro }}</span>{% endif %}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<nav class="abas" aria-label="Divergências">
+  <a href="?aba=abertas" {% if aba == "abertas" %}aria-current="page"{% endif %}>Abertas ({{ abertas }})</a>
+  <a href="?aba=resolvidas" {% if aba == "resolvidas" %}aria-current="page"{% endif %}>Resolvidas</a>
+</nav>
+{% if divergencias %}
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th scope="col">Divergência</th><th scope="col">Pedido</th><th scope="col" class="num">No sistema</th><th scope="col" class="num">No banco</th><th scope="col">Detalhe</th><th scope="col">{% if aba == "abertas" %}Resolver{% else %}Resolução{% endif %}</th></tr></thead>
+  <tbody>
+  {% for d in divergencias %}
+    <tr>
+      <td><strong>{{ d.get_tipo_display }}</strong><br><small class="apoio">{{ d.criado_em|date:"d/m/Y H:i" }} · {{ d.identificador|truncatechars:24 }}</small></td>
+      <td>{% if d.pedido %}<a href="{% url 'cadastros:cliente' d.pedido.comprador_id %}">#{{ d.pedido.numero }}</a>{% else %}—{% endif %}</td>
+      <td class="num">{% if d.valor_sistema is not None %}R$ {{ d.valor_sistema|floatformat:"2g" }}{% else %}—{% endif %}</td>
+      <td class="num">{% if d.valor_banco is not None %}R$ {{ d.valor_banco|floatformat:"2g" }}{% else %}—{% endif %}</td>
+      <td>{{ d.detalhe }}{% if d.tipo == "nao_pago_no_banco" and d.cobranca.meio == "cartao" and d.pedido %} <a href="{% url 'financeiro:chargeback_novo' %}?pedido={{ d.pedido.numero }}">Registrar chargeback</a>{% endif %}</td>
+      <td>{% if aba == "abertas" %}
+        <form method="post" action="{% url 'financeiro:resolver_divergencia' d.pk %}" class="linha-campo">{% csrf_token %}
+          <label class="oculto" for="nota-{{ d.pk }}">O que foi feito</label>
+          <input id="nota-{{ d.pk }}" name="nota" maxlength="1000" placeholder="O que foi feito">
+          <button class="botao-secundario">Resolver</button></form>
+        {% else %}{{ d.resolvida_em|date:"d/m/Y H:i" }} · {% if d.resolvida_por %}{{ d.resolvida_por.nome }}{% else %}automática{% endif %}<br><small class="apoio">{{ d.nota }}</small>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="apoio">{% if aba == "abertas" %}Nenhuma divergência aberta.{% else %}Nenhuma divergência resolvida ainda.{% endif %}</p>
+{% endif %}
+{% endblock %}

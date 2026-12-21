@@ -21,6 +21,8 @@ ACOES = {
     "financeiro": {Perfil.ADMINISTRADOR, Perfil.FINANCEIRO},
     "checkin": {Perfil.ADMINISTRADOR, Perfil.PRODUTOR, Perfil.PORTARIA},
     "auditoria": {Perfil.ADMINISTRADOR},
+    # Venda presencial (HU-085): perfil próprio, além de Administrador e Produtor.
+    "bilheteria": {Perfil.ADMINISTRADOR, Perfil.PRODUTOR, Perfil.BILHETERIA},
 }
 
 

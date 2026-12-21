@@ -8,3 +8,13 @@ def retomar_devolucoes_pix():
     from .reembolsos import retomar_pix
 
     return retomar_pix()
+
+
+@shared_task
+def conciliar_ontem():
+    """Conciliação automática do dia anterior, com aviso ao Financeiro (HU-083)."""
+    from pagamentos.cobranca_api import obter_api
+
+    from .conciliacao import automatica
+
+    return automatica(obter_api()).novas

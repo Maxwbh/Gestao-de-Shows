@@ -30,6 +30,7 @@ DESCRICOES = {
     Perfil.PRODUTOR: "Eventos, cadastros, cupons, kits, participantes e check-in",
     Perfil.FINANCEIRO: "Financeiro e reembolsos; consulta participantes e exporta dados",
     Perfil.PORTARIA: "Só o check-in dos eventos atribuídos",
+    Perfil.BILHETERIA: "Só a venda presencial na bilheteria dos eventos permitidos",
 }
 SITUACOES = [("", "Todas"), ("convidado", "Convidado"), ("expirado", "Convite expirado"), ("ativo", "Ativo"),
              ("suspenso", "Suspenso")]

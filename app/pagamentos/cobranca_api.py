@@ -39,7 +39,8 @@ import secrets
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import timedelta
+from datetime import UTC, timedelta
+from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 from django.utils import timezone
@@ -129,6 +130,29 @@ class ApiSimulada:
 
     def cancelar_recorrencia(self, id_rec):
         self.cancelados.append(id_rec)
+
+    # Conciliação (HU-083): sem banco, o "banco" é o próprio sistema; nada diverge.
+    def _como_no_sistema(self, **filtro):
+        from .models import Cobranca
+
+        c = Cobranca.objects.filter(**filtro).first()
+        pago = bool(c and c.pago_em)
+        return {"pago": pago, "status": "liquidado" if pago else "registrado", "valor": (c.valor_pago or c.valor_cobrado) if pago else None}
+
+    def consultar_pix(self, txid):
+        return self._como_no_sistema(id_externo=txid)
+
+    def consultar_link(self, id_link):
+        return {**self._como_no_sistema(id_link=id_link), "valor": None}
+
+    def consultar_pix_automatico(self, txid):
+        return self._como_no_sistema(id_externo=txid)
+
+    def pix_recebidos(self, inicio, fim):
+        from .models import Cobranca
+
+        return [{"txid": c.id_externo, "e2eid": f"E{c.pk:031d}", "valor": c.valor_pago or c.valor_cobrado, "horario": c.pago_em}
+                for c in Cobranca.objects.filter(meio="pix", pago_em__gte=inicio, pago_em__lt=fim)]
 
 
 class ApiCobranca:
@@ -309,6 +333,44 @@ class ApiCobranca:
                          self._consulta())
         except (RecusaDaApi, FalhaTemporaria) as erro:
             log.warning("cancelar recorrência %s falhou: %s", id_rec, erro)
+
+    # --- Conciliação (HU-083) ---
+
+    @staticmethod
+    def _valor(texto):
+        try:
+            return Decimal(str(texto)) if texto not in (None, "") else None
+        except (InvalidOperation, ValueError):
+            return None
+
+    def consultar_pix(self, txid):
+        """``GET /pix/{txid}``: ``status`` normalizado (``liquidado`` = pago) e o valor pago em ``raw.pix[0].valor`` (BACEN)."""
+        d = self._chamar("GET", f"/pix/{urllib.parse.quote(txid)}", consulta=self._consulta())
+        recebidos = (d.get("raw") or {}).get("pix") or []
+        valor = self._valor(recebidos[0].get("valor")) if recebidos else None
+        return {"pago": d.get("status") == "liquidado", "status": d.get("status") or "", "valor": valor}
+
+    def consultar_link(self, id_link):
+        """``GET /checkout/{id}``: só o status. O valor do link não vem normalizado (pendência da Cobranca-API)."""
+        d = self._chamar("GET", f"/checkout/{urllib.parse.quote(id_link)}", consulta=self._consulta())
+        return {"pago": d.get("status") == "liquidado", "status": d.get("status") or "", "valor": None}
+
+    def consultar_pix_automatico(self, txid):
+        """``GET /pix-automatico/cobrancas/{txid}``: status do BACEN (``CONCLUIDA`` = paga)."""
+        d = self.consultar_cobranca_recorrente(txid)
+        bruto = d.get("raw") or d
+        recebidos = bruto.get("pix") or []
+        valor = self._valor(recebidos[0].get("valor")) if recebidos else None
+        status = str(bruto.get("status") or d.get("status") or "")
+        return {"pago": status.upper() in ("CONCLUIDA", "LIQUIDADO"), "status": status, "valor": valor}
+
+    def pix_recebidos(self, inicio, fim):
+        """``GET /pix/recebidos``: Pix que entraram na conta no período (lista ``pix`` do BACEN)."""
+        rfc = "%Y-%m-%dT%H:%M:%SZ"
+        consulta = {**self._consulta(), "inicio": inicio.astimezone(UTC).strftime(rfc), "fim": fim.astimezone(UTC).strftime(rfc)}
+        d = self._chamar("GET", "/pix/recebidos", consulta=consulta)
+        return [{"txid": p.get("txid") or "", "e2eid": p.get("endToEndId") or "", "valor": self._valor(p.get("valor")),
+                 "horario": p.get("horario")} for p in d.get("pix") or []]
 
     def cancelar(self, txid):
         """Remove o Pix não pago. Roda depois do commit: falha só vai para o log

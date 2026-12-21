@@ -1,4 +1,4 @@
-"""Reembolsos — EP09 (HU-018, 063, 082, 121).
+"""Reembolsos, chargebacks e conciliação — EP09 (HU-018, 063, 082, 083, 084, 121).
 
 Painel financeiro, recebimentos e caixa dos kits (HU-080, 081, 182) são
 consultas sobre pedidos, cobranças e reembolsos: não têm tabela própria.
@@ -62,3 +62,80 @@ class ItemReembolso(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["reembolso", "item"], name="item_unico_no_reembolso")]
+
+
+class Chargeback(ModeloBase):
+    """Contestação do cartão registrada pelo Financeiro (HU-084).
+
+    A Cobranca-API não avisa contestação: o banco avisa a produtora, e o Financeiro registra aqui.
+    Registrar bloqueia o pedido (situação ``chargeback``, fora do caixa), cancela os ingressos sem
+    entrada e os cupons do kit. ``bloqueados`` guarda o que foi bloqueado, para reverter se a
+    contestação for ganha. Perdida, os lugares dos ingressos bloqueados voltam à venda.
+    """
+
+    class Situacao(models.TextChoices):
+        ABERTO = "aberto", "Em contestação"
+        GANHO = "ganho", "Contestação ganha (revertido)"
+        PERDIDO = "perdido", "Contestação perdida"
+
+    pedido = models.ForeignKey("pedidos.Pedido", on_delete=models.PROTECT, related_name="chargebacks")
+    situacao = models.CharField(max_length=10, choices=Situacao.choices, default=Situacao.ABERTO)
+    valor = Dinheiro(help_text="Valor contestado, como o banco informou")
+    avisado_em = models.DateField(help_text="Quando o banco avisou")
+    motivo = models.TextField(help_text="Motivo ou código informado pelo banco")
+    situacao_pedido_antes = models.CharField(max_length=20)
+    bloqueados = models.JSONField(default=dict)
+    registrado_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, related_name="+")
+    decidido_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    decidido_em = models.DateTimeField(null=True, blank=True)
+    nota_decisao = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-criado_em"]
+        constraints = [
+            models.UniqueConstraint(fields=["pedido"], condition=Q(situacao="aberto"), name="um_chargeback_aberto_por_pedido"),
+            models.CheckConstraint(condition=Q(valor__gt=0), name="chargeback_valor_positivo"),
+        ]
+
+
+class Conciliacao(ModeloBase):
+    """Uma conferência pedido × banco num período (HU-083). Sem usuário = a automática do dia."""
+
+    de = models.DateField()
+    ate = models.DateField()
+    executada_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    conferidas = models.PositiveIntegerField(default=0, help_text="Cobranças consultadas na Cobranca-API")
+    recebidos = models.PositiveIntegerField(default=0, help_text="Pix recebidos no período")
+    novas = models.PositiveIntegerField(default=0, help_text="Divergências novas")
+    erro = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-criado_em"]
+
+
+class Divergencia(ModeloBase):
+    """Diferença entre o sistema e o banco. Fica aberta até alguém resolver ou a conferência seguinte bater."""
+
+    class Tipo(models.TextChoices):
+        PAGO_NO_BANCO = "pago_no_banco", "Pago no banco, sem confirmação no sistema"
+        NAO_PAGO_NO_BANCO = "nao_pago_no_banco", "Confirmado no sistema, sem pagamento no banco"
+        VALOR = "valor", "Valor pago diferente"
+        SEM_PEDIDO = "sem_pedido", "Pix recebido sem pedido"
+        NAO_CONSULTADO = "nao_consultado", "Não foi possível consultar no banco"
+
+    conciliacao = models.ForeignKey(Conciliacao, on_delete=models.CASCADE, related_name="divergencias")
+    tipo = models.CharField(max_length=20, choices=Tipo.choices)
+    cobranca = models.ForeignKey("pagamentos.Cobranca", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    pedido = models.ForeignKey("pedidos.Pedido", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    identificador = models.CharField(max_length=80, help_text="txid, id do link ou endToEndId")
+    valor_sistema = Dinheiro(null=True, blank=True)
+    valor_banco = Dinheiro(null=True, blank=True)
+    detalhe = models.CharField(max_length=300, blank=True)
+    resolvida_em = models.DateTimeField(null=True, blank=True)
+    resolvida_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    nota = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-criado_em"]
+        constraints = [models.UniqueConstraint(fields=["tipo", "identificador"], condition=Q(resolvida_em__isnull=True),
+                                               name="uma_divergencia_aberta_por_item")]

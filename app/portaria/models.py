@@ -37,6 +37,7 @@ class Leitor(ModeloBase):
 class Origem(models.TextChoices):
     QR = "qr", "Leitura do QR"
     BUSCA_MANUAL = "busca", "Busca manual"
+    BILHETERIA = "bilhet", "Venda na bilheteria"
 
 
 class Entrada(models.Model):

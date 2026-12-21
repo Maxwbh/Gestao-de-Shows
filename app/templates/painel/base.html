@@ -16,11 +16,14 @@
     <p class="menu-titulo">Eventos</p>
     <a href="{% url 'eventos:lista' %}" {% if menu == "eventos" %}aria-current="page"{% endif %}>{% include "icones/calendar.html" %}Meus eventos</a>
     <a href="{% url 'portaria:lista' %}">{% include "icones/scan-line.html" %}Portaria</a>
+    {% if pode_bilheteria %}<a href="{% url 'bilheteria:lista' %}">{% include "icones/ticket.html" %}Bilheteria</a>{% endif %}
     <a href="{% url 'cupons:lista' %}" {% if menu == "cupons" %}aria-current="page"{% endif %}>{% include "icones/tag.html" %}Cupons</a>
     {% if pode_reembolsos %}
     <p class="menu-titulo">Financeiro</p>
     <a href="{% url 'financeiro:recebimentos' %}" {% if menu == "recebimentos" %}aria-current="page"{% endif %}>{% include "icones/banknote.html" %}Recebimentos</a>
     <a href="{% url 'financeiro:reembolsos' %}" {% if menu == "reembolsos" %}aria-current="page"{% endif %}>{% include "icones/receipt.html" %}Reembolsos</a>
+    {% if pode_financeiro %}<a href="{% url 'financeiro:conciliacao' %}" {% if menu == "conciliacao" %}aria-current="page"{% endif %}>{% include "icones/circle-check.html" %}Conciliação</a>{% endif %}
+    {% if pode_financeiro %}<a href="{% url 'financeiro:chargebacks' %}" {% if menu == "chargebacks" %}aria-current="page"{% endif %}>{% include "icones/circle-alert.html" %}Chargebacks</a>{% endif %}
     {% endif %}
     <p class="menu-titulo">Cadastros</p>
     {% if pode_reembolsos %}<a href="{% url 'cadastros:clientes' %}" {% if menu == "clientes" %}aria-current="page"{% endif %}>{% include "icones/user-search.html" %}Clientes e pedidos</a>{% endif %}

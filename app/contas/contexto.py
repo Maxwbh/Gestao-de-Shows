@@ -7,4 +7,5 @@ def permissoes(request):
     if not (usuario and usuario.is_authenticated):
         return {}
     return {"pode_configuracoes": pode(usuario, "configuracoes"), "pode_reembolsos": pode(usuario, "participantes"),
-            "pode_eventos": pode(usuario, "eventos")}
+            "pode_eventos": pode(usuario, "eventos"),
+            "pode_bilheteria": pode(usuario, "bilheteria"), "pode_financeiro": pode(usuario, "financeiro")}

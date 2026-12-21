@@ -75,6 +75,8 @@ class Entrar(auth.LoginView):
 
         if perfil_de(self.request.user) == Perfil.PORTARIA:
             return resolve_url("portaria:lista")
+        if perfil_de(self.request.user) == Perfil.BILHETERIA:
+            return resolve_url("bilheteria:lista")
         return super().get_default_redirect_url()
 
     def get_context_data(self, **kwargs):
