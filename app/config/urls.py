@@ -8,10 +8,14 @@ from comum import views
 from configuracoes import views_venda
 from contas import views as contas
 from contas import views_equipe
+from contas.formularios import EntrarSuporteForm
 from eventos import views as eventos
 from pagamentos import views as pagamentos
 
 admin.site.site_header = "Gestão de Shows — suporte"
+
+# /suporte/ usa o mesmo login com bloqueio após 5 tentativas (HU-002).
+admin.site.login_form = EntrarSuporteForm
 
 urlpatterns = [
     path("", views.inicio, name="inicio"),
@@ -27,7 +31,7 @@ urlpatterns = [
     # Recuperação de senha: link de 1 hora e uso único (HU-002).
     path("senha/", contas.EsqueciSenha.as_view(), name="password_reset"),
     path("senha/enviada/", auth.PasswordResetDoneView.as_view(), name="password_reset_done"),
-    path("senha/<uidb64>/<token>/", auth.PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
+    path("senha/<uidb64>/<token>/", contas.NovaSenha.as_view(), name="password_reset_confirm"),
     path("senha/pronta/", contas.SenhaPronta.as_view(), name="password_reset_complete"),
     path("painel/eventos/", include("eventos.urls")),
     path("portaria/", include("portaria.urls")),

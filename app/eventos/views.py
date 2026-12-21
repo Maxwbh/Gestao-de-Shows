@@ -47,10 +47,20 @@ def _ir(rota, evento, revisao=False):
 
 def _acao_com_alvo(acao):
     """"excluir-12" → ("excluir", 12); sem número → (acao, None)."""
-    if "-" in acao and acao.rsplit("-", 1)[1].isdigit():
+    if "-" in acao and acao.rsplit("-", 1)[1].isdecimal():
         nome, alvo = acao.rsplit("-", 1)
         return nome, int(alvo)
     return acao, None
+
+
+def _id(texto):
+    return int(texto) if (texto or "").isdecimal() else None
+
+
+def _posicao(acao, linhas):
+    """"duplicar-2" → índice 1, se existir a linha."""
+    n = acao.rsplit("-", 1)[1]
+    return int(n) - 1 if n.isdecimal() and 1 <= int(n) <= len(linhas) else None
 
 
 PERIODOS = [("", "Qualquer data"), ("proximos", "A partir de hoje"), ("30dias", "Próximos 30 dias"),
@@ -143,7 +153,7 @@ def basico(request, pk=None):
                 servicos.atualizar_basico(evento, **dados)
             else:
                 evento = servicos.criar_evento(request.user, **dados)
-            textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdigit()}
+            textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdecimal()}
             imagens.salvar_textos(evento, textos)
             arquivos = request.FILES.getlist("imagens")
             if arquivos:
@@ -206,7 +216,7 @@ def _autosalvar_basico(request, evento, dados):
         servicos.atualizar_basico(evento, **dados)
     else:
         evento = servicos.criar_evento(request.user, **dados)
-    textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdigit()}
+    textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdecimal()}
     imagens.salvar_textos(evento, textos)
     return JsonResponse({"ok": True, "hora": timezone.localtime().strftime("%H:%M"),
                          "url": reverse("eventos:basico", args=[evento.pk])})
@@ -247,7 +257,7 @@ def _linha_vazia(local=""):
 
 
 def _linhas_do_post(post):
-    n = int(post.get("n_sessoes", "0") or 0)
+    n = min(int(post.get("n_sessoes", "")), 200) if post.get("n_sessoes", "").isdecimal() else 0
     campos = ["id", "data", "inicio", "termino", "abertura_portoes", "local"]
     linhas = [{c: post.get(f"sessao-{i}-{c}", "").strip() for c in campos} for i in range(1, n + 1)]
     capacidades = {k.removeprefix("capacidade-"): v.strip() for k, v in post.items() if k.startswith("capacidade-")}
@@ -266,12 +276,12 @@ def _para_servico(linhas):
                 erros[f"sessao-{n}-{campo}"] = "Data inválida" if campo == "data" else "Horário inválido"
         sessoes.append(
             servicos.SessaoInformada(
-                id=int(li["id"]) if li["id"].isdigit() else None,
+                id=int(li["id"]) if li["id"].isdecimal() else None,
                 data=_ler(li["data"], "data") if li["data"] else None,
                 inicio=_ler(li["inicio"], "hora") if li["inicio"] else None,
                 termino=_ler(li["termino"], "hora") if li["termino"] else None,
                 abertura_portoes=_ler(li["abertura_portoes"], "hora") if li["abertura_portoes"] else None,
-                local_id=int(li["local"]) if li["local"].isdigit() else None,
+                local_id=int(li["local"]) if li["local"].isdecimal() else None,
             )
         )
     return sessoes, erros
@@ -292,7 +302,7 @@ def _autosalvar_data_e_local(request, evento):
     if not numeradas:
         return _nao_salvo("Preencha a data e o horário de uma sessão para salvar o rascunho.")
     sessoes, erros = _para_servico([li for _, li in numeradas])
-    caps = {int(k): v for k, v in capacidades.items() if k.isdigit()}
+    caps = {int(k): v for k, v in capacidades.items() if k.isdecimal()}
     for s in sessoes:
         # Local escolhido agora ainda não tem o campo de capacidade na tela: vale a capacidade máxima.
         if s.local_id and s.local_id not in caps:
@@ -328,11 +338,11 @@ def data_e_local(request, pk):
         linhas, capacidades = _linhas_do_post(request.POST)
         if acao == "adicionar":
             linhas.append(_linha_vazia(local=linhas[-1]["local"] if linhas else ""))
-        elif acao.startswith("duplicar-"):
-            i = int(acao.removeprefix("duplicar-")) - 1
+        elif acao.startswith("duplicar-") and _posicao(acao, linhas) is not None:
+            i = _posicao(acao, linhas)
             linhas.insert(i + 1, {**linhas[i], "id": ""})
-        elif acao.startswith("remover-") and len(linhas) > 1:
-            del linhas[int(acao.removeprefix("remover-")) - 1]
+        elif acao.startswith("remover-") and len(linhas) > 1 and _posicao(acao, linhas) is not None:
+            del linhas[_posicao(acao, linhas)]
         elif acao == "novo-local":
             local_form = {"nome": "", "endereco": "", "cidade_uf": "", "capacidade": ""}
         elif acao == "salvar-local":
@@ -353,7 +363,7 @@ def data_e_local(request, pk):
             return _ir("revisar" if revisao else "ingresso", evento)
         elif acao in ("salvar", "proximo", "sair", "revisao"):
             sessoes, erros = _para_servico(linhas)
-            caps = {int(k): v for k, v in capacidades.items() if k.isdigit()}
+            caps = {int(k): v for k, v in capacidades.items() if k.isdecimal()}
             if not erros:
                 r = servicos.salvar_data_e_local(evento, sessoes, caps, timezone.now())
                 erros, avisos = r.erros, r.avisos
@@ -428,7 +438,7 @@ def _ler_formulario_ingresso(request, evento, tipos):
     """Lê e valida o formulário aberto; grava se estiver certo. Devolve (form, editando, erros, tipo salvo)."""
     from ingressos import servicos as ing
 
-    editando = tipos.filter(pk=request.POST.get("editando") or None).first()
+    editando = tipos.filter(pk=_id(request.POST.get("editando"))).first()
     form = {
         **{k: request.POST.get(k, "") for k in ing.formulario_vazio(evento)},
         "tem_meia": bool(request.POST.get("tem_meia")),
@@ -453,7 +463,7 @@ def _autosalvar_ingresso(request, evento, tipos):
         return _nao_salvo(PUBLICADO_NAO_AUTOSALVA, 409)
     if not request.POST.get("form_aberto"):
         return _salvo()
-    editando = tipos.filter(pk=request.POST.get("editando") or None).first()
+    editando = tipos.filter(pk=_id(request.POST.get("editando"))).first()
     leitura = ing.validar(evento, {**request.POST.dict(), "tipos_meia": request.POST.getlist("tipos_meia")}, editando)
     if not leitura.ok:
         return _nao_salvo(f"Ingresso não salvo. {next(iter(leitura.erros.values()))}.".replace("..", "."))
@@ -481,7 +491,7 @@ def ingresso(request, pk):
             return _autosalvar_ingresso(request, evento, tipos)
         configurando = True
         alvo = None
-        if "-" in acao and acao.rsplit("-", 1)[1].isdigit():
+        if "-" in acao and acao.rsplit("-", 1)[1].isdecimal():
             acao, alvo_pk = acao.rsplit("-", 1)
             alvo = get_object_or_404(tipos, pk=int(alvo_pk))
         if acao.startswith("modelo-"):
@@ -490,6 +500,8 @@ def ingresso(request, pk):
                 form = ing.formulario_do_modelo(evento, modelo)
         elif acao == "novo":
             form = ing.formulario_vazio(evento)
+        elif acao in ("editar", "duplicar", "excluir", "subir", "descer") and alvo is None:
+            raise Http404
         elif acao == "editar":
             form, editando = ing.formulario_do_ingresso(alvo), alvo
         elif acao == "duplicar":
@@ -725,7 +737,7 @@ def vendas(request, pk):
     if request.method == "POST":
         acao, tipo = (request.POST.get("acao", "").split("-", 1) + [""])[:2]
         sessao = request.POST.get("sessao", "")
-        volta = f"{url}?sessao={sessao}" if sessao.isdigit() else url
+        volta = f"{url}?sessao={sessao}" if sessao.isdecimal() else url
         if acao not in ("abrir", "fechar") or tipo not in JanelaVenda.Tipo.values or evento.status != Evento.Status.PUBLICADO:
             return redirect(volta)
         rotulo = JanelaVenda.Tipo(tipo).label
@@ -766,7 +778,7 @@ def participantes(request, pk):
 
     evento = _evento(request, pk)
     if evento.status == Evento.Status.RASCUNHO:
-        raise Http404
+        return _ir("revisar", evento)
     agora = timezone.now()
     url = reverse("eventos:participantes", args=[evento.pk])
     if request.method == "POST":
@@ -824,7 +836,7 @@ def cortesias(request, pk):
 
     evento = _evento(request, pk)
     if evento.status == Evento.Status.RASCUNHO:
-        raise Http404
+        return _ir("revisar", evento)
     agora = timezone.now()
     url = reverse("eventos:cortesias", args=[evento.pk])
     from incentivo.servicos import cotas_do_evento
@@ -892,7 +904,7 @@ def portaria(request, pk):
 
     evento = _evento(request, pk)
     if evento.status == Evento.Status.RASCUNHO:
-        raise Http404
+        return _ir("revisar", evento)
     agora = timezone.now()
     todas = publicacao._sessoes(evento)
     if request.method == "POST":
@@ -900,7 +912,7 @@ def portaria(request, pk):
         try:
             if acao == "adicionar":
                 usuario = request.POST.get("usuario", "")
-                acesso = eq.adicionar(evento, todas, int(usuario) if usuario.isdigit() else 0,
+                acesso = eq.adicionar(evento, todas, int(usuario) if usuario.isdecimal() else 0,
                                       request.POST.get("portao", "").strip()[:40], request.user, agora)
                 messages.success(request, f"{acesso.usuario.nome} entrou na equipe da portaria deste evento.")
             elif acao == "revogar" and alvo:
@@ -965,7 +977,7 @@ def relatorio_checkin(request, pk):
 
     evento = _evento(request, pk)
     if evento.status == Evento.Status.RASCUNHO:
-        raise Http404
+        return _ir("revisar", evento)
     agora = timezone.now()
     topo = _topo_painel(request, evento, agora)
     sessoes = topo.pop("sessoes")
@@ -1125,7 +1137,7 @@ def bordero(request, pk):
 
     evento = _evento(request, pk)
     if evento.status == Evento.Status.RASCUNHO:
-        raise Http404
+        return _ir("revisar", evento)
     agora = timezone.now()
     topo = _topo_painel(request, evento, agora)
     b = bd.calcular(evento, topo.pop("sessoes"), agora)

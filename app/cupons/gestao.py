@@ -247,7 +247,7 @@ class Leitura:
 def _inteiro(texto, campo, erros, rotulo):
     if not texto:
         return None
-    if texto.isdigit() and int(texto) > 0:
+    if texto.isdecimal() and int(texto) > 0:
         return int(texto)
     erros[campo] = f"{rotulo}: informe um número inteiro positivo ou deixe vazio"
     return None
@@ -266,7 +266,7 @@ def _desconto(tipo, texto, erros, campo):
 
 def validar(form, eventos_permitidos, cupom=None):
     erros, d = {}, {}
-    ids = [int(x) for x in form["eventos"] if x.isdigit()]
+    ids = [int(x) for x in form["eventos"] if x.isdecimal()]
     eventos = list(eventos_permitidos.filter(pk__in=ids).order_by("nome"))
     if not eventos:
         erros["eventos"] = "Escolha ao menos um evento"
@@ -299,7 +299,7 @@ def validar(form, eventos_permitidos, cupom=None):
     if d["min_ingressos_pedido"] and d["max_ingressos_pedido"] and d["max_ingressos_pedido"] < d["min_ingressos_pedido"]:
         erros["max_ingressos_pedido"] = "O máximo precisa ser maior ou igual ao mínimo"
     # Restrição a tipos de ingresso: só os dos eventos escolhidos.
-    tipos_ids = [int(x) for x in form["tipos_ingresso"] if x.isdigit()]
+    tipos_ids = [int(x) for x in form["tipos_ingresso"] if x.isdecimal()]
     tipos = list(TipoIngresso.objects.filter(pk__in=tipos_ids, evento__in=eventos).order_by("evento__nome", "ordem"))
     # Faixas: as linhas com quantidade preenchida, na ordem.
     faixas = []

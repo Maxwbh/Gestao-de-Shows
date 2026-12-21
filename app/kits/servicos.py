@@ -232,7 +232,7 @@ def formulario_do_kit(kit):
 
 
 def formulario_do_post(post):
-    n = min(int(post.get("n_itens", "1")) if post.get("n_itens", "1").isdigit() else 1, 10)
+    n = min(int(post.get("n_itens", "1")) if post.get("n_itens", "1").isdecimal() else 1, 10)
     itens = [ItemForm(usos=post.get(f"usos-{i}", "").strip(), ilimitado=post.get(f"ilimitado-{i}") == "1",
                       tipo=post.get(f"tipo-{i}", "percentual"), valor=post.get(f"valor-{i}", "").strip()) for i in range(n)]
     return Formulario(
@@ -284,7 +284,7 @@ def validar(evento, f, agora, kit=None):
     preco = ler_dinheiro(f.preco)
     if preco is None or preco < 0:
         erros["preco"] = "Informe o preço do kit (R$ 0,00 ou mais)."
-    quantidade = int(f.quantidade) if f.quantidade.isdigit() else 0
+    quantidade = int(f.quantidade) if f.quantidade.isdecimal() else 0
     if quantidade < 1:
         erros["quantidade"] = "Informe quantos kits estão à venda (1 ou mais)."
     ini, fim = publicacao._ler_data_hora(f.venda_inicio, evento), publicacao._ler_data_hora(f.venda_fim, evento)
@@ -307,7 +307,7 @@ def validar(evento, f, agora, kit=None):
         item.erro = item.previa = ""
         usos = None
         if not item.ilimitado:
-            usos = int(item.usos) if item.usos.isdigit() else 0
+            usos = int(item.usos) if item.usos.isdecimal() else 0
             if usos < 1:
                 item.erro = "Informe os usos (1 ou mais) ou marque Ilimitado."
         valor = None
@@ -340,12 +340,12 @@ def resumo_formulario(evento, f, agora):
     inteira = preco_inteira(evento)
     itens = []
     for i in f.itens:
-        usos = None if i.ilimitado else (int(i.usos) if i.usos.isdigit() else None)
+        usos = None if i.ilimitado else (int(i.usos) if i.usos.isdecimal() else None)
         valor = ler_dinheiro(i.valor) if i.tipo != "a_definir" else None
         itens.append((i.tipo, valor, usos))
     n = len(f.itens)
     textos = [texto_item(t, v, u) for t, v, u in itens if t == "a_definir" or v is not None]
-    quantidade = int(f.quantidade) if f.quantidade.isdigit() else None
+    quantidade = int(f.quantidade) if f.quantidade.isdecimal() else None
     preco = ler_dinheiro(f.preco)
     janela = publicacao.janela(evento, JanelaVenda.Tipo.INGRESSOS)
     return {

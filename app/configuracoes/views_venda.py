@@ -76,7 +76,7 @@ def tratar_editor(request, tipo, evento, volta):
 
 def contexto_editor(request, tipo, evento, extra):
     vista = None
-    if request.GET.get("versao", "").isdigit():
+    if request.GET.get("versao", "").isdecimal():
         vista = VersaoTextoLegal.objects.filter(pk=request.GET["versao"], tipo=tipo, evento=evento).first()
     return {
         "tipo": tipo, "vigente": textos.vigente(tipo, evento), "rascunho": textos.rascunho(tipo, evento),

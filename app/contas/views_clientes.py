@@ -39,12 +39,12 @@ def ficha(request, pk):
                 if not erros:
                     messages.success(request, "Nome do participante corrigido. O ingresso já mostra o novo nome.")
                     return redirect("cadastros:cliente", cliente.pk)
-                corrigindo = {"alvo": int(alvo) if alvo.isdigit() else None, "nome": request.POST.get("nome", ""),
+                corrigindo = {"alvo": int(alvo) if alvo.isdecimal() else None, "nome": request.POST.get("nome", ""),
                               "motivo": request.POST.get("motivo", "")}
         except cl.AcaoRecusada as erro:
             messages.error(request, str(erro))
             return redirect("cadastros:cliente", cliente.pk)
-    if corrigindo is None and request.GET.get("corrigir", "").isdigit():
+    if corrigindo is None and request.GET.get("corrigir", "").isdecimal():
         corrigindo = {"alvo": int(request.GET["corrigir"]), "nome": "", "motivo": ""}
     return render(request, "contas/cliente.html", {
         "cliente": cliente, "contato": cl.contato(cliente, revelado), "revelado": revelado,

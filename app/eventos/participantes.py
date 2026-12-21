@@ -71,7 +71,7 @@ def filtrar(qs, q="", situacao="", origem="", entrada=""):
         qs = qs.filter(situacao_lista=situacao)
     if origem in ORIGENS:
         qs = qs.filter(origem_lista=origem)
-    if entrada.isdigit():
+    if entrada.isdecimal():
         qs = qs.filter(tipo_entrada_id=int(entrada))
     return qs
 

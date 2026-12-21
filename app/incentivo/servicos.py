@@ -88,7 +88,7 @@ def ler(post, linhas_patrocinador=5):
 
     d = {k: post.get(k, "").strip() for k in ("regra", "numero_projeto", "proponente")}
     r = Leitura(dados=d)
-    regra = RegraIncentivo.objects.filter(pk=d["regra"] or 0, ativo=True).first() if d["regra"].isdigit() else None
+    regra = RegraIncentivo.objects.filter(pk=d["regra"] or 0, ativo=True).first() if d["regra"].isdecimal() else None
     if regra is None:
         r.erros["regra"] = "Escolha a regra de incentivo"
     r.dados["regra_obj"] = regra

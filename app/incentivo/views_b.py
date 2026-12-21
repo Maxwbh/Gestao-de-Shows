@@ -89,7 +89,7 @@ def lotes(request, pk):
     cotas = inc.regra_copia["cotas"]
     sessoes = _sessoes(ev)
     origem = LoteCortesia.objects.filter(pk=request.GET.get("redistribuir") or 0, evento=ev).first() \
-        if (request.GET.get("redistribuir") or "").isdigit() else None
+        if (request.GET.get("redistribuir") or "").isdecimal() else None
     dados = {"entidade": "", "sessao": "", "quantidade": str(origem.liberados) if origem else "",
              "cota": origem.cota if origem else next((c["chave"] for c in cotas if c["chave"] == "social"), ""),
              "redistribuir": str(origem.pk) if origem else ""}
@@ -193,7 +193,7 @@ def relatorio(request, pk):
                 publicacao.auditar(request.user, "incentivo.medida_criar", ev, {"medida": m.pk, "tipo": m.tipo})
                 messages.success(request, "Medida registrada.")
                 return redirect("incentivo:relatorio", pk=ev.pk)
-        elif acao.startswith("remover-") and acao[8:].isdigit():
+        elif acao.startswith("remover-") and acao[8:].isdecimal():
             m = get_object_or_404(MedidaAcesso, pk=acao[8:], evento=ev)
             if m.foto:
                 m.foto.delete(save=False)

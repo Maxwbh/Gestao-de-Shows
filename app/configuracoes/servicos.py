@@ -137,7 +137,7 @@ def link_whatsapp(telefone, texto=""):
     """
     from urllib.parse import quote
 
-    digitos = "".join(c for c in telefone or "" if c.isdigit()).lstrip("0")
+    digitos = "".join(c for c in telefone or "" if c.isdecimal()).lstrip("0")
     if len(digitos) in (10, 11):
         digitos = "55" + digitos
     if not (len(digitos) in (12, 13) and digitos.startswith("55")):

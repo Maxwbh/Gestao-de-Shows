@@ -112,19 +112,19 @@ class LeituraLote:
 def ler_lote(evento, post, cotas, sessoes):
     d = {k: post.get(k, "").strip() for k in ("entidade", "sessao", "quantidade", "cota", "redistribuir")}
     r = LeituraLote(dados=d)
-    r.entidade = Entidade.objects.filter(pk=d["entidade"], ativo=True).first() if d["entidade"].isdigit() else None
+    r.entidade = Entidade.objects.filter(pk=d["entidade"], ativo=True).first() if d["entidade"].isdecimal() else None
     if r.entidade is None:
         r.erros["entidade"] = "Escolha a entidade"
     r.sessao = next((s for s in sessoes if str(s.pk) == d["sessao"]), None)
     if r.sessao is None:
         r.erros["sessao"] = "Escolha a sessão"
-    r.quantidade = int(d["quantidade"]) if d["quantidade"].isdigit() else 0
+    r.quantidade = int(d["quantidade"]) if d["quantidade"].isdecimal() else 0
     if not 1 <= r.quantidade <= 500:
         r.erros["quantidade"] = "Informe de 1 a 500 ingressos"
     if d["cota"] and d["cota"] not in {c["chave"] for c in cotas}:
         r.erros["cota"] = "Escolha uma cota da regra"
     if d["redistribuir"]:
-        origem = LoteCortesia.objects.filter(pk=d["redistribuir"], evento=evento).first() if d["redistribuir"].isdigit() else None
+        origem = LoteCortesia.objects.filter(pk=d["redistribuir"], evento=evento).first() if d["redistribuir"].isdecimal() else None
         if origem is None or origem.liberados < 1:
             r.erros["quantidade"] = "Não há ingressos liberados para redistribuir neste lote"
         else:

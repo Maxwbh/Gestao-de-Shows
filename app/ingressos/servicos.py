@@ -55,6 +55,9 @@ def gerar_codigo_acesso():
     return "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(8))
 
 
+DINHEIRO_MAXIMO = Decimal("10000000000")  # numeric(12,2): até 9.999.999.999,99
+
+
 def ler_dinheiro(texto):
     """'80', '80,00', '1.234,56' ou '80.5' → Decimal com 2 casas; None se inválido."""
     texto = (texto or "").strip().replace("R$", "").strip()
@@ -64,9 +67,11 @@ def ler_dinheiro(texto):
         texto = texto.replace(".", "").replace(",", ".")
     try:
         valor = Decimal(texto)
+        if not valor.is_finite() or abs(valor) >= DINHEIRO_MAXIMO:
+            return None
+        return valor.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     except InvalidOperation:
         return None
-    return valor.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 def dinheiro(valor):

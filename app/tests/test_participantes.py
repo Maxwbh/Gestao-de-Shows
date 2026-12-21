@@ -133,7 +133,9 @@ class Tela(ComParticipantes):
     def test_rascunho_nao_tem_participantes(self):
         rascunho = self.evento("Recital de inverno")
         self.client.force_login(self.adm)
-        self.assertEqual(self.client.get(reverse("eventos:participantes", args=[rascunho.pk])).status_code, 404)
+        # Aba do painel em rascunho volta à revisão (antes dava 404).
+        r = self.client.get(reverse("eventos:participantes", args=[rascunho.pk]))
+        self.assertRedirects(r, reverse("eventos:revisar", args=[rascunho.pk]), fetch_redirect_response=False)
 
     def test_item_nao_listado_nao_e_alvo(self):
         expirado = ItemPedido.objects.filter(pedido__situacao="expirado").get()

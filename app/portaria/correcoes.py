@@ -42,7 +42,7 @@ def buscar_entradas(evento, termo, limite=20):
         return []
     filtro = Q(ingresso__participante_nome__unaccent__icontains=termo) | Q(
         ingresso__codigo_curto__iexact=termo.upper().replace("-", "").replace(" ", ""))
-    if termo.isdigit() and len(termo) < 11:
+    if termo.isdecimal() and len(termo) < 11:
         filtro |= Q(ingresso__item__pedido__numero=int(termo))
     return list(Entrada.objects.filter(_do_evento(evento), filtro)
                 .select_related("ingresso__item__pedido", "sessao", "leitor", "operador")

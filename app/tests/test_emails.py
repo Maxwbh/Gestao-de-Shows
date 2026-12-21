@@ -53,6 +53,13 @@ class Modelos(ComAdm):
         self.client.force_login(membro("eva@expressar.test", Perfil.PORTARIA))
         self.assertEqual(self.client.get(reverse("cadastros:emails")).status_code, 403)
 
+    def test_todos_os_modelos_abrem_com_as_variaveis(self):
+        md.garantir_todos()
+        for m in ModeloEmail.objects.all():
+            self.assertEqual(self.client.get(reverse("cadastros:email", args=[m.pk])).status_code, 200, m.codigo)
+            for v in md.VARIAVEIS_DO_TIPO[m.codigo]:
+                self.assertIn(v, md.VARIAVEIS, m.codigo)
+
     def test_variavel_desconhecida_previa_e_teste(self):
         m = self.modelo(C.CONFIRMACAO_PEDIDO)
         url = reverse("cadastros:email", args=[m.pk])

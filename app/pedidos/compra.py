@@ -319,7 +319,7 @@ def contexto_meios(pedido, venda, pix_ok):
 
 def numero_parcelas(post):
     texto = post.get("parcelas") or "1"
-    return int(texto) if texto.isdigit() else 1
+    return int(texto) if texto.isdecimal() else 1
 
 
 def pagar(pedido, post, venda, pix_ok, api, agora, retorno):
@@ -332,7 +332,7 @@ def pagar(pedido, post, venda, pix_ok, api, agora, retorno):
         if venda != "kits":
             return None, "indisponivel", meio
         texto = post.get("parcelas_pa") or ""
-        cobranca, erro = gerar_pix_automatico(pedido, api, agora, int(texto) if texto.isdigit() else 0)
+        cobranca, erro = gerar_pix_automatico(pedido, api, agora, int(texto) if texto.isdecimal() else 0)
         return cobranca, erro, meio
     if meio == "cartao":
         conta = conta_cartao(venda)
@@ -352,6 +352,8 @@ def pagar(pedido, post, venda, pix_ok, api, agora, retorno):
 def gerar_cartao(pedido, api, agora, opcao, retorno, venda="ingressos"):
     """Devolve (cobrança ou None, erro ou None), como ``gerar_pix``. ``opcao`` vem de ``opcoes_parcelas``."""
     _, prazo = prazos()
+    if pedido.cobrancas.filter(situacao="criada").exclude(meio="cartao").exists():
+        return pedido.cobrancas.filter(situacao="criada").first(), None  # já há um Pix gerado: continua nele
     Pedido.objects.filter(pk=pedido.pk).update(meio_pagamento="cartao")
     descricao = f"Pedido {pedido.numero} · {'kits' if venda == 'kits' else 'ingressos'}"
     try:

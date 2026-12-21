@@ -3,18 +3,22 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from contas.clientes import pedidos_visiveis
 from contas.permissoes import exige
 from pedidos.carrinho import brl
-from pedidos.models import Pedido
 
 from . import chargebacks as cbk
 from .models import Chargeback
 
 
+def _visiveis(usuario):
+    return Chargeback.objects.filter(pedido__in=pedidos_visiveis(usuario))
+
+
 @exige("financeiro")
 def lista(request):
     filtro = request.GET.get("situacao", "aberto")
-    qs = Chargeback.objects.select_related("pedido", "registrado_por").order_by("-criado_em")
+    qs = _visiveis(request.user).select_related("pedido", "registrado_por").order_by("-criado_em")
     if filtro in Chargeback.Situacao.values:
         qs = qs.filter(situacao=filtro)
     return render(request, "financeiro/chargebacks.html", {
@@ -29,7 +33,8 @@ def novo(request):
     numero = (request.GET.get("pedido") or request.POST.get("pedido") or "").strip().lstrip("#")
     contexto = {"menu": "chargebacks", "numero": numero, "erro": "", "pedido": None, "d": {}, "erros": {}}
     if numero:
-        pedido = Pedido.objects.select_related("comprador").filter(numero=int(numero)).first() if numero.isdigit() else None
+        pedido = (pedidos_visiveis(request.user).select_related("comprador").filter(numero=int(numero)).first()
+                  if numero.isdecimal() else None)
         if pedido is None:
             contexto["erro"] = f"Pedido #{numero} não encontrado."
         elif motivo := cbk.conferir(pedido):
@@ -52,7 +57,7 @@ def novo(request):
 
 @exige("financeiro")
 def detalhe(request, pk):
-    cb = get_object_or_404(Chargeback.objects.select_related("pedido__comprador", "registrado_por", "decidido_por"), pk=pk)
+    cb = get_object_or_404(_visiveis(request.user).select_related("pedido__comprador", "registrado_por", "decidido_por"), pk=pk)
     if request.method == "POST":
         acao, nota = request.POST.get("acao"), request.POST.get("nota", "")
         try:

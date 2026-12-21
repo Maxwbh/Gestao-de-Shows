@@ -63,13 +63,13 @@ def ler(post):
 def validar(d):
     erros = {}
     modelo = None
-    if d["modelo"].isdigit():
+    if d["modelo"].isdecimal():
         modelo = next((m for m in modelos_disponiveis() if m.pk == int(d["modelo"])), None)
     if not modelo:
         erros["modelo"] = "Escolha o modelo do e-mail."
     if d["gatilho"] not in G.values:
         erros["gatilho"] = "Escolha quando enviar."
-    n = int(d["deslocamento"]) if d["deslocamento"].isdigit() else None
+    n = int(d["deslocamento"]) if d["deslocamento"].isdecimal() else None
     if n is None:
         erros["deslocamento"] = "Informe um número (0 ou mais)."
     elif d["gatilho"] in (G.DIAS_ANTES, G.HORAS_ANTES) and n == 0:

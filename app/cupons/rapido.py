@@ -33,7 +33,7 @@ def gerar_codigo(evento, desconto=""):
     base = slugify(evento.nome).split("-")[0].upper()[:10] or "SHOW"
     n = str(desconto).split(",")[0].split(".")[0].strip()
     sufixo = "".join(secrets.choice(LETRAS) for _ in range(4))
-    return f"{base}{n if n.isdigit() else ''}-{sufixo}"
+    return f"{base}{n if n.isdecimal() else ''}-{sufixo}"
 
 
 def cupons_do_evento(evento):
@@ -134,7 +134,7 @@ def validar(evento, form, cupom=None):
     limite = (form.get("limite_usos") or "").strip()
     d["limite_usos"] = None
     if limite:
-        if limite.isdigit() and int(limite) > 0:
+        if limite.isdecimal() and int(limite) > 0:
             d["limite_usos"] = int(limite)
             if cupom and int(limite) < cupom.usos_feitos:
                 erros["limite_usos"] = f"O cupom já tem {cupom.usos_feitos} usos"

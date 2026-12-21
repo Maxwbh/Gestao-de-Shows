@@ -100,7 +100,7 @@ def ler(post, linhas):
         d.valores[linha["campo"]] = texto
         if not texto:
             continue
-        if not texto.isdigit() or int(texto) > LIMITE_POR_VENDA:
+        if not texto.isdecimal() or int(texto) > LIMITE_POR_VENDA:
             d.erros[linha["campo"]] = f"De 0 a {LIMITE_POR_VENDA}"
             continue
         if int(texto):

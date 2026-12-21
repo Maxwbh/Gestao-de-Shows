@@ -140,8 +140,21 @@ def _itens(evento, periodo, situacoes=PAGOS):
 
 def _reembolsos(evento, periodo, situacoes=(Reembolso.Situacao.CONCLUIDO,)):
     campo = "reembolso__concluido_em" if list(situacoes) == [Reembolso.Situacao.CONCLUIDO] else "reembolso__criado_em"
+    # Pedido em chargeback sai do caixa inteiro (HU-084): o reembolso de parte dele também sai.
     return (ItemReembolso.objects.filter(do_evento(evento, "item__"), reembolso__situacao__in=situacoes)
+            .exclude(item__pedido__situacao=Pedido.Situacao.CHARGEBACK)
             .filter(periodo.filtro(campo)).select_related("reembolso", "item"))
+
+
+def devolvido(ir):
+    """Parte do item no valor que voltou de fato: o Pix Automático devolve só o que foi pago (teto do reembolso)."""
+    r = ir.reembolso
+    if r.valor >= ir.valor and not ir.item.tipo == ItemPedido.Tipo.KIT:
+        return ir.valor
+    soma = sum(r.itens.values_list("valor", flat=True), ZERO)
+    if not soma or r.valor >= soma:
+        return ir.valor
+    return (ir.valor * r.valor / soma).quantize(Decimal("0.01"))
 
 
 @dataclass
@@ -198,12 +211,12 @@ def resultado(evento, periodo):
         t["descontos"] += item.desconto
     r.pedidos = len(pedidos)
     for ir in _reembolsos(evento, periodo):
-        r.reembolsos += ir.valor
+        r.reembolsos += devolvido(ir)
     r.reembolsos_n = _reembolsos(evento, periodo).values("reembolso").distinct().count()
     from .reembolsos import ABERTOS
 
     abertos = _reembolsos(evento, Periodo(fuso=periodo.fuso), ABERTOS)
-    r.pendentes = sum((ir.valor for ir in abertos), ZERO)
+    r.pendentes = sum((devolvido(ir) for ir in abertos), ZERO)
     r.pendentes_n = abertos.values("reembolso").distinct().count()
     r.por_meio = [{**m, "pedidos": len(m["pedidos"])} for m in meios.values() if m["pedidos"]]
     r.por_tipo = sorted(tipos.values(), key=lambda t: (t["kit"], -t["n"]))
@@ -271,7 +284,7 @@ def kits_por_data(evento, periodo):
     for ir in _reembolsos(evento, periodo).filter(item__tipo=ItemPedido.Tipo.KIT):
         dia = ir.reembolso.concluido_em.astimezone(fuso).date()
         d = dias.setdefault(dia, {"dia": dia, "kits": 0, "valor": ZERO, "reembolsos": ZERO})
-        d["reembolsos"] += ir.valor
+        d["reembolsos"] += devolvido(ir)
     acumulado = ZERO
     saida = []
     for dia in sorted(dias):

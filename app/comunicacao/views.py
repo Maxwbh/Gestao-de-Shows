@@ -87,9 +87,9 @@ def envios(request):
         qs = qs.filter(Q(destinatario_email__icontains=f["q"]) | Q(assunto__icontains=f["q"]))
     if f["situacao"] in EnvioEmail.Situacao.values:
         qs = qs.filter(situacao=f["situacao"])
-    if f["modelo"].isdigit():
+    if f["modelo"].isdecimal():
         qs = qs.filter(modelo_id=f["modelo"])
-    if f["evento"].isdigit():
+    if f["evento"].isdecimal():
         qs = qs.filter(evento_id=f["evento"])
     pagina = Paginator(qs, 50).get_page(request.GET.get("pagina"))
     return render(request, "comunicacao/envios.html", {

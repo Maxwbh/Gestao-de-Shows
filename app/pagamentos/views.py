@@ -49,7 +49,7 @@ def aviso_pix(request):
     segredo = settings.COBRANCA_AVISO_SEGREDO
     if not segredo:
         return JsonResponse({"erro": "aviso não configurado"}, status=503)
-    if not hmac.compare_digest(assinar(request.body, segredo), request.headers.get("X-Signature", "")):
+    if not hmac.compare_digest(assinar(request.body, segredo).encode(), request.headers.get("X-Signature", "").encode("utf-8", "replace")):
         return JsonResponse({"erro": "assinatura inválida"}, status=401)
     try:
         dados = json.loads(request.body)

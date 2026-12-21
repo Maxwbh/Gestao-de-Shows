@@ -52,7 +52,7 @@ def validar(form, eventos_permitidos):
     """Mesmas regras do cupom (gestao), sem código, limite, usos por CPF e faixas:
     cada código vale 1 uso."""
     erros, d = {}, {}
-    ids = [int(x) for x in form["eventos"] if x.isdigit()]
+    ids = [int(x) for x in form["eventos"] if x.isdecimal()]
     eventos = list(eventos_permitidos.filter(pk__in=ids).order_by("nome"))
     if not eventos:
         erros["eventos"] = "Escolha ao menos um evento"
@@ -65,7 +65,7 @@ def validar(form, eventos_permitidos):
         erros["prefixo"] = f"Já existe um lote com o prefixo {prefixo}. Escolha outro."
     d["prefixo"] = prefixo
     texto = form["quantidade"].replace(".", "")
-    d["quantidade"] = int(texto) if texto.isdigit() else None
+    d["quantidade"] = int(texto) if texto.isdecimal() else None
     if not d["quantidade"] or d["quantidade"] > MAXIMO:
         erros["quantidade"] = f"Informe de 1 a {MAXIMO:,} códigos".replace(",", ".")
     tipo = form["tipo_desconto"] if form["tipo_desconto"] in dict(gestao.TIPOS) else TipoDesconto.PERCENTUAL
@@ -84,7 +84,7 @@ def validar(form, eventos_permitidos):
     d["max_ingressos_pedido"] = gestao._inteiro(form["max_ingressos_pedido"], "max_ingressos_pedido", erros, "Máximo")
     if d["min_ingressos_pedido"] and d["max_ingressos_pedido"] and d["max_ingressos_pedido"] < d["min_ingressos_pedido"]:
         erros["max_ingressos_pedido"] = "O máximo precisa ser maior ou igual ao mínimo"
-    tipos_ids = [int(x) for x in form["tipos_ingresso"] if x.isdigit()]
+    tipos_ids = [int(x) for x in form["tipos_ingresso"] if x.isdecimal()]
     tipos = list(TipoIngresso.objects.filter(pk__in=tipos_ids, evento__in=eventos).order_by("evento__nome", "ordem"))
     return gestao.Leitura(erros, d, eventos, tipos)
 

@@ -103,7 +103,7 @@ def pedido(request, numero):
                                else "Escolha o número de parcelas.")
                 return redirect("pedidos:kit_pedido", numero=numero)
             if erro_pix is None:
-                if meio == "cartao" and cobranca.situacao == "criada":
+                if cobranca.meio == "cartao" and cobranca.situacao == "criada" and cobranca.link_pagamento:
                     return redirect(cobranca.link_pagamento)
                 return redirect("pedidos:kit_pedido", numero=numero)
             p.refresh_from_db()

@@ -28,7 +28,7 @@ def ler(post):
 
 
 def _inteiro(texto):
-    return int(texto) if texto.isdigit() else None
+    return int(texto) if texto.isdecimal() else None
 
 
 def validar(d):

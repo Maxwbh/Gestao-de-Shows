@@ -46,6 +46,11 @@ def conferir(pedido):
     """Motivo para não registrar, ou ''."""
     if pedido.situacao not in CONTESTAVEIS:
         return f"O pedido #{pedido.numero} está {pedido.get_situacao_display().lower()}: só pedido pago pode ter chargeback."
+    from .models import Reembolso
+    from .reembolsos import ABERTOS
+
+    if Reembolso.objects.filter(pedido=pedido, situacao__in=ABERTOS).exists():
+        return f"O pedido #{pedido.numero} tem reembolso em andamento: conclua ou recuse o reembolso antes do chargeback."
     if meio(pedido) != "cartao":
         return f"O pedido #{pedido.numero} não foi pago com cartão pelo link: chargeback é contestação do cartão."
     return ""
@@ -58,13 +63,9 @@ def ler(post, pedido):
     d = {"valor": post.get("valor", "").strip(), "avisado_em": post.get("avisado_em", "").strip(),
          "motivo": " ".join(post.get("motivo", "").split())}
     erros = {}
-    texto = d["valor"].replace("R$", "").replace(".", "").replace(",", ".").strip()
-    try:
-        from decimal import Decimal, InvalidOperation
+    from ingressos.servicos import ler_dinheiro
 
-        valor = Decimal(texto)
-    except (InvalidOperation, ValueError):
-        valor = None
+    valor = ler_dinheiro(d["valor"])
     if valor is None or valor <= 0:
         erros["valor"] = "Informe o valor contestado, ex.: 160,00"
     elif valor > pedido.total:

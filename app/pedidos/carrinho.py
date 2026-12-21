@@ -253,6 +253,8 @@ def remover_cupom(carrinho, codigo):
 
 
 def remover_item(carrinho, item_pk):
+    if not str(item_pk).isdecimal():
+        return 0
     return carrinho.itens.filter(pk=item_pk).delete()[0]
 
 

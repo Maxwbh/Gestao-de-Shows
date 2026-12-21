@@ -31,6 +31,8 @@ def _kit(evento, kit_id):
 @exige("participantes")
 def lista(request, pk):
     """K01: kits do evento, com vendidos, valor pago, usos por item e descontos pendentes (HU-167)."""
+    if _evento(request, pk).status == Evento.Status.RASCUNHO:  # aba do painel: rascunho volta à revisão
+        return redirect("eventos:revisar", pk)
     evento = _do_painel(request, pk)
     agora = timezone.now()
     url = reverse("eventos:kits", args=[evento.pk])

@@ -111,13 +111,13 @@ def validar(d, cotas, marcas, regra=None):
         if d[k] and v[k] is None:
             e[k] = "Use um percentual entre 0 e 100"
     for k in INTEIROS:
-        v[k] = int(d[k]) if d[k].isdigit() else None
+        v[k] = int(d[k]) if d[k].isdecimal() else None
         if d[k] and v[k] is None:
             e[k] = "Use um número inteiro"
     if v["acoes_formativas_min"] and v["acoes_formativas_max"] and v["acoes_formativas_min"] > v["acoes_formativas_max"]:
         e["acoes_formativas_max"] = "O máximo precisa ser maior que o mínimo"
     v["tipo_meia_estudante"] = TipoEntrada.objects.filter(pk=d["tipo_meia_estudante"], eh_meia_entrada=True).first() \
-        if d["tipo_meia_estudante"].isdigit() else None
+        if d["tipo_meia_estudante"].isdecimal() else None
     chaves = set()
     for c in cotas:
         vazia = not (c["nome"] or c["percentual"] or c["chave"])

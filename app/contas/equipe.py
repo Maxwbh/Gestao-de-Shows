@@ -130,7 +130,7 @@ def ler(post, eventos_qs, com_contato=True):
             d.erros["email"] = "Informe um e-mail válido, ex.: nome@escola.com.br"
     if d.perfil not in Perfil.values:
         d.erros["perfil"] = "Escolha o perfil"
-    ids = [int(x) for x in post.getlist("eventos") if x.isdigit()]
+    ids = [int(x) for x in post.getlist("eventos") if x.isdecimal()]
     d.eventos = list(eventos_qs.filter(pk__in=ids).order_by("nome"))
     if d.perfil == Perfil.PORTARIA and not d.eventos:
         d.erros["eventos"] = "A Portaria precisa de ao menos um evento"

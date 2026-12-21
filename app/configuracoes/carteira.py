@@ -51,7 +51,7 @@ def salvar_google(post, usuario):
     emissor = "".join((post.get("google_emissor_id") or "").split())[:30]
     bruto = (post.get("google_json") or "").strip()
     erros, cfg = {}, atual()
-    if not emissor.isdigit():
+    if not emissor.isdecimal():
         erros["google_emissor_id"] = "Informe o Issuer ID (só números), do Google Pay & Wallet Console."
     conta, chave = cfg.google_conta_servico, cfg.google_chave_privada
     if bruto:

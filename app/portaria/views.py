@@ -119,10 +119,10 @@ def ler(request, pk):
     if request.method == "POST":
         chave = (request.POST.get("chave") or "")[:64] or ck.novo_identificador()
         acao = request.POST.get("acao", "ler")
-        if acao.startswith("recusar-meia-") and acao[13:].isdigit():
+        if acao.startswith("recusar-meia-") and acao[13:].isdecimal():
             ingresso = get_object_or_404(Ingresso, pk=int(acao[13:]), sessao=sessao)
             resultado = ck.recusar_meia(sessao, leitor, request.user, ingresso, _origem(request))
-        elif acao.startswith("ingresso-") and acao[9:].isdigit():
+        elif acao.startswith("ingresso-") and acao[9:].isdecimal():
             # Confirmar entrada pela busca manual (HU-071) ou o "Documento conferido" da meia.
             ingresso = get_object_or_404(Ingresso, pk=int(acao[9:]))
             resultado = ck.ler(sessao, leitor, request.user, ingresso, _origem(request), chave,
@@ -169,7 +169,7 @@ def buscar(request, pk):
     termo = request.GET.get("q", "").strip()
     achados = ck.buscar(contexto["sessao"], termo) if termo else []
     escolhido = None
-    if request.GET.get("ingresso", "").isdigit():
+    if request.GET.get("ingresso", "").isdecimal():
         ingresso = get_object_or_404(Ingresso.objects.select_related("item__tipo_entrada", "item__pedido__comprador"),
                                      pk=int(request.GET["ingresso"]), sessao=contexto["sessao"])
         escolhido = {"ingresso": ingresso, "situacao": ck.situacao_curta(ingresso),

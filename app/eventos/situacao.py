@@ -188,7 +188,7 @@ def ler_adiamento(post, sessoes):
     return LeituraAdiamento(
         novas={s.pk: (post.get(f"nova-{s.pk}") or "").strip() for s in sessoes},
         motivo=(post.get("motivo") or "").strip()[:1000],
-        prazo=int(prazo) if prazo.isdigit() and int(prazo) in PRAZOS_REEMBOLSO else 30,
+        prazo=int(prazo) if prazo.isdecimal() and int(prazo) in PRAZOS_REEMBOLSO else 30,
         estender=post.get("estender") == "1",
     )
 

@@ -252,7 +252,7 @@ def pdf(r, gerado_em):
 def ler_avisos(texto):
     """'15, 5' → [15, 5]; None se inválido."""
     partes = [p.strip() for p in (texto or "").replace(";", ",").split(",") if p.strip()]
-    if not partes or len(partes) > 5 or not all(p.isdigit() and 1 <= int(p) <= 120 for p in partes):
+    if not partes or len(partes) > 5 or not all(p.isdecimal() and 1 <= int(p) <= 120 for p in partes):
         return None
     return sorted({int(p) for p in partes}, reverse=True)
 

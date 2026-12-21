@@ -60,13 +60,14 @@ def ler(post, arquivos):
 
 def _numero(texto):
     try:
-        return Decimal(texto.replace(".", "").replace(",", ".") if "," in texto else texto)
+        valor = Decimal(texto.replace(".", "").replace(",", ".") if "," in texto else texto)
     except (InvalidOperation, AttributeError):
         return None
+    return valor if valor.is_finite() and abs(valor) < 10**8 else None
 
 
 def _inteiro(texto):
-    return int(texto) if str(texto).isdigit() else None
+    return int(texto) if str(texto).isdecimal() else None
 
 
 # --- Cartão: acréscimo para a produtora receber o valor cheio (HU-007) ---

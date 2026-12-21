@@ -43,10 +43,10 @@ def validar(d, fuso):
         e["data"] = "Informe a data e a hora (dd/mm/aaaa hh:mm)"
     if not d["local"]:
         e["local"] = "Informe o local"
-    v["vagas"] = int(d["vagas"]) if d["vagas"].isdigit() else 0
+    v["vagas"] = int(d["vagas"]) if d["vagas"].isdecimal() else 0
     if not 1 <= v["vagas"] <= 5000:
         e["vagas"] = "Informe de 1 a 5000 vagas"
-    v["entidade"] = Entidade.objects.filter(pk=d["entidade"]).first() if d["entidade"].isdigit() else None
+    v["entidade"] = Entidade.objects.filter(pk=d["entidade"]).first() if d["entidade"].isdecimal() else None
     if d["entidade"] and v["entidade"] is None:
         e["entidade"] = "Escolha a entidade"
     return v, e
@@ -147,7 +147,7 @@ def importar_csv(acao, arquivo):
 
 def marcar_presenca(acao, presentes_pks, agora):
     """Marca quem está na lista enviada e desmarca os outros. Devolve o número de presentes."""
-    pks = {int(x) for x in presentes_pks if str(x).isdigit()}
+    pks = {int(x) for x in presentes_pks if str(x).isdecimal()}
     acao.inscricoes.filter(pk__in=pks, presente_em__isnull=True).update(presente_em=agora, atualizado_em=agora)
     acao.inscricoes.exclude(pk__in=pks).filter(presente_em__isnull=False).update(presente_em=None, atualizado_em=agora)
     return acao.inscricoes.filter(presente_em__isnull=False).count()

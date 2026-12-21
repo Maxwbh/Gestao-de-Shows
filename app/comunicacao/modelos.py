@@ -57,6 +57,8 @@ VARIAVEIS = {
     "lei": ("Lei de incentivo do evento", "Lei Rouanet (IN MinC nº 29/2026)"),
     "projeto": ("Número do projeto incentivado", "Pronac 26-0042"),
     "dias": ("Dias até o fim do prazo", "15"),
+    "parcela": ("Parcela do Pix Automático", "2/6"),
+    "vencimento": ("Vencimento da parcela", "10/02/2027"),
 }
 
 

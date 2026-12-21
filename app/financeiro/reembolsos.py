@@ -169,7 +169,7 @@ def _selecionar(pedido, ids, agora):
         ids = list(disponiveis)
     escolhidos = []
     for pk in ids:
-        o = disponiveis.get(int(pk))
+        o = disponiveis.get(int(pk)) if str(pk).isdecimal() else None
         if o is None:
             raise ReembolsoRecusado("Esse item não está mais neste pedido.")
         if not o.pode:
@@ -257,9 +257,15 @@ def _travar(reembolso_id, situacoes):
     return r
 
 
+def _sem_chargeback(r):
+    if r.pedido.situacao == Pedido.Situacao.CHARGEBACK:
+        raise ReembolsoRecusado("O pedido está em chargeback: o dinheiro volta pela contestação do cartão, não por reembolso.")
+
+
 def aprovar(reembolso, usuario, agora, api=None):
     with transaction.atomic():
         r = _travar(reembolso.pk, [S.SOLICITADO])
+        _sem_chargeback(r)
         for ir in r.itens.select_related("item"):
             if ir.item.situacao != ItemPedido.Situacao.ATIVO:
                 raise ReembolsoRecusado("Um dos ingressos deste pedido já foi cancelado.")
@@ -303,6 +309,15 @@ def tentar_de_novo(reembolso, usuario, agora, api=None):
     """Pix que falhou: nova devolução, com um id novo."""
     with transaction.atomic():
         r = _travar(reembolso.pk, [S.FALHOU])
+        _sem_chargeback(r)
+        cobranca = _cobranca_paga(r.pedido)
+        if cobranca is None or cobranca.meio != "pix":
+            # Sem Pix pago para devolver pela API: a devolução é feita no banco, com comprovante.
+            r.situacao, r.erro = S.FAZER_NO_BANCO, ""
+            r.save(update_fields=["situacao", "erro", "atualizado_em"])
+            auditar(usuario, "reembolso.tentar_de_novo", "reembolso", r.pk, antes={"situacao": S.FALHOU},
+                    depois={"situacao": S.FAZER_NO_BANCO})
+            return r
         r.situacao, r.erro, r.id_externo = S.EM_PROCESSAMENTO, "", ""
         r.save(update_fields=["situacao", "erro", "id_externo", "atualizado_em"])
         auditar(usuario, "reembolso.tentar_de_novo", "reembolso", r.pk, antes={"situacao": S.FALHOU})
@@ -362,7 +377,7 @@ def _efetivar(r, usuario, agora, api):
     elif cobranca:
         r.situacao = S.FAZER_NO_BANCO
     else:
-        r.situacao, r.erro = S.FALHOU, "Pedido sem cobrança paga registrada: faça a devolução no banco."
+        r.situacao, r.erro = S.FAZER_NO_BANCO, "Pedido sem cobrança paga registrada: faça a devolução no banco."
     r.save(update_fields=["situacao", "decidido_por", "decidido_em", "concluido_em", "erro", "atualizado_em"])
     auditar(usuario, "reembolso.efetivar", "reembolso", r.pk,
             depois={"situacao": r.situacao, "pedido": pedido.situacao, "itens": [ir.item_id for ir in r.itens.all()]})
@@ -522,7 +537,7 @@ def fila(filtro, origem="", q="", evento=None):
     q = (q or "").strip().lstrip("#")
     if q:
         filtro_q = Q(pedido__comprador__nome__icontains=q) | Q(pedido__comprador__email__icontains=q)
-        if q.isdigit():
+        if q.isdecimal():
             filtro_q |= Q(pedido__numero=int(q))
         qs = qs.filter(filtro_q)
     return qs

@@ -10,6 +10,7 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from contas.clientes import pedidos_visiveis
 from contas.permissoes import exige, pode
 from eventos.models import Evento
 from pedidos.models import Pedido
@@ -49,14 +50,20 @@ def _linha(r, agora):
             "kit": pedido.tipo == Pedido.Tipo.KITS}
 
 
+def _visiveis(usuario):
+    """Reembolsos dos pedidos que o membro vê (eventos liberados, HU-005)."""
+    return Reembolso.objects.filter(pedido__in=pedidos_visiveis(usuario))
+
+
 @exige("participantes")
 def lista(request):
     agora = timezone.now()
     filtro = request.GET.get("f", "pendentes")
     filtro = filtro if filtro in rb.FILTROS else "pendentes"
     origem, q = request.GET.get("origem", ""), request.GET.get("q", "").strip()
-    evento = Evento.objects.filter(pk=request.GET.get("evento")).first() if request.GET.get("evento", "").isdigit() else None
-    pagina = Paginator(rb.fila(filtro, origem, q, evento), 25).get_page(request.GET.get("pagina"))
+    evento = Evento.objects.filter(pk=request.GET.get("evento")).first() if request.GET.get("evento", "").isdecimal() else None
+    fila = rb.fila(filtro, origem, q, evento).filter(pedido__in=pedidos_visiveis(request.user))
+    pagina = Paginator(fila, 25).get_page(request.GET.get("pagina"))
     return render(request, "financeiro/reembolsos.html", {
         "menu": "reembolsos", "evento": evento, "filtro": filtro, "origem": origem, "q": q, "pagina": pagina,
         "linhas": [_linha(r, agora) for r in pagina], "contagens": rb.contagens(),
@@ -67,7 +74,7 @@ def lista(request):
 
 @exige("participantes")
 def detalhe(request, pk):
-    r = get_object_or_404(Reembolso.objects.select_related("pedido__comprador", "solicitado_por", "decidido_por"), pk=pk)
+    r = get_object_or_404(_visiveis(request.user).select_related("pedido__comprador", "solicitado_por", "decidido_por"), pk=pk)
     agora = timezone.now()
     if request.method == "POST":
         if not _decide(request.user):
@@ -114,7 +121,7 @@ def detalhe(request, pk):
 
 @exige("participantes")
 def comprovante(request, pk):
-    r = get_object_or_404(Reembolso, pk=pk)
+    r = get_object_or_404(_visiveis(request.user), pk=pk)
     if not r.comprovante:
         raise Http404
     return FileResponse(r.comprovante.open("rb"), as_attachment=True, filename=r.comprovante.name.rsplit("/", 1)[-1])
@@ -127,7 +134,8 @@ def novo(request):
     numero = (request.GET.get("pedido") or request.POST.get("pedido") or "").strip().lstrip("#")
     contexto = {"menu": "reembolsos", "numero": numero, "erro": "", "pedido": None, "opcoes": [], "marcados": set(), "motivo": ""}
     if numero:
-        pedido = Pedido.objects.select_related("comprador").filter(numero=int(numero)).first() if numero.isdigit() else None
+        pedido = (pedidos_visiveis(request.user).select_related("comprador").filter(numero=int(numero)).first()
+                  if numero.isdecimal() else None)
         if pedido is None:
             contexto["erro"] = f"Pedido #{numero} não encontrado."
         elif pedido.situacao not in rb.REEMBOLSAVEIS:
@@ -136,7 +144,7 @@ def novo(request):
             contexto.update(pedido=pedido, opcoes=rb.opcoes(pedido, agora), prazo=rb.prazo_cdc(pedido))
     if request.method == "POST" and contexto["pedido"]:
         ids = request.POST.getlist("item")
-        contexto["marcados"] = {int(x) for x in ids if x.isdigit()}
+        contexto["marcados"] = {int(x) for x in ids if x.isdecimal()}
         contexto["motivo"] = request.POST.get("motivo", "")
         try:
             r = rb.manual(contexto["pedido"], ids, request.user, contexto["motivo"], agora)

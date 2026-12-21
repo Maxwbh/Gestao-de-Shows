@@ -233,7 +233,7 @@ def pagamento(request, numero):
                                else "Escolha o número de parcelas.")
                 return redirect("pedidos:pagamento", numero=numero)
             if erro_pix is None:
-                if meio == "cartao" and cobranca.situacao == "criada":
+                if cobranca.meio == "cartao" and cobranca.situacao == "criada" and cobranca.link_pagamento:
                     return redirect(cobranca.link_pagamento)
                 return redirect("pedidos:pagamento", numero=numero)
             pedido.refresh_from_db()
@@ -296,7 +296,7 @@ def pedido(request, numero):
             messages.success(request, "Os ingressos voltaram ao carrinho. Confira e continue.")
         return redirect("pedidos:carrinho")
     acao = request.POST.get("acao", "") if request.method == "POST" else ""
-    if acao.startswith("reenviar-") and acao[9:].isdigit():
+    if acao.startswith("reenviar-") and acao[9:].isdecimal():
         try:
             ing = pessoas.reenviar(p, int(acao[9:]))
         except pessoas.ReenvioRecusado as erro:
@@ -504,13 +504,13 @@ def cancelar(request, numero):
     opcoes = reembolsos.opcoes(p, agora)
     regras = reembolsos.regras()
     contexto = {"pedido": p, "opcoes": opcoes, "regras": regras, "eh_kit": eh_kit, "volta": volta,
-                "marcados": {int(x) for x in request.GET.getlist("item") if x.isdigit()}, "erro": ""}
+                "marcados": {int(x) for x in request.GET.getlist("item") if x.isdecimal()}, "erro": ""}
     if not any(o.pode for o in opcoes):
         contexto["erro"] = ("Não há ingressos que possam ser cancelados neste pedido." if not eh_kit
                             else "Este kit não pode ser cancelado: algum cupom já foi usado ou o cancelamento já foi pedido.")
     if request.method == "POST":
         ids = request.POST.getlist("item")
-        contexto["marcados"] = {int(x) for x in ids if x.isdigit()}
+        contexto["marcados"] = {int(x) for x in ids if x.isdecimal()}
         try:
             if request.POST.get("acao") == "confirmar":
                 r = reembolsos.solicitar(p, ids, request.user, request.POST.get("motivo", ""), agora)

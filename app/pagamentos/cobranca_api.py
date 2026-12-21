@@ -300,7 +300,7 @@ class ApiCobranca:
                 "contrato": contrato, "objeto": objeto[:140], "devedor": {"nome": devedor_nome, "documento": devedor_cpf},
                 "periodicidade": "MENSAL", "data_inicial": data_inicial.isoformat(), "data_final": data_final.isoformat(),
                 "valor_fixo": f"{valor:.2f}", "politica_retentativa": "PERMITE_3R_7D",
-                "loc": int(loc) if str(loc).isdigit() else None, "txid_ativacao": txid,
+                "loc": int(loc) if str(loc).isdecimal() else None, "txid_ativacao": txid,
             },
         }
         dados = self._chamar("POST", "/pix-automatico/recorrencias", corpo, chave_idempotencia=f"rec-{txid}")

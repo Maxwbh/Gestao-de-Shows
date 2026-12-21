@@ -4,6 +4,7 @@ from datetime import timedelta
 from django import forms
 from django.contrib.auth import authenticate, password_validation
 from django.contrib.auth.forms import AuthenticationForm
+from django.db.models import F
 from django.utils import timezone
 
 from .cpf import cpf_valido, so_digitos
@@ -55,6 +56,11 @@ class CriarContaForm(forms.Form):
         return dados
 
 
+def desbloquear(usuario):
+    """Senha redefinida pelo link do e-mail: a conta volta a entrar na hora."""
+    Usuario.objects.filter(pk=usuario.pk).update(tentativas_login_invalidas=0, bloqueado_ate=None)
+
+
 class EntrarForm(AuthenticationForm):
     """Login por e-mail e senha, com bloqueio de 15 min após 5 tentativas inválidas (HU-002)."""
 
@@ -76,15 +82,23 @@ class EntrarForm(AuthenticationForm):
         self.user_cache = authenticate(self.request, username=email, password=senha)
         if self.user_cache is None:
             if conta:
-                conta.tentativas_login_invalidas += 1
-                if conta.tentativas_login_invalidas >= TENTATIVAS_ATE_BLOQUEAR:
-                    conta.tentativas_login_invalidas, conta.bloqueado_ate = 0, agora + BLOQUEIO
-                    conta.save(update_fields=["tentativas_login_invalidas", "bloqueado_ate"])
+                # Atômico: tentativas em paralelo não passam das 5 (HU-002).
+                Usuario.objects.filter(pk=conta.pk).update(tentativas_login_invalidas=F("tentativas_login_invalidas") + 1)
+                if Usuario.objects.filter(pk=conta.pk, tentativas_login_invalidas__gte=TENTATIVAS_ATE_BLOQUEAR).update(
+                        tentativas_login_invalidas=0, bloqueado_ate=agora + BLOQUEIO):
                     raise forms.ValidationError(self.error_messages["bloqueado"], code="bloqueado")
-                conta.save(update_fields=["tentativas_login_invalidas"])
             raise self.get_invalid_login_error()
         self.confirm_login_allowed(self.user_cache)
         if self.user_cache.tentativas_login_invalidas or self.user_cache.bloqueado_ate:
             self.user_cache.tentativas_login_invalidas, self.user_cache.bloqueado_ate = 0, None
             self.user_cache.save(update_fields=["tentativas_login_invalidas", "bloqueado_ate"])
         return self.cleaned_data
+
+
+class EntrarSuporteForm(EntrarForm):
+    """Login do /suporte/ (admin do Django) com o mesmo bloqueio; só equipe técnica (is_staff)."""
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if not user.is_staff:
+            raise forms.ValidationError("Esta conta não tem acesso ao suporte técnico.", code="invalid_login")

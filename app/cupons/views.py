@@ -24,13 +24,13 @@ def _eventos(usuario):
 def lista(request):
     eventos = _eventos(request.user)
     q, evento, status, origem = (request.GET.get(c, "").strip() for c in ("q", "evento", "status", "origem"))
-    linhas = gestao.listar(eventos, q, evento if evento.isdigit() else "", status, origem)
-    todas = linhas if not (q or status or origem) else gestao.listar(eventos, evento=evento if evento.isdigit() else "")
+    linhas = gestao.listar(eventos, q, evento if evento.isdecimal() else "", status, origem)
+    todas = linhas if not (q or status or origem) else gestao.listar(eventos, evento=evento if evento.isdecimal() else "")
     return render(request, "cupons/lista.html", {
         "linhas": linhas, "q": q, "evento": evento, "status": status, "origem": origem, "menu": "cupons",
         "eventos": eventos.order_by("nome"), "situacoes": gestao.SITUACOES, "origens": gestao.ORIGENS,
         "cortesias": gestao.resumo_cortesias(todas), "filtrado": bool(q or evento or status or origem),
-        "lotes": lotes.linhas(lotes.lotes_visiveis(eventos, evento if evento.isdigit() else "")) if not q else [],
+        "lotes": lotes.linhas(lotes.lotes_visiveis(eventos, evento if evento.isdecimal() else "")) if not q else [],
     })
 
 
@@ -42,13 +42,13 @@ def cupom(request, pk=None):
         existente = get_object_or_404(Cupom.objects.filter(origem=Cupom.Origem.PROMOCIONAL, eventos__in=eventos).distinct(), pk=pk)
         if existente.lote_id:
             return redirect("cupons:lote", pk=existente.lote_id)  # código de lote segue as regras do lote
-    inicial = eventos.filter(pk=request.GET.get("evento")).first() if request.GET.get("evento", "").isdigit() else None
+    inicial = eventos.filter(pk=request.GET.get("evento")).first() if request.GET.get("evento", "").isdecimal() else None
     form, erros, leitura = gestao.formulario(existente, inicial), {}, None
     if request.method == "POST":
         form = gestao.ler_post(request.POST)
         acao = request.POST.get("acao")
         if acao == "gerar":
-            primeiro = eventos.filter(pk__in=[x for x in form["eventos"] if x.isdigit()]).order_by("nome").first()
+            primeiro = eventos.filter(pk__in=[x for x in form["eventos"] if x.isdecimal()]).order_by("nome").first()
             form["codigo"] = gestao.gerar_codigo(primeiro, form["valor"] if form["tipo_desconto"] == "percentual" else "")
         leitura = gestao.validar(form, eventos, existente)
         if acao == "salvar":
@@ -100,7 +100,7 @@ def acao(request, pk):
 def novo_lote(request):
     """Gerar cupons em massa (HU-133): prefixo, quantidade e regras; cada código vale 1 uso."""
     eventos = _eventos(request.user)
-    inicial = eventos.filter(pk=request.GET.get("evento")).first() if request.GET.get("evento", "").isdigit() else None
+    inicial = eventos.filter(pk=request.GET.get("evento")).first() if request.GET.get("evento", "").isdecimal() else None
     form, erros = lotes.formulario(inicial), {}
     if request.method == "POST":
         form = lotes.ler_post(request.POST)
@@ -168,7 +168,7 @@ def desempenho(request):
 
     eventos = _eventos(request.user)
     evento, origem, ordem = (request.GET.get(c, "").strip() for c in ("evento", "origem", "ordem"))
-    linhas = dsp.linhas(eventos, evento if evento.isdigit() else "", origem, ordem or "receita")
+    linhas = dsp.linhas(eventos, evento if evento.isdecimal() else "", origem, ordem or "receita")
     if request.GET.get("exportar") == "csv":
         resposta = HttpResponse(dsp.csv_texto(linhas), content_type="text/csv; charset=utf-8")
         resposta["Content-Disposition"] = 'attachment; filename="desempenho-dos-cupons.csv"'

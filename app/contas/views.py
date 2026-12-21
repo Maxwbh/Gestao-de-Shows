@@ -122,6 +122,17 @@ class EsqueciSenha(auth.PasswordResetView):
         return contexto
 
 
+class NovaSenha(auth.PasswordResetConfirmView):
+    """Trocar a senha pelo link também tira o bloqueio de 15 minutos (HU-002)."""
+
+    def form_valid(self, form):
+        from .formularios import desbloquear
+
+        resposta = super().form_valid(form)
+        desbloquear(form.user)
+        return resposta
+
+
 class SenhaPronta(auth.PasswordResetCompleteView):
     """Depois de trocar a senha, Entrar volta para a compra quando ela começou no carrinho."""
 
