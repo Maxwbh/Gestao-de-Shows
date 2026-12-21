@@ -25,13 +25,20 @@ from .models import ConviteEquipe, MembroEquipe, Perfil, Usuario
 VALIDADE = timedelta(days=7)
 FUSO = "America/Sao_Paulo"
 
+# Resumo para a escolha do perfil (A1). A regra de verdade é contas.permissoes.ACOES.
 DESCRICOES = {
-    Perfil.ADMINISTRADOR: "Configura o sistema, gerencia a equipe e tem acesso a todas as áreas",
-    Perfil.PRODUTOR: "Gerencia eventos, kits, cupons, cadastros e operação na entrada",
-    Perfil.FINANCEIRO: "Confere pagamentos, reembolsos e pedidos",
-    Perfil.PORTARIA: "Confere ingressos e registra entradas",
-    Perfil.BILHETERIA: "Vende ingressos na entrada do evento",
+    Perfil.ADMINISTRADOR: "Configura a produtora, a equipe e os recebimentos. Acessa todas as áreas",
+    Perfil.PRODUTOR: "Organiza eventos, ingressos, kits e cupons. Também pode operar a entrada e a bilheteria",
+    Perfil.FINANCEIRO: "Confere pedidos, recebimentos e reembolsos",
+    Perfil.PORTARIA: "Valida ingressos e registra entradas",
+    Perfil.BILHETERIA: "Registra vendas presenciais",
 }
+TELA_INICIAL = {
+    Perfil.ADMINISTRADOR: "Meus eventos", Perfil.PRODUTOR: "Meus eventos", Perfil.FINANCEIRO: "Recebimentos",
+    Perfil.PORTARIA: "Check-in", Perfil.BILHETERIA: "Bilheteria",
+}
+SEM_EVENTO = "Escolha pelo menos um evento ou marque Todos os eventos."
+SEM_EVENTO_PORTARIA = "Escolha pelo menos um evento. A Portaria só valida ingressos dos eventos marcados."
 SITUACOES = [("", "Todas"), ("convidado", "Convidado"), ("expirado", "Convite expirado"), ("ativo", "Ativo"),
              ("suspenso", "Suspenso")]
 ROTULOS = dict(SITUACOES)
@@ -51,6 +58,20 @@ def _eventos_txt(eventos):
     return ", ".join(nomes) if nomes else "Todos os eventos"
 
 
+def resumo(nome, perfil, eventos, todos):
+    """Quem · perfil · abrangência, como a tela mostra antes de confirmar (A1)."""
+    rotulo = Perfil(perfil).label if perfil in Perfil.values else "Escolha um perfil"
+    if todos:
+        alcance = "Todos os eventos"
+    elif not eventos:
+        alcance = "Escolha os eventos"
+    elif len(eventos) > 3:
+        alcance = f"{len(eventos)} eventos"
+    else:
+        alcance = ", ".join(e.nome for e in eventos)
+    return " · ".join(p for p in (nome, rotulo, alcance) if p)
+
+
 # --- Lista ---
 
 @dataclass
@@ -68,6 +89,10 @@ class Linha:
     @property
     def rotulo(self):
         return ROTULOS[self.situacao]
+
+    @property
+    def chave(self):
+        return f"{self.tipo}:{self.obj.pk}"
 
 
 def situacao_convite(convite, agora=None):
@@ -113,6 +138,7 @@ class Leitura:
     perfil: str = ""
     eventos: list = field(default_factory=list)
     todos: bool = False
+    existente: tuple = ()  # (url, rótulo) da pessoa ou do convite com o mesmo e-mail
 
     @property
     def ok(self):
@@ -136,13 +162,13 @@ def ler(post, eventos_qs, com_contato=True):
     d.todos = post.get("todos") == "1"
     if d.perfil == Perfil.PORTARIA and (d.todos or not d.eventos):
         d.todos = False
-        d.erros["eventos"] = "A Portaria precisa de ao menos um evento. Selecione os eventos permitidos."
+        d.erros["eventos"] = SEM_EVENTO_PORTARIA
     elif d.todos and ids:
         d.erros["eventos"] = "Escolha todos os eventos ou marque eventos específicos."
     elif len(set(ids)) != len(d.eventos):
         d.erros["eventos"] = "Um evento ficou indisponível. Confira a seleção."
     elif "escolher_eventos" in post and not d.todos and not d.eventos:
-        d.erros["eventos"] = "Marque um evento ou escolha Todos os eventos."
+        d.erros["eventos"] = SEM_EVENTO
     return d
 
 
@@ -150,12 +176,15 @@ def validar_convite(d):
     if "email" in d.erros:
         return d
     membro = MembroEquipe.objects.filter(usuario__email__iexact=d.email).first()
+    convite = ConviteEquipe.objects.filter(email__iexact=d.email, situacao=ConviteEquipe.Situacao.PENDENTE).first()
     if membro:
-        d.erros["email"] = ("Esta pessoa já faz parte da equipe" if membro.situacao == MembroEquipe.Situacao.ATIVO
-                            else "Esta pessoa está suspensa: use Reativar na lista")
-    elif ConviteEquipe.objects.filter(email__iexact=d.email, situacao=ConviteEquipe.Situacao.PENDENTE,
-                                      expira_em__gt=timezone.now()).exists():
-        d.erros["email"] = "Já existe um convite para este e-mail: use Reenviar na lista"
+        ativo = membro.situacao == MembroEquipe.Situacao.ATIVO
+        d.erros["email"] = "Esta pessoa já faz parte da equipe" if ativo else "Esta pessoa está com o acesso suspenso"
+        d.existente = (reverse("configuracoes:equipe_membro", args=[membro.pk]),
+                       "Editar acesso" if ativo else "Revisar e reativar")
+    elif convite and convite.expira_em > timezone.now():
+        d.erros["email"] = "Já existe um convite pendente para este e-mail"
+        d.existente = (f"{reverse('configuracoes:equipe')}?situacao=convidado", "Ver o convite e reenviar")
     return d
 
 

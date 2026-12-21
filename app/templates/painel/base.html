@@ -12,7 +12,9 @@
 {% endblock %}
 {% block corpo %}
 <div class="painel">
-  <nav class="menu-lateral" aria-label="Painel">
+  {# No celular o menu abre sob demanda; sem JavaScript ele vem depois do conteúdo. #}
+  <button type="button" class="botao-secundario botao-menu" aria-expanded="false" aria-controls="menu-painel" data-botao-menu>{% include "icones/menu.html" %}<span data-botao-menu-texto>Menu</span></button>
+  <nav class="menu-lateral" id="menu-painel" aria-label="Painel">
     {% if pode_eventos %}
     <p class="menu-titulo">Eventos</p>
     <a href="{% url 'eventos:lista' %}" {% if menu == "eventos" %}aria-current="page"{% endif %}>{% include "icones/calendar.html" %}Meus eventos</a>

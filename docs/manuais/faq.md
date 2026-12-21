@@ -54,7 +54,10 @@ Não. Vale para os pedidos novos.
 Não. As versões ficam no histórico, porque cada cliente aceitou uma delas.
 
 **Como limitar uma pessoa a um evento?**
-Em `Equipe › Editar`, marque os eventos permitidos. Sem nenhum marcado, ela vê todos.
+Em `Equipe › Editar acesso`, desmarque **Todos os eventos**, marque só o evento e clique em **Salvar acesso**. A seleção nunca fica vazia: sem nenhum evento, a tela pede para escolher pelo menos um. Com muitos eventos, use **Filtrar eventos pelo nome** e **Ver selecionados**; os marcados fora da busca continuam marcados.
+
+**A lista diz que a pessoa alterada não aparece com os filtros.**
+Depois de salvar, a tela volta para a busca que você fez. Se a mudança tirou a pessoa desse filtro (por exemplo, outro perfil), um aviso mostra a situação nova e o link **Ver a lista completa**.
 
 ## Produtor
 

@@ -56,7 +56,7 @@ Os outros manuais usam os prints de [`docs/aplicacao`](../aplicacao/README.md#co
 | Venda na porta | ✔ | ✔ | | | ✔ |
 | Desfazer entrada ou venda da porta a qualquer hora | ✔ | ✔ | | | (até 15 min) |
 
-Além do perfil, o Administrador pode limitar uma pessoa a alguns eventos. Sem eventos marcados, ela vê todos.
+Além do perfil, o Administrador escolhe a abrangência de forma explícita: **Todos os eventos** ou eventos específicos. Sem uma das duas escolhas, o convite e a edição não são salvos. A **Portaria** é a exceção: precisa de pelo menos um evento específico e não tem a opção Todos os eventos.
 
 ## Como cada perfil chega à sua tela
 

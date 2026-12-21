@@ -5,7 +5,7 @@
   <h1>Equipe</h1>
   <a class="botao" href="{% url 'configuracoes:equipe_convidar' %}">Convidar pessoa</a>
 </div>
-<p class="apoio">Busque pelo e-mail antes de convidar. Use Editar para mudar o perfil ou suspender o acesso.</p>
+<p class="apoio">Busque pelo e-mail antes de convidar: a lista mostra a situação e a ação certa para cada pessoa.</p>
 <p class="apoio">{{ totais.ativo }} ativo{{ totais.ativo|pluralize }} · {{ totais.convidado }} convite{{ totais.convidado|pluralize }} pendente{{ totais.convidado|pluralize }}{% if totais.expirado %} · {{ totais.expirado }} convite{{ totais.expirado|pluralize }} expirado{{ totais.expirado|pluralize }}{% endif %}{% if totais.suspenso %} · {{ totais.suspenso }} suspenso{{ totais.suspenso|pluralize }}{% endif %}</p>
 <form method="get" class="filtros-participantes" role="search">
   <div class="campo campo-busca">
@@ -30,24 +30,28 @@
     {% if filtrado %}<a href="{% url 'configuracoes:equipe' %}">Limpar filtros</a>{% endif %}
   </div>
 </form>
+{% if fora %}
+<p class="aviso aviso-warning" role="status">{{ fora.nome }} agora não aparece com estes filtros ({{ fora.rotulo|lower }}, {% for valor, rotulo in perfis %}{% if valor == fora.perfil %}{{ rotulo }}{% endif %}{% endfor %}). <a href="{% url 'configuracoes:equipe' %}">Ver a lista completa</a></p>
+{% endif %}
 {% if linhas %}
 <div class="tabela-rolagem">
 <table class="tabela tabela-equipe">
-  <thead><tr><th>Pessoa</th><th>Perfil</th><th>Eventos</th><th>Situação</th><th>Último acesso</th><th><span class="oculto">Ações</span></th></tr></thead>
+  <caption class="oculto">{{ linhas|length }} pessoa{{ linhas|length|pluralize }} na lista</caption>
+  <thead><tr><th>Pessoa</th><th>Perfil</th><th class="col-secundaria">Eventos</th><th>Situação</th><th class="col-secundaria">Último acesso</th><th><span class="oculto">Ações</span></th></tr></thead>
   <tbody>
   {% for li in linhas %}
-    <tr>
+    <tr{% if destaque and destaque == li.chave %} class="linha-destaque"{% endif %}>
       <td><strong>{{ li.nome }}</strong>{% if li.tipo == "membro" and li.obj.usuario_id == request.user.pk %} <small class="apoio">(você)</small>{% endif %}<br><small class="apoio">{{ li.email }}</small></td>
-      <td>{% for valor, rotulo in perfis %}{% if valor == li.perfil %}{{ rotulo }}{% endif %}{% endfor %}</td>
-      <td>{{ li.eventos }}</td>
+      <td>{% for valor, rotulo in perfis %}{% if valor == li.perfil %}{{ rotulo }}{% endif %}{% endfor %}<br class="so-celular"><small class="apoio so-celular">{{ li.eventos }}</small></td>
+      <td class="col-secundaria">{{ li.eventos }}</td>
       <td><span class="selo selo-equipe-{{ li.situacao }}">{{ li.rotulo }}</span>{% if li.detalhe %}<br><small class="apoio">{{ li.detalhe }}</small>{% endif %}</td>
-      <td>{% if li.tipo == "membro" %}{{ li.ultimo_acesso }}{% else %}<span class="apoio">—</span>{% endif %}</td>
+      <td class="col-secundaria">{% if li.tipo == "membro" %}{{ li.ultimo_acesso }}{% else %}<span class="apoio">—</span>{% endif %}</td>
       <td><div class="acoes-linha">
         {% if li.tipo == "membro" %}
-        <a class="botao-secundario" href="{% url 'configuracoes:equipe_membro' li.obj.pk %}">Editar<span class="oculto"> {{ li.nome }}</span></a>
+        <a class="botao-secundario" href="{% url 'configuracoes:equipe_membro' li.obj.pk %}">{% if li.situacao == "suspenso" %}Revisar e reativar{% else %}Editar acesso{% endif %}<span class="oculto"> de {{ li.nome }}</span></a>
         {% else %}
         <form method="post" action="{% url 'configuracoes:equipe_convite' li.obj.pk %}" class="acoes-linha">{% csrf_token %}
-          <button class="botao-secundario" name="acao" value="reenviar">Reenviar<span class="oculto"> convite de {{ li.email }}</span></button>
+          <button class="botao-secundario" name="acao" value="reenviar">Reenviar convite<span class="oculto"> de {{ li.email }}</span></button>
           <button class="botao-secundario" name="acao" value="cancelar">Cancelar convite<span class="oculto"> de {{ li.email }}</span></button>
         </form>
         {% endif %}
@@ -58,7 +62,7 @@
 </table>
 </div>
 {% elif filtrado %}
-<p>Ninguém com esses filtros. <a href="{% url 'configuracoes:equipe' %}">Limpar filtros</a></p>
+<p>Ninguém com esses filtros. <a href="{% url 'configuracoes:equipe' %}">Limpar filtros</a>{% if "@" in q %} ou <a href="{% url 'configuracoes:equipe_convidar' %}">convide esta pessoa</a>{% endif %}.</p>
 {% else %}
 <p>Ninguém na equipe ainda. Use <strong>Convidar pessoa</strong>.</p>
 {% endif %}

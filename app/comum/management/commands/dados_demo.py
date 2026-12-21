@@ -222,6 +222,9 @@ class Command(BaseCommand):
         bilheteria_demo(mostra, caio)
         financeiro_demo(mostra, ana)
 
+        # Portaria sempre com eventos específicos (vazio daria acesso a todos).
+        for m in MembroEquipe.objects.filter(perfil=Perfil.PORTARIA):
+            m.eventos_permitidos.set([festival, mostra])
         ev.criar_evento(ana, "Festival Expressar 2027")
         self.stdout.write(self.style.SUCCESS(
             f"Pronto. Equipe: ana@expressar.test · Comprador: maria@exemplo.test · senha {SENHA}"))

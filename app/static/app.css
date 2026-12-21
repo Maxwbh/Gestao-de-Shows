@@ -844,3 +844,29 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .bilheteria-form details { margin: 12px 0; }
 .bilheteria-form .opcao { justify-content: flex-start; }
 .bilheteria-form .opcao input { width: auto; flex: none; }
+/* Equipe (A1/A2): filtro de eventos, resumo do acesso, linha alterada e lista no celular */
+[data-acesso-equipe] [hidden], .filtro-eventos[hidden], .erro[hidden], .aviso[hidden] { display: none; }
+.filtro-eventos { display: grid; gap: 8px; margin: 8px 0; }
+#eventos-campo > div, #eventos-campo > .filtro-eventos, #eventos-campo > p { flex-basis: 100%; width: 100%; }
+.lista-eventos-acesso { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; max-height: 360px; overflow-y: auto; }
+.resumo-acesso { margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: #F3F7FF; border: 1px solid var(--ms-acao); }
+.tabela-equipe tr.linha-destaque td { background: #E7F6EF; }
+.so-celular { display: none; }
+@media (max-width: 640px) {
+  .tabela-equipe .col-secundaria { display: none; }
+  .so-celular { display: inline; }
+}
+/* Menu do painel no celular (padrão ADM e Produtor): a tarefa da página vem antes da navegação */
+.botao-menu { display: none; }
+@media (max-width: 720px) {
+  .painel { display: flex; flex-direction: column; }
+  .painel > .painel-conteudo { order: 1; width: 100%; }
+  .painel > .menu-lateral { order: 2; }
+  .painel.js-menu > .botao-menu { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; order: 0; }
+  .painel.js-menu > .menu-lateral { order: 0; }
+  .painel.js-menu > .menu-lateral:not(.aberto) { display: none; }
+  /* Equipe em cartões: nome, perfil, situação e ação primeiro */
+  .tabela-equipe thead { display: none; }
+  .tabela-equipe tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--ms-linha); }
+  .tabela-equipe td { display: block; border: 0; padding: 0; overflow-wrap: anywhere; }
+}

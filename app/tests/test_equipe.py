@@ -34,13 +34,13 @@ class ComEquipe(Base):
 class EscolhaDeAcesso(ComEquipe):
     def test_convite_exige_escolha_explicita(self):
         dados = {"perfil": "produtor", "eventos": [], "escolher_eventos": "1"}
-        self.assertContains(self.convidar(**dados), "Marque um evento")
+        self.assertContains(self.convidar(**dados), "Escolha pelo menos um evento ou marque Todos os eventos")
         self.assertFalse(ConviteEquipe.objects.exists())
         self.assertEqual(self.convidar(todos="1", **dados).status_code, 302)
         self.assertFalse(ConviteEquipe.objects.get().eventos_permitidos.exists())
 
     def test_portaria_e_selecao_conflitante(self):
-        self.assertContains(self.convidar(todos="1"), "A Portaria precisa")
+        self.assertContains(self.convidar(todos="1"), "A Portaria só valida ingressos dos eventos marcados")
         self.assertContains(self.convidar(perfil="produtor", todos="1"), "Escolha todos os eventos ou")
         self.assertFalse(ConviteEquipe.objects.exists())
 
@@ -81,9 +81,9 @@ class Convite(ComEquipe):
 
     def test_validacoes(self):
         self.convidar()
-        self.assertContains(self.convidar(), "Já existe um convite para este e-mail")
+        self.assertContains(self.convidar(), "Já existe um convite pendente para este e-mail")
         self.assertContains(self.convidar(email="ana@expressar.test"), "Esta pessoa já faz parte da equipe")
-        self.assertContains(self.convidar(email="outra@x.test", eventos=[]), "A Portaria precisa de ao menos um evento")
+        self.assertContains(self.convidar(email="outra@x.test", eventos=[]), "Escolha pelo menos um evento. A Portaria")
         self.assertContains(self.convidar(email="nao-e-email", nome=""), "Informe um e-mail válido")
 
     def test_aceitar_criando_a_conta(self):
@@ -188,3 +188,106 @@ class Membros(ComEquipe):
         u = Usuario.objects.create_user("eva@expressar.test", SENHA, nome="Eva")
         self.assertIsNotNone(equipe.aceitar(c, u))
         self.assertIsNone(equipe.aceitar(c, u))
+
+
+class PlanoUxEquipe(ComEquipe):
+    """Plano de UX, lote A (A1 e A2)."""
+
+    def test_a1_perfis_com_descricao_e_tela_inicial(self):
+        tela = self.client.get(reverse("configuracoes:equipe_convidar"))
+        for texto in ("Configura a produtora, a equipe e os recebimentos", "Valida ingressos e registra entradas",
+                      "Registra vendas presenciais", "Tela inicial: Recebimentos", "Tela inicial: Check-in",
+                      "Acesso que será salvo"):
+            self.assertContains(tela, texto)
+        self.assertNotContains(tela, 'value="comprador"')
+        self.assertNotContains(tela, 'checked>')  # convite começa sem perfil nem evento escolhido
+
+    def test_a1_erro_preserva_selecao_resume_e_mostra_resumo_de_erros(self):
+        tela = self.convidar(nome="", todos="1").content.decode()
+        self.assertIn('class="resumo-erros"', tela)
+        self.assertIn('href="#nome"', tela)
+        self.assertIn('href="#eventos-campo"', tela)
+        self.assertIn('value="portaria" checked', tela)
+        self.assertIn(f'value="{self.e.pk}" checked', tela)
+        self.assertIn('value="eva@expressar.test"', tela)
+        self.assertFalse(ConviteEquipe.objects.exists())
+
+    def test_a1_resumo_antes_de_confirmar(self):
+        tela = self.convidar(nome="").content.decode()
+        self.assertIn("Portaria · Festival Expressar 2026", tela)
+        self.assertEqual(equipe.resumo("Eva Martins", "portaria", [self.e], False), "Eva Martins · Portaria · Festival Expressar 2026")
+        varios = [self.evento(nome=f"Mostra {i}") for i in range(5)]
+        self.assertEqual(equipe.resumo("Eva", "produtor", varios, False), "Eva · Produtor · 5 eventos")
+        self.assertEqual(equipe.resumo("Eva", "produtor", [], True), "Eva · Produtor · Todos os eventos")
+
+    def test_a1_edicao_invalida_mantem_o_acesso_anterior(self):
+        eva = membro("eva@expressar.test", Perfil.PORTARIA)
+        m = eva.membro_equipe
+        m.eventos_permitidos.set([self.e])
+        url = reverse("configuracoes:equipe_membro", args=[m.pk])
+        for dados in ({"perfil": "portaria", "escolher_eventos": "1"}, {"perfil": "portaria", "escolher_eventos": "1", "todos": "1"},
+                      {"perfil": "produtor", "escolher_eventos": "1"}, {"perfil": "portaria", "escolher_eventos": "1",
+                                                                         "eventos": [self.e.pk, 99999]}):
+            self.assertEqual(self.client.post(url, dados).status_code, 200)
+            m.refresh_from_db()
+            self.assertEqual((m.perfil, list(m.eventos_permitidos.all())), ("portaria", [self.e]))
+        self.assertFalse(RegistroAuditoria.objects.filter(acao="equipe.alterar").exists())
+
+    def test_a1_vinculo_com_evento_cancelado_fica_visivel(self):
+        cancelado = self.evento(nome="Mostra Cancelada")
+        cancelado.status = cancelado.Status.CANCELADO
+        cancelado.save(update_fields=["status"])
+        m = membro("eva@expressar.test", Perfil.PORTARIA).membro_equipe
+        m.eventos_permitidos.set([self.e, cancelado])
+        tela = self.client.get(reverse("configuracoes:equipe_membro", args=[m.pk]))
+        self.assertContains(tela, "Vínculo salvo com evento cancelado: Mostra Cancelada")
+
+    def test_a1_reativar_usa_o_acesso_salvo_e_avisa_pendencias(self):
+        m = membro("eva@expressar.test", Perfil.PORTARIA, situacao="suspenso").membro_equipe
+        m.eventos_permitidos.set([self.e])
+        url = reverse("configuracoes:equipe_membro", args=[m.pk])
+        tela = self.client.get(url)
+        self.assertContains(tela, "A reativação devolve o acesso salvo: <strong>Portaria · Festival Expressar 2026</strong>", html=False)
+        self.assertContains(tela, "data-aviso-pendente")
+        r = self.client.post(url, {"acao": "reativar"}, follow=True)
+        self.assertContains(r, "ativo de novo, com o acesso salvo: Portaria · Festival Expressar 2026")
+        m.refresh_from_db()
+        self.assertEqual((m.situacao, list(m.eventos_permitidos.all())), ("ativo", [self.e]))
+
+    def test_a1_portaria_antiga_sem_evento_e_avisada(self):
+        m = membro("eva@expressar.test", Perfil.PORTARIA, situacao="suspenso").membro_equipe
+        tela = self.client.get(reverse("configuracoes:equipe_membro", args=[m.pk]))
+        self.assertContains(tela, "Cadastro antigo: hoje esta pessoa da Portaria acessa todos os eventos")
+        self.assertContains(tela, "<strong>Portaria · Todos os eventos</strong>", html=False)
+
+    def test_a2_acao_conforme_a_situacao(self):
+        membro("paulo@expressar.test", Perfil.PRODUTOR)
+        membro("fabi@expressar.test", Perfil.FINANCEIRO, situacao="suspenso")
+        self.convidar()
+        tela = self.client.get(reverse("configuracoes:equipe"))
+        for texto in ("Editar acesso", "Revisar e reativar", "Reenviar convite", "Cancelar convite"):
+            self.assertContains(tela, texto)
+
+    def test_a2_email_existente_leva_a_pessoa_ou_ao_convite(self):
+        paulo = membro("paulo@expressar.test", Perfil.PRODUTOR)
+        r = self.convidar(email="paulo@expressar.test", perfil="produtor", todos="1", eventos=[])
+        self.assertContains(r, reverse("configuracoes:equipe_membro", args=[paulo.membro_equipe.pk]))
+        self.assertContains(r, "Editar acesso")
+        self.convidar()
+        self.assertContains(self.convidar(), "Ver o convite e reenviar")
+
+    def test_a2_salvar_volta_para_a_busca_e_destaca_a_pessoa(self):
+        m = membro("paulo@expressar.test", Perfil.PRODUTOR).membro_equipe
+        lista = reverse("configuracoes:equipe")
+        self.client.get(lista, {"q": "paulo", "perfil": "produtor"})
+        url = reverse("configuracoes:equipe_membro", args=[m.pk])
+        self.assertContains(self.client.get(url), f'href="{lista}?q=paulo&amp;perfil=produtor"')
+        r = self.client.post(url, {"perfil": "financeiro", "escolher_eventos": "1", "eventos": [self.e.pk]})
+        self.assertRedirects(r, f"{lista}?q=paulo&perfil=produtor", fetch_redirect_response=False)
+        tela = self.client.get(r.url)
+        self.assertContains(tela, "Financeiro · Festival Expressar 2026")
+        self.assertContains(tela, "agora não aparece com estes filtros (ativo, Financeiro)")  # mudou de perfil
+        self.client.post(url, {"perfil": "financeiro", "escolher_eventos": "1", "todos": "1"})
+        tela = self.client.get(f"{lista}?q=paulo")
+        self.assertContains(tela, "linha-destaque")
+        self.assertNotContains(self.client.get(lista), "linha-destaque")  # o destaque aparece uma vez

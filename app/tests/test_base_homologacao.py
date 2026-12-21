@@ -44,6 +44,8 @@ class BaseHomologacao(TestCase):
         self.assertNotIn("senha-demo", saida)
         festival = Evento.objects.get()
         self.assertEqual(festival.status, Evento.Status.PUBLICADO)
+        eva = MembroEquipe.objects.get(usuario__email="eva@homolog.test")
+        self.assertEqual(list(eva.eventos_permitidos.all()), [festival])  # Portaria com evento específico
         self.assertEqual(TipoIngresso.objects.filter(evento=festival).count(), 2)
         self.assertTrue(Kit.objects.filter(evento=festival, nome="Kit Expressar").exists())
         self.assertEqual(set(JanelaVenda.objects.filter(evento=festival).values_list("estado_manual", flat=True)),

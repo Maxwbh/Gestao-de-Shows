@@ -92,23 +92,31 @@ O aviso aparece a partir de 30 dias antes do vencimento do certificado.
 
 ## 5. Equipe
 
-Em **Configurações › Equipe**, busque o e-mail da pessoa. Se já estiver na lista, use **Editar**. Para um convite pendente ou expirado, use **Reenviar**.
+Em **Configurações › Equipe**, busque o e-mail da pessoa. A lista mostra a situação e a ação certa: **Editar acesso** para quem está ativo, **Reenviar convite** para convite pendente ou expirado e **Revisar e reativar** para acesso suspenso. Depois de salvar, a tela volta para a mesma busca e destaca a pessoa alterada.
+
+No celular, a lista vira cartões com nome, perfil, eventos, situação e ação, e o menu do painel abre pelo botão **Menu**.
 
 ### Qual perfil escolher?
 
-| Se a pessoa precisa… | Escolha |
-|---|---|
-| Configurar o sistema, a conta de recebimento e os acessos | **Administrador** |
-| Organizar eventos, ingressos, kits e cupons | **Produtor** |
-| Conferir pagamentos, pedidos e reembolsos | **Financeiro** |
-| Validar ingressos na entrada | **Portaria** |
-| Vender ingressos presencialmente | **Bilheteria** |
+| Se a pessoa precisa… | Escolha | Tela inicial |
+|---|---|---|
+| Configurar a produtora, a equipe e os recebimentos (acessa todas as áreas) | **Administrador** | Meus eventos |
+| Organizar eventos, ingressos, kits e cupons (também pode operar a entrada e a bilheteria) | **Produtor** | Meus eventos |
+| Conferir pedidos, recebimentos e reembolsos | **Financeiro** | Recebimentos |
+| Validar ingressos e registrar entradas | **Portaria** | Check-in |
+| Registrar vendas presenciais | **Bilheteria** | Bilheteria |
+
+Cada opção do convite mostra essa descrição e a tela inicial. Comprador não aparece: quem compra usa a conta do site.
 
 ### Convidar uma pessoa
 
 1. Clique em **Convidar pessoa** e informe nome e e-mail.
-2. Escolha um perfil. Marque os eventos permitidos ou **Todos os eventos**. Para **Portaria**, selecione pelo menos um evento específico.
-3. Confira o resumo do acesso e clique em **Enviar convite**.
+2. Escolha um perfil. O convite começa sem perfil e sem eventos: nada é liberado por omissão.
+3. Escolha a abrangência: **Todos os eventos** ou os eventos específicos. Para **Portaria**, a opção Todos os eventos some e é preciso marcar pelo menos um evento. Se nada estiver marcado, o envio para e a tela mostra **Escolha pelo menos um evento**.
+4. Com muitos eventos, use **Filtrar eventos pelo nome**. A contagem mostra quantos estão selecionados, inclusive fora da busca. **Limpar busca** só limpa o filtro; **Desmarcar eventos** tira todas as marcações; **Ver selecionados** mostra só os marcados.
+5. Confira **Acesso que será salvo** (por exemplo, `Eva Martins · Portaria · Festival Expressar`) e clique em **Enviar convite**.
+
+Se algo faltar, um resumo no topo lista os campos com erro, com link para cada um, e o que já foi preenchido continua no formulário. Se o e-mail já for de alguém da equipe ou tiver convite pendente, a mensagem traz o link para a pessoa ou para o convite.
 
 O link vale por **7 dias** e pode ser usado uma vez. A pessoa entra com a conta existente ou cria uma senha. **Reenviar** gera um novo link. **Cancelar convite** invalida o convite.
 
@@ -116,15 +124,19 @@ O link vale por **7 dias** e pode ser usado uma vez. A pessoa entra com a conta 
 
 ### Alterar ou suspender o acesso
 
-| O que fazer | Na lista da equipe, abra **Editar** e… |
+| O que fazer | Na lista da equipe, abra **Editar acesso** (ou **Revisar e reativar**) e… |
 |---|---|
-| Trocar perfil ou eventos | Ajuste a seleção e clique em **Salvar acesso**. A mudança vale no próximo clique. |
+| Trocar perfil ou eventos | Ajuste a seleção e clique em **Salvar acesso**. A mudança vale no próximo clique. Uma seleção inválida não é salva: o acesso anterior continua até a correção. |
 | Suspender | Clique em **Suspender acesso**. O histórico fica preservado. |
-| Reativar | Confira o perfil e os eventos salvos. Se precisar alterá-los, salve primeiro. Depois clique em **Reativar acesso**. |
+| Reativar | A tela mostra o acesso salvo que volta a valer. Se você mexeu no perfil ou nos eventos sem salvar, o primeiro clique em **Reativar acesso** avisa; salve antes ou clique de novo para reativar sem as mudanças. |
+
+Um vínculo com evento cancelado aparece como aviso na ficha e sai do acesso ao salvar. Uma pessoa da Portaria de cadastro antigo, sem eventos, aparece com o aviso de que hoje acessa todos os eventos: escolha os eventos e salve.
 
 Mantenha pelo menos um Administrador ativo. Para organizar a entrada, consulte o [manual do Produtor](produtor.md#10-portaria-do-evento).
 
 ![Perfil, eventos permitidos e situação do acesso](../imagens/manuais/ADM-75-membro-equipe.png)
+
+![Equipe no celular: cartões e botão Menu](../imagens/manuais/ADM-76-equipe-celular.png)
 
 ## 6. Regras de venda
 

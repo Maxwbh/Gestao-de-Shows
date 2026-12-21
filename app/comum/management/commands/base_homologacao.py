@@ -67,6 +67,9 @@ class Command(BaseCommand):
         with transaction.atomic():
             senhas, admin = self.equipe(emails)
             festival = criar_base(admin)
+            # A Portaria trabalha com eventos específicos (sem eventos ela veria todos).
+            for m in MembroEquipe.objects.filter(usuario__email__iexact=emails["portaria"], perfil=Perfil.PORTARIA):
+                m.eventos_permitidos.set([festival])
         self.relatorio(emails, senhas, festival)
 
     def equipe(self, emails):

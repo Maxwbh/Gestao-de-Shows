@@ -1,9 +1,12 @@
 """Configurações › Equipe (S06, HU-004) e o aceite do convite. Só o Administrador gere a equipe (HU-005)."""
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.contrib.auth import login, password_validation
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from eventos.models import Evento
@@ -17,19 +20,44 @@ def _eventos():
     return Evento.objects.exclude(status=Evento.Status.CANCELADO).order_by("nome")
 
 
-def _contexto_form(d, erros, **extra):
+# A busca da lista fica na sessão (não em links): Voltar e Salvar retornam a ela (A2).
+BUSCA, DESTAQUE = "equipe_busca", "equipe_destaque"
+ROTULOS_CAMPO = {"nome": "Nome", "email": "E-mail", "perfil": "Perfil", "eventos": "Eventos permitidos"}
+ANCORAS = {"nome": "nome", "email": "email", "perfil": "perfil-campo", "eventos": "eventos-campo"}
+
+
+def _volta(request):
+    busca = request.session.get(BUSCA, "")
+    return reverse("configuracoes:equipe") + (f"?{busca}" if busca else "")
+
+
+def _voltar_com(request, chave):
+    request.session[DESTAQUE] = chave
+    return redirect(_volta(request))
+
+
+def _contexto_form(request, d, erros, nome_resumo="", **extra):
+    resumo_erros = [(ANCORAS[c], f"{ROTULOS_CAMPO[c]}: {t}") for c, t in erros.items() if c in ANCORAS]
     return {"d": d, "erros": erros, "eventos": _eventos(), "escolhidos": [e.pk for e in d.eventos],
-            "perfis": [(p.value, p.label, equipe.DESCRICOES[p]) for p in Perfil], "menu": "equipe", **extra}
+            "perfis": [(p.value, p.label, equipe.DESCRICOES[p], equipe.TELA_INICIAL[p]) for p in Perfil],
+            "resumo": equipe.resumo(nome_resumo or d.nome, d.perfil, d.eventos, d.todos), "resumo_erros": resumo_erros,
+            "nome_resumo": nome_resumo,
+            "volta": _volta(request), "menu": "equipe", **extra}
 
 
 @exige("configuracoes")
 def lista(request):
     q, perfil, situacao = (request.GET.get(c, "").strip() for c in ("q", "perfil", "situacao"))
+    request.session[BUSCA] = urlencode({c: v for c, v in (("q", q), ("perfil", perfil), ("situacao", situacao)) if v})
     linhas = equipe.listar(q, perfil, situacao)
+    destaque = request.session.pop(DESTAQUE, "")
+    fora = None  # a pessoa alterada que os filtros atuais escondem
+    if destaque and not any(li.chave == destaque for li in linhas):
+        fora = next((li for li in equipe.listar() if li.chave == destaque), None)
     return render(request, "contas/equipe/lista.html", {
         "linhas": linhas, "q": q, "perfil": perfil, "situacao": situacao, "perfis": Perfil.choices,
         "situacoes": equipe.SITUACOES, "totais": equipe.totais(equipe.listar()), "filtrado": bool(q or perfil or situacao),
-        "menu": "equipe",
+        "destaque": destaque, "fora": fora, "menu": "equipe",
     })
 
 
@@ -43,8 +71,9 @@ def convidar(request):
             convite, erros = equipe.convidar(d, request.user)
             if convite:
                 messages.success(request, f"Convite enviado para {convite.email}. O link vale por 7 dias.")
-                return redirect("configuracoes:equipe")
-    return render(request, "contas/equipe/convidar.html", _contexto_form(d, erros))
+                request.session[BUSCA] = ""  # o convite novo aparece na lista inteira
+                return _voltar_com(request, f"convite:{convite.pk}")
+    return render(request, "contas/equipe/convidar.html", _contexto_form(request, d, erros))
 
 
 @exige("configuracoes")
@@ -64,18 +93,26 @@ def membro(request, pk):
             return redirect("configuracoes:equipe_membro", pk=m.pk)
         if acao == "reativar":
             equipe.reativar(m, request.user)
-            messages.success(request, f"{m.usuario.nome} ativo de novo.")
+            salvos = list(m.eventos_permitidos.all())
+            messages.success(request, f"{m.usuario.nome} ativo de novo, com o acesso salvo: "
+                             f"{equipe.resumo('', m.perfil, salvos, not salvos)}.")
             return redirect("configuracoes:equipe_membro", pk=m.pk)
         nova = equipe.ler(request.POST, _eventos(), com_contato=False)
         nova.nome, nova.email = d.nome, d.email
         erros = nova.erros or equipe.alterar(m, nova, request.user)
         if not erros:
-            messages.success(request, f"Acesso de {m.usuario.nome} salvo. Vale no próximo clique.")
-            return redirect("configuracoes:equipe")
+            messages.success(request, f"Acesso de {m.usuario.nome} salvo: {equipe.resumo('', nova.perfil, nova.eventos, nova.todos)}."
+                             " Vale no próximo clique.")
+            return _voltar_com(request, f"membro:{m.pk}")
         d = nova
     m.refresh_from_db()
+    salvos = list(m.eventos_permitidos.all())
+    ids_disponiveis = set(_eventos().values_list("pk", flat=True))
     return render(request, "contas/equipe/membro.html", _contexto_form(
-        d, erros, membro=m, ultimo_admin=equipe._ultimo_admin(m), eu=m.usuario_id == request.user.pk))
+        request, d, erros, nome_resumo=m.usuario.nome, membro=m, ultimo_admin=equipe._ultimo_admin(m),
+        eu=m.usuario_id == request.user.pk, indisponiveis=[e for e in salvos if e.pk not in ids_disponiveis],
+        resumo_salvo=equipe.resumo("", m.perfil, salvos, not salvos),  # vazio salvo = todos (permissoes.eventos_visiveis)
+        portaria_sem_evento=m.perfil == Perfil.PORTARIA and not salvos))
 
 
 @exige("configuracoes")
@@ -86,7 +123,7 @@ def convite_acao(request, pk):
         messages.success(request, f"Convite reenviado para {c.email}, com novo link válido por 7 dias.")
     elif request.POST.get("acao") == "cancelar" and equipe.cancelar(c, request.user):
         messages.success(request, f"Convite de {c.email} cancelado. O link deixou de valer.")
-    return redirect("configuracoes:equipe")
+    return _voltar_com(request, f"convite:{c.pk}")
 
 
 def _destino(membro):
