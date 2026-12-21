@@ -67,7 +67,7 @@ O backend é um **monólito modular em Django**, com PostgreSQL, templates Djang
 |---|---|
 | [`app/`](app/) | A aplicação Django (código, templates, testes) |
 | [`deploy/`](deploy/README.md) | Produção numa VPS: Compose, Caddy, deploy, backup e restauração |
-| [`docs/planejamento/`](docs/planejamento/) | Visão do produto, HUs, requisitos, arquitetura, modelo de dados, UML, plano e revisões |
+| [`docs/planejamento/`](docs/planejamento/) | Visão do produto, HUs, requisitos, arquitetura, modelo de dados, UML, plano, revisões e [roteiro de homologação](docs/planejamento/homologacao.md) |
 | [`docs/aplicacao/`](docs/aplicacao/README.md) | O que já foi desenvolvido, com as telas reais e o script que as captura |
 | [`docs/imagens/`](docs/imagens/README.md) | Todas as imagens: telas reais (`aplicacao/`), telas do protótipo (`prototipo/`, `prototipo-administracao/`) e as do README |
 | [`prototipo/`](prototipo/README.md) | Os três protótipos (canvas navegável, assistente autônomo e demonstração da administração) e os scripts de captura |

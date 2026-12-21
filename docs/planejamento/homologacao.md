@@ -1,0 +1,160 @@
+# Roteiro de homologação
+
+A homologação confere, num servidor igual ao de produção e com o **sandbox do banco**, o que os testes automáticos não alcançam: banco de verdade, e-mail de verdade, celular na portaria e as tarefas agendadas. Não há desenvolvimento nesta etapa (usuário, 21/12/2026); um problema encontrado vira correção pontual, com teste, antes de seguir.
+
+**Pronta quando:** um pedido com duas sessões e cupom é pago no sandbox e o QR chega por e-mail; o cartão e o Pix Automático passam no sandbox; aviso repetido, disputa pela última vaga e reprocessamento da entrega se comportam como abaixo; e todos os casos estão marcados como **Ok** na tabela de resultados.
+
+## 1. Antes de começar
+
+Dependem das [decisões em aberto](roadmap.md#decisões-em-aberto), que são configuração:
+
+| Precisa | Quem | Situação |
+|---|---|---|
+| Cobranca-API hospedada e com o tenant da Expressar | TI | Em aberto |
+| Acesso ao sandbox do C6 (convênio, certificado `.crt` + `.key` ou `.pfx`) | Expressar com o banco | Em aberto |
+| Domínio do remetente com SPF, DKIM e DMARC e uma conta SMTP | TI | Em aberto |
+| Subdomínio de homologação apontando para a VPS (ex.: `homolog.ingressos.expressar.com.br`) | TI | Em aberto |
+| Projeto no Sentry | TI | Em aberto |
+| Celular Android e iPhone para a portaria e para o comprador | Expressar | — |
+
+Use **só dados fictícios** e e-mails da equipe. O comando `dados_demo` não roda fora do desenvolvimento.
+
+## 2. Montar o ambiente
+
+Siga o [deploy](../../deploy/README.md) numa VPS de homologação (pode ser menor que a de produção), com estas diferenças no `.env`:
+
+- `DOMINIO`, `DJANGO_ALLOWED_HOSTS` e `SITE_URL` com o subdomínio de homologação;
+- `COBRANCA_API` com o modo real (não `simulada`), `COBRANCA_API_URL`, `COBRANCA_TENANT_ID`, `COBRANCA_CHAVE_PIX` e `COBRANCA_AVISO_SEGREDO`;
+- `SENTRY_AMBIENTE=homologacao`;
+- chaves próprias (`DJANGO_SECRET_KEY`, `DJANGO_CHAVES_CIFRA`, `PGPASSWORD`): nunca as mesmas da produção.
+
+No gateway da Cobranca-API, cadastre `https://SUBDOMINIO/pagamentos/aviso/pix/` com o mesmo segredo.
+
+## 3. Casos
+
+Marque cada caso na [tabela de resultados](#4-resultados). "Painel" é a área da produtora; "comprador" é uma conta criada pelo site.
+
+### A. Servidor
+
+| # | Caso | Como | Esperado |
+|---|---|---|---|
+| A1 | No ar com HTTPS | Abrir o subdomínio | Cadeado válido; `/saude/` responde 200 |
+| A2 | Checagem de produção | `docker compose exec web python manage.py check --deploy` | Sem avisos |
+| A3 | Mídia privada | Abrir `https://SUBDOMINIO/media/ingressos/` e `/media/reembolsos/` | Não abre (só pelas telas, com login) |
+| A4 | Backup e restauração | Rodar `backup.sh`, depois `restaurar.sh` com os arquivos gerados | Sistema volta igual; pedidos e imagens no lugar |
+| A5 | Sentry | `docker compose exec web python manage.py shell -c "import sentry_sdk; sentry_sdk.capture_message('teste homologacao')"` | Mensagem no Sentry, ambiente `homologacao`, sem dados pessoais |
+| A6 | Tarefas agendadas | `docker compose ps` | web, worker, beat, db, redis e caddy rodando |
+
+### B. Configuração
+
+| # | Caso | Como | Esperado |
+|---|---|---|---|
+| B1 | Administrador | `createsuperuser` e entrar no painel | Painel abre |
+| B2 | Produtora | Cadastros › Produtora: razão social, CNPJ (busca), logo | Dados na página do evento e no rodapé dos e-mails |
+| B3 | Conta de recebimento | Ambiente **Sandbox**, banco C6, credenciais, token; `Testar conexão` | Situação **Conectada**; cartão e Pix ligados para ingressos e kits |
+| B4 | Regras de venda e textos | Conferir reserva (5 min), prazo do Pix (15 min), termos e política publicados | Valores na tela do comprador |
+| B5 | Equipe | Convidar Produtor, Financeiro, Portaria e Bilheteria com e-mails da equipe | Convites chegam; cada perfil vê só o seu menu |
+
+### C. E-mail
+
+| # | Caso | Como | Esperado |
+|---|---|---|---|
+| C1 | Entrega | Criar conta de comprador com Gmail e Outlook | Confirmação chega na caixa de entrada, não no spam |
+| C2 | Autenticação | No Gmail, "Mostrar original" | SPF, DKIM e DMARC **PASS** |
+| C3 | Modelos | Cadastros › E-mails: `Enviar teste para mim` em alguns modelos | Chegam com a identidade da produtora |
+
+### D. Evento e venda de ingressos
+
+| # | Caso | Como | Esperado |
+|---|---|---|---|
+| D1 | Criar evento | Assistente: nome, 2 sessões, Inteira e Meia, imagens, cupom de lançamento | Revisão sem pendências |
+| D2 | Publicar e abrir venda | Publicar e abrir a venda de ingressos | Página pública com sessões, preços e cupom |
+| D3 | **Pedido com Pix (critério)** | Comprador: ingressos nas 2 sessões, cupom, participantes, Pix; pagar no app do sandbox | Pedido **Confirmado** em segundos; e-mail com os ingressos e o QR; PDF e "Meus ingressos" ok |
+| D4 | Carteira e agenda | No celular: adicionar à carteira e ao calendário | Ingresso na carteira; evento no calendário no horário do evento |
+| D5 | Pix vencido | Gerar Pix e não pagar | Após 15 min, **Expirado**; lugares de volta; e-mail de Pix expirado uma vez |
+| D6 | Pago depois de vencer | Pagar no sandbox um Pix já expirado, se o banco permitir | Pedido em **Pago após expirar**, na fila do Financeiro; sem ingresso emitido |
+| D7 | Ingresso oculto | Ingresso oculto e link com código | Só aparece com o link |
+
+### E. Cartão (C6)
+
+| # | Caso | Como | Esperado |
+|---|---|---|---|
+| E1 | À vista | Pagar 1x no link do sandbox | Confirmado; ingressos emitidos |
+| E2 | Parcelado | Parcelas acima do "sem juros" | Valor do link = total + acréscimo mostrado no site (decisão 6: parcelas fixas e `juros_por=loja`) |
+| E3 | Recusado | Cartão de teste recusado | Pedido segue aguardando; pode tentar de novo ou trocar para Pix |
+
+### F. Kits e Pix Automático
+
+| # | Caso | Como | Esperado |
+|---|---|---|---|
+| F1 | Kit com Pix | Kit à venda, comprar e pagar | Cupons do kit no e-mail e em "Meus kits" |
+| F2 | Pix Automático | Kit parcelado: autorizar no app do sandbox e pagar a 1ª parcela | Recorrência ativa; próximas parcelas agendadas |
+| F3 | Parcela em atraso | Deixar uma parcela sem pagar no sandbox | E-mail de parcela em atraso; cupons suspensos até pagar |
+| F4 | Usar o cupom do kit | Com a venda de ingressos aberta, `Usar cupom` | Ingresso com o desconto do kit |
+
+### G. Portaria e bilheteria
+
+| # | Caso | Como | Esperado |
+|---|---|---|---|
+| G1 | Check-in por QR | Celular da Portaria lê o QR do D3 | **Entrada confirmada** |
+| G2 | Repetido | Ler o mesmo QR de novo e em outro celular | **Já utilizado**, com hora e leitor |
+| G3 | Meia | Ler uma Meia | Pede a conferência do documento |
+| G4 | Sem conexão | Desligar o Wi-Fi e ler | "Sem conexão · entrada não confirmada" |
+| G5 | Desfazer | Produtor desfaz uma entrada com motivo | Ingresso volta a válido; histórico |
+| G6 | Bilheteria | Perfil Bilheteria vende em dinheiro | Entrada já feita; valores em Financeiro › Recebimentos |
+
+### H. Financeiro
+
+| # | Caso | Como | Esperado |
+|---|---|---|---|
+| H1 | Reembolso Pix | Comprador cancela dentro de 7 dias | Pix devolvido pelo sandbox; lugar de volta; e-mail |
+| H2 | Reembolso cartão | Cancelar um pedido pago no cartão | Fica **Fazer no banco**; concluir com comprovante |
+| H3 | Conciliação | Financeiro › Conciliação do dia | Pedidos batem com o banco; nenhuma divergência |
+| H4 | Chargeback | Registrar à mão um chargeback do E1 | Pedido e ingressos bloqueados; e-mail; resultado registrado |
+| H5 | Painel | Painel do evento | Vendidos, valor pago, reembolsos e check-ins conferem com o que foi feito |
+
+### I. Robustez (critério do marco)
+
+| # | Caso | Como | Esperado |
+|---|---|---|---|
+| I1 | Aviso repetido | Reenviar no gateway o aviso do D3 | Processado uma vez só; sem e-mail ou ingresso a mais |
+| I2 | Última vaga | Sessão com 1 lugar; dois compradores clicam em `Continuar` ao mesmo tempo | Um reserva; o outro vê que não há lugar |
+| I3 | Reprocessar a entrega | Parar o worker (`docker compose stop worker`), pagar um pedido, subir o worker | Em até 5 min os ingressos são emitidos e o e-mail sai |
+| I4 | Clique duplo | Clicar duas vezes em `Continuar` e em `Pagar` o kit | Um pedido só |
+| I5 | Deploy com venda aberta | Rodar `deploy.sh main` durante uma compra | Compra continua; nenhuma perda |
+
+### J. Agendamentos
+
+| # | Caso | Como | Esperado |
+|---|---|---|---|
+| J1 | Publicação agendada | Agendar a publicação para daqui a 5 min | Publica sozinho |
+| J2 | Venda agendada | Abertura da venda por data | Abre no horário |
+| J3 | E-mail agendado | Comunicação "1 dia antes" com sessão no dia seguinte | Um e-mail por ingresso, uma vez |
+| J4 | Evento realizado | Sessão no passado | Evento vira **Realizado** em até 1 h |
+
+## 4. Resultados
+
+Copie a tabela, preencha e guarde junto com a data e a versão (`VERSAO` no `.env`).
+
+| Caso | Situação (Ok / Falhou / Não testado) | Data | Quem | Observação |
+|---|---|---|---|---|
+| A1 a A6 | | | | |
+| B1 a B5 | | | | |
+| C1 a C3 | | | | |
+| D1 a D7 | | | | |
+| E1 a E3 | | | | |
+| F1 a F4 | | | | |
+| G1 a G6 | | | | |
+| H1 a H5 | | | | |
+| I1 a I5 | | | | |
+| J1 a J4 | | | | |
+
+Um caso que falhou vira uma issue com os passos, o esperado e o que aconteceu (sem dados pessoais).
+
+## 5. Da homologação para a produção
+
+- Nova VPS (ou banco novo), com `.env` e chaves próprios; nada da homologação vai para a produção.
+- Conta de recebimento no ambiente **Produção**, com as credenciais de produção do C6, e `Testar conexão`.
+- Endereço dos avisos de produção cadastrado no gateway.
+- `SENTRY_AMBIENTE=producao`, monitor externo do `/saude/` ligado e backup diário com cópia fora da VPS.
+- Um pedido real de valor baixo, pago e reembolsado, antes de abrir a venda ao público.

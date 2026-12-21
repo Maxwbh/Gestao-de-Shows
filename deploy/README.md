@@ -1,6 +1,6 @@
 # Produção numa VPS
 
-Decisão do usuário de 19/12/2026: a aplicação roda numa VPS com Docker, e os erros vão para o Sentry. Todos os comandos rodam no servidor.
+Decisão do usuário de 19/12/2026: a aplicação roda numa VPS com Docker, e os erros vão para o Sentry. Todos os comandos rodam no servidor. Antes da produção, faça a [homologação](../docs/planejamento/homologacao.md) numa VPS igual, com o sandbox do banco.
 
 | Peça | O que faz |
 |---|---|
@@ -110,7 +110,7 @@ Teste a restauração de vez em quando: backup que nunca foi restaurado não é 
 
 ## Mídia
 
-O Caddy serve só as pastas públicas (`eventos`, `locais`, `produtora`). Comprovantes de reembolso, PDFs de ingresso e exportações da LGPD só saem pelas telas, com login. Um teste (`tests/test_producao.py`) falha se um campo de arquivo novo não for classificado como público ou privado.
+O Caddy serve só as pastas públicas (`eventos`, `incentivo`, `locais`, `produtora`). Comprovantes de reembolso, PDFs de ingresso e exportações da LGPD só saem pelas telas, com login. Um teste (`tests/test_producao.py`) falha se um campo de arquivo novo não for classificado como público ou privado.
 
 ## Erros e logs
 

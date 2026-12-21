@@ -61,7 +61,7 @@ Decisão do usuário (21/12/2026): o que não é essencial para o funcionamento 
 - **Essenciais que ficam na versão atual** (usuário, 21/12/2026): [HU-085](historias/EP09-financeiro-e-recebimentos/HU-085-vendas-presenciais.md), [HU-083](historias/EP09-financeiro-e-recebimentos/HU-083-conciliacao-com-gateway.md) e [HU-084](historias/EP09-financeiro-e-recebimentos/HU-084-chargeback.md).
 - **LGPD** (usuário, 21/12/2026): [HU-066](historias/EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md), [HU-113](historias/EP12-administracao-do-sistema-e-lgpd/HU-113-trilha-de-auditoria.md), [HU-114](historias/EP12-administracao-do-sistema-e-lgpd/HU-114-gestao-de-consentimentos.md) e [HU-180](historias/EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) também ficam para o futuro; não montar agora.
 
-**Com isso, o desenvolvimento da versão atual está concluído** (21/12/2026). O que falta para ir à produção não é desenvolvimento do produto: as decisões em aberto abaixo são configuração (banco, convênio, hospedagem, e-mail, monitor) e a homologação é técnica, sem código novo.
+**Com isso, o desenvolvimento da versão atual está concluído** (21/12/2026). O que falta para ir à produção não é desenvolvimento do produto: as decisões em aberto abaixo são configuração (banco, convênio, hospedagem, e-mail, monitor) e a homologação é técnica, sem código novo ([roteiro de homologação](homologacao.md)).
 
 ## Futuro (sem release definida)
 
