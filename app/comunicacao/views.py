@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
+from comum.models import normalizar
 from contas.permissoes import eventos_visiveis, exige
 from eventos.models import Evento
 
@@ -16,15 +17,17 @@ from .models import ComunicacaoAgendada, EnvioEmail, ModeloEmail
 
 @exige("cadastros")
 def lista(request):
+    q = request.GET.get("q", "").strip()
+    termo = normalizar(q)
     padroes = md._padroes()
     linhas = [{"modelo": m, "quando": md.QUANDO.get(m.codigo, ""),
                "alterado": m.sistema and (m.corpo.strip(), m.assunto) != (padroes[m.codigo]["corpo"].strip(), padroes[m.codigo]["assunto"])}
-              for m in md.garantir_todos()]
+              for m in md.garantir_todos() if termo in normalizar(f"{m.nome} {m.assunto}")]
     if request.method == "POST" and request.POST.get("acao") == "novo":
         m = md.criar_personalizado(request.user)
         messages.success(request, "Modelo criado. Dê um nome e escreva o texto.")
         return redirect("cadastros:email", m.pk)
-    return render(request, "comunicacao/modelos.html", {"linhas": linhas, "menu": "emails"})
+    return render(request, "comunicacao/modelos.html", {"linhas": linhas, "q": q, "menu": "emails"})
 
 
 @exige("cadastros")

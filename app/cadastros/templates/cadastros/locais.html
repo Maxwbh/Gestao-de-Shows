@@ -5,16 +5,8 @@
   <h1>Locais</h1>
   <a class="botao" href="{% url 'cadastros:novo_local' %}">Novo local</a>
 </div>
-<p class="apoio">Endereço, fuso e capacidade máxima ficam aqui. No evento, você só escolhe o local e informa a capacidade do evento nele.</p>
-<form method="get" class="busca filtros" role="search">
-  <label for="q" class="oculto">Buscar por nome ou cidade</label>
-  <input type="search" id="q" name="q" value="{{ q }}" placeholder="Buscar por nome ou cidade">
-  <label for="situacao" class="oculto">Situação</label>
-  <select id="situacao" name="situacao">
-    {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if valor == situacao %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
-  </select>
-  <button class="botao-secundario">Buscar</button>
-</form>
+<p class="apoio">Endereço, fuso e capacidade máxima ficam aqui. No evento, você só escolhe o local e informa o limite de venda por sessão.</p>
+{% include "painel/_busca_cadastro.html" with rotulo="Buscar local" dica="Nome ou cidade" destino="cadastros:locais" padrao="ativos" %}
 {% if locais %}
 <div class="tabela-rolagem">
 <table class="tabela">
@@ -28,15 +20,19 @@
       <td>{{ lc.capacidade_maxima }} lugares</td>
       <td>{{ lc.n_eventos }}</td>
       <td><span class="selo {% if lc.ativo %}selo-publicado{% endif %}">{% if lc.ativo %}Ativo{% else %}Inativo{% endif %}</span></td>
-      <td><a class="botao-secundario" href="{% url 'cadastros:local' lc.pk %}">Editar</a></td>
+      <td><a class="botao-secundario" href="{% url 'cadastros:local' lc.pk %}">Editar<span class="oculto"> {{ lc.nome }}</span></a></td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
 {% elif q %}
-<p>Nenhum local encontrado para “{{ q }}”.</p>
+<p>Nenhum local encontrado para “{{ q }}”. Confira a busca e a situação selecionada.</p>
+{% elif situacao == "inativos" %}
+<p>Nenhum local inativo.</p>
+{% elif situacao == "ativos" %}
+<p>Nenhum local ativo. <a href="?situacao=todos">Ver todos antes de cadastrar</a></p>
 {% else %}
-<p>Nenhum local {% if situacao == "inativos" %}inativo{% else %}cadastrado{% endif %}. Use <strong>Novo local</strong> para começar.</p>
+<p>Nenhum local cadastrado. Use <strong>Novo local</strong> para começar.</p>
 {% endif %}
 {% endblock %}

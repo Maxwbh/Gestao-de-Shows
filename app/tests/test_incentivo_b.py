@@ -37,6 +37,18 @@ class ComEntidade(Base):
 
 
 class Entidades(Base):
+    def test_busca_combina_situacao_com_nome_responsavel_ou_cnpj(self):
+        url = reverse("incentivo:entidades")
+        Entidade.objects.create(nome="Escola São Lucas", responsavel="Marina", cnpj="12345678000195", ativo=False)
+        Entidade.objects.create(nome="Escola Central")
+        for termo in ("sao lucas", "marina", "12.345.678/0001-95"):
+            with self.subTest(termo=termo):
+                self.assertNotContains(self.client.get(url, {"q": termo}), "Escola São Lucas")
+                resposta = self.client.get(url, {"q": termo, "situacao": "todas"})
+                self.assertContains(resposta, "Escola São Lucas")
+                self.assertNotContains(resposta, "Escola Central")
+                self.assertContains(resposta, "Limpar filtros")
+
     def test_cadastro_com_busca_do_cnpj(self):
         cache.clear()
         url = reverse("incentivo:nova_entidade")

@@ -41,6 +41,16 @@ class Modelos(ComAdm):
         md.garantir_todos()
         return ModeloEmail.objects.get(codigo=codigo)
 
+    def test_buscar_modelo_por_nome_ou_assunto(self):
+        modelo = md.criar_personalizado(self.adm)
+        modelo.nome = "Aviso de ensaio"
+        modelo.assunto = "Atenção ao horário"
+        modelo.save()
+        for termo in ("ENSAIO", "horario"):
+            resposta = self.client.get(reverse("cadastros:emails"), {"q": termo})
+            self.assertContains(resposta, "Aviso de ensaio")
+            self.assertNotContains(resposta, "Evento adiado")
+
     def test_lista_tem_todos_os_modelos_do_sistema(self):
         r = self.client.get(reverse("cadastros:emails"))
         self.assertContains(r, "Modelos de e-mail")

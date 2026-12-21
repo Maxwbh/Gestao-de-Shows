@@ -5,8 +5,9 @@
   {% endfor %}
   {% if erros.perfil %}<p class="erro" id="perfil-erro">{{ erros.perfil }}</p>{% endif %}
 </fieldset>
-<fieldset class="grupo" {% if erros.eventos %}aria-describedby="eventos-erro"{% endif %}>
-  <legend>Eventos permitidos <span class="apoio">(nenhum marcado = todos; a Portaria precisa de pelo menos um)</span></legend>
+<fieldset class="grupo" aria-describedby="eventos-ajuda{% if erros.eventos %} eventos-erro{% endif %}">
+  <legend>Eventos permitidos</legend>
+  <p id="eventos-ajuda"><strong>Portaria exige pelo menos um evento.</strong> Para os demais perfis, deixar a lista em branco dá acesso a <strong>todos os eventos</strong>. Para limitar o acesso, marque apenas os eventos autorizados.</p>
   {% for e in eventos %}<label class="pilula"><input type="checkbox" name="eventos" value="{{ e.pk }}" {% if e.pk in escolhidos %}checked{% endif %}> {{ e.nome }}</label>{% empty %}<p class="apoio">Nenhum evento cadastrado.</p>{% endfor %}
   {% if erros.eventos %}<p class="erro" id="eventos-erro">{{ erros.eventos }}</p>{% endif %}
 </fieldset>

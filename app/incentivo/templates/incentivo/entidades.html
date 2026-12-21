@@ -6,11 +6,7 @@
   <a class="botao" href="{% url 'incentivo:nova_entidade' %}">Nova entidade</a>
 </div>
 <p class="apoio">Escolas e entidades que recebem cortesias e participam das ações formativas dos eventos incentivados.</p>
-<form method="get" class="busca filtros">
-  <label for="situacao" class="oculto">Situação</label>
-  <select id="situacao" name="situacao">{% for v, r in situacoes %}<option value="{{ v }}" {% if v == situacao %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
-  <button class="botao-secundario">Filtrar</button>
-</form>
+{% include "painel/_busca_cadastro.html" with rotulo="Buscar entidade" dica="Nome, responsável ou CNPJ completo" destino="incentivo:entidades" padrao="ativas" %}
 {% if entidades %}
 <div class="tabela-rolagem">
 <table class="tabela">
@@ -25,5 +21,13 @@
   </tbody>
 </table>
 </div>
-{% else %}<p class="vazio">Nenhuma entidade {% if situacao == "inativas" %}inativa{% else %}cadastrada{% endif %}.</p>{% endif %}
+{% elif q %}
+<p class="vazio">Nenhuma entidade encontrada. Confira a busca e a situação selecionada.</p>
+{% elif situacao == "inativas" %}
+<p class="vazio">Nenhuma entidade inativa.</p>
+{% elif situacao == "ativas" %}
+<p class="vazio">Nenhuma entidade ativa. <a href="?situacao=todas">Ver todas antes de cadastrar</a></p>
+{% else %}
+<p class="vazio">Nenhuma entidade cadastrada. Use <strong>Nova entidade</strong> para começar.</p>
+{% endif %}
 {% endblock %}

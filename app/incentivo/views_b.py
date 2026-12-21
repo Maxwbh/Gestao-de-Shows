@@ -2,12 +2,14 @@
 (HU-195) e ações formativas (HU-196). Funcionam sem JavaScript."""
 from django.contrib import messages
 from django.core.files.storage import default_storage
+from django.db.models import Q
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
-from comum import datas
+from comum import cnpj, datas
+from comum.models import normalizar
 from contas.permissoes import exige
 from eventos import publicacao
 from eventos.models import Sessao
@@ -42,10 +44,19 @@ def _sessoes(ev):
 def entidades(request):
     situacao = request.GET.get("situacao", "ativas")
     situacao = situacao if situacao in dict(SITUACOES) else "ativas"
+    q = request.GET.get("q", "").strip()
     qs = Entidade.objects.order_by("nome")
-    qs = qs.filter(ativo=True) if situacao == "ativas" else qs.filter(ativo=False) if situacao == "inativas" else qs
-    return render(request, "incentivo/entidades.html", {"entidades": qs, "situacao": situacao, "situacoes": SITUACOES,
-                                                        "menu": "entidades"})
+    if situacao != "todas":
+        qs = qs.filter(ativo=situacao == "ativas")
+    if q:
+        filtro = Q(nome_normalizado__contains=normalizar(q)) | Q(responsavel__icontains=q)
+        documento = cnpj.normalizar(q)
+        if len(documento) == 14:
+            filtro |= Q(cnpj=documento)
+        qs = qs.filter(filtro)
+    return render(request, "incentivo/entidades.html", {
+        "entidades": qs, "q": q, "situacao": situacao, "situacoes": SITUACOES, "menu": "entidades",
+    })
 
 
 @exige("eventos")
