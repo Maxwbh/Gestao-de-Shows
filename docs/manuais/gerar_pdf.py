@@ -6,6 +6,7 @@ Uso, na raiz do repositório:
 
 Precisa do Node com o Playwright (Chromium) e de internet para baixar o Mermaid uma vez.
 """
+import html
 import json
 import re
 import subprocess
@@ -55,7 +56,7 @@ def para_html(nome):
     corpo = markdown.markdown(texto, extensions=["tables", "fenced_code", "toc"], extension_configs={"toc": {"slugify": ancora}})
     # Fluxos: o bloco ```mermaid vira um desenho.
     corpo = re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>',
-                   lambda m: '<div class="mermaid">' + m.group(1).replace("&gt;", ">").replace("&lt;", "<").replace("&amp;", "&") + "</div>",
+                   lambda m: '<div class="mermaid">' + html.unescape(m.group(1)) + "</div>",
                    corpo, flags=re.S)
     # Links entre manuais apontam para o PDF do outro manual.
     corpo = re.sub(r'href="([A-Za-z]+)\.md(#[^"]*)?"', lambda m: f'href="{pdf_de(m.group(1))}{m.group(2) or ""}"', corpo)
@@ -77,7 +78,8 @@ code { background: #f1f5f9; padding: 0 3px; border-radius: 3px; font-size: 9.5pt
 table { border-collapse: collapse; width: 100%; margin: 3mm 0; break-inside: avoid; font-size: 9.5pt; }
 th, td { border: 1px solid #e2e8f0; padding: 4px 6px; text-align: left; vertical-align: top; }
 th { background: #f1f5f9; }
-img { max-width: 100%; max-height: 225mm; height: auto; display: block; margin: 3mm auto; border: 1px solid #e2e8f0; border-radius: 4px; break-inside: avoid; }
+img { max-width: 100%; max-height: 225mm; height: auto; display: block; margin: 3mm auto;
+      border: 1px solid #e2e8f0; border-radius: 4px; break-inside: avoid; }
 p > img + img { display: inline-block; margin: 2mm; }
 blockquote { border-left: 4px solid #f59e0b; background: #fffbeb; margin: 3mm 0; padding: 2mm 4mm; }
 .mermaid { text-align: center; margin: 4mm 0; break-inside: avoid; }
@@ -111,7 +113,8 @@ const trabalhos = JSON.parse(process.argv[1]);
     await p.pdf({ path: pdf, format: 'A4', printBackground: true, displayHeaderFooter: true,
       headerTemplate: '<span></span>',
       footerTemplate: '<div style="font-size:8px;color:#64748b;width:100%;padding:0 16mm;display:flex;justify-content:space-between">' +
-        '<span>Gestão de Shows · M&amp;S do Brasil</span><span><span class="pageNumber"></span> de <span class="totalPages"></span></span></div>',
+        '<span>Gestão de Shows · M&amp;S do Brasil</span>' +
+        '<span><span class="pageNumber"></span> de <span class="totalPages"></span></span></div>',
       margin: { top: '18mm', bottom: '20mm', left: '16mm', right: '16mm' } });
     console.log(pdf);
   }
@@ -129,9 +132,9 @@ def main():
         for nome in MANUAIS:
             titulo, corpo = para_html(nome)
             corpo = reduzir(corpo, tmp)
-            html = Path(tmp) / f"{nome}.html"
-            html.write_text(pagina(titulo, corpo, mermaid_js), encoding="utf-8")
-            trabalhos.append([str(html), str(SAIDA / pdf_de(nome))])
+            arquivo = Path(tmp) / f"{nome}.html"
+            arquivo.write_text(pagina(titulo, corpo, mermaid_js), encoding="utf-8")
+            trabalhos.append([str(arquivo), str(SAIDA / pdf_de(nome))])
         subprocess.run(["node", "-e", NODE, json.dumps(trabalhos)], check=True)
 
 
