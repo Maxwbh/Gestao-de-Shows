@@ -805,3 +805,16 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .botao-carteira { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 8px; background: #000; color: #fff; text-decoration: none; font-weight: 600; }
 .botao-carteira:hover { background: #222; color: #fff; }
 .carteira-lado { margin-bottom: 1.5rem; }
+
+/* Portaria: desfazer entrada (HU-077) e relatório de check-in (HU-103) */
+.secao-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.secao-topo h2 { margin: 0; }
+.linha-busca { display: flex; gap: 8px; margin: 8px 0 12px; max-width: 520px; }
+.linha-busca input { flex: 1; min-width: 0; }
+.numeros-checkin { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 16px; }
+.numeros-checkin dd { font-size: 1.25rem; font-weight: 600; }
+.faixas-checkin { list-style: none; padding: 0; margin: 4px 0 12px; display: grid; gap: 4px; max-width: 560px; }
+.faixas-checkin li { display: grid; grid-template-columns: 3.2rem 1fr 2.5rem; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.faixa-barra { height: 10px; border-radius: 999px; background: var(--ms-nevoa); overflow: hidden; }
+.faixa-barra span { display: block; height: 100%; background: var(--ms-acao); }
+.faixa-n { text-align: right; }

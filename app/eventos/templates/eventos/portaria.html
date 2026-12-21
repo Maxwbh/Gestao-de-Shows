@@ -62,7 +62,7 @@
 </section>
 
 <section class="cartao-secao">
-  <h2>Entrada por sessão</h2>
+  <div class="secao-topo"><h2>Entrada por sessão</h2> <a class="botao-secundario" href="{% url 'eventos:relatorio_checkin' evento.pk %}{% if escolhida %}?sessao={{ escolhida.pk }}{% endif %}">Relatório de check-in</a></div>
   <p class="apoio">Válidos = ingressos emitidos e aptos. Recusas (outra sessão, já utilizado, cancelado, inválido, meia recusada) não somam na presença. Atualizado às {{ agora|time:"H:i" }}.</p>
   {% for li in presenca %}
   <div class="ocupacao">
@@ -89,7 +89,7 @@
         <td>{% if o.ingresso %}<code>{{ o.ingresso.codigo_curto }}</code>{% else %}—{% endif %}</td>
         <td>{{ o.get_motivo_display }}{% if o.detalhe %}<br><small class="apoio">{{ o.detalhe }}</small>{% endif %}</td>
         <td>{{ o.operador.nome }}{% if o.leitor %}<br><small class="apoio">{{ o.leitor.nome }}</small>{% endif %}</td>
-        <td>{{ o.get_origem_display }}</td>
+        <td>{{ o.get_origem_display }}{% if o.entrada_para_desfazer %}<br><a href="{% url 'eventos:desfazer_entrada' evento.pk o.entrada_para_desfazer %}">Desfazer entrada</a>{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>
@@ -97,6 +97,47 @@
   </div>
   {% else %}
   <p class="apoio">Nenhuma recusa ou falha registrada.</p>
+  {% endif %}
+</section>
+
+<section class="cartao-secao" id="desfazer">
+  <h2>Desfazer entrada</h2>
+  <p class="apoio">Para corrigir um check-in feito por engano. Busque pelo código do ingresso, nome do participante ou nº do pedido; o motivo é obrigatório e fica na auditoria.</p>
+  <form method="get" action="#desfazer" class="linha-busca">
+    {% if escolhida %}<input type="hidden" name="sessao" value="{{ escolhida.pk }}">{% endif %}
+    <label for="busca" class="oculto">Buscar entrada</label>
+    <input type="search" id="busca" name="busca" value="{{ busca }}" placeholder="Código, nome ou nº do pedido">
+    <button class="botao-secundario">Buscar</button>
+  </form>
+  {% if encontradas is not None %}
+  {% if encontradas %}
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <thead><tr><th>Participante</th><th>Ingresso</th><th>Sessão</th><th>Entrada</th><th><span class="oculto">Ação</span></th></tr></thead>
+    <tbody>
+    {% for e in encontradas %}
+      <tr>
+        <td>{{ e.ingresso.participante_nome }}<br><small class="apoio">pedido #{{ e.ingresso.item.pedido.numero }}</small></td>
+        <td><code>{{ e.ingresso.codigo_curto }}</code></td>
+        <td>{{ e.sessao.inicio|date:"d/m/Y H:i" }}</td>
+        <td>{{ e.registrada_em|date:"d/m/Y H:i" }}<br><small class="apoio">{{ e.leitor.nome }} · {{ e.operador.nome }} · {{ e.get_origem_display }}</small></td>
+        <td><a class="botao-secundario" href="{% url 'eventos:desfazer_entrada' evento.pk e.pk %}">Desfazer</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="apoio">Nenhuma entrada encontrada para "{{ busca }}".</p>
+  {% endif %}
+  {% endif %}
+  {% if desfeitas %}
+  <h3>Entradas desfeitas</h3>
+  <ul class="lista-simples">
+    {% for d in desfeitas %}
+    <li><code>{{ d.ingresso.codigo_curto }}</code> · {{ d.ingresso.participante_nome }} · entrada de {{ d.registrada_em|date:"d/m/Y H:i" }} ({{ d.leitor.nome }} · {{ d.operador.nome }}) desfeita em {{ d.desfeita_em|date:"d/m/Y H:i" }} por {{ d.desfeita_por.nome }} · <span class="apoio">{{ d.motivo }}</span></li>
+    {% endfor %}
+  </ul>
   {% endif %}
 </section>
 

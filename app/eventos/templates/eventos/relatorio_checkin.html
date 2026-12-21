@@ -1,0 +1,50 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Relatório de check-in — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="portaria" %}
+
+<div class="bordero-topo">
+  <div>
+    <h2>Relatório de check-in</h2>
+    <p class="apoio">Presença por sessão, horário de pico e recusas. Recusas não somam na presença; o modo de teste não aparece. Atualizado às {{ agora|time:"H:i" }}.</p>
+  </div>
+  <div class="bordero-acoes">
+    <a class="botao-secundario" href="?{% if escolhida %}sessao={{ escolhida.pk }}&amp;{% endif %}exportar=csv">Baixar CSV</a>
+    <a class="botao-secundario" href="{% url 'eventos:portaria' evento.pk %}">Voltar à portaria</a>
+  </div>
+</div>
+
+{% for li in linhas %}
+<section class="cartao-secao relatorio-checkin">
+  <h3>{{ li.sessao.inicio|date:"d/m/Y H:i" }} <span class="apoio">{{ li.sessao.evento_local.local.nome }}</span></h3>
+  <dl class="lista-valores numeros-checkin">
+    <div><dt>Válidos</dt><dd>{{ li.validos }}</dd></div>
+    <div><dt>Presentes</dt><dd>{{ li.presentes }}</dd></div>
+    <div><dt>Ausentes</dt><dd>{{ li.ausentes }}</dd></div>
+    <div><dt>Comparecimento</dt><dd>{{ li.comparecimento }}%</dd></div>
+    <div><dt>Horário de pico</dt><dd>{% if li.pico %}{{ li.pico.inicio|time:"H:i" }}–{{ li.pico.fim|time:"H:i" }} · {{ li.pico.entradas }} entrada{{ li.pico.entradas|pluralize }}{% else %}—{% endif %}</dd></div>
+  </dl>
+  <p class="apoio">Por QR: {{ li.qr }} · busca manual: {{ li.manual }}{% if li.desfeitas %} · {{ li.desfeitas }} entrada{{ li.desfeitas|pluralize }} desfeita{{ li.desfeitas|pluralize }}{% endif %}{% if li.falhas %} · {{ li.falhas }} falha{{ li.falhas|pluralize }} de conexão{% endif %}</p>
+  {% if li.faixas %}
+  <h4>Entradas a cada 15 minutos</h4>
+  <ul class="faixas-checkin">
+    {% for f in li.faixas %}
+    <li><span class="faixa-hora">{{ f.inicio|time:"H:i" }}</span>
+      <span class="faixa-barra" aria-hidden="true"><span style="width: {{ f.largura }}%"></span></span>
+      <span class="faixa-n">{{ f.entradas }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="apoio">Nenhuma entrada registrada.</p>
+  {% endif %}
+  <h4>Recusas por motivo</h4>
+  {% if li.recusas %}
+  <ul class="lista-simples">{% for motivo, n in li.recusas %}<li>{{ motivo }}: {{ n }}</li>{% endfor %}</ul>
+  {% else %}
+  <p class="apoio">Nenhuma recusa.</p>
+  {% endif %}
+</section>
+{% empty %}
+<p class="apoio">Sem sessões (evento idealizado).</p>
+{% endfor %}
+{% endblock %}

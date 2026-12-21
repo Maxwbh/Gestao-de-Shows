@@ -85,3 +85,28 @@ class Ocorrencia(models.Model):
     class Meta:
         verbose_name = "ocorrência"
         indexes = [models.Index(fields=["sessao", "ocorrida_em"])]
+
+
+class EntradaDesfeita(models.Model):
+    """Entrada desfeita por engano (HU-077): cópia da entrada original, quem desfez, quando e o motivo.
+
+    A ``Entrada`` sai (um ingresso = uma entrada, OneToOne) e o ingresso volta a disponível;
+    o histórico fica aqui e na auditoria. Uma nova leitura valida o ingresso de novo.
+    """
+
+    ingresso = models.ForeignKey("pedidos.Ingresso", on_delete=models.PROTECT, related_name="entradas_desfeitas")
+    sessao = models.ForeignKey("eventos.Sessao", on_delete=models.PROTECT, related_name="entradas_desfeitas")
+    leitor = models.ForeignKey(Leitor, on_delete=models.PROTECT, related_name="+")
+    operador = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, related_name="+")
+    origem = models.CharField(max_length=6, choices=Origem.choices)
+    documento_conferido = models.BooleanField(default=False)
+    registrada_em = models.DateTimeField()
+    chave_leitura = models.CharField(max_length=64)
+    desfeita_em = models.DateTimeField()
+    desfeita_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, related_name="+")
+    motivo = models.TextField()
+
+    class Meta:
+        verbose_name = "entrada desfeita"
+        verbose_name_plural = "entradas desfeitas"
+        indexes = [models.Index(fields=["sessao", "desfeita_em"])]

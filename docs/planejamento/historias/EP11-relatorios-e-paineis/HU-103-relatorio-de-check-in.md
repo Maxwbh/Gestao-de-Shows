@@ -4,6 +4,12 @@
 
 **Como** produtor, **quero** relatório de presença (comparecimento x vendidos, horário de pico), **para** planejar próximos eventos.
 
+<!-- app -->
+**Na aplicação** (21/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Relatório de check-in` na aba Portaria: por sessão, válidos, presentes, ausentes, comparecimento e horário de pico, entradas a cada 15 minutos, QR × busca manual e recusas por motivo à parte; o modo de teste não entra. `Baixar CSV` vai para a auditoria.
+
+<a href="../../../imagens/aplicacao/APP-127-relatorio-de-checkin.png"><img src="../../../imagens/aplicacao/APP-127-relatorio-de-checkin.png" alt="Relatório de check-in por sessão" width="720"></a>
+<!-- /app -->
+
 <!-- telas -->
 **Tela no protótipo:** R01 Relatórios
 

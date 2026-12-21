@@ -300,6 +300,7 @@ const [base, saida] = process.argv.slice(2);
   await p.selectOption('#usuario', { label: 'Eva Martins · eva@expressar.test' });
   await p.click('button[value=adicionar]');
   await foto('APP-46-portaria');
+  const urlPortaria = p.url().split('#')[0];
 
   // Tela de check-in (P01–P04) no celular da Eva. Códigos dos ingressos da Maria (1º pedido, emitido).
   await c.goto(base + '/meus-ingressos/');
@@ -335,6 +336,16 @@ const [base, saida] = process.argv.slice(2);
   await celular.click('.portaria-abas a:has-text("Testar leitor")');
   await celular.click('a:has-text("Outra sessão")');
   await cel('APP-52-checkin-teste');
+
+  // Relatório de check-in (HU-103) e desfazer entrada (HU-077) depois das leituras da Eva.
+  await p.goto(urlPortaria);
+  await p.click('a:has-text("Relatório de check-in")');
+  await foto('APP-127-relatorio-de-checkin');
+  await p.goto(urlPortaria);
+  await p.locator('a:has-text("Desfazer entrada")').first().click();
+  await p.fill('#motivo', 'Leitura do ingresso errado da família');
+  await foto('APP-126-desfazer-entrada');
+  await p.click('button:has-text("Desfazer entrada")');
 
   // Kits (K01, K02, K03): a Mostra com a venda de ingressos fechada, modelo Expressar com X a definir.
   const recital = await evento('Mostra de Dança Contemporânea Expressar');

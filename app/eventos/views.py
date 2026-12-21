@@ -900,17 +900,79 @@ def portaria(request, pk):
         except eq.AcessoRecusado as erro:
             messages.error(request, str(erro))
         return redirect("eventos:portaria", pk=evento.pk)
+    from portaria import correcoes
+
     topo = _topo_painel(request, evento, agora)
     sessoes = topo.pop("sessoes")
     fim = eq.fim_do_acesso(todas)
+    ocorrencias = eq.ocorrencias(sessoes)
+    for o in ocorrencias:
+        o.entrada_para_desfazer = correcoes.entrada_da_ocorrencia(o)
+    busca = request.GET.get("busca", "").strip()
     link_checkin = request.build_absolute_uri(reverse("portaria:sessao", args=[evento.pk]))
     return render(request, "eventos/portaria.html", {
         **topo, "acessos": eq.acessos(evento, todas, agora), "disponiveis": eq.disponiveis(evento), "fim": fim,
         "encerrado": fim is not None and fim <= agora,
-        "presenca": eq.presenca(sessoes), "ocorrencias": eq.ocorrencias(sessoes),
+        "presenca": eq.presenca(sessoes), "ocorrencias": ocorrencias, "busca": busca,
+        "encontradas": correcoes.buscar_entradas(evento, busca) if busca else None, "desfeitas": correcoes.desfeitas(sessoes),
         "link_checkin": link_checkin, "qr_checkin": segno.make(link_checkin, error="m").svg_inline(
             scale=4, border=2, title="QR Code da tela de check-in"),
     })
+
+
+@exige("eventos")
+def desfazer_entrada(request, pk, entrada):
+    """HU-077: mostra a entrada original e desfaz com o motivo (Administrador ou Produtor)."""
+    from portaria import correcoes
+
+    evento = _evento(request, pk)
+    e = correcoes.entrada_do_evento(evento, entrada)
+    if e is None:
+        messages.error(request, "Esta entrada já foi desfeita ou não é deste evento.")
+        return redirect("eventos:portaria", pk=evento.pk)
+    erro, motivo = None, ""
+    if request.method == "POST":
+        motivo = request.POST.get("motivo", "")
+        try:
+            correcoes.desfazer(evento, e.pk, motivo, request.user, timezone.now())
+        except correcoes.DesfazerRecusado as recusa:
+            erro = str(recusa)
+        else:
+            messages.success(request, f"Entrada de {e.ingresso.participante_nome} desfeita. O ingresso pode entrar de novo, "
+                                      "com nova validação na leitura.")
+            return redirect("eventos:portaria", pk=evento.pk)
+    return render(request, "eventos/desfazer_entrada.html", {
+        "evento": evento, "menu": "eventos", "e": e, "erro": erro, "motivo": motivo,
+        "fuso": publicacao._fuso(evento),
+    })
+
+
+@exige("eventos")
+def relatorio_checkin(request, pk):
+    """HU-103: presença por sessão, horário de pico, entradas por faixa de 15 min e recusas por motivo; CSV."""
+    from django.http import HttpResponse
+
+    from portaria import correcoes
+
+    evento = _evento(request, pk)
+    if evento.status == Evento.Status.RASCUNHO:
+        raise Http404
+    agora = timezone.now()
+    topo = _topo_painel(request, evento, agora)
+    sessoes = topo.pop("sessoes")
+    linhas = correcoes.relatorio(evento, sessoes)
+    if request.GET.get("exportar") == "csv":
+        import csv
+        import io
+
+        publicacao.auditar(request.user, "checkin.relatorio_exportar", evento,
+                           {"formato": "csv", "sessao": topo["escolhida"].pk if topo["escolhida"] else None})
+        saida = io.StringIO()
+        csv.writer(saida, delimiter=";").writerows(correcoes.csv_linhas(linhas, evento.fuso_horario))
+        resposta = HttpResponse("\ufeff" + saida.getvalue(), content_type="text/csv; charset=utf-8")
+        resposta["Content-Disposition"] = f'attachment; filename="checkin-{evento.slug}.csv"'
+        return resposta
+    return render(request, "eventos/relatorio_checkin.html", {**topo, "linhas": linhas})
 
 
 def _topo_painel(request, evento, agora):

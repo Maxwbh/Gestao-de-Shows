@@ -1,0 +1,27 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Desfazer entrada — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'eventos:portaria' evento.pk %}#desfazer">← Portaria</a></p>
+<section class="cartao estreito" aria-labelledby="desfazer-titulo">
+  <h1 id="desfazer-titulo">Desfazer entrada</h1>
+  <p>A entrada sai da presença e o ingresso volta a valer. Use só para corrigir um check-in feito por engano: a próxima leitura confere o ingresso de novo (sessão, situação e cancelamento).</p>
+  <dl class="lista-valores">
+    <div><dt>Participante</dt><dd>{{ e.ingresso.participante_nome }}</dd></div>
+    <div><dt>Ingresso</dt><dd><code>{{ e.ingresso.codigo_curto }}</code> · {{ e.ingresso.item.tipo_entrada.nome }} · pedido #{{ e.ingresso.item.pedido.numero }}</dd></div>
+    <div><dt>Sessão</dt><dd>{{ e.sessao.inicio|date:"d/m/Y H:i" }} · {{ e.sessao.evento_local.local.nome }}</dd></div>
+    <div><dt>Entrada</dt><dd>{{ e.registrada_em|date:"d/m/Y H:i" }}</dd></div>
+    <div><dt>Operador</dt><dd>{{ e.operador.nome }} · {{ e.leitor.nome }}</dd></div>
+    <div><dt>Origem</dt><dd>{{ e.get_origem_display }}{% if e.documento_conferido %} · documento da meia conferido{% endif %}</dd></div>
+  </dl>
+  <form method="post">{% csrf_token %}
+    <div class="campo"><label for="motivo">Motivo</label>
+      <textarea id="motivo" name="motivo" rows="3" required minlength="5" {% if erro %}aria-invalid="true" aria-describedby="motivo-erro"{% endif %} placeholder="Ex.: leitura do ingresso errado da família">{{ motivo }}</textarea>
+      {% if erro %}<p class="erro" id="motivo-erro">{{ erro }}</p>{% endif %}
+      <p class="apoio">O motivo, quem desfez e a hora ficam na auditoria; o registro original não é apagado.</p></div>
+    <div class="linha-botoes">
+      <button class="botao botao-perigo">Desfazer entrada</button>
+      <a class="botao-secundario" href="{% url 'eventos:portaria' evento.pk %}#desfazer">Voltar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
