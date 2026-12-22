@@ -73,6 +73,8 @@ class CupomDeKitNaCompra(ComKitAVenda):
         self.assertEqual((pedido.subtotal, pedido.desconto, pedido.total), (400, 256, 144))
         usos = UsoCupom.objects.filter(pedido=pedido).exclude(situacao="devolvido")
         self.assertEqual((usos.filter(cupom=cem).count(), usos.filter(cupom=vinte).count()), (3, 1))
+        # O 5º segue sem cupom no Pagamento: "Aplicar a todos" não o alcança.
+        self.assertEqual([i.sem_cupom for i in pedido.itens.order_by("pk")], [False, False, False, False, True])
 
     def test_dois_cupons_no_mesmo_ingresso_e_remover_do_pedido(self):
         cem, vinte = self.cupons

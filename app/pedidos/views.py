@@ -227,9 +227,27 @@ def pagamento(request, numero):
                 else:
                     messages.success(request, f"Cupom {codigo.upper()} aplicado a {n} ingresso{'s' if n > 1 else ''}.")
             return redirect("pedidos:pagamento", numero=numero)
+        if acao and acao.startswith("cupom-no-") and acao.removeprefix("cupom-no-").isdigit():
+            item_pk = int(acao.removeprefix("cupom-no-"))
+            codigo = request.POST.get(f"codigo-{item_pk}", "").strip()
+            if not codigo:
+                messages.error(request, "Informe o código do cupom para este ingresso.")
+            else:
+                _, motivo = compra.aplicar_cupom_no_pedido(pedido, codigo, request.user, agora, item_pk=item_pk)
+                if motivo:
+                    messages.error(request, f"{motivo}.")
+                else:
+                    messages.success(request, f"Cupom {codigo.upper()} aplicado neste ingresso.")
+            return redirect("pedidos:pagamento", numero=numero)
+        if acao and acao.startswith("tirar-do-ingresso-") and acao.removeprefix("tirar-do-ingresso-").isdigit():
+            if compra.tirar_cupom_do_ingresso(pedido, int(acao.removeprefix("tirar-do-ingresso-")), agora):
+                messages.success(request, "Desconto removido deste ingresso. Ele fica sem cupom até você aplicar de novo nele.")
+            return redirect("pedidos:pagamento", numero=numero)
         if acao and acao.startswith("tirar-cupom-"):
-            if compra.tirar_cupom_do_pedido(pedido, acao.removeprefix("tirar-cupom-"), agora):
-                messages.success(request, "Cupom removido.")
+            codigo = acao.removeprefix("tirar-cupom-")
+            n = compra.tirar_cupom_do_pedido(pedido, codigo, agora)
+            if n:
+                messages.success(request, f"Cupom {codigo} removido do pedido ({n} ingresso{'s' if n > 1 else ''}).")
             return redirect("pedidos:pagamento", numero=numero)
         if acao == "confirmar":
             if compra.confirmar_gratuito(pedido, agora):
@@ -263,11 +281,13 @@ def _contexto_pagamento(pedido, erro_pix=None):
     qr = None
     if cobranca and cobranca.pix_copia_e_cola:
         qr = segno.make(cobranca.pix_copia_e_cola, error="m").svg_inline(scale=5, title="QR Code do Pix")
+    linhas = _linhas(pedido)
     return compra.contexto_meios(pedido, "ingressos", compra.pix_disponivel()) | {
-        "pedido": pedido, "linhas": _linhas(pedido), "cobranca": cobranca, "qr": qr, "erro_pix": erro_pix,
+        "pedido": pedido, "linhas": linhas, "cobranca": cobranca, "qr": qr, "erro_pix": erro_pix,
         "meio_erro": cobranca.meio if cobranca else "", "acao_secundaria": "voltar", "rotulo_secundario": "Voltar",
         "simular": simulacao_ligada(), "passo": 3, "passos": _passos(pedido),
         "pode_cupom": pode_cupom, "cupons": compra.cupons_do_pedido(pedido) if pode_cupom else [],
+        "com_desconto": sum(1 for i in linhas if i.desconto),
         "url_situacao": reverse("pedidos:situacao", args=[pedido.numero]),
         "url_pagamento": reverse("pedidos:pagamento", args=[pedido.numero]),
     }

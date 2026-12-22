@@ -14,13 +14,13 @@
       <form method="post" class="linha-cupom">{% csrf_token %}
         <label for="codigo" class="oculto">Código do cupom</label>
         <input id="codigo" name="codigo" autocomplete="off" placeholder="Código do cupom">
-        <button class="botao-secundario" name="acao" value="cupom">Aplicar</button>
+        <button class="botao-secundario" name="acao" value="cupom">Aplicar a todos os ingressos elegíveis</button>
       </form>
-      <p class="apoio">Um cupom por ingresso. O código vale em cada ingresso elegível que ainda não tem cupom; o total é atualizado na hora.</p>
+      <p class="apoio">Um cupom por ingresso. O mesmo código vale em vários ingressos, até o saldo de usos. Para escolher onde usar, aplique em cada ingresso, no resumo.</p>
       {% for codigo_aplicado, n, desconto in cupons %}
       <form method="post" class="linha-cupom">{% csrf_token %}
-        <span>Cupom <strong>{{ codigo_aplicado }}</strong> aplicado a {{ n }} ingresso{{ n|pluralize }} · −R$ {{ desconto|floatformat:"2g" }}</span>
-        <button class="link" name="acao" value="tirar-cupom-{{ codigo_aplicado }}">Remover</button>
+        <span>Cupom <strong>{{ codigo_aplicado }}</strong> em {{ n }} ingresso{{ n|pluralize }} · −R$ {{ desconto|floatformat:"2g" }}</span>
+        <button class="link" name="acao" value="tirar-cupom-{{ codigo_aplicado }}">Remover do pedido<span class="oculto"> o cupom {{ codigo_aplicado }}</span></button>
       </form>
       {% endfor %}
     </section>

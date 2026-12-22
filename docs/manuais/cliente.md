@@ -66,7 +66,7 @@ Cada ingresso pode ter um cupom, e você escolhe onde usar:
 - **Remover desconto deste ingresso** tira o cupom só daquele ingresso. Ele fica sem desconto até você aplicar de novo nele, e assim você guarda usos do kit para outra compra.
 - **Remover do pedido** tira o código de todos os ingressos.
 
-O total, a economia, os usos que sobram e "N de M ingressos com desconto" mudam na hora.
+O total, a economia, os usos que sobram e "N de M ingressos com desconto" mudam na hora. Os mesmos botões aparecem no **Pagamento**, até você gerar o Pix ou pagar com cartão.
 
 Exemplo com cinco Inteiras de R$ 80,00, um cupom de 100% com 3 usos e outro de 20%:
 
