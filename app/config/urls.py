@@ -48,5 +48,9 @@ urlpatterns = [
     path("pagamentos/aviso/pix/", pagamentos.aviso_pix, name="aviso_pix"),
     path("suporte/", admin.site.urls),
 ]
-# Imagens enviadas: em desenvolvimento o Django serve; em produção, o servidor web (ou armazenamento externo).
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Imagens enviadas: em desenvolvimento o Django serve; na VPS, o Caddy (só as pastas públicas). Sem servidor
+# web na frente (Render), MIDIA_PELO_DJANGO liga a view que serve só as pastas públicas, do disco ou do Storage.
+if settings.MIDIA_PELO_DJANGO:
+    urlpatterns += [path("media/<path:caminho>", views.midia_publica, name="midia_publica")]
+else:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

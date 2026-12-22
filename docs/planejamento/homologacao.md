@@ -12,8 +12,8 @@ Dependem das [decisões em aberto](roadmap.md#decisões-em-aberto), que são con
 |---|---|---|
 | Cobranca-API hospedada e com o tenant da Expressar | TI | Em aberto |
 | Acesso ao sandbox do C6 (convênio, certificado `.crt` + `.key` ou `.pfx`) | Expressar com o banco | Em aberto |
-| Domínio do remetente com SPF, DKIM e DMARC e uma conta SMTP | TI | Em aberto |
-| Subdomínio de homologação apontando para a VPS (ex.: `homolog.ingressos.expressar.com.br`) | TI | Em aberto |
+| Domínio do remetente com SPF, DKIM e DMARC (remetente confirmado na Brevo) | TI | Em aberto |
+| Contas grátis no Render, no Supabase (projeto só da homologação) e na Brevo ([guia](../../deploy/render.md)) | TI | Em aberto |
 | Projeto no Sentry | TI | Em aberto |
 | Celular Android e iPhone para a portaria e para o comprador | Expressar | — |
 
@@ -21,18 +21,22 @@ Use **só dados fictícios** e e-mails da equipe. O comando `dados_demo` não ro
 
 ## 2. Montar o ambiente
 
-Siga o [deploy](../../deploy/README.md) numa VPS de homologação (pode ser menor que a de produção), com estas diferenças no `.env`:
+Decisão do usuário de 22/12/2026: a homologação roda no **Render grátis**, com banco e arquivos num projeto próprio do **Supabase** e e-mails pela **API da Brevo**. O passo a passo, os limites do plano grátis e como lidamos com eles estão em [deploy/render.md](../../deploy/render.md). Em resumo:
 
-- `DOMINIO`, `DJANGO_ALLOWED_HOSTS` e `SITE_URL` com o subdomínio de homologação;
-- `COBRANCA_API` com o modo real (não `simulada`), `COBRANCA_API_URL`, `COBRANCA_TENANT_ID`, `COBRANCA_CHAVE_PIX` e `COBRANCA_AVISO_SEGREDO`;
-- `AMBIENTE=homologacao` (libera o comando da base de teste; o Sentry usa o mesmo nome);
-- chaves próprias (`DJANGO_SECRET_KEY`, `DJANGO_CHAVES_CIFRA`, `PGPASSWORD`): nunca as mesmas da produção.
+- o [`render.yaml`](../../render.yaml) cria o serviço web (com o Celery no mesmo contêiner) e a fila no Key Value;
+- `AMBIENTE=homologacao` libera o comando da base de teste, e o Sentry usa o mesmo nome;
+- `COBRANCA_API=on`, com `COBRANCA_API_URL`, `COBRANCA_TENANT_ID`, `COBRANCA_CHAVE_PIX` e `COBRANCA_AVISO_SEGREDO` do sandbox;
+- chaves próprias (`DJANGO_SECRET_KEY`, `DJANGO_CHAVES_CIFRA` e a senha do Supabase): nunca as mesmas da produção.
 
-No gateway da Cobranca-API, cadastre `https://SUBDOMINIO/pagamentos/aviso/pix/` com o mesmo segredo.
+No gateway da Cobranca-API, cadastre `https://ENDERECO/pagamentos/aviso/pix/` com o mesmo segredo. O serviço grátis dorme após 15 min sem acesso: faça os casos no horário do workflow `manter-hml.yml` (seg. a sex., 8h às 19h) ou acorde o site antes.
+
+Uma VPS igual à de produção ([deploy](../../deploy/README.md)) continua servindo para a homologação, se for preciso conferir o Caddy, o backup ou o desempenho com a mesma máquina.
 
 ### Base de teste
 
 Com o banco vazio, crie a equipe e o Festival Expressar (dados fictícios):
+
+No Render, rode do seu computador com a `DATABASE_URL` do Supabase ([deploy/render.md, seção 4](../../deploy/render.md#4-base-de-teste)). Numa VPS:
 
 ```bash
 docker compose exec web python manage.py base_homologacao --admin=EMAIL --produtor=EMAIL --financeiro=EMAIL --portaria=EMAIL --bilheteria=EMAIL
@@ -133,9 +137,9 @@ Marque cada caso na [tabela de resultados](#4-resultados). "Painel" é a área d
 |---|---|---|---|
 | I1 | Aviso repetido | Reenviar no gateway o aviso do D3 | Processado uma vez só; sem e-mail ou ingresso a mais |
 | I2 | Última vaga | Sessão com 1 lugar; dois compradores clicam em `Continuar` ao mesmo tempo | Um reserva; o outro vê que não há lugar |
-| I3 | Reprocessar a entrega | Parar o worker (`docker compose stop worker`), pagar um pedido, subir o worker | Em até 5 min os ingressos são emitidos e o e-mail sai |
+| I3 | Reprocessar a entrega | Parar o worker (`docker compose stop worker`), pagar um pedido, subir o worker. No Render o worker não para à parte: logo depois de pagar, **Manual Deploy › Restart service** | Em até 5 min os ingressos são emitidos e o e-mail sai |
 | I4 | Clique duplo | Clicar duas vezes em `Continuar` e em `Pagar` o kit | Um pedido só |
-| I5 | Deploy com venda aberta | Rodar `deploy.sh main` durante uma compra | Compra continua; nenhuma perda |
+| I5 | Deploy com venda aberta | Rodar `deploy.sh main` (no Render, **Manual Deploy › Deploy latest commit**) durante uma compra | Compra continua; nenhuma perda |
 
 ### J. Agendamentos
 

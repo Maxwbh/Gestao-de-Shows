@@ -18,6 +18,7 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.core.validators import validate_email
 from django.db import transaction
+from django.urls import reverse
 from django.utils import timezone
 
 from cadastros.models import Local, TextoLegal, VersaoTextoLegal
@@ -97,7 +98,7 @@ class Command(BaseCommand):
         for chave, _, rotulo in PERFIS:
             out(f"  {rotulo:<14} {emails[chave]:<40} {senhas.get(chave, '(já existia: senha mantida)')}")
         sessoes = ", ".join(timezone.localtime(s.inicio).strftime("%d/%m/%Y %H:%M") for s in publicacao._sessoes(festival))
-        out(f"\nFestival: {settings.SITE_URL}/eventos/{festival.slug}/ · sessões {sessoes}")
+        out(f"\nFestival: {settings.SITE_URL}{reverse('pagina_evento', args=[festival.slug])} · sessões {sessoes}")
         out("Ingresso oculto: código ALUNOS2026 · cupom de lançamento: EXPR10-K7P2 · kit: Kit Expressar")
         out("\nFalta: Conta de recebimento no sandbox e Testar conexão (caso B3). As vendas abrem depois disso.")
 

@@ -97,6 +97,14 @@ DATABASES = {
     }
 }
 
+# Homologação no Render + Supabase: uma DATABASE_URL (postgresql://usuario:senha@host:porta/banco) substitui
+# as variáveis PG*. No pooler do Supabase em modo transação (porta 6543) não há cursor no servidor nem
+# conexão reaproveitada; no modo sessão (5432) vale o mesmo CONN_MAX_AGE da VPS.
+if os.environ.get("DATABASE_URL"):
+    from comum.banco import config_da_url
+
+    DATABASES["default"].update(config_da_url(os.environ["DATABASE_URL"]))
+
 AUTH_USER_MODEL = "contas.Usuario"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "inicio"
@@ -126,6 +134,15 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+
+# Homologação no Render (sem disco permanente nem servidor web na frente): arquivos no Supabase Storage
+# e as imagens públicas servidas pelo Django (comum.views.midia_publica). Na VPS, ficam desligados.
+SUPABASE_URL = env("SUPABASE_URL", "")
+SUPABASE_SERVICE_ROLE_KEY = env("SUPABASE_SERVICE_ROLE_KEY", "")
+SUPABASE_STORAGE_BUCKET = env("SUPABASE_STORAGE_BUCKET", "gestao-shows")
+if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+    STORAGES["default"] = {"BACKEND": "comum.armazenamento.SupabaseStorage"}
+MIDIA_PELO_DJANGO = env("MIDIA_PELO_DJANGO", "0") == "1"
 
 # Celery (worker e beat)
 CELERY_BROKER_URL = env("REDIS_URL", "redis://localhost:6379/0")

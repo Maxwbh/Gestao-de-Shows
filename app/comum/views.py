@@ -56,3 +56,28 @@ def saude(request):
     with connection.cursor() as cursor:
         cursor.execute("SELECT 1")
     return JsonResponse({"situacao": "ok"})
+
+
+# Mesmas pastas que o Caddy serve na VPS (deploy/Caddyfile); as demais (ingressos, lgpd, reembolsos,
+# prestacao) nunca saem por /media/.
+PASTAS_PUBLICAS = ("eventos", "incentivo", "locais", "produtora")
+
+
+def midia_publica(request, caminho):
+    """Imagens públicas pelo próprio Django, quando não há servidor web na frente (Render)."""
+    import mimetypes
+
+    from django.core.files.storage import default_storage
+    from django.http import FileResponse, Http404
+
+    pasta = caminho.split("/", 1)[0]
+    if pasta not in PASTAS_PUBLICAS or ".." in caminho.split("/") or caminho.endswith("/"):
+        raise Http404
+    try:
+        arquivo = default_storage.open(caminho, "rb")
+    except (FileNotFoundError, OSError, ValueError):
+        raise Http404 from None
+    resposta = FileResponse(arquivo, content_type=mimetypes.guess_type(caminho)[0] or "application/octet-stream")
+    resposta["Cache-Control"] = "public, max-age=604800"
+    resposta["X-Content-Type-Options"] = "nosniff"
+    return resposta

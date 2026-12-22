@@ -34,6 +34,7 @@ class BaseHomologacao(TestCase):
     @override_settings(DEBUG=False, AMBIENTE="homologacao")
     def test_cria_equipe_e_festival(self):
         saida = rodar()
+        self.assertIn("/e/festival-expressar", saida)  # link da página do evento, não /eventos/
         perfis = {email: p[0] for email, p in MembroEquipe.objects.values_list("usuario__email", "perfis")}
         self.assertEqual(perfis, {"ana@homolog.test": Perfil.ADMINISTRADOR, "paulo@homolog.test": Perfil.PRODUTOR,
                                   "fabiana@homolog.test": Perfil.FINANCEIRO, "eva@homolog.test": Perfil.PORTARIA,
