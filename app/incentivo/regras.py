@@ -209,3 +209,26 @@ def mudar_situacao(regra, ativo, usuario):
     regra.save(update_fields=["ativo", "atualizado_em"])
     RegistroAuditoria.objects.create(usuario=usuario, acao="incentivo.regra_" + ("ativar" if ativo else "inativar"),
                                      objeto_tipo="regra_incentivo", objeto_id=str(regra.pk))
+
+
+ROTULOS = {"nome": "nome", "orgao": "órgão", "norma": "norma", "preco_medio_inteiro_max": "preço médio da inteira",
+           "valor_por_pessoa_max": "valor por pessoa", "meia_estudante_min": "meia de estudante",
+           "tipo_meia_estudante": "tipo da meia de estudante", "acoes_formativas_pct": "ações formativas (%)",
+           "acoes_formativas_min": "ações formativas (mínimo)", "acoes_formativas_max": "ações formativas (máximo)",
+           "prazo_prestacao_dias": "prazo da prestação", "guarda_anos": "guarda dos documentos",
+           "texto_credito": "texto de crédito", "exige_classificacao": "classificação indicativa", "cotas": "cotas",
+           "marcas": "marcas"}
+ACOES = {"incentivo.regra_criar": "Criada", "incentivo.regra_alterar": "Alterada",
+         "incentivo.regra_ativar": "Ativada", "incentivo.regra_inativar": "Inativada"}
+
+
+def historico(regra):
+    """Quem mudou o quê e quando, a partir da auditoria (plano de UX, B8)."""
+    linhas = []
+    for a in (RegistroAuditoria.objects.filter(objeto_tipo="regra_incentivo", objeto_id=str(regra.pk))
+              .select_related("usuario").order_by("-em")[:30]):
+        antes, depois = a.antes or {}, a.depois or {}
+        campos = [ROTULOS[k] for k in ROTULOS if antes and k in depois and antes.get(k) != depois.get(k)]
+        linhas.append({"em": a.em, "quem": getattr(a.usuario, "nome", "") or "Sistema", "acao": ACOES.get(a.acao, a.acao),
+                       "campos": campos})
+    return linhas

@@ -74,7 +74,11 @@ class Modelos(ComAdm):
         m = self.modelo(C.CONFIRMACAO_PEDIDO)
         url = reverse("cadastros:email", args=[m.pk])
         r = self.client.post(url, {"acao": "salvar", "assunto": "Oi {nome}", "corpo": "Seu {ingresso} e {link_ingresso}"})
-        self.assertContains(r, "Variáveis desconhecidas para este e-mail: {ingresso}")
+        self.assertContains(r, "no texto, linha 1: {ingresso}")
+        # Plano de UX, B4: maiúscula ou espaço entre chaves também é apontado, com o lugar.
+        r = self.client.post(url, {"acao": "salvar", "assunto": "Oi {Nome}", "corpo": "Linha 1\nSeu { evento }"})
+        self.assertContains(r, "no assunto: {Nome}")
+        self.assertContains(r, "no texto, linha 2: { evento }")
         self.assertContains(r, "{link_ingresso}")  # lista de apoio
         corpo = "Olá, {nome}! Seu ingresso para {evento}: {link_ingresso}"
         r = self.client.post(url, {"acao": "previa", "assunto": "Ingresso de {evento}", "corpo": corpo})
@@ -100,11 +104,27 @@ class Modelos(ComAdm):
         self.assertEqual(mail.outbox[0].subject, "Expressar: Festival Expressar 2026")
         self.assertTrue(mail.outbox[0].body.startswith("Oi, Participante 1!"))
         self.assertContains(self.client.get(reverse("cadastros:emails")), "Editado")
-        self.client.post(url, {"acao": "restaurar"})
+        # Plano de UX, B4: o primeiro clique só pergunta, mostra o modelo e mantém o texto digitado.
+        r = self.client.post(url, {"acao": "restaurar", "assunto": "Rascunho não salvo", "corpo": "Texto digitado"})
+        self.assertContains(r, "Restaurar o texto padrão de “Confirmação do pedido com ingresso”?", html=False)
+        self.assertContains(r, "Rascunho não salvo")
+        self.assertContains(r, "Editado")
+        m.refresh_from_db()
+        self.assertEqual(m.assunto, "Expressar: {evento}")
+        self.client.post(url, {"acao": "restaurar", "confirmar": "1"})
         m.refresh_from_db()
         self.assertEqual(m.assunto, "Seu ingresso: {evento} · {sessao}")
-        r = self.client.post(url, {"acao": "excluir"}, follow=True)
+        self.assertContains(self.client.get(url), '<span class="selo">Padrão</span>', html=False)
+        r = self.client.post(url, {"acao": "excluir", "confirmar": "1"}, follow=True)
         self.assertContains(r, "Modelos do sistema podem ser editados, mas não excluídos.")
+
+    def test_teste_sem_servidor_de_email_explica_e_mantem_o_texto(self):
+        m = self.modelo(C.CONFIRMACAO_PEDIDO)
+        url = reverse("cadastros:email", args=[m.pk])
+        with mock.patch("comunicacao.modelos.EmailMessage.send", side_effect=OSError("smtp fora")):
+            r = self.client.post(url, {"acao": "teste", "assunto": "Oi {nome}", "corpo": "Texto em edição {evento}"}, follow=True)
+        self.assertContains(r, "O e-mail de teste não saiu")
+        self.assertContains(r, "Texto em edição {evento}")
 
     def test_personalizado_criar_e_excluir(self):
         r = self.client.post(reverse("cadastros:emails"), {"acao": "novo"})
@@ -115,10 +135,13 @@ class Modelos(ComAdm):
         m.refresh_from_db()
         self.assertEqual(m.nome, "Agradecimento")
         c = ComunicacaoAgendada.objects.create(evento=self.e, modelo=m, gatilho="apos_evento", deslocamento=12)
-        r = self.client.post(reverse("cadastros:email", args=[m.pk]), {"acao": "excluir"}, follow=True)
+        r = self.client.post(reverse("cadastros:email", args=[m.pk]), {"acao": "excluir", "confirmar": "1"}, follow=True)
         self.assertContains(r, "está em uma comunicação agendada")
         c.delete()
-        self.client.post(reverse("cadastros:email", args=[m.pk]), {"acao": "excluir"})
+        self.assertContains(self.client.post(reverse("cadastros:email", args=[m.pk]), {"acao": "excluir"}),
+                            "Excluir o modelo “Agradecimento”?", html=False)
+        self.assertTrue(ModeloEmail.objects.filter(pk=m.pk).exists())
+        self.client.post(reverse("cadastros:email", args=[m.pk]), {"acao": "excluir", "confirmar": "1"})
         self.assertFalse(ModeloEmail.objects.filter(pk=m.pk).exists())
 
     def test_convite_da_equipe_usa_o_modelo_e_vai_para_o_log(self):

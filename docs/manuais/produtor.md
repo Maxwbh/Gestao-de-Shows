@@ -202,7 +202,7 @@ Você também pode fazer o check-in (menu **Portaria**) e vender na porta (menu 
 
 ## 11. E-mails
 
-- `Cadastros › Modelos de e-mail`: edite os textos com as variáveis (`{nome}`, `{evento}`, `{sessao}`…), `Pré-visualizar` e `Enviar teste para mim`. `Restaurar texto padrão` desfaz.
+- `Cadastros › Modelos de e-mail`: edite os textos com as variáveis (`{nome}`, `{evento}`, `{sessao}`…), `Pré-visualizar` e `Enviar teste para mim`. `Restaurar texto padrão` desfaz, depois de confirmar. Variável errada aparece com o lugar (assunto ou linha do texto).
 - `Log de envios`, na tela de Modelos de e-mail: cada envio por destinatário, com a situação.
 - No evento, `Mais ações › E-mails automáticos`: lembretes X dias ou horas antes da sessão, após a compra ou depois do fim.
 

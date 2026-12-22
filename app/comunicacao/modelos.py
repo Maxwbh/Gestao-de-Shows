@@ -16,6 +16,7 @@ from .models import ComunicacaoAgendada, ModeloEmail
 
 C = ModeloEmail.Codigo
 VARIAVEL = re.compile(r"\{([a-z_]+)\}")
+CHAVES = re.compile(r"\{([^{}\n]{0,40})\}")  # qualquer coisa entre chaves, para achar {Nome} e { nome } também
 
 VARIAVEIS = {
     "nome": ("Nome de quem recebe", "Maria Souza"),
@@ -181,6 +182,20 @@ def desconhecidas(codigo, *textos):
     return vistas
 
 
+def onde_estao(codigo, assunto, corpo):
+    """Trechos entre chaves que não são variáveis deste e-mail, com o lugar (plano de UX, B4)."""
+    validas = set(VARIAVEIS_DO_TIPO[codigo])
+    achados = []
+    for trecho in CHAVES.findall(assunto or ""):
+        if trecho not in validas:
+            achados.append(f"no assunto: {{{trecho}}}")
+    for n, linha in enumerate((corpo or "").splitlines(), start=1):
+        for trecho in CHAVES.findall(linha):
+            if trecho not in validas:
+                achados.append(f"no texto, linha {n}: {{{trecho}}}")
+    return achados
+
+
 def preencher(texto, valores):
     for chave, valor in valores.items():
         texto = texto.replace("{" + chave + "}", str(valor))
@@ -199,10 +214,10 @@ def validar(codigo, nome, assunto, corpo):
         erros["assunto"] = "Informe o assunto."
     if not (corpo or "").strip():
         erros["corpo"] = "Escreva o texto do e-mail."
-    estranhas = desconhecidas(codigo, assunto, corpo)
+    estranhas = onde_estao(codigo, assunto, corpo)
     if estranhas:
-        erros["variaveis"] = ("Variáveis desconhecidas para este e-mail: " + ", ".join("{" + v + "}" for v in estranhas)
-                              + ". Use as da lista ao lado.")
+        erros["variaveis"] = ("Variáveis desconhecidas para este e-mail — " + "; ".join(estranhas)
+                              + ". Use as da lista ao lado, em minúsculas e sem espaços, como {nome}.")
     return erros
 
 
@@ -218,6 +233,14 @@ def salvar(modelo, nome, assunto, corpo, usuario):
     auditar(usuario, "email.modelo_salvar", "modelo_email", modelo.pk, depois={"assunto": modelo.assunto},
             antes={"assunto": antes["assunto"]})
     return {}
+
+
+def editado(modelo):
+    """Modelo do sistema com texto diferente do padrão."""
+    if not modelo.sistema:
+        return False
+    p = _padroes()[modelo.codigo]
+    return (modelo.corpo.strip(), modelo.assunto) != (p["corpo"].strip(), p["assunto"])
 
 
 def restaurar(modelo, usuario):

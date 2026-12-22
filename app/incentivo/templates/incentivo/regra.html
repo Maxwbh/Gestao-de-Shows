@@ -1,5 +1,14 @@
 {% extends "painel/base.html" %}
-{% block titulo %}{% if regra %}{{ regra.nome }}{% else %}Nova regra de incentivo{% endif %} — Gestão de Shows{% endblock %}
+{% block titulo %}{% if regra %}{{ regra.nome }}{% else %}Nova regra de incentivo{% endif %} — Gestão de Shows{% if historico %}
+<section class="cartao-secao" aria-labelledby="historico-titulo">
+  <h2 id="historico-titulo">Histórico da regra</h2>
+  <p class="apoio">Cada mudança fica registrada. Os eventos já marcados guardam os valores de quando foram marcados.</p>
+  <ul class="lista-simples">
+    {% for h in historico %}<li>{{ h.em|date:"d/m/Y H:i" }} · {{ h.acao }} por {{ h.quem }}{% if h.campos %}: {{ h.campos|join:", " }}{% endif %}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
 {% block conteudo %}
 <p><a href="{% url 'incentivo:regras' %}">← Regras de incentivo</a></p>
 <h1>{% if regra %}{{ regra.nome }}{% else %}Nova regra de incentivo{% endif %}</h1>
@@ -111,5 +120,14 @@
   <small class="apoio">Regra inativa não aparece para novos eventos; os já marcados continuam.</small>
   {% else %}<button class="botao-secundario" name="acao" value="ativar">Ativar regra</button>{% endif %}
 </form>
+{% endif %}
+{% if historico %}
+<section class="cartao-secao" aria-labelledby="historico-titulo">
+  <h2 id="historico-titulo">Histórico da regra</h2>
+  <p class="apoio">Cada mudança fica registrada. Os eventos já marcados guardam os valores de quando foram marcados.</p>
+  <ul class="lista-simples">
+    {% for h in historico %}<li>{{ h.em|date:"d/m/Y H:i" }} · {{ h.acao }} por {{ h.quem }}{% if h.campos %}: {{ h.campos|join:", " }}{% endif %}</li>{% endfor %}
+  </ul>
+</section>
 {% endif %}
 {% endblock %}

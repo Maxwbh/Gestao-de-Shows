@@ -1,8 +1,20 @@
 {% extends "painel/base.html" %}
 {% block titulo %}{{ cliente.nome }} — Clientes e pedidos — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p class="trilha"><a href="{% url 'cadastros:clientes' %}">Clientes e pedidos</a> ›</p>
+<p class="trilha"><a href="{% url 'cadastros:clientes' %}{{ volta }}">Clientes e pedidos{% if volta %} (sua pesquisa){% endif %}</a> ›</p>
 <h1>{{ cliente.nome|default:"(sem nome)" }}</h1>
+{% if confirmar %}
+<section class="aviso aviso-warning confirmacao" role="alert" tabindex="-1" autofocus aria-labelledby="confirmar-titulo">
+  <h2 id="confirmar-titulo">{{ confirmar.titulo }}</h2>
+  <ul class="lista-simples">{% for l in confirmar.linhas %}<li>{{ l }}</li>{% endfor %}</ul>
+  <p class="apoio">O e-mail sai agora e o reenvio fica na auditoria.</p>
+  <form method="post" class="linha-botoes">{% csrf_token %}
+    <input type="hidden" name="confirmar" value="1"><input type="hidden" name="alvo" value="{{ confirmar.alvo }}">
+    <button class="botao" name="acao" value="{{ confirmar.acao }}">Reenviar agora</button>
+    <a class="botao-secundario" href="{% url 'cadastros:cliente' cliente.pk %}">Não reenviar</a>
+  </form>
+</section>
+{% endif %}
 
 <div class="painel-cartoes-2">
   <section class="cartao-secao">
@@ -36,6 +48,7 @@
 <section class="cartao-secao pedido-cliente" id="pedido-{{ p.pedido.numero }}">
   <h3>Pedido #{{ p.pedido.numero }} <span class="selo selo-pedido-{{ p.pedido.situacao }}">{{ p.pedido.get_situacao_display }}</span></h3>
   <p class="apoio">{{ p.pedido.criado_em|date:"d/m/Y H:i" }} · {% for e in p.eventos %}{{ e.nome }}{% if not forloop.last %}, {% endif %}{% endfor %} · Total R$ {{ p.pedido.total|floatformat:2 }}</p>
+  {% if p.aceites %}<p class="apoio">Política aceita: {% for a in p.aceites %}{{ a.versao.titulo }}, versão {{ a.versao.versao }}{% if a.versao.evento %} ({{ a.versao.evento.nome }}){% endif %}, em {{ a.aceito_em|date:"d/m/Y H:i" }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
   {% if p.ingressos %}
   <div class="tabela-rolagem">
   <table class="tabela">

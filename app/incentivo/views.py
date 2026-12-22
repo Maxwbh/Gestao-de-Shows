@@ -50,7 +50,7 @@ def regra(request, pk=None):
         "regra": obj, "d": d, "cotas": cotas, "marcas": marcas, "erros": erros, "menu": "incentivo",
         "tipos": CotaIncentivo.Tipo.choices, "limites": CotaIncentivo.Limite.choices, "aviso": sv.AVISO_NORMA,
         "meias": TipoEntrada.objects.filter(eh_meia_entrada=True, ativo=True).order_by("nome"),
-        "n_eventos": obj.eventos.count() if obj else 0,
+        "n_eventos": obj.eventos.count() if obj else 0, "historico": rg.historico(obj) if obj else [],
     })
 
 

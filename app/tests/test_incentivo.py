@@ -66,6 +66,15 @@ class Regras(Base):
         self.assertRedirects(r, reverse("incentivo:regra", args=[nova.pk]))
         self.assertEqual(nova.cotas.get().percentual, Decimal("15"))
         self.assertTrue(RegistroAuditoria.objects.filter(acao="incentivo.regra_criar", objeto_id=str(nova.pk)).exists())
+        # Plano de UX, B8: histórico da regra na própria tela, com os campos mudados.
+        cota = nova.cotas.get()
+        self.client.post(reverse("incentivo:regra", args=[nova.pk]), {**base, "cota-0-pk": str(cota.pk), "cota-0-chave": cota.chave,
+                                                                       "cota-0-percentual": "20", "orgao": "Secult-MG 2"})
+        tela = self.client.get(reverse("incentivo:regra", args=[nova.pk]))
+        self.assertContains(tela, "Histórico da regra")
+        self.assertContains(tela, "Criada por")
+        self.assertContains(tela, "Alterada por")
+        self.assertContains(tela, "órgão")
 
     def test_evento_guarda_copia_da_regra(self):
         self.marcar()

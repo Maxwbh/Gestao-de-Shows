@@ -4,6 +4,15 @@
 {% block conteudo %}
 <p><a href="{% url 'cadastros:locais' %}">← Locais</a></p>
 <h1>{% if local %}Editar local{% else %}Novo local{% endif %}</h1>
+{% if local and not local.cep %}<p class="aviso aviso-warning">Cadastro rápido: faltam o CEP e o endereço completo. Complete antes de publicar um evento aqui; a página do evento mostra o endereço ao comprador.</p>{% endif %}
+{% if afetadas %}
+<section class="aviso aviso-warning confirmacao" role="alert" tabindex="-1" autofocus aria-labelledby="afetadas-titulo">
+  <h2 id="afetadas-titulo">Esta mudança vale para {{ afetadas|length }} sessão{{ afetadas|length|pluralize:"ões" }} já marcada{{ afetadas|length|pluralize }}</h2>
+  <p>Você mudou: {{ mudou|join:", " }}. A página do evento e os ingressos passam a mostrar o novo endereço.{% if fuso_mudou %} <strong>Com o fuso novo, o horário mostrado das sessões muda</strong>: confira cada uma depois de salvar.{% endif %} Os compradores não recebem aviso automático.</p>
+  <ul class="lista-simples">{% for s in afetadas %}<li>{{ s.evento_local.evento.nome }} · {{ s.inicio|date:"d/m/Y H:i" }}</li>{% endfor %}</ul>
+  <p class="apoio">Para confirmar, clique em <strong>Salvar mesmo assim</strong> no fim do formulário. Para desistir, clique em Cancelar.</p>
+</section>
+{% endif %}
 {% if local and not local.ativo %}<p class="aviso aviso-warning">Local inativo: não aparece para novos eventos; os eventos que já o usam continuam com ele.</p>{% endif %}
 <form method="post" novalidate id="form-local">
   {% csrf_token %}
@@ -71,9 +80,11 @@
     <div class="campo"><label for="observacoes">Observações para o comprador</label><textarea id="observacoes" name="observacoes" rows="3">{{ dados.observacoes }}</textarea></div>
   </fieldset>
 
+  {% if proximas %}<p class="apoio">Este local tem {{ proximas|length }} sessão{{ proximas|length|pluralize:"ões" }} futura{{ proximas|length|pluralize }}. Mudar endereço ou fuso vale para elas.</p>{% endif %}
   <div class="acoes">
     <a class="botao-secundario" href="{% url 'cadastros:locais' %}">Cancelar</a>
-    <button class="botao">Salvar local</button>
+    {% if afetadas %}<input type="hidden" name="confirmar_sessoes" value="1"><button class="botao" name="acao" value="salvar">Salvar mesmo assim</button>
+    {% else %}<button class="botao">Salvar local</button>{% endif %}
   </div>
 </form>
 {% if local %}

@@ -31,6 +31,11 @@ class Clientes(Pago):
             self.assertContains(r, "***.982.247-**")
             self.assertNotContains(r, "maria@exemplo.test")
         self.assertContains(self.client.get(lista, {"q": "ninguem"}), "Nenhum cliente encontrado.")
+        # Plano de UX, B1: sem diferenciar acento, e a ficha volta para a mesma pesquisa.
+        self.maria.nome = "Maria Conceição Souza"
+        self.maria.save(update_fields=["nome"])
+        self.assertContains(self.client.get(lista, {"q": "conceicao"}), "Maria Conceição Souza")
+        self.assertContains(self.client.get(self.url), f'href="{lista}?q=conceicao"')
 
     def test_ficha_mascarada_e_revelar_fica_na_auditoria(self):
         r = self.client.get(self.url)
@@ -45,9 +50,27 @@ class Clientes(Pago):
         self.assertContains(r, "(31) 98765-4321")
         self.assertTrue(RegistroAuditoria.objects.filter(acao="cliente.revelar_contato", objeto_id=str(self.maria.pk)).exists())
 
+    def test_ficha_mostra_a_versao_da_politica_aceita(self):
+        """Plano de UX, B8: a versão aceita aparece na ficha, não só no banco."""
+        from django.utils import timezone
+
+        from cadastros.models import TextoLegal, VersaoTextoLegal
+        from pedidos.models import AceitePolitica
+
+        v = VersaoTextoLegal.objects.create(tipo=TextoLegal.POLITICA_EVENTO, versao=3, titulo="Política do evento",
+                                            texto="x", situacao="publicada")
+        AceitePolitica.objects.create(pedido=self.pedido, versao=v, aceito_em=timezone.now())
+        self.assertContains(self.client.get(self.url), "Política aceita: Política do evento, versão 3")
+
     def test_reenviar_ingresso_mostra_destinatario_mascarado(self):
         ing = Ingresso.objects.filter(item__pedido=self.pedido).order_by("pk").first()
-        r = self.client.post(self.url, {"acao": "reenviar-ingresso", "alvo": ing.pk}, follow=True)
+        # Plano de UX, B1: o primeiro clique mostra pedido, sessão e destinatário mascarado e não envia.
+        r = self.client.post(self.url, {"acao": "reenviar-ingresso", "alvo": ing.pk})
+        self.assertContains(r, f"Reenviar o ingresso {ing.codigo_curto}?")
+        self.assertContains(r, f"Pedido #{self.pedido.numero}")
+        self.assertContains(r, "Para: p***@exemplo.test")
+        self.assertEqual(mail.outbox, [])
+        r = self.client.post(self.url, {"acao": "reenviar-ingresso", "alvo": ing.pk, "confirmar": "1"}, follow=True)
         self.assertContains(r, "Ingresso reenviado para p***@exemplo.test.")
         self.assertEqual(mail.outbox[0].to, ["p1@exemplo.test"])
         self.assertTrue(RegistroAuditoria.objects.filter(acao="cliente.reenviar_ingresso").exists())
@@ -95,7 +118,9 @@ class ClienteComKit(ComKitAVenda):
         self.assertContains(r, "Kit Família")
         self.assertContains(r, "0 de 5 usados")
         mail.outbox.clear()
-        r = self.client.post(url, {"acao": "reenviar-cupons", "alvo": pedido.pk}, follow=True)
+        self.assertContains(self.client.post(url, {"acao": "reenviar-cupons", "alvo": pedido.pk}), "Reenviar os cupons do pedido")
+        self.assertEqual(mail.outbox, [])
+        r = self.client.post(url, {"acao": "reenviar-cupons", "alvo": pedido.pk, "confirmar": "1"}, follow=True)
         self.assertContains(r, "Cupons reenviados para m***@exemplo.test.")
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("seus cupons", mail.outbox[0].subject)

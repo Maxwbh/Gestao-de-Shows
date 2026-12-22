@@ -4,7 +4,7 @@ Plano recebido em 21/12/2026, sobre a revisão `f5d18e8` de `planejamento`. Uma 
 
 A classificação inicial dos lotes B a E veio da leitura do código e dos testes; cada item corrigido traz o teste novo. Telas no navegador foram conferidas nos itens marcados com "navegador".
 
-Execução de referência: 708 testes. Depois do lote A: **718 testes, OK**. Depois das correções P0: **725 testes, OK** (PostgreSQL 16, suíte completa).
+Execução de referência: 708 testes. Depois do lote A: **718 testes, OK**. Depois das correções P0: **725 testes, OK**. Depois do lote B: **731 testes, OK** (PostgreSQL 16, suíte completa).
 
 ## Lote A — Equipe e perfis
 
@@ -19,14 +19,14 @@ Execução de referência: 708 testes. Depois do lote A: **718 testes, OK**. Dep
 
 | ID | Situação | Lacuna encontrada (resumo) |
 |---|---|---|
-| B1 · P1 | Parcial | Reenviar age sem confirmar pedido, sessão e destinatário mascarado; voltar da ficha perde a pesquisa; busca diferencia acento. Correção bloqueada após a entrada e auditoria do motivo: atendidos. |
-| B2 · P1 | Parcial | Aviso de cadastro rápido incompleto só na lista; alteração de endereço/fuso não mostra sessões afetadas. 520 de 600 lugares e inativação preservando vínculos: atendidos. |
-| B3 · P1 | Parcial | CNPJ duplicado não é verificado (nem entre inativas); mudança de situação sem explicação nem auditoria. Busca sem acento, responsável e CNPJ formatado: atendidos. |
-| B4 · P1 | Parcial | **Restaurar texto padrão e Excluir modelo sem confirmação** (perda de texto); variável inválida não aponta o trecho e `{Nome}` passa. |
-| B5 · P1 | Parcial | Sem grupos de identificação e contato público, sem indicação do que vai para a página do evento e sem prévia. Digitação manual na falha da consulta: atendida. |
+| B1 · P1 | **Atendido** | Reenviar ingresso e cupons pedem confirmação com pedido, sessão, participante e destinatário mascarado; nada sai antes de **Reenviar agora**. A ficha volta para a lista com a mesma pesquisa. Busca sem acento (nome do comprador e do participante). Correção bloqueada após a entrada e auditoria do motivo preservadas. Testes: `test_clientes` (reenvio, busca e volta). |
+| B2 · P1 | **Atendido** | Ficha avisa cadastro rápido sem CEP/endereço. Mudar CEP, endereço, cidade, UF ou fuso com sessões futuras mostra as sessões afetadas e pede **Salvar mesmo assim**; fuso novo avisa que o horário mostrado muda e que não há aviso automático aos compradores. Teste: `test_locais.test_mudar_fuso_ou_endereco_mostra_as_sessoes_afetadas`, `test_cadastro_rapido_avisa_na_ficha`. |
+| B3 · P1 | **Atendido** | CNPJ repetido (inclusive em entidade inativa) é recusado com o nome da entidade existente. Ativar e inativar explicam o efeito (sai das novas escolhas; lotes e relatórios ficam) e vão para a auditoria com antes e depois. Teste: `test_incentivo_b.test_cadastro_com_busca_do_cnpj`. |
+| B4 · P1 | **Atendido** | Restaurar texto padrão e Excluir modelo pedem confirmação, dizem o que se perde e mantêm o texto digitado. Selo Padrão/Editado/Inativo. Variável inválida apontada com o lugar (assunto ou linha), inclusive `{Nome}` e `{ evento }`. Falha do servidor no e-mail de teste explicada, com o texto preservado. Testes: `test_emails` (4 casos). |
+| B5 · P1 | **Atendido** | Grupos Identificação, Contato com o público, Endereço e Na internet; selo **Público** nos campos da página do evento; prévia "Como aparece na página do evento"; aviso para usar e-mail de atendimento. Digitação manual na falha da consulta preservada. Teste: `test_produtora.test_grupos_publico_e_previa`. |
 | B6 · P0 | **Atendido** | Resumo do que está salvo: ambiente (Sandbox avisa que não recebe dinheiro de verdade), banco, situação, certificado e último teste, em qualquer estado. **Próximo passo** conforme a situação e o erro (credencial recusada, certificado vencido, API fora do ar, teste com mais de 30 dias). Testar conexão em formulário próprio, sobre os dados salvos, com aviso de mudanças não salvas. Credenciais protegidas e volta a "Não testada" preservadas. Teste: `test_conta_recebimento.test_resumo_proximo_passo_e_teste_em_formulario_proprio`; navegador 1280 px. |
 | B7 · P1 | **Bloqueado (decisão)** | Reembolso, arrependimento e correção leem a regra atual, não a do pedido, mas a tela diz "valem para os pedidos novos". Congelar por pedido muda prazo e política comercial. |
-| B8 · P1 | Parcial | Versão aceita só no banco; regra de incentivo sem rascunho e histórico; certificado Apple vencido ainda conta como pronto. |
+| B8 · P1 | Parcial | Feito: versão da política aceita na ficha do cliente; **Histórico da regra** de incentivo (quem, quando, campos mudados); certificado Apple vencido deixa de contar como pronto, tira o botão e avisa na tela. Pendente: rascunho da regra de incentivo (pede versão da regra no modelo; os eventos já guardam a cópia da regra, então a edição não muda evento marcado). Testes: `test_clientes.test_ficha_mostra_a_versao_da_politica_aceita`, `test_incentivo`, `test_agenda_e_carteira.test_certificado_apple_vencido_tira_o_botao_e_avisa`. |
 
 ## Lote C — Produção e vendas
 

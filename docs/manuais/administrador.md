@@ -61,6 +61,8 @@ Abra **Meus eventos** para iniciar o cadastro. Na revisão, confira separadament
 2. Confira o nome fantasia, o e-mail de contato e o **Telefone/WhatsApp**. Com um número válido (DDD + número), a página do evento mostra `Fale com a produtora pelo WhatsApp`.
 3. Clique em `Salvar`. Cada gravação fica na auditoria.
 
+A tela separa **Identificação** (CNPJ, razão social, inscrição municipal: só para documentos), **Contato com o público**, **Endereço** e **Na internet**. O selo **Público** marca o que aparece na página do evento, e o quadro **Como aparece na página do evento** mostra a prévia com o que está no formulário. Use um e-mail de atendimento, não um pessoal.
+
 Exemplo: CNPJ `12.345.678/0001-95`, nome fantasia "Expressar Sete Lagoas", telefone "(31) 99999-0000".
 
 ![Dados da produtora](../imagens/aplicacao/APP-40-produtora.png)
@@ -173,13 +175,13 @@ A política precisa manter o arrependimento de 7 dias. O pedido guarda a versão
 
 ## 8. Regras de incentivo
 
-`Configurações › Regras de incentivo` guarda as leis de incentivo à cultura. A **Lei Rouanet** vem pré-carregada: confira os valores com o texto oficial e envie as imagens das marcas obrigatórias. O evento incentivado guarda uma cópia da regra, então mudar a regra depois não muda o evento.
+`Configurações › Regras de incentivo` guarda as leis de incentivo à cultura. A **Lei Rouanet** vem pré-carregada: confira os valores com o texto oficial e envie as imagens das marcas obrigatórias. O evento incentivado guarda uma cópia da regra, então mudar a regra depois não muda o evento. No fim da tela, o **Histórico da regra** mostra quem criou, alterou, ativou ou inativou e quais campos mudaram.
 
 ![Regra da Lei Rouanet](../imagens/aplicacao/APP-134-regra-lei-rouanet.png)
 
 ## 9. Carteira digital
 
-`Configurações › Carteira digital` liga os botões `Adicionar à Carteira do Google` e `Adicionar à Apple Wallet` no ingresso. Informe as credenciais do Google (Issuer ID e JSON da conta de serviço) e da Apple (Pass Type ID, Team ID, certificado, chave e WWDR). As chaves ficam cifradas e não voltam para a tela. Sem credenciais, nada muda para o comprador.
+`Configurações › Carteira digital` liga os botões `Adicionar à Carteira do Google` e `Adicionar à Apple Wallet` no ingresso. Informe as credenciais do Google (Issuer ID e JSON da conta de serviço) e da Apple (Pass Type ID, Team ID, certificado, chave e WWDR). As chaves ficam cifradas e não voltam para a tela. Sem credenciais, nada muda para o comprador. Se o certificado da Apple vencer, a tela mostra **Certificado vencido** e o botão da Apple Wallet some do ingresso até você enviar um certificado novo.
 
 ![Carteira digital](../imagens/aplicacao/APP-119-carteira-digital.png)
 
@@ -199,7 +201,7 @@ Antes de criar um registro, pesquise os existentes. Em **Locais** e **Entidades*
 
 1. Abra **Cadastros › Clientes e pedidos**. Busque pelo número do pedido, pelo CPF do comprador ou pelo nome ou e-mail do comprador ou participante.
 2. Abra a ficha pelo nome do comprador. Se pesquisou um participante, o resultado mostra quem fez a compra.
-3. Confira o evento, a sessão e o pedido antes de agir. Use **Revelar contato** apenas quando precisar conferir os dados completos. A consulta fica registrada na auditoria.
+3. Confira o evento, a sessão e o pedido antes de agir. **Reenviar** e **Reenviar cupons** primeiro mostram o pedido, a sessão e o e-mail de destino (mascarado); o envio só sai em **Reenviar agora**. A ficha também mostra a versão da política que o comprador aceitou. O link **Clientes e pedidos (sua pesquisa)** volta para a lista com a mesma busca. A busca ignora acentos ("conceicao" acha "Conceição"). Use **Revelar contato** apenas quando precisar conferir os dados completos. A consulta fica registrada na auditoria.
 
 | Solicitação | Ação na ficha |
 |---|---|
@@ -218,6 +220,8 @@ Antes de criar um registro, pesquise os existentes. Em **Locais** e **Entidades*
 
 **Exemplo.** Se o espaço comporta 600 pessoas e uma produção vai vender 520 lugares por sessão, cadastre **600** no local. Em **Data e local** do evento, defina o limite de venda de **520**.
 
+Se o local tem sessões futuras e você muda o endereço, a cidade, o CEP ou o **fuso**, o sistema lista as sessões afetadas antes de salvar; confirme em **Salvar mesmo assim**. Com fuso novo, o horário mostrado das sessões muda: confira cada uma. Os compradores não recebem aviso automático. Local de cadastro rápido mostra, na ficha, que faltam o CEP e o endereço.
+
 Se o sistema recusar uma redução de capacidade, confira os eventos que usam o local e os respectivos limites. **Inativar local** retira o espaço das novas escolhas e preserva os vínculos existentes. Para voltar a usá-lo, filtre por **Inativos**, abra **Editar** e clique em **Reativar local**.
 
 ![Consulta de CEP e dados do local](../imagens/aplicacao/APP-39-local-pelo-cep.png)
@@ -230,13 +234,15 @@ Use este cadastro para escolas e instituições que recebem cortesias ou partici
 2. Clique em **Nova entidade**. O CNPJ é opcional. **Buscar CNPJ** preenche nome, e-mail e telefone quando esses campos estão vazios.
 3. Confira **Nome** e **Tipo**, informe o responsável e os contatos disponíveis e clique em **Salvar entidade**.
 
-Se o sistema indicar nome duplicado, pesquise novamente com a situação **Todas**. Para distribuir cortesias, abra o evento correspondente e selecione a entidade cadastrada.
+Se o sistema indicar nome ou CNPJ duplicado, a mensagem diz qual entidade já tem o dado: abra aquela (pesquise com a situação **Todas**). Inativar tira a entidade das novas escolhas e preserva lotes e relatórios já feitos; ativar e inativar ficam na auditoria. Para distribuir cortesias, abra o evento correspondente e selecione a entidade cadastrada.
 
 ### Modelos de e-mail
 
 1. Em **Cadastros › Modelos de e-mail**, pesquise pelo nome ou assunto. Confira a coluna **Quando é enviado** para identificar a mensagem correta.
 2. Clique em **Editar**. Para uma comunicação personalizada, use **Novo modelo**. Preserve as variáveis entre chaves, como `{nome}`.
 3. Clique em **Pré-visualizar** e depois em **Enviar teste para mim**. Confira assunto, destinatário de teste, links e substituição das variáveis. Clique em **Salvar**.
-4. Para investigar uma mensagem que não chegou, use **Ver o log de envios** na lista de modelos. Para recuperar o conteúdo original de um modelo do sistema, use **Restaurar texto padrão**.
+4. Para investigar uma mensagem que não chegou, use **Ver o log de envios** na lista de modelos. Para recuperar o conteúdo original de um modelo do sistema, use **Restaurar texto padrão**. **Restaurar** e **Excluir modelo** pedem confirmação e dizem o que se perde; o texto que você digitou continua na tela até confirmar. O selo ao lado do nome diz se o modelo está no **Padrão** ou **Editado**.
+
+Variável errada (por exemplo `{Nome}` ou `{ evento }`) é apontada com o lugar: "no assunto" ou "no texto, linha 2". Use as variáveis da lista, em minúsculas e sem espaços. Se o servidor de e-mail não responder no **Enviar teste para mim**, a tela avisa e o texto continua lá.
 
 ![Edição do modelo, variáveis e prévia](../imagens/aplicacao/APP-101-editar-modelo-de-email.png)

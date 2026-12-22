@@ -36,6 +36,7 @@
 <hr>
 <h2>Situação da entidade</h2>
 <p>{% if entidade.ativo %}Ativa{% else %}Inativa{% endif %} · Salve as alterações do formulário antes de mudar a situação.</p>
+<p class="apoio">{% if entidade.ativo %}Inativar tira a entidade da escolha em novos lotes de cortesia e ações. Lotes, cortesias e relatórios já feitos continuam com ela. Dá para ativar de novo depois.{% else %}Ativar volta a entidade para a escolha em novos lotes de cortesia e ações.{% endif %} A mudança fica na auditoria.</p>
 <form method="post" class="linha-botoes">{% csrf_token %}
   {% if entidade.ativo %}<button class="botao-secundario" name="acao" value="inativar">Inativar entidade</button>{% else %}<button class="botao-secundario" name="acao" value="ativar">Ativar entidade</button>{% endif %}
 </form>

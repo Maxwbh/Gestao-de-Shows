@@ -110,7 +110,7 @@ A aba **Kits (caixa antecipado)** mostra quanto já entrou com os kits, dia a di
 
 Na ficha, você pode:
 
-- `Reenviar` o ingresso ou os cupons do kit;
+- `Reenviar` o ingresso ou os cupons do kit (a tela mostra pedido, sessão e destino antes de enviar);
 - `Corrigir nome` do participante até o check-in, com motivo;
 - `Abrir reembolso` e `Registrar chargeback`.
 

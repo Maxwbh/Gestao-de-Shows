@@ -63,6 +63,13 @@ class Entidades(Base):
         self.assertEqual(e.cnpj, "12345678000195")
         self.assertTrue(RegistroAuditoria.objects.filter(acao="incentivo.entidade_criar").exists())
         self.assertContains(self.client.get(reverse("incentivo:entidades")), "Expressar Social")
+        # Plano de UX, B3: CNPJ repetido aponta a entidade existente; ativar/inativar vai para a auditoria.
+        r = self.client.post(url, {"acao": "salvar", "cnpj": "12345678000195", "nome": "Outra", "tipo": "entidade_social"})
+        self.assertContains(r, "Este CNPJ já está na entidade “Expressar Social”", html=False)
+        self.assertEqual(Entidade.objects.count(), 1)
+        self.client.post(reverse("incentivo:entidade", args=[e.pk]), {"acao": "inativar"})
+        a = RegistroAuditoria.objects.get(acao="incentivo.entidade_inativar")
+        self.assertEqual((a.antes, a.depois["ativo"]), ({"ativo": True}, False))
 
 
 class Lotes(ComEntidade):

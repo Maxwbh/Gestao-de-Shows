@@ -68,11 +68,28 @@ def validar(d, entidade=None):
         e["nome"] = "Já existe uma entidade com este nome"
     if d["cnpj"] and not busca_cnpj.valido(d["cnpj"]):
         e["cnpj"] = "CNPJ inválido"
+    elif d["cnpj"]:
+        outra = Entidade.objects.filter(cnpj=busca_cnpj.normalizar(d["cnpj"])).exclude(pk=getattr(entidade, "pk", None)).first()
+        if outra:
+            situacao = "" if outra.ativo else " (inativa)"
+            e["cnpj"] = f"Este CNPJ já está na entidade “{outra.nome}”{situacao}. Abra aquela entidade em vez de criar outra"
     if d["tipo"] not in Entidade.Tipo.values:
         e["tipo"] = "Escolha o tipo"
     if d["email"] and not EMAIL.match(d["email"]):
         e["email"] = "E-mail inválido"
     return e
+
+
+def mudar_situacao(entidade, ativo, usuario):
+    """Ativar ou inativar, com auditoria (plano de UX, B3)."""
+    from privacidade.models import RegistroAuditoria
+
+    antes = entidade.ativo
+    entidade.ativo = ativo
+    entidade.save(update_fields=["ativo", "atualizado_em"])
+    RegistroAuditoria.objects.create(usuario=usuario, acao="incentivo.entidade_" + ("ativar" if ativo else "inativar"),
+                                     objeto_tipo="entidade", objeto_id=str(entidade.pk),
+                                     antes={"ativo": antes}, depois={"ativo": ativo, "nome": entidade.nome})
 
 
 def salvar(d, usuario, entidade=None):
