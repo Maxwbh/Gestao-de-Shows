@@ -1,131 +1,140 @@
-// Usuários (A1/A2): campo Espetáculos só para Portaria e Bilheteria, resumo do acesso, pesquisa de
-// espetáculos que preserva as escolhas, validação antes do envio e aviso de mudanças não salvas.
-// Sem JavaScript o formulário continua funcionando: o campo aparece sempre e o servidor decide.
+// Usuários (regra de perfis múltiplos, 22/12/2026): perfis cumulativos, permissões por espetáculo,
+// resumo do acesso, máscara do telefone, situação e validação antes do envio.
+// Sem JavaScript o formulário continua funcionando: Adicionar e Remover recarregam a tela, e o servidor decide.
 const acessoEquipe = document.querySelector("[data-acesso-equipe]");
 if (acessoEquipe) {
   const form = acessoEquipe.closest("form");
-  const campo = acessoEquipe.querySelector("[data-campo-espetaculos]");
-  const eventos = Array.from(acessoEquipe.querySelectorAll('[name="eventos"]'));
+  const perfis = acessoEquipe.querySelector("#perfis");
+  const secao = acessoEquipe.querySelector("[data-permissoes]");
+  const corpo = secao.querySelector("[data-linhas]");
+  const semLinhas = secao.querySelector("[data-sem-linhas]");
+  const modelo = secao.querySelector("[data-modelo-linha]");
+  const novoEvento = secao.querySelector("[data-novo-evento]");
+  const erroAcessos = secao.querySelector("[data-erro-acessos]");
   const resumo = acessoEquipe.querySelector("[data-resumo-acesso]");
-  const erroEventos = acessoEquipe.querySelector("[data-erro-eventos]");
-  const avisoAbrangencia = acessoEquipe.querySelector("[data-aviso-abrangencia]");
-  const vinculosSalvos = Number(acessoEquipe.dataset.vinculosSalvos || 0);
   const campoNome = form.querySelector("#nome");
-  const filtro = acessoEquipe.querySelector("[data-filtro-eventos]");
-  const busca = acessoEquipe.querySelector("#busca-eventos");
-  const contagem = acessoEquipe.querySelector("[data-contagem-eventos]");
-  const verSelecionados = acessoEquipe.querySelector("[data-ver-selecionados]");
-  const SEM_ESPETACULO = "Selecione pelo menos um espetáculo.";
-  const inicial = new FormData(form);
-  const perfilInicial = inicial.get("perfil");
+  const OPERACIONAIS = { portaria: "Portaria", bilheteria: "Bilheteria" };
 
-  const normalizar = texto => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const nomeEvento = caixa => caixa.closest("label").textContent.trim();
-  const perfilEscolhido = () => acessoEquipe.querySelector('[name="perfil"]:checked');
-  const ehSistema = perfil => perfil?.dataset.sistema === "1";
+  const escolhidos = () => Array.from(perfis.selectedOptions);
+  const operacionais = () => escolhidos().map(o => o.value).filter(v => v in OPERACIONAIS);
+  const linhas = () => Array.from(corpo.querySelectorAll("tr[data-linha]"));
+  const nomeDaLinha = linha => linha.querySelector("th").textContent.trim();
 
   function mostrarErro(texto) {
-    erroEventos.textContent = texto;
-    erroEventos.hidden = !texto;
+    erroAcessos.textContent = texto;
+    erroAcessos.hidden = !texto;
   }
 
-  function filtrar() {
-    if (!filtro) return;
-    const termo = normalizar(busca.value);
-    const soMarcados = verSelecionados.getAttribute("aria-pressed") === "true";
-    let visiveis = 0;
-    eventos.forEach(caixa => {
-      const mostra = soMarcados ? caixa.checked : (!termo || normalizar(nomeEvento(caixa)).includes(termo));
-      caixa.closest("label").hidden = !mostra;  // escondido continua marcado e vai no envio
-      if (mostra) visiveis += 1;
+  function nomes(lista) {
+    return lista.length > 3 ? `${lista.length} espetáculos` : lista.join(", ");
+  }
+
+  function atualizar() {
+    const ops = operacionais();
+    // A seção aparece quando a pessoa tem Portaria ou Bilheteria; só as colunas dos perfis escolhidos ficam.
+    secao.hidden = !ops.length;
+    Object.keys(OPERACIONAIS).forEach(perfil => {
+      const ligado = ops.includes(perfil);
+      secao.querySelectorAll(`[data-coluna="${perfil}"]`).forEach(celula => {
+        celula.hidden = !ligado;
+        celula.querySelectorAll("input").forEach(caixa => { caixa.disabled = !ligado; });
+      });
     });
-    const marcados = eventos.filter(caixa => caixa.checked);
-    const fora = marcados.filter(caixa => caixa.closest("label").hidden).length;
-    contagem.textContent = `${marcados.length} selecionado${marcados.length === 1 ? "" : "s"}`
-      + (fora ? ` (${fora} fora da pesquisa)` : "") + ` · mostrando ${visiveis} de ${eventos.length}`;
-  }
-
-  function atualizarAcesso() {
-    const perfil = perfilEscolhido();
-    const sistema = ehSistema(perfil);
-    // Perfil de sistema: o campo some (o servidor descarta os vínculos); operacional: aparece e é obrigatório.
-    campo.hidden = !perfil || sistema;
-    acessoEquipe.querySelector("[data-obrigatorio]").textContent = "*";
-    const saiDeOperacional = sistema && perfilInicial && !ehSistema(acessoEquipe.querySelector(`[name="perfil"][value="${perfilInicial}"]`));
-    if (avisoAbrangencia) avisoAbrangencia.hidden = !(saiDeOperacional && vinculosSalvos);
-    const marcados = eventos.filter(caixa => caixa.checked);
-    let alcance = "Selecione os espetáculos";
-    if (sistema) alcance = "Sistema (todos os espetáculos)";
-    else if (marcados.length > 3) alcance = `${marcados.length} espetáculos`;
-    else if (marcados.length) alcance = marcados.map(nomeEvento).join(", ");
+    semLinhas.hidden = linhas().length > 0;
+    const partes = [];
     const nome = campoNome ? campoNome.value.trim() : acessoEquipe.dataset.nome;
-    const rotulo = perfil ? perfil.closest("label").querySelector("strong").textContent : "Escolha um perfil";
-    resumo.textContent = [nome, rotulo, perfil ? alcance : ""].filter(Boolean).join(" · ");
-    if (sistema || marcados.length) mostrarErro("");
-    filtrar();
+    if (nome) partes.push(nome);
+    const sistema = escolhidos().filter(o => o.dataset.sistema === "1").map(o => o.textContent.trim());
+    if (sistema.length) partes.push(`${sistema.join(", ")} (todos os espetáculos)`);
+    ops.forEach(perfil => {
+      const marcados = linhas().filter(l => l.querySelector(`[name="${perfil}"]`)?.checked).map(nomeDaLinha);
+      partes.push(marcados.length ? `${OPERACIONAIS[perfil]} em ${nomes(marcados)}` : `${OPERACIONAIS[perfil]}: selecione os espetáculos`);
+    });
+    if (!escolhidos().length) partes.push("Escolha pelo menos um perfil");
+    resumo.textContent = partes.join(" · ");
+    if (ops.every(perfil => linhas().some(l => l.querySelector(`[name="${perfil}"]`)?.checked))) mostrarErro("");
   }
 
-  acessoEquipe.addEventListener("change", atualizarAcesso);
-  campoNome?.addEventListener("input", atualizarAcesso);
-
-  if (filtro) {
-    filtro.hidden = false;
-    busca.addEventListener("input", filtrar);
-    acessoEquipe.querySelector("[data-limpar-busca]").addEventListener("click", () => {
-      busca.value = "";
-      filtrar();
-      busca.focus();
-    });
-    verSelecionados.addEventListener("click", () => {
-      const ligado = verSelecionados.getAttribute("aria-pressed") !== "true";
-      verSelecionados.setAttribute("aria-pressed", String(ligado));
-      verSelecionados.textContent = ligado ? "Ver todos" : "Ver selecionados";
-      filtrar();
-    });
-    acessoEquipe.querySelector("[data-desmarcar]").addEventListener("click", () => {
-      eventos.forEach(caixa => { caixa.checked = false; });
-      atualizarAcesso();
-    });
+  function devolverOpcao(valor, nome) {
+    const opcao = new Option(nome, valor);
+    const depois = Array.from(novoEvento.options).find(o => o.value && o.textContent.localeCompare(nome, "pt-BR") > 0);
+    novoEvento.insertBefore(opcao, depois || null);
+    window.Combobox?.atualizar(novoEvento);
   }
 
-  // Portaria e Bilheteria sem espetáculo: o envio para aqui (o servidor também recusa).
-  form.addEventListener("submit", event => {
-    const acao = event.submitter?.value;
+  secao.addEventListener("click", evento => {
+    const adicionar = evento.target.closest("[data-adicionar-espetaculo]");
+    const remover = evento.target.closest("[data-remover]");
+    if (adicionar) {
+      evento.preventDefault();
+      const opcao = novoEvento.selectedOptions[0];
+      if (!opcao || !opcao.value) {
+        mostrarErro("Escolha o espetáculo para adicionar");
+        form.querySelector(`#${novoEvento.id}-busca`)?.focus();
+        return;
+      }
+      const linha = modelo.content.firstElementChild.cloneNode(true);
+      linha.dataset.linha = opcao.value;
+      linha.querySelector('[name="linha"]').value = opcao.value;
+      linha.querySelector("[data-nome]").textContent = opcao.textContent.trim();
+      linha.querySelector(".oculto").textContent = `Remover ${opcao.textContent.trim()}`;
+      Object.entries(OPERACIONAIS).forEach(([perfil, rotulo]) => {
+        const caixa = linha.querySelector(`[name="${perfil}"]`);
+        caixa.value = opcao.value;
+        caixa.setAttribute("aria-label", `${rotulo} em ${opcao.textContent.trim()}`);
+        caixa.checked = operacionais().length === 1 && operacionais()[0] === perfil;
+      });
+      corpo.insertBefore(linha, semLinhas);
+      opcao.remove();
+      novoEvento.value = "";
+      window.Combobox?.atualizar(novoEvento);
+      atualizar();
+      linha.querySelector("input[type=checkbox]:not(:disabled)")?.focus();
+    } else if (remover) {
+      evento.preventDefault();
+      const linha = remover.closest("tr");
+      devolverOpcao(linha.dataset.linha, nomeDaLinha(linha));
+      const vizinha = linha.nextElementSibling?.matches("[data-linha]") ? linha.nextElementSibling : linha.previousElementSibling;
+      linha.remove();
+      atualizar();
+      (vizinha?.querySelector("[data-remover]") || form.querySelector(`#${novoEvento.id}-busca`))?.focus();
+    }
+  });
+
+  acessoEquipe.addEventListener("change", atualizar);
+  campoNome?.addEventListener("input", atualizar);
+
+  // Telefone: (31) 99999-9999 enquanto digita.
+  const telefone = form.querySelector("[data-mascara-telefone]");
+  telefone?.addEventListener("input", () => {
+    const d = telefone.value.replace(/\D/g, "").slice(0, 11);
+    if (!d) { telefone.value = ""; return; }
+    const meio = d.length > 10 ? 7 : 6;
+    telefone.value = d.length <= 2 ? `(${d}` : d.length <= meio ? `(${d.slice(0, 2)}) ${d.slice(2)}` : `(${d.slice(0, 2)}) ${d.slice(2, meio)}-${d.slice(meio)}`;
+  });
+
+  // Portaria e Bilheteria sem espetáculo marcado: o envio para aqui (o servidor também recusa).
+  form.addEventListener("submit", evento => {
+    const acao = evento.submitter?.value;
     if (acao && !["salvar", "1"].includes(acao)) return;
-    const perfil = perfilEscolhido();
-    if (perfil && !ehSistema(perfil) && !eventos.some(caixa => caixa.checked)) {
-      event.preventDefault();
-      mostrarErro(SEM_ESPETACULO);
-      (eventos.find(caixa => !caixa.closest("label").hidden) || campo).focus();
+    const faltam = operacionais().filter(perfil => !linhas().some(l => l.querySelector(`[name="${perfil}"]`)?.checked));
+    if (faltam.length) {
+      evento.preventDefault();
+      mostrarErro(`Marque pelo menos um espetáculo na coluna ${faltam.map(p => OPERACIONAIS[p]).join(" e ")}`);
+      secao.focus();
       return;
     }
     if (form.dataset.enviando) {
-      event.preventDefault();
+      evento.preventDefault();
       return;
     }
     form.dataset.enviando = "1";
-    if (event.submitter) event.submitter.setAttribute("aria-disabled", "true");
+    if (evento.submitter) evento.submitter.setAttribute("aria-disabled", "true");
   });
-
-  // Mudanças não salvas antes de reativar: o primeiro clique avisa, o segundo confirma.
-  const situacao = document.querySelector("[data-situacao-acesso]");
-  const avisoPendente = situacao?.querySelector("[data-aviso-pendente]");
-  if (avisoPendente) {
-    const alterado = () => {
-      const agora = new FormData(form);
-      return ["perfil", "eventos"].some(chave => inicial.getAll(chave).join(",") !== agora.getAll(chave).join(","));
-    };
-    situacao.addEventListener("submit", event => {
-      if (alterado() && avisoPendente.hidden) {
-        event.preventDefault();
-        avisoPendente.hidden = false;
-      }
-    });
-  }
 
   window.addEventListener("pageshow", () => {
     delete form.dataset.enviando;
-    atualizarAcesso();
+    atualizar();
   });
-  atualizarAcesso();
+  atualizar();
 }

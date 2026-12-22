@@ -1,0 +1,8 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Liberar espetáculo — {{ membro.usuario.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<nav class="trilha" aria-label="Você está em"><a href="{{ volta }}">Usuários</a> › {{ membro.usuario.nome }} › Liberar espetáculo</nav>
+<div class="bloco-formulario bloco-compacto">
+  {% include "contas/equipe/_liberar.html" %}
+</div>
+{% endblock %}

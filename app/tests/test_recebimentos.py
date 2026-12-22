@@ -31,7 +31,7 @@ class ComVendas(Pago):
 
     def membro(self, perfil, email):
         u = Usuario.objects.create_user(email, SENHA, nome=f"Equipe {perfil}")
-        MembroEquipe.objects.create(usuario=u, perfil=perfil)
+        MembroEquipe.objects.create(usuario=u, perfis=[perfil])
         return u
 
 

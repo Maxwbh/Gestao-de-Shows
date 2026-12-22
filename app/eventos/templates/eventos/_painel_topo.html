@@ -30,7 +30,7 @@
   {% if varias %}
   <form method="get" class="filtro-sessao" data-enviar-ao-mudar>
     <label for="filtro-sessao">Sessão</label>
-    <select id="filtro-sessao" name="sessao">
+    <select id="filtro-sessao" name="sessao" data-combobox data-placeholder="Pesquisar data ou horário">
       <option value=""{% if not escolhida %} selected{% endif %}>Todas as sessões · {{ lugares.vendidos }}/{{ lugares.capacidade }} vendidos{% if lugares.reservados %} · {{ lugares.reservados }} em reserva{% endif %}</option>
       {% for c in chips %}
       <option value="{{ c.sessao.pk }}"{% if escolhida == c.sessao %} selected{% endif %}>{{ c.sessao.inicio|date:"d/m/Y H:i" }} · {{ c.texto }} vendidos{% if c.reservados %} · {{ c.reservados }} em reserva{% endif %}</option>

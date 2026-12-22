@@ -211,7 +211,7 @@ class Cancelar(ComPedido):
     def test_cartao_vai_para_a_fila_e_portaria_nao_cancela(self):
         Cobranca.objects.filter(pedido=self.pedido).update(meio="cartao")
         portaria = Usuario.objects.create_user("porta@expressar.test", SENHA, nome="Porta")
-        MembroEquipe.objects.create(usuario=portaria, perfil=Perfil.PORTARIA)
+        MembroEquipe.objects.create(usuario=portaria, perfis=[Perfil.PORTARIA])
         self.client.force_login(portaria)
         self.assertEqual(self.client.get(reverse("eventos:cancelar", args=[self.e.pk])).status_code, 403)
         self.como_adm()

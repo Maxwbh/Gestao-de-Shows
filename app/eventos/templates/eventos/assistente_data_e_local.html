@@ -49,7 +49,7 @@
         </div>
         <div class="campo">
           <label for="s{{ li.n }}-local">Local *</label>
-          <select id="s{{ li.n }}-local" name="sessao-{{ li.n }}-local" {% if li.erros.local %}aria-invalid="true"{% endif %}>
+          <select id="s{{ li.n }}-local" name="sessao-{{ li.n }}-local" data-combobox data-placeholder="Pesquisar local" {% if li.erros.local %}aria-invalid="true"{% endif %}>
             <option value="">Escolha o local</option>
             {% for lc in locais %}<option value="{{ lc.pk }}" {% if li.local == lc.pk|stringformat:"s" %}selected{% endif %}>{{ lc.nome }} · {{ lc.cidade }}/{{ lc.uf }} · capacidade {{ lc.capacidade_maxima }}</option>{% endfor %}
           </select>

@@ -1,6 +1,6 @@
 # O que já foi desenvolvido
 
-Telas que já funcionam na aplicação Django (`app/`), com prints reais. Os dados são fictícios e vêm do comando `dados_demo`. Atualizado em 19/12/2026.
+Telas que já funcionam na aplicação Django (`app/`), com prints reais. Os dados são fictícios e vêm do comando `dados_demo`. Atualizado em 22/12/2026.
 
 A ordem do trabalho e o que falta estão no [plano de implementação](../planejamento/plano-de-implementacao.md). O protótipo navegável continua sendo a referência de como as telas devem ficar.
 
@@ -141,28 +141,39 @@ No banco, o token `bapi_` fica cifrado (Fernet, prefixo `fernet:`); o código l�
 
 ### Configurações › Usuários
 
-Só o Administrador ([HU-004](../planejamento/historias/EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md), [HU-005](../planejamento/historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)) cadastra usuários. O cadastro vale ao salvar: não há convite nem aceite. A lista mostra Nome e e-mail, Perfil, Acesso, Situação e Editar.
-- Em **Acesso**, `Sistema` aparece para Administrador, Produtor e Financeiro; para Portaria e Bilheteria, o espetáculo ou `N espetáculos · Ver espetáculos`.
+Só o Administrador ([HU-004](../planejamento/historias/EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md), [HU-005](../planejamento/historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)) cadastra usuários. O cadastro vale ao salvar: não há convite nem aceite.
+
+**Perfis somados (regra de 22/12/2026).** Uma pessoa pode ter vários perfis, e eles somam. Administrador, Produtor e Financeiro valem para o sistema todo; Portaria e Bilheteria valem só nos espetáculos autorizados, com permissão própria por espetáculo. Exemplo: Financeiro em tudo e Portaria em 2 espetáculos. Não há troca manual de perfil: o menu mostra o que os perfis somados permitem. Esta regra substitui a de um perfil por pessoa.
+
+A lista mostra Usuário (nome e e-mail), Perfis (`Financeiro · Portaria`), Espetáculos autorizados (`Sistema`, `2 espetáculos`, `Sistema · 1 espetáculo na Portaria`), Situação e o menu ⋮.
+- O menu ⋮ tem `Editar usuário`, `Gerenciar acessos`, `Liberar espetáculo` (janela compacta, só para quem tem Portaria ou Bilheteria), `Redefinir senha`, `Desativar usuário` (ou `Reativar usuário`) e `Consultar histórico`.
 - A lista tem busca por nome ou e-mail e filtros de perfil e situação.
-- Ninguém é excluído: suspender corta o acesso e mantém o histórico.
+- Ninguém é excluído: inativar corta o acesso e mantém o histórico.
 
 ![Usuários](../imagens/aplicacao/APP-73-equipe.png)
 
-`Novo usuário` pede nome, e-mail e perfil. Para Portaria e Bilheteria, também os espetáculos permitidos: pelo menos um (`Selecione pelo menos um espetáculo.`).
-- Para os perfis de sistema o campo some, e o servidor descarta vínculos enviados.
-- Conta, perfil e vínculos são gravados numa transação, sem depender do e-mail.
-- Quem é novo recebe o link para criar a senha, pelo mecanismo de redefinição, válido por 7 dias. Se o e-mail falhar, a tela avisa, e a ficha tem `Enviar link de primeiro acesso`.
-- E-mail de alguém da equipe leva à ficha. E-mail de um comprador pede `Associar perfil à conta` e mantém senha, compras e dados.
+`Novo usuário` tem três blocos.
+- **Dados pessoais:** nome completo, e-mail, telefone (opcional, com máscara; contato interno que só o Administrador vê, fora das telas públicas e dos e-mails) e Situação (switch Ativo/Inativo).
+- **Acesso ao sistema:** combobox múltiplo de perfis, com etiquetas removíveis. Pelo menos um perfil.
+- **Permissões por espetáculo:** aparece sozinho quando há Portaria ou Bilheteria. Pesquise o espetáculo, `＋ Adicionar`, e marque as colunas Portaria e Bilheteria (só as dos perfis escolhidos); a lixeira tira a linha. Cada perfil operacional precisa de pelo menos um espetáculo marcado na sua coluna. Sem JavaScript, Adicionar e a lixeira funcionam pelo servidor.
+- O servidor valida tudo de novo: marcas de perfis que a pessoa não tem são descartadas, e o vínculo usuário + espetáculo + perfil não se repete.
+- Conta, perfis e permissões são gravados numa transação, sem depender do e-mail. Quem é novo e está ativo recebe o link para criar a senha (7 dias). E-mail de alguém da equipe leva à ficha; e-mail de um comprador pede `Associar perfil à conta`.
 
 ![Novo usuário](../imagens/aplicacao/APP-74-novo-usuario.png)
 
-`Editar` muda o perfil e os espetáculos (vale no próximo clique). Trocar para um perfil de sistema retira os vínculos, e a tela avisa. Trocar para Portaria ou Bilheteria exige escolher espetáculos.
-- `Suspender acesso` e `Reativar acesso` ficam numa área própria; a reativação de um operador exige espetáculo válido. O último Administrador ativo não pode ser suspenso nem mudar de perfil.
-- O vínculo da Portaria acompanha a equipe da portaria do evento ([HU-176](../planejamento/historias/EP08-check-in-e-portaria/HU-176-equipe-de-portaria-por-evento.md)), nos dois sentidos.
-- Links `/convite/...` antigos respondem que não valem mais (410). `manage.py revisar_equipe` lista os cadastros que a regra muda, e `--aplicar` corrige com auditoria: vínculos antigos de perfis de sistema saem, a Portaria recebe os vínculos da equipe da portaria, convites pendentes são encerrados.
-- Cadastrar, alterar, suspender, reativar e enviar o link vão para a auditoria. O último acesso é gravado a cada login.
+`Editar usuário` muda telefone, situação, perfis e permissões (vale no próximo clique). Nome e e-mail ficam fixos.
+- Somar um perfil não mexe nas permissões que já existem. Tirar Portaria ou Bilheteria revoga as permissões daquele perfil, e a tela avisa quantas.
+- Reativar quem tem perfil operacional sem espetáculo válido é recusado. O último Administrador ativo não pode ser inativado nem perder o perfil Administrador (pode somar outros).
+- A ficha tem o Histórico (concessões e revogações, com quem e quando) e `Redefinir senha` (ou `Enviar link de primeiro acesso` para quem nunca entrou).
+- A permissão da Portaria acompanha a equipe da portaria do evento ([HU-176](../planejamento/historias/EP08-check-in-e-portaria/HU-176-equipe-de-portaria-por-evento.md)), nos dois sentidos.
+- A migração `contas 0004` copia o perfil antigo para a lista de perfis e os espetáculos antigos para as permissões por espetáculo, sem perder acesso. `manage.py revisar_equipe` lista o que a regra muda, e `--aplicar` corrige com auditoria: permissões sem o perfil correspondente saem, a Portaria recebe os vínculos da equipe da portaria, convites pendentes são encerrados.
+- Cadastrar, alterar, conceder, revogar, inativar, reativar, liberar espetáculo e enviar link vão para a auditoria (o telefone não). O último acesso é gravado a cada login.
 
 ![Ficha do usuário](../imagens/aplicacao/APP-75-membro-equipe.png)
+
+`Liberar espetáculo` abre uma janela compacta na lista (`/painel/configuracoes/equipe/<pk>/liberar/`; sem JavaScript, é uma página): escolha o espetáculo e, se a pessoa tiver Portaria e Bilheteria, o perfil. As permissões que já existem continuam.
+
+![Liberar espetáculo](../imagens/aplicacao/APP-76-liberar-espetaculo.png)
 
 <img src="../imagens/aplicacao/APP-77-celular-equipe.png" alt="Equipe no celular" width="220">
 
@@ -754,7 +765,8 @@ Depois do cancelamento, a tela de status acompanha os reembolsos (reembolsados, 
 | `/painel/cupons/lotes/<id>/` | Lote: totais, códigos (`?q=&status=`), pausar e retomar (POST) e `?exportar=csv` |
 | `/painel/configuracoes/equipe/` | Usuários: lista com `?q=&perfil=&situacao=` |
 | `/painel/configuracoes/equipe/novo/` | Novo usuário (o endereço antigo `.../convidar/` leva para cá) |
-| `/painel/configuracoes/equipe/<id>/` | Perfil, espetáculos, link de primeiro acesso, suspender e reativar |
+| `/painel/configuracoes/equipe/<id>/` | Editar usuário: telefone, situação, perfis, permissões por espetáculo, histórico e senha |
+| `/painel/configuracoes/equipe/<id>/liberar/` | Liberar espetáculo (janela compacta da lista; página sem JavaScript) |
 | `/acesso/<uid>/<token>/` | Criar a senha pelo link do cadastro (público, 7 dias) |
 | `/convite/<token>/` | Link de convite antigo: só explica que não vale mais (410) |
 | `/painel/eventos/<id>/painel/kits/` | Kits do evento: totais, filtros, pausar, retomar e duplicar; buscar cupom de kit e regerar (`?cupom=&regerar=1`) |
@@ -819,7 +831,7 @@ python manage.py migrate
 python manage.py dados_demo
 ```
 
-Cria a usuária Ana (Administradora, `ana@expressar.test` / `senha-demo-123`), os locais UNIFEMM (600 lugares) e Sede da Expressar (120) e quatro eventos: Festival Expressar 2026 em rascunho na etapa ⓸, com duas sessões, ingresso Inteira + Meia, três imagens e o cupom EXPR10-K7P2 (10%, só Inteira); Recital Infantil Expressar 2026 publicado, com ingresso gratuito e venda aberta; Mostra de Dança Contemporânea Expressar publicada, com duas sessões em março de 2027 na Sede, Inteira R$ 50,00 + Meia, cupom MOSTRA20 (20%, só Inteira) e venda de ingressos aberta; e Festival Expressar 2027, só com a etapa Básico. Também cria a conta de recebimento conectada (sandbox), a política padrão dos eventos e a compradora Maria (`maria@exemplo.test`, mesma senha, e-mail confirmado) e a Ana Clara (`anaclara@exemplo.test`, e-mail confirmado), participante que ganha um ingresso da Maria nos prints. As imagens são desenhadas pelo próprio comando (sem arte de terceiros). A equipe tem Eva e Bruno (Portaria), Paulo (Produtor), Fabiana (Financeiro), Caio (Bilheteria, com três vendas na porta da Mostra), Rafael (Produtor suspenso) e o convite pendente de Carla, que abre em `/convite/convite-demo-carla/` (link fixo só nestes dados fictícios); todos com a mesma senha. Na fila de reembolsos ficam o pedido #48190 de Paula (Pix, comprado há 12 dias, em análise) e o #48155 de Igor (cartão em 3x, cancelado no prazo, para fazer no banco). O #48230 de Davi (cartão) tem um chargeback em contestação e o #48231 está pago no cartão; a conciliação tem uma conferência com duas divergências abertas. Os prints de cancelar evento cancelam a Mostra no fim da captura. As datas foram pensadas para 18/12/2026: rodado depois, o comando avança todas juntas, mantendo os intervalos, para as sessões não ficarem no passado.
+Cria a usuária Ana (Administradora, `ana@expressar.test` / `senha-demo-123`), os locais UNIFEMM (600 lugares) e Sede da Expressar (120) e quatro eventos: Festival Expressar 2026 em rascunho na etapa ⓸, com duas sessões, ingresso Inteira + Meia, três imagens e o cupom EXPR10-K7P2 (10%, só Inteira); Recital Infantil Expressar 2026 publicado, com ingresso gratuito e venda aberta; Mostra de Dança Contemporânea Expressar publicada, com duas sessões em março de 2027 na Sede, Inteira R$ 50,00 + Meia, cupom MOSTRA20 (20%, só Inteira) e venda de ingressos aberta; e Festival Expressar 2027, só com a etapa Básico. Também cria a conta de recebimento conectada (sandbox), a política padrão dos eventos e a compradora Maria (`maria@exemplo.test`, mesma senha, e-mail confirmado) e a Ana Clara (`anaclara@exemplo.test`, e-mail confirmado), participante que ganha um ingresso da Maria nos prints. As imagens são desenhadas pelo próprio comando (sem arte de terceiros). A equipe tem Eva e Bruno (Portaria), Paulo (Produtor), Fabiana (Financeiro), Caio (Bilheteria, com três vendas na porta da Mostra), Rafael (Produtor inativo), Marina (Financeiro e Portaria na Mostra, perfis somados) e o convite pendente de Carla, que abre em `/convite/convite-demo-carla/` (link fixo só nestes dados fictícios); todos com a mesma senha. Na fila de reembolsos ficam o pedido #48190 de Paula (Pix, comprado há 12 dias, em análise) e o #48155 de Igor (cartão em 3x, cancelado no prazo, para fazer no banco). O #48230 de Davi (cartão) tem um chargeback em contestação e o #48231 está pago no cartão; a conciliação tem uma conferência com duas divergências abertas. Os prints de cancelar evento cancelam a Mostra no fim da captura. As datas foram pensadas para 18/12/2026: rodado depois, o comando avança todas juntas, mantendo os intervalos, para as sessões não ficarem no passado.
 
 ## Testes
 

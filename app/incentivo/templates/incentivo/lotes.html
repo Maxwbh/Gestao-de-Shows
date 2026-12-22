@@ -13,11 +13,11 @@
     <input type="hidden" name="redistribuir" value="{{ dados.redistribuir }}">
     <div class="grade-2">
       <div class="campo"><label for="entidade">Entidade *</label>
-        <select id="entidade" name="entidade" {% if erros.entidade %}aria-invalid="true"{% endif %}><option value="">Escolha</option>
+        <select id="entidade" name="entidade" data-combobox data-placeholder="Pesquisar escola ou entidade" {% if erros.entidade %}aria-invalid="true"{% endif %}><option value="">Escolha</option>
           {% for e in entidades %}<option value="{{ e.pk }}" {% if dados.entidade == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.nome }}</option>{% endfor %}</select>
         {% if erros.entidade %}<p class="erro">{{ erros.entidade }}</p>{% endif %}</div>
       <div class="campo"><label for="sessao">Sessão *</label>
-        <select id="sessao" name="sessao" {% if erros.sessao %}aria-invalid="true"{% endif %}><option value="">Escolha</option>
+        <select id="sessao" name="sessao" data-combobox data-placeholder="Pesquisar data ou horário" {% if erros.sessao %}aria-invalid="true"{% endif %}><option value="">Escolha</option>
           {% for s in todas_sessoes %}<option value="{{ s.pk }}" {% if dados.sessao == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.inicio|date:"d/m/Y H:i" }} · {{ s.evento_local.local.nome }}</option>{% endfor %}</select>
         {% if erros.sessao %}<p class="erro">{{ erros.sessao }}</p>{% endif %}</div>
       <div class="campo"><label for="quantidade">Quantidade *</label>

@@ -12,7 +12,7 @@
   <input type="hidden" name="aba" value="{{ aba }}">
   <div class="campo campo-busca">
     <label for="evento">Evento</label>
-    <select id="evento" name="evento">
+    <select id="evento" name="evento" data-combobox data-placeholder="Todos os eventos">
       {% for e in eventos %}<option value="{{ e.pk }}" {% if e == evento %}selected{% endif %}>{{ e.nome }} ({{ e.get_status_display|lower }})</option>{% endfor %}
     </select>
   </div>

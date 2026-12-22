@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from cadastros.models import CategoriaEvento, Local
-from contas.models import MembroEquipe, Perfil, Usuario
+from contas.models import AcessoEspetaculo, MembroEquipe, Perfil, Usuario
 from eventos import servicos
 from eventos.models import Evento, EventoLocal, Sessao
 from eventos.servicos import SessaoInformada
@@ -18,7 +18,7 @@ AGORA = datetime(2026, 12, 1, 10, 0, tzinfo=SP)
 
 def membro(email, perfil, **kw):
     u = Usuario.objects.create_user(email, "senha-forte-123", nome=email.split("@")[0])
-    MembroEquipe.objects.create(usuario=u, perfil=perfil, **kw)
+    MembroEquipe.objects.create(usuario=u, perfis=[perfil], **kw)
     return u
 
 
@@ -232,7 +232,7 @@ class Permissoes(Base):
         """Plano de UX A1: Produtor tem abrangência de sistema, mesmo com um vínculo antigo."""
         permitido, outro = self.evento("Festival"), self.evento("Recital")
         pedro = membro("pedro@expressar.test", Perfil.PRODUTOR)
-        pedro.membro_equipe.eventos_permitidos.add(permitido)
+        AcessoEspetaculo.objects.create(membro=pedro.membro_equipe, evento=permitido, perfil=Perfil.PORTARIA)
         self.client.force_login(pedro)
         self.assertContains(self.client.get(reverse("eventos:lista")), "Festival")
         self.assertContains(self.client.get(reverse("eventos:lista")), "Recital")
@@ -242,7 +242,7 @@ class Permissoes(Base):
         pedro = membro("pedro@expressar.test", Perfil.PRODUTOR)
         self.client.force_login(pedro)
         self.assertEqual(self.client.get(reverse("eventos:lista")).status_code, 200)
-        MembroEquipe.objects.filter(usuario=pedro).update(perfil=Perfil.PORTARIA)
+        MembroEquipe.objects.filter(usuario=pedro).update(perfis=[Perfil.PORTARIA])
         self.assertEqual(self.client.get(reverse("eventos:lista")).status_code, 403)
 
 

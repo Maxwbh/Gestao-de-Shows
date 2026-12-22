@@ -5,7 +5,7 @@ from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
-from contas.models import MembroEquipe, Perfil, Usuario
+from contas.models import AcessoEspetaculo, MembroEquipe, Perfil, Usuario
 from eventos.models import Sessao
 from financeiro import painel
 from pedidos.models import Ingresso, Pedido
@@ -18,7 +18,8 @@ class Base(Comprador):
     def setUp(self):
         super().setUp()
         self.caixa = Usuario.objects.create_user("caixa@exemplo.test", SENHA, nome="Caio Caixa")
-        MembroEquipe.objects.create(usuario=self.caixa, perfil=Perfil.BILHETERIA).eventos_permitidos.add(self.e)
+        AcessoEspetaculo.objects.create(membro=MembroEquipe.objects.create(usuario=self.caixa, perfis=[Perfil.BILHETERIA]),
+                                        evento=self.e, perfil=Perfil.BILHETERIA)
         self.client.force_login(self.caixa)
         self.url = reverse("bilheteria:vender", args=[self.sessao.pk])
 

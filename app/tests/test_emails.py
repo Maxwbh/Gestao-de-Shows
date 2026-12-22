@@ -150,7 +150,8 @@ class Modelos(ComAdm):
         mail.outbox.clear()
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(reverse("configuracoes:equipe_novo"),
-                             {"nome": "Eva Martins", "email": "eva@expressar.test", "perfil": "portaria", "eventos": [self.e.pk]})
+                             {"nome": "Eva Martins", "email": "eva@expressar.test", "perfis": ["portaria"], "ativo": "1",
+                              "linha": [self.e.pk], "portaria": [self.e.pk]})
         self.assertEqual(mail.outbox[0].subject, "Bem-vinda à Expressar")
         self.assertIn("Oi, Eva Martins!", mail.outbox[0].body)
         self.assertIn("/acesso/", mail.outbox[0].body)

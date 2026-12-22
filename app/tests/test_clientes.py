@@ -3,7 +3,7 @@ from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
-from contas.models import Perfil
+from contas.models import AcessoEspetaculo, Perfil
 from pagamentos.models import Cobranca
 from pagamentos.servicos import processar_aviso
 from pedidos.models import Ingresso
@@ -99,7 +99,7 @@ class Clientes(Pago):
         self.assertContains(r, "Maria Souza")
         self.assertNotContains(r, "Abrir reembolso")  # reembolso é do Financeiro
         # Produtor tem abrangência de sistema (A1): um vínculo antigo com outro evento não esconde a cliente.
-        paulo.membro_equipe.eventos_permitidos.set([self.evento("Outro evento")])
+        AcessoEspetaculo.objects.create(membro=paulo.membro_equipe, evento=self.evento("Outro evento"), perfil=Perfil.PORTARIA)
         self.assertContains(self.client.get(reverse("cadastros:clientes")), "Maria Souza")
         self.assertEqual(self.client.get(self.url).status_code, 200)
         self.client.force_login(membro("eva@expressar.test", Perfil.PORTARIA))

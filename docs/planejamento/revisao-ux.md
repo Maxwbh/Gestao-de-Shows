@@ -98,7 +98,7 @@ No celular, cada campo ocupa no máximo a largura disponível. Dentro de uma gra
 - Ação principal em destaque; Voltar e Cancelar com menor peso, como link.
 
 **Aplicado nos formulários**
-- **Usuários:** Nome completo e E-mail em linhas inteiras; perfis em cartões compactos, com uma descrição e a abrangência em selo; Espetáculos autorizados só para Portaria e Bilheteria; sem cartão dentro de cartão.
+- **Usuários** (substituído em 22/12/2026 pelos perfis somados, abaixo): Nome completo e E-mail em linhas inteiras; perfis em cartões compactos, com uma descrição e a abrangência em selo; Espetáculos autorizados só para Portaria e Bilheteria; sem cartão dentro de cartão.
 - **Endereço** (produtora e locais): CEP com busca · Endereço / Número · Complemento · Bairro / Cidade · UF.
 - **Entidades:** Responsável · E-mail · Telefone.
 - **Conta de recebimento:** Agência · Conta · Convênio · Carteira; arquivos e senha do certificado em duas colunas com largura cheia no celular; taxas com largura de percentual.
@@ -122,8 +122,41 @@ No celular, cada campo ocupa no máximo a largura disponível. Dentro de uma gra
 
 **Não aplicado (divergência registrada)**
 - Senha e Confirmar senha no cadastro de usuário: pela regra aprovada, a pessoa cria a própria senha pelo link de primeiro acesso. Pôr a senha no cadastro muda a política de acesso e depende de decisão.
-- Telefone no cadastro de usuário: o cadastro não guarda telefone da equipe. Incluir um dado pessoal novo pede finalidade definida (LGPD, minimização).
+- Telefone no cadastro de usuário: resolvido em 22/12/2026. O usuário aprovou como **contato interno**: opcional, só o Administrador vê, fora das telas públicas, dos e-mails e da auditoria (a auditoria registra só que o campo mudou).
 
+
+## Perfis somados e componentes de escolha — 22/12/2026
+
+**Nova regra de negócio (aprovada pelo usuário, prevalece sobre a de um perfil por pessoa).** Cada pessoa tem um ou mais perfis e as permissões somam. Administrador, Produtor e Financeiro valem para o sistema; Portaria e Bilheteria valem por espetáculo autorizado. Exemplo: Financeiro em tudo e Portaria em 2 espetáculos. Não há troca manual de perfil.
+- Cadastro: Dados pessoais (nome, e-mail, telefone com máscara, Situação em switch) · Acesso ao sistema (combobox múltiplo com etiquetas) · Permissões por espetáculo (combobox com pesquisa, `＋ Adicionar` e tabela Espetáculo / Portaria / Bilheteria / lixeira, só quando há perfil operacional) · Cancelar / Salvar.
+- Lista: Usuário · Perfis (`Financeiro · Portaria`) · Espetáculos autorizados (`Sistema`, `2 espetáculos`, `Sistema · 1 espetáculo na Portaria`) · Situação · menu ⋮ (Editar usuário, Gerenciar acessos, Liberar espetáculo em janela compacta, Redefinir senha, Desativar usuário, Consultar histórico).
+- Django: `MembroEquipe.perfis` (lista) e `AcessoEspetaculo` (usuário + espetáculo + perfil, único). Validação no servidor; migração `contas 0004` preserva os acessos; concessões e revogações na auditoria.
+
+**Padrão de componente de escolha**
+
+| Situação | Componente |
+|---|---|
+| 2 ou 3 alternativas curtas e exclusivas | Radio |
+| 4 ou mais alternativas | Combobox simples |
+| Lista longa ou que cresce (espetáculos, locais, entidades, sessões) | Combobox com pesquisa |
+| Várias opções ao mesmo tempo | Combobox múltiplo com etiquetas |
+| Poucas permissões independentes | Checkbox |
+| Ligar ou desligar uma situação | Switch |
+| Escolha comercial importante | Cartões selecionáveis (radio visível) |
+
+O combobox (`static/combobox.js`) aprimora um `<select data-combobox>`: sem JavaScript, o select nativo continua funcionando e é ele que vai no formulário. Pesquisa sem acento e por palavras em qualquer ordem, teclado (setas, Enter, Esc, Backspace), `role=combobox`/`listbox` e anúncio do número de resultados.
+
+**Aplicado**
+- Combobox múltiplo: perfis do usuário.
+- Combobox com pesquisa: espetáculo das permissões e da janela Liberar espetáculo; filtro de evento em Cupons, Desempenho, Recebimentos e Envios de e-mail; local da sessão no assistente; escola ou entidade (lotes e ações de incentivo); sessão no topo do painel do evento, nos lotes e no relatório do incentivo; pessoa da equipe na portaria do evento; banco da conta de recebimento (com a observação "Pix e cartão" ou "Só Pix").
+- Switch: situação do usuário e do modelo de e-mail.
+- Mantidos como estão: certificado PEM/PFX, período de validade do cupom, forma de pagamento no checkout (Pix e cartão visíveis, com ícone), tipo de desconto, ambiente sandbox/produção, quantidade ilimitada (checkbox).
+- Combobox simples (select nativo, já em uso): classificação indicativa, UF, fuso, prazos e parcelas.
+
+**Não aplicado (divergência registrada)**
+- Cidade em combobox com pesquisa: o sistema não tem lista de cidades; a cidade vem do CEP (ViaCEP) e fica editável. Uma lista de municípios (IBGE) seria um dado novo a manter.
+- Tipo de ingresso e tipo de kit em combobox: hoje não são escolhas de uma lista; cada ingresso e cada kit é cadastrado com nome próprio no assistente e no formulário do kit.
+- Produtora em combobox: há uma produtora só (a conta da escola); não há escolha a fazer.
 
 | Componente | Uso inicial |
 |---|---|

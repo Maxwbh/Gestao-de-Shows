@@ -5,6 +5,7 @@ Um único modelo de usuário para comprador e equipe. Quem é da equipe tem um
 próprias tabelas (socialaccount_*), fora deste modelo.
 """
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models import Q
 
@@ -69,23 +70,47 @@ class Perfil(models.TextChoices):
 
 
 class MembroEquipe(ModeloBase):
-    """Pessoa da equipe da produtora (HU-004, HU-005)."""
+    """Pessoa da equipe da produtora (HU-004, HU-005), com um ou mais perfis cumulativos.
+
+    Administrador, Produtor e Financeiro valem para o sistema todo; Portaria e Bilheteria,
+    só nos espetáculos liberados em ``AcessoEspetaculo`` para aquele perfil."""
 
     class Situacao(models.TextChoices):
         ATIVO = "ativo", "Ativo"
         SUSPENSO = "suspenso", "Suspenso"
 
     usuario = models.OneToOneField(Usuario, on_delete=models.PROTECT, related_name="membro_equipe")
-    perfil = models.CharField(max_length=20, choices=Perfil.choices)
+    perfis = ArrayField(models.CharField(max_length=20, choices=Perfil.choices), default=list)
+    # Contato interno: opcional, só o Administrador vê (Usuários). Não vai para e-mails, logs nem telas públicas.
+    telefone = models.CharField(max_length=20, blank=True)
     situacao = models.CharField(max_length=10, choices=Situacao.choices, default=Situacao.ATIVO)
-    # Vazio = todos os eventos. Portaria vê só os atribuídos (HU-005, HU-176).
-    eventos_permitidos = models.ManyToManyField("eventos.Evento", blank=True, related_name="+")
     ultimo_acesso_em = models.DateTimeField(null=True, blank=True)
     suspenso_em = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         verbose_name = "membro da equipe"
         verbose_name_plural = "equipe"
+
+    def __str__(self):
+        return self.usuario.email
+
+    def tem(self, perfil):
+        return perfil in self.perfis
+
+
+class AcessoEspetaculo(ModeloBase):
+    """Permissão de um perfil operacional (Portaria ou Bilheteria) num espetáculo."""
+
+    membro = models.ForeignKey(MembroEquipe, on_delete=models.CASCADE, related_name="acessos")
+    evento = models.ForeignKey("eventos.Evento", on_delete=models.CASCADE, related_name="+")
+    perfil = models.CharField(max_length=20, choices=[(Perfil.PORTARIA.value, Perfil.PORTARIA.label),
+                                                      (Perfil.BILHETERIA.value, Perfil.BILHETERIA.label)])
+    concedido_por = models.ForeignKey(Usuario, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+
+    class Meta:
+        verbose_name = "acesso a espetáculo"
+        verbose_name_plural = "acessos a espetáculos"
+        constraints = [models.UniqueConstraint(fields=["membro", "evento", "perfil"], name="acesso_espetaculo_unico")]
 
 
 class ConviteEquipe(ModeloBase):

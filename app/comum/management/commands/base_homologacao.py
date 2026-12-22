@@ -22,7 +22,7 @@ from django.utils import timezone
 
 from cadastros.models import Local, TextoLegal, VersaoTextoLegal
 from configuracoes.models import Produtora
-from contas.models import MembroEquipe, Perfil, Usuario
+from contas.models import AcessoEspetaculo, MembroEquipe, Perfil, Usuario
 from contas.permissoes import OPERACIONAIS
 from cupons import rapido
 from eventos import imagens, publicacao
@@ -70,8 +70,9 @@ class Command(BaseCommand):
             festival = criar_base(admin)
             # Portaria e Bilheteria só atuam nos espetáculos vinculados (A1); os outros perfis, em todos.
             for chave in ("portaria", "bilheteria"):
-                for m in MembroEquipe.objects.filter(usuario__email__iexact=emails[chave], perfil__in=OPERACIONAIS):
-                    m.eventos_permitidos.set([festival])
+                for m in MembroEquipe.objects.filter(usuario__email__iexact=emails[chave], perfis__overlap=list(OPERACIONAIS)):
+                    for perfil in [p for p in m.perfis if Perfil(p) in OPERACIONAIS]:
+                        AcessoEspetaculo.objects.get_or_create(membro=m, evento=festival, perfil=perfil)
         self.relatorio(emails, senhas, festival)
 
     def equipe(self, emails):
@@ -83,7 +84,7 @@ class Command(BaseCommand):
                 usuario = Usuario.objects.create_user(emails[chave], senhas[chave], nome=f"{rotulo} (homologação)",
                                                       email_confirmado_em=timezone.now())
             if not usuario.is_superuser:
-                MembroEquipe.objects.update_or_create(usuario=usuario, defaults={"perfil": perfil,
+                MembroEquipe.objects.update_or_create(usuario=usuario, defaults={"perfis": [perfil],
                                                                                  "situacao": MembroEquipe.Situacao.ATIVO})
             if chave == "admin":
                 admin = usuario

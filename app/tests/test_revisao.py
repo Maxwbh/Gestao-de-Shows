@@ -8,7 +8,7 @@ from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
-from contas.models import Perfil, Usuario
+from contas.models import AcessoEspetaculo, Perfil, Usuario
 from eventos import copia
 from eventos import servicos as ev
 from eventos.models import Evento, JanelaVenda, ModeloEvento, Sessao
@@ -87,7 +87,7 @@ class EventosLiberados(ComCartaoPago):
         item = self.pedido.itens.first()
         reembolso = rb.solicitar(self.pedido, [item.pk], self.u, "Desisti", timezone.now())
         fabi = membro("fabiana@expressar.test", Perfil.FINANCEIRO)
-        fabi.membro_equipe.eventos_permitidos.set([self.evento("Outro evento")])
+        AcessoEspetaculo.objects.create(membro=fabi.membro_equipe, evento=self.evento("Outro evento"), perfil=Perfil.PORTARIA)
         self.client.force_login(fabi)
         self.assertEqual(self.client.get(reverse("financeiro:reembolso", args=[reembolso.pk])).status_code, 200)
         self.assertContains(self.client.get(reverse("financeiro:reembolsos") + "?f=todos"), f"#{self.pedido.numero}")
@@ -196,7 +196,7 @@ class CuponsRevisao(ComCupons):
         c = self.cupom("DOISEVENTOS")
         c.eventos.add(outro)
         paulo = membro("paulo@expressar.test", Perfil.PRODUTOR)
-        paulo.membro_equipe.eventos_permitidos.set([self.e])
+        AcessoEspetaculo.objects.create(membro=paulo.membro_equipe, evento=self.e, perfil=Perfil.PORTARIA)
         self.client.force_login(paulo)
         r = self.client.post(reverse("cupons:editar", args=[c.pk]), self.dados(c, valor="50", eventos=[self.e.pk, outro.pk]), follow=True)
         self.assertNotContains(r, "não estão liberados para você")
@@ -258,7 +258,7 @@ class EventosRevisao(ComCartaoPago):
         paulo = membro("paulo@expressar.test", Perfil.PRODUTOR)
         criado = ev.criar_evento(paulo, "Mostra de inverno")
         copia_ = copia.duplicar(self.e, paulo)
-        self.assertFalse(paulo.membro_equipe.eventos_permitidos.exists())
+        self.assertFalse(paulo.membro_equipe.acessos.exists())
         self.assertTrue({self.e, criado, copia_} <= set(eventos_visiveis(paulo, Evento.objects.all())))
 
     def test_periodo_proprio_respeita_fechar_venda(self):
@@ -283,7 +283,7 @@ class EventosRevisao(ComCartaoPago):
         modelo = ModeloEvento.objects.create(nome="Festival", dados=copia.fotografar(self.e), evento_origem=self.e,
                                              criado_por=self.adm)
         paulo = membro("paulo@expressar.test", Perfil.PRODUTOR)
-        paulo.membro_equipe.eventos_permitidos.set([self.evento("Outro evento")])
+        AcessoEspetaculo.objects.create(membro=paulo.membro_equipe, evento=self.evento("Outro evento"), perfil=Perfil.PORTARIA)
         self.client.force_login(paulo)
         self.assertNotEqual(self.client.get(reverse("eventos:usar_modelo", args=[modelo.pk])).status_code, 404)
         self.assertContains(self.client.get(reverse("eventos:modelos")), "Festival")

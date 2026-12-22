@@ -5,7 +5,7 @@ from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from contas.models import Perfil
+from contas.models import AcessoEspetaculo, Perfil
 from eventos.models import Sessao
 from pedidos.emissao import token_qr
 from pedidos.models import Ingresso, ItemPedido
@@ -29,7 +29,8 @@ class ComIngressos(ComEquipe):
         self.inteira1, self.inteira2, self.meia1 = self.ingressos
         self.outra = Sessao.objects.create(evento_local=self.sessao.evento_local, inicio=self.sessao.inicio + timedelta(days=1))
         AcessoPortaria.objects.create(evento=self.e, usuario=self.eva, valido_ate=self.sessao.inicio + timedelta(days=2))
-        self.eva.membro_equipe.eventos_permitidos.add(self.e)  # Portaria só no espetáculo vinculado (A1)
+        # Portaria só no espetáculo liberado (A1)
+        AcessoEspetaculo.objects.create(membro=self.eva.membro_equipe, evento=self.e, perfil=Perfil.PORTARIA)
 
     def entrar(self, usuario=None, sessao=None):
         self.client.force_login(usuario or self.eva)

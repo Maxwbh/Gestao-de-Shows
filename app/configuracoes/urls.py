@@ -17,5 +17,6 @@ urlpatterns = [
     path("equipe/novo/", equipe.novo, name="equipe_novo"),
     path("equipe/convidar/", equipe.convidar, name="equipe_convidar"),  # endereço antigo: leva ao Novo usuário
     path("equipe/<int:pk>/", equipe.membro, name="equipe_membro"),
+    path("equipe/<int:pk>/liberar/", equipe.liberar, name="equipe_liberar"),
     path("equipe/convites/<int:pk>/", equipe.convite_acao, name="equipe_convite"),
 ]

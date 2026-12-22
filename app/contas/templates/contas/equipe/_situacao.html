@@ -1,0 +1,9 @@
+<div class="campo campo-situacao">
+  <span class="rotulo" id="situacao-rotulo">Situação</span>
+  <label class="switch">
+    <input type="checkbox" role="switch" name="ativo" value="1" aria-labelledby="situacao-rotulo situacao-texto" {% if d.ativo %}checked{% endif %} {% if ultimo_admin %}disabled aria-describedby="situacao-ajuda"{% endif %} data-switch>
+    <span class="switch-trilho" aria-hidden="true"></span>
+    <span id="situacao-texto" data-switch-texto data-ligado="Ativo" data-desligado="Inativo">{% if d.ativo %}Ativo{% else %}Inativo{% endif %}</span>
+  </label>
+  {% if ultimo_admin %}<input type="hidden" name="ativo" value="1"><p class="apoio" id="situacao-ajuda">Único Administrador ativo: continua ativo.</p>{% else %}<p class="apoio">Inativo não entra no painel; o histórico continua.</p>{% endif %}
+</div>

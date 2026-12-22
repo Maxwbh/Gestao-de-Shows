@@ -251,7 +251,7 @@ def aplicar_codigo(carrinho, codigo, usuario, agora, item_pk=None):
             return 0, f"Cupom não disponível para esta compra: este ingresso já tem o cupom {item.codigo_cupom}"
         candidatos, pulados = [item], 0
     else:
-        livres = list(itens.filter(codigo_cupom=""))
+        livres = list(itens.filter(codigo_cupom="").order_by("pk"))  # na ordem do carrinho
         candidatos = [i for i in livres if not i.sem_cupom]
         pulados = len(livres) - len(candidatos)
         if not candidatos:

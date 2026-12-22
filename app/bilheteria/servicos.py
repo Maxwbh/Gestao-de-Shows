@@ -44,7 +44,7 @@ def fim_da_venda(sessao):
 
 def sessoes(usuario, agora):
     """Sessões dos eventos que o usuário pode ver, ainda não encerradas, com os lugares livres."""
-    eventos = eventos_visiveis(usuario, Evento.objects.filter(status__in=ABERTOS))
+    eventos = eventos_visiveis(usuario, Evento.objects.filter(status__in=ABERTOS), "bilheteria")
     lista = [s for s in Sessao.objects.filter(evento_local__evento__in=eventos, ativa=True)
              .select_related("evento_local__evento", "evento_local__local").order_by("inicio") if fim_da_venda(s) > agora]
     for s in lista:
@@ -248,11 +248,11 @@ def vendas(sessao, operador=None):
 def pode_desfazer(pedido, usuario, agora):
     """Corrigir erro de registro: Administrador e Produtor até o fim da venda; quem vendeu, por 15 minutos."""
     from contas.models import Perfil
-    from contas.permissoes import perfil_de
+    from contas.permissoes import perfis_de
 
     if pedido.origem != Pedido.Origem.BILHETERIA or pedido.situacao != Pedido.Situacao.CONFIRMADO:
         return False
-    if perfil_de(usuario) in (Perfil.ADMINISTRADOR, Perfil.PRODUTOR):
+    if perfis_de(usuario) & {Perfil.ADMINISTRADOR, Perfil.PRODUTOR}:
         return True
     return pedido.emitido_por_id == usuario.pk and agora - pedido.confirmado_em <= DESFAZER_EM
 

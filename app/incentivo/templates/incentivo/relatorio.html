@@ -85,7 +85,7 @@
     <p class="rotulo">Registrar medida</p>
     <div class="grade-2">
       <div class="campo"><label for="tipo">Tipo</label><select id="tipo" name="tipo">{% for v, rt in tipos_medida %}<option value="{{ v }}" {% if medida.tipo == v %}selected{% endif %}>{{ rt }}</option>{% endfor %}</select></div>
-      <div class="campo"><label for="sessao-medida">Sessão</label><select id="sessao-medida" name="sessao"><option value="">Todas as sessões</option>{% for s in todas_sessoes %}<option value="{{ s.pk }}" {% if medida.sessao == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.inicio|date:"d/m/Y H:i" }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="sessao-medida">Sessão</label><select id="sessao-medida" name="sessao" data-combobox data-placeholder="Pesquisar data ou horário"><option value="">Todas as sessões</option>{% for s in todas_sessoes %}<option value="{{ s.pk }}" {% if medida.sessao == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.inicio|date:"d/m/Y H:i" }}</option>{% endfor %}</select></div>
     </div>
     <div class="campo"><label for="descricao">Descrição *</label><input id="descricao" name="descricao" value="{{ medida.descricao }}" maxlength="300" placeholder="Ex.: intérprete de Libras, audiodescrição, transporte gratuito para escolas" {% if erros.descricao %}aria-invalid="true"{% endif %}>
       {% if erros.descricao %}<p class="erro">{{ erros.descricao }}</p>{% endif %}</div>

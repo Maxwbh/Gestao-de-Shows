@@ -46,7 +46,12 @@
     <textarea id="corpo" name="corpo" rows="14" {% if erros.corpo or erros.variaveis %}aria-invalid="true"{% endif %}>{{ corpo }}</textarea>
     {% if erros.corpo %}<p class="erro">{{ erros.corpo }}</p>{% else %}<small class="apoio">Texto simples. Use as variáveis entre chaves, como {nome}.</small>{% endif %}</div>
   {% if not modelo.sistema %}
-  <label class="opcao"><input type="checkbox" name="ativo" value="1" {% if modelo.ativo %}checked{% endif %}> Ativo (aparece para escolher nos e-mails automáticos)</label>
+  <div class="campo campo-situacao">
+    <span class="rotulo" id="modelo-situacao">Situação</span>
+    <label class="switch"><input type="checkbox" role="switch" name="ativo" value="1" aria-labelledby="modelo-situacao modelo-situacao-texto" aria-describedby="modelo-situacao-ajuda" {% if modelo.ativo %}checked{% endif %} data-switch>
+      <span class="switch-trilho" aria-hidden="true"></span><span id="modelo-situacao-texto" data-switch-texto data-ligado="Ativo" data-desligado="Inativo">{% if modelo.ativo %}Ativo{% else %}Inativo{% endif %}</span></label>
+    <p class="apoio" id="modelo-situacao-ajuda">Ativo aparece para escolher nos e-mails automáticos.</p>
+  </div>
   {% endif %}
   <div class="acoes">
     <span class="linha-botoes">

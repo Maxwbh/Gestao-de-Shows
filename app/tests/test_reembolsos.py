@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from configuracoes.models import RegrasVenda
-from contas.models import MembroEquipe, Perfil, Usuario
+from contas.models import AcessoEspetaculo, MembroEquipe, Perfil, Usuario
 from cupons.models import Cupom, UsoCupom
 from eventos.models import Evento, JanelaVenda, Sessao
 from financeiro import reembolsos as rb
@@ -43,7 +43,7 @@ class ComPedidoPago(Pago):
 
     def equipe(self, perfil, email):
         u = Usuario.objects.create_user(email, SENHA, nome=f"Equipe {perfil}")
-        MembroEquipe.objects.create(usuario=u, perfil=perfil)
+        MembroEquipe.objects.create(usuario=u, perfis=[perfil])
         return u
 
 
@@ -218,7 +218,7 @@ class PainelDeReembolsos(ComPedidoPago):
         self.assertContains(self.client.get(self.url("reembolsos") + "?q=ninguem-com-esse-nome"), "Pendentes (0)")
         # Produtor tem abrangência Sistema (A1): um vínculo antigo com outro evento não esconde nada.
         antigo = self.equipe(Perfil.PRODUTOR, "antigo@exemplo.test")
-        antigo.membro_equipe.eventos_permitidos.set([outro])
+        AcessoEspetaculo.objects.create(membro=antigo.membro_equipe, evento=outro, perfil=Perfil.PORTARIA)
         self.client.force_login(antigo)
         tela = self.client.get(self.url("reembolsos"))
         self.assertContains(tela, "Pendentes (1)")

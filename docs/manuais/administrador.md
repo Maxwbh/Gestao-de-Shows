@@ -9,7 +9,7 @@ Use **Cadastros** para atender compradores, manter locais e entidades e preparar
 | Conferir endereço e capacidade | [Locais](#locais) |
 | Cadastrar uma escola ou instituição | [Entidades](#entidades) |
 | Alterar uma mensagem automática | [Modelos de e-mail](#modelos-de-e-mail) |
-| Cadastrar um usuário ou suspender o acesso | [Usuários](#5-usuários) |
+| Cadastrar um usuário, somar perfis ou inativar o acesso | [Usuários](#5-usuários) |
 | Resolver uma pendência de recebimento | [Conta de recebimento](#4-conta-de-recebimento) |
 
 Para montar um evento, consulte o [manual do Produtor](produtor.md). Para conferir recebimentos e reembolsos, veja o [manual do Financeiro](financeiro.md).
@@ -105,7 +105,7 @@ Em **Configurações › Usuários**, a lista mostra **Nome e e-mail**, **Perfil
 
 Busque por nome ou e-mail e filtre por perfil e situação. Depois de salvar, a tela volta para a mesma busca e destaca a pessoa alterada.
 
-### Qual perfil escolher?
+### Quais perfis escolher?
 
 | Se a pessoa precisa… | Escolha | Abrangência | Tela inicial |
 |---|---|---|---|
@@ -115,38 +115,43 @@ Busque por nome ou e-mail e filtre por perfil e situação. Depois de salvar, a 
 | Validar ingressos e registrar entradas | **Portaria** | Espetáculos vinculados | Check-in |
 | Registrar vendas presenciais | **Bilheteria** | Espetáculos vinculados | Bilheteria |
 
-Com abrangência **Sistema**, a pessoa atua em todos os espetáculos, dentro das funções do perfil. A escolha de um evento num relatório é só um filtro. **Portaria** e **Bilheteria** só veem e operam os espetáculos marcados, inclusive quando abrem um endereço direto. O comprador não aparece aqui: quem compra cria a conta no site.
+Os perfis **somam**: escolha quantos a pessoa precisar. Exemplo: **Financeiro** no sistema e **Portaria** em 2 espetáculos. Não há troca de perfil: o menu mostra tudo o que os perfis somados permitem.
+
+Com abrangência **Sistema**, a pessoa atua em todos os espetáculos, dentro das funções do perfil. A escolha de um evento num relatório é só um filtro. **Portaria** e **Bilheteria** só veem e operam os espetáculos autorizados em **Permissões por espetáculo**, inclusive quando abrem um endereço direto. O comprador não aparece aqui: quem compra cria a conta no site.
 
 ### Cadastrar um usuário
 
-1. Clique em **Novo usuário** e informe nome e e-mail.
-2. Escolha o perfil.
-3. Para **Portaria** ou **Bilheteria**, marque os espetáculos permitidos. Com muitos espetáculos, use **Pesquisar espetáculos pelo nome**; as escolhas ficam guardadas durante a pesquisa. Para os outros três perfis, o campo some e basta salvar.
-4. Confira **Acesso que será salvo** (por exemplo, `Eva Martins · Portaria · Festival Expressar`) e clique em **Salvar usuário**.
+1. Clique em **Novo usuário**. Em **Dados pessoais**, informe nome completo e e-mail. O telefone é opcional: é um contato interno, só o Administrador vê. Deixe **Situação** em **Ativo**.
+2. Em **Acesso ao sistema**, abra **Perfis de acesso** e escolha um ou mais perfis. Cada um vira uma etiqueta; o **×** tira o perfil.
+3. Com **Portaria** ou **Bilheteria**, aparece **Permissões por espetáculo**. Pesquise o espetáculo, clique em **＋ Adicionar** e marque as colunas (só aparecem as dos perfis escolhidos). A lixeira tira a linha.
+4. Confira **Acesso que será salvo** (por exemplo, `Marina Alves · Financeiro (todos os espetáculos) · Portaria em Mostra de Dança`) e clique em **Salvar usuário**.
 
-Sem espetáculo marcado para Portaria ou Bilheteria, a tela mostra **Selecione pelo menos um espetáculo.** e nada é salvo. Se algo faltar, um resumo no topo lista os campos com erro, com link para cada um, e o que já foi preenchido continua no formulário.
+Cada perfil operacional precisa de pelo menos um espetáculo marcado na sua coluna: sem isso, a tela mostra **Marque pelo menos um espetáculo na coluna Portaria** (ou Bilheteria) e nada é salvo. Se algo faltar, um resumo no topo lista os campos com erro, com link para cada um, e o que já foi preenchido continua no formulário.
 
 Quem ainda não tem conta recebe um e-mail com o link para **criar a senha**, válido por 7 dias. O cadastro não depende desse e-mail. Se ele não sair, a tela avisa; use **Enviar link de primeiro acesso** na ficha, ou peça para a pessoa usar **Esqueci minha senha** na tela de entrada.
 
 Se o e-mail já for de alguém da equipe, a mensagem leva à ficha dessa pessoa. Se for de um comprador do site, a tela pede para confirmar em **Associar perfil à conta**. A pessoa continua entrando com a senha que já usa, e compras, ingressos e dados pessoais ficam como estão.
 
-![Novo usuário da Bilheteria com um espetáculo selecionado](../imagens/manuais/ADM-74-novo-usuario.png)
+![Novo usuário com Financeiro e Bilheteria e um espetáculo autorizado](../imagens/manuais/ADM-74-novo-usuario.png)
 
-### Alterar, suspender ou reativar
+### Alterar, liberar, inativar ou reativar
 
-| O que fazer | Na lista, clique em **Editar** e… |
+Na lista, o menu **⋮** de cada pessoa tem **Editar usuário**, **Gerenciar acessos**, **Liberar espetáculo**, **Redefinir senha**, **Desativar usuário** (ou **Reativar usuário**) e **Consultar histórico**.
+
+| O que fazer | Como |
 |---|---|
-| Trocar o perfil ou os espetáculos | Ajuste e clique em **Salvar alterações**. A mudança vale no próximo clique. Se não for possível salvar, o acesso anterior continua. |
-| Trocar um perfil de sistema por Portaria ou Bilheteria | Marque pelo menos um espetáculo antes de salvar. |
-| Trocar Portaria ou Bilheteria por um perfil de sistema | A tela avisa que os vínculos com espetáculos vão sair. Depois de salvar, a pessoa atua em todos os espetáculos. |
-| Suspender | Use **Suspender acesso**, numa área separada da ficha. O histórico fica preservado. |
-| Reativar | Use **Reativar acesso**. Portaria e Bilheteria só voltam com pelo menos um espetáculo válido: marque e salve antes. |
+| Somar ou tirar perfis, mudar permissões | **Editar usuário**, ajuste e **Salvar alterações**. Vale no próximo clique. Somar um perfil não mexe nas permissões que já existem. |
+| Tirar Portaria ou Bilheteria | A tela avisa quantas permissões por espetáculo foram revogadas. |
+| Liberar mais um espetáculo, sem abrir a ficha | **Liberar espetáculo**: escolha o espetáculo (e o perfil, se a pessoa tiver Portaria e Bilheteria) numa janela compacta. |
+| Inativar | Desligue **Situação** na ficha ou use **Desativar usuário**. O histórico fica preservado. |
+| Reativar | Ligue **Situação** ou use **Reativar usuário**. Quem tem Portaria ou Bilheteria só volta com pelo menos um espetáculo válido. |
+| Senha | **Redefinir senha** manda o link por e-mail; quem nunca entrou recebe o link de primeiro acesso. |
 
-O histórico e o último acesso ficam em **Histórico e último acesso**. Um vínculo com espetáculo cancelado aparece como aviso e sai ao salvar. Se a pessoa não tiver nenhum espetáculo válido, a lista mostra **Sem espetáculo válido** e ela fica sem acesso até você regularizar.
+O **Histórico** da ficha mostra cada concessão e revogação, com quem fez e quando, e o último acesso. Uma permissão com espetáculo cancelado aparece como aviso e sai ao salvar. Se faltar espetáculo válido, a lista mostra **Nenhum espetáculo na Portaria** (ou Bilheteria) e a pessoa fica sem essa operação até você regularizar.
 
-A Portaria também aparece na **equipe da portaria** de cada evento. Ao marcar um espetáculo aqui, a pessoa entra nessa equipe e pode trabalhar até 24 h depois da última sessão. Se o Produtor revogar a pessoa na aba Portaria do evento, o vínculo também sai. Veja o [manual do Produtor](produtor.md#10-portaria-do-evento).
+A Portaria também aparece na **equipe da portaria** de cada evento. Ao marcar um espetáculo na coluna Portaria, a pessoa entra nessa equipe e pode trabalhar até 24 h depois da última sessão. Se o Produtor revogar a pessoa na aba Portaria do evento, a permissão também sai. Veja o [manual do Produtor](produtor.md#10-portaria-do-evento).
 
-Mantenha pelo menos um Administrador ativo.
+Mantenha pelo menos um Administrador ativo: o último não pode ser inativado nem perder o perfil Administrador, mas pode somar outros.
 
 **Links de convite antigos** não dão mais acesso: a tela explica que o acesso agora é cadastrado pelo administrador.
 
@@ -208,7 +213,7 @@ Na tela do evento incentivado aparece a versão da regra que ele segue. Se a reg
 ## 10. Boas práticas
 
 - Dê a cada pessoa o perfil mínimo para o trabalho dela. A Portaria não precisa ver o Financeiro.
-- Quando alguém sai da equipe, suspenda o acesso no mesmo dia.
+- Quando alguém sai da equipe, inative o acesso no mesmo dia.
 - Teste a conta de recebimento depois de qualquer mudança no banco.
 - Leia a política na prévia antes de publicar: o comprador aceita exatamente aquele texto.
 - Dúvidas comuns: [FAQ](faq.md#administrador).

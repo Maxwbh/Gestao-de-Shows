@@ -978,3 +978,85 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
 .bloco-formulario { max-width: 960px; }
 .titulo-grupo { font-size: 1.1rem; margin: 0 0 12px; }
 .opcoes-perfil > legend, [data-campo-espetaculos] > legend { font-family: var(--ms-font-display); font-size: 1.1rem; font-weight: 700; }
+
+/* Componentes do Design System (revisão de UX, 22/12/2026): combobox, switch, menu de ações, janela. */
+.combobox { position: relative; min-width: 0; }
+.combobox-campo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; padding: 4px 40px 4px 8px;
+  border: 1px solid var(--ms-linha); border-radius: 8px; background: var(--ms-branco); cursor: text; position: relative; }
+.combobox-campo:focus-within { outline: 3px solid var(--ms-foco); outline-offset: 2px; }
+.combobox-etiquetas { display: contents; }
+.combobox .combobox-entrada { flex: 1 1 120px; min-width: 80px; width: 0; min-height: 34px; border: 0; padding: 4px; background: transparent; }
+.combobox .combobox-entrada:focus, .combobox .combobox-entrada:focus-visible { outline: none; }
+.combobox-seta { position: absolute; right: 12px; top: 50%; width: 10px; height: 10px; margin-top: -7px; cursor: pointer;
+  border-right: 2px solid var(--ms-apoio); border-bottom: 2px solid var(--ms-apoio); transform: rotate(45deg); }
+.combobox.aberto .combobox-seta { transform: rotate(225deg); margin-top: -2px; }
+.combobox-etiqueta { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border-radius: 999px;
+  background: #e8efff; color: var(--ms-tinta); font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.combobox-tirar { border: 0; background: transparent; color: var(--ms-apoio); font-size: 1.1rem; line-height: 1; width: 26px; height: 26px;
+  border-radius: 50%; cursor: pointer; padding: 0; }
+.combobox-tirar:hover { background: #d4e0ff; color: var(--ms-tinta); }
+.combobox-lista { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); max-height: 280px; overflow-y: auto; margin: 0;
+  padding: 4px; list-style: none; background: var(--ms-branco); border: 1px solid var(--ms-linha); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .12); }
+.combobox-lista [role=option] { display: flex; flex-direction: column; padding: 8px 10px 8px 34px; border-radius: 6px; cursor: pointer; position: relative; }
+.combobox-lista [role=option] small { color: var(--ms-apoio); font-size: .8125rem; }
+.combobox-lista [role=option].ativa, .combobox-lista [role=option]:hover { background: var(--ms-nevoa); }
+.combobox-lista [role=option][aria-selected=true] { font-weight: 600; }
+.combobox-lista [role=option][aria-selected=true]::before { content: ""; position: absolute; left: 12px; top: 14px; width: 10px; height: 6px;
+  border-left: 2px solid var(--ms-acao); border-bottom: 2px solid var(--ms-acao); transform: rotate(-45deg); }
+.combobox-lista [role=option][aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.combobox-vazio { padding: 8px 10px; color: var(--ms-apoio); }
+.campo .combobox { max-width: 640px; }
+.campo-perfis .combobox { max-width: 720px; }
+
+.switch { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 600; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch-trilho { width: 44px; height: 24px; border-radius: 999px; background: var(--ms-linha); position: relative; transition: background .15s; flex: none; }
+.switch-trilho::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ms-branco);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; }
+.switch input:checked + .switch-trilho { background: var(--ms-sucesso); }
+.switch input:checked + .switch-trilho::after { transform: translateX(20px); }
+.switch input:focus-visible + .switch-trilho { outline: 3px solid var(--ms-foco); outline-offset: 2px; }
+.switch input:disabled + .switch-trilho { opacity: .6; }
+.campo-situacao { flex: 0 1 220px; }
+.campo .rotulo { display: block; font-size: .875rem; font-weight: 600; margin-bottom: var(--rotulo-gap); }
+.valor-fixo { margin: 0; min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: var(--ms-nevoa); overflow-wrap: anywhere; }
+
+.permissoes-espetaculo { margin-top: var(--grupo-gap); }
+.adicionar-espetaculo { align-items: flex-end; }
+.adicionar-espetaculo .campo-acao { flex: 0 0 auto; }
+.adicionar-espetaculo .campo-acao button { min-height: 44px; }
+.tabela-permissoes th[data-coluna], .tabela-permissoes td[data-coluna] { text-align: center; width: 120px; }
+.tabela-permissoes td[data-coluna] input { width: 22px; height: 22px; }
+.tabela-permissoes tbody th { font-weight: 600; text-align: left; background: transparent; color: var(--ms-tinta); }
+.adicionar-espetaculo .campo-largo { flex: 1 1 320px; }
+.adicionar-espetaculo .combobox { max-width: none; }
+.botao-icone { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid transparent;
+  border-radius: 8px; background: transparent; color: var(--ms-apoio); cursor: pointer; }
+.botao-icone:hover { color: var(--ms-erro); border-color: var(--ms-linha); background: var(--ms-branco); }
+
+.celula-menu { width: 56px; text-align: right; }
+.menu-acoes { position: relative; display: inline-block; }
+.menu-acoes > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+  border-radius: 8px; cursor: pointer; color: var(--ms-tinta); }
+.menu-acoes > summary::-webkit-details-marker { display: none; }
+.menu-acoes > summary:hover, .menu-acoes[open] > summary { background: var(--ms-nevoa); }
+.menu-acoes-itens { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 220px; padding: 6px; display: grid;
+  background: var(--ms-branco); border: 1px solid var(--ms-linha); border-radius: 8px; box-shadow: 0 8px 24px rgba(15, 23, 42, .14); text-align: left; }
+.menu-acoes-itens form { display: contents; }
+.menu-acoes-itens a, .menu-acoes-itens button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px; background: none;
+  color: var(--ms-tinta); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.menu-acoes-itens a:hover, .menu-acoes-itens button:hover, .menu-acoes-itens :focus-visible { background: var(--ms-nevoa); }
+.menu-acoes-itens .perigo { color: var(--ms-erro); }
+.tabela-equipe .tabela-rolagem, .tabela-rolagem:has(.menu-acoes[open]) { overflow: visible; }
+
+.janela { width: min(520px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 12px; box-shadow: 0 16px 48px rgba(15, 23, 42, .25); overflow: visible; }
+.janela::backdrop { background: rgba(15, 23, 42, .45); }
+.janela h2 { margin-top: 0; }
+.bloco-compacto { max-width: 560px; }
+.lista-historico { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+.lista-historico li { padding-bottom: 10px; border-bottom: 1px solid var(--ms-linha); }
+.tabela-permissoes th, .tabela-permissoes td { vertical-align: middle; }
+.filtro-sessao .combobox { flex: 1 1 360px; max-width: 460px; }
+.filtros-participantes .combobox { min-width: 220px; }
+.combobox [hidden] { display: none; }

@@ -17,7 +17,7 @@
   </div>
   <div class="campo">
     <label for="evento">Evento</label>
-    <select id="evento" name="evento">
+    <select id="evento" name="evento" data-combobox data-placeholder="Todos os eventos">
       <option value="">Todos</option>
       {% for e in eventos %}<option value="{{ e.pk }}" {% if evento == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.nome }}</option>{% endfor %}
     </select>

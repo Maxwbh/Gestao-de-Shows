@@ -29,6 +29,12 @@
     {% if pode_financeiro %}<a href="{% url 'financeiro:conciliacao' %}" {% if menu == "conciliacao" %}aria-current="page"{% endif %}>{% include "icones/circle-check.html" %}Conciliação</a>{% endif %}
     {% if pode_financeiro %}<a href="{% url 'financeiro:chargebacks' %}" {% if menu == "chargebacks" %}aria-current="page"{% endif %}>{% include "icones/circle-alert.html" %}Chargebacks</a>{% endif %}
     {% endif %}
+    {% if not pode_eventos %}{% if pode_checkin or pode_bilheteria %}
+    {# Perfis somados (ex.: Financeiro e Portaria): a operação aparece sem trocar de perfil. #}
+    <p class="menu-titulo">Operação</p>
+    {% if pode_checkin %}<a href="{% url 'portaria:lista' %}">{% include "icones/scan-line.html" %}Portaria</a>{% endif %}
+    {% if pode_bilheteria %}<a href="{% url 'bilheteria:lista' %}">{% include "icones/ticket.html" %}Bilheteria</a>{% endif %}
+    {% endif %}{% endif %}
     <p class="menu-titulo">Cadastros</p>
     {% if pode_reembolsos %}<a href="{% url 'cadastros:clientes' %}" {% if menu == "clientes" %}aria-current="page"{% endif %}>{% include "icones/user-search.html" %}Clientes e pedidos</a>{% endif %}
     {% if pode_eventos %}
@@ -53,4 +59,5 @@
   </section>
 </div>
 <script src="{% static 'painel.js' %}" defer></script>
+<script src="{% static 'combobox.js' %}" defer></script>
 {% endblock %}

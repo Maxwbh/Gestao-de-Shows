@@ -29,10 +29,16 @@ class DoisEspetaculos(Comprador):
         self.publicar(self.b)
         self.client.force_login(self.adm)
 
-    def cadastrar(self, email, perfil, eventos=()):
+    def cadastrar(self, email, perfil, eventos=(), **colunas):
+        """perfil pode ser um ou vários ("financeiro,portaria"); eventos vão na coluna de cada perfil operacional."""
+        perfis = perfil.split(",")
+        marcas = {p: [e.pk for e in eventos] for p in perfis if p in ("portaria", "bilheteria")}
+        marcas |= {p: [e.pk for e in lista] for p, lista in colunas.items()}
+        linhas = sorted({pk for lista in marcas.values() for pk in lista})
         r = self.client.post(reverse("configuracoes:equipe_novo"), {
-            "nome": email.split("@")[0], "email": email, "perfil": perfil, "eventos": [e.pk for e in eventos]})
+            "nome": email.split("@")[0], "email": email, "perfis": perfis, "ativo": "1", "linha": linhas, **marcas})
         self.assertEqual(r.status_code, 302, r.content.decode()[:500])
+        self.client.get(r.url)  # consome o aviso de "Usuário cadastrado" (cita os espetáculos)
         return MembroEquipe.objects.get(usuario__email=email).usuario
 
 
@@ -96,7 +102,7 @@ class Operadores(DoisEspetaculos):
         eva = self.cadastrar("eva@expressar.test", "portaria", [self.e, self.b])
         self.assertEqual(AcessoPortaria.objects.filter(usuario=eva, revogado_em__isnull=True).count(), 2)
         self.client.post(reverse("configuracoes:equipe_membro", args=[eva.membro_equipe.pk]),
-                         {"acao": "salvar", "perfil": "portaria", "eventos": [self.b.pk]})
+                         {"acao": "salvar", "perfis": ["portaria"], "ativo": "1", "linha": [self.b.pk], "portaria": [self.b.pk]})
         ativos = AcessoPortaria.objects.filter(usuario=eva, revogado_em__isnull=True)
         self.assertEqual([a.evento for a in ativos], [self.b])
 
@@ -115,3 +121,34 @@ class Operadores(DoisEspetaculos):
         self.client.force_login(caio)
         self.assertNotContains(self.client.get(reverse("bilheteria:lista")), "Festival Expressar 2026")
         self.assertEqual(self.client.get(reverse("bilheteria:vender", args=[self.sessao.pk])).status_code, 404)
+
+
+class PerfisSomados(DoisEspetaculos):
+    """Regra de 22/12/2026: perfis cumulativos, cada um na sua abrangência."""
+
+    def test_financeiro_no_sistema_e_portaria_so_em_a(self):
+        marina = self.cadastrar("marina@expressar.test", "financeiro,portaria", [self.e])
+        self.client.force_login(marina)
+        for e in (self.e, self.b):  # Financeiro: os dois espetáculos
+            self.assertEqual(self.client.get(reverse("financeiro:recebimentos"), {"evento": e.pk}).status_code, 200)
+        self.assertEqual(self.client.get(reverse("portaria:sessao", args=[self.e.pk])).status_code, 200)
+        recusa = self.client.get(reverse("portaria:sessao", args=[self.b.pk]))  # Portaria: só A, apesar do Financeiro
+        self.assertContains(recusa, "Você não está vinculado a este espetáculo", status_code=403)
+        lista = self.client.get(reverse("portaria:lista"), follow=True)
+        self.assertContains(lista, "Festival Expressar 2026")
+        self.assertNotContains(lista, "Mostra de Inverno")
+        self.assertEqual(self.client.get(reverse("eventos:lista")).status_code, 403)  # nada de Produtor
+        menu = self.client.get(reverse("financeiro:recebimentos")).content.decode()
+        self.assertIn(reverse("portaria:lista"), menu)  # os dois menus, sem trocar de perfil
+
+    def test_portaria_em_a_e_bilheteria_em_b(self):
+        lia = self.cadastrar("lia@expressar.test", "portaria,bilheteria", portaria=[self.e], bilheteria=[self.b])
+        self.client.force_login(lia)
+        vendas = self.client.get(reverse("bilheteria:lista"))
+        self.assertContains(vendas, "Mostra de Inverno")
+        self.assertNotContains(vendas, "Festival Expressar 2026")
+        self.assertEqual(self.client.get(reverse("bilheteria:vender", args=[self.sessao.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("bilheteria:vender", args=[self.sessao_b.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("portaria:sessao", args=[self.e.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("portaria:sessao", args=[self.b.pk])).status_code, 403)
+        self.assertEqual([a.evento for a in AcessoPortaria.objects.filter(usuario=lia)], [self.e])

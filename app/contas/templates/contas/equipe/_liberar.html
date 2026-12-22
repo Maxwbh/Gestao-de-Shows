@@ -1,0 +1,30 @@
+<form method="post" action="{% url 'configuracoes:equipe_liberar' membro.pk %}" class="form-liberar" data-envio-unico>
+  {% csrf_token %}
+  <h2 id="liberar-titulo">Liberar espetáculo</h2>
+  <p class="apoio">{{ membro.usuario.nome }}. As permissões que já existem continuam.</p>
+  {% if perfis %}
+  <div class="campo">
+    <label for="liberar-evento">Espetáculo *</label>
+    <select id="liberar-evento" name="evento" data-combobox data-placeholder="Pesquisar e selecionar espetáculo" {% if erro %}aria-invalid="true" aria-describedby="liberar-erro"{% endif %}>
+      <option value="">Pesquisar e selecionar espetáculo</option>
+      {% for e in eventos %}<option value="{{ e.pk }}" {% if escolhido == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.nome }}</option>{% endfor %}
+    </select>
+  </div>
+  {% if perfis|length > 1 %}
+  <fieldset class="grupo">
+    <legend>Em qual perfil *</legend>
+    {% for p in perfis %}<label class="opcao"><input type="radio" name="perfil" value="{{ p.value }}" {% if forloop.first %}checked{% endif %}> {{ p.label }}</label>{% endfor %}
+  </fieldset>
+  {% else %}
+  <p class="apoio">Perfil: <strong>{{ perfis.0.label }}</strong></p>
+  {% endif %}
+  {% if erro %}<p class="erro" id="liberar-erro" role="alert">{{ erro }}</p>{% endif %}
+  <div class="acoes">
+    <a class="botao-secundario" href="{{ volta }}" data-fechar-janela>Cancelar</a>
+    <button class="botao">Liberar espetáculo</button>
+  </div>
+  {% else %}
+  <p>{{ membro.usuario.nome }} não tem Portaria nem Bilheteria. Os perfis de sistema já valem para todos os espetáculos; para dar Portaria ou Bilheteria, use <a href="{% url 'configuracoes:equipe_membro' membro.pk %}#perfis-campo">Gerenciar acessos</a>.</p>
+  <div class="acoes"><a class="botao-secundario" href="{{ volta }}" data-fechar-janela>Fechar</a></div>
+  {% endif %}
+</form>

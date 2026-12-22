@@ -35,10 +35,13 @@
   <section class="cartao-secao">
     <h2>Banco</h2>
     <p class="apoio">Só bancos com API na Cobranca-API (conexão online com o banco). O mesmo banco e a mesma credencial servem para Pix e cartão.</p>
-    <fieldset class="opcoes"><legend class="oculto">Banco</legend>
-      {% for valor, rotulo in bancos %}<label class="pilula"><input type="radio" name="banco" value="{{ valor }}" {% if dados.banco == valor %}checked{% endif %}> {{ rotulo }}{% if valor == "c6" %} · com cartão{% endif %}</label>{% endfor %}
-    </fieldset>
-    {% if erros.banco %}<p class="erro">{{ erros.banco }}</p>{% endif %}
+    <div class="campo">
+      <label for="banco">Banco *</label>
+      <select id="banco" name="banco" data-combobox data-placeholder="Pesquisar banco" {% if erros.banco %}aria-invalid="true" aria-describedby="banco-erro"{% endif %}>
+        {% for valor, rotulo in bancos %}<option value="{{ valor }}" {% if dados.banco == valor %}selected{% endif %}{% if valor == "c6" %} data-descricao="Pix e cartão"{% else %} data-descricao="Só Pix"{% endif %}>{{ rotulo }}</option>{% endfor %}
+      </select>
+      {% if erros.banco %}<p class="erro" id="banco-erro">{{ erros.banco }}</p>{% endif %}
+    </div>
     {% if dados.banco != "c6" %}<p class="aviso">Cartão só disponível no C6: com este banco, o cartão fica desligado.</p>{% endif %}
     <h3>Dados da conta</h3>
     <div class="linha-campos">

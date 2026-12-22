@@ -10,7 +10,7 @@ from datetime import timedelta
 from django.db import transaction
 from django.db.models import Count
 
-from contas.models import MembroEquipe, Perfil, Usuario
+from contas.models import AcessoEspetaculo, MembroEquipe, Perfil, Usuario
 from pedidos.models import Ingresso
 
 from .models import AcessoPortaria, Entrada, Ocorrencia
@@ -47,7 +47,7 @@ def acessos(evento, sessoes, agora):
 def disponiveis(evento):
     """Membros ativos com perfil Portaria que ainda não têm acesso ativo a este evento."""
     ja = AcessoPortaria.objects.filter(evento=evento, revogado_em__isnull=True).values("usuario")
-    ids = MembroEquipe.objects.filter(perfil=Perfil.PORTARIA, situacao=MembroEquipe.Situacao.ATIVO).values("usuario")
+    ids = MembroEquipe.objects.filter(perfis__contains=[Perfil.PORTARIA], situacao=MembroEquipe.Situacao.ATIVO).values("usuario")
     return Usuario.objects.filter(pk__in=ids, is_active=True).exclude(pk__in=ja).order_by("nome")
 
 
@@ -68,7 +68,8 @@ def adicionar(evento, sessoes, usuario_id, portao, por, agora):
     acesso.valido_ate, acesso.portao, acesso.revogado_em, acesso.revogado_por = fim, portao, None, None
     acesso.save()
     # O vínculo da pessoa com o espetáculo (A1) acompanha a equipe da portaria do evento.
-    MembroEquipe.objects.get(usuario=usuario).eventos_permitidos.add(evento)
+    AcessoEspetaculo.objects.get_or_create(membro=MembroEquipe.objects.get(usuario=usuario), evento=evento,
+                                           perfil=Perfil.PORTARIA, defaults={"concedido_por": por})
     publicacao.auditar(por, "portaria.adicionar", evento, {"usuario": usuario.email, "valido_ate": fim.isoformat()})
     return acesso
 
@@ -83,9 +84,7 @@ def revogar(evento, acesso_id, por, agora):
         raise AcessoRecusado("Este acesso já foi revogado.")
     acesso.revogado_em, acesso.revogado_por = agora, por
     acesso.save(update_fields=["revogado_em", "revogado_por", "atualizado_em"])
-    membro = MembroEquipe.objects.filter(usuario=acesso.usuario, perfil=Perfil.PORTARIA).first()
-    if membro:
-        membro.eventos_permitidos.remove(evento)
+    AcessoEspetaculo.objects.filter(membro__usuario=acesso.usuario, evento=evento, perfil=Perfil.PORTARIA).delete()
     publicacao.auditar(por, "portaria.revogar", evento, {"usuario": acesso.usuario.email})
     return acesso
 
