@@ -77,10 +77,16 @@ def carrinho(request):
             cart.remover_item(c, acao.removeprefix("remover-"))
             messages.success(request, "Ingresso removido.")
         elif acao.startswith("tirar-cupom-"):
-            cart.remover_cupom(c, acao.removeprefix("tirar-cupom-"))
-            messages.success(request, "Cupom removido.")
-        elif acao == "cupom":
-            codigo = request.POST.get("codigo", "").strip()
+            codigo = acao.removeprefix("tirar-cupom-")
+            n = cart.remover_cupom(c, codigo)
+            messages.success(request, f"Cupom {codigo.upper()} removido do pedido ({n} ingresso{'s' if n != 1 else ''}).")
+        elif acao.startswith("tirar-do-ingresso-"):
+            if cart.remover_cupom_do_ingresso(c, acao.removeprefix("tirar-do-ingresso-")):
+                messages.success(request, "Desconto removido deste ingresso. Ele fica sem cupom até você aplicar de novo nele.")
+        elif acao == "cupom" or acao.startswith("cupom-no-"):
+            item_pk = acao.removeprefix("cupom-no-") if acao.startswith("cupom-no-") else None
+            codigo = (request.POST.get(f"codigo-{item_pk}") if item_pk else None) or request.POST.get("codigo", "")
+            codigo = codigo.strip()
             if not request.user.is_authenticated:
                 request.session["codigo_cupom"] = codigo
                 return _login(request, "cupom", reverse("pedidos:carrinho"))
@@ -88,9 +94,11 @@ def carrinho(request):
             if not codigo:
                 request.session["cupom_erro"] = ["", "Informe o código do cupom."]
             else:
-                n, motivo = cart.aplicar_codigo(c, codigo, request.user, agora)
+                n, motivo = cart.aplicar_codigo(c, codigo, request.user, agora, item_pk=item_pk)
                 if motivo:
-                    request.session["cupom_erro"] = [codigo, f"{motivo}."]
+                    request.session["cupom_erro"] = [codigo, f"{motivo}.", item_pk or ""]
+                elif item_pk:
+                    messages.success(request, f"Cupom {codigo.upper()} aplicado neste ingresso.")
                 else:
                     messages.success(request, f"Cupom {codigo.upper()} aplicado a {n} ingresso{'s' if n > 1 else ''}.")
         elif acao == "continuar":
@@ -104,7 +112,8 @@ def carrinho(request):
                 return redirect("pedidos:participantes", numero=pedido.numero)
         return redirect("pedidos:carrinho")
     codigo = request.session.pop("codigo_cupom", "") if request.user.is_authenticated else ""
-    digitado, erro_cupom = request.session.pop("cupom_erro", ["", ""])
+    digitado, erro_cupom, *resto = request.session.pop("cupom_erro", ["", ""])
+    erro_no_item = int(resto[0]) if resto and str(resto[0]).isdecimal() else None
     if codigo and c is not None and c.itens.exists():
         # Voltou da tela de acesso com o código guardado: valida e aplica já (APP-22).
         n, motivo = cart.aplicar_codigo(c, codigo, request.user, agora)
@@ -119,7 +128,9 @@ def carrinho(request):
     abertos = Pedido.objects.filter(comprador=request.user, situacao__in=compra.ABERTOS).order_by("-criado_em") \
         if request.user.is_authenticated else []
     return render(request, "pedidos/carrinho.html", {
-        "resumo": cart.resumo(c, request.user, agora), "codigo": codigo or digitado, "erro_cupom": erro_cupom, "passo": 1, "passos": PASSOS,
+        "resumo": cart.resumo(c, request.user, agora), "codigo": "" if erro_no_item else (codigo or digitado),
+        "erro_cupom": "" if erro_no_item else erro_cupom, "erro_no_item": erro_no_item, "erro_item_texto": erro_cupom,
+        "digitado_item": digitado, "passo": 1, "passos": PASSOS,
         "abertos": abertos, "confirmar_email": request.user.is_authenticated and request.user.email_confirmado_em is None,
     })
 

@@ -9,7 +9,7 @@ Use **Cadastros** para atender compradores, manter locais e entidades e preparar
 | Conferir endereço e capacidade | [Locais](#locais) |
 | Cadastrar uma escola ou instituição | [Entidades](#entidades) |
 | Alterar uma mensagem automática | [Modelos de e-mail](#modelos-de-e-mail) |
-| Convidar alguém ou suspender o acesso | [Equipe](#5-equipe) |
+| Cadastrar um usuário ou suspender o acesso | [Usuários](#5-usuários) |
 | Resolver uma pendência de recebimento | [Conta de recebimento](#4-conta-de-recebimento) |
 
 Para montar um evento, consulte o [manual do Produtor](produtor.md). Para conferir recebimentos e reembolsos, veja o [manual do Financeiro](financeiro.md).
@@ -20,7 +20,7 @@ Para montar um evento, consulte o [manual do Produtor](produtor.md). Para confer
 2. [Fluxo da implantação](#2-fluxo-da-implantação)
 3. [Produtora](#3-produtora)
 4. [Conta de recebimento](#4-conta-de-recebimento)
-5. [Equipe](#5-equipe)
+5. [Usuários](#5-usuários)
 6. [Regras de venda](#6-regras-de-venda)
 7. [Políticas e textos](#7-políticas-e-textos)
 8. [Regras de incentivo](#8-regras-de-incentivo)
@@ -49,7 +49,7 @@ Antes de abrir uma venda paga, confirme que a conta de recebimento está **Conec
 | 3. Regras de venda | Tempo de reserva, prazo para pagar e limite por pedido. |
 | 4. Políticas e textos | Versão publicada de cada documento e prévia do texto do evento. |
 | 5. Cadastros | Pesquise os locais existentes e confira os modelos de e-mail. |
-| 6. Equipe | Confira o perfil e os eventos permitidos de cada pessoa. |
+| 6. Usuários | Confira o perfil e o acesso de cada pessoa: Sistema ou os espetáculos da Portaria e da Bilheteria. |
 
 Abra **Meus eventos** para iniciar o cadastro. Na revisão, confira separadamente a publicação da página e a abertura de cada venda.
 
@@ -94,53 +94,65 @@ Para habilitar **Pix Automático** no C6, escolha de 2 a 6 parcelas na venda de 
 
 O aviso aparece a partir de 30 dias antes do vencimento do certificado.
 
-## 5. Equipe
+## 5. Usuários
 
-Em **Configurações › Equipe**, busque o e-mail da pessoa. A lista mostra a situação e a ação certa: **Editar acesso** para quem está ativo, **Reenviar convite** para convite pendente ou expirado e **Revisar e reativar** para acesso suspenso. Depois de salvar, a tela volta para a mesma busca e destaca a pessoa alterada.
+Só o Administrador cadastra usuários. O cadastro vale assim que você salva: não há convite nem aceite.
 
-No celular, a lista vira cartões com nome, perfil, eventos, situação e ação, e o menu do painel abre pelo botão **Menu**.
+Em **Configurações › Usuários**, a lista mostra **Nome e e-mail**, **Perfil**, **Acesso**, **Situação** e **Editar**. Em **Acesso**:
+
+- **Sistema** aparece para Administrador, Produtor e Financeiro.
+- Para Portaria e Bilheteria aparece o nome do espetáculo, ou a contagem com **Ver espetáculos**.
+
+Busque por nome ou e-mail e filtre por perfil e situação. Depois de salvar, a tela volta para a mesma busca e destaca a pessoa alterada.
 
 ### Qual perfil escolher?
 
-| Se a pessoa precisa… | Escolha | Tela inicial |
-|---|---|---|
-| Configurar a produtora, a equipe e os recebimentos (acessa todas as áreas) | **Administrador** | Meus eventos |
-| Organizar eventos, ingressos, kits e cupons (também pode operar a entrada e a bilheteria) | **Produtor** | Meus eventos |
-| Conferir pedidos, recebimentos e reembolsos | **Financeiro** | Recebimentos |
-| Validar ingressos e registrar entradas | **Portaria** | Check-in |
-| Registrar vendas presenciais | **Bilheteria** | Bilheteria |
+| Se a pessoa precisa… | Escolha | Abrangência | Tela inicial |
+|---|---|---|---|
+| Configurar o sistema e gerenciar usuários e recebimentos | **Administrador** | Sistema | Meus eventos |
+| Gerenciar eventos, ingressos, kits e cupons | **Produtor** | Sistema | Meus eventos |
+| Conferir pedidos, pagamentos e reembolsos | **Financeiro** | Sistema | Recebimentos |
+| Validar ingressos e registrar entradas | **Portaria** | Espetáculos vinculados | Check-in |
+| Registrar vendas presenciais | **Bilheteria** | Espetáculos vinculados | Bilheteria |
 
-Cada opção do convite mostra essa descrição e a tela inicial. Comprador não aparece: quem compra usa a conta do site.
+Com abrangência **Sistema**, a pessoa atua em todos os espetáculos, dentro das funções do perfil. A escolha de um evento num relatório é só um filtro. **Portaria** e **Bilheteria** só veem e operam os espetáculos marcados, inclusive quando abrem um endereço direto. O comprador não aparece aqui: quem compra cria a conta no site.
 
-### Convidar uma pessoa
+### Cadastrar um usuário
 
-1. Clique em **Convidar pessoa** e informe nome e e-mail.
-2. Escolha um perfil. O convite começa sem perfil e sem eventos: nada é liberado por omissão.
-3. Escolha a abrangência: **Todos os eventos** ou os eventos específicos. Para **Portaria**, a opção Todos os eventos some e é preciso marcar pelo menos um evento. Se nada estiver marcado, o envio para e a tela mostra **Escolha pelo menos um evento**.
-4. Com muitos eventos, use **Filtrar eventos pelo nome**. A contagem mostra quantos estão selecionados, inclusive fora da busca. **Limpar busca** só limpa o filtro; **Desmarcar eventos** tira todas as marcações; **Ver selecionados** mostra só os marcados.
-5. Confira **Acesso que será salvo** (por exemplo, `Eva Martins · Portaria · Festival Expressar`) e clique em **Enviar convite**.
+1. Clique em **Novo usuário** e informe nome e e-mail.
+2. Escolha o perfil.
+3. Para **Portaria** ou **Bilheteria**, marque os espetáculos permitidos. Com muitos espetáculos, use **Pesquisar espetáculos pelo nome**; as escolhas ficam guardadas durante a pesquisa. Para os outros três perfis, o campo some e basta salvar.
+4. Confira **Acesso que será salvo** (por exemplo, `Eva Martins · Portaria · Festival Expressar`) e clique em **Salvar usuário**.
 
-Se algo faltar, um resumo no topo lista os campos com erro, com link para cada um, e o que já foi preenchido continua no formulário. Se o e-mail já for de alguém da equipe ou tiver convite pendente, a mensagem traz o link para a pessoa ou para o convite.
+Sem espetáculo marcado para Portaria ou Bilheteria, a tela mostra **Selecione pelo menos um espetáculo.** e nada é salvo. Se algo faltar, um resumo no topo lista os campos com erro, com link para cada um, e o que já foi preenchido continua no formulário.
 
-O link vale por **7 dias** e pode ser usado uma vez. A pessoa entra com a conta existente ou cria uma senha. **Reenviar** gera um novo link. **Cancelar convite** invalida o convite.
+Quem ainda não tem conta recebe um e-mail com o link para **criar a senha**, válido por 7 dias. O cadastro não depende desse e-mail. Se ele não sair, a tela avisa; use **Enviar link de primeiro acesso** na ficha, ou peça para a pessoa usar **Esqueci minha senha** na tela de entrada.
 
-![Convite para a Portaria com um evento selecionado](../imagens/manuais/ADM-74-convidar.png)
+Se o e-mail já for de alguém da equipe, a mensagem leva à ficha dessa pessoa. Se for de um comprador do site, a tela pede para confirmar em **Associar perfil à conta**. A pessoa continua entrando com a senha que já usa, e compras, ingressos e dados pessoais ficam como estão.
 
-### Alterar ou suspender o acesso
+![Novo usuário da Bilheteria com um espetáculo selecionado](../imagens/manuais/ADM-74-novo-usuario.png)
 
-| O que fazer | Na lista da equipe, abra **Editar acesso** (ou **Revisar e reativar**) e… |
+### Alterar, suspender ou reativar
+
+| O que fazer | Na lista, clique em **Editar** e… |
 |---|---|
-| Trocar perfil ou eventos | Ajuste a seleção e clique em **Salvar acesso**. A mudança vale no próximo clique. Uma seleção inválida não é salva: o acesso anterior continua até a correção. |
-| Suspender | Clique em **Suspender acesso**. O histórico fica preservado. |
-| Reativar | A tela mostra o acesso salvo que volta a valer. Se você mexeu no perfil ou nos eventos sem salvar, o primeiro clique em **Reativar acesso** avisa; salve antes ou clique de novo para reativar sem as mudanças. |
+| Trocar o perfil ou os espetáculos | Ajuste e clique em **Salvar alterações**. A mudança vale no próximo clique. Se não for possível salvar, o acesso anterior continua. |
+| Trocar um perfil de sistema por Portaria ou Bilheteria | Marque pelo menos um espetáculo antes de salvar. |
+| Trocar Portaria ou Bilheteria por um perfil de sistema | A tela avisa que os vínculos com espetáculos vão sair. Depois de salvar, a pessoa atua em todos os espetáculos. |
+| Suspender | Use **Suspender acesso**, numa área separada da ficha. O histórico fica preservado. |
+| Reativar | Use **Reativar acesso**. Portaria e Bilheteria só voltam com pelo menos um espetáculo válido: marque e salve antes. |
 
-Um vínculo com evento cancelado aparece como aviso na ficha e sai do acesso ao salvar. Uma pessoa da Portaria de cadastro antigo, sem eventos, aparece com o aviso de que hoje acessa todos os eventos: escolha os eventos e salve.
+O histórico e o último acesso ficam em **Histórico e último acesso**. Um vínculo com espetáculo cancelado aparece como aviso e sai ao salvar. Se a pessoa não tiver nenhum espetáculo válido, a lista mostra **Sem espetáculo válido** e ela fica sem acesso até você regularizar.
 
-Mantenha pelo menos um Administrador ativo. Para organizar a entrada, consulte o [manual do Produtor](produtor.md#10-portaria-do-evento).
+A Portaria também aparece na **equipe da portaria** de cada evento. Ao marcar um espetáculo aqui, a pessoa entra nessa equipe e pode trabalhar até 24 h depois da última sessão. Se o Produtor revogar a pessoa na aba Portaria do evento, o vínculo também sai. Veja o [manual do Produtor](produtor.md#10-portaria-do-evento).
 
-![Perfil, eventos permitidos e situação do acesso](../imagens/manuais/ADM-75-membro-equipe.png)
+Mantenha pelo menos um Administrador ativo.
 
-![Equipe no celular: cartões e botão Menu](../imagens/manuais/ADM-76-equipe-celular.png)
+**Links de convite antigos** não dão mais acesso: a tela explica que o acesso agora é cadastrado pelo administrador.
+
+![Ficha do usuário com acesso salvo e situação](../imagens/manuais/ADM-75-membro-equipe.png)
+
+![Usuários no celular: lista e botão Menu](../imagens/manuais/ADM-76-equipe-celular.png)
 
 ## 6. Regras de venda
 

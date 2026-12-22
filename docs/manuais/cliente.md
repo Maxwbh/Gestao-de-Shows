@@ -59,7 +59,25 @@ Tem um **código de acesso** (pré-venda para famílias de alunos, por exemplo)?
 
 ## 4. Carrinho e cupom
 
-No carrinho, `Tenho um cupom` aplica o código em cada ingresso que ele cobre. Exemplo: MOSTRA20 dá 20% na Inteira; na Meia não vale.
+Cada ingresso pode ter um cupom, e você escolhe onde usar:
+
+- **Aplicar a todos os ingressos elegíveis**, em `Tenho um cupom`, ao lado do resumo, põe o código em cada ingresso que ainda não tem cupom, até o saldo de usos.
+- **Cupom neste ingresso**, abaixo de cada ingresso, usa o código só ali. Os códigos já usados no pedido aparecem como `Usar <código> neste ingresso`.
+- **Remover desconto deste ingresso** tira o cupom só daquele ingresso. Ele fica sem desconto até você aplicar de novo nele, e assim você guarda usos do kit para outra compra.
+- **Remover do pedido** tira o código de todos os ingressos.
+
+O total, a economia, os usos que sobram e "N de M ingressos com desconto" mudam na hora.
+
+Exemplo com cinco Inteiras de R$ 80,00, um cupom de 100% com 3 usos e outro de 20%:
+
+| Ingressos | Preço | Desconto | A pagar |
+|---|---|---|---|
+| 1 a 3 · 100% em cada | R$ 240,00 | R$ 240,00 | R$ 0,00 |
+| 4 · 20% | R$ 80,00 | R$ 16,00 | R$ 64,00 |
+| 5 · sem cupom | R$ 80,00 | R$ 0,00 | R$ 80,00 |
+| **Total** | **R$ 400,00** | **R$ 256,00** | **R$ 144,00** |
+
+O resumo mostra **4 de 5 ingressos com desconto**. Se você remover o desconto do 4º, o total vai para R$ 160,00 e 3 de 5. O cupom do kit vale só na Inteira: na Meia, a tela mostra "Cupom não disponível para esta compra".
 
 ![Carrinho com cupom](../imagens/aplicacao/APP-23-carrinho-com-cupom.png)
 

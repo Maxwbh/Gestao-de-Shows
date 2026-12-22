@@ -1,0 +1,42 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Novo usuário — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<nav class="trilha" aria-label="Você está em"><a href="{{ volta }}">Usuários</a> › Novo usuário</nav>
+<h1>Novo usuário</h1>
+<p class="apoio">O cadastro vale assim que você salvar. Quem ainda não tem conta recebe um link por e-mail para criar a senha.</p>
+{% include "painel/_resumo_erros.html" %}
+<form method="post" novalidate data-envio-unico>
+  {% csrf_token %}
+  {% if d.conta and not erros %}
+  <section class="cartao-secao confirmacao" aria-labelledby="conta-titulo" tabindex="-1" data-foco-inicial>
+    <h2 id="conta-titulo">Já existe uma conta com {{ d.email }}</h2>
+    <p>A conta é de <strong>{{ d.conta.nome }}</strong>, que compra no site. Ao associar, a pessoa passa a ter o perfil escolhido e continua entrando com a senha que já usa. Compras, ingressos e dados pessoais ficam como estão; o nome da conta não muda.</p>
+    <p><strong>{{ resumo }}</strong></p>
+    <div class="acoes">
+      <button class="botao" name="associar" value="1">Associar perfil à conta</button>
+      <a class="botao-secundario" href="#email">Usar outro e-mail</a>
+    </div>
+  </section>
+  {% endif %}
+  <div class="cartao">
+    <div class="grade-2">
+      <div class="campo">
+        <label for="nome">Nome *</label>
+        <input id="nome" name="nome" value="{{ d.nome }}" autocomplete="off" {% if erros.nome %}aria-invalid="true" aria-describedby="nome-erro"{% endif %}>
+        {% if erros.nome %}<p class="erro" id="nome-erro">{{ erros.nome }}</p>{% endif %}
+      </div>
+      <div class="campo">
+        <label for="email">E-mail *</label>
+        <input id="email" name="email" type="email" value="{{ d.email }}" autocomplete="off" aria-describedby="email-ajuda{% if erros.email %} email-erro{% endif %}" {% if erros.email %}aria-invalid="true"{% endif %}>
+        <p class="apoio" id="email-ajuda">Ex.: nome@escola.com.br. É com ele que a pessoa entra.</p>
+        {% if erros.email %}<p class="erro" id="email-erro">{{ erros.email }}{% if d.existente %}. <a href="{{ d.existente.0 }}">{{ d.existente.1 }}</a>{% endif %}</p>{% endif %}
+      </div>
+    </div>
+    {% include "contas/equipe/_acesso.html" %}
+  </div>
+  <div class="acoes">
+    <a class="botao-secundario" href="{{ volta }}">Voltar</a>
+    <button class="botao" name="acao" value="salvar">Salvar usuário</button>
+  </div>
+</form>
+{% endblock %}

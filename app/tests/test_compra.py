@@ -310,7 +310,7 @@ class PaginaECarrinho(Comprador):
         r = self.client.post(r.url, {"username": "maria@exemplo.test", "password": SENHA, "next": "/carrinho/"}, follow=True)
         self.assertContains(r, "Cupom EXPR10 aplicado a 2 ingressos.")
         self.assertEqual(ItemCarrinho.objects.filter(codigo_cupom="EXPR10").count(), 2)
-        self.assertContains(r, "Ver cupons aplicados (1)")
+        self.assertContains(r, "Cupom <strong>EXPR10</strong> em 2 ingressos")
         self.assertContains(r, "ingressos com desconto")
 
     def test_cupom_que_nao_vale_fica_no_campo_e_diz_que_nao_foi_aplicado(self):

@@ -35,7 +35,8 @@ def _eventos_do_operador(usuario, agora):
         return list(eventos_visiveis(usuario, Evento.objects.filter(status__in=ABERTOS)).order_by("nome"))
     if perfil == Perfil.PORTARIA:
         ids = AcessoPortaria.objects.filter(usuario=usuario, revogado_em__isnull=True, valido_ate__gt=agora).values("evento_id")
-        return list(Evento.objects.filter(pk__in=ids, status__in=ABERTOS).order_by("nome"))
+        vinculados = eventos_visiveis(usuario, Evento.objects.filter(status__in=ABERTOS))  # A1: só os vinculados
+        return list(vinculados.filter(pk__in=ids).order_by("nome"))
     return None
 
 

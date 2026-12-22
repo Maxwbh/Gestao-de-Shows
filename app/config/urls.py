@@ -27,6 +27,7 @@ urlpatterns = [
     path("privacidade/", views_venda.privacidade, name="privacidade"),
     path("conta/confirmar/<str:token>/", contas.confirmar_email, name="confirmar_email"),
     path("convite/<str:token>/", views_equipe.aceitar_convite, name="aceitar_convite"),
+    path("acesso/<uidb64>/<token>/", views_equipe.PrimeiroAcesso.as_view(), name="primeiro_acesso"),
     path("conta/reenviar-confirmacao/", contas.reenviar_confirmacao, name="reenviar_confirmacao"),
     # Recuperação de senha: link de 1 hora e uso único (HU-002).
     path("senha/", contas.EsqueciSenha.as_view(), name="password_reset"),

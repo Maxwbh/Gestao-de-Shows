@@ -16,8 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from cadastros.models import Local, TextoLegal, VersaoTextoLegal
 from configuracoes.models import ContaRecebimento, Produtora
-from contas import equipe
-from contas.models import ConviteEquipe, MembroEquipe, Perfil, Usuario
+from contas.models import MembroEquipe, Perfil, Usuario
 from cupons import gestao, lotes, rapido
 from eventos import imagens, publicacao
 from eventos import servicos as ev
@@ -65,8 +64,7 @@ class Command(BaseCommand):
         # Equipe da portaria (HU-176): adicionada ao evento na aba Portaria.
         for email, nome in [("eva@expressar.test", "Eva Martins"), ("bruno@expressar.test", "Bruno Costa")]:
             MembroEquipe.objects.create(usuario=Usuario.objects.create_user(email, SENHA, nome=nome), perfil=Perfil.PORTARIA)
-        # Equipe (HU-004): um de cada perfil, um suspenso e um convite pendente com link fixo de demonstração
-        # (/convite/convite-demo-carla/), só nestes dados fictícios.
+        # Usuários (HU-004): um de cada perfil e um suspenso, cadastrados direto pelo Administrador.
         MembroEquipe.objects.create(usuario=Usuario.objects.create_user("paulo@expressar.test", SENHA, nome="Paulo Lima"),
                                     perfil=Perfil.PRODUTOR, ultimo_acesso_em=timezone.now() - timedelta(hours=3))
         MembroEquipe.objects.create(usuario=Usuario.objects.create_user("fabiana@expressar.test", SENHA, nome="Fabiana Rocha"),
@@ -77,9 +75,6 @@ class Command(BaseCommand):
         MembroEquipe.objects.create(usuario=Usuario.objects.create_user("rafael@expressar.test", SENHA, nome="Rafael Dias"),
                                     perfil=Perfil.PRODUTOR, situacao=MembroEquipe.Situacao.SUSPENSO,
                                     suspenso_em=timezone.now() - timedelta(days=2))
-        ConviteEquipe.objects.create(nome="Carla Souza", email="carla@expressar.test", perfil=Perfil.PRODUTOR,
-                                     token_hash=equipe._hash("convite-demo-carla"), convidado_por=ana,
-                                     expira_em=timezone.now() + equipe.VALIDADE)
         # Produtora fictícia (HU-003): CNPJ inventado, com dígitos verificadores válidos.
         Produtora.objects.update_or_create(pk=1, defaults=dict(
             razao_social="Escola de Dança Expressar Ltda. (fictícia)", nome_fantasia="Expressar Sete Lagoas",
@@ -222,8 +217,8 @@ class Command(BaseCommand):
         bilheteria_demo(mostra, caio)
         financeiro_demo(mostra, ana)
 
-        # Portaria sempre com eventos específicos (vazio daria acesso a todos).
-        for m in MembroEquipe.objects.filter(perfil=Perfil.PORTARIA):
+        # Portaria e Bilheteria só atuam nos espetáculos vinculados (A1).
+        for m in MembroEquipe.objects.filter(perfil__in=[Perfil.PORTARIA, Perfil.BILHETERIA]):
             m.eventos_permitidos.set([festival, mostra])
         ev.criar_evento(ana, "Festival Expressar 2027")
         self.stdout.write(self.style.SUCCESS(

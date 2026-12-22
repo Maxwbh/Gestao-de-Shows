@@ -27,7 +27,7 @@ class ModeloEmail(ModeloBase):
         LEMBRETE_USOS_KIT = "lembrete_usos_kit", "Lembrete de usos restantes do kit"
         PARCELA_EM_ATRASO = "parcela_atraso", "Parcela do Pix Automático em atraso"
         CORTESIA = "cortesia", "Cortesia"
-        CONVITE_EQUIPE = "convite_equipe", "Convite da equipe"
+        CONVITE_EQUIPE = "convite_equipe", "Acesso à equipe"
         PRAZO_PRESTACAO = "prazo_prestacao", "Prazo da prestação de contas (incentivo)"
         PERSONALIZADO = "personalizado", "Personalizado"
 

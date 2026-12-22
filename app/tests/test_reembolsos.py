@@ -216,12 +216,13 @@ class PainelDeReembolsos(ComPedidoPago):
         self.assertContains(self.client.get(self.url("reembolsos")), "Pendentes (1)")
         self.assertContains(self.client.get(self.url("reembolsos") + f"?evento={outro.pk}"), "Pendentes (0)")
         self.assertContains(self.client.get(self.url("reembolsos") + "?q=ninguem-com-esse-nome"), "Pendentes (0)")
-        restrito = self.equipe(Perfil.PRODUTOR, "restrito@exemplo.test")
-        restrito.membro_equipe.eventos_permitidos.set([outro])
-        self.client.force_login(restrito)
+        # Produtor tem abrangência Sistema (A1): um vínculo antigo com outro evento não esconde nada.
+        antigo = self.equipe(Perfil.PRODUTOR, "antigo@exemplo.test")
+        antigo.membro_equipe.eventos_permitidos.set([outro])
+        self.client.force_login(antigo)
         tela = self.client.get(self.url("reembolsos"))
-        self.assertContains(tela, "Pendentes (0)")
-        self.assertNotContains(tela, f"#{self.pedido.numero}")
+        self.assertContains(tela, "Pendentes (1)")
+        self.assertContains(tela, f"#{self.pedido.numero}")
 
     def test_produtor_ve_mas_nao_decide_e_portaria_nao_entra(self):
         self.client.force_login(self.equipe(Perfil.PRODUTOR, "prod@exemplo.test"))

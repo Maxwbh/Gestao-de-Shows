@@ -1,18 +1,14 @@
 {% extends "painel/base.html" %}
-{% block titulo %}{{ membro.usuario.nome }} — Equipe — Gestão de Shows{% endblock %}
+{% block titulo %}{{ membro.usuario.nome }} — Usuários — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{{ volta }}">← Equipe</a></p>
+<nav class="trilha" aria-label="Você está em"><a href="{{ volta }}">Usuários</a> › {{ membro.usuario.nome }}</nav>
 <div class="cabecalho">
   <h1>{{ membro.usuario.nome }}{% if eu %} <small class="apoio">(você)</small>{% endif %}</h1>
   <span class="selo selo-equipe-{{ membro.situacao }}">{{ membro.get_situacao_display }}</span>
 </div>
-<p class="apoio">{{ membro.usuario.email }}</p>
-<details class="apoio">
-  <summary>Histórico de acesso</summary>
-  <p class="apoio">Na equipe desde {{ membro.criado_em|date:"d/m/Y" }} · Último acesso {% if membro.ultimo_acesso_em %}{{ membro.ultimo_acesso_em|date:"d/m/Y H:i" }}{% else %}ainda sem acesso{% endif %}{% if membro.suspenso_em %} · Suspenso em {{ membro.suspenso_em|date:"d/m/Y H:i" }}{% endif %}</p>
-</details>
+<p class="apoio">{{ membro.usuario.email }} · Acesso salvo: {{ resumo_salvo }}</p>
 {% if ultimo_admin %}<p class="aviso aviso-warning">É o único Administrador ativo: o perfil e a situação não podem mudar até haver outro Administrador.</p>{% endif %}
-{% if portaria_sem_evento %}<p class="aviso aviso-warning">Cadastro antigo: hoje esta pessoa da Portaria acessa todos os eventos. Escolha os eventos específicos e clique em Salvar acesso.</p>{% endif %}
+{% if sem_vinculo %}<p class="aviso aviso-warning">Sem espetáculo válido: esta pessoa não acessa nenhum espetáculo até você marcar pelo menos um e clicar em Salvar alterações.</p>{% endif %}
 {% include "painel/_resumo_erros.html" %}
 <form method="post" novalidate data-form-acesso>
   {% csrf_token %}
@@ -22,18 +18,28 @@
   </div>
   <div class="acoes">
     <a class="botao-secundario" href="{{ volta }}">Voltar</a>
-    <button class="botao" name="acao" value="salvar">Salvar acesso</button>
+    <button class="botao" name="acao" value="salvar">Salvar alterações</button>
   </div>
 </form>
+<details class="cartao-secao">
+  <summary>Histórico e último acesso</summary>
+  <p class="apoio">Na equipe desde {{ membro.criado_em|date:"d/m/Y" }} · Último acesso {% if membro.ultimo_acesso_em %}{{ membro.ultimo_acesso_em|date:"d/m/Y H:i" }}{% else %}ainda sem acesso{% endif %}{% if membro.suspenso_em %} · Suspenso em {{ membro.suspenso_em|date:"d/m/Y H:i" }}{% endif %}</p>
+  {% if nunca_entrou %}
+  <form method="post">{% csrf_token %}
+    <p class="apoio">A pessoa ainda não entrou. Você pode mandar de novo o link para criar a senha (vale 7 dias).</p>
+    <button class="botao-secundario" name="acao" value="primeiro_acesso">Enviar link de primeiro acesso</button>
+  </form>
+  {% endif %}
+</details>
 <section class="cartao-secao zona-acesso" aria-labelledby="acesso-titulo">
   <h2 id="acesso-titulo">Situação do acesso</h2>
   <form method="post" data-situacao-acesso>{% csrf_token %}
   {% if membro.situacao == "ativo" %}
-    <p class="apoio">A suspensão bloqueia o acesso à equipe no próximo clique e preserva o histórico.</p>
+    <p class="apoio">A suspensão bloqueia o acesso no próximo clique e preserva o histórico.</p>
     <button class="botao botao-perigo" name="acao" value="suspender" {% if ultimo_admin %}disabled aria-disabled="true"{% endif %}>Suspender acesso</button>
   {% else %}
-    <p class="apoio">A reativação devolve o acesso salvo: <strong>{{ resumo_salvo }}</strong>. Se quiser outro perfil ou outros eventos, salve o acesso antes.</p>
-    <p class="aviso aviso-warning" role="alert" hidden data-aviso-pendente>Você mudou o perfil ou os eventos e ainda não salvou. A reativação usa o acesso salvo ({{ resumo_salvo }}). Clique em Salvar acesso, ou em Reativar acesso de novo para reativar sem as mudanças.</p>
+    <p class="apoio">A reativação devolve o acesso salvo: <strong>{{ resumo_salvo }}</strong>.{% if sem_vinculo %} Antes, marque pelo menos um espetáculo e clique em Salvar alterações.{% endif %}</p>
+    <p class="aviso aviso-warning" role="alert" hidden data-aviso-pendente>Você mudou o perfil ou os espetáculos e ainda não salvou. A reativação usa o acesso salvo ({{ resumo_salvo }}). Clique em Salvar alterações, ou em Reativar acesso de novo para reativar sem as mudanças.</p>
     <button class="botao-secundario" name="acao" value="reativar">Reativar acesso</button>
   {% endif %}
   </form>

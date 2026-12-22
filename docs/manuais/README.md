@@ -52,17 +52,17 @@ Os outros manuais usam os prints de [`docs/aplicacao`](../aplicacao/README.md#co
 | Recebimentos e clientes e pedidos | ✔ | ✔ | ✔ | | |
 | Reembolsos: decidir | ✔ | só vê | ✔ | | |
 | Conciliação e chargebacks | ✔ | | ✔ | | |
-| Check-in na portaria | ✔ | ✔ | | ✔ (só eventos liberados) | |
-| Venda na porta | ✔ | ✔ | | | ✔ |
+| Check-in na portaria | ✔ | ✔ | | ✔ (só espetáculos vinculados) | |
+| Venda na porta | ✔ | ✔ | | | ✔ (só espetáculos vinculados) |
 | Desfazer entrada ou venda da porta a qualquer hora | ✔ | ✔ | | | (até 15 min) |
 
-Além do perfil, o Administrador escolhe a abrangência de forma explícita: **Todos os eventos** ou eventos específicos. Sem uma das duas escolhas, o convite e a edição não são salvos. A **Portaria** é a exceção: precisa de pelo menos um evento específico e não tem a opção Todos os eventos.
+O Administrador cadastra cada usuário direto, sem convite. O perfil decide a abrangência. **Administrador**, **Produtor** e **Financeiro** têm abrangência **Sistema**: atuam em todos os espetáculos, cada um nas suas funções. **Portaria** e **Bilheteria** só atuam nos espetáculos vinculados no cadastro e precisam de pelo menos um.
 
 ## Como cada perfil chega à sua tela
 
 ```mermaid
 flowchart LR
-  C[Convite por e-mail] --> A[Aceitar e criar a senha]
+  C[Cadastro pelo Administrador] --> A[Link por e-mail: criar a senha]
   E[Entrar com e-mail e senha] --> P{Perfil}
   A --> P
   P -->|Administrador ou Produtor| ME[Meus eventos]

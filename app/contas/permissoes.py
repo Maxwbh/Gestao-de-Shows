@@ -10,6 +10,10 @@ from django.core.exceptions import PermissionDenied
 
 from .models import MembroEquipe, Perfil
 
+# Abrangência (A1): o perfil decide. Sistema atua em todos os espetáculos; os operacionais, só nos vinculados.
+SISTEMA = frozenset({Perfil.ADMINISTRADOR, Perfil.PRODUTOR, Perfil.FINANCEIRO})
+OPERACIONAIS = frozenset({Perfil.PORTARIA, Perfil.BILHETERIA})
+
 # Quem pode cada ação (tabela da HU-005). "ver" fica para as telas de consulta.
 ACOES = {
     "configuracoes": {Perfil.ADMINISTRADOR},
@@ -36,7 +40,7 @@ def perfil_de(usuario):
     return Perfil(membro.perfil) if membro else None
 
 
-# Primeira tela de cada perfil depois do login e do aceite do convite.
+# Primeira tela de cada perfil depois do login.
 INICIO = {Perfil.ADMINISTRADOR: "eventos:lista", Perfil.PRODUTOR: "eventos:lista", Perfil.FINANCEIRO: "financeiro:recebimentos",
           Perfil.PORTARIA: "portaria:lista", Perfil.BILHETERIA: "bilheteria:lista"}
 
@@ -52,22 +56,20 @@ def pode(usuario, acao):
 
 
 def eventos_visiveis(usuario, queryset):
-    """Filtra pelos eventos permitidos do membro; vazio = todos (HU-005)."""
+    """Espetáculos em que a pessoa atua (A1).
+
+    Administrador, Produtor e Financeiro: todos, dentro das funções de cada perfil (a
+    escolha de um evento num relatório é só filtro). Portaria e Bilheteria: só os
+    vinculados; sem vínculo, nenhum. Quem não está ativo na equipe: nenhum."""
     if usuario.is_superuser:
         return queryset
-    membro = MembroEquipe.objects.filter(usuario=usuario).first()
-    if membro and membro.eventos_permitidos.exists():
-        return queryset.filter(pk__in=membro.eventos_permitidos.values("pk"))
-    return queryset
-
-
-def liberar_criador(usuario, evento):
-    """Quem só vê alguns eventos continua vendo o evento que acabou de criar (HU-005)."""
-    if usuario is None or usuario.is_superuser:
-        return
-    membro = MembroEquipe.objects.filter(usuario=usuario).first()
-    if membro and membro.eventos_permitidos.exists():
-        membro.eventos_permitidos.add(evento)
+    perfil = perfil_de(usuario)
+    if perfil in SISTEMA:
+        return queryset
+    if perfil in OPERACIONAIS:
+        ids = MembroEquipe.objects.filter(usuario=usuario).values("eventos_permitidos")
+        return queryset.filter(pk__in=ids)
+    return queryset.none()
 
 
 def exige(acao):

@@ -39,6 +39,8 @@ class ItemCarrinho(models.Model):
     tipo_ingresso = models.ForeignKey("ingressos.TipoIngresso", on_delete=models.CASCADE, related_name="+")
     tipo_entrada = models.ForeignKey("cadastros.TipoEntrada", on_delete=models.PROTECT, related_name="+")
     codigo_cupom = models.CharField(max_length=40, blank=True)
+    # O comprador tirou o cupom deste ingresso (D3): "Aplicar a todos" e o cupom do link não o devolvem.
+    sem_cupom = models.BooleanField(default=False)
 
 
 class PedidoQuerySet(models.QuerySet):

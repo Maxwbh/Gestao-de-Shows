@@ -97,10 +97,10 @@ class Clientes(Pago):
         r = self.client.get(self.url)
         self.assertContains(r, "Maria Souza")
         self.assertNotContains(r, "Abrir reembolso")  # reembolso é do Financeiro
-        # Produtor só com outro evento liberado não vê esta cliente.
+        # Produtor tem abrangência de sistema (A1): um vínculo antigo com outro evento não esconde a cliente.
         paulo.membro_equipe.eventos_permitidos.set([self.evento("Outro evento")])
-        self.assertNotContains(self.client.get(reverse("cadastros:clientes")), "Maria Souza")
-        self.assertEqual(self.client.get(self.url).status_code, 404)
+        self.assertContains(self.client.get(reverse("cadastros:clientes")), "Maria Souza")
+        self.assertEqual(self.client.get(self.url).status_code, 200)
         self.client.force_login(membro("eva@expressar.test", Perfil.PORTARIA))
         self.assertEqual(self.client.get(reverse("cadastros:clientes")).status_code, 403)
 

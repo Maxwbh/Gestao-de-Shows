@@ -75,8 +75,6 @@ def criar_ou_retomar(usuario, chave, **dados):
 
 def criar_evento(usuario, nome, classificacao=Evento.Classificacao.LIVRE, descricao=""):
     """Etapa 1: só o nome é obrigatório para salvar o rascunho (HU-010, HU-140)."""
-    from contas.permissoes import liberar_criador
-
     nome = nome.strip()
     evento = Evento.objects.create(
         nome=nome,
@@ -87,7 +85,6 @@ def criar_evento(usuario, nome, classificacao=Evento.Classificacao.LIVRE, descri
         criado_por=usuario,
         etapa_assistente=2,
     )
-    liberar_criador(usuario, evento)
     return evento
 
 

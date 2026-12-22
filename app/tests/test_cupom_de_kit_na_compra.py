@@ -6,7 +6,7 @@ from cupons.models import Cupom, UsoCupom
 from eventos.models import JanelaVenda
 from pagamentos.models import Cobranca
 from pagamentos.servicos import processar_aviso
-from pedidos.models import Pedido
+from pedidos.models import ItemCarrinho, Pedido
 from tests.test_kits_compra import ComKitAVenda
 
 
@@ -23,6 +23,70 @@ class CupomDeKitNaCompra(ComKitAVenda):
 
     def aplicar(self, cupom):
         return self.client.post(reverse("pedidos:carrinho"), {"acao": "cupom", "codigo": cupom.codigo}, follow=True)
+
+    def no_ingresso(self, item, cupom):
+        return self.client.post(reverse("pedidos:carrinho"), {"acao": f"cupom-no-{item.pk}", f"codigo-{item.pk}": cupom.codigo},
+                                follow=True)
+
+    def tirar(self, item):
+        return self.client.post(reverse("pedidos:carrinho"), {"acao": f"tirar-do-ingresso-{item.pk}"}, follow=True)
+
+    def test_cenario_de_referencia_um_cupom_por_ingresso(self):
+        """Plano de UX, D3: 5 Inteiras de R$ 80,00; 100% em 3, 20% no 4º, o 5º sem cupom = R$ 144,00 (4 de 5)."""
+        cem, vinte = self.cupons
+        Cupom.objects.filter(pk=cem.pk).update(usos_feitos=2)  # restam 3 usos de 100%
+        self.adicionar(5, 0)
+        itens = list(ItemCarrinho.objects.filter(carrinho__usuario=self.maria).order_by("pk"))
+        r = self.aplicar(cem)
+        self.assertContains(r, "Aplicar a todos os ingressos elegíveis")
+        self.assertContains(r, f"Cupom {cem.codigo.upper()} aplicado a 3 ingressos.")
+        self.assertContains(r, "Usa 3 de 3 usos restantes · saldo depois da compra: 0")
+        r = self.no_ingresso(itens[3], vinte)
+        self.assertContains(r, f"Cupom {vinte.codigo.upper()} aplicado neste ingresso.")
+        self.assertContains(r, "4 de 5 ingressos com desconto")
+        self.assertContains(r, "R$ 144,00")
+        self.assertContains(r, "Usa 1 de 10 usos restantes · saldo depois da compra: 9")
+        self.assertContains(r, "Remover desconto deste ingresso")
+        self.assertContains(r, "Remover do pedido")
+        # Sem usos para o 5º: o mesmo código de 100% é recusado nele, com o saldo.
+        r = self.no_ingresso(itens[4], cem)
+        self.assertContains(r, "O cupom não tem mais usos para este ingresso (restam 0).")
+        # Remover o desconto do 4º: R$ 160,00 e 3 de 5.
+        r = self.tirar(itens[3])
+        self.assertContains(r, "Desconto removido deste ingresso")
+        self.assertContains(r, "3 de 5 ingressos com desconto")
+        self.assertContains(r, "R$ 160,00")
+        self.assertContains(r, "Sem cupom: você tirou o desconto deste ingresso")
+        # "Aplicar a todos" não devolve o cupom ao 4º; aplicar nele, sim.
+        r = self.aplicar(vinte)
+        self.assertContains(r, f"Cupom {vinte.codigo.upper()} aplicado a 1 ingresso.")
+        self.assertEqual(ItemCarrinho.objects.get(pk=itens[3].pk).codigo_cupom, "")
+        self.tirar(itens[4])
+        r = self.aplicar(vinte)
+        self.assertContains(r, "Os ingressos sem cupom ficaram sem desconto porque você tirou o cupom deles")
+        self.no_ingresso(itens[3], vinte)
+        r = self.client.get(reverse("pedidos:carrinho"))
+        self.assertContains(r, "4 de 5 ingressos com desconto")
+        self.assertContains(r, "R$ 144,00")
+        self.carrinho(acao="continuar")
+        pedido = Pedido.objects.filter(comprador=self.maria, tipo=Pedido.Tipo.INGRESSOS).get()
+        self.assertEqual((pedido.subtotal, pedido.desconto, pedido.total), (400, 256, 144))
+        usos = UsoCupom.objects.filter(pedido=pedido).exclude(situacao="devolvido")
+        self.assertEqual((usos.filter(cupom=cem).count(), usos.filter(cupom=vinte).count()), (3, 1))
+
+    def test_dois_cupons_no_mesmo_ingresso_e_remover_do_pedido(self):
+        cem, vinte = self.cupons
+        self.adicionar(2, 0)
+        itens = list(ItemCarrinho.objects.filter(carrinho__usuario=self.maria).order_by("pk"))
+        self.no_ingresso(itens[0], cem)
+        r = self.no_ingresso(itens[0], vinte)
+        self.assertContains(r, f"este ingresso já tem o cupom {cem.codigo}")
+        self.assertEqual(ItemCarrinho.objects.get(pk=itens[0].pk).codigo_cupom, cem.codigo)
+        self.aplicar(cem)
+        r = self.client.post(reverse("pedidos:carrinho"), {"acao": f"tirar-cupom-{cem.codigo}"}, follow=True)
+        self.assertContains(r, "removido do pedido (2 ingressos)")
+        self.assertFalse(ItemCarrinho.objects.filter(carrinho__usuario=self.maria).exclude(codigo_cupom="").exists())
+        self.assertFalse(ItemCarrinho.objects.filter(carrinho__usuario=self.maria, sem_cupom=True).exists())
 
     def test_dois_cupons_do_kit_no_mesmo_pedido(self):
         cem, vinte = self.cupons

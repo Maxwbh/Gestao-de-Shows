@@ -1,51 +1,52 @@
-"""Equipe: convite e usuários (HU-004) com os perfis da HU-005.
+"""Usuários da equipe (HU-004) com os perfis da HU-005: cadastro direto pelo Administrador.
 
-Convite por e-mail com link de uso único (o banco guarda só o hash do token),
-válido por 7 dias; pode ser reenviado (novo link e novo prazo) ou cancelado.
-Situações na lista: Convidado, Expirado, Ativo e Suspenso. Suspender corta o
+O Administrador cadastra nome, e-mail e perfil; o cadastro vale na hora, sem convite
+nem aceite. Administrador, Produtor e Financeiro têm abrangência de sistema: atuam em
+todos os espetáculos, cada um nas funções do seu perfil. Portaria e Bilheteria só
+atuam nos espetáculos vinculados; sem vínculo válido ficam sem acesso. Quem é novo
+recebe um link para criar a senha (o mecanismo de redefinição de senha); quem já tem
+conta de comprador continua com a senha, as compras e os dados. Suspender corta o
 acesso no próximo clique e não apaga o histórico; ninguém da equipe é excluído.
 Sempre fica pelo menos um Administrador ativo. Tudo vai para a auditoria.
 """
-import hashlib
 import secrets
 from dataclasses import dataclass, field
-from datetime import timedelta
 
 from django.conf import settings
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 
 from comum import datas
 from privacidade.models import RegistroAuditoria
 
 from .models import ConviteEquipe, MembroEquipe, Perfil, Usuario
+from .permissoes import OPERACIONAIS, SISTEMA
+from .tokens import VALIDADE_PRIMEIRO_ACESSO, primeiro_acesso
 
-VALIDADE = timedelta(days=7)
 FUSO = "America/Sao_Paulo"
 
 # Resumo para a escolha do perfil (A1). A regra de verdade é contas.permissoes.ACOES.
 DESCRICOES = {
-    Perfil.ADMINISTRADOR: "Configura a produtora, a equipe e os recebimentos. Acessa todas as áreas",
-    Perfil.PRODUTOR: "Organiza eventos, ingressos, kits e cupons. Também pode operar a entrada e a bilheteria",
-    Perfil.FINANCEIRO: "Confere pedidos, recebimentos e reembolsos",
+    Perfil.ADMINISTRADOR: "Configura o sistema e gerencia usuários e recebimentos",
+    Perfil.PRODUTOR: "Gerencia eventos, ingressos, kits e cupons",
+    Perfil.FINANCEIRO: "Confere pedidos, pagamentos e reembolsos",
     Perfil.PORTARIA: "Valida ingressos e registra entradas",
     Perfil.BILHETERIA: "Registra vendas presenciais",
 }
+ABRANGENCIA = {p: ("Sistema: todos os espetáculos" if p in SISTEMA else "Só os espetáculos vinculados") for p in Perfil}
 TELA_INICIAL = {
     Perfil.ADMINISTRADOR: "Meus eventos", Perfil.PRODUTOR: "Meus eventos", Perfil.FINANCEIRO: "Recebimentos",
     Perfil.PORTARIA: "Check-in", Perfil.BILHETERIA: "Bilheteria",
 }
-SEM_EVENTO = "Escolha pelo menos um evento ou marque Todos os eventos."
-SEM_EVENTO_PORTARIA = "Escolha pelo menos um evento. A Portaria só valida ingressos dos eventos marcados."
-SITUACOES = [("", "Todas"), ("convidado", "Convidado"), ("expirado", "Convite expirado"), ("ativo", "Ativo"),
-             ("suspenso", "Suspenso")]
+SEM_ESPETACULO = "Selecione pelo menos um espetáculo."
+SEM_VINCULO_REATIVAR = ("Sem espetáculo válido: selecione pelo menos um espetáculo e clique em Salvar alterações "
+                        "antes de reativar.")
+SITUACOES = [("", "Todas"), ("ativo", "Ativo"), ("suspenso", "Suspenso")]
 ROTULOS = dict(SITUACOES)
-
-
-def _hash(token):
-    return hashlib.sha256(token.encode()).hexdigest()
 
 
 def auditar(usuario, acao, objeto_tipo, objeto_id, depois=None, antes=None, motivo=""):
@@ -53,36 +54,52 @@ def auditar(usuario, acao, objeto_tipo, objeto_id, depois=None, antes=None, moti
                                      antes=antes, depois=depois, motivo=motivo)
 
 
-def _eventos_txt(eventos):
-    nomes = [e.nome for e in eventos]
-    return ", ".join(nomes) if nomes else "Todos os eventos"
+def eh_sistema(perfil):
+    return perfil in SISTEMA
 
 
-def resumo(nome, perfil, eventos, todos):
-    """Quem · perfil · abrangência, como a tela mostra antes de confirmar (A1)."""
+def eventos_validos(membro):
+    """Vínculos que ainda dão acesso: espetáculos não cancelados."""
+    from eventos.models import Evento
+
+    return membro.eventos_permitidos.exclude(status=Evento.Status.CANCELADO).order_by("nome")
+
+
+def alcance(perfil, eventos):
+    """Texto da coluna Acesso e do resumo: Sistema, ou os espetáculos do operador."""
+    if perfil not in Perfil.values:
+        return ""
+    if eh_sistema(perfil):
+        return "Sistema"
+    if not eventos:
+        return "Nenhum espetáculo"
+    if len(eventos) > 3:
+        return f"{len(eventos)} espetáculos"
+    return ", ".join(e.nome for e in eventos)
+
+
+def resumo(nome, perfil, eventos):
+    """Quem · perfil · abrangência, como a tela mostra antes de salvar (A1)."""
     rotulo = Perfil(perfil).label if perfil in Perfil.values else "Escolha um perfil"
-    if todos:
-        alcance = "Todos os eventos"
-    elif not eventos:
-        alcance = "Escolha os eventos"
-    elif len(eventos) > 3:
-        alcance = f"{len(eventos)} eventos"
+    if perfil in Perfil.values and eh_sistema(perfil):
+        acesso = "Sistema (todos os espetáculos)"
+    elif perfil in Perfil.values and not eventos:
+        acesso = "Selecione os espetáculos"
     else:
-        alcance = ", ".join(e.nome for e in eventos)
-    return " · ".join(p for p in (nome, rotulo, alcance) if p)
+        acesso = alcance(perfil, eventos)
+    return " · ".join(p for p in (nome, rotulo, acesso) if p)
 
 
 # --- Lista ---
 
 @dataclass
 class Linha:
-    tipo: str  # "membro" ou "convite"
-    obj: object
+    obj: MembroEquipe
     nome: str
     email: str
     perfil: str
     situacao: str
-    eventos: str
+    eventos: list
     ultimo_acesso: str = ""
     detalhe: str = ""
 
@@ -92,32 +109,33 @@ class Linha:
 
     @property
     def chave(self):
-        return f"{self.tipo}:{self.obj.pk}"
+        return f"membro:{self.obj.pk}"
+
+    @property
+    def sistema(self):
+        return eh_sistema(self.perfil)
+
+    @property
+    def acesso(self):
+        return alcance(self.perfil, self.eventos)
 
 
-def situacao_convite(convite, agora=None):
-    agora = agora or timezone.now()
-    if convite.situacao == ConviteEquipe.Situacao.PENDENTE and convite.expira_em <= agora:
-        return "expirado"
-    return "convidado"
+def listar(q="", perfil="", situacao=""):
+    from eventos.models import Evento
 
-
-def listar(q="", perfil="", situacao="", agora=None):
-    agora = agora or timezone.now()
     linhas = []
-    convites = ConviteEquipe.objects.filter(situacao=ConviteEquipe.Situacao.PENDENTE).prefetch_related("eventos_permitidos")
-    for c in convites.order_by("-criado_em"):
-        s = situacao_convite(c, agora)
-        detalhe = (f"Convite expirou em {datas.exibir(c.expira_em, FUSO)}" if s == "expirado"
-                   else f"Convite vale até {datas.exibir(c.expira_em, FUSO)}")
-        linhas.append(Linha("convite", c, c.nome, c.email, c.perfil, s, _eventos_txt(c.eventos_permitidos.all()),
-                            detalhe=detalhe))
-    for m in MembroEquipe.objects.select_related("usuario").prefetch_related("eventos_permitidos").order_by("usuario__nome"):
+    qs = MembroEquipe.objects.select_related("usuario").prefetch_related("eventos_permitidos").order_by("usuario__nome")
+    for m in qs:
+        validos = [e for e in m.eventos_permitidos.all() if e.status != Evento.Status.CANCELADO]
+        validos.sort(key=lambda e: e.nome)
         acesso = datas.exibir(m.ultimo_acesso_em, FUSO) if m.ultimo_acesso_em else "Nunca entrou"
-        linhas.append(Linha("membro", m, m.usuario.nome, m.usuario.email, m.perfil, m.situacao,
-                            _eventos_txt(m.eventos_permitidos.all()), ultimo_acesso=acesso,
-                            detalhe=f"Suspenso em {datas.exibir(m.suspenso_em, FUSO)}" if m.suspenso_em and
-                            m.situacao == MembroEquipe.Situacao.SUSPENSO else ""))
+        detalhe = ""
+        if m.situacao == MembroEquipe.Situacao.SUSPENSO and m.suspenso_em:
+            detalhe = f"Suspenso em {datas.exibir(m.suspenso_em, FUSO)}"
+        elif not eh_sistema(m.perfil) and not validos:
+            detalhe = "Sem espetáculo válido: sem acesso até regularizar"
+        linhas.append(Linha(m, m.usuario.nome, m.usuario.email, m.perfil, m.situacao, validos, ultimo_acesso=acesso,
+                            detalhe=detalhe))
     termo = q.strip().lower()
     return [li for li in linhas
             if (not termo or termo in li.nome.lower() or termo in li.email.lower())
@@ -125,10 +143,10 @@ def listar(q="", perfil="", situacao="", agora=None):
 
 
 def totais(linhas):
-    return {s: sum(1 for li in linhas if li.situacao == s) for s in ("ativo", "convidado", "expirado", "suspenso")}
+    return {s: sum(1 for li in linhas if li.situacao == s) for s in ("ativo", "suspenso")}
 
 
-# --- Formulário (convite e edição) ---
+# --- Formulário (cadastro e edição) ---
 
 @dataclass
 class Leitura:
@@ -137,8 +155,8 @@ class Leitura:
     email: str = ""
     perfil: str = ""
     eventos: list = field(default_factory=list)
-    todos: bool = False
-    existente: tuple = ()  # (url, rótulo) da pessoa ou do convite com o mesmo e-mail
+    existente: tuple = ()  # (url, rótulo) da ficha de quem já é da equipe
+    conta: object = None  # conta de comprador com o mesmo e-mail, à espera da confirmação
 
     @property
     def ok(self):
@@ -157,142 +175,122 @@ def ler(post, eventos_qs, com_contato=True):
             d.erros["email"] = "Informe um e-mail válido, ex.: nome@escola.com.br"
     if d.perfil not in Perfil.values:
         d.erros["perfil"] = "Escolha o perfil"
-    ids = [int(x) for x in post.getlist("eventos") if x.isdecimal()]
+        return d
+    if eh_sistema(d.perfil):
+        return d  # o servidor decide a abrangência: vínculos enviados são descartados
+    ids = {int(x) for x in post.getlist("eventos") if x.isdecimal()}
     d.eventos = list(eventos_qs.filter(pk__in=ids).order_by("nome"))
-    d.todos = post.get("todos") == "1"
-    if d.perfil == Perfil.PORTARIA and (d.todos or not d.eventos):
-        d.todos = False
-        d.erros["eventos"] = SEM_EVENTO_PORTARIA
-    elif d.todos and ids:
-        d.erros["eventos"] = "Escolha todos os eventos ou marque eventos específicos."
-    elif len(set(ids)) != len(d.eventos):
-        d.erros["eventos"] = "Um evento ficou indisponível. Confira a seleção."
-    elif "escolher_eventos" in post and not d.todos and not d.eventos:
-        d.erros["eventos"] = SEM_EVENTO
+    if not ids:
+        d.erros["eventos"] = SEM_ESPETACULO
+    elif len(ids) != len(d.eventos):
+        d.erros["eventos"] = "Um espetáculo ficou indisponível. Confira a seleção."
     return d
 
 
-def validar_convite(d):
+def validar_novo(d):
+    """E-mail de quem já é da equipe leva à ficha; de um comprador pede a confirmação da associação."""
     if "email" in d.erros:
         return d
     membro = MembroEquipe.objects.filter(usuario__email__iexact=d.email).first()
-    convite = ConviteEquipe.objects.filter(email__iexact=d.email, situacao=ConviteEquipe.Situacao.PENDENTE).first()
     if membro:
         ativo = membro.situacao == MembroEquipe.Situacao.ATIVO
-        d.erros["email"] = "Esta pessoa já faz parte da equipe" if ativo else "Esta pessoa está com o acesso suspenso"
+        d.erros["email"] = "Esta pessoa já é usuária da equipe" if ativo else "Esta pessoa está com o acesso suspenso"
         d.existente = (reverse("configuracoes:equipe_membro", args=[membro.pk]),
-                       "Editar acesso" if ativo else "Revisar e reativar")
-    elif convite and convite.expira_em > timezone.now():
-        d.erros["email"] = "Já existe um convite pendente para este e-mail"
-        d.existente = (f"{reverse('configuracoes:equipe')}?situacao=convidado", "Ver o convite e reenviar")
+                       "Abrir a ficha para editar" if ativo else "Abrir a ficha para revisar e reativar")
+        return d
+    d.conta = Usuario.objects.filter(email__iexact=d.email).first()
     return d
 
 
-def _link(token):
-    return f"{settings.SITE_URL}{reverse('aceitar_convite', args=[token])}"
+def _link_primeiro_acesso(usuario):
+    uid = urlsafe_base64_encode(force_bytes(usuario.pk))
+    return f"{settings.SITE_URL}{reverse('primeiro_acesso', args=[uid, primeiro_acesso.make_token(usuario)])}"
 
 
-MODELO_CONVITE = {
-    "nome": "Convite da equipe", "assunto": "Convite para a equipe — Gestão de Shows",
-    "corpo": ("Olá, {nome}.\n\n{quem} convidou você para a equipe no Gestão de Shows, com o perfil {perfil}.\n"
-              "Eventos: {eventos}.\n\nPara aceitar, abra o link:\n{link}\n\n"
-              "O link vale até {validade}. Se você não esperava este convite, ignore esta mensagem."),
+MODELO_ACESSO = {
+    "nome": "Acesso à equipe", "assunto": "Seu acesso à equipe — Gestão de Shows",
+    "corpo": ("Olá, {nome}.\n\n{quem} cadastrou você na equipe do Gestão de Shows, com o perfil {perfil}.\n"
+              "Acesso: {eventos}.\n\nPara criar a sua senha e entrar, abra o link:\n{link}\n\n"
+              "O link vale até {validade}. Depois, use Esqueci minha senha na tela de entrada."),
 }
 
 
-def _enviar(convite, token):
-    """E-mail do convite pelo modelo editável (HU-173). O link carrega o token: o log guarda só o assunto."""
+def enviar_primeiro_acesso(membro, quem, agora=None):
+    """E-mail com o link para criar a senha, pelo modelo editável (HU-173). True se saiu.
+
+    O link carrega o token: o log guarda só o assunto. A falha não desfaz o cadastro."""
     from uuid import uuid4
 
     from comunicacao.models import ModeloEmail
     from kits.servicos import _enviar as enviar_modelo
     from kits.servicos import _modelo
 
-    modelo = _modelo(ModeloEmail.Codigo.CONVITE_EQUIPE, MODELO_CONVITE)
-    valores = {"nome": convite.nome, "quem": convite.convidado_por.nome,
-               "perfil": f"{Perfil(convite.perfil).label} ({DESCRICOES[convite.perfil].lower()})",
-               "eventos": _eventos_txt(convite.eventos_permitidos.all()), "link": _link(token),
-               "validade": datas.exibir(convite.expira_em, FUSO)}
-    enviar_modelo(modelo, f"convite:{convite.pk}:{uuid4().hex}", convite.email, valores, None)  # falha fica no log
+    agora = agora or timezone.now()
+    modelo = _modelo(ModeloEmail.Codigo.CONVITE_EQUIPE, MODELO_ACESSO)
+    eventos = list(eventos_validos(membro))
+    valores = {"nome": membro.usuario.nome, "quem": quem.nome,
+               "perfil": f"{Perfil(membro.perfil).label} ({DESCRICOES[membro.perfil].lower()})",
+               "eventos": "todos os espetáculos" if eh_sistema(membro.perfil) else alcance(membro.perfil, eventos),
+               "link": _link_primeiro_acesso(membro.usuario),
+               "validade": datas.exibir(agora + VALIDADE_PRIMEIRO_ACESSO, FUSO)}
+    ok = enviar_modelo(modelo, f"acesso:{membro.pk}:{uuid4().hex}", membro.usuario.email, valores, None)
+    auditar(quem, "equipe.enviar_primeiro_acesso", "membro", membro.pk,
+            {"email": membro.usuario.email, "enviado": bool(ok)})
+    return bool(ok)
+
+
+def sincronizar_portaria(membro, quem, agora=None):
+    """A equipe da portaria de cada evento (HU-176) acompanha os vínculos da Portaria.
+
+    Vínculo novo entra na equipe do evento com a validade de sempre (24 h depois da
+    última sessão); vínculo retirado, ou perfil que deixou de ser Portaria, sai dela."""
+    from eventos import publicacao
+    from portaria.equipe import fim_do_acesso
+    from portaria.models import AcessoPortaria
+
+    agora = agora or timezone.now()
+    ativos = AcessoPortaria.objects.filter(usuario=membro.usuario, revogado_em__isnull=True)
+    vinculados = set(membro.eventos_permitidos.values_list("pk", flat=True)) if membro.perfil == Perfil.PORTARIA else set()
+    ativos.exclude(evento_id__in=vinculados).update(revogado_em=agora, revogado_por=quem, atualizado_em=agora)
+    for evento in eventos_validos(membro) if membro.perfil == Perfil.PORTARIA else []:
+        fim = fim_do_acesso(publicacao._sessoes(evento))
+        if fim is None or fim <= agora:
+            continue  # sem sessão futura: a aba Portaria do evento explica
+        AcessoPortaria.objects.update_or_create(evento=evento, usuario=membro.usuario,
+                                                defaults={"valido_ate": fim, "revogado_em": None, "revogado_por": None})
+
+
+def _aplicar_acesso(membro, d):
+    membro.eventos_permitidos.set([] if eh_sistema(d.perfil) else d.eventos)
 
 
 @transaction.atomic
-def convidar(d, quem, agora=None):
-    """Cria o convite e envia o e-mail. Devolve (convite, erros)."""
-    agora = agora or timezone.now()
-    # Convite pendente já vencido não bloqueia um novo.
-    ConviteEquipe.objects.filter(email__iexact=d.email, situacao=ConviteEquipe.Situacao.PENDENTE,
-                                 expira_em__lte=agora).update(situacao=ConviteEquipe.Situacao.EXPIRADO)
-    token = secrets.token_urlsafe(32)
-    try:
-        with transaction.atomic():
-            convite = ConviteEquipe.objects.create(nome=d.nome, email=d.email, perfil=d.perfil, token_hash=_hash(token),
-                                                   expira_em=agora + VALIDADE, convidado_por=quem)
-    except IntegrityError:
-        return None, {"email": "Já existe um convite para este e-mail: use Reenviar na lista"}
-    convite.eventos_permitidos.set(d.eventos)
-    auditar(quem, "equipe.convidar", "convite", convite.pk,
-            {"email": d.email, "perfil": d.perfil, "eventos": [e.nome for e in d.eventos]})
-    transaction.on_commit(lambda: _enviar(convite, token))
-    return convite, {}
+def cadastrar(d, quem, associar=False):
+    """Grava conta, perfil e vínculos numa transação. Devolve (membro, conta_nova, erros).
 
-
-@transaction.atomic
-def reenviar(convite, quem, agora=None):
-    """Novo link e novo prazo; o link anterior deixa de valer."""
-    agora = agora or timezone.now()
-    token = secrets.token_urlsafe(32)
-    feitos = ConviteEquipe.objects.filter(pk=convite.pk, situacao=ConviteEquipe.Situacao.PENDENTE).update(
-        token_hash=_hash(token), expira_em=agora + VALIDADE, reenviado_em=agora, atualizado_em=agora)
-    if not feitos:
-        return False
-    convite.refresh_from_db()
-    auditar(quem, "equipe.reenviar_convite", "convite", convite.pk, {"email": convite.email})
-    transaction.on_commit(lambda: _enviar(convite, token))
-    return True
-
-
-def cancelar(convite, quem):
-    if not ConviteEquipe.objects.filter(pk=convite.pk, situacao=ConviteEquipe.Situacao.PENDENTE).update(
-            situacao=ConviteEquipe.Situacao.CANCELADO, atualizado_em=timezone.now()):
-        return False
-    auditar(quem, "equipe.cancelar_convite", "convite", convite.pk, {"email": convite.email})
-    return True
-
-
-# --- Aceite ---
-
-def convite_do_token(token, agora=None):
-    """(convite, erro). O erro explica por que o link não serve."""
-    agora = agora or timezone.now()
-    convite = ConviteEquipe.objects.filter(token_hash=_hash(token)).first()
-    if convite is None:
-        return None, "Este link de convite não vale mais. Peça ao administrador da equipe um novo convite."
-    if convite.situacao == ConviteEquipe.Situacao.ACEITO:
-        return None, "Este convite já foi aceito. Entre com o seu e-mail e senha."
-    if convite.situacao != ConviteEquipe.Situacao.PENDENTE:
-        return None, "Este convite foi cancelado. Peça ao administrador da equipe um novo convite."
-    if convite.expira_em <= agora:
-        return None, (f"Este convite expirou em {datas.exibir(convite.expira_em, FUSO)}. "
-                      "Peça ao administrador da equipe para reenviá-lo.")
-    return convite, ""
-
-
-@transaction.atomic
-def aceitar(convite, usuario, agora=None):
-    """Vincula o usuário à equipe com o perfil e os eventos do convite."""
-    agora = agora or timezone.now()
-    if not ConviteEquipe.objects.filter(pk=convite.pk, situacao=ConviteEquipe.Situacao.PENDENTE, expira_em__gt=agora).update(
-            situacao=ConviteEquipe.Situacao.ACEITO, aceito_por=usuario, atualizado_em=agora):
-        return None
-    if MembroEquipe.objects.filter(usuario=usuario).exists():
-        raise ValueError("Usuário já é da equipe")
-    membro = MembroEquipe.objects.create(usuario=usuario, perfil=convite.perfil)
-    membro.eventos_permitidos.set(convite.eventos_permitidos.all())
-    if usuario.email_confirmado_em is None:  # o link chegou no e-mail: ele está confirmado
-        Usuario.objects.filter(pk=usuario.pk).update(email_confirmado_em=agora)
-    auditar(usuario, "equipe.aceitar_convite", "membro", membro.pk, {"perfil": membro.perfil, "convite": convite.pk})
-    return membro
+    Não depende de e-mail nem de aceite. Uma conta de comprador só recebe o perfil com
+    a confirmação explícita (associar), e mantém senha, compras e dados pessoais."""
+    usuario = Usuario.objects.select_for_update().filter(email__iexact=d.email).first()
+    if usuario and MembroEquipe.objects.filter(usuario=usuario).exists():
+        return None, False, {"email": "Esta pessoa já é usuária da equipe"}
+    if usuario and not associar:
+        return None, False, {"email": "Já existe uma conta com este e-mail. Confirme a associação abaixo"}
+    nova = usuario is None
+    if nova:
+        try:
+            with transaction.atomic():
+                # Senha aleatória que ninguém conhece: a pessoa cria a dela pelo link (ou por Esqueci minha senha).
+                usuario = Usuario.objects.create_user(d.email, secrets.token_urlsafe(32), nome=d.nome)
+        except IntegrityError:
+            return None, False, {"email": "Este e-mail acabou de ser cadastrado. Busque-o na lista"}
+    membro = MembroEquipe.objects.create(usuario=usuario, perfil=d.perfil)
+    _aplicar_acesso(membro, d)
+    sincronizar_portaria(membro, quem)
+    auditar(quem, "equipe.cadastrar", "membro", membro.pk,
+            {"email": usuario.email, "perfil": d.perfil, "abrangencia": "sistema" if eh_sistema(d.perfil) else "vinculada",
+             "eventos": [e.nome for e in d.eventos] if not eh_sistema(d.perfil) else [],
+             "conta": "nova" if nova else "existente"})
+    return membro, nova, {}
 
 
 # --- Membros ---
@@ -308,22 +306,42 @@ def _ultimo_admin(membro):
             and not admins_ativos(excluir=membro).exists())
 
 
-ULTIMO_ADMIN = "É o único Administrador ativo. Convide ou promova outra pessoa a Administrador antes."
+ULTIMO_ADMIN = "É o único Administrador ativo. Cadastre ou promova outra pessoa a Administrador antes."
 
 
 @transaction.atomic
 def alterar(membro, d, quem):
-    """Perfil e eventos. Vale no próximo clique (o perfil é lido a cada pedido)."""
+    """Perfil e vínculos, numa transação: se algo falhar, o acesso anterior fica.
+
+    Perfil de sistema descarta os vínculos; Portaria e Bilheteria exigem pelo menos um
+    espetáculo (ler já recusou a seleção vazia). Vale no próximo clique."""
+    membro = MembroEquipe.objects.select_for_update().select_related("usuario").get(pk=membro.pk)
     if d.perfil != membro.perfil and _ultimo_admin(membro):
         return {"perfil": ULTIMO_ADMIN}
-    antes = {"perfil": membro.perfil, "eventos": [e.nome for e in membro.eventos_permitidos.all()]}
+    if not eh_sistema(d.perfil) and not d.eventos:
+        return {"eventos": SEM_ESPETACULO}
+    antes = {"perfil": membro.perfil, "eventos": sorted(e.nome for e in membro.eventos_permitidos.all())}
     membro.perfil = d.perfil
     membro.save(update_fields=["perfil", "atualizado_em"])
-    membro.eventos_permitidos.set(d.eventos)
-    depois = {"perfil": membro.perfil, "eventos": [e.nome for e in d.eventos]}
+    _aplicar_acesso(membro, d)
+    sincronizar_portaria(membro, quem)
+    depois = {"perfil": membro.perfil, "eventos": sorted(e.nome for e in membro.eventos_permitidos.all())}
     if depois != antes:
-        auditar(quem, "equipe.alterar", "membro", membro.pk, depois | {"email": membro.usuario.email}, antes)
+        abrangencia = "sistema" if eh_sistema(d.perfil) else "vinculada"
+        auditar(quem, "equipe.alterar", "membro", membro.pk,
+                depois | {"email": membro.usuario.email, "abrangencia": abrangencia}, antes)
     return {}
+
+
+def mudanca_de_abrangencia(perfil_antes, vinculos_antes, perfil_depois):
+    """Frase para o aviso depois de salvar, quando a abrangência muda (A1)."""
+    if eh_sistema(perfil_depois) and not eh_sistema(perfil_antes):
+        n = len(vinculos_antes)
+        return (f"A abrangência passou a Sistema: os vínculos com {n} espetáculo{'s' if n != 1 else ''} saíram"
+                if n else "A abrangência passou a Sistema")
+    if not eh_sistema(perfil_depois) and eh_sistema(perfil_antes):
+        return "A abrangência passou a só os espetáculos vinculados"
+    return ""
 
 
 @transaction.atomic
@@ -341,11 +359,70 @@ def suspender(membro, quem, agora=None):
     return ""
 
 
+@transaction.atomic
 def reativar(membro, quem):
-    if MembroEquipe.objects.filter(pk=membro.pk, situacao=MembroEquipe.Situacao.SUSPENSO).update(
-            situacao=MembroEquipe.Situacao.ATIVO, suspenso_em=None, atualizado_em=timezone.now()):
-        auditar(quem, "equipe.reativar", "membro", membro.pk, {"email": membro.usuario.email})
+    """Devolve o acesso salvo. Portaria e Bilheteria só voltam com espetáculo válido. Devolve o erro."""
+    membro = MembroEquipe.objects.select_for_update().select_related("usuario").get(pk=membro.pk)
+    if membro.situacao != MembroEquipe.Situacao.SUSPENSO:
+        return ""
+    if not eh_sistema(membro.perfil) and not eventos_validos(membro).exists():
+        return SEM_VINCULO_REATIVAR
+    membro.situacao, membro.suspenso_em = MembroEquipe.Situacao.ATIVO, None
+    membro.save(update_fields=["situacao", "suspenso_em", "atualizado_em"])
+    sincronizar_portaria(membro, quem)
+    auditar(quem, "equipe.reativar", "membro", membro.pk, {"email": membro.usuario.email})
+    return ""
 
 
 def registrar_acesso(usuario, agora=None):
     MembroEquipe.objects.filter(usuario=usuario).update(ultimo_acesso_em=agora or timezone.now())
+
+
+# --- Revisão dos cadastros antigos (antes e depois da mudança para o cadastro direto) ---
+
+def revisar(aplicar=False, quem=None, agora=None):
+    """Lista (e, com aplicar, corrige) o que a regra nova muda nos cadastros existentes.
+
+    - perfil de sistema com vínculos antigos: os vínculos saem (abrangência Sistema);
+    - Portaria sem vínculo, mas na equipe da portaria de eventos: os vínculos vêm de lá;
+    - Portaria e Bilheteria sem espetáculo válido: ficam sem acesso até regularizar;
+    - convites pendentes: são encerrados e não podem mais ser aceitos.
+    Suspensos continuam suspensos. Cada correção vai para a auditoria."""
+    from portaria.models import AcessoPortaria
+
+    agora = agora or timezone.now()
+    achados = []
+    with transaction.atomic():
+        membros = MembroEquipe.objects.select_for_update().select_related("usuario").order_by("usuario__email")
+        for m in membros:
+            vinculos = list(m.eventos_permitidos.order_by("nome"))
+            if eh_sistema(m.perfil) and vinculos:
+                achados.append(f"{m.usuario.email} ({m.get_perfil_display()}): abrangência Sistema; "
+                               f"saem os vínculos com {', '.join(e.nome for e in vinculos)}")
+                if aplicar:
+                    m.eventos_permitidos.clear()
+                    auditar(quem, "equipe.revisar_abrangencia", "membro", m.pk,
+                            {"perfil": m.perfil, "eventos": []}, {"perfil": m.perfil, "eventos": [e.nome for e in vinculos]})
+                continue
+            if m.perfil == Perfil.PORTARIA and not vinculos:
+                da_portaria = list(AcessoPortaria.objects.filter(usuario=m.usuario, revogado_em__isnull=True,
+                                                                 valido_ate__gt=agora).select_related("evento"))
+                if da_portaria:
+                    nomes = sorted(a.evento.nome for a in da_portaria)
+                    achados.append(f"{m.usuario.email} (Portaria): vínculos trazidos da equipe da portaria: {', '.join(nomes)}")
+                    if aplicar:
+                        m.eventos_permitidos.set([a.evento for a in da_portaria])
+                        auditar(quem, "equipe.revisar_abrangencia", "membro", m.pk,
+                                {"perfil": m.perfil, "eventos": nomes}, {"perfil": m.perfil, "eventos": []})
+                    continue
+            if m.perfil in OPERACIONAIS and not eventos_validos(m).exists():
+                situacao = " (suspenso)" if m.situacao == MembroEquipe.Situacao.SUSPENSO else ""
+                achados.append(f"{m.usuario.email} ({m.get_perfil_display()}){situacao}: sem espetáculo válido; "
+                               "fica sem acesso até o Administrador vincular um espetáculo")
+        pendentes = ConviteEquipe.objects.select_for_update().filter(situacao=ConviteEquipe.Situacao.PENDENTE)
+        for c in pendentes.order_by("email"):
+            achados.append(f"Convite pendente para {c.email}: encerrado; cadastre a pessoa em Novo usuário")
+            if aplicar:
+                ConviteEquipe.objects.filter(pk=c.pk).update(situacao=ConviteEquipe.Situacao.CANCELADO, atualizado_em=agora)
+                auditar(quem, "equipe.encerrar_convite", "convite", c.pk, {"email": c.email, "motivo": "cadastro direto"})
+    return achados

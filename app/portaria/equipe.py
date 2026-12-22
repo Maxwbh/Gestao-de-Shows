@@ -67,6 +67,8 @@ def adicionar(evento, sessoes, usuario_id, portao, por, agora):
         evento=evento, usuario=usuario, defaults={"valido_ate": fim, "portao": portao})
     acesso.valido_ate, acesso.portao, acesso.revogado_em, acesso.revogado_por = fim, portao, None, None
     acesso.save()
+    # O vínculo da pessoa com o espetáculo (A1) acompanha a equipe da portaria do evento.
+    MembroEquipe.objects.get(usuario=usuario).eventos_permitidos.add(evento)
     publicacao.auditar(por, "portaria.adicionar", evento, {"usuario": usuario.email, "valido_ate": fim.isoformat()})
     return acesso
 
@@ -81,6 +83,9 @@ def revogar(evento, acesso_id, por, agora):
         raise AcessoRecusado("Este acesso já foi revogado.")
     acesso.revogado_em, acesso.revogado_por = agora, por
     acesso.save(update_fields=["revogado_em", "revogado_por", "atualizado_em"])
+    membro = MembroEquipe.objects.filter(usuario=acesso.usuario, perfil=Perfil.PORTARIA).first()
+    if membro:
+        membro.eventos_permitidos.remove(evento)
     publicacao.auditar(por, "portaria.revogar", evento, {"usuario": acesso.usuario.email})
     return acesso
 

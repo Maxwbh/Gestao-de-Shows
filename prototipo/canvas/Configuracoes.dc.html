@@ -228,8 +228,8 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
       <!-- S06 Equipe -->
       <div style="{{ v.s6 }}">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px">
-          <div><h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Equipe</h1><p style="font-size: 14px; color: #5F6C88; margin: 4px 0 0">Quem usa o sistema e com qual perfil. Suspender corta o acesso na hora, sem apagar o histórico.</p></div>
-          <button onClick="{{ openInvite }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Convidar pessoa</button>
+          <div><h1 style="margin: 0; font-family: Inter, Arial, sans-serif; font-size: 30px">Usuários</h1><p style="font-size: 14px; color: #5F6C88; margin: 4px 0 0">Administrador, Produtor e Financeiro atuam em todos os espetáculos (Sistema). Portaria e Bilheteria, só nos espetáculos vinculados. Suspender corta o acesso na hora, sem apagar o histórico.</p></div>
+          <button onClick="{{ openInvite }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Novo usuário</button>
         </div>
         <div style="{{ lastAdminShow }}; padding: 12px 14px; border-radius: 8px; background: #FDECEA; border: 1px solid #F2B8B5; color: #8A1C14; font-size: 14px; line-height: 1.5; margin-bottom: 12px">Não é possível suspender a Ana: ela é a única pessoa com perfil Administrador ativa. Dê o perfil a outra pessoa antes.</div>
         <div style="background: #FFFFFF; border: 1px solid #DDE5F2; border-radius: 8px; overflow-x: auto">
@@ -279,15 +279,15 @@ input,select,textarea{font:inherit;font-size:15px;color:#0B1533}
 
   <sc-if value="{{ invite }}" hint-placeholder-val="{{ false }}">
     <div style="position: absolute; inset: 0; background: rgba(11,21,51,0.45); display: flex; justify-content: flex-end; z-index: 5">
-      <div role="dialog" aria-label="Convidar pessoa" style="width: 100%; max-width: 560px; background: #FFFFFF; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
-        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; font-weight: 700">Convidar pessoa</h2><button onClick="{{ closeInvite }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+      <div role="dialog" aria-label="Novo usuário" style="width: 100%; max-width: 560px; background: #FFFFFF; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; font-weight: 700">Novo usuário</h2><button onClick="{{ closeInvite }}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
         <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Nome *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="Ex.: Carla Souza"></label>
         <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">E-mail *<input style="min-height: 44px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%" placeholder="nome@exemplo.com"></label>
         <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Perfil *<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ rolePick }}" as="r" hint-placeholder-count="5"><button onClick="{{ r.pick }}" style="{{ r.style }}">{{ r.label }}</button></sc-for></div></div>
         <span style="font-size: 13px; color: #5F6C88">{{ roleHint }}</span>
-        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">Eventos<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ evPick }}" as="e" hint-placeholder-count="3"><button onClick="{{ e.pick }}" style="{{ e.style }}">{{ e.label }}</button></sc-for></div></div>
-        <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">O convite vale 7 dias e pode ser reenviado ou cancelado. A pessoa cria a própria senha.</div>
-        <div style="display: flex; justify-content: flex-end; gap: 10px"><button onClick="{{ closeInvite }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Cancelar</button><button onClick="{{ sendInvite }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Enviar convite</button></div>
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #5F6C88">{{ evTitle }}<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ evPick }}" as="e" hint-placeholder-count="3"><button onClick="{{ e.pick }}" style="{{ e.style }}">{{ e.label }}</button></sc-for></div></div>
+        <div style="padding: 12px 14px; border-radius: 8px; background: #E6F3FA; border: 1px solid #B9DDF0; color: #0B3B5C; font-size: 14px; line-height: 1.5">O cadastro vale ao salvar, sem convite. A pessoa recebe um link para criar a senha (7 dias) ou usa Esqueci minha senha.</div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button onClick="{{ closeInvite }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; color: #0B1533; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Cancelar</button><button onClick="{{ sendInvite }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #1D4ED8; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar usuário</button></div>
       </div>
     </div>
   </sc-if>
@@ -334,10 +334,10 @@ class Component extends DCLogic {
       reserva: '5 min', prazoPag: '15 min', porPedido: '6',
       tpl: 0, invite: false, role: 'Portaria', evs: ['Festival Expressar 2026'], lastAdmin: false,
       team: [
-        { name: 'Ana Ribeiro', email: 'ana@expressar.com.br', role: 'Administrador', events: 'Todos', last: 'agora', st: 'on' },
-        { name: 'Bruno Costa', email: 'bruno@expressar.com.br', role: 'Produtor', events: 'Todos', last: 'hoje 09:12', st: 'on' },
-        { name: 'Carla Souza', email: 'carla@expressar.com.br', role: 'Financeiro', events: 'Todos', last: 'ontem', st: 'on' },
-        { name: 'Eva Martins', email: 'eva@gmail.com', role: 'Portaria', events: 'Festival Expressar 2026', last: '—', st: 'inv' },
+        { name: 'Ana Ribeiro', email: 'ana@expressar.com.br', role: 'Administrador', events: 'Sistema', last: 'agora', st: 'on' },
+        { name: 'Bruno Costa', email: 'bruno@expressar.com.br', role: 'Produtor', events: 'Sistema', last: 'hoje 09:12', st: 'on' },
+        { name: 'Carla Souza', email: 'carla@expressar.com.br', role: 'Financeiro', events: 'Sistema', last: 'ontem', st: 'on' },
+        { name: 'Eva Martins', email: 'eva@gmail.com', role: 'Portaria', events: 'Festival Expressar 2026', last: '—', st: 'on' },
         { name: 'Fábio Reis', email: 'fabio@gmail.com', role: 'Portaria', events: 'Festival Expressar 2025', last: '10/08/2025', st: 'off' }
       ], polOpen: false, polName: '', audF: 'Todas' };
   }
@@ -379,7 +379,7 @@ class Component extends DCLogic {
       ['Venda de ingressos aberta (titulares de kit)', 'na 1ª abertura da venda de ingressos, uma vez, só a quem tem usos', '{evento}: a venda de ingressos abriu', 'Olá, {nome}. A venda de ingressos do {evento} abriu. Sessões: {sessoes}. Cupons do seu kit (cada uso vale 1 Inteira): {cupons_restantes}. Comprar com o cupom: {link_compra}', 'Olá, Maria Souza. A venda de ingressos do Festival Expressar 2027 abriu. Sessões: 20/03/2027 19:00 · UNIFEMM — Auditório principal; 21/03/2027 17:00 · UNIFEMM — Auditório principal. Cupons do seu kit (cada uso vale 1 Inteira): EXPR27-A3F8L: 3 uso(s) restante(s); EXPR27-D9W2M: usos ilimitados. Comprar com o cupom: expressar.gestaodeshows.com.br/e/festival-expressar-2027/?cupom=EXPR27-A3F8L (o código fica preenchido no carrinho). Abrir a venda de novo depois de fechada não manda outro e-mail; se o envio falhar, o sistema tenta de novo a cada 5 minutos, até 5 vezes.'],
       ['Lembrete de usos restantes do kit', '7 e 1 dia antes do fim das vendas', 'Seus cupons do kit {kit} ainda têm usos', 'Olá, {nome}! As vendas de {evento} terminam em {fim_vendas}. Seus cupons ainda têm usos: {cupons_restantes}. Usos não feitos expiram no fim das vendas. Use em {link_compra}.', 'Olá, Maria! As vendas de Festival Expressar 2026 terminam em 19/12/2026 16:30. Seus cupons ainda têm usos: EXPR26-A3F8L (100%, 3 de 5 usos) e EXPR26-D9W2M (20%, 8 de 10 usos). Usos não feitos expiram no fim das vendas.'],
       ['Cupom de cortesia', 'ao emitir cupom de cortesia', 'Você ganhou um ingresso para {evento}', 'Olá, {nome}! Você ganhou 1 ingresso Inteira para {evento}. Entre com este e-mail e use o cupom {cupom} na compra (R$ 0,00, qualquer sessão, uso único): {link_compra}.', 'Olá, João! Você ganhou 1 ingresso Inteira para Festival Expressar 2026. Entre com este e-mail e use o cupom CORT-7K2P na compra (R$ 0,00, qualquer sessão, uso único).'],
-      ['Convite da equipe', 'ao convidar', 'Convite para a equipe da {produtora}', 'Olá, {nome}! Você foi convidado para a equipe da {produtora} com o perfil {perfil}. Aceite em até 7 dias: {link_convite}.', 'Olá, Eva! Você foi convidado para a equipe da Expressar com o perfil Portaria.']
+      ['Acesso à equipe', 'ao cadastrar o usuário', 'Seu acesso à equipe — {produtora}', 'Olá, {nome}! {quem} cadastrou você na equipe com o perfil {perfil}. Para criar a sua senha, abra o link (vale 7 dias): {link}.', 'Olá, Eva! Ana cadastrou você na equipe com o perfil Portaria.']
     ];
     const t = TPL[s.tpl];
     const ST = { on: ['Ativo', 'ok', 'Suspender'], inv: ['Convite enviado', 'inf', 'Reenviar'], off: ['Suspenso', 'neu', 'Reativar'] };
@@ -389,8 +389,9 @@ class Component extends DCLogic {
         if (u.st === 'on' && u.role === 'Administrador') return this.setState({ lastAdmin: true });
         this.setState({ lastAdmin: false, team: s.team.map((x, j) => j === i ? { ...x, st: x.st === 'on' ? 'off' : 'on' } : x), toast: (u.st === 'on' ? 'Acesso de ' + u.name + ' suspenso na hora.' : u.name + ' reativado.') + ' Registrado na auditoria.' });
       } }));
-    const ROLES = ['Administrador', 'Produtor', 'Financeiro', 'Portaria'];
-    const HINT = { Administrador: 'Tudo, inclusive conta de recebimento e equipe.', Produtor: 'Eventos, cadastros, cupons, kits, participantes e check-in.', Financeiro: 'Financeiro, reembolsos, conciliação e relatórios. Não edita evento.', Portaria: 'Só o check-in dos eventos escolhidos, pelo celular. Acesso termina 24 h depois do evento.' };
+    const ROLES = ['Administrador', 'Produtor', 'Financeiro', 'Portaria', 'Bilheteria'];
+    const SIS = ['Administrador', 'Produtor', 'Financeiro'];
+    const HINT = { Administrador: 'Tudo, inclusive conta de recebimento e equipe.', Produtor: 'Eventos, cadastros, cupons, kits, participantes e check-in.', Financeiro: 'Financeiro, reembolsos, conciliação e relatórios. Não edita evento.', Portaria: 'Só o check-in dos espetáculos vinculados, pelo celular. Acesso termina 24 h depois do evento.', Bilheteria: 'Só a venda presencial dos espetáculos vinculados.' };
     const M = [['Configurações, conta de recebimento, equipe', '✓---'], ['Cadastros (locais, tipos de entrada…)', '✓✓--'], ['Criar, publicar, adiar e cancelar evento', '✓✓--'], ['Cupons e kits', '✓✓--'], ['Participantes e cortesias', '✓✓v-'], ['Financeiro, reembolsos, conciliação', '✓v✓-'], ['Relatórios com dados pessoais', '✓✓✓-'], ['Check-in', '✓✓-✓'], ['Auditoria', '✓-v-']];
     const cell = (c) => c === '✓' ? { v: '✓', style: 'color:#047857;font-weight:700' } : c === 'v' ? { v: 'ver', style: badge('neu') } : { v: '—', style: 'color:#CBD5E1' };
     const AUD = [
@@ -453,8 +454,9 @@ class Component extends DCLogic {
       openInvite: () => this.setState({ invite: true }), closeInvite: () => this.setState({ invite: false }),
       invite: s.invite,
       rolePick: ROLES.map(r => ({ label: r, style: pill(s.role === r), pick: () => this.setState({ role: r }) })), roleHint: HINT[s.role],
-      evPick: ['Todos os eventos', 'Festival Expressar 2026', 'Festival Expressar 2027'].map(e => ({ label: e, style: pill(s.evs.includes(e)), pick: () => this.setState({ evs: e === 'Todos os eventos' ? [e] : s.evs.filter(x => x !== 'Todos os eventos').includes(e) ? s.evs.filter(x => x !== e && x !== 'Todos os eventos') : s.evs.filter(x => x !== 'Todos os eventos').concat([e]) }) })),
-      sendInvite: () => this.setState({ invite: false, team: [{ name: 'Nova pessoa', email: 'nova@exemplo.com', role: s.role, events: s.evs.join(', ') || 'Nenhum', last: '—', st: 'inv' }].concat(s.team), toast: 'Convite enviado. Vale 7 dias.' }),
+      evTitle: SIS.includes(s.role) ? 'Abrangência: Sistema (todos os espetáculos)' : 'Espetáculos permitidos * (pelo menos um)',
+      evPick: SIS.includes(s.role) ? [] : ['Festival Expressar 2026', 'Festival Expressar 2027'].map(e => ({ label: e, style: pill(s.evs.includes(e)), pick: () => this.setState({ evs: s.evs.includes(e) ? s.evs.filter(x => x !== e) : s.evs.concat([e]) }) })),
+      sendInvite: () => { if (!SIS.includes(s.role) && !s.evs.length) return say('Selecione pelo menos um espetáculo.'); this.setState({ invite: false, team: [{ name: 'Nova pessoa', email: 'nova@exemplo.com', role: s.role, events: SIS.includes(s.role) ? 'Sistema' : s.evs.join(', '), last: '—', st: 'on' }].concat(s.team), toast: 'Usuário cadastrado. Enviamos o link para criar a senha.' }); },
       roles: ROLES, matrix: M.map(([w, c]) => ({ what: w, cells: c.split('').map(cell) })),
       audF: AF.map(f => ({ label: f, style: pill(s.audF === f), pick: () => this.setState({ audF: f }) })), audit,
       lgpd: [

@@ -35,8 +35,14 @@ Sempre como dd/mm/aaaa hh:mm, em 24 horas, no fuso do local do evento.
 
 ## Administrador
 
-**O convite expirou antes de a pessoa aceitar.**
-Em `Equipe`, `Reenviar`: sai um link novo, válido por mais 7 dias. O anterior deixa de valer.
+**A pessoa não recebeu o e-mail para criar a senha.**
+O cadastro já vale. Na ficha, use `Enviar link de primeiro acesso` (vale 7 dias), ou peça para a pessoa usar `Esqueci minha senha` na tela de entrada.
+
+**Um link de convite antigo ainda funciona?**
+Não. O acesso agora é cadastrado direto pelo Administrador em `Usuários`; o link antigo só explica isso.
+
+**Preciso escolher eventos para um Produtor ou Financeiro?**
+Não. Administrador, Produtor e Financeiro atuam em todos os espetáculos. Só Portaria e Bilheteria têm espetáculos vinculados.
 
 **Uma pessoa saiu da equipe. Posso excluí-la?**
 Não há exclusão. `Suspender acesso` corta o acesso na hora e mantém o histórico.
@@ -54,7 +60,7 @@ Não. Vale para os pedidos novos.
 Não. As versões ficam no histórico, porque cada cliente aceitou uma delas.
 
 **Como limitar uma pessoa a um evento?**
-Em `Equipe › Editar acesso`, desmarque **Todos os eventos**, marque só o evento e clique em **Salvar acesso**. A seleção nunca fica vazia: sem nenhum evento, a tela pede para escolher pelo menos um. Com muitos eventos, use **Filtrar eventos pelo nome** e **Ver selecionados**; os marcados fora da busca continuam marcados.
+Só Portaria e Bilheteria têm espetáculos vinculados. Em `Usuários › Editar`, marque os espetáculos e clique em **Salvar alterações**. A seleção nunca fica vazia: sem nenhum, a tela mostra **Selecione pelo menos um espetáculo.** Administrador, Produtor e Financeiro atuam em todos os espetáculos.
 
 **A lista diz que a pessoa alterada não aparece com os filtros.**
 Depois de salvar, a tela volta para a busca que você fez. Se a mudança tirou a pessoa desse filtro (por exemplo, outro perfil), um aviso mostra a situação nova e o link **Ver a lista completa**.

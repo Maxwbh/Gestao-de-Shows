@@ -17,8 +17,8 @@ A Portaria confere os ingressos na entrada, pelo celular. Você só vê os event
 
 ## 1. Antes do evento
 
-1. Aceite o convite que chegou por e-mail e crie a sua senha.
-2. Peça ao Produtor para incluir você na **Portaria** do evento.
+1. O Administrador cadastra você e marca os espetáculos em que você trabalha. Abra o e-mail e crie a sua senha pelo link.
+2. Com isso você já entra na **Portaria** desses eventos. O Produtor também pode incluir você na aba Portaria do evento.
 3. No dia, use o celular com a bateria carregada e o navegador aberto em `/portaria/` (o Produtor tem o QR da tela de check-in).
 
 ## 2. Fluxo da entrada

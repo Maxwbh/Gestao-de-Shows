@@ -23,6 +23,7 @@ from django.utils import timezone
 from cadastros.models import Local, TextoLegal, VersaoTextoLegal
 from configuracoes.models import Produtora
 from contas.models import MembroEquipe, Perfil, Usuario
+from contas.permissoes import OPERACIONAIS
 from cupons import rapido
 from eventos import imagens, publicacao
 from eventos import servicos as ev
@@ -67,9 +68,10 @@ class Command(BaseCommand):
         with transaction.atomic():
             senhas, admin = self.equipe(emails)
             festival = criar_base(admin)
-            # A Portaria trabalha com eventos específicos (sem eventos ela veria todos).
-            for m in MembroEquipe.objects.filter(usuario__email__iexact=emails["portaria"], perfil=Perfil.PORTARIA):
-                m.eventos_permitidos.set([festival])
+            # Portaria e Bilheteria só atuam nos espetáculos vinculados (A1); os outros perfis, em todos.
+            for chave in ("portaria", "bilheteria"):
+                for m in MembroEquipe.objects.filter(usuario__email__iexact=emails[chave], perfil__in=OPERACIONAIS):
+                    m.eventos_permitidos.set([festival])
         self.relatorio(emails, senhas, festival)
 
     def equipe(self, emails):

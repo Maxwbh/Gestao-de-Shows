@@ -18,7 +18,7 @@ class Base(Comprador):
     def setUp(self):
         super().setUp()
         self.caixa = Usuario.objects.create_user("caixa@exemplo.test", SENHA, nome="Caio Caixa")
-        MembroEquipe.objects.create(usuario=self.caixa, perfil=Perfil.BILHETERIA)
+        MembroEquipe.objects.create(usuario=self.caixa, perfil=Perfil.BILHETERIA).eventos_permitidos.add(self.e)
         self.client.force_login(self.caixa)
         self.url = reverse("bilheteria:vender", args=[self.sessao.pk])
 

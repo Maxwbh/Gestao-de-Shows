@@ -877,3 +877,5 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .resumo-conta dd { margin: 2px 0 0; font-weight: 600; }
 .selo-ambiente-sandbox { background: #FEF3E2; color: #8A5300; }
 .selo-ambiente-producao { background: #E7F6EF; color: var(--ms-sucesso); }
+.acesso-espetaculos > summary { display: block; padding: 10px 0; }
+.acesso-espetaculos .lista-simples { margin: 4px 0 0; padding-left: 1.1em; }

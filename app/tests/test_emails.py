@@ -54,7 +54,7 @@ class Modelos(ComAdm):
     def test_lista_tem_todos_os_modelos_do_sistema(self):
         r = self.client.get(reverse("cadastros:emails"))
         self.assertContains(r, "Modelos de e-mail")
-        for nome in ("Confirmação do pedido com ingresso", "Evento adiado", "Cupons do kit", "Cortesia", "Convite da equipe",
+        for nome in ("Confirmação do pedido com ingresso", "Evento adiado", "Cupons do kit", "Cortesia", "Acesso à equipe",
                      "Lembrete antes do evento", "Reembolso concluído"):
             self.assertContains(r, nome)
         self.assertEqual(ModeloEmail.objects.filter(sistema=True).count(), len(md._padroes()))
@@ -144,16 +144,16 @@ class Modelos(ComAdm):
         self.client.post(reverse("cadastros:email", args=[m.pk]), {"acao": "excluir", "confirmar": "1"})
         self.assertFalse(ModeloEmail.objects.filter(pk=m.pk).exists())
 
-    def test_convite_da_equipe_usa_o_modelo_e_vai_para_o_log(self):
+    def test_acesso_da_equipe_usa_o_modelo_e_vai_para_o_log(self):
         m = self.modelo(C.CONVITE_EQUIPE)
         md.salvar(m, m.nome, "Bem-vinda à Expressar", "Oi, {nome}! {quem} chamou você. Aceite: {link}", self.adm)
         mail.outbox.clear()
         with self.captureOnCommitCallbacks(execute=True):
-            self.client.post(reverse("configuracoes:equipe_convidar"),
+            self.client.post(reverse("configuracoes:equipe_novo"),
                              {"nome": "Eva Martins", "email": "eva@expressar.test", "perfil": "portaria", "eventos": [self.e.pk]})
         self.assertEqual(mail.outbox[0].subject, "Bem-vinda à Expressar")
         self.assertIn("Oi, Eva Martins!", mail.outbox[0].body)
-        self.assertIn("/convite/", mail.outbox[0].body)
+        self.assertIn("/acesso/", mail.outbox[0].body)
         envio = EnvioEmail.objects.get(modelo=m)
         self.assertEqual((envio.destinatario_email, envio.situacao), ("eva@expressar.test", "enviado"))
 

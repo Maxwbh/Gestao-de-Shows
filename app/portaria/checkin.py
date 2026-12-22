@@ -23,7 +23,7 @@ from django.utils.formats import date_format
 
 from contas.clientes import mascarar_email
 from contas.cpf import mascarar, so_digitos
-from contas.models import Perfil
+from contas.models import MembroEquipe, Perfil
 from contas.permissoes import perfil_de
 from pedidos.emissao import verificar_qr
 from pedidos.models import Ingresso
@@ -42,6 +42,8 @@ def acesso_do_operador(usuario, evento, agora):
         return None
     if perfil != Perfil.PORTARIA:
         return "Seu perfil não tem acesso à portaria."
+    if not MembroEquipe.objects.filter(usuario=usuario, eventos_permitidos=evento).exists():
+        return "Você não está vinculado a este espetáculo. Fale com o administrador."
     acesso = AcessoPortaria.objects.filter(evento=evento, usuario=usuario).first()
     if acesso is None:
         return "Você não está na equipe da portaria deste evento. Fale com o responsável."

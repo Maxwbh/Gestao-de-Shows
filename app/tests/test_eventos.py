@@ -228,14 +228,15 @@ class Permissoes(Base):
         r = self.client.get(reverse("eventos:lista"))
         self.assertRedirects(r, reverse("login") + "?next=" + reverse("eventos:lista"))
 
-    def test_membro_restrito_a_eventos(self):
+    def test_produtor_atua_em_todos_os_eventos(self):
+        """Plano de UX A1: Produtor tem abrangência de sistema, mesmo com um vínculo antigo."""
         permitido, outro = self.evento("Festival"), self.evento("Recital")
         pedro = membro("pedro@expressar.test", Perfil.PRODUTOR)
         pedro.membro_equipe.eventos_permitidos.add(permitido)
         self.client.force_login(pedro)
         self.assertContains(self.client.get(reverse("eventos:lista")), "Festival")
-        self.assertNotContains(self.client.get(reverse("eventos:lista")), "Recital")
-        self.assertEqual(self.client.get(reverse("eventos:data_e_local", args=[outro.pk])).status_code, 404)
+        self.assertContains(self.client.get(reverse("eventos:lista")), "Recital")
+        self.assertEqual(self.client.get(reverse("eventos:data_e_local", args=[outro.pk])).status_code, 200)
 
     def test_mudanca_de_perfil_vale_no_proximo_clique(self):
         pedro = membro("pedro@expressar.test", Perfil.PRODUTOR)

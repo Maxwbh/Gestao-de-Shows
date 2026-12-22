@@ -90,7 +90,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-001](EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md) | Cadastro de comprador | M | SY |
 | [HU-002](EP01-contas-e-permissoes/HU-002-login-e-recuperacao-de-senha.md) | Login e recuperação de senha | M | SY |
 | [HU-003](EP01-contas-e-permissoes/HU-003-dados-da-produtora.md) | Dados da produtora | M | NV |
-| [HU-004](EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md) | Equipe: convite e usuários | M | SY |
+| [HU-004](EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md) | Equipe: cadastro de usuários | M | SY |
 | [HU-005](EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md) | Perfis de acesso | M | SY/OD |
 | [HU-006](EP01-contas-e-permissoes/HU-006-autenticacao-em-dois-fatores.md) | Autenticação em dois fatores | S | NV |
 | [HU-007](EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md) | Conta de recebimento e meios de pagamento | M | NV |
