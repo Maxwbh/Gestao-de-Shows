@@ -68,7 +68,62 @@ O painel da produtora deve ter navegação própria, com menu lateral por funç�
 - "Ingresso para entrada" fica salvo no aparelho e abre sem internet ([HU-056](historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md)).
 - Cortesia é feita via cupom de 100% ou via kit emitido sem cobrança ([HU-035](historias/EP04-ingressos/HU-035-cortesias.md)); kit sem cobrança conta como vendido; cupom de cortesia aparece como "Enviado" até a compra e todos ficam em Cupons.
 
-## Componentes reutilizáveis em Django
+## Padrão de formulários — 22/12/2026
+
+Revisão de nove formulários, de 360 a 1280 px: usuários, entidades, produtora, locais, kits, conta de recebimento, regras de venda, eventos e sessões, participantes. O problema central era usar colunas iguais para dados de tamanhos diferentes. O padrão abaixo fica em `app/static/app.css` e vale para todo cadastro novo.
+
+**Grade adaptativa** (`.grade-2`, `.grade-3`, `.grade-4`, `.grade-formulario`)
+- Cada grade tem um máximo de colunas e uma largura mínima por campo: 260, 200 e 160 px. Quando não cabe, o campo desce para a linha seguinte. Não há ponto de quebra fixo: antes, um celular de 430 px tinha campos mais estreitos que um de 360 px.
+- Os campos da mesma linha dividem as faixas de rótulo, campo e textos (subgrid). Um rótulo de duas linhas ou um erro não desloca os vizinhos.
+- `.campo-inteiro` ocupa a linha toda.
+
+**Linha com largura pelo tipo de dado** (`.linha-campos`). Usada em endereço, documentos, valores e períodos. O campo sem tipo ocupa o espaço restante.
+
+| Tipo | Classe | Largura no desktop |
+|---|---|---|
+| Nome, razão social, e-mail, descrição, arquivo | sem classe ou `.campo-largo` | todo o espaço disponível |
+| CPF · CNPJ · Telefone | `.campo-cpf` · `.campo-cnpj` · `.campo-tel` | 200 · 230 · 210 px |
+| CEP (com busca) · Número · Complemento · UF | `.campo-cep-busca` · `.campo-numero` · `.campo-complemento` · `.campo-uf` | 340 (campo de 160 + botão) · 112 · 220 · 104 px |
+| Data · Hora · Data e hora | `.campo-data` · `.campo-hora` · `.campo-datahora` | 160 · 120 · 240 px |
+| Valor (R$) · Percentual · Quantidade | `.campo-dinheiro` · `.campo-pct` · `.campo-qtd` | 180 · 140 · 140 px |
+
+No celular, cada campo ocupa no máximo a largura disponível. Dentro de uma grade, a classe de tipo limita a largura do campo sem mudar a coluna.
+
+**Visual**
+- Campo de 44 px com texto de 16 px.
+- Rótulo acima, em 14 px semibold, a 6 px do campo.
+- Ajuda e erro abaixo do campo, em 14 px. A dica que ficava no rótulo passou para baixo do campo.
+- Espaço de 16 px entre colunas, 20 px entre linhas e 28 px entre grupos.
+- Valores e percentuais alinhados à direita.
+- Ação principal em destaque; Voltar e Cancelar com menor peso, como link.
+
+**Aplicado nos formulários**
+- **Usuários:** Nome completo e E-mail em linhas inteiras; perfis em cartões compactos, com uma descrição e a abrangência em selo; Espetáculos autorizados só para Portaria e Bilheteria; sem cartão dentro de cartão.
+- **Endereço** (produtora e locais): CEP com busca · Endereço / Número · Complemento · Bairro / Cidade · UF.
+- **Entidades:** Responsável · E-mail · Telefone.
+- **Conta de recebimento:** Agência · Conta · Convênio · Carteira; arquivos e senha do certificado em duas colunas com largura cheia no celular; taxas com largura de percentual.
+- **Kits:** nome em linha própria; prefixo, preço e quantidade alinhados; cupons alinhados pelo topo, com "Ilimitado" abaixo do campo; períodos com espaço para data e hora.
+- **Sessões e cupons:** campos de hora, data e hora e quantidade com largura do tipo; imagens do evento com o texto alternativo ao lado da miniatura.
+- **Topo do comprador:** os links quebram linha em vez de criar rolagem horizontal.
+
+**Medição** (Playwright, 13 telas × 8 larguras: 360, 375, 390, 412, 430, 768, 1024 e 1280 px). O teste visual fica em [`app/tests/visual/formularios.js`](../../app/tests/visual/formularios.js) e roda contra o servidor com os dados de demonstração. Resultado atual: 104 medições sem problema.
+
+| Campo | Antes | Depois |
+|---|---|---|
+| Nome e e-mail do usuário, a 430 px | 143 e 169 px | 348 px |
+| E-mail da entidade, a 430 px | 97 px | 314 px |
+| E-mail do participante, a 430 px | 168 px | 348 px |
+| Certificado digital, a 430 px | 94 px | 306 px |
+| Razão social, a 768 px | 190 px | 392 px |
+| Data e hora do período do kit, a 430 px | não medido | 260 px |
+| UF da produtora, a 1280 px | 406 px | 104 px |
+| Desalinhamento entre campos da mesma linha | até 72 px | 0 px |
+| Rolagem horizontal | participantes a 768 px | nenhuma |
+
+**Não aplicado (divergência registrada)**
+- Senha e Confirmar senha no cadastro de usuário: pela regra aprovada, a pessoa cria a própria senha pelo link de primeiro acesso. Pôr a senha no cadastro muda a política de acesso e depende de decisão.
+- Telefone no cadastro de usuário: o cadastro não guarda telefone da equipe. Incluir um dado pessoal novo pede finalidade definida (LGPD, minimização).
+
 
 | Componente | Uso inicial |
 |---|---|

@@ -60,12 +60,12 @@
       <details class="mais-opcoes"{% if li.termino or li.abertura_portoes or li.erros.termino or li.erros.abertura_portoes %} open{% endif %}>
         <summary>Término e abertura dos portões</summary>
         <div class="grade-2">
-          <div class="campo">
+          <div class="campo campo-hora">
             <label for="s{{ li.n }}-termino">Término</label>
             <input type="text" inputmode="numeric" data-mascara="hora" placeholder="hh:mm" maxlength="5" autocomplete="off" id="s{{ li.n }}-termino" name="sessao-{{ li.n }}-termino" value="{{ li.termino }}" {% if li.erros.termino %}aria-invalid="true"{% endif %}>
             {% if li.erros.termino %}<p class="erro">{{ li.erros.termino }}</p>{% endif %}
           </div>
-          <div class="campo">
+          <div class="campo campo-hora">
             <label for="s{{ li.n }}-abertura">Abertura dos portões</label>
             <input type="text" inputmode="numeric" data-mascara="hora" placeholder="hh:mm" maxlength="5" autocomplete="off" id="s{{ li.n }}-abertura" name="sessao-{{ li.n }}-abertura_portoes" value="{{ li.abertura_portoes }}" {% if li.erros.abertura_portoes %}aria-invalid="true"{% endif %}>
             {% if li.erros.abertura_portoes %}<p class="erro">{{ li.erros.abertura_portoes }}</p>{% endif %}
@@ -92,7 +92,7 @@
           <input id="novo-endereco" name="novo-endereco" value="{{ local_form.endereco }}">{% if local_erros.endereco %}<p class="erro">{{ local_erros.endereco }}</p>{% endif %}</div>
         <div class="campo"><label for="novo-cidade_uf">Cidade/UF *</label>
           <input id="novo-cidade_uf" name="novo-cidade_uf" value="{{ local_form.cidade_uf }}" placeholder="Sete Lagoas/MG">{% if local_erros.cidade_uf %}<p class="erro">{{ local_erros.cidade_uf }}</p>{% endif %}</div>
-        <div class="campo"><label for="novo-capacidade">Capacidade máxima do local (lugares) *</label>
+        <div class="campo campo-qtd"><label for="novo-capacidade">Capacidade máxima do local (lugares) *</label>
           <input id="novo-capacidade" name="novo-capacidade" inputmode="numeric" value="{{ local_form.capacidade }}">{% if local_erros.capacidade %}<p class="erro">{{ local_erros.capacidade }}</p>{% endif %}</div>
       </div>
       <div class="linha-botoes">

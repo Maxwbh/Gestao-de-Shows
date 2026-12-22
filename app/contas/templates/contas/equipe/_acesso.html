@@ -1,18 +1,19 @@
 {% load static %}
 <div data-acesso-equipe data-nome="{{ nome_resumo|default:'' }}" data-vinculos-salvos="{{ vinculos_salvos|default:0 }}">
   <fieldset class="grupo opcoes-perfil" id="perfil-campo" tabindex="-1" {% if erros.perfil %}aria-describedby="perfil-erro"{% endif %}>
-    <legend>Perfil *</legend>
+    <legend>Perfil de acesso *</legend>
     {% for valor, rotulo, descricao, inicio, abrangencia, sistema in perfis %}
     <label class="opcao-perfil">
       <input type="radio" name="perfil" value="{{ valor }}" data-sistema="{{ sistema|yesno:'1,0' }}" {% if d.perfil == valor %}checked{% endif %}>
-      <span><strong>{{ rotulo }}</strong><br><small class="apoio">{{ descricao }}.<br>Abrangência: {{ abrangencia }} · Tela inicial: {{ inicio }}</small></span>
+      <span class="opcao-perfil-texto"><strong>{{ rotulo }}</strong> <small class="apoio">{{ descricao }}.</small>
+        <small class="selo {% if sistema %}selo-publicado{% endif %}">{% if sistema %}Todos os espetáculos{% else %}Só espetáculos autorizados{% endif %}</small></span>
     </label>
     {% endfor %}
     {% if erros.perfil %}<p class="erro" id="perfil-erro">{{ erros.perfil }}</p>{% endif %}
   </fieldset>
   <p class="aviso aviso-info" hidden data-aviso-abrangencia role="status">Ao salvar, a abrangência passa a Sistema e os vínculos com <span data-qtd-vinculos>{{ vinculos_salvos|default:0 }}</span> espetáculo(s) saem.</p>
   <fieldset class="grupo" id="eventos-campo" tabindex="-1" data-campo-espetaculos aria-describedby="eventos-ajuda{% if erros.eventos %} eventos-erro{% endif %}">
-    <legend>Espetáculos permitidos <span data-obrigatorio>(obrigatório para Portaria e Bilheteria)</span></legend>
+    <legend>Espetáculos autorizados <span data-obrigatorio>(obrigatório para Portaria e Bilheteria)</span></legend>
     <p class="apoio" id="eventos-ajuda">Marque os espetáculos em que a pessoa vai trabalhar. Administrador, Produtor e Financeiro atuam em todos os espetáculos, cada um nas funções do perfil: para eles, este campo é ignorado.</p>
     {% if eventos|length > 6 %}
     <div class="filtro-eventos" data-filtro-eventos hidden>

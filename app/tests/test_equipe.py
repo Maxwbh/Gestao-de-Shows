@@ -69,8 +69,8 @@ class CadastroDireto(ComEquipe):
 
     def test_formulario_sem_convite_e_sem_todos_os_eventos(self):
         tela = self.client.get(reverse("configuracoes:equipe_novo")).content.decode()
-        for texto in ("Novo usuário", "Salvar usuário", "Espetáculos permitidos", "Abrangência: Sistema: todos os espetáculos",
-                      "Abrangência: Só os espetáculos vinculados", "Configura o sistema e gerencia usuários e recebimentos",
+        for texto in ("Novo usuário", "Salvar usuário", "Espetáculos autorizados", "Dados pessoais", "Perfil de acesso",
+                      "Todos os espetáculos", "Só espetáculos autorizados", "Configura o sistema e gerencia usuários e recebimentos",
                       "Gerencia eventos, ingressos, kits e cupons", "Confere pedidos, pagamentos e reembolsos"):
             self.assertIn(texto, tela)
         for texto in ("Todos os eventos", 'name="todos"', "convite", "Convidar"):

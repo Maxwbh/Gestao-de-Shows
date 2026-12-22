@@ -24,7 +24,7 @@ def _eventos():
 
 # A busca da lista fica na sessão (não em links): Voltar e Salvar retornam a ela (A2).
 BUSCA, DESTAQUE = "equipe_busca", "equipe_destaque"
-ROTULOS_CAMPO = {"nome": "Nome", "email": "E-mail", "perfil": "Perfil", "eventos": "Espetáculos permitidos"}
+ROTULOS_CAMPO = {"nome": "Nome", "email": "E-mail", "perfil": "Perfil de acesso", "eventos": "Espetáculos autorizados"}
 ANCORAS = {"nome": "nome", "email": "email", "perfil": "perfil-campo", "eventos": "eventos-campo"}
 
 

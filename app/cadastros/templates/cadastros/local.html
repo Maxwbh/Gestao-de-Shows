@@ -28,7 +28,8 @@
   </fieldset>
 
   <fieldset class="grupo-local" aria-labelledby="g-endereco"><legend id="g-endereco">Endereço</legend>
-    <div class="campo campo-cep"><label for="cep">CEP *</label>
+    <div class="linha-campos">
+    <div class="campo campo-cep-busca"><label for="cep">CEP *</label>
       <span class="cep-busca"><input id="cep" name="cep" value="{{ dados.cep }}" inputmode="numeric" maxlength="9" placeholder="35701-242" autocomplete="postal-code" aria-describedby="cep-retorno" {% if erros.cep %}aria-invalid="true"{% endif %} {% if foco == "cep" %}autofocus{% endif %}>
         <button class="botao-secundario" name="acao" value="buscar-cep" id="buscar-cep">Buscar endereço</button></span>
       <div id="cep-retorno" role="status">
@@ -37,19 +38,20 @@
         {% elif cep_aviso %}<p class="cep-falha">{{ cep_aviso }} <a href="#logradouro">Ir para o endereço</a></p>
         {% else %}<small class="apoio">Preenche endereço, bairro, cidade, UF e fuso. Sem o CEP na base, preencha à mão.</small>{% endif %}
       </div></div>
-    <div class="campo"><label for="logradouro">Endereço *</label>
+    <div class="campo campo-largo"><label for="logradouro">Endereço *</label>
       <input id="logradouro" name="logradouro" value="{{ dados.logradouro }}" maxlength="160" autocomplete="address-line1" {% if erros.logradouro %}aria-invalid="true" aria-describedby="logradouro-erro"{% endif %} {% if foco == "logradouro" %}autofocus{% endif %}>
       {% if erros.logradouro %}<p class="erro" id="logradouro-erro">{{ erros.logradouro }}</p>{% endif %}</div>
-    <div class="grade-3">
-      <div class="campo"><label for="numero">Número</label><input id="numero" name="numero" value="{{ dados.numero }}" maxlength="20" {% if foco == "numero" %}autofocus{% endif %}></div>
-      <div class="campo"><label for="complemento">Complemento</label><input id="complemento" name="complemento" value="{{ dados.complemento }}" maxlength="80"></div>
+    </div>
+    <div class="linha-campos">
+      <div class="campo campo-numero"><label for="numero">Número</label><input id="numero" name="numero" value="{{ dados.numero }}" maxlength="20" {% if foco == "numero" %}autofocus{% endif %}></div>
+      <div class="campo campo-complemento"><label for="complemento">Complemento</label><input id="complemento" name="complemento" value="{{ dados.complemento }}" maxlength="80"></div>
       <div class="campo"><label for="bairro">Bairro</label><input id="bairro" name="bairro" value="{{ dados.bairro }}" maxlength="80"></div>
     </div>
-    <div class="grade-cidade">
+    <div class="linha-campos">
       <div class="campo"><label for="cidade">Cidade *</label>
         <input id="cidade" name="cidade" value="{{ dados.cidade }}" maxlength="80" {% if erros.cidade %}aria-invalid="true" aria-describedby="cidade-erro"{% endif %}>
         {% if erros.cidade %}<p class="erro" id="cidade-erro">{{ erros.cidade }}</p>{% endif %}</div>
-      <div class="campo"><label for="uf">UF *</label>
+      <div class="campo campo-uf"><label for="uf">UF *</label>
         <select id="uf" name="uf" {% if erros.uf %}aria-invalid="true" aria-describedby="uf-erro"{% endif %}><option value="">—</option>
           {% for uf in ufs %}<option {% if uf == dados.uf %}selected{% endif %}>{{ uf }}</option>{% endfor %}</select>
         {% if erros.uf %}<p class="erro" id="uf-erro">{{ erros.uf }}</p>{% endif %}</div>
@@ -58,7 +60,7 @@
 
   <fieldset class="grupo-local" aria-labelledby="g-capacidade"><legend id="g-capacidade">Capacidade e fuso horário</legend>
     <div class="grade-2">
-      <div class="campo"><label for="capacidade_maxima">Capacidade máxima (lugares) *</label>
+      <div class="campo campo-qtd"><label for="capacidade_maxima">Capacidade máxima (lugares) *</label>
         <input id="capacidade_maxima" name="capacidade_maxima" value="{{ dados.capacidade_maxima }}" inputmode="numeric" aria-describedby="capacidade-apoio{% if erros.capacidade_maxima %} capacidade-erro{% endif %}" {% if erros.capacidade_maxima %}aria-invalid="true"{% endif %}>
         {% if erros.capacidade_maxima %}<p class="erro" id="capacidade-erro">{{ erros.capacidade_maxima }}</p>{% endif %}
         <small class="apoio" id="capacidade-apoio">A do alvará. Cada evento usa até esta capacidade.</small></div>

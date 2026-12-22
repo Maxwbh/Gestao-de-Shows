@@ -13,7 +13,7 @@
 <form method="post" novalidate data-form-acesso>
   {% csrf_token %}
   <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
-  <div class="cartao">
+  <div class="bloco-formulario">
     {% include "contas/equipe/_acesso.html" %}
   </div>
   <div class="acoes">

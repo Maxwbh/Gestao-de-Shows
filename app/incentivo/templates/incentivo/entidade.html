@@ -9,7 +9,7 @@
   <fieldset class="grupo-local">
     <legend>Identificação</legend>
     <p class="apoio">Nome e tipo são obrigatórios. Se tiver o CNPJ, consulte os dados antes de preencher.</p>
-    <div class="campo campo-cep"><label for="cnpj">CNPJ</label>
+    <div class="campo campo-cnpj-busca"><label for="cnpj">CNPJ</label>
       <span class="cep-busca"><input id="cnpj" name="cnpj" value="{{ d.cnpj }}" maxlength="18" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" {% if erros.cnpj %}aria-invalid="true" aria-describedby="cnpj-erro"{% endif %} {% if foco == "cnpj" %}autofocus{% endif %}>
         <button class="botao-secundario" name="acao" value="buscar-cnpj">Buscar CNPJ</button></span>
       {% if erros.cnpj %}<p class="erro" id="cnpj-erro">{{ erros.cnpj }}</p>{% else %}<small class="apoio">Preenche nome, e-mail e telefone se estiverem vazios.</small>{% endif %}</div>
@@ -23,11 +23,11 @@
   <fieldset class="grupo-local">
     <legend>Contato da entidade</legend>
     <p class="apoio">Informe quem recebe as comunicações da entidade.</p>
-    <div class="grade-3">
+    <div class="linha-campos">
       <div class="campo"><label for="responsavel">Responsável</label><input id="responsavel" name="responsavel" value="{{ d.responsavel }}" maxlength="150" {% if foco == "responsavel" %}autofocus{% endif %}></div>
-      <div class="campo"><label for="email">E-mail de contato</label><input id="email" name="email" type="email" value="{{ d.email }}" {% if erros.email %}aria-invalid="true" aria-describedby="email-erro"{% endif %}>
+      <div class="campo campo-largo"><label for="email">E-mail de contato</label><input id="email" name="email" type="email" value="{{ d.email }}" {% if erros.email %}aria-invalid="true" aria-describedby="email-erro"{% endif %}>
         {% if erros.email %}<p class="erro" id="email-erro">{{ erros.email }}</p>{% endif %}</div>
-      <div class="campo"><label for="telefone">Telefone</label><input id="telefone" name="telefone" value="{{ d.telefone }}" maxlength="20" inputmode="tel"></div>
+      <div class="campo campo-tel"><label for="telefone">Telefone</label><input id="telefone" name="telefone" value="{{ d.telefone }}" maxlength="20" inputmode="tel"></div>
     </div>
   </fieldset>
   <div class="linha-botoes fim"><a class="botao-secundario" href="{% url 'incentivo:entidades' %}">Voltar</a><button class="botao" name="acao" value="salvar">Salvar entidade</button></div>

@@ -18,10 +18,10 @@
     </div>
   </section>
   {% endif %}
-  <div class="cartao">
-    <div class="grade-2">
-      <div class="campo">
-        <label for="nome">Nome *</label>
+  <div class="bloco-formulario">
+    <h2 class="titulo-grupo">Dados pessoais</h2>
+    <div class="campo">
+        <label for="nome">Nome completo *</label>
         <input id="nome" name="nome" value="{{ d.nome }}" autocomplete="off" {% if erros.nome %}aria-invalid="true" aria-describedby="nome-erro"{% endif %}>
         {% if erros.nome %}<p class="erro" id="nome-erro">{{ erros.nome }}</p>{% endif %}
       </div>
@@ -31,7 +31,6 @@
         <p class="apoio" id="email-ajuda">Ex.: nome@escola.com.br. É com ele que a pessoa entra.</p>
         {% if erros.email %}<p class="erro" id="email-erro">{{ erros.email }}{% if d.existente %}. <a href="{{ d.existente.0 }}">{{ d.existente.1 }}</a>{% endif %}</p>{% endif %}
       </div>
-    </div>
     {% include "contas/equipe/_acesso.html" %}
   </div>
   <div class="acoes">

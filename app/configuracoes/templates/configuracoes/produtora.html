@@ -20,7 +20,7 @@
   <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
   <fieldset class="grupo-local"><legend>Identificação</legend>
   <p class="apoio">CNPJ, razão social e inscrição municipal servem para documentos e prestação de contas; não aparecem para o público.</p>
-  <div class="campo campo-cep"><label for="cnpj">CNPJ *</label>
+  <div class="campo campo-cnpj-busca"><label for="cnpj">CNPJ *</label>
     <span class="cep-busca"><input id="cnpj" name="cnpj" value="{{ dados.cnpj }}" maxlength="18" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" {% if erros.cnpj %}aria-invalid="true"{% endif %} {% if foco == "cnpj" or nova and not foco %}autofocus{% endif %}>
       <button class="botao-secundario" name="acao" value="buscar-cnpj" id="buscar-cnpj">Buscar CNPJ</button></span>
     {% if erros.cnpj %}<p class="erro">{{ erros.cnpj }}</p>{% else %}<small class="apoio">Numérico ou com letras (ex.: 12.ABC.345/01DE-35). Preenche razão social e endereço; nome fantasia, telefone e e-mail só se estiverem vazios.</small>{% endif %}</div>
@@ -45,23 +45,25 @@
   </fieldset>
   <fieldset class="grupo-local"><legend>Endereço</legend>
   <p class="apoio">Só a cidade e a UF aparecem para o público (<span class="selo selo-publicado">Público</span>). O endereço completo vai nos documentos.</p>
-  <div class="campo campo-cep"><label for="cep">CEP *</label>
+  <div class="linha-campos">
+    <div class="campo campo-cep-busca"><label for="cep">CEP *</label>
     <span class="cep-busca"><input id="cep" name="cep" value="{{ dados.cep }}" inputmode="numeric" maxlength="9" placeholder="35700-000" autocomplete="postal-code" {% if erros.cep %}aria-invalid="true"{% endif %} {% if foco == "cep" %}autofocus{% endif %}>
       <button class="botao-secundario" name="acao" value="buscar-cep" id="buscar-cep">Buscar endereço</button></span>
     {% if erros.cep %}<p class="erro">{{ erros.cep }}</p>{% endif %}</div>
-  <div class="campo"><label for="logradouro">Endereço *</label>
+    <div class="campo campo-largo"><label for="logradouro">Endereço *</label>
     <input id="logradouro" name="logradouro" value="{{ dados.logradouro }}" maxlength="160" {% if erros.logradouro %}aria-invalid="true"{% endif %}>
     {% if erros.logradouro %}<p class="erro">{{ erros.logradouro }}</p>{% endif %}</div>
-  <div class="grade-3">
-    <div class="campo"><label for="numero">Número</label><input id="numero" name="numero" value="{{ dados.numero }}" maxlength="20" {% if foco == "numero" %}autofocus{% endif %}></div>
-    <div class="campo"><label for="complemento">Complemento</label><input id="complemento" name="complemento" value="{{ dados.complemento }}" maxlength="80"></div>
+    </div>
+    <div class="linha-campos">
+    <div class="campo campo-numero"><label for="numero">Número</label><input id="numero" name="numero" value="{{ dados.numero }}" maxlength="20" {% if foco == "numero" %}autofocus{% endif %}></div>
+    <div class="campo campo-complemento"><label for="complemento">Complemento</label><input id="complemento" name="complemento" value="{{ dados.complemento }}" maxlength="80"></div>
     <div class="campo"><label for="bairro">Bairro</label><input id="bairro" name="bairro" value="{{ dados.bairro }}" maxlength="80"></div>
   </div>
-  <div class="grade-2">
+  <div class="linha-campos">
     <div class="campo"><label for="cidade">Cidade *</label>
       <input id="cidade" name="cidade" value="{{ dados.cidade }}" maxlength="80" {% if erros.cidade %}aria-invalid="true"{% endif %}>
       {% if erros.cidade %}<p class="erro">{{ erros.cidade }}</p>{% endif %}</div>
-    <div class="campo"><label for="uf">UF *</label>
+    <div class="campo campo-uf"><label for="uf">UF *</label>
       <select id="uf" name="uf" {% if erros.uf %}aria-invalid="true"{% endif %}><option value="">—</option>
         {% for uf in ufs %}<option {% if uf == dados.uf %}selected{% endif %}>{{ uf }}</option>{% endfor %}</select>
       {% if erros.uf %}<p class="erro">{{ erros.uf }}</p>{% endif %}</div>

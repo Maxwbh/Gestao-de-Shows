@@ -454,7 +454,7 @@ class Component extends DCLogic {
       openInvite: () => this.setState({ invite: true }), closeInvite: () => this.setState({ invite: false }),
       invite: s.invite,
       rolePick: ROLES.map(r => ({ label: r, style: pill(s.role === r), pick: () => this.setState({ role: r }) })), roleHint: HINT[s.role],
-      evTitle: SIS.includes(s.role) ? 'Abrangência: Sistema (todos os espetáculos)' : 'Espetáculos permitidos * (pelo menos um)',
+      evTitle: SIS.includes(s.role) ? 'Abrangência: Sistema (todos os espetáculos)' : 'Espetáculos autorizados * (pelo menos um)',
       evPick: SIS.includes(s.role) ? [] : ['Festival Expressar 2026', 'Festival Expressar 2027'].map(e => ({ label: e, style: pill(s.evs.includes(e)), pick: () => this.setState({ evs: s.evs.includes(e) ? s.evs.filter(x => x !== e) : s.evs.concat([e]) }) })),
       sendInvite: () => { if (!SIS.includes(s.role) && !s.evs.length) return say('Selecione pelo menos um espetáculo.'); this.setState({ invite: false, team: [{ name: 'Nova pessoa', email: 'nova@exemplo.com', role: s.role, events: SIS.includes(s.role) ? 'Sistema' : s.evs.join(', '), last: '—', st: 'on' }].concat(s.team), toast: 'Usuário cadastrado. Enviamos o link para criar a senha.' }); },
       roles: ROLES, matrix: M.map(([w, c]) => ({ what: w, cells: c.split('').map(cell) })),

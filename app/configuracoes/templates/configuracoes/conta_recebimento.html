@@ -41,18 +41,19 @@
     {% if erros.banco %}<p class="erro">{{ erros.banco }}</p>{% endif %}
     {% if dados.banco != "c6" %}<p class="aviso">Cartão só disponível no C6: com este banco, o cartão fica desligado.</p>{% endif %}
     <h3>Dados da conta</h3>
-    <div class="grade-2">
-      <div class="campo"><label for="agencia">Agência *</label>
+    <div class="linha-campos">
+      <div class="campo campo-qtd"><label for="agencia">Agência *</label>
         <input id="agencia" name="agencia" value="{{ dados.agencia }}" maxlength="10" inputmode="numeric" {% if erros.agencia %}aria-invalid="true"{% endif %}>
         {% if erros.agencia %}<p class="erro">{{ erros.agencia }}</p>{% endif %}</div>
-      <div class="campo"><label for="conta">Conta * <small class="apoio">com dígito</small></label>
-        <input id="conta" name="conta" value="{{ dados.conta }}" maxlength="20" {% if erros.conta %}aria-invalid="true"{% endif %}>
-        {% if erros.conta %}<p class="erro">{{ erros.conta }}</p>{% endif %}</div>
-      <div class="campo"><label for="convenio">Convênio * <small class="apoio">código de cobrança do banco</small></label>
-        <input id="convenio" name="convenio" value="{{ dados.convenio }}" maxlength="30" {% if erros.convenio %}aria-invalid="true"{% endif %}>
-        {% if erros.convenio %}<p class="erro">{{ erros.convenio }}</p>{% endif %}</div>
-      <div class="campo"><label for="carteira">Carteira <small class="apoio">do boleto (Release 2)</small></label>
-        <input id="carteira" name="carteira" value="{{ dados.carteira }}" maxlength="10"></div>
+      <div class="campo campo-curto-texto"><label for="conta">Conta *</label>
+        <input id="conta" name="conta" value="{{ dados.conta }}" maxlength="20" aria-describedby="conta-ajuda" {% if erros.conta %}aria-invalid="true"{% endif %}>
+        {% if erros.conta %}<p class="erro">{{ erros.conta }}</p>{% endif %}<small class="apoio" id="conta-ajuda">Com o dígito.</small></div>
+      <div class="campo"><label for="convenio">Convênio *</label>
+        <input id="convenio" name="convenio" value="{{ dados.convenio }}" maxlength="30" aria-describedby="convenio-ajuda" {% if erros.convenio %}aria-invalid="true"{% endif %}>
+        {% if erros.convenio %}<p class="erro">{{ erros.convenio }}</p>{% endif %}<small class="apoio" id="convenio-ajuda">Código de cobrança do banco.</small></div>
+      <div class="campo campo-curto-texto"><label for="carteira">Carteira</label>
+        <input id="carteira" name="carteira" value="{{ dados.carteira }}" maxlength="10" aria-describedby="carteira-ajuda">
+        <small class="apoio" id="carteira-ajuda">Do boleto (Release 2).</small></div>
     </div>
     <div class="campo"><label for="chave_pix">Chave Pix *</label>
       <input id="chave_pix" name="chave_pix" value="{{ dados.chave_pix }}" maxlength="77" spellcheck="false" {% if erros.chave_pix %}aria-invalid="true"{% endif %}>
@@ -76,11 +77,11 @@
       <label class="pilula"><input type="radio" name="certificado_tipo" value="pem" {% if dados.certificado_tipo != "pfx" %}checked{% endif %}> Arquivo .crt + .key</label>
       <label class="pilula"><input type="radio" name="certificado_tipo" value="pfx" {% if dados.certificado_tipo == "pfx" %}checked{% endif %}> Arquivo .pfx + senha</label>
     </fieldset>
-    <div class="grade-3">
-      <div class="campo"><label for="crt">.crt</label><input id="crt" name="crt" type="file" accept=".crt,.pem,.cer"></div>
-      <div class="campo"><label for="key">.key</label><input id="key" name="key" type="file" accept=".key,.pem"></div>
-      <div class="campo"><label for="pfx">.pfx e senha</label><input id="pfx" name="pfx" type="file" accept=".pfx,.p12">
-        <input name="pfx_senha" type="password" autocomplete="new-password" aria-label="Senha do .pfx" placeholder="senha do .pfx"></div>
+    <div class="grade-2">
+      <div class="campo"><label for="crt">Arquivo .crt</label><input id="crt" name="crt" type="file" accept=".crt,.pem,.cer"></div>
+      <div class="campo"><label for="key">Arquivo .key</label><input id="key" name="key" type="file" accept=".key,.pem"></div>
+      <div class="campo"><label for="pfx">Arquivo .pfx</label><input id="pfx" name="pfx" type="file" accept=".pfx,.p12"></div>
+      <div class="campo"><label for="pfx_senha">Senha do .pfx</label><input id="pfx_senha" name="pfx_senha" type="password" autocomplete="new-password"></div>
     </div>
     {% if erros.certificado %}<p class="erro">{{ erros.certificado }}</p>{% endif %}
     <fieldset class="opcoes"><legend>Ambiente</legend>
@@ -136,13 +137,13 @@
     <h3>Taxas do seu contrato com o C6</h3>
     <p class="apoio">Copie os valores do seu contrato com o C6; os padrões são os "a partir de" publicados pelo banco. Servem só para calcular o acréscimo que o comprador paga nas parcelas com juros.</p>
     <div class="grade-3">
-      <div class="campo"><label for="cartao_taxa_base">Taxa base do crédito parcelado (%)</label>
+      <div class="campo campo-pct"><label for="cartao_taxa_base">Taxa base do crédito parcelado (%)</label>
         <input id="cartao_taxa_base" name="cartao_taxa_base" value="{{ dados.cartao_taxa_base }}" inputmode="decimal" {% if erros.cartao_taxa_base %}aria-invalid="true"{% endif %}>
         {% if erros.cartao_taxa_base %}<p class="erro">{{ erros.cartao_taxa_base }}</p>{% endif %}</div>
-      <div class="campo"><label for="cartao_adicional_por_parcela">Adicional por parcela (%)</label>
+      <div class="campo campo-pct"><label for="cartao_adicional_por_parcela">Adicional por parcela (%)</label>
         <input id="cartao_adicional_por_parcela" name="cartao_adicional_por_parcela" value="{{ dados.cartao_adicional_por_parcela }}" inputmode="decimal" {% if erros.cartao_adicional_por_parcela %}aria-invalid="true"{% endif %}>
         {% if erros.cartao_adicional_por_parcela %}<p class="erro">{{ erros.cartao_adicional_por_parcela }}</p>{% endif %}</div>
-      <div class="campo"><label for="cartao_tarifa_por_venda">Tarifa por venda (R$)</label>
+      <div class="campo campo-dinheiro"><label for="cartao_tarifa_por_venda">Tarifa por venda (R$)</label>
         <input id="cartao_tarifa_por_venda" name="cartao_tarifa_por_venda" value="{{ dados.cartao_tarifa_por_venda }}" inputmode="decimal" {% if erros.cartao_tarifa_por_venda %}aria-invalid="true"{% endif %}>
         {% if erros.cartao_tarifa_por_venda %}<p class="erro">{{ erros.cartao_tarifa_por_venda }}</p>{% endif %}</div>
     </div>
