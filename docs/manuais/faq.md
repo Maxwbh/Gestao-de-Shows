@@ -57,7 +57,7 @@ O sistema sempre mantém um Administrador ativo. Some o perfil Administrador a o
 Algum dado do banco mudou (banco, agência, conta, chave ou ambiente). Clique em `Testar conexão`.
 
 **Mudei as regras de venda. Vale para quem já comprou?**
-Não. Vale para os pedidos novos.
+Não. Vale para os pedidos novos. Quem já comprou mantém o prazo de arrependimento, o limite de cancelamento e as correções de participante que valiam na data da compra.
 
 **Posso apagar uma versão antiga dos termos?**
 Não. As versões ficam no histórico, porque cada cliente aceitou uma delas.

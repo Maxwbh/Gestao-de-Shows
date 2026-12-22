@@ -25,7 +25,7 @@ Execução de referência: 708 testes. Depois do lote A: **718 testes, OK**. Dep
 | B4 · P1 | **Atendido** | Restaurar texto padrão e Excluir modelo pedem confirmação, dizem o que se perde e mantêm o texto digitado. Selo Padrão/Editado/Inativo. Variável inválida apontada com o lugar (assunto ou linha), inclusive `{Nome}` e `{ evento }`. Falha do servidor no e-mail de teste explicada, com o texto preservado. Testes: `test_emails` (4 casos). |
 | B5 · P1 | **Atendido** | Grupos Identificação, Contato com o público, Endereço e Na internet; selo **Público** nos campos da página do evento; prévia "Como aparece na página do evento"; aviso para usar e-mail de atendimento. Digitação manual na falha da consulta preservada. Teste: `test_produtora.test_grupos_publico_e_previa`. |
 | B6 · P0 | **Atendido** | Resumo do que está salvo: ambiente (Sandbox avisa que não recebe dinheiro de verdade), banco, situação, certificado e último teste, em qualquer estado. **Próximo passo** conforme a situação e o erro (credencial recusada, certificado vencido, API fora do ar, teste com mais de 30 dias). Testar conexão em formulário próprio, sobre os dados salvos, com aviso de mudanças não salvas. Credenciais protegidas e volta a "Não testada" preservadas. Teste: `test_conta_recebimento.test_resumo_proximo_passo_e_teste_em_formulario_proprio`; navegador 1280 px. |
-| B7 · P1 | **Bloqueado (decisão)** | Reembolso, arrependimento e correção leem a regra atual, não a do pedido, mas a tela diz "valem para os pedidos novos". Congelar por pedido muda prazo e política comercial. |
+| B7 · P1 | **Atendido** | Decidido em 22/12/2026: congelar no pedido. Na compra, o pedido guarda arrependimento, cancelamento automático (horas antes) e correção (quantas e até quando) em `Pedido.regras_compra`; reembolso e correção leem o pedido. Pedidos anteriores receberam as regras daquele dia (migração `pedidos 0009`). A tela de Regras de venda explica. Testes: `test_reembolsos.CancelarForaDoPrazo`, `test_corrigir_participante` (regras novas não mudam o pedido; as da compra, sim). |
 | B8 · P1 | **Atendido** (22/12/2026) | Versão da política aceita na ficha do cliente; certificado Apple vencido deixa de contar como pronto, tira o botão e avisa na tela. **Regra de incentivo com rascunho, prévia, publicação e histórico:** na regra existente, `Salvar rascunho` não muda a versão publicada (inclusive imagem de marca nova); a **Prévia do rascunho** mostra cada mudança (publicada × rascunho) e quantos eventos continuam na versão atual; `Publicar versão N` cria a versão seguinte; `Descartar rascunho`; o evento guarda e mostra a versão em que foi marcado e avisa se a regra já tem versão mais nova; histórico com cada etapa. Testes: `test_clientes.test_ficha_mostra_a_versao_da_politica_aceita`, `test_agenda_e_carteira.test_certificado_apple_vencido_tira_o_botao_e_avisa`, `test_incentivo.test_rascunho_previa_e_publicacao`, `test_imagem_de_marca_no_rascunho_so_vale_ao_publicar`, `test_rascunho_invalido_nao_e_salvo`. |
 
 ## Lote C — Produção e vendas
@@ -62,7 +62,7 @@ Execução de referência: 708 testes. Depois do lote A: **718 testes, OK**. Dep
 ## Decisões de negócio pendentes
 
 1. ~~D3~~ — decidido em 22/12/2026: um cupom por ingresso, à escolha do comprador (HU-165).
-2. **B7** — congelar no pedido as regras de arrependimento, reembolso e correção vigentes na compra.
+2. ~~B7~~ — decidido em 22/12/2026: congelar no pedido as regras de arrependimento, cancelamento e correção vigentes na compra.
 
 ## Validação com pessoas
 

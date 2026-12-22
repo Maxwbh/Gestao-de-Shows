@@ -1,8 +1,12 @@
 """Configurações › Regras de venda (S03, HU-112): padrões que todos os eventos herdam.
 
 Mudanças valem para pedidos novos: o pedido em andamento guarda os próprios prazos
-(``reservado_ate``/``expira_em``) e o limite foi conferido na reserva. Tudo vai para a auditoria.
+(``reservado_ate``/``expira_em``) e o limite foi conferido na reserva. Arrependimento, cancelamento
+e correção ficam congelados no pedido na compra (``Pedido.regras_compra``, decisão B7 de 22/12/2026):
+quem já comprou segue as regras que aceitou. Tudo vai para a auditoria.
 """
+from types import SimpleNamespace
+
 from django.db import transaction
 
 from contas.equipe import auditar
@@ -15,8 +19,26 @@ RESERVAS = (5, 10, 15, 30)
 PRAZOS_PAGAR = (10, 15, 30)
 
 
+# Regras que o pedido guarda na compra (B7): valem para ele mesmo que as Regras de venda mudem depois.
+CONGELADAS = ("prazo_arrependimento_dias", "cancelamento_ate_horas_antes", "correcoes_por_ingresso", "correcao_ate_horas_antes")
+
+
 def atual():
     return RegrasVenda.objects.get_or_create(pk=1)[0]
+
+
+def retrato(r=None):
+    r = r or atual()
+    return {c: getattr(r, c) for c in CONGELADAS}
+
+
+def do_pedido(pedido):
+    """As regras congeladas do pedido; o que faltar (pedido sem retrato) vem das regras de hoje."""
+    guardadas = pedido.regras_compra or {}
+    if all(c in guardadas for c in CONGELADAS):
+        return SimpleNamespace(**{c: guardadas[c] for c in CONGELADAS})
+    hoje = retrato()
+    return SimpleNamespace(**{c: guardadas.get(c, hoje[c]) for c in CONGELADAS})
 
 
 def dados_de(r):

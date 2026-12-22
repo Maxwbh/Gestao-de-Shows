@@ -134,6 +134,9 @@ class Pedido(ModeloBase):
     emitido_por = models.ForeignKey("contas.Usuario", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     # Repetir a confirmação devolve o mesmo pedido (HU-120).
     chave_idempotencia = models.CharField(max_length=64, null=True, blank=True, unique=True)
+    # Arrependimento, cancelamento e correção vigentes na compra (B7): mudanças nas Regras de venda
+    # valem só para pedidos novos. Gravado ao criar o pedido (configuracoes.regras.CONGELADAS).
+    regras_compra = models.JSONField(default=dict, blank=True)
 
     class Meta:
         indexes = [
@@ -145,6 +148,13 @@ class Pedido(ModeloBase):
             models.CheckConstraint(condition=Q(total=F("subtotal") - F("desconto")), name="pedido_total_coerente"),
             models.CheckConstraint(condition=Q(total__gte=0), name="pedido_total_nao_negativo"),
         ]
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and not self.regras_compra:
+            from configuracoes.regras import retrato
+
+            self.regras_compra = retrato()
+        super().save(*args, **kwargs)
 
 
 class AceitePolitica(models.Model):

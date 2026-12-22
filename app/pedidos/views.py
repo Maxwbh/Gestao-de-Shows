@@ -343,7 +343,7 @@ def pedido(request, numero):
     linhas = _linhas(p)
     _marcar_email(p, linhas)
     _marcar_reembolso(p, linhas)
-    regras, agora = correcao.regras_atuais(), timezone.now()
+    regras, agora = correcao.regras_do(p), timezone.now()
     for i in linhas:  # pedido por pessoa: e-mail mascarado, envio, 1ª abertura (HU-059) e correções (HU-061)
         pessoas.pessoa(i)
         correcao.marcar(i, regras, agora)
@@ -368,7 +368,7 @@ def corrigir(request, numero, ingresso):
     p = _pedido(request, numero)
     ing = get_object_or_404(Ingresso.objects.select_related("item__pedido", "sessao__evento_local__evento"),
                             pk=ingresso, item__pedido=p)
-    regras = correcao.regras_atuais()
+    regras = correcao.regras_do(p)
     motivo = correcao.bloqueio(ing, regras, timezone.now(), ing.item_id in reembolsos._em_reembolso(p))
     if motivo:
         messages.error(request, motivo)
@@ -537,7 +537,7 @@ def cancelar(request, numero):
         return redirect(volta)
     agora = timezone.now()
     opcoes = reembolsos.opcoes(p, agora)
-    regras = reembolsos.regras()
+    regras = reembolsos.regras(p)
     contexto = {"pedido": p, "opcoes": opcoes, "regras": regras, "eh_kit": eh_kit, "volta": volta,
                 "marcados": {int(x) for x in request.GET.getlist("item") if x.isdecimal()}, "erro": ""}
     if not any(o.pode for o in opcoes):

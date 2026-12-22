@@ -172,7 +172,7 @@ Em **Configurações › Regras de venda**, confira os padrões aplicados a novo
 | Reembolso automático até | horas antes da sessão | 48 h |
 | Correção de dados do participante | vezes e prazo | 1 vez, até 24 h antes |
 
-A reserva cobre o preenchimento dos dados. O prazo para pagar começa quando o sistema gera o Pix ou o link do cartão. Pedidos que já aguardam pagamento mantêm o prazo anterior.
+A reserva cobre o preenchimento dos dados. O prazo para pagar começa quando o sistema gera o Pix ou o link do cartão. Pedidos que já aguardam pagamento mantêm o prazo anterior. Pedidos pagos mantêm o arrependimento, o reembolso automático e a correção de dados que valiam na data da compra: mudar aqui só vale para as próximas compras.
 
 ![Regras de venda](../imagens/aplicacao/APP-94-regras-de-venda.png)
 

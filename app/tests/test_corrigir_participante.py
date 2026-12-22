@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from configuracoes.models import RegrasVenda
 from eventos.models import Sessao
-from pedidos.models import CorrecaoParticipante, Ingresso
+from pedidos.models import CorrecaoParticipante, Ingresso, Pedido
 from tests.test_compra_para_varias_pessoas import CincoPessoas
 
 
@@ -76,8 +76,11 @@ class CorrigirParticipante(CincoPessoas):
         self.assertContains(r, "Nada mudou.")
         self.assertFalse(CorrecaoParticipante.objects.exists())
 
+    def regras_da_compra(self, **mudar):
+        Pedido.objects.filter(pk=self.pedido.pk).update(regras_compra={**self.pedido.regras_compra, **mudar})
+
     def test_limite_configuravel(self):
-        RegrasVenda.objects.update_or_create(pk=1, defaults={"correcoes_por_ingresso": 2})
+        self.regras_da_compra(correcoes_por_ingresso=2)
         self.assertContains(self.client.get(self.url), "Restam 2 correções")
         self.assertContains(self.corrigir("Maria Souza"), "Dados corrigidos")
         self.assertContains(self.client.get(self.url), "Resta 1 correção para este ingresso")
@@ -86,7 +89,7 @@ class CorrigirParticipante(CincoPessoas):
         self.assertContains(r, "Os dados deste ingresso já foram corrigidos 2 vezes, o limite deste evento.")
         self.assertEqual(CorrecaoParticipante.objects.count(), 2)
 
-        RegrasVenda.objects.filter(pk=1).update(correcoes_por_ingresso=0)
+        self.regras_da_compra(correcoes_por_ingresso=0)
         r = self.client.get(self.pedido_url)
         self.assertNotContains(r, "Corrigir dados")
 
@@ -95,8 +98,16 @@ class CorrigirParticipante(CincoPessoas):
         r = self.client.post(self.url, {"nome": "Maria Souza", "email": "maria@email.com.br"}, follow=True)
         self.assertContains(r, "O prazo para corrigir terminou em ")
         self.assertNotContains(r, "Corrigir dados")
-        RegrasVenda.objects.update_or_create(pk=1, defaults={"correcao_ate_horas_antes": 12})
+        self.regras_da_compra(correcao_ate_horas_antes=12)
         self.assertContains(self.corrigir("Maria Souza"), "Dados corrigidos")
+
+    def test_mudar_as_regras_depois_nao_muda_o_pedido(self):
+        """B7: o pedido segue as regras da compra; Regras de venda novas valem para pedidos novos."""
+        RegrasVenda.objects.update_or_create(pk=1, defaults={"correcoes_por_ingresso": 0, "correcao_ate_horas_antes": 720})
+        self.assertContains(self.corrigir("Maria Souza"), "Dados corrigidos")
+        novo = Pedido.objects.create(numero=990001, tipo="ingressos", comprador=self.pedido.comprador,
+                                     reserva_expira_em=timezone.now())
+        self.assertEqual((novo.regras_compra["correcoes_por_ingresso"], novo.regras_compra["correcao_ate_horas_antes"]), (0, 720))
 
     def test_usado_ou_de_outro_pedido_nao_corrige(self):
         Ingresso.objects.filter(pk=self.maria.pk).update(situacao="usado")

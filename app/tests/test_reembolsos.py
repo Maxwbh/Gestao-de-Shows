@@ -131,9 +131,11 @@ class CancelarForaDoPrazo(ComPedidoPago):
 
     def test_perto_da_sessao_vai_para_analise(self):
         Sessao.objects.filter(pk=self.sessao.pk).update(inicio=timezone.now() + timedelta(hours=30))
+        # Regras novas não mudam o pedido já feito (B7): continua com 48 h da compra.
+        RegrasVenda.objects.update_or_create(pk=1, defaults={"cancelamento_ate_horas_antes": 24})
         self.cancelar(self.itens[0])
         self.assertEqual(Reembolso.objects.get().situacao, "solicitado")
-        RegrasVenda.objects.update_or_create(pk=1, defaults={"cancelamento_ate_horas_antes": 24})
+        Pedido.objects.filter(pk=self.pedido.pk).update(regras_compra={**self.pedido.regras_compra, "cancelamento_ate_horas_antes": 24})
         self.cancelar(self.itens[1])
         self.assertEqual(Reembolso.objects.order_by("-pk").first().situacao, "processando")
 

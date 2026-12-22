@@ -2,7 +2,7 @@
 
 Regras:
 
-- Dentro do arrependimento (``RegrasVenda.prazo_arrependimento_dias``, 7 dias do
+- Dentro do arrependimento (``prazo_arrependimento_dias`` congelado no pedido na compra, 7 dias do
   CDC art. 49, contados da confirmação) e até ``cancelamento_ate_horas_antes`` da
   sessão: o reembolso é aprovado na hora. Fora disso, fica "Solicitado" e a
   equipe (Administrador ou Financeiro) aprova ou recusa com motivo.
@@ -23,7 +23,6 @@ from django.db import connection, transaction
 from django.db.models import F, Q, Sum
 from django.utils import timezone
 
-from configuracoes.models import RegrasVenda
 from contas.equipe import auditar
 from cupons.models import Cupom, UsoCupom
 from eventos.models import Sessao
@@ -47,8 +46,11 @@ class ReembolsoRecusado(Exception):
     """Pedido de cancelamento que não pode seguir; a mensagem vai para a tela."""
 
 
-def regras():
-    return RegrasVenda.objects.get_or_create(pk=1)[0]
+def regras(pedido):
+    """Arrependimento e cancelamento congelados no pedido na compra (B7)."""
+    from configuracoes.regras import do_pedido
+
+    return do_pedido(pedido)
 
 
 def brl(valor):
@@ -60,9 +62,9 @@ def _dmh(momento):
 
 
 def prazo_cdc(pedido, r=None):
-    """Fim do arrependimento: confirmação + 7 dias (ou o prazo maior das regras)."""
+    """Fim do arrependimento: confirmação + 7 dias (ou o prazo maior das regras da compra)."""
     base = pedido.confirmado_em or pedido.criado_em
-    return base + timedelta(days=(r or regras()).prazo_arrependimento_dias)
+    return base + timedelta(days=(r or regras(pedido)).prazo_arrependimento_dias)
 
 
 def meio(pedido):
@@ -131,7 +133,7 @@ class Avaliacao:
 
 def avaliar(pedido, itens, agora, r=None):
     """Automático ou em análise, com a explicação que o comprador lê antes de confirmar."""
-    r = r or regras()
+    r = r or regras(pedido)
     prazo = prazo_cdc(pedido, r)
     dentro = agora <= prazo
     horas = timedelta(hours=r.cancelamento_ate_horas_antes)
