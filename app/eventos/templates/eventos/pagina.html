@@ -131,7 +131,7 @@
           <legend class="rotulo">1. Sessão</legend>
           {% for s in venda_sessoes %}
           <label class="opcao"><input type="radio" name="sessao" value="{{ s.pk }}" {% if forloop.first and s.disponiveis %}checked{% endif %} {% if not s.disponiveis %}disabled{% endif %}>
-            {{ s.inicio|date:"d/m/Y H:i" }} <span class="apoio">· {{ s.situacao }}{% if s.vendas_ate %} · Vendas até {{ s.vendas_ate }}{% endif %}</span></label>
+            {{ s.inicio|date:"d/m/Y H:i" }}{% if venda_varios_locais %} · {{ s.evento_local.local.nome }}, {{ s.evento_local.local.cidade }}{% endif %} <span class="apoio">· {{ s.situacao }}{% if s.vendas_ate %} · Vendas até {{ s.vendas_ate }}{% endif %}</span></label>
           {% endfor %}
         </fieldset>
         <fieldset class="meios">

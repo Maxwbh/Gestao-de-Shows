@@ -6,6 +6,17 @@ const { chromium } = require('playwright');
 
 const [base, saida] = process.argv.slice(2);
 
+// Combobox (static/combobox.js): escolhe pela opção do select original e redesenha o campo de pesquisa.
+async function escolher(pagina, seletor, rotulo) {
+  await pagina.$eval(seletor, (s, r) => {
+    const o = [...s.options].find(x => x.textContent.trim() === r);
+    if (!o) throw new Error('opção não encontrada: ' + r);
+    s.value = o.value;
+    s.dispatchEvent(new Event('change', { bubbles: true }));
+    if (window.Combobox) window.Combobox.atualizar(s);
+  }, rotulo);
+}
+
 (async () => {
   const navegador = await chromium.launch({ args: ['--lang=pt-BR'] });
   const contexto = await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' });
@@ -47,7 +58,7 @@ const [base, saida] = process.argv.slice(2);
   await p.click('button[value=adicionar]');
   await p.fill('#s2-data', '19/12/2026');
   await p.fill('#s2-inicio', '16:30');
-  await p.selectOption('#s2-local', { label: 'Sede da Expressar — Sala de espetáculos · Sete Lagoas/MG · capacidade 120' });
+  await escolher(p, '#s2-local', 'Sede da Expressar — Sala de espetáculos · Sete Lagoas/MG · capacidade 120');
   await p.fill('input[name^=capacidade-]', '650');
   await p.press('input[name^=capacidade-]', 'Enter'); // Enter salva (botão padrão do formulário)
   await p.waitForLoadState();
@@ -297,7 +308,7 @@ const [base, saida] = process.argv.slice(2);
   await foto('APP-45-cortesias');
   // Portaria (E06): Eva entra na equipe do evento.
   await p.click('.abas a:has-text("Portaria")');
-  await p.selectOption('#usuario', { label: 'Eva Martins · eva@expressar.test' });
+  await escolher(p, '#usuario', 'Eva Martins · eva@expressar.test');
   await p.click('button[value=adicionar]');
   await foto('APP-46-portaria');
   const urlPortaria = p.url().split('#')[0];
@@ -467,26 +478,42 @@ const [base, saida] = process.argv.slice(2);
   await Promise.all([p.waitForNavigation(), p.click('button[value=gerar]')]);
   await foto('APP-72-lote');
 
-  // Equipe e convites (HU-004).
+  // Usuários (HU-004, regra de perfis somados): cadastro direto; Portaria e Bilheteria têm permissões por espetáculo.
   await p.goto(base + '/painel/configuracoes/equipe/');
   await foto('APP-73-equipe');
-  await p.click('a:has-text("Convidar pessoa")');
-  await p.fill('#nome', 'Marcos Alves');
-  await p.fill('#email', 'marcos@expressar.test');
-  await p.check('input[name=perfil][value=portaria]');
-  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Enviar convite")')]);
-  await foto('APP-74-convidar');
-  await p.check('input[name=eventos] >> nth=0');
-  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Enviar convite")')]);
-  await p.click('tr:has-text("Paulo Lima") a:has-text("Editar")');
+  await p.click('a:has-text("Novo usuário")');
+  await p.fill('#nome', 'Lia Rocha');
+  await p.fill('#email', 'lia.rocha@exemplo.test');
+  await p.fill('#telefone', '31988887777');
+  // Perfis somados (combobox múltiplo) e permissões por espetáculo (Adicionar + colunas).
+  for (const perfil of ['Financeiro', 'Bilheteria']) {
+    await p.click('#perfis-busca');
+    await p.click(`#perfis-lista [role=option]:has-text("${perfil}")`);
+  }
+  await p.click('h1');
+  await p.click('#novo_evento-busca');
+  await p.locator('#novo_evento-lista [role=option]:visible').first().click();
+  await p.click('[data-adicionar-espetaculo]');
+  await p.locator('tr[data-linha] input[name=bilheteria]').first().check();
+  await p.keyboard.press('Escape');
+  await foto('APP-74-novo-usuario');
+  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Salvar usuário")')]);
+  await p.goto(base + '/painel/configuracoes/equipe/?q=caio');
+  await p.click('tr:has-text("Caio") [data-menu-acoes] summary');
+  await p.click('tr:has-text("Caio") a:has-text("Editar usuário")');
   await foto('APP-75-membro-equipe');
+  // Liberar espetáculo (janela compacta do menu ⋮), na Marina: Financeiro no sistema e Portaria por espetáculo.
+  await p.goto(base + '/painel/configuracoes/equipe/');
+  await p.click('tr:has-text("Marina") [data-menu-acoes] summary');
+  await p.click('tr:has-text("Marina") a:has-text("Liberar espetáculo")');
+  await p.waitForSelector('dialog[open] #evento-busca, dialog[open] [id$=-busca]');
+  // Janela modal: só a área visível (a página inteira deixaria o fundo escurecido pela metade).
+  await p.screenshot({ path: `${saida}/APP-76-liberar-espetaculo.png` });
+  await p.keyboard.press('Escape');
   await p.setViewportSize({ width: 360, height: 800 });
   await p.goto(base + '/painel/configuracoes/equipe/');
   await foto('APP-77-celular-equipe');
   await p.setViewportSize({ width: 1280, height: 800 });
-  const convidada = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
-  await convidada.goto(base + '/convite/convite-demo-carla/');
-  await convidada.screenshot({ path: `${saida}/APP-76-aceitar-convite.png`, fullPage: true });
 
   // Cancelar e reembolsar (HU-063, HU-082): o comprador cancela 1 ingresso no prazo e a equipe vê a fila.
   await c.setViewportSize({ width: 1280, height: 800 });
@@ -710,7 +737,7 @@ const [base, saida] = process.argv.slice(2);
   await caixa.fill('#id_password', 'senha-demo-123');
   await Promise.all([caixa.waitForNavigation(), caixa.click('button[type=submit]')]);
   await caixa.screenshot({ path: `${saida}/APP-146-bilheteria-sessoes.png`, fullPage: true });
-  await Promise.all([caixa.waitForNavigation(), caixa.locator('a.bilheteria-sessao', { hasText: 'Mostra' }).first().click()]);
+  await Promise.all([caixa.waitForNavigation(), caixa.locator('a.bilheteria-sessao').first().click()]);
   await caixa.locator('.bilheteria-itens input').first().fill('1');
   await caixa.check('input[name=meio][value=cartao_pos]');
   await Promise.all([caixa.waitForNavigation(), caixa.click('button:has-text("Registrar venda")')]);

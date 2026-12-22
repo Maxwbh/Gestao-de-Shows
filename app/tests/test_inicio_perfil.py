@@ -11,7 +11,7 @@ SENHA = "senha-forte-123"
 class InicioPorPerfil(TestCase):
     def membro(self, perfil):
         u = Usuario.objects.create_user(f"{perfil}@exemplo.test", SENHA, nome=perfil.title())
-        MembroEquipe.objects.create(usuario=u, perfil=perfil)
+        MembroEquipe.objects.create(usuario=u, perfis=[perfil])
         return u
 
     def entrar(self, email):
@@ -51,7 +51,7 @@ class InicioPorPerfil(TestCase):
 class FinanceiroChegaAosRelatorios(Comprador):
     def test_recebimentos_leva_a_participantes_e_bordero(self):
         u = Usuario.objects.create_user("fin@exemplo.test", SENHA, nome="Fabiana")
-        MembroEquipe.objects.create(usuario=u, perfil=Perfil.FINANCEIRO)
+        MembroEquipe.objects.create(usuario=u, perfis=[Perfil.FINANCEIRO])
         self.client.force_login(u)
         pagina = self.client.get(reverse("financeiro:recebimentos"), {"evento": self.e.pk})
         for rota in ["eventos:participantes", "eventos:bordero"]:

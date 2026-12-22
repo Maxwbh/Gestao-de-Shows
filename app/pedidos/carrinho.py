@@ -227,34 +227,67 @@ def _regra_prevista(cupom):
     return cupom
 
 
-def aplicar_codigo(carrinho, codigo, usuario, agora):
-    """Aplica o código em cada ingresso elegível ainda sem cupom (um cupom por ingresso, HU-052).
+def _restantes(cupom, carrinho, exceto=()):
+    """Usos que ainda cabem neste carrinho: limite − usados − já aplicados em outros ingressos dele (None = sem limite)."""
+    if cupom is None or cupom.limite_usos is None:
+        return None
+    no_carrinho = carrinho.itens.filter(codigo_cupom__iexact=cupom.codigo).exclude(pk__in=exceto).count()
+    return cupom.limite_usos - cupom.usos_feitos - no_carrinho
 
-    Devolve (quantos receberam, motivo de recusa ou None).
-    """
+
+def aplicar_codigo(carrinho, codigo, usuario, agora, item_pk=None):
+    """Aplica o código num ingresso escolhido (item_pk) ou em todos os elegíveis sem cupom (D3, HU-052, HU-165).
+
+    Um cupom por ingresso. "Todos" pula os ingressos de onde o comprador tirou o cupom; aplicar
+    num ingresso escolhido vale mesmo assim. O mesmo código entra em vários ingressos até o saldo.
+    Devolve (quantos receberam, motivo de recusa ou None)."""
     cupom = _cupom(codigo)
-    sem_cupom = list(carrinho.itens.filter(codigo_cupom="").select_related("sessao__evento_local__evento", "tipo_entrada"))
-    if not sem_cupom:
-        return 0, "Todos os ingressos já têm cupom. Remova um para usar outro código."
+    itens = carrinho.itens.select_related("sessao__evento_local__evento", "tipo_entrada")
+    if item_pk is not None:
+        item = itens.filter(pk=item_pk).first() if str(item_pk).isdecimal() else None
+        if item is None:
+            return 0, "Este ingresso não está mais no carrinho"
+        if item.codigo_cupom:
+            return 0, f"Cupom não disponível para esta compra: este ingresso já tem o cupom {item.codigo_cupom}"
+        candidatos, pulados = [item], 0
+    else:
+        livres = list(itens.filter(codigo_cupom="").order_by("pk"))  # na ordem do carrinho
+        candidatos = [i for i in livres if not i.sem_cupom]
+        pulados = len(livres) - len(candidatos)
+        if not candidatos:
+            return 0, ("Os ingressos sem cupom ficaram sem desconto porque você tirou o cupom deles. "
+                       "Use Aplicar neste ingresso" if pulados else
+                       "Todos os ingressos já têm cupom. Remova um para usar outro código")
     aplicados, motivo = [], None
-    restante = None if cupom is None or cupom.limite_usos is None else cupom.limite_usos - cupom.usos_feitos
-    for item in sem_cupom:
+    restante = _restantes(cupom, carrinho)
+    if cupom is not None and cupom.tipo_desconto == "valor_pedido" and carrinho.itens.filter(
+            codigo_cupom__iexact=cupom.codigo).exists():
+        restante = None  # R$ por pedido gasta 1 uso para o pedido inteiro (HU-131): já está contado
+    for item in candidatos:
         motivo_item = motivo_do_cupom(cupom, item, usuario, agora)
         if motivo_item:
             motivo = motivo or motivo_item
             continue
-        # R$ por pedido gasta 1 uso para o pedido inteiro (HU-131).
         if restante is not None and (restante < 1 if cupom.tipo_desconto == "valor_pedido" else len(aplicados) >= restante):
-            motivo = motivo or "O cupom não tem usos para todos os ingressos"
+            motivo = motivo or (f"O cupom não tem mais usos para este ingresso (restam {max(restante, 0)})" if item_pk
+                                else "O cupom não tem usos para todos os ingressos")
             continue
         aplicados.append(item.pk)
     if aplicados:
-        ItemCarrinho.objects.filter(pk__in=aplicados).update(codigo_cupom=cupom.codigo)
+        ItemCarrinho.objects.filter(pk__in=aplicados).update(codigo_cupom=cupom.codigo, sem_cupom=False)
     return len(aplicados), (None if aplicados else motivo)
 
 
 def remover_cupom(carrinho, codigo):
+    """Remover do pedido: tira o código de todos os ingressos (sem marcar nenhum como "sem cupom")."""
     return carrinho.itens.filter(codigo_cupom__iexact=codigo).update(codigo_cupom="")
+
+
+def remover_cupom_do_ingresso(carrinho, item_pk):
+    """Remover deste ingresso: o código sai só dele, e "Aplicar a todos" não o devolve (D3)."""
+    if not str(item_pk).isdecimal():
+        return 0
+    return carrinho.itens.filter(pk=item_pk).exclude(codigo_cupom="").update(codigo_cupom="", sem_cupom=True)
 
 
 def remover_item(carrinho, item_pk):
@@ -276,6 +309,25 @@ class Linha:
     @property
     def valor(self):
         return self.preco - self.desconto
+
+
+@dataclass
+class CupomAplicado:
+    """Um código no carrinho: em quantos ingressos, quanto desconta e o saldo de usos (D3)."""
+
+    codigo: str
+    n: int = 0
+    desconto: Decimal = Decimal("0")
+    restantes: int | None = None  # usos livres antes desta compra; None = sem limite
+    por_pedido: bool = False  # R$ por pedido: 1 uso para todos os ingressos
+
+    @property
+    def usa(self):
+        return 1 if self.por_pedido else self.n
+
+    @property
+    def saldo_depois(self):
+        return None if self.restantes is None else max(self.restantes - self.usa, 0)
 
 
 @dataclass
@@ -324,19 +376,22 @@ def resumo(carrinho, usuario, agora, limpar_cupons_invalidos=False):
                     ItemCarrinho.objects.filter(pk=item.pk).update(codigo_cupom="")
             elif logado:
                 regra = _regra_prevista(cupom)
-                n, d = cupons.get(cupom.codigo, (0, Decimal("0")))
+                c = cupons.setdefault(cupom.codigo, CupomAplicado(
+                    cupom.codigo, por_pedido=cupom.tipo_desconto == "valor_pedido",
+                    restantes=None if cupom.limite_usos is None else cupom.limite_usos - cupom.usos_feitos))
                 if regra.tipo_desconto == "valor_pedido":
-                    linha.desconto = min(valor, max(regra.valor_desconto - d, Decimal("0")))
+                    linha.desconto = min(valor, max(regra.valor_desconto - c.desconto, Decimal("0")))
                 else:
                     linha.desconto = calcular_desconto(regra.tipo_desconto, regra.valor_desconto, valor)
-                cupons[cupom.codigo] = (n + 1, d + linha.desconto)
+                c.n += 1
+                c.desconto += linha.desconto
         grupos.setdefault((item.sessao.evento.pk, item.sessao_id), []).append(linha)
         r.subtotal += linha.preco
         r.desconto += linha.desconto
         if linha.fora_de_venda:
             r.problemas.append(f"{item.tipo_ingresso.nome} ({item.tipo_entrada.nome}): {linha.fora_de_venda}")
     r.grupos = [(linhas[0].item.sessao.evento, linhas[0].item.sessao, linhas) for linhas in grupos.values()]
-    r.cupons = [(c, n, d) for c, (n, d) in cupons.items()]
+    r.cupons = list(cupons.values())
     return r
 
 

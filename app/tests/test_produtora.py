@@ -71,6 +71,15 @@ class TelaDaProdutora(Base):
         self.assertEqual(list(RegistroAuditoria.objects.filter(objeto_tipo="produtora").values_list("acao", flat=True)
                               .order_by("em")), ["produtora.criar", "produtora.alterar"])
 
+    def test_grupos_publico_e_previa(self):
+        """Plano de UX, B5: grupos, o que é público e prévia do bloco da página do evento."""
+        self.client.post(self.url, DADOS)
+        r = self.client.get(self.url)
+        for texto in ("<legend>Identificação</legend>", "<legend>Contato com o público</legend>",
+                      "Como aparece na página do evento", "não aparecem para o público", "Use um e-mail de atendimento"):
+            self.assertContains(r, texto, html=False)
+        self.assertContains(r, "Contato: contato@expressar.test")
+
     def test_salvar_cnpj_alfanumerico(self):
         self.assertRedirects(self.client.post(self.url, DADOS | {"cnpj": "12.abc.345/01de-35"}), self.url)
         self.assertEqual(Produtora.objects.get(pk=1).cnpj, "12ABC34501DE35")

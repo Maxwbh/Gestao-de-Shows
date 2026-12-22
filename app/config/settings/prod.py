@@ -1,3 +1,5 @@
+import os
+
 from .base import *  # noqa: F403
 from .base import env
 
@@ -17,6 +19,11 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = True
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "naoresponda@localhost")
+EMAIL_TIMEOUT = 20
+# Render grátis bloqueia SMTP: com BREVO_API_KEY o envio vai pela API HTTPS da Brevo (comum.email_brevo).
+BREVO_API_KEY = env("BREVO_API_KEY", "")
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "comum.email_brevo.BrevoBackend"
 # Preload na lista dos navegadores é decisão do domínio, não do código.
 SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
@@ -32,6 +39,6 @@ from comum import observabilidade  # noqa: E402
 observabilidade.iniciar(
     env("SENTRY_DSN", ""),
     ambiente=env("SENTRY_AMBIENTE", AMBIENTE if AMBIENTE != "desenvolvimento" else "producao"),  # noqa: F405
-    versao=env("VERSAO", ""),
+    versao=env("VERSAO", os.environ.get("RENDER_GIT_COMMIT", "")[:7]),
     amostra_desempenho=float(env("SENTRY_AMOSTRA_DESEMPENHO", "0")),
 )

@@ -52,7 +52,9 @@ Escolha o evento e, se quiser, o período (dd/mm/aaaa). Os cartões mostram:
 
 Abaixo, os valores **por meio de pagamento** (Pix, cartão, Bilheteria: dinheiro, cartão ou Pix na maquininha) e **por tipo de ingresso**.
 
-A lista **Recebimentos por pedido** traz o CPF completo (para a prestação de contas da Lei Rouanet). `Exportar CSV` abre no Excel e fica na auditoria.
+A lista **Recebimentos por pedido** traz o CPF completo (para a prestação de contas da Lei Rouanet). Em **Situação do pedido**, filtre Pago, Aguardando pagamento, Reembolso pendente, Parcialmente reembolsado ou Reembolsado: o filtro vale para a lista e para o CSV, e os cartões de totais seguem o período. O botão diz quantos pedidos vão no arquivo, por exemplo `Exportar CSV (12 pedidos)`. O CSV abre no Excel e fica na auditoria. O borderô é por sessão e não usa o período.
+
+Nas abas de **Reembolsos**, os números entre parênteses contam só o que você vê: os eventos liberados para o seu perfil, o evento escolhido e a busca.
 
 Exemplo, na Mostra de Dança: 7 ingressos, receita bruta R$ 325,00; Pix R$ 50,00, cartão R$ 125,00, bilheteria em dinheiro R$ 100,00 e Pix na maquininha R$ 50,00.
 
@@ -98,7 +100,7 @@ A aba **Kits (caixa antecipado)** mostra quanto já entrou com os kits, dia a di
 | Pix recebido sem pedido | Identificar quem pagou e devolver ou vincular |
 | Não consultada | O banco não respondeu; conferir de novo depois |
 
-`Resolver` pede o que foi feito. Todo dia o sistema confere o dia anterior e manda e-mail ao Administrador e ao Financeiro se achar divergência nova. Vendas da bilheteria ficam fora (o dinheiro não passa pelo banco).
+Cada divergência diz a origem (a conciliação e o período, e quem a rodou ou se foi a automática) e o meio da cobrança. `Resolver` pede o que foi feito. Todo dia o sistema confere o dia anterior e manda e-mail ao Administrador e ao Financeiro se achar divergência nova. Vendas da bilheteria ficam fora (o dinheiro não passa pelo banco).
 
 ![Conciliação](../imagens/manuais/FINANCEIRO-143-conciliacao.png)
 
@@ -108,7 +110,7 @@ A aba **Kits (caixa antecipado)** mostra quanto já entrou com os kits, dia a di
 
 Na ficha, você pode:
 
-- `Reenviar` o ingresso ou os cupons do kit;
+- `Reenviar` o ingresso ou os cupons do kit (a tela mostra pedido, sessão e destino antes de enviar);
 - `Corrigir nome` do participante até o check-in, com motivo;
 - `Abrir reembolso` e `Registrar chargeback`.
 
@@ -121,6 +123,8 @@ O banco avisa a contestação do cartão por fora do sistema; registre à mão e
 1. Nº do pedido, valor contestado, data do aviso do banco e motivo.
 2. O pedido sai do caixa, os ingressos ainda não usados passam a ser recusados na portaria e os cupons do kit são cancelados.
 3. Quando o banco decidir, registre o resultado: **ganha** devolve tudo como estava; **perdida** devolve os lugares à venda.
+
+A lista mostra o motivo e a próxima ação de cada contestação, com há quantos dias ela está aberta.
 
 ![Registrar chargeback](../imagens/manuais/FINANCEIRO-144-registrar-chargeback.png)
 

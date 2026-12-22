@@ -68,7 +68,95 @@ O painel da produtora deve ter navegação própria, com menu lateral por funç�
 - "Ingresso para entrada" fica salvo no aparelho e abre sem internet ([HU-056](historias/EP06-carrinho-checkout-e-pagamento/HU-056-confirmacao-do-pedido-e-envio-do-ingresso.md)).
 - Cortesia é feita via cupom de 100% ou via kit emitido sem cobrança ([HU-035](historias/EP04-ingressos/HU-035-cortesias.md)); kit sem cobrança conta como vendido; cupom de cortesia aparece como "Enviado" até a compra e todos ficam em Cupons.
 
-## Componentes reutilizáveis em Django
+## Padrão de formulários — 22/12/2026
+
+Revisão de nove formulários, de 360 a 1280 px: usuários, entidades, produtora, locais, kits, conta de recebimento, regras de venda, eventos e sessões, participantes. O problema central era usar colunas iguais para dados de tamanhos diferentes. O padrão abaixo fica em `app/static/app.css` e vale para todo cadastro novo.
+
+**Grade adaptativa** (`.grade-2`, `.grade-3`, `.grade-4`, `.grade-formulario`)
+- Cada grade tem um máximo de colunas e uma largura mínima por campo: 260, 200 e 160 px. Quando não cabe, o campo desce para a linha seguinte. Não há ponto de quebra fixo: antes, um celular de 430 px tinha campos mais estreitos que um de 360 px.
+- Os campos da mesma linha dividem as faixas de rótulo, campo e textos (subgrid). Um rótulo de duas linhas ou um erro não desloca os vizinhos.
+- `.campo-inteiro` ocupa a linha toda.
+
+**Linha com largura pelo tipo de dado** (`.linha-campos`). Usada em endereço, documentos, valores e períodos. O campo sem tipo ocupa o espaço restante.
+
+| Tipo | Classe | Largura no desktop |
+|---|---|---|
+| Nome, razão social, e-mail, descrição, arquivo | sem classe ou `.campo-largo` | todo o espaço disponível |
+| CPF · CNPJ · Telefone | `.campo-cpf` · `.campo-cnpj` · `.campo-tel` | 200 · 230 · 210 px |
+| CEP (com busca) · Número · Complemento · UF | `.campo-cep-busca` · `.campo-numero` · `.campo-complemento` · `.campo-uf` | 340 (campo de 160 + botão) · 112 · 220 · 104 px |
+| Data · Hora · Data e hora | `.campo-data` · `.campo-hora` · `.campo-datahora` | 160 · 120 · 240 px |
+| Valor (R$) · Percentual · Quantidade | `.campo-dinheiro` · `.campo-pct` · `.campo-qtd` | 180 · 140 · 140 px |
+
+No celular, cada campo ocupa no máximo a largura disponível. Dentro de uma grade, a classe de tipo limita a largura do campo sem mudar a coluna.
+
+**Visual**
+- Campo de 44 px com texto de 16 px.
+- Rótulo acima, em 14 px semibold, a 6 px do campo.
+- Ajuda e erro abaixo do campo, em 14 px. A dica que ficava no rótulo passou para baixo do campo.
+- Espaço de 16 px entre colunas, 20 px entre linhas e 28 px entre grupos.
+- Valores e percentuais alinhados à direita.
+- Ação principal em destaque; Voltar e Cancelar com menor peso, como link.
+
+**Aplicado nos formulários**
+- **Usuários** (substituído em 22/12/2026 pelos perfis somados, abaixo): Nome completo e E-mail em linhas inteiras; perfis em cartões compactos, com uma descrição e a abrangência em selo; Espetáculos autorizados só para Portaria e Bilheteria; sem cartão dentro de cartão.
+- **Endereço** (produtora e locais): CEP com busca · Endereço / Número · Complemento · Bairro / Cidade · UF.
+- **Entidades:** Responsável · E-mail · Telefone.
+- **Conta de recebimento:** Agência · Conta · Convênio · Carteira; arquivos e senha do certificado em duas colunas com largura cheia no celular; taxas com largura de percentual.
+- **Kits:** nome em linha própria; prefixo, preço e quantidade alinhados; cupons alinhados pelo topo, com "Ilimitado" abaixo do campo; períodos com espaço para data e hora.
+- **Sessões e cupons:** campos de hora, data e hora e quantidade com largura do tipo; imagens do evento com o texto alternativo ao lado da miniatura.
+- **Topo do comprador:** os links quebram linha em vez de criar rolagem horizontal.
+
+**Medição** (Playwright, 13 telas × 8 larguras: 360, 375, 390, 412, 430, 768, 1024 e 1280 px). O teste visual fica em [`app/tests/visual/formularios.js`](../../app/tests/visual/formularios.js) e roda contra o servidor com os dados de demonstração. Resultado atual: 104 medições sem problema.
+
+| Campo | Antes | Depois |
+|---|---|---|
+| Nome e e-mail do usuário, a 430 px | 143 e 169 px | 348 px |
+| E-mail da entidade, a 430 px | 97 px | 314 px |
+| E-mail do participante, a 430 px | 168 px | 348 px |
+| Certificado digital, a 430 px | 94 px | 306 px |
+| Razão social, a 768 px | 190 px | 392 px |
+| Data e hora do período do kit, a 430 px | não medido | 260 px |
+| UF da produtora, a 1280 px | 406 px | 104 px |
+| Desalinhamento entre campos da mesma linha | até 72 px | 0 px |
+| Rolagem horizontal | participantes a 768 px | nenhuma |
+
+**Não aplicado (divergência registrada)**
+- Senha e Confirmar senha no cadastro de usuário: pela regra aprovada, a pessoa cria a própria senha pelo link de primeiro acesso. Pôr a senha no cadastro muda a política de acesso e depende de decisão.
+- Telefone no cadastro de usuário: resolvido em 22/12/2026. O usuário aprovou como **contato interno**: opcional, só o Administrador vê, fora das telas públicas, dos e-mails e da auditoria (a auditoria registra só que o campo mudou).
+
+
+## Perfis somados e componentes de escolha — 22/12/2026
+
+**Nova regra de negócio (aprovada pelo usuário, prevalece sobre a de um perfil por pessoa).** Cada pessoa tem um ou mais perfis e as permissões somam. Administrador, Produtor e Financeiro valem para o sistema; Portaria e Bilheteria valem por espetáculo autorizado. Exemplo: Financeiro em tudo e Portaria em 2 espetáculos. Não há troca manual de perfil.
+- Cadastro: Dados pessoais (nome, e-mail, telefone com máscara, Situação em switch) · Acesso ao sistema (combobox múltiplo com etiquetas) · Permissões por espetáculo (combobox com pesquisa, `＋ Adicionar` e tabela Espetáculo / Portaria / Bilheteria / lixeira, só quando há perfil operacional) · Cancelar / Salvar.
+- Lista: Usuário · Perfis (`Financeiro · Portaria`) · Espetáculos autorizados (`Sistema`, `2 espetáculos`, `Sistema · 1 espetáculo na Portaria`) · Situação · menu ⋮ (Editar usuário, Gerenciar acessos, Liberar espetáculo em janela compacta, Redefinir senha, Desativar usuário, Consultar histórico).
+- Django: `MembroEquipe.perfis` (lista) e `AcessoEspetaculo` (usuário + espetáculo + perfil, único). Validação no servidor; migração `contas 0004` preserva os acessos; concessões e revogações na auditoria.
+
+**Padrão de componente de escolha**
+
+| Situação | Componente |
+|---|---|
+| 2 ou 3 alternativas curtas e exclusivas | Radio |
+| 4 ou mais alternativas | Combobox simples |
+| Lista longa ou que cresce (espetáculos, locais, entidades, sessões) | Combobox com pesquisa |
+| Várias opções ao mesmo tempo | Combobox múltiplo com etiquetas |
+| Poucas permissões independentes | Checkbox |
+| Ligar ou desligar uma situação | Switch |
+| Escolha comercial importante | Cartões selecionáveis (radio visível) |
+
+O combobox (`static/combobox.js`) aprimora um `<select data-combobox>`: sem JavaScript, o select nativo continua funcionando e é ele que vai no formulário. Pesquisa sem acento e por palavras em qualquer ordem, teclado (setas, Enter, Esc, Backspace), `role=combobox`/`listbox` e anúncio do número de resultados.
+
+**Aplicado**
+- Combobox múltiplo: perfis do usuário.
+- Combobox com pesquisa: espetáculo das permissões e da janela Liberar espetáculo; filtro de evento em Cupons, Desempenho, Recebimentos e Envios de e-mail; local da sessão no assistente; escola ou entidade (lotes e ações de incentivo); sessão no topo do painel do evento, nos lotes e no relatório do incentivo; pessoa da equipe na portaria do evento; banco da conta de recebimento (com a observação "Pix e cartão" ou "Só Pix").
+- Switch: situação do usuário e do modelo de e-mail.
+- Mantidos como estão: certificado PEM/PFX, período de validade do cupom, forma de pagamento no checkout (Pix e cartão visíveis, com ícone), tipo de desconto, ambiente sandbox/produção, quantidade ilimitada (checkbox).
+- Combobox simples (select nativo, já em uso): classificação indicativa, UF, fuso, prazos e parcelas.
+
+**Não aplicado (divergência registrada)**
+- Cidade em combobox com pesquisa: o sistema não tem lista de cidades; a cidade vem do CEP (ViaCEP) e fica editável. Uma lista de municípios (IBGE) seria um dado novo a manter.
+- Tipo de ingresso e tipo de kit em combobox: hoje não são escolhas de uma lista; cada ingresso e cada kit é cadastrado com nome próprio no assistente e no formulário do kit.
+- Produtora em combobox: há uma produtora só (a conta da escola); não há escolha a fazer.
 
 | Componente | Uso inicial |
 |---|---|
@@ -81,6 +169,8 @@ O painel da produtora deve ter navegação própria, com menu lateral por funç�
 Primeiras versões com templates Django, HTML semântico, tokens da M&S e HTMX onde houver atualização parcial. JavaScript específico só para leitura de QR e interação local.
 
 ## Próximos testes com usuários
+
+O roteiro completo, com as tarefas de perfis somados, cupom por ingresso e bilheteria, está em [validação com pessoas](validacao-com-pessoas.md).
 
 1. Produtor cria evento, corrige uma pendência pelo checklist e retoma o rascunho.
 2. Administrador cadastra um kit com desconto a definir, vê a venda de ingressos bloqueada e define o desconto para liberá-la.

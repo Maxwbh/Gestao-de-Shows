@@ -194,3 +194,6 @@ class Tela(ComVendas):
         self.assertContains(r, '<p class="faixa-valor">0 <span class="faixa-de">de 520</span></p>', html=True)
         self.assertEqual(r.context["escolhida"], segunda)
         self.assertEqual(self.e.status, Evento.Status.PUBLICADO)
+        # Plano de UX, C5: lugares em reserva (carrinho e Pix em aberto) têm número próprio no seletor.
+        Sessao.objects.filter(pk=self.sessao.pk).update(ocupados=5)
+        self.assertContains(self.abrir(), "2/520 vendidos · 3 em reserva")

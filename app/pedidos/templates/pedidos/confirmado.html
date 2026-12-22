@@ -16,6 +16,23 @@
     {% endif %}
   </p>
   <p><a class="botao-secundario" href="{% url 'pedidos:meus_ingressos' %}">Ver meus ingressos</a></p>
+  {% if pedido.total %}
+  <details class="comprovante">
+    <summary>Comprovante do pagamento</summary>
+    <dl class="lista-valores">
+      <div><dt>Pedido</dt><dd>#{{ pedido.numero }}</dd></div>
+      {% if pedido.desconto %}<div><dt>Subtotal</dt><dd>R$ {{ pedido.subtotal|floatformat:"2g" }}</dd></div>
+      <div><dt>Desconto</dt><dd>− R$ {{ pedido.desconto|floatformat:"2g" }}</dd></div>{% endif %}
+      <div><dt>Total do pedido</dt><dd>R$ {{ pedido.total|floatformat:"2g" }}</dd></div>
+      {% if cobranca %}
+      <div><dt>Meio</dt><dd>{{ cobranca.get_meio_display }}{% if cobranca.parcelas > 1 %} em {{ cobranca.parcelas }}x{% endif %}</dd></div>
+      {% if cobranca.acrescimo %}<div><dt>Acréscimo do parcelamento</dt><dd>R$ {{ cobranca.acrescimo|floatformat:"2g" }}</dd></div>
+      <div><dt>Valor cobrado</dt><dd>R$ {{ cobranca.valor_cobrado|floatformat:"2g" }}</dd></div>{% endif %}
+      <div><dt>Pago em</dt><dd>{{ cobranca.pago_em|date:"d/m/Y H:i" }}</dd></div>
+      {% elif pedido.confirmado_em %}<div><dt>Confirmado em</dt><dd>{{ pedido.confirmado_em|date:"d/m/Y H:i" }}</dd></div>{% endif %}
+    </dl>
+  </details>
+  {% endif %}
 
   {% for g in grupos %}
   <h2 class="confirmado-sessao">{{ g.sessao.evento.nome }}<br><span class="apoio">{{ g.sessao.inicio|date:"d/m/Y H:i" }} · {{ g.sessao.local.nome }}</span></h2>

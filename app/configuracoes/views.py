@@ -78,4 +78,5 @@ def conta_recebimento(request):
         "situacoes": situacoes, "linhas": linhas, "exemplo": conta.EXEMPLO, "parcelas": range(1, 13),
         "parcelas_pix_automatico": range(2, 7),
         "linha_certificado": linha_certificado, "certificado_atencao": certificado_atencao, "menu": "conta",
+        "orientacao": conta.orientacao(atual),
     })

@@ -25,6 +25,8 @@ main() {
   ./backup.sh
   docker compose run --rm --no-deps web python manage.py check --deploy --fail-level WARNING
   docker compose run --rm --no-deps web python manage.py migrate --noinput
+  # Relatório da abrangência dos usuários (cadastro direto): só lista; corrigir com revisar_equipe --aplicar.
+  docker compose run --rm --no-deps web python manage.py revisar_equipe
   docker compose up -d --remove-orphans --wait
   grava VERSAO "$VERSAO"
   docker image prune -f > /dev/null

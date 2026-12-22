@@ -8,7 +8,7 @@ from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
-from contas.models import Perfil, Usuario
+from contas.models import AcessoEspetaculo, Perfil, Usuario
 from eventos import copia
 from eventos import servicos as ev
 from eventos.models import Evento, JanelaVenda, ModeloEvento, Sessao
@@ -82,19 +82,17 @@ class ChargebackEReembolso(ComCartaoPago):
 
 
 class EventosLiberados(ComCartaoPago):
-    def test_financeiro_restrito_nao_ve_reembolso_nem_chargeback_de_outro_evento(self):
+    def test_financeiro_tem_abrangencia_de_sistema(self):
+        """Plano de UX A1: Financeiro vê reembolsos de todos os espetáculos, mesmo com vínculo antigo."""
         item = self.pedido.itens.first()
         reembolso = rb.solicitar(self.pedido, [item.pk], self.u, "Desisti", timezone.now())
         fabi = membro("fabiana@expressar.test", Perfil.FINANCEIRO)
-        fabi.membro_equipe.eventos_permitidos.set([self.evento("Outro evento")])
+        AcessoEspetaculo.objects.create(membro=fabi.membro_equipe, evento=self.evento("Outro evento"), perfil=Perfil.PORTARIA)
         self.client.force_login(fabi)
-        self.assertEqual(self.client.get(reverse("financeiro:reembolso", args=[reembolso.pk])).status_code, 404)
-        self.assertNotContains(self.client.get(reverse("financeiro:reembolsos") + "?f=todos"), f"#{self.pedido.numero}")
-        r = self.client.get(reverse("financeiro:chargeback_novo") + f"?pedido={self.pedido.numero}")
-        self.assertContains(r, "não encontrado")
-        # Com o evento liberado, vê.
-        fabi.membro_equipe.eventos_permitidos.add(self.e)
         self.assertEqual(self.client.get(reverse("financeiro:reembolso", args=[reembolso.pk])).status_code, 200)
+        self.assertContains(self.client.get(reverse("financeiro:reembolsos") + "?f=todos"), f"#{self.pedido.numero}")
+        r = self.client.get(reverse("financeiro:chargeback_novo") + f"?pedido={self.pedido.numero}")
+        self.assertNotContains(r, "não encontrado")
 
 
 class Login(ComCartaoPago):
@@ -192,21 +190,19 @@ class CuponsRevisao(ComCupons):
         self.assertLess(r.status_code, 500)
         self.assertTrue(pedido.pk)
 
-    def test_membro_restrito_nao_altera_cupom_de_outros_eventos(self):
+    def test_produtor_tem_abrangencia_de_sistema_nos_cupons(self):
+        """Plano de UX A1: Produtor atua em todos os espetáculos; um vínculo antigo não restringe."""
         outro = self.evento("Outro evento")
         c = self.cupom("DOISEVENTOS")
         c.eventos.add(outro)
         paulo = membro("paulo@expressar.test", Perfil.PRODUTOR)
-        paulo.membro_equipe.eventos_permitidos.set([self.e])
+        AcessoEspetaculo.objects.create(membro=paulo.membro_equipe, evento=self.e, perfil=Perfil.PORTARIA)
         self.client.force_login(paulo)
-        r = self.client.post(reverse("cupons:editar", args=[c.pk]), self.dados(c, valor="50"), follow=True)
-        self.assertContains(r, "não estão liberados para você")
+        r = self.client.post(reverse("cupons:editar", args=[c.pk]), self.dados(c, valor="50", eventos=[self.e.pk, outro.pk]), follow=True)
+        self.assertNotContains(r, "não estão liberados para você")
         c.refresh_from_db()
         self.assertEqual(set(c.eventos.all()), {self.e, outro})
-        self.assertEqual(c.valor_desconto, Decimal("10"))
-        self.client.post(reverse("cupons:acao", args=[c.pk]), {"acao": "pausar"})
-        c.refresh_from_db()
-        self.assertEqual(c.situacao, Cupom.Situacao.ATIVO)
+        self.assertEqual(c.valor_desconto, Decimal("50"))
 
 
 def _post(dados):
@@ -255,15 +251,15 @@ class EventosRevisao(ComCartaoPago):
         self.assertIn("não pode ser removida", r.erros["sessoes"])
         self.assertTrue(Sessao.objects.filter(pk=self.sessao.pk).exists())
 
-    def test_membro_restrito_continua_vendo_o_evento_que_criou(self):
+    def test_produtor_ve_o_evento_que_criou_sem_vinculo(self):
+        """Plano de UX A1: Produtor tem abrangência de sistema; criar ou duplicar não cria vínculo."""
+        from contas.permissoes import eventos_visiveis
+
         paulo = membro("paulo@expressar.test", Perfil.PRODUTOR)
-        paulo.membro_equipe.eventos_permitidos.set([self.e])
         criado = ev.criar_evento(paulo, "Mostra de inverno")
         copia_ = copia.duplicar(self.e, paulo)
-        self.assertEqual(set(paulo.membro_equipe.eventos_permitidos.all()), {self.e, criado, copia_})
-        livre = membro("caio@expressar.test", Perfil.PRODUTOR)
-        ev.criar_evento(livre, "Outro")
-        self.assertFalse(livre.membro_equipe.eventos_permitidos.exists())  # sem restrição continua vendo todos
+        self.assertFalse(paulo.membro_equipe.acessos.exists())
+        self.assertTrue({self.e, criado, copia_} <= set(eventos_visiveis(paulo, Evento.objects.all())))
 
     def test_periodo_proprio_respeita_fechar_venda(self):
         agora = timezone.now()
@@ -282,14 +278,15 @@ class EventosRevisao(ComCartaoPago):
         self.assertTrue(novo.codigo_acesso)
         self.assertNotEqual(novo.codigo_acesso, "ABCD1234")
 
-    def test_modelo_de_evento_nao_liberado_some_para_o_membro(self):
+    def test_modelo_de_evento_aparece_para_o_produtor(self):
+        """Plano de UX A1: Produtor vê os modelos de todos os espetáculos, mesmo com vínculo antigo."""
         modelo = ModeloEvento.objects.create(nome="Festival", dados=copia.fotografar(self.e), evento_origem=self.e,
                                              criado_por=self.adm)
         paulo = membro("paulo@expressar.test", Perfil.PRODUTOR)
-        paulo.membro_equipe.eventos_permitidos.set([self.evento("Outro evento")])
+        AcessoEspetaculo.objects.create(membro=paulo.membro_equipe, evento=self.evento("Outro evento"), perfil=Perfil.PORTARIA)
         self.client.force_login(paulo)
-        self.assertEqual(self.client.get(reverse("eventos:usar_modelo", args=[modelo.pk])).status_code, 404)
-        self.assertNotContains(self.client.get(reverse("eventos:modelos")), "Festival")
+        self.assertNotEqual(self.client.get(reverse("eventos:usar_modelo", args=[modelo.pk])).status_code, 404)
+        self.assertContains(self.client.get(reverse("eventos:modelos")), "Festival")
 
     def test_modelo_com_email_ou_entrada_apagados_ainda_cria(self):
         dados = copia.fotografar(self.e)

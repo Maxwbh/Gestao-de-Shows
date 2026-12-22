@@ -239,7 +239,7 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .secao-situacao { margin-top: 24px; }
 .cep-busca { display: flex; gap: 8px; flex-wrap: wrap; }
 .cep-busca input { flex: 1 1 8em; }
-.campo-cep { max-width: 440px; }
+.campo-cep, .campo-cnpj-busca { max-width: 440px; }
 .grade-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
 @media (max-width: 420px) { .grade-3 { grid-template-columns: minmax(0, 1fr); } }
 /* Conta de recebimento (S02, HU-007) */
@@ -411,7 +411,7 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .cupom-pagamento h3 { margin: 0 0 8px; font-size: 1rem; }
 /* Data e local (T03): data, horário e local primeiro */
 .grade-sessao { display: grid; grid-template-columns: 180px 160px minmax(0, 1fr); gap: 12px; align-items: start; }
-@media (max-width: 640px) { .grade-sessao { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grade-sessao > :last-child { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .grade-sessao { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .grade-sessao > :last-child { grid-column: 1 / -1; } }
 .sessao details.mais-opcoes { border-top: 0; margin-top: 0; padding-top: 0; }
 
 /* Acesso negado (HU-005) */
@@ -844,3 +844,219 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .bilheteria-form details { margin: 12px 0; }
 .bilheteria-form .opcao { justify-content: flex-start; }
 .bilheteria-form .opcao input { width: auto; flex: none; }
+/* Equipe (A1/A2): filtro de eventos, resumo do acesso, linha alterada e lista no celular */
+[data-acesso-equipe] [hidden], .filtro-eventos[hidden], .erro[hidden], .aviso[hidden] { display: none; }
+.filtro-eventos { display: grid; gap: 8px; margin: 8px 0; }
+#eventos-campo > div, #eventos-campo > .filtro-eventos, #eventos-campo > p { flex-basis: 100%; width: 100%; }
+.lista-eventos-acesso { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; max-height: 360px; overflow-y: auto; }
+.resumo-acesso { margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: #F3F7FF; border: 1px solid var(--ms-acao); }
+.tabela-equipe tr.linha-destaque td { background: #E7F6EF; }
+.so-celular { display: none; }
+@media (max-width: 640px) {
+  .tabela-equipe .col-secundaria { display: none; }
+  .so-celular { display: inline; }
+}
+/* Menu do painel no celular (padrão ADM e Produtor): a tarefa da página vem antes da navegação */
+.botao-menu { display: none; }
+@media (max-width: 720px) {
+  .painel { display: flex; flex-direction: column; }
+  .painel > .painel-conteudo { order: 1; width: 100%; }
+  .painel > .menu-lateral { order: 2; }
+  .painel.js-menu > .botao-menu { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; order: 0; }
+  .painel.js-menu > .menu-lateral { order: 0; }
+  .painel.js-menu > .menu-lateral:not(.aberto) { display: none; }
+  /* Equipe em cartões: nome, perfil, situação e ação primeiro */
+  .tabela-equipe thead { display: none; }
+  .tabela-equipe tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--ms-linha); }
+  .tabela-equipe td { display: block; border: 0; padding: 0; overflow-wrap: anywhere; }
+}
+.bilheteria-total[hidden], .troco[hidden] { display: none; }
+/* Conta de recebimento (B6): resumo do que está salvo */
+.resumo-conta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; padding: 16px; border: 1px solid var(--ms-linha); border-radius: 12px; background: var(--ms-branco); }
+.resumo-conta dt { font-size: .85rem; color: var(--ms-apoio); }
+.resumo-conta dd { margin: 2px 0 0; font-weight: 600; }
+.selo-ambiente-sandbox { background: #FEF3E2; color: #8A5300; }
+.selo-ambiente-producao { background: #E7F6EF; color: var(--ms-sucesso); }
+.acesso-espetaculos > summary { display: block; padding: 10px 0; }
+.acesso-espetaculos .lista-simples { margin: 4px 0 0; padding-left: 1.1em; }
+
+/* ===== Formulários: padrão do sistema (revisão de UX de formulários, 22/12/2026) =====
+   Vale para todos os cadastros. Rótulo acima (14 px, semibold), campo de 44 px com texto de 16 px, ajuda e erro abaixo.
+   Grades adaptativas: cada grade tem um máximo de colunas e uma largura mínima por campo; quando não cabe, o campo
+   desce para a linha seguinte (sem ponto de quebra fixo). Os campos da mesma linha dividem as faixas de rótulo, campo
+   e textos (subgrid): um rótulo de duas linhas ou uma mensagem de erro não desalinha os vizinhos. */
+:root { --campo-gap-x: 16px; --campo-gap-y: 20px; --rotulo-gap: 6px; --grupo-gap: 28px; }
+input, select, textarea { font-size: 1rem; }
+textarea { min-height: 96px; }
+.campo { gap: var(--rotulo-gap); margin-bottom: var(--campo-gap-y); }
+.campo > label:first-child:not(.pilula):not(.opcao), .campo > .rotulo:first-child {
+  font-size: .875rem; font-weight: 600; color: var(--ms-tinta); line-height: 1.4; margin: 0;
+}
+.campo > small, .campo > .apoio, .campo > .erro { font-size: .875rem; margin: 0; }
+.campo input[type=file] { width: 100%; min-height: 44px; padding: 8px; border: 1px dashed var(--ms-linha); border-radius: 8px; background: var(--ms-branco); }
+input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align: right; font-variant-numeric: tabular-nums; }
+
+.grade-2, .grade-3, .grade-4, .grade-formulario {
+  --colunas: 2; --campo-min: 260px;
+  display: grid; column-gap: var(--campo-gap-x); row-gap: 0; align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--campo-min), (100% - (var(--colunas) - 1) * var(--campo-gap-x)) / var(--colunas))), 1fr));
+}
+.grade-3 { --colunas: 3; --campo-min: 200px; }
+.grade-4 { --colunas: 4; --campo-min: 160px; }
+.campo-inteiro { grid-column: 1 / -1; flex-basis: 100% !important; }
+@supports (grid-template-rows: subgrid) {
+  :is(.grade-2, .grade-3, .grade-4, .grade-formulario) > * { grid-row: span 5; }
+  :is(.grade-2, .grade-3, .grade-4, .grade-formulario) > .campo { display: grid; grid-template-rows: subgrid; row-gap: 0; }
+  :is(.grade-2, .grade-3, .grade-4, .grade-formulario) > .campo > :first-child { margin-bottom: var(--rotulo-gap); align-self: end; }
+  :is(.grade-2, .grade-3, .grade-4, .grade-formulario) > .campo > :nth-child(n+3) { margin-top: 4px; }
+}
+
+/* Linha com largura pelo tipo de dado (endereço, documentos, valores e períodos). O campo flexível ocupa o resto. */
+.linha-campos { display: flex; flex-wrap: wrap; column-gap: var(--campo-gap-x); align-items: flex-start; }
+.linha-campos > * { flex: 1 1 240px; min-width: 0; }
+.linha-campos > .campo-cep { flex: 0 1 150px; }
+.linha-campos > .campo-cep-busca { flex: 0 1 340px; }
+.linha-campos > .campo-uf { flex: 0 0 104px; }
+.linha-campos > .campo-numero { flex: 0 1 112px; }
+.linha-campos > .campo-complemento { flex: 0 1 220px; }
+.linha-campos > .campo-cpf { flex: 0 1 200px; }
+.linha-campos > .campo-cnpj { flex: 0 1 230px; }
+.linha-campos > .campo-tel { flex: 0 1 210px; }
+.linha-campos > .campo-data { flex: 0 1 160px; }
+.linha-campos > .campo-hora { flex: 0 1 120px; }
+.linha-campos > .campo-datahora { flex: 0 1 240px; }
+.linha-campos > .campo-dinheiro { flex: 0 1 180px; }
+.linha-campos > .campo-pct { flex: 0 1 140px; }
+.linha-campos > .campo-qtd { flex: 0 1 140px; }
+.linha-campos > .campo-curto-texto { flex: 0 1 200px; }
+.linha-campos > .campo-largo { flex: 2 1 300px; }
+/* Fora de uma .linha-campos (ex.: dentro de uma grade), o tipo limita a largura do campo. */
+.campo-uf > select { max-width: 120px; }
+.campo-cep > input { max-width: 160px; }
+.campo-cep-busca .cep-busca input { flex: 0 1 160px; }
+.campo-cnpj-busca .cep-busca input { flex: 0 1 240px; }
+.campo-data > input { max-width: 180px; }
+.campo-hora > input { max-width: 140px; }
+.campo-datahora > input { max-width: 260px; }
+.campo-qtd > input { max-width: 160px; }
+.campo-dinheiro > input, .campo-dinheiro .cep-busca input { max-width: 200px; }
+.campo-pct > input { max-width: 160px; }
+.linha-campos > .campo > input { max-width: none; }
+/* Grupo de campos (fieldset) com separação entre grupos. */
+.grupo-local + .grupo-local, .cartao-secao + .cartao-secao { margin-top: var(--grupo-gap); }
+.acoes { margin-top: 24px; }
+.acoes .botao, .acoes .botao-secundario { min-height: 44px; }
+.acoes .botao { font-weight: 600; padding-inline: 20px; }
+.acoes a.botao-secundario, .acoes .link { border-color: transparent; background: transparent; color: var(--ms-acao); }
+.campo-codigo .linha-campo { flex-wrap: wrap; }
+.campo-codigo .linha-campo input { flex: 1 1 200px; min-width: 0; }
+/* Kits: cupons com campos alinhados pelo topo; "Ilimitado" fica abaixo do campo sem empurrar os vizinhos. */
+.kit-item-campos { align-items: flex-start; }
+.kit-item-campos > .campo { flex: 0 1 auto; }
+.kit-item-campos > .campo-qtd { flex: 0 1 140px; }
+.kit-item-campos > .campo-dinheiro { flex: 0 1 180px; }
+.kit-item-campos input:not([type=checkbox]):not([type=radio]) { width: 100%; }
+.kit-item-campos > .campo[role=radiogroup] { flex: 0 1 auto; min-width: 0; }
+.kit-item-campos .pilula { white-space: nowrap; }
+.kit-ilimitado { font-size: .875rem; }
+.kit-periodo .linha-campos > .campo-datahora { flex: 1 1 190px; max-width: 260px; }
+.kit-remover { align-self: flex-start; margin-top: calc(.875rem * 1.4 + var(--rotulo-gap)); }
+.grade-periodos { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
+
+/* Topo do comprador: os links quebram linha em vez de criar rolagem horizontal (ex.: 768 px). */
+.topo > * { min-width: 0; }
+.topo nav { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+/* Imagens do evento: os botões ficam abaixo do texto alternativo, que usa a largura toda ao lado da miniatura. */
+.item-imagem:not(.recusada) { grid-template-columns: 160px minmax(0, 1fr); }
+.item-imagem:not(.recusada) > .linha-botoes { grid-column: 2; }
+@media (max-width: 720px) { .item-imagem:not(.recusada) { grid-template-columns: minmax(0, 1fr); } .item-imagem:not(.recusada) > .linha-botoes { grid-column: 1; } }
+/* Usuários: perfis em cartões compactos, uma linha de descrição e a abrangência em selo. */
+.opcoes-perfil { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.opcao-perfil { padding: 10px 12px; align-items: flex-start; }
+.opcao-perfil-texto { display: grid; gap: 2px; }
+.opcao-perfil-texto .selo { justify-self: start; font-size: .8rem; margin-top: 4px; }
+.bloco-formulario { max-width: 960px; }
+.titulo-grupo { font-size: 1.1rem; margin: 0 0 12px; }
+.opcoes-perfil > legend, [data-campo-espetaculos] > legend { font-family: var(--ms-font-display); font-size: 1.1rem; font-weight: 700; }
+
+/* Componentes do Design System (revisão de UX, 22/12/2026): combobox, switch, menu de ações, janela. */
+.combobox { position: relative; min-width: 0; }
+.combobox-campo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; padding: 4px 40px 4px 8px;
+  border: 1px solid var(--ms-linha); border-radius: 8px; background: var(--ms-branco); cursor: text; position: relative; }
+.combobox-campo:focus-within { outline: 3px solid var(--ms-foco); outline-offset: 2px; }
+.combobox-etiquetas { display: contents; }
+.combobox .combobox-entrada { flex: 1 1 120px; min-width: 80px; width: 0; min-height: 34px; border: 0; padding: 4px; background: transparent; }
+.combobox .combobox-entrada:focus, .combobox .combobox-entrada:focus-visible { outline: none; }
+.combobox-seta { position: absolute; right: 12px; top: 50%; width: 10px; height: 10px; margin-top: -7px; cursor: pointer;
+  border-right: 2px solid var(--ms-apoio); border-bottom: 2px solid var(--ms-apoio); transform: rotate(45deg); }
+.combobox.aberto .combobox-seta { transform: rotate(225deg); margin-top: -2px; }
+.combobox-etiqueta { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border-radius: 999px;
+  background: #e8efff; color: var(--ms-tinta); font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.combobox-tirar { border: 0; background: transparent; color: var(--ms-apoio); font-size: 1.1rem; line-height: 1; width: 26px; height: 26px;
+  border-radius: 50%; cursor: pointer; padding: 0; }
+.combobox-tirar:hover { background: #d4e0ff; color: var(--ms-tinta); }
+.combobox-lista { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); max-height: 280px; overflow-y: auto; margin: 0;
+  padding: 4px; list-style: none; background: var(--ms-branco); border: 1px solid var(--ms-linha); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .12); }
+.combobox-lista [role=option] { display: flex; flex-direction: column; padding: 8px 10px 8px 34px; border-radius: 6px; cursor: pointer; position: relative; }
+.combobox-lista [role=option] small { color: var(--ms-apoio); font-size: .8125rem; }
+.combobox-lista [role=option].ativa, .combobox-lista [role=option]:hover { background: var(--ms-nevoa); }
+.combobox-lista [role=option][aria-selected=true] { font-weight: 600; }
+.combobox-lista [role=option][aria-selected=true]::before { content: ""; position: absolute; left: 12px; top: 14px; width: 10px; height: 6px;
+  border-left: 2px solid var(--ms-acao); border-bottom: 2px solid var(--ms-acao); transform: rotate(-45deg); }
+.combobox-lista [role=option][aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.combobox-vazio { padding: 8px 10px; color: var(--ms-apoio); }
+.campo .combobox { max-width: 640px; }
+.campo-perfis .combobox { max-width: 720px; }
+
+.switch { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 600; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch-trilho { width: 44px; height: 24px; border-radius: 999px; background: var(--ms-linha); position: relative; transition: background .15s; flex: none; }
+.switch-trilho::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ms-branco);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; }
+.switch input:checked + .switch-trilho { background: var(--ms-sucesso); }
+.switch input:checked + .switch-trilho::after { transform: translateX(20px); }
+.switch input:focus-visible + .switch-trilho { outline: 3px solid var(--ms-foco); outline-offset: 2px; }
+.switch input:disabled + .switch-trilho { opacity: .6; }
+.campo-situacao { flex: 0 1 220px; }
+.campo .rotulo { display: block; font-size: .875rem; font-weight: 600; margin-bottom: var(--rotulo-gap); }
+.valor-fixo { margin: 0; min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: var(--ms-nevoa); overflow-wrap: anywhere; }
+
+.permissoes-espetaculo { margin-top: var(--grupo-gap); }
+.adicionar-espetaculo { align-items: flex-end; }
+.adicionar-espetaculo .campo-acao { flex: 0 0 auto; }
+.adicionar-espetaculo .campo-acao button { min-height: 44px; }
+.tabela-permissoes th[data-coluna], .tabela-permissoes td[data-coluna] { text-align: center; width: 120px; }
+.tabela-permissoes td[data-coluna] input { width: 22px; height: 22px; }
+.tabela-permissoes tbody th { font-weight: 600; text-align: left; background: transparent; color: var(--ms-tinta); }
+.adicionar-espetaculo .campo-largo { flex: 1 1 320px; }
+.adicionar-espetaculo .combobox { max-width: none; }
+.botao-icone { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid transparent;
+  border-radius: 8px; background: transparent; color: var(--ms-apoio); cursor: pointer; }
+.botao-icone:hover { color: var(--ms-erro); border-color: var(--ms-linha); background: var(--ms-branco); }
+
+.celula-menu { width: 56px; text-align: right; }
+.menu-acoes { position: relative; display: inline-block; }
+.menu-acoes > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+  border-radius: 8px; cursor: pointer; color: var(--ms-tinta); }
+.menu-acoes > summary::-webkit-details-marker { display: none; }
+.menu-acoes > summary:hover, .menu-acoes[open] > summary { background: var(--ms-nevoa); }
+.menu-acoes-itens { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 220px; padding: 6px; display: grid;
+  background: var(--ms-branco); border: 1px solid var(--ms-linha); border-radius: 8px; box-shadow: 0 8px 24px rgba(15, 23, 42, .14); text-align: left; }
+.menu-acoes-itens form { display: contents; }
+.menu-acoes-itens a, .menu-acoes-itens button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px; background: none;
+  color: var(--ms-tinta); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.menu-acoes-itens a:hover, .menu-acoes-itens button:hover, .menu-acoes-itens :focus-visible { background: var(--ms-nevoa); }
+.menu-acoes-itens .perigo { color: var(--ms-erro); }
+.tabela-equipe .tabela-rolagem, .tabela-rolagem:has(.menu-acoes[open]) { overflow: visible; }
+
+.janela { width: min(520px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 12px; box-shadow: 0 16px 48px rgba(15, 23, 42, .25); overflow: visible; }
+.janela::backdrop { background: rgba(15, 23, 42, .45); }
+.janela h2 { margin-top: 0; }
+.bloco-compacto { max-width: 560px; }
+.lista-historico { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+.lista-historico li { padding-bottom: 10px; border-bottom: 1px solid var(--ms-linha); }
+.tabela-permissoes th, .tabela-permissoes td { vertical-align: middle; }
+.filtro-sessao .combobox { flex: 1 1 360px; max-width: 460px; }
+.filtros-participantes .combobox { min-width: 220px; }
+.combobox [hidden] { display: none; }

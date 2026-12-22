@@ -71,7 +71,7 @@ def continuar(usuario, carrinho, agora):
         raise NaoPodeContinuar(f"{invalidos[0]}. O cupom saiu do carrinho; confira o novo total.")
     itens = [
         ItemCompra(sessao=linha.item.sessao, tipo_ingresso=linha.item.tipo_ingresso, tipo_entrada=linha.item.tipo_entrada,
-                   preco=linha.preco, codigo_cupom=linha.item.codigo_cupom)
+                   preco=linha.preco, codigo_cupom=linha.item.codigo_cupom, sem_cupom=linha.item.sem_cupom)
         for _, _, linhas in r.grupos for linha in linhas
     ]
     reserva, _ = prazos()
@@ -105,7 +105,7 @@ def devolver_ao_carrinho(pedido):
     usos = {u.item_id: u.cupom.codigo for u in pedido.usos_cupom.select_related("cupom")}
     ItemCarrinho.objects.bulk_create([
         ItemCarrinho(carrinho=carrinho, sessao_id=i.sessao_id, tipo_ingresso_id=i.tipo_ingresso_id,
-                     tipo_entrada_id=i.tipo_entrada_id, codigo_cupom=usos.get(i.pk, ""))
+                     tipo_entrada_id=i.tipo_entrada_id, codigo_cupom=usos.get(i.pk, ""), sem_cupom=i.sem_cupom)
         for i in pedido.itens.filter(tipo="ingresso").order_by("pk")
     ])
     return carrinho
@@ -429,9 +429,11 @@ def cupons_do_pedido(pedido):
             .annotate(n=Count("pk"), s=Sum("valor_desconto")).order_by("cupom__codigo")]
 
 
-def aplicar_cupom_no_pedido(pedido, codigo, usuario, agora):
-    """Aplica o código em cada ingresso elegível ainda sem cupom, reservando os usos.
+def aplicar_cupom_no_pedido(pedido, codigo, usuario, agora, item_pk=None):
+    """Aplica o código em cada ingresso elegível ainda sem cupom, reservando os usos (D3).
 
+    Com item_pk, só naquele ingresso (escolha do comprador). Sem ele ("Aplicar a todos os ingressos
+    elegíveis"), pula os ingressos de onde o comprador tirou o cupom.
     Devolve (quantos receberam, motivo de recusa ou None)."""
     if not pode_mudar_cupom(pedido, agora):
         return 0, "Não é possível mudar o cupom: o Pix já foi gerado ou a reserva venceu"
@@ -439,10 +441,22 @@ def aplicar_cupom_no_pedido(pedido, codigo, usuario, agora):
     if cupom is None:
         return 0, "Cupom não encontrado"
     com_cupom = UsoCupom.objects.filter(pedido=pedido).exclude(situacao="devolvido").values_list("item_id", flat=True)
-    sem_cupom = list(pedido.itens.filter(tipo="ingresso").exclude(pk__in=com_cupom)
-                     .select_related("sessao__evento_local__evento", "tipo_entrada").order_by("pk"))
-    if not sem_cupom:
-        return 0, "Todos os ingressos já têm cupom. Remova um para usar outro código"
+    ingressos = pedido.itens.filter(tipo="ingresso").select_related("sessao__evento_local__evento", "tipo_entrada").order_by("pk")
+    if item_pk is not None:
+        alvo = ingressos.filter(pk=item_pk).first()
+        if alvo is None:
+            return 0, "Ingresso não encontrado neste pedido"
+        if alvo.pk in set(com_cupom):
+            return 0, "Este ingresso já tem cupom. Remova o desconto dele para usar outro código"
+        sem_cupom = [alvo]
+    else:
+        livres = list(ingressos.exclude(pk__in=com_cupom))
+        if not livres:
+            return 0, "Todos os ingressos já têm cupom. Remova um para usar outro código"
+        sem_cupom = [i for i in livres if not i.sem_cupom]
+        if not sem_cupom:
+            return 0, ("Os ingressos sem cupom ficaram sem desconto porque você tirou o cupom deles. "
+                       "Use Aplicar neste ingresso")
     n, motivo = 0, None
     with transaction.atomic():
         # Trava o pedido: gerar o Pix ao mesmo tempo espera, e o valor da cobrança sai com o total novo.
@@ -460,7 +474,8 @@ def aplicar_cupom_no_pedido(pedido, codigo, usuario, agora):
                 motivo = motivo or str(erro)
                 continue
             item.desconto, item.valor_final = uso.valor_desconto, item.preco_unitario - uso.valor_desconto
-            item.save(update_fields=["desconto", "valor_final", "atualizado_em"])
+            item.sem_cupom = False
+            item.save(update_fields=["desconto", "valor_final", "sem_cupom", "atualizado_em"])
             n += 1
         if n:
             _recalcular(pedido.pk)
@@ -481,4 +496,20 @@ def tirar_cupom_do_pedido(pedido, codigo, agora):
             pedido.itens.filter(pk=uso.item_id).update(desconto=0, valor_final=F("preco_unitario"))
         if usos:
             _recalcular(pedido.pk)
+    return len(usos)
+
+
+def tirar_cupom_do_ingresso(pedido, item_pk, agora):
+    """Devolve o uso do cupom de um só ingresso; ele fica sem cupom até o comprador aplicar de novo nele (D3)."""
+    if not pode_mudar_cupom(pedido, agora):
+        return 0
+    with transaction.atomic():
+        if not pode_mudar_cupom(Pedido.objects.select_for_update().get(pk=pedido.pk), agora):
+            return 0
+        usos = list(UsoCupom.objects.select_for_update().filter(pedido=pedido, situacao="reservado", item_id=item_pk))
+        if not usos:
+            return 0
+        devolver_usos(usos)
+        pedido.itens.filter(pk=item_pk).update(desconto=0, valor_final=F("preco_unitario"), sem_cupom=True)
+        _recalcular(pedido.pk)
     return len(usos)

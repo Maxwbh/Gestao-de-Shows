@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from contas.models import Perfil
-from contas.permissoes import eventos_visiveis, perfil_de
+from contas.permissoes import atua_no_sistema, eventos_visiveis, perfis_de
 from eventos import publicacao
 from eventos.models import Evento
 from pedidos.models import Ingresso
@@ -30,12 +30,12 @@ def _chave_sessao(evento):
 
 
 def _eventos_do_operador(usuario, agora):
-    perfil = perfil_de(usuario)
-    if perfil in (Perfil.ADMINISTRADOR, Perfil.PRODUTOR):
-        return list(eventos_visiveis(usuario, Evento.objects.filter(status__in=ABERTOS)).order_by("nome"))
-    if perfil == Perfil.PORTARIA:
+    if atua_no_sistema(usuario, "checkin"):
+        return list(eventos_visiveis(usuario, Evento.objects.filter(status__in=ABERTOS), "checkin").order_by("nome"))
+    if Perfil.PORTARIA in perfis_de(usuario):
         ids = AcessoPortaria.objects.filter(usuario=usuario, revogado_em__isnull=True, valido_ate__gt=agora).values("evento_id")
-        return list(Evento.objects.filter(pk__in=ids, status__in=ABERTOS).order_by("nome"))
+        vinculados = eventos_visiveis(usuario, Evento.objects.filter(status__in=ABERTOS), "checkin")  # A1: só os liberados
+        return list(vinculados.filter(pk__in=ids).order_by("nome"))
     return None
 
 
@@ -46,8 +46,8 @@ def _entrar(request, pk, precisa_sessao=True):
     if not request.user.is_authenticated:
         return None, redirect_to_login(request.get_full_path())
     evento = get_object_or_404(Evento.objects.filter(status__in=ABERTOS), pk=pk)
-    if perfil_de(request.user) in (Perfil.ADMINISTRADOR, Perfil.PRODUTOR) and \
-            not eventos_visiveis(request.user, Evento.objects.filter(pk=pk)).exists():
+    if atua_no_sistema(request.user, "checkin") and \
+            not eventos_visiveis(request.user, Evento.objects.filter(pk=pk), "checkin").exists():
         raise Http404
     agora = timezone.now()
     bloqueio = ck.acesso_do_operador(request.user, evento, agora)

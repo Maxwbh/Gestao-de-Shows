@@ -63,10 +63,11 @@ def lista(request):
     origem, q = request.GET.get("origem", ""), request.GET.get("q", "").strip()
     evento = Evento.objects.filter(pk=request.GET.get("evento")).first() if request.GET.get("evento", "").isdecimal() else None
     fila = rb.fila(filtro, origem, q, evento).filter(pedido__in=pedidos_visiveis(request.user))
+    recorte = rb.fila("todos", origem, q, evento).filter(pedido__in=pedidos_visiveis(request.user))
     pagina = Paginator(fila, 25).get_page(request.GET.get("pagina"))
     return render(request, "financeiro/reembolsos.html", {
         "menu": "reembolsos", "evento": evento, "filtro": filtro, "origem": origem, "q": q, "pagina": pagina,
-        "linhas": [_linha(r, agora) for r in pagina], "contagens": rb.contagens(),
+        "linhas": [_linha(r, agora) for r in pagina], "contagens": rb.contagens(recorte),
         "filtros": [(k, v[0]) for k, v in rb.FILTROS.items()], "origens": Reembolso.Origem.choices,
         "decide": _decide(request.user), "filtrado": bool(origem or q),
     })

@@ -27,6 +27,7 @@ urlpatterns = [
     path("privacidade/", views_venda.privacidade, name="privacidade"),
     path("conta/confirmar/<str:token>/", contas.confirmar_email, name="confirmar_email"),
     path("convite/<str:token>/", views_equipe.aceitar_convite, name="aceitar_convite"),
+    path("acesso/<uidb64>/<token>/", views_equipe.PrimeiroAcesso.as_view(), name="primeiro_acesso"),
     path("conta/reenviar-confirmacao/", contas.reenviar_confirmacao, name="reenviar_confirmacao"),
     # Recuperação de senha: link de 1 hora e uso único (HU-002).
     path("senha/", contas.EsqueciSenha.as_view(), name="password_reset"),
@@ -47,5 +48,9 @@ urlpatterns = [
     path("pagamentos/aviso/pix/", pagamentos.aviso_pix, name="aviso_pix"),
     path("suporte/", admin.site.urls),
 ]
-# Imagens enviadas: em desenvolvimento o Django serve; em produção, o servidor web (ou armazenamento externo).
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Imagens enviadas: em desenvolvimento o Django serve; na VPS, o Caddy (só as pastas públicas). Sem servidor
+# web na frente (Render), MIDIA_PELO_DJANGO liga a view que serve só as pastas públicas, do disco ou do Storage.
+if settings.MIDIA_PELO_DJANGO:
+    urlpatterns += [path("media/<path:caminho>", views.midia_publica, name="midia_publica")]
+else:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

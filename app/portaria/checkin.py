@@ -23,8 +23,8 @@ from django.utils.formats import date_format
 
 from contas.clientes import mascarar_email
 from contas.cpf import mascarar, so_digitos
-from contas.models import Perfil
-from contas.permissoes import perfil_de
+from contas.models import AcessoEspetaculo, Perfil
+from contas.permissoes import atua_no_sistema, perfis_de
 from pedidos.emissao import verificar_qr
 from pedidos.models import Ingresso
 
@@ -37,11 +37,12 @@ COOKIE_LEITOR = "leitor_portaria"
 
 def acesso_do_operador(usuario, evento, agora):
     """None = pode; senão o texto do bloqueio."""
-    perfil = perfil_de(usuario)
-    if perfil in (Perfil.ADMINISTRADOR, Perfil.PRODUTOR):
+    if atua_no_sistema(usuario, "checkin"):
         return None
-    if perfil != Perfil.PORTARIA:
+    if Perfil.PORTARIA not in perfis_de(usuario):
         return "Seu perfil não tem acesso à portaria."
+    if not AcessoEspetaculo.objects.filter(membro__usuario=usuario, evento=evento, perfil=Perfil.PORTARIA).exists():
+        return "Você não está vinculado a este espetáculo. Fale com o administrador."
     acesso = AcessoPortaria.objects.filter(evento=evento, usuario=usuario).first()
     if acesso is None:
         return "Você não está na equipe da portaria deste evento. Fale com o responsável."

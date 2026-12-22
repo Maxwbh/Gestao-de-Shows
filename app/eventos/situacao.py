@@ -237,6 +237,15 @@ def adiar(evento, valido, usuario, agora):
     mudancas = sorted(valido.mudancas, key=lambda m: m[1] - m[0].inicio, reverse=True)
     try:
         with transaction.atomic():
+            # Duas confirmações ao mesmo tempo (plano de UX, C6): a segunda espera a primeira e encontra
+            # as datas já mudadas, então não grava outro adiamento nem repete e-mails e cupons.
+            Evento.objects.select_for_update().filter(pk=evento.pk).first()
+            atuais = dict(Sessao.objects.select_for_update().filter(pk__in=[s.pk for s, _ in mudancas])
+                          .values_list("pk", "inicio"))
+            if all(atuais.get(s.pk) == nova for s, nova in mudancas):
+                raise MudancaRecusada("Este adiamento já foi registrado. Confira as novas datas na tela do evento.")
+            if any(atuais.get(s.pk) != s.inicio for s, _ in mudancas):
+                raise MudancaRecusada("As datas mudaram enquanto você confirmava. Revise o adiamento de novo.")
             ad = Adiamento.objects.create(evento=evento, motivo=valido.motivo, prazo_reembolso_ate=valido.reembolso_ate.date(),
                                           estender_validade_cupons=valido.estender, feito_por=usuario,
                                           participantes_avisados=valido.contagem.emails)

@@ -5,7 +5,7 @@
 **Como** comprador que recebeu um cupom de kit, **quero** incluí-lo na tela de compra ao comprar meu ingresso, **para** ter o desconto do kit.
 
 <!-- app -->
-**Na aplicação** (19/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): o titular vê os códigos em Meus kits e usa `Tenho um cupom` no carrinho (ou na etapa Pagamento). O código entra em cada Inteira elegível ainda sem cupom, até os usos que restam; outro cupom do kit cobre os ingressos seguintes, e o resumo mostra "N de M ingressos com desconto". Na Meia, a recusa é "Cupom não disponível para esta compra: vale só na Inteira". Os usos ficam reservados ao continuar e voltam se a reserva vencer; com total R$ 0,00, a tela passa a `Confirmar ingresso`. Teste: [`test_cupom_de_kit_na_compra.py`](../../../../app/tests/test_cupom_de_kit_na_compra.py).
+**Na aplicação** (22/12/2026, plano de UX D3, [o que já foi desenvolvido](../../../aplicacao/README.md)): o titular vê os códigos em Meus kits e usa `Tenho um cupom` no carrinho. **Um cupom por ingresso, à escolha do comprador:** cada ingresso sem cupom tem `Cupom neste ingresso` (e `Usar <código> neste ingresso` para os códigos já no pedido); o resumo tem `Aplicar a todos os ingressos elegíveis`. O mesmo código entra em vários ingressos até o saldo; cada código mostra em quantos ingressos está, o desconto e "Usa N de M usos restantes · saldo depois da compra: S". `Remover desconto deste ingresso` tira o cupom só daquele ingresso, que não recebe o código de novo por "Aplicar a todos" nem pelo link do cupom; `Remover do pedido` tira o código de todos. Os mesmos controles estão na etapa Pagamento, até gerar o Pix. O total, a economia e "N de M ingressos com desconto" mudam na hora. No exemplo de referência (5 Inteiras de R$ 80,00, 100% em 3 e 20% no 4º), o total é R$ 144,00 com 4 de 5; tirando o 4º, R$ 160,00 com 3 de 5. Na Meia, a recusa é "Cupom não disponível para esta compra: vale só na Inteira". Os usos ficam reservados ao continuar e voltam se a reserva vencer; com total R$ 0,00, a tela passa a `Confirmar ingresso`. Teste: [`test_cupom_de_kit_na_compra.py`](../../../../app/tests/test_cupom_de_kit_na_compra.py).
 
 <a href="../../../imagens/aplicacao/APP-61-meus-kits.png"><img src="../../../imagens/aplicacao/APP-61-meus-kits.png" alt="Meus kits com os códigos dos cupons" width="720"></a>
 
@@ -108,7 +108,18 @@ Dado um cupom de 20% do Kit Expressar, ainda não usado
 Quando a compradora escolhe 1 Inteira (R$ 80,00) na tela de compra e inclui o cupom
 Então o resumo mostra R$ 80,00 − 20% = R$ 64,00
 ```
-- **Resumo por cupom** (usuário, 09/12/2026): abaixo dos ingressos, cada código mostra "Cupom aplicado a N ingressos", os usos consumidos e o saldo depois da compra, com **Remover** (tira o código de todos os ingressos). Referências: Sympla (cupom fácil de achar no quadro de ingressos) e Shotgun (desconto junto dos ingressos escolhidos).
+- **Aplicação individual** (decisão do usuário, 22/12/2026, plano de UX D3): o comprador escolhe em quais ingressos usa o desconto e guarda os usos restantes para outra compra. Um cupom por ingresso; o mesmo código em vários ingressos, até o saldo; opção **Aplicar a todos os ingressos elegíveis**; remover o desconto de um ingresso ou do pedido inteiro; ao remover de um ingresso, o código não volta sozinho para ele; total, economia e saldo de usos atualizados na hora.
+
+```gherkin
+Cenário: Escolher em quais ingressos usar os cupons
+Dadas cinco Inteiras de R$ 80,00, um cupom de 100% com 3 usos e um cupom de 20% com saldo
+Quando o comprador aplica o cupom de 100% a todos os elegíveis e o de 20% só no 4º ingresso
+Então o resumo mostra R$ 400,00, desconto de R$ 256,00, total de R$ 144,00 e "4 de 5 ingressos com desconto"
+Quando ele remove o desconto do 4º ingresso
+Então o total passa a R$ 160,00 e "3 de 5 ingressos com desconto"
+E "Aplicar a todos os ingressos elegíveis" não devolve o cupom ao 4º ingresso
+```
+- **Resumo por cupom** (usuário, 09/12/2026): junto ao resumo, cada código mostra em quantos ingressos está, os usos consumidos e o saldo depois da compra, com **Remover do pedido** (tira o código de todos os ingressos); cada ingresso tem **Remover desconto deste ingresso**. Referências: Sympla (cupom fácil de achar no quadro de ingressos) e Shotgun (desconto junto dos ingressos escolhidos).
 - A tela **Compra** atende pedidos com ou sem cupons. Cada ingresso pode receber um cupom elegível distinto ou permanecer sem cupom no mesmo pedido. O link do cupom abre essa tela com o código já preenchido.
 - **Compra em 3 etapas** (usuário, 04/12/2026), com o total visível em todas e **Voltar** para editar o pedido:
   1. **Ingressos:** nota "Crianças até 2 anos não pagam e não precisam de ingresso" ([HU-030](../EP04-ingressos/HU-030-tipos-de-ingresso.md)), sessão com disponibilidade, tipo e quantidade, "Tenho um cupom" em cada Inteira e resumo com subtotal, desconto, taxa e total; o desconto aparece no resumo assim que o cupom é aplicado. Botão "Continuar com N ingressos".

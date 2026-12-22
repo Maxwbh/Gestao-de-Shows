@@ -23,13 +23,13 @@ from tests.test_compra_para_varias_pessoas import CincoPessoas
 from tests.test_eventos import membro
 
 
-def chave_e_certificado(nome="Pass Type ID: pass.br.exemplo.ingressos"):
+def chave_e_certificado(nome="Pass Type ID: pass.br.exemplo.ingressos", dias=365):
     chave = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     sujeito = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, nome)])
     agora = datetime.now(UTC)
     cert = (x509.CertificateBuilder().subject_name(sujeito).issuer_name(sujeito).public_key(chave.public_key())
             .serial_number(x509.random_serial_number()).not_valid_before(agora - timedelta(days=1))
-            .not_valid_after(agora + timedelta(days=365)).sign(chave, hashes.SHA256()))
+            .not_valid_after(agora + timedelta(days=dias)).sign(chave, hashes.SHA256()))
     pem_chave = chave.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
                                     serialization.NoEncryption()).decode()
     return chave, pem_chave, cert.public_bytes(serialization.Encoding.PEM).decode()
@@ -148,6 +148,20 @@ class Carteira(CincoPessoas):
         tela = self.client.get(reverse("pedidos:ingresso", args=[self.maria.codigo_curto]))
         self.assertContains(tela, "Adicionar à Carteira do Google")
         self.assertNotContains(tela, "Apple Wallet")
+
+
+    def test_certificado_apple_vencido_tira_o_botao_e_avisa(self):
+        """Plano de UX, B8: certificado vencido não conta como pronto."""
+        _, pem, cert = chave_e_certificado(dias=-1)
+        CarteiraDigital.objects.filter(pk=1).update(apple_certificado=cert, apple_chave_privada=pem)
+        cfg = CarteiraDigital.objects.get(pk=1)
+        self.assertTrue(cfg.apple_vencida)
+        self.assertFalse(cfg.apple_pronta)
+        self.assertNotContains(self.client.get(reverse("pedidos:ingresso", args=[self.maria.codigo_curto])), "Apple Wallet")
+        self.client.force_login(self.adm)
+        tela = self.client.get(reverse("configuracoes:carteira"))
+        self.assertContains(tela, "Certificado vencido")
+        self.assertContains(tela, "Remover")
 
 
 class ConfigurarCarteira(CincoPessoas):

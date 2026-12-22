@@ -3,8 +3,31 @@
 {% block conteudo %}
 <p><a href="{% url 'incentivo:regras' %}">← Regras de incentivo</a></p>
 <h1>{% if regra %}{{ regra.nome }}{% else %}Nova regra de incentivo{% endif %}</h1>
+{% if regra %}<p class="apoio"><span class="selo {% if regra.ativo %}selo-publicado{% endif %}">Versão {{ regra.versao }} publicada</span>{% if regra.publicada_em %} em {{ regra.publicada_em|date:"d/m/Y H:i" }}{% endif %}{% if regra.rascunho %} · <span class="selo selo-alerta">Rascunho em edição</span>{% endif %}</p>{% endif %}
+{% if regra.rascunho %}
+<section class="cartao-secao" id="previa" aria-labelledby="previa-titulo">
+  <h2 id="previa-titulo">Prévia do rascunho</h2>
+  <p class="apoio">Salvo em {{ regra.rascunho_em|date:"d/m/Y H:i" }}{% if regra.rascunho_por %} por {{ regra.rascunho_por.nome|default:regra.rascunho_por.email }}{% endif %}. Enquanto não for publicado, a versão {{ regra.versao }} continua valendo para novos eventos.</p>
+  {% if previa %}
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <caption class="oculto">O que muda ao publicar</caption>
+    <thead><tr><th scope="col">O que muda</th><th scope="col">Versão {{ regra.versao }} (publicada)</th><th scope="col">Versão {{ regra.versao|add:1 }} (rascunho)</th></tr></thead>
+    <tbody>{% for o_que, antes, depois in previa %}<tr><th scope="row">{{ o_que }}</th><td>{{ antes }}</td><td><strong>{{ depois }}</strong></td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  {% else %}<p>O rascunho é igual à versão publicada.</p>{% endif %}
+  <p class="aviso">{% if n_eventos %}{{ n_eventos }} evento{{ n_eventos|pluralize }} já marcado{{ n_eventos|pluralize }} continua{{ n_eventos|pluralize:"m" }} com a versão em que {{ n_eventos|pluralize:"foi,foram" }} marcado{{ n_eventos|pluralize }}. {% endif %}Publicar vale para os eventos marcados a partir de agora.</p>
+  <form method="post" class="linha-botoes">{% csrf_token %}
+    <button class="botao" name="acao" value="publicar">Publicar versão {{ regra.versao|add:1 }}</button>
+    <button class="botao-secundario" name="acao" value="descartar">Descartar rascunho</button>
+  </form>
+</section>
+{% endif %}
 <p class="aviso">{% if d.norma %}Norma de referência: {{ d.norma }}. {% endif %}{{ aviso }}</p>
-{% if n_eventos %}<p class="apoio">{{ n_eventos }} evento{{ n_eventos|pluralize }} usa{{ n_eventos|pluralize:"m" }} esta regra e mantê{{ n_eventos|pluralize:"m" }} os valores de quando {{ n_eventos|pluralize:"foi,foram" }} marcado{{ n_eventos|pluralize }}.</p>{% endif %}
+{% if n_eventos and not regra.rascunho %}<p class="apoio">{{ n_eventos }} evento{{ n_eventos|pluralize }} usa{{ n_eventos|pluralize:"m" }} esta regra e mantê{{ n_eventos|pluralize:"m" }} os valores de quando {{ n_eventos|pluralize:"foi,foram" }} marcado{{ n_eventos|pluralize }}.</p>{% endif %}
+{% if regra %}<h2>{% if regra.rascunho %}Editar o rascunho{% else %}Editar a regra{% endif %}</h2>
+<p class="apoio">As mudanças ficam num rascunho. Confira a prévia e publique quando estiver pronto.</p>{% endif %}
 {% if erros %}<p class="erro" role="alert">Confira os campos marcados.</p>{% endif %}
 <form method="post" enctype="multipart/form-data" novalidate>
   {% csrf_token %}
@@ -85,13 +108,14 @@
       <tr>
         <td><input type="hidden" name="marca" value="{{ m.i }}"><input type="hidden" name="marca-{{ m.i }}-pk" value="{{ m.pk }}">
           <label class="oculto" for="marca-{{ m.i }}-nome">Nome da marca</label>
-          <input id="marca-{{ m.i }}-nome" name="marca-{{ m.i }}-nome" value="{{ m.nome }}" maxlength="120" placeholder="{% if not m.pk %}Nova marca{% endif %}"></td>
-        <td>{% if m.imagem %}<img src="{{ m.imagem.url }}" alt="{{ m.nome }}" class="marca-mini"><br>{% elif m.pk %}<span class="selo selo-alerta">Sem imagem</span><br>{% endif %}
+          <input id="marca-{{ m.i }}-nome" name="marca-{{ m.i }}-nome" value="{{ m.nome }}" maxlength="120" placeholder="{% if not m.pk %}Nova marca{% endif %}">
+          {% if m.rascunho %}<input type="hidden" name="marca-{{ m.i }}-rascunho" value="{{ m.rascunho }}">{% endif %}</td>
+        <td>{% if m.rascunho %}<span class="selo">Imagem nova no rascunho</span><br>{% elif m.imagem %}<img src="{{ m.imagem.url }}" alt="{{ m.nome }}" class="marca-mini"><br>{% elif m.pk %}<span class="selo selo-alerta">Sem imagem</span><br>{% endif %}
           <label class="oculto" for="marca-{{ m.i }}-imagem">Imagem</label><input type="file" id="marca-{{ m.i }}-imagem" name="marca-{{ m.i }}-imagem" accept="image/png,image/jpeg,image/webp"></td>
         <td><input type="checkbox" name="marca-{{ m.i }}-na_pagina" value="1" aria-label="Na página" {% if m.na_pagina %}checked{% endif %}></td>
         <td><input type="checkbox" name="marca-{{ m.i }}-no_ingresso" value="1" aria-label="No ingresso" {% if m.no_ingresso %}checked{% endif %}></td>
         <td><input type="checkbox" name="marca-{{ m.i }}-nos_emails" value="1" aria-label="Nos e-mails" {% if m.nos_emails %}checked{% endif %}></td>
-        <td>{% if m.pk %}<input type="checkbox" name="marca-{{ m.i }}-remover" value="1" aria-label="Remover {{ m.nome }}">{% endif %}</td>
+        <td>{% if m.pk %}<input type="checkbox" name="marca-{{ m.i }}-remover" value="1" aria-label="Remover {{ m.nome }}" {% if m.remover %}checked{% endif %}>{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>
@@ -101,7 +125,8 @@
 
   <div class="linha-botoes fim">
     <a class="botao-secundario" href="{% url 'incentivo:regras' %}">Voltar</a>
-    <button class="botao" name="acao" value="salvar">Salvar regra</button>
+    {% if regra %}<button class="botao" name="acao" value="salvar">Salvar rascunho</button>
+    {% else %}<button class="botao" name="acao" value="salvar">Salvar e publicar</button>{% endif %}
   </div>
 </form>
 {% if regra %}
@@ -111,5 +136,14 @@
   <small class="apoio">Regra inativa não aparece para novos eventos; os já marcados continuam.</small>
   {% else %}<button class="botao-secundario" name="acao" value="ativar">Ativar regra</button>{% endif %}
 </form>
+{% endif %}
+{% if historico %}
+<section class="cartao-secao" aria-labelledby="historico-titulo">
+  <h2 id="historico-titulo">Histórico da regra</h2>
+  <p class="apoio">Cada mudança fica registrada. Os eventos já marcados guardam os valores de quando foram marcados.</p>
+  <ul class="lista-simples">
+    {% for h in historico %}<li>{{ h.em|date:"d/m/Y H:i" }} · {{ h.acao }} por {{ h.quem }}{% if h.campos %}: {{ h.campos|join:", " }}{% endif %}</li>{% endfor %}
+  </ul>
+</section>
 {% endif %}
 {% endblock %}

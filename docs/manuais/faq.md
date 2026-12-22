@@ -19,7 +19,7 @@ Na tela de entrar, `Esqueci minha senha`. O link chega por e-mail e vale por 1 h
 Depois de 5 erros, o login fica bloqueado por 15 minutos. Espere ou use `Esqueci minha senha`.
 
 **Apareceu "Acesso negado". Por quê?**
-O seu perfil não abre aquela tela, ou o seu acesso foi suspenso. Peça ao Administrador para conferir o seu perfil e os eventos liberados. A mudança vale no próximo clique.
+O seu perfil não abre aquela tela, ou o seu acesso está inativo. Peça ao Administrador para conferir os seus perfis e os espetáculos liberados. A mudança vale no próximo clique.
 
 **Estou no site e quero voltar ao painel.**
 Use o link **Painel** no cabeçalho (aparece para quem é da equipe).
@@ -35,26 +35,38 @@ Sempre como dd/mm/aaaa hh:mm, em 24 horas, no fuso do local do evento.
 
 ## Administrador
 
-**O convite expirou antes de a pessoa aceitar.**
-Em `Equipe`, `Reenviar`: sai um link novo, válido por mais 7 dias. O anterior deixa de valer.
+**A pessoa não recebeu o e-mail para criar a senha.**
+O cadastro já vale. Na ficha, use `Enviar link de primeiro acesso` (vale 7 dias), ou peça para a pessoa usar `Esqueci minha senha` na tela de entrada.
+
+**Um link de convite antigo ainda funciona?**
+Não. O acesso agora é cadastrado direto pelo Administrador em `Usuários`; o link antigo só explica isso.
+
+**Preciso escolher eventos para um Produtor ou Financeiro?**
+Não. Administrador, Produtor e Financeiro atuam em todos os espetáculos. Só Portaria e Bilheteria têm permissões por espetáculo.
+
+**Uma pessoa pode ter mais de um perfil?**
+Sim. Os perfis somam: por exemplo, Financeiro no sistema e Portaria em 2 espetáculos. Não há troca de perfil; o menu mostra tudo o que a pessoa pode fazer.
 
 **Uma pessoa saiu da equipe. Posso excluí-la?**
-Não há exclusão. `Suspender acesso` corta o acesso na hora e mantém o histórico.
+Não há exclusão. `Desativar usuário` (ou a Situação Inativo) corta o acesso na hora e mantém o histórico.
 
-**Não consigo suspender o Administrador.**
-O sistema sempre mantém um Administrador ativo. Promova outra pessoa antes.
+**Não consigo inativar o Administrador.**
+O sistema sempre mantém um Administrador ativo. Some o perfil Administrador a outra pessoa antes.
 
 **A conta de recebimento voltou para "Não testada".**
 Algum dado do banco mudou (banco, agência, conta, chave ou ambiente). Clique em `Testar conexão`.
 
 **Mudei as regras de venda. Vale para quem já comprou?**
-Não. Vale para os pedidos novos.
+Não. Vale para os pedidos novos. Quem já comprou mantém o prazo de arrependimento, o limite de cancelamento e as correções de participante que valiam na data da compra.
 
 **Posso apagar uma versão antiga dos termos?**
 Não. As versões ficam no histórico, porque cada cliente aceitou uma delas.
 
 **Como limitar uma pessoa a um evento?**
-Em `Equipe › Editar`, marque os eventos permitidos. Sem nenhum marcado, ela vê todos.
+Só Portaria e Bilheteria têm permissões por espetáculo. Em `Usuários`, menu ⋮ › `Liberar espetáculo` (ou `Editar usuário` › Permissões por espetáculo), adicione o espetáculo e marque a coluna. Cada perfil operacional precisa de pelo menos um espetáculo: sem nenhum, a tela mostra **Marque pelo menos um espetáculo na coluna Portaria** (ou Bilheteria). Administrador, Produtor e Financeiro atuam em todos os espetáculos.
+
+**A lista diz que a pessoa alterada não aparece com os filtros.**
+Depois de salvar, a tela volta para a busca que você fez. Se a mudança tirou a pessoa desse filtro (por exemplo, outro perfil), um aviso mostra a situação nova e o link **Ver a lista completa**.
 
 ## Produtor
 

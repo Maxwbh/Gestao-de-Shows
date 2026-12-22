@@ -58,8 +58,9 @@ def buscar(q, usuario):
     q = (q or "").strip()[:120]
     if q:
         digitos = re.sub(r"\D", "", q.lstrip("#"))
-        filtro = Q(nome__icontains=q) | Q(email__icontains=q)
-        participantes = ItemPedido.objects.filter(Q(participante_nome__icontains=q) | Q(participante_email__icontains=q))
+        # Sem diferenciar acento: "joao" acha "João" (plano de UX, B1).
+        filtro = Q(nome__unaccent__icontains=q) | Q(email__icontains=q)
+        participantes = ItemPedido.objects.filter(Q(participante_nome__unaccent__icontains=q) | Q(participante_email__icontains=q))
         filtro |= Q(pk__in=pedidos.filter(pk__in=participantes.values("pedido_id")).values("comprador_id"))
         if digitos and len(digitos) >= 3:
             filtro |= Q(cpf__contains=digitos)
@@ -101,7 +102,7 @@ def ficha(cliente, usuario):
 
     pedidos = (pedidos_visiveis(usuario).filter(comprador=cliente).order_by("-criado_em")
                .prefetch_related("itens__sessao__evento_local__evento", "itens__sessao__evento_local__local",
-                                 "itens__tipo_entrada", "itens__kit__evento", "itens__ingresso"))
+                                 "itens__tipo_entrada", "itens__kit__evento", "itens__ingresso", "aceites__versao__evento"))
     saida = []
     for p in pedidos:
         itens = list(p.itens.all())
@@ -114,6 +115,7 @@ def ficha(cliente, usuario):
         kits = [i for i in itens if i.tipo == ItemPedido.Tipo.KIT]
         cupons = list(Cupom.objects.filter(kit_vendido__in=kits).select_related("kit_vendido__kit").order_by("pk")) if kits else []
         saida.append({"pedido": p, "eventos": eventos, "ingressos": ingressos, "kits": kits, "cupons": cupons,
+                      "aceites": sorted(p.aceites.all(), key=lambda a: a.aceito_em),
                       "pago": p.situacao in (P.CONFIRMADO, P.PARCIALMENTE_REEMBOLSADO)})
     return saida
 
@@ -128,6 +130,23 @@ def _ingresso(cliente, usuario, pk):
     if i is None:
         raise AcaoRecusada("Ingresso não encontrado neste cliente.")
     return i
+
+
+def resumo_reenvio(cliente, usuario, acao, alvo):
+    """O que vai sair e para quem, antes de confirmar (plano de UX, B1)."""
+    if acao == "reenviar-ingresso":
+        i = _ingresso(cliente, usuario, alvo)
+        s = i.sessao
+        return {"acao": acao, "alvo": i.pk, "titulo": f"Reenviar o ingresso {i.codigo_curto}?",
+                "linhas": [f"Pedido #{i.item.pedido.numero}",
+                           f"{s.evento_local.evento.nome} · {s.inicio:%d/%m/%Y %H:%M} · {s.evento_local.local.nome}",
+                           f"Participante: {i.participante_nome}",
+                           f"Para: {mascarar_email(i.participante_email)}"]}
+    p = pedidos_visiveis(usuario).filter(comprador=cliente, pk=alvo if str(alvo).isdecimal() else 0).first()
+    if p is None:
+        raise AcaoRecusada("Pedido não encontrado neste cliente.")
+    return {"acao": acao, "alvo": p.pk, "titulo": f"Reenviar os cupons do pedido #{p.numero}?",
+            "linhas": [f"Pedido #{p.numero}", f"Para: {mascarar_email(cliente.email)}"]}
 
 
 def reenviar_ingresso(cliente, usuario, pk):

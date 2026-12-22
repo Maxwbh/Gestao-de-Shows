@@ -9,9 +9,9 @@ from django.urls import reverse
 from django.utils import timezone
 
 from configuracoes.models import RegrasVenda
-from contas.models import MembroEquipe, Perfil, Usuario
+from contas.models import AcessoEspetaculo, MembroEquipe, Perfil, Usuario
 from cupons.models import Cupom, UsoCupom
-from eventos.models import JanelaVenda, Sessao
+from eventos.models import Evento, JanelaVenda, Sessao
 from financeiro import reembolsos as rb
 from financeiro.models import Reembolso
 from ingressos.models import EstoqueSessao
@@ -43,7 +43,7 @@ class ComPedidoPago(Pago):
 
     def equipe(self, perfil, email):
         u = Usuario.objects.create_user(email, SENHA, nome=f"Equipe {perfil}")
-        MembroEquipe.objects.create(usuario=u, perfil=perfil)
+        MembroEquipe.objects.create(usuario=u, perfis=[perfil])
         return u
 
 
@@ -131,9 +131,11 @@ class CancelarForaDoPrazo(ComPedidoPago):
 
     def test_perto_da_sessao_vai_para_analise(self):
         Sessao.objects.filter(pk=self.sessao.pk).update(inicio=timezone.now() + timedelta(hours=30))
+        # Regras novas não mudam o pedido já feito (B7): continua com 48 h da compra.
+        RegrasVenda.objects.update_or_create(pk=1, defaults={"cancelamento_ate_horas_antes": 24})
         self.cancelar(self.itens[0])
         self.assertEqual(Reembolso.objects.get().situacao, "solicitado")
-        RegrasVenda.objects.update_or_create(pk=1, defaults={"cancelamento_ate_horas_antes": 24})
+        Pedido.objects.filter(pk=self.pedido.pk).update(regras_compra={**self.pedido.regras_compra, "cancelamento_ate_horas_antes": 24})
         self.cancelar(self.itens[1])
         self.assertEqual(Reembolso.objects.order_by("-pk").first().situacao, "processando")
 
@@ -206,6 +208,23 @@ class PainelDeReembolsos(ComPedidoPago):
         baixar = self.client.get(self.url("comprovante", self.reembolso.pk))
         self.assertEqual(b"".join(baixar.streaming_content), b"%PDF-1.4 estorno")
         self.reembolso.comprovante.delete(save=False)
+
+    def test_contagens_no_mesmo_recorte_da_lista(self):
+        """Plano de UX, E1: as abas contam só o que a pessoa vê e o filtro escolhido."""
+        outro = Evento.objects.get(pk=self.e.pk)
+        outro.pk = outro.id = None
+        outro.nome, outro.slug = "Outro evento", "outro-evento"
+        outro.save()
+        self.assertContains(self.client.get(self.url("reembolsos")), "Pendentes (1)")
+        self.assertContains(self.client.get(self.url("reembolsos") + f"?evento={outro.pk}"), "Pendentes (0)")
+        self.assertContains(self.client.get(self.url("reembolsos") + "?q=ninguem-com-esse-nome"), "Pendentes (0)")
+        # Produtor tem abrangência Sistema (A1): um vínculo antigo com outro evento não esconde nada.
+        antigo = self.equipe(Perfil.PRODUTOR, "antigo@exemplo.test")
+        AcessoEspetaculo.objects.create(membro=antigo.membro_equipe, evento=outro, perfil=Perfil.PORTARIA)
+        self.client.force_login(antigo)
+        tela = self.client.get(self.url("reembolsos"))
+        self.assertContains(tela, "Pendentes (1)")
+        self.assertContains(tela, f"#{self.pedido.numero}")
 
     def test_produtor_ve_mas_nao_decide_e_portaria_nao_entra(self):
         self.client.force_login(self.equipe(Perfil.PRODUTOR, "prod@exemplo.test"))

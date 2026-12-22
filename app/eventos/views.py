@@ -152,7 +152,7 @@ def basico(request, pk=None):
             if evento:
                 servicos.atualizar_basico(evento, **dados)
             else:
-                evento = servicos.criar_evento(request.user, **dados)
+                evento, _ = servicos.criar_ou_retomar(request.user, request.POST.get("rascunho_chave"), **dados)
             textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdecimal()}
             imagens.salvar_textos(evento, textos)
             arquivos = request.FILES.getlist("imagens")
@@ -188,6 +188,8 @@ def basico(request, pk=None):
         "eventos/assistente_basico.html",
         {"evento": evento, "dados": dados, "erros": erros, "classificacoes": Evento.Classificacao.choices,
          "imagens": lista_imagens, "recusadas": recusadas, "maximo": imagens.MAXIMO, "revisao": revisao,
+         # Evento novo: uma chave por formulário, para o reenvio não criar outro evento (C1).
+         "rascunho_chave": servicos.chave_rascunho(request.POST.get("rascunho_chave")) or uuid4().hex,
          **_passos(1, evento)},
     )
 
@@ -215,7 +217,7 @@ def _autosalvar_basico(request, evento, dados):
     if evento:
         servicos.atualizar_basico(evento, **dados)
     else:
-        evento = servicos.criar_evento(request.user, **dados)
+        evento, _ = servicos.criar_ou_retomar(request.user, request.POST.get("rascunho_chave"), **dados)
     textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdecimal()}
     imagens.salvar_textos(evento, textos)
     return JsonResponse({"ok": True, "hora": timezone.localtime().strftime("%H:%M"),
@@ -823,7 +825,8 @@ def participantes(request, pk):
         **topo, "filtros": filtros, "pagina": pagina, "linhas": [pt.linha(i) for i in pagina],
         "situacoes": pt.SITUACOES.items(), "origens": pt.ORIGENS.items(),
         "entradas": TipoEntrada.objects.filter(pk__in=pt.consulta(sessoes).values("tipo_entrada")).order_by("nome"),
-        "consulta": consulta.urlencode(), "exportar": exportar.urlencode(),
+        "consulta": consulta.urlencode(), "exportar": exportar.urlencode(), "total_filtrado": pagina.paginator.count,
+        "com_filtro": any(filtros.values()),
         "pode_exportar": pode(request.user, "exportar_dados"),
     })
 
@@ -1007,8 +1010,10 @@ def _topo_painel(request, evento, agora):
     return {
         "evento": evento, "menu": "eventos", "agora": agora, "escolhida": escolhida, "varias": len(todas) > 1,
         "sessoes": [escolhida] if escolhida else todas, "ocupacao_todas": ocupacao,
-        "chips": [{"sessao": li["sessao"], "texto": f"{li['vendidos']}/{li['capacidade']}"} for li in ocupacao],
-        "lugares": {"vendidos": sum(li["vendidos"] for li in ocupacao), "capacidade": sum(li["capacidade"] for li in ocupacao)},
+        "chips": [{"sessao": li["sessao"], "texto": f"{li['vendidos']}/{li['capacidade']}",
+                   "reservados": li["reservados"]} for li in ocupacao],
+        "lugares": {"vendidos": sum(li["vendidos"] for li in ocupacao), "capacidade": sum(li["capacidade"] for li in ocupacao),
+                    "reservados": sum(li["reservados"] for li in ocupacao)},
         "pode_editar": pode(request.user, "eventos"),
         "link": request.build_absolute_uri(reverse("pagina_evento", args=[evento.slug])),
     }
@@ -1119,6 +1124,7 @@ def pagina(request, slug):
     if contexto["vendas"]["ingressos_abertos"]:
         contexto["venda_sessoes"], contexto["venda_linhas"] = carrinho.opcoes_de_compra(
             evento, timezone.now(), carrinho.codigos_liberados(request, evento))
+        contexto["venda_varios_locais"] = len({s.evento_local.local_id for s in contexto["venda_sessoes"]}) > 1
         if contexto["venda_linhas"]:
             menor = min(linha["preco"] for linha in contexto["venda_linhas"])
             contexto["a_partir"] = carrinho.brl(menor) if menor else "Gratuito"

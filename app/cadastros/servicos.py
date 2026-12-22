@@ -152,6 +152,24 @@ def salvar(dados, usuario, local=None):
     return local
 
 
+SENSIVEIS = ["cep", "logradouro", "numero", "bairro", "cidade", "uf", "fuso_horario"]
+
+
+def sessoes_futuras(local):
+    from django.utils import timezone
+
+    from eventos.models import Sessao
+
+    return list(Sessao.objects.filter(evento_local__local=local, inicio__gte=timezone.now())
+                .select_related("evento_local__evento").order_by("inicio")[:50])
+
+
+def mudancas_sensiveis(local, dados):
+    """Campos de endereço e fuso que mudam e afetam sessões já marcadas (plano de UX, B2)."""
+    atual = dados_de(local)
+    return [c for c in SENSIVEIS if (dados.get(c) or "").strip() != (atual.get(c) or "").strip()]
+
+
 def vinculos(local):
     """Eventos que usam o local, para a confirmação de inativar (HU-177)."""
     return [el.evento.nome for el in local.eventos.select_related("evento").order_by("evento__nome")]

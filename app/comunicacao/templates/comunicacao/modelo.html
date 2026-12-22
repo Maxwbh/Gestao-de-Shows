@@ -2,7 +2,7 @@
 {% block titulo %}{{ modelo.nome }} — Modelos de e-mail — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <p class="trilha"><a href="{% url 'cadastros:emails' %}">Modelos de e-mail</a> ›</p>
-<h1>{{ modelo.nome }} {% if not modelo.sistema %}<span class="selo selo-rascunho">Personalizado</span>{% endif %}</h1>
+<h1>{{ modelo.nome }} {% if not modelo.sistema %}<span class="selo selo-rascunho">Personalizado</span>{% if not modelo.ativo %} <span class="selo">Inativo</span>{% endif %}{% elif editado %}<span class="selo selo-rascunho">Editado</span>{% else %}<span class="selo">Padrão</span>{% endif %}</h1>
 <p class="apoio">{{ quando }}{% if enviados %} · <a href="{% url 'cadastros:envios' %}?modelo={{ modelo.pk }}">{{ enviados }} envio{{ enviados|pluralize }} no log</a>{% endif %}</p>
 
 {% if previa %}
@@ -10,6 +10,22 @@
   <p class="selo selo-rascunho" id="previa-titulo">Prévia com dados de exemplo</p>
   <p><strong>Assunto:</strong> {{ previa.assunto }}</p>
   <div class="corpo-email">{{ previa.corpo|linebreaks }}</div>
+</section>
+{% endif %}
+
+{% if confirmar %}
+<section class="aviso aviso-warning confirmacao" role="alert" tabindex="-1" autofocus aria-labelledby="confirmar-titulo">
+  <h2 id="confirmar-titulo">{% if confirmar == "restaurar" %}Restaurar o texto padrão de “{{ modelo.nome }}”?{% else %}Excluir o modelo “{{ modelo.nome }}”?{% endif %}</h2>
+  {% if confirmar == "restaurar" %}
+  <p>O assunto e o texto salvos deste modelo voltam ao padrão do sistema. A versão atual deixa de valer nos próximos envios{% if em_uso %}, inclusive em {{ em_uso|length }} e-mail{{ em_uso|length|pluralize }} automático{{ em_uso|length|pluralize }} de eventos{% endif %}. O que você digitou abaixo e não salvou continua na tela até confirmar.</p>
+  {% else %}
+  <p>O modelo some da lista e não pode mais ser escolhido. Os envios já feitos continuam no log.</p>
+  {% endif %}
+  <form method="post" class="linha-botoes">{% csrf_token %}
+    <input type="hidden" name="confirmar" value="1">
+    <button class="botao {% if confirmar == 'excluir' %}botao-perigo{% endif %}" name="acao" value="{{ confirmar }}">{% if confirmar == "restaurar" %}Restaurar texto padrão{% else %}Excluir modelo{% endif %}</button>
+    <a class="botao-secundario" href="#assunto">Continuar editando</a>
+  </form>
 </section>
 {% endif %}
 
@@ -30,7 +46,12 @@
     <textarea id="corpo" name="corpo" rows="14" {% if erros.corpo or erros.variaveis %}aria-invalid="true"{% endif %}>{{ corpo }}</textarea>
     {% if erros.corpo %}<p class="erro">{{ erros.corpo }}</p>{% else %}<small class="apoio">Texto simples. Use as variáveis entre chaves, como {nome}.</small>{% endif %}</div>
   {% if not modelo.sistema %}
-  <label class="opcao"><input type="checkbox" name="ativo" value="1" {% if modelo.ativo %}checked{% endif %}> Ativo (aparece para escolher nos e-mails automáticos)</label>
+  <div class="campo campo-situacao">
+    <span class="rotulo" id="modelo-situacao">Situação</span>
+    <label class="switch"><input type="checkbox" role="switch" name="ativo" value="1" aria-labelledby="modelo-situacao modelo-situacao-texto" aria-describedby="modelo-situacao-ajuda" {% if modelo.ativo %}checked{% endif %} data-switch>
+      <span class="switch-trilho" aria-hidden="true"></span><span id="modelo-situacao-texto" data-switch-texto data-ligado="Ativo" data-desligado="Inativo">{% if modelo.ativo %}Ativo{% else %}Inativo{% endif %}</span></label>
+    <p class="apoio" id="modelo-situacao-ajuda">Ativo aparece para escolher nos e-mails automáticos.</p>
+  </div>
   {% endif %}
   <div class="acoes">
     <span class="linha-botoes">

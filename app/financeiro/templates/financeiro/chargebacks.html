@@ -12,11 +12,12 @@
 {% if linhas %}
 <div class="tabela-rolagem">
 <table class="tabela">
-  <thead><tr><th scope="col">Pedido</th><th scope="col">Aviso do banco</th><th scope="col" class="num">Valor</th><th scope="col">Situação</th><th scope="col">Registrado por</th><th scope="col"><span class="oculto">Abrir</span></th></tr></thead>
+  <thead><tr><th scope="col">Pedido</th><th scope="col">Aviso do banco</th><th scope="col" class="num">Valor</th><th scope="col">Motivo</th><th scope="col">Situação e próxima ação</th><th scope="col">Registrado por</th><th scope="col"><span class="oculto">Abrir</span></th></tr></thead>
   <tbody>
   {% for l in linhas %}
     <tr><td>#{{ l.cb.pedido.numero }}</td><td>{{ l.cb.avisado_em|date:"d/m/Y" }}</td><td class="num">{{ l.valor }}</td>
-      <td><span class="selo{% if l.cb.situacao == 'aberto' %} selo-cancelado{% endif %}">{{ l.cb.get_situacao_display }}</span></td>
+      <td>{{ l.cb.motivo|truncatechars:60 }}</td>
+      <td><span class="selo{% if l.cb.situacao == 'aberto' %} selo-cancelado{% endif %}">{{ l.cb.get_situacao_display }}</span><br><small class="apoio">{{ l.acao }}</small></td>
       <td>{{ l.cb.registrado_por.nome }}</td><td><a class="botao-secundario" href="{% url 'financeiro:chargeback' l.cb.pk %}">Abrir</a></td></tr>
   {% endfor %}
   </tbody>

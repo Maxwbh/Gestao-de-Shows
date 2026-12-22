@@ -63,6 +63,31 @@ class LocalEmUso(Base):
         self.assertIn("usa 520 lugares", erros["capacidade_maxima"])
         self.assertEqual(servicos.validar(servicos.dados_de(self.unifemm) | {"capacidade_maxima": "520"}, self.unifemm), {})
 
+    def test_mudar_fuso_ou_endereco_mostra_as_sessoes_afetadas(self):
+        """Plano de UX, B2: endereço ou fuso pedem confirmação com as sessões futuras à vista."""
+        futuro = self.evento("Mostra futura")
+        ev.salvar_data_e_local(futuro, [SessaoInformada(date(2027, 3, 20), time(16, 30), self.unifemm.pk)],
+                               {self.unifemm.pk: 300}, AGORA)
+        url = reverse("cadastros:local", args=[self.unifemm.pk])
+        self.assertContains(self.client.get(url), "sessão futura")
+        dados = servicos.dados_de(self.unifemm) | {"fuso_horario": "America/Manaus"}
+        dados = {k: ("on" if v is True else v) for k, v in dados.items() if v is not False}
+        r = self.client.post(url, dados)
+        self.assertContains(r, "Esta mudança vale para 1 sessão já marcada")
+        self.assertContains(r, "Mostra futura · 20/03/2027")
+        self.assertContains(r, "o horário mostrado das sessões muda")
+        self.unifemm.refresh_from_db()
+        self.assertEqual(self.unifemm.fuso_horario, "America/Sao_Paulo")
+        self.assertRedirects(self.client.post(url, dados | {"confirmar_sessoes": "1"}), reverse("cadastros:locais"))
+        self.unifemm.refresh_from_db()
+        self.assertEqual(self.unifemm.fuso_horario, "America/Manaus")
+        # Mudar só o estacionamento não pergunta.
+        self.assertEqual(self.client.post(url, dados | {"estacionamento": "Gratuito"}).status_code, 302)
+
+    def test_cadastro_rapido_avisa_na_ficha(self):
+        rapido = Local.objects.create(nome="Quadra do bairro", cidade="Sete Lagoas", uf="MG", capacidade_maxima=100)
+        self.assertContains(self.client.get(reverse("cadastros:local", args=[rapido.pk])), "Cadastro rápido: faltam o CEP")
+
     def test_em_uso_nao_exclui_so_inativa_com_confirmacao(self):
         url = reverse("cadastros:situacao_local", args=[self.unifemm.pk])
         r = self.client.post(url, {"acao": "inativar"})

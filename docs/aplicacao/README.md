@@ -1,6 +1,6 @@
 # O que já foi desenvolvido
 
-Telas que já funcionam na aplicação Django (`app/`), com prints reais. Os dados são fictícios e vêm do comando `dados_demo`. Atualizado em 19/12/2026.
+Telas que já funcionam na aplicação Django (`app/`), com prints reais. Os dados são fictícios e vêm do comando `dados_demo`. Atualizado em 22/12/2026.
 
 A ordem do trabalho e o que falta estão no [plano de implementação](../planejamento/plano-de-implementacao.md). O protótipo navegável continua sendo a referência de como as telas devem ficar.
 
@@ -26,7 +26,7 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Configurações › Produtora ([HU-003](../planejamento/historias/EP01-contas-e-permissoes/HU-003-dados-da-produtora.md)), só para o Administrador: razão social, nome fantasia, CNPJ validado, contato, endereço, site e cor de destaque, com auditoria. `Buscar CNPJ` traz os dados da Receita Federal pela BrasilAPI e `Buscar endereço` usa o CEP | Feito, sem logo e redes sociais |
 | 1 | Cliente real da Cobranca-API (`COBRANCA_API=on`): Pix pelo `POST /pix` com o txid, cancelamento pelo `PATCH`, evento assinado do gateway (`X-Signature`), só `pix.*` liquidado e confirmado pelo banco confirma o pedido. Sandbox do C6 ou produção é só configuração (`.env.exemplo`) | Feito, falta configurar o sandbox |
 | 1 | Configurações › Conta de recebimento ([HU-007](../planejamento/historias/EP01-contas-e-permissoes/HU-007-conta-de-recebimento-e-meios-de-pagamento.md)), só para o Administrador: banco (C6, Sicoob, Inter, Itaú), agência, conta, convênio e chave Pix; credenciais (client ID, client secret e certificado .crt + .key ou .pfx + senha) enviadas uma vez à Cobranca-API, que devolve o token `bapi_`; meios por venda de kits e de ingressos; cartão só no C6, com parcelas, sem juros até, taxas do contrato e a tabela de exemplo; salvar pede a senha; `Testar conexão` cria e cancela um Pix de R$ 0,01; aviso do certificado a 30 dias do vencimento; auditoria | Feito; o cartão pelo link do C6 entrou em 18/12/2026; boleto na Release 2 |
-| 1 | Configurações › Equipe ([HU-004](../planejamento/historias/EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md), [HU-005](../planejamento/historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)): lista com busca e filtros (perfil, situação), último acesso e eventos; convite por e-mail com perfil e eventos, link de uso único válido por 7 dias, reenviar e cancelar; aceite criando a senha ou com a conta existente; mudar perfil e eventos, suspender e reativar; sempre um Administrador ativo; tudo na auditoria | Feito (18/12/2026) |
+| 1 | Configurações › Usuários ([HU-004](../planejamento/historias/EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md), [HU-005](../planejamento/historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)): cadastro direto pelo Administrador, sem convite; abrangência pelo perfil (Administrador, Produtor e Financeiro: Sistema; Portaria e Bilheteria: só os espetáculos vinculados, pelo menos um); conta de comprador associada com confirmação; link para criar a senha (7 dias); lista com Nome e e-mail, Perfil, Acesso, Situação; suspender e reativar (operador só com espetáculo válido); links de convite antigos recusados; `revisar_equipe` para os cadastros antigos | Feito (18/12/2026) |
 | 1 | Salvamento automático do rascunho nas etapas Básico, Data e local e Ingresso ([HU-141](../planejamento/historias/EP02-gestao-de-eventos/HU-141-salvamento-automatico-de-rascunho.md)): salva os textos 2,5 s depois de cada alteração, "Salvo às HH:MM", "Não foi possível salvar" com `Tentar novamente` e o texto mantido na tela; rascunhos na lista com a etapa e `Continuar rascunho` | Feito |
 | 1 | Venda do kit na página do evento e Meus kits ([HU-163](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md), [HU-164](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-168](../planejamento/historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md)): seção Kits e pacotes, quantidade e aceite das regras, kit separado do estoque, Pix, cupons na confirmação, Meus kits com `Usar cupom` | Feito, com Pix e cartão pelo link do C6 (18/12/2026) |
 | 1 | Painel do evento ([HU-100](../planejamento/historias/EP11-relatorios-e-paineis/HU-100-painel-do-evento.md)): filtro por sessão, abrir e fechar a venda de kits e de ingressos, indicadores (vendidos, valor pago, aguardando, cortesias, check-ins, usos de cupom de kit), vendas por dia, ocupação por sessão e vendas por ingresso, atualizado a cada minuto | Feito |
@@ -53,7 +53,7 @@ A ordem do trabalho e o que falta estão no [plano de implementação](../planej
 | 1 | Incentivo à cultura, lote B ([HU-193](../planejamento/historias/EP16-incentivo-a-cultura/HU-193-cortesias-para-entidades.md), [HU-195](../planejamento/historias/EP16-incentivo-a-cultura/HU-195-relatorio-de-democratizacao-de-acesso.md), [HU-196](../planejamento/historias/EP16-incentivo-a-cultura/HU-196-acoes-formativas-e-lista-de-presenca.md)): entidades com busca do CNPJ, lotes de cortesia emitidos na hora com link para a entidade, nomes dos beneficiários, liberar e redistribuir; ações formativas com inscrição por link ou CSV e lista de presença; relatório de democratização com medidas de acesso, fotos privadas, prazo da prestação de contas e avisos por e-mail, em PDF e CSV | Feito |
 | 1 | Bilheteria ([HU-085](../planejamento/historias/EP09-financeiro-e-recebimentos/HU-085-vendas-presenciais.md)): perfil Bilheteria, venda na porta por sessão com dinheiro, cartão ou Pix na maquininha, entrada já feita, e-mail opcional com os ingressos, vendas da sessão por meio, desfazer em 15 minutos (Administrador e Produtor a qualquer hora) e os valores no Financeiro › Recebimentos | Feito, sem controle de caixa |
 | 1 | Conciliação e chargebacks ([HU-083](../planejamento/historias/EP09-financeiro-e-recebimentos/HU-083-conciliacao-com-gateway.md), [HU-084](../planejamento/historias/EP09-financeiro-e-recebimentos/HU-084-chargeback.md)): conferência pedido × banco pela Cobranca-API (paga ou não, valor do Pix, Pix recebido sem pedido), automática todo dia com e-mail ao Financeiro, divergências abertas e resolvidas; chargeback registrado à mão bloqueia o pedido, os ingressos sem entrada e os cupons do kit, avisa por e-mail e registra o resultado da contestação | Feito; cartão conferido só pela situação, chargeback sem aviso automático do banco |
-São 704 testes automáticos, todos passando no CI.
+São 735 testes automáticos, todos passando no CI.
 
 **Revisão profunda (21/12/2026).** Navegação por todas as telas com os 7 perfis e revisão do código por área. Foram corrigidos erros 500 (modelo de e-mail, abas do rascunho, valores e números fora do limite), permissões por evento (reembolsos, chargebacks, conciliação, cupons, modelos de evento), corridas (bloqueio do login, cupons, kits, clique duplo em Continuar, cupom durante o Pix), regras de dinheiro (reembolso × chargeback, painel com Pix Automático, Pix pago de pedido desistido), CSV sem fórmula e o horário do ingresso no fuso do evento. Os testes ficam em `test_revisao.py`.
 
@@ -139,23 +139,41 @@ No banco, o token `bapi_` fica cifrado (Fernet, prefixo `fernet:`); o código l�
 
 ![Conta de recebimento conectada](../imagens/aplicacao/APP-41-conta-de-recebimento.png)
 
-### Configurações › Equipe
+### Configurações › Usuários
 
-Só o Administrador ([HU-004](../planejamento/historias/EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md), [HU-005](../planejamento/historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)). A lista junta quem já está na equipe e os convites pendentes: nome e e-mail, perfil, eventos permitidos ("Todos os eventos" quando nenhum foi marcado), situação (Convidado com o prazo do link, Convite expirado, Ativo, Suspenso com a data) e último acesso ("Nunca entrou"), com busca por nome ou e-mail e filtros de perfil e situação. Ninguém da equipe é excluído: suspender corta o acesso e mantém o histórico.
+Só o Administrador ([HU-004](../planejamento/historias/EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md), [HU-005](../planejamento/historias/EP01-contas-e-permissoes/HU-005-perfis-de-acesso.md)) cadastra usuários. O cadastro vale ao salvar: não há convite nem aceite.
 
-![Equipe](../imagens/aplicacao/APP-73-equipe.png)
+**Perfis somados (regra de 22/12/2026).** Uma pessoa pode ter vários perfis, e eles somam. Administrador, Produtor e Financeiro valem para o sistema todo; Portaria e Bilheteria valem só nos espetáculos autorizados, com permissão própria por espetáculo. Exemplo: Financeiro em tudo e Portaria em 2 espetáculos. Não há troca manual de perfil: o menu mostra o que os perfis somados permitem. Esta regra substitui a de um perfil por pessoa.
 
-`Convidar pessoa` pede nome, e-mail, perfil (cada um com o que pode fazer) e, se quiser, os eventos permitidos; a Portaria precisa de pelo menos um. Quem já está na equipe ou já tem convite válido é recusado com a orientação (Reativar, Reenviar). O e-mail leva um link de uso único, válido por 7 dias; o banco guarda só o hash. `Reenviar` gera um link e um prazo novos (o anterior deixa de valer) e `Cancelar convite` desativa o link.
+A lista mostra Usuário (nome e e-mail), Perfis (`Financeiro · Portaria`), Espetáculos autorizados (`Sistema`, `2 espetáculos`, `Sistema · 1 espetáculo na Portaria`), Situação e o menu ⋮.
+- O menu ⋮ tem `Editar usuário`, `Gerenciar acessos`, `Liberar espetáculo` (janela compacta, só para quem tem Portaria ou Bilheteria), `Redefinir senha`, `Desativar usuário` (ou `Reativar usuário`) e `Consultar histórico`.
+- A lista tem busca por nome ou e-mail e filtros de perfil e situação.
+- Ninguém é excluído: inativar corta o acesso e mantém o histórico.
 
-![Convidar pessoa](../imagens/aplicacao/APP-74-convidar.png)
+![Usuários](../imagens/aplicacao/APP-73-equipe.png)
 
-Pelo link, a pessoa cria a senha e entra na equipe; se o e-mail já tem conta, entra com a senha e aceita; logada com outra conta, a tela pede para sair. O e-mail fica confirmado no aceite. A Portaria cai direto no check-in; os outros perfis, em Meus eventos. Link expirado, cancelado ou já usado mostra o motivo.
+`Novo usuário` tem três blocos.
+- **Dados pessoais:** nome completo, e-mail, telefone (opcional, com máscara; contato interno que só o Administrador vê, fora das telas públicas e dos e-mails) e Situação (switch Ativo/Inativo).
+- **Acesso ao sistema:** combobox múltiplo de perfis, com etiquetas removíveis. Pelo menos um perfil.
+- **Permissões por espetáculo:** aparece sozinho quando há Portaria ou Bilheteria. Pesquise o espetáculo, `＋ Adicionar`, e marque as colunas Portaria e Bilheteria (só as dos perfis escolhidos); a lixeira tira a linha. Cada perfil operacional precisa de pelo menos um espetáculo marcado na sua coluna. Sem JavaScript, Adicionar e a lixeira funcionam pelo servidor.
+- O servidor valida tudo de novo: marcas de perfis que a pessoa não tem são descartadas, e o vínculo usuário + espetáculo + perfil não se repete.
+- Conta, perfis e permissões são gravados numa transação, sem depender do e-mail. Quem é novo e está ativo recebe o link para criar a senha (7 dias). E-mail de alguém da equipe leva à ficha; e-mail de um comprador pede `Associar perfil à conta`.
 
-![Aceitar convite](../imagens/aplicacao/APP-76-aceitar-convite.png)
+![Novo usuário](../imagens/aplicacao/APP-74-novo-usuario.png)
 
-`Editar` muda o perfil e os eventos (vale no próximo clique) e tem `Suspender acesso` ou `Reativar acesso`. O último Administrador ativo não pode ser suspenso nem mudar de perfil. Convidar, reenviar, cancelar, aceitar, alterar, suspender e reativar vão para a auditoria. O último acesso é gravado a cada login.
+`Editar usuário` muda telefone, situação, perfis e permissões (vale no próximo clique). Nome e e-mail ficam fixos.
+- Somar um perfil não mexe nas permissões que já existem. Tirar Portaria ou Bilheteria revoga as permissões daquele perfil, e a tela avisa quantas.
+- Reativar quem tem perfil operacional sem espetáculo válido é recusado. O último Administrador ativo não pode ser inativado nem perder o perfil Administrador (pode somar outros).
+- A ficha tem o Histórico (concessões e revogações, com quem e quando) e `Redefinir senha` (ou `Enviar link de primeiro acesso` para quem nunca entrou).
+- A permissão da Portaria acompanha a equipe da portaria do evento ([HU-176](../planejamento/historias/EP08-check-in-e-portaria/HU-176-equipe-de-portaria-por-evento.md)), nos dois sentidos.
+- A migração `contas 0004` copia o perfil antigo para a lista de perfis e os espetáculos antigos para as permissões por espetáculo, sem perder acesso. `manage.py revisar_equipe` lista o que a regra muda, e `--aplicar` corrige com auditoria: permissões sem o perfil correspondente saem, a Portaria recebe os vínculos da equipe da portaria, convites pendentes são encerrados.
+- Cadastrar, alterar, conceder, revogar, inativar, reativar, liberar espetáculo e enviar link vão para a auditoria (o telefone não). O último acesso é gravado a cada login.
 
-![Editar acesso de uma pessoa](../imagens/aplicacao/APP-75-membro-equipe.png)
+![Ficha do usuário](../imagens/aplicacao/APP-75-membro-equipe.png)
+
+`Liberar espetáculo` abre uma janela compacta na lista (`/painel/configuracoes/equipe/<pk>/liberar/`; sem JavaScript, é uma página): escolha o espetáculo e, se a pessoa tiver Portaria e Bilheteria, o perfil. As permissões que já existem continuam.
+
+![Liberar espetáculo](../imagens/aplicacao/APP-76-liberar-espetaculo.png)
 
 <img src="../imagens/aplicacao/APP-77-celular-equipe.png" alt="Equipe no celular" width="220">
 
@@ -559,7 +577,7 @@ O dinheiro não passa pelo sistema: a venda só fica registrada. O ingresso já 
 
 ### Configurações de venda
 
-`Configurações › Regras de venda` ([HU-112](../planejamento/historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)) guarda os padrões que todos os eventos herdam: **reserva do carrinho** (5, 10, 15 ou 30 minutos), **prazo para pagar** (10, 15 ou 30 minutos, a validade do Pix e do link do cartão), **limite de ingressos por pedido** (padrão de cada ingresso novo, que pode mudar no evento; sem limite por CPF), **arrependimento** (nunca menos que 7 dias, CDC art. 49; o banco também recusa) e até quantas horas antes da sessão o reembolso é automático. Meios de pagamento e parcelas ficam na conta de recebimento. Mudanças valem para os pedidos novos e vão para a auditoria só com o que mudou. Só o Administrador entra.
+`Configurações › Regras de venda` ([HU-112](../planejamento/historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)) guarda os padrões que todos os eventos herdam: **reserva do carrinho** (5, 10, 15 ou 30 minutos), **prazo para pagar** (10, 15 ou 30 minutos, a validade do Pix e do link do cartão), **limite de ingressos por pedido** (padrão de cada ingresso novo, que pode mudar no evento; sem limite por CPF), **arrependimento** (nunca menos que 7 dias, CDC art. 49; o banco também recusa) e até quantas horas antes da sessão o reembolso é automático. Meios de pagamento e parcelas ficam na conta de recebimento. Mudanças valem para os pedidos novos e vão para a auditoria só com o que mudou: cada pedido guarda, na compra, o arrependimento, o cancelamento automático e a correção de participantes daquele dia (`Pedido.regras_compra`, decisão B7 de 22/12/2026). Só o Administrador entra.
 
 ![Regras de venda](../imagens/aplicacao/APP-94-regras-de-venda.png)
 
@@ -635,6 +653,13 @@ Taxas do Pix e do cartão ficam no extrato do banco: o sistema mostra o que os c
 ### Incentivo à cultura
 
 **Regras de incentivo** ([HU-190](../planejamento/historias/EP16-incentivo-a-cultura/HU-190-regras-de-incentivo.md)). Em `Configurações › Regras de incentivo` (só Administrador), cada lei tem os percentuais, tetos e obrigações: preço médio do inteiro, valor por pessoa, meia de estudante mínima, ações formativas, prazo da prestação de contas, guarda dos dados, texto padrão de crédito, classificação em destaque, as cotas do plano (nome, gratuita ou com preço máximo, mínimo ou máximo em %, para onde vai a sobra) e as marcas obrigatórias (onde aparecem). A **Lei Rouanet** vem pré-carregada e editável, com o aviso para conferir os valores no texto oficial. As imagens oficiais das marcas são enviadas pelo administrador; enquanto faltarem, o checklist avisa.
+
+**Rascunho, prévia, publicação e histórico** (plano de UX, B8, 22/12/2026). Uma regra nova é criada já como versão 1, com `Salvar e publicar`.
+- Numa regra que já existe, `Salvar rascunho` guarda a edição sem mudar a versão publicada. Uma marca nova enviada no rascunho também fica fora da versão publicada.
+- A **Prévia do rascunho** mostra cada campo, cota e marca que muda (versão publicada × rascunho). Também diz quantos eventos já marcados continuam com a versão em que foram marcados.
+- `Publicar versão N` cria a versão seguinte, que vale para os eventos marcados a partir dali. `Descartar rascunho` volta ao que está publicado.
+- A lista mostra a versão e o selo **Rascunho**. O evento incentivado mostra a versão que segue e avisa quando a regra já tem uma mais nova.
+- O **Histórico da regra** registra criar, salvar rascunho, publicar, descartar, ativar e inativar, com os campos mudados.
 
 <img src="../imagens/aplicacao/APP-133-regras-de-incentivo.png" alt="Regras de incentivo" width="640">
 
@@ -738,11 +763,12 @@ Depois do cancelamento, a tela de status acompanha os reembolsos (reembolsados, 
 | `/painel/cupons/<id>/acao/` | Pausar, retomar e duplicar (só POST) |
 | `/painel/cupons/lotes/novo/` | Gerar cupons em massa (`?evento=<id>`) |
 | `/painel/cupons/lotes/<id>/` | Lote: totais, códigos (`?q=&status=`), pausar e retomar (POST) e `?exportar=csv` |
-| `/painel/configuracoes/equipe/` | Equipe: lista com `?q=&perfil=&situacao=` |
-| `/painel/configuracoes/equipe/convidar/` | Convidar pessoa |
-| `/painel/configuracoes/equipe/<id>/` | Perfil, eventos, suspender e reativar |
-| `/painel/configuracoes/equipe/convites/<id>/` | Reenviar e cancelar convite (só POST) |
-| `/convite/<token>/` | Aceitar o convite (público) |
+| `/painel/configuracoes/equipe/` | Usuários: lista com `?q=&perfil=&situacao=` |
+| `/painel/configuracoes/equipe/novo/` | Novo usuário (o endereço antigo `.../convidar/` leva para cá) |
+| `/painel/configuracoes/equipe/<id>/` | Editar usuário: telefone, situação, perfis, permissões por espetáculo, histórico e senha |
+| `/painel/configuracoes/equipe/<id>/liberar/` | Liberar espetáculo (janela compacta da lista; página sem JavaScript) |
+| `/acesso/<uid>/<token>/` | Criar a senha pelo link do cadastro (público, 7 dias) |
+| `/convite/<token>/` | Link de convite antigo: só explica que não vale mais (410) |
 | `/painel/eventos/<id>/painel/kits/` | Kits do evento: totais, filtros, pausar, retomar e duplicar; buscar cupom de kit e regerar (`?cupom=&regerar=1`) |
 | `/painel/eventos/<id>/painel/kits/novo/` e `.../kits/<kit>/` | Novo kit e editar (com vendas, só o nome) |
 | `/painel/eventos/<id>/painel/kits/<kit>/definir/<item>/` | Definir o desconto a definir |
@@ -805,7 +831,7 @@ python manage.py migrate
 python manage.py dados_demo
 ```
 
-Cria a usuária Ana (Administradora, `ana@expressar.test` / `senha-demo-123`), os locais UNIFEMM (600 lugares) e Sede da Expressar (120) e quatro eventos: Festival Expressar 2026 em rascunho na etapa ⓸, com duas sessões, ingresso Inteira + Meia, três imagens e o cupom EXPR10-K7P2 (10%, só Inteira); Recital Infantil Expressar 2026 publicado, com ingresso gratuito e venda aberta; Mostra de Dança Contemporânea Expressar publicada, com duas sessões em março de 2027 na Sede, Inteira R$ 50,00 + Meia, cupom MOSTRA20 (20%, só Inteira) e venda de ingressos aberta; e Festival Expressar 2027, só com a etapa Básico. Também cria a conta de recebimento conectada (sandbox), a política padrão dos eventos e a compradora Maria (`maria@exemplo.test`, mesma senha, e-mail confirmado) e a Ana Clara (`anaclara@exemplo.test`, e-mail confirmado), participante que ganha um ingresso da Maria nos prints. As imagens são desenhadas pelo próprio comando (sem arte de terceiros). A equipe tem Eva e Bruno (Portaria), Paulo (Produtor), Fabiana (Financeiro), Caio (Bilheteria, com três vendas na porta da Mostra), Rafael (Produtor suspenso) e o convite pendente de Carla, que abre em `/convite/convite-demo-carla/` (link fixo só nestes dados fictícios); todos com a mesma senha. Na fila de reembolsos ficam o pedido #48190 de Paula (Pix, comprado há 12 dias, em análise) e o #48155 de Igor (cartão em 3x, cancelado no prazo, para fazer no banco). O #48230 de Davi (cartão) tem um chargeback em contestação e o #48231 está pago no cartão; a conciliação tem uma conferência com duas divergências abertas. Os prints de cancelar evento cancelam a Mostra no fim da captura. As datas foram pensadas para 18/12/2026: rodado depois, o comando avança todas juntas, mantendo os intervalos, para as sessões não ficarem no passado.
+Cria a usuária Ana (Administradora, `ana@expressar.test` / `senha-demo-123`), os locais UNIFEMM (600 lugares) e Sede da Expressar (120) e quatro eventos: Festival Expressar 2026 em rascunho na etapa ⓸, com duas sessões, ingresso Inteira + Meia, três imagens e o cupom EXPR10-K7P2 (10%, só Inteira); Recital Infantil Expressar 2026 publicado, com ingresso gratuito e venda aberta; Mostra de Dança Contemporânea Expressar publicada, com duas sessões em março de 2027 na Sede, Inteira R$ 50,00 + Meia, cupom MOSTRA20 (20%, só Inteira) e venda de ingressos aberta; e Festival Expressar 2027, só com a etapa Básico. Também cria a conta de recebimento conectada (sandbox), a política padrão dos eventos e a compradora Maria (`maria@exemplo.test`, mesma senha, e-mail confirmado) e a Ana Clara (`anaclara@exemplo.test`, e-mail confirmado), participante que ganha um ingresso da Maria nos prints. As imagens são desenhadas pelo próprio comando (sem arte de terceiros). A equipe tem Eva e Bruno (Portaria), Paulo (Produtor), Fabiana (Financeiro), Caio (Bilheteria, com três vendas na porta da Mostra), Rafael (Produtor inativo), Marina (Financeiro e Portaria na Mostra, perfis somados) e o convite pendente de Carla, que abre em `/convite/convite-demo-carla/` (link fixo só nestes dados fictícios); todos com a mesma senha. Na fila de reembolsos ficam o pedido #48190 de Paula (Pix, comprado há 12 dias, em análise) e o #48155 de Igor (cartão em 3x, cancelado no prazo, para fazer no banco). O #48230 de Davi (cartão) tem um chargeback em contestação e o #48231 está pago no cartão; a conciliação tem uma conferência com duas divergências abertas. Os prints de cancelar evento cancelam a Mostra no fim da captura. As datas foram pensadas para 18/12/2026: rodado depois, o comando avança todas juntas, mantendo os intervalos, para as sessões não ficarem no passado.
 
 ## Testes
 
@@ -829,8 +855,8 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_cartao.py`](../../app/tests/test_cartao.py) | Cartão pelo link do C6: parcelas sem juros e com acréscimo do contrato, cartão só com a venda ativa, link com as parcelas escolhidas e volta ao site, parcelas fora do máximo, troca de meio depois de timeout, aviso `checkout.atualizado` pelo id do link, link cancelado ao expirar, kit pago no cartão |
 | [`test_cupons_gestao.py`](../../app/tests/test_cupons_gestao.py) | Cupons no painel: lista com filtros e permissões, criar com faixas, editar cupom usado com confirmação, faixas travadas, pausar, retomar e duplicar com auditoria; R$ por pedido dividido e um uso por pedido, mínimo e máximo de ingressos; lote em massa (códigos únicos de uso único, 10.000 códigos, validações, CSV com reservado e disponível, pausar e retomar o lote) |
 | [`test_cifra.py`](../../app/tests/test_cifra.py) | Token `bapi_` cifrado no banco e lido em claro, vazio continua vazio, texto legado lido e recifrado pelo comando, troca de chave, chave inválida e o aviso da checagem de produção |
-| [`test_equipe.py`](../../app/tests/test_equipe.py) | Equipe: só o Administrador, lista com filtros, convite com perfil e eventos e link de 7 dias (só o hash no banco), validações, aceite criando a conta ou com a conta existente e com outra conta logada, expirado, reenviar e cancelar, mudar perfil vale no próximo clique, suspender e reativar, último Administrador, último acesso |
-| [`test_cupom_de_kit_na_compra.py`](../../app/tests/test_cupom_de_kit_na_compra.py) | Cupom de kit na compra (HU-165): dois cupons do kit no mesmo pedido, um por Inteira até os usos restantes, total e usos gastos; recusa na Meia |
+| [`test_equipe.py`](../../app/tests/test_equipe.py) e [`test_equipe_acesso.py`](../../app/tests/test_equipe_acesso.py) | Usuários: cadastro direto dos cinco perfis, abrangência Sistema sem escolher espetáculo, Portaria e Bilheteria só no espetáculo A (B fora da lista e recusado pelo endereço), último espetáculo desmarcado, Financeiro → Bilheteria → Financeiro, cadastro sem e-mail, conta de comprador preservada, link de convite antigo, reativação sem vínculo válido, revisão dos cadastros antigos |
+| [`test_cupom_de_kit_na_compra.py`](../../app/tests/test_cupom_de_kit_na_compra.py) | Cupom de kit na compra (HU-165, D3): um cupom por ingresso escolhido no carrinho e no Pagamento, cenário de referência R$ 144,00 / R$ 160,00, remoção por ingresso sem reaplicação automática; dois cupons do kit no mesmo pedido, um por Inteira até os usos restantes, total e usos gastos; recusa na Meia |
 | [`test_recebimentos.py`](../../app/tests/test_recebimentos.py) | Recebimentos: cartões, meio, tipo e pedido com CPF completo; reembolso concluído sai do valor pago; acréscimo do cartão no valor pago; pedido aguardando na lista; período e data inválida; CSV com CPF e auditoria; Produtor vê e Portaria não; caixa dos kits por data, público esperado e CSV |
 | [`test_clientes.py`](../../app/tests/test_clientes.py) | Clientes e pedidos: busca por nome, e-mail, CPF, nº do pedido e participante com contato mascarado; ficha mascarada e Revelar contato na auditoria; reenviar ingresso com destinatário mascarado; corrigir nome com motivo e só até o check-in; Produtor sem reembolso e só com os seus eventos, Portaria não entra; cupons do kit na ficha e reenvio |
 | [`test_bordero.py`](../../app/tests/test_bordero.py) | Borderô: válidos, meias, receita e resultado; reembolso concluído sai dos válidos e entra no fechamento; público pelo check-in e borderô final depois da sessão (CSV); PDF para assinar com auditoria; Financeiro entra, comprador não |
@@ -878,4 +904,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/imagens/aplicacao
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-67`, mais `APP-02-meus-eventos-filtros`, `APP-24-participantes-erro` e `APP-39-local-cep-nao-encontrado` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
+Os prints foram refeitos em 22/12/2026 com o padrão de formulários ([revisão de UX](../planejamento/revisao-ux.md#padrão-de-formulários--22122026)). O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-67`, mais `APP-02-meus-eventos-filtros`, `APP-24-participantes-erro` e `APP-39-local-cep-nao-encontrado` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.

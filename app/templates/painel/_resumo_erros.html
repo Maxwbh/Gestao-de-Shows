@@ -1,0 +1,8 @@
+{% comment %}Resumo de erros no topo do formulário: recebe o foco e leva a cada campo. Espera resumo_erros = [(âncora, texto)].{% endcomment %}
+{% if resumo_erros %}
+<div class="resumo-erros" role="alert" tabindex="-1" autofocus aria-labelledby="resumo-erros-titulo">
+  <h2 id="resumo-erros-titulo">Confira {% if resumo_erros|length == 1 %}este campo{% else %}estes {{ resumo_erros|length }} campos{% endif %}</h2>
+  <ul>{% for ancora, texto in resumo_erros %}<li><a href="#{{ ancora }}">{{ texto }}</a></li>{% endfor %}</ul>
+  <p>Nada foi salvo. O que você já preencheu continua no formulário.</p>
+</div>
+{% endif %}

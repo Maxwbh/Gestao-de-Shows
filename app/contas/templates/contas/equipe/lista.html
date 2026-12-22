@@ -1,12 +1,15 @@
 {% extends "painel/base.html" %}
-{% block titulo %}Equipe — Gestão de Shows{% endblock %}
+{% load static %}
+{% block titulo %}Usuários — Gestão de Shows<dialog class="janela" data-janela-dialogo aria-labelledby="liberar-titulo"><div data-janela-conteudo></div></dialog>
+<script src="{% static 'equipe_lista.js' %}" defer></script>
+{% endblock %}
 {% block conteudo %}
 <div class="cabecalho">
-  <h1>Equipe</h1>
-  <a class="botao" href="{% url 'configuracoes:equipe_convidar' %}">Convidar pessoa</a>
+  <h1>Usuários</h1>
+  <a class="botao" href="{% url 'configuracoes:equipe_novo' %}">Novo usuário</a>
 </div>
-<p class="apoio">Busque pelo e-mail antes de convidar. Use Editar para mudar o perfil ou suspender o acesso.</p>
-<p class="apoio">{{ totais.ativo }} ativo{{ totais.ativo|pluralize }} · {{ totais.convidado }} convite{{ totais.convidado|pluralize }} pendente{{ totais.convidado|pluralize }}{% if totais.expirado %} · {{ totais.expirado }} convite{{ totais.expirado|pluralize }} expirado{{ totais.expirado|pluralize }}{% endif %}{% if totais.suspenso %} · {{ totais.suspenso }} suspenso{{ totais.suspenso|pluralize }}{% endif %}</p>
+<p class="apoio">Uma pessoa pode ter vários perfis. Administrador, Produtor e Financeiro atuam em todos os espetáculos (Sistema); Portaria e Bilheteria, só nos espetáculos liberados para cada um.</p>
+<p class="apoio">{{ totais.ativo }} ativo{{ totais.ativo|pluralize }}{% if totais.suspenso %} · {{ totais.suspenso }} inativo{{ totais.suspenso|pluralize }}{% endif %}</p>
 <form method="get" class="filtros-participantes" role="search">
   <div class="campo campo-busca">
     <label for="q">Buscar</label>
@@ -30,36 +33,50 @@
     {% if filtrado %}<a href="{% url 'configuracoes:equipe' %}">Limpar filtros</a>{% endif %}
   </div>
 </form>
+{% if fora %}
+<p class="aviso aviso-warning" role="status">{{ fora.nome }} agora não aparece com estes filtros ({{ fora.rotulo|lower }}, {{ fora.rotulos_perfis }}). <a href="{% url 'configuracoes:equipe' %}">Ver a lista completa</a></p>
+{% endif %}
 {% if linhas %}
-<div class="tabela-rolagem">
+<p class="apoio" role="status">{{ linhas|length }} usuário{{ linhas|length|pluralize }} encontrado{{ linhas|length|pluralize }}</p>
+<div class="tabela-rolagem" role="region" aria-label="Usuários" tabindex="0">
 <table class="tabela tabela-equipe">
-  <thead><tr><th>Pessoa</th><th>Perfil</th><th>Eventos</th><th>Situação</th><th>Último acesso</th><th><span class="oculto">Ações</span></th></tr></thead>
+  <caption class="oculto">{{ linhas|length }} usuário{{ linhas|length|pluralize }} na lista</caption>
+  <thead><tr><th>Usuário</th><th>Perfis</th><th>Espetáculos autorizados</th><th>Situação</th><th><span class="oculto">Ações</span></th></tr></thead>
   <tbody>
   {% for li in linhas %}
-    <tr>
-      <td><strong>{{ li.nome }}</strong>{% if li.tipo == "membro" and li.obj.usuario_id == request.user.pk %} <small class="apoio">(você)</small>{% endif %}<br><small class="apoio">{{ li.email }}</small></td>
-      <td>{% for valor, rotulo in perfis %}{% if valor == li.perfil %}{{ rotulo }}{% endif %}{% endfor %}</td>
-      <td>{{ li.eventos }}</td>
-      <td><span class="selo selo-equipe-{{ li.situacao }}">{{ li.rotulo }}</span>{% if li.detalhe %}<br><small class="apoio">{{ li.detalhe }}</small>{% endif %}</td>
-      <td>{% if li.tipo == "membro" %}{{ li.ultimo_acesso }}{% else %}<span class="apoio">—</span>{% endif %}</td>
-      <td><div class="acoes-linha">
-        {% if li.tipo == "membro" %}
-        <a class="botao-secundario" href="{% url 'configuracoes:equipe_membro' li.obj.pk %}">Editar<span class="oculto"> {{ li.nome }}</span></a>
-        {% else %}
-        <form method="post" action="{% url 'configuracoes:equipe_convite' li.obj.pk %}" class="acoes-linha">{% csrf_token %}
-          <button class="botao-secundario" name="acao" value="reenviar">Reenviar<span class="oculto"> convite de {{ li.email }}</span></button>
-          <button class="botao-secundario" name="acao" value="cancelar">Cancelar convite<span class="oculto"> de {{ li.email }}</span></button>
-        </form>
-        {% endif %}
-      </div></td>
+    <tr{% if destaque and destaque == li.chave %} class="linha-destaque"{% endif %}>
+      <td><strong>{{ li.nome }}</strong>{% if li.obj.usuario_id == request.user.pk %} <small class="apoio">(você)</small>{% endif %}<br><small class="apoio">{{ li.email }}</small></td>
+      <td>{{ li.rotulos_perfis }}</td>
+      <td>{% if li.espetaculos %}
+        <details class="acesso-espetaculos"><summary><span>{{ li.acesso }}<span class="oculto"> de {{ li.nome }}: ver espetáculos</span></span></summary>
+          <ul class="lista-simples">{% for perfil, eventos in li.espetaculos %}{% for e in eventos %}<li>{{ e.nome }} <small class="apoio">({{ perfil }})</small></li>{% endfor %}{% endfor %}</ul></details>
+        {% else %}{{ li.acesso }}{% endif %}</td>
+      <td><span class="selo selo-equipe-{{ li.situacao }}">{% if li.situacao == "ativo" %}Ativo{% else %}Inativo{% endif %}</span>{% if li.detalhe %}<br><small class="apoio">{{ li.detalhe }}</small>{% endif %}<br><small class="apoio">Último acesso: {{ li.ultimo_acesso }}</small></td>
+      <td class="celula-menu">
+        <details class="menu-acoes" data-menu-acoes>
+          <summary aria-label="Ações de {{ li.nome }}" title="Ações"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg></summary>
+          <div class="menu-acoes-itens">
+            <a href="{% url 'configuracoes:equipe_membro' li.obj.pk %}">Editar usuário</a>
+            <a href="{% url 'configuracoes:equipe_membro' li.obj.pk %}#perfis-campo">Gerenciar acessos</a>
+            {% if li.operacional %}<a href="{% url 'configuracoes:equipe_liberar' li.obj.pk %}" data-janela>Liberar espetáculo</a>{% endif %}
+            <form method="post" action="{% url 'configuracoes:equipe_membro' li.obj.pk %}">{% csrf_token %}<input type="hidden" name="origem" value="lista">
+              <button name="acao" value="redefinir_senha">Redefinir senha</button>
+              {% if li.situacao == "ativo" %}<button name="acao" value="suspender" class="perigo">Desativar usuário</button>{% else %}<button name="acao" value="reativar">Reativar usuário</button>{% endif %}
+            </form>
+            <a href="{% url 'configuracoes:equipe_membro' li.obj.pk %}#historico">Consultar histórico</a>
+          </div>
+        </details>
+      </td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
 {% elif filtrado %}
-<p>Ninguém com esses filtros. <a href="{% url 'configuracoes:equipe' %}">Limpar filtros</a></p>
+<p>Ninguém com esses filtros. <a href="{% url 'configuracoes:equipe' %}">Limpar filtros</a>{% if "@" in q %} ou <a href="{% url 'configuracoes:equipe_novo' %}">cadastre esta pessoa</a>{% endif %}.</p>
 {% else %}
-<p>Ninguém na equipe ainda. Use <strong>Convidar pessoa</strong>.</p>
+<p>Nenhum usuário ainda. Use <strong>Novo usuário</strong>.</p>
 {% endif %}
+<dialog class="janela" data-janela-dialogo aria-labelledby="liberar-titulo"><div data-janela-conteudo></div></dialog>
+<script src="{% static 'equipe_lista.js' %}" defer></script>
 {% endblock %}

@@ -1,4 +1,6 @@
 """Cadastros › Modelos de e-mail (HU-173), log de envios (HU-091/173) e comunicações do evento (HU-091)."""
+import logging
+
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -19,9 +21,7 @@ from .models import ComunicacaoAgendada, EnvioEmail, ModeloEmail
 def lista(request):
     q = request.GET.get("q", "").strip()
     termo = normalizar(q)
-    padroes = md._padroes()
-    linhas = [{"modelo": m, "quando": md.QUANDO.get(m.codigo, ""),
-               "alterado": m.sistema and (m.corpo.strip(), m.assunto) != (padroes[m.codigo]["corpo"].strip(), padroes[m.codigo]["assunto"])}
+    linhas = [{"modelo": m, "quando": md.QUANDO.get(m.codigo, ""), "alterado": md.editado(m)}
               for m in md.garantir_todos() if termo in normalizar(f"{m.nome} {m.assunto}")]
     if request.method == "POST" and request.POST.get("acao") == "novo":
         m = md.criar_personalizado(request.user)
@@ -34,9 +34,16 @@ def lista(request):
 def editar(request, pk):
     modelo = get_object_or_404(ModeloEmail, pk=pk)
     nome, assunto, corpo = modelo.nome, modelo.assunto, modelo.corpo
-    erros, previa = {}, None
+    erros, previa, confirmar = {}, None, ""
     if request.method == "POST":
         acao = request.POST.get("acao", "salvar")
+        if acao in ("restaurar", "excluir") and request.POST.get("confirmar") != "1":
+            # Primeiro clique: mostra o que será perdido e mantém o texto digitado (plano de UX, B4).
+            confirmar = acao
+            if not modelo.sistema:
+                nome = request.POST.get("nome", modelo.nome)
+            assunto, corpo = request.POST.get("assunto", assunto), request.POST.get("corpo", corpo)
+            acao = ""
         if acao == "restaurar":
             try:
                 md.restaurar(modelo, request.user)
@@ -52,15 +59,22 @@ def editar(request, pk):
             except md.ModeloRecusado as erro:
                 messages.error(request, str(erro))
                 return redirect("cadastros:email", modelo.pk)
-        nome = request.POST.get("nome", modelo.nome) if not modelo.sistema else modelo.nome
-        assunto, corpo = request.POST.get("assunto", ""), request.POST.get("corpo", "")
-        erros = md.validar(modelo.codigo, nome, assunto, corpo)
+        if acao:
+            nome = request.POST.get("nome", modelo.nome) if not modelo.sistema else modelo.nome
+            assunto, corpo = request.POST.get("assunto", ""), request.POST.get("corpo", "")
+            erros = md.validar(modelo.codigo, nome, assunto, corpo)
         if acao in ("previa", "teste") and not erros:
             valores = md.exemplo(modelo.codigo)
             previa = {"assunto": md.preencher(assunto, valores), "corpo": md.preencher(corpo, valores)}
             if acao == "teste":
-                md.enviar_teste(modelo, assunto, corpo, request.user)
-                messages.success(request, f"E-mail de teste enviado para {request.user.email}. O texto ainda não foi salvo.")
+                try:
+                    md.enviar_teste(modelo, assunto, corpo, request.user)
+                except Exception:  # noqa: BLE001 — servidor de e-mail fora: a tela explica, o texto continua
+                    logging.getLogger(__name__).exception("email_teste_falhou modelo=%s", modelo.pk)
+                    messages.error(request, "O e-mail de teste não saiu: o servidor de e-mail não respondeu. "
+                                            "O texto continua na tela; tente de novo em alguns minutos.")
+                else:
+                    messages.success(request, f"E-mail de teste enviado para {request.user.email}. O texto ainda não foi salvo.")
         elif acao == "salvar" and not erros:
             md.salvar(modelo, nome, assunto, corpo, request.user)
             if not modelo.sistema:
@@ -72,6 +86,7 @@ def editar(request, pk):
             return redirect("cadastros:email", modelo.pk)
     return render(request, "comunicacao/modelo.html", {
         "modelo": modelo, "nome": nome, "assunto": assunto, "corpo": corpo, "erros": erros, "previa": previa,
+        "confirmar": confirmar, "editado": md.editado(modelo) if modelo.sistema else False,
         "variaveis": md.variaveis(modelo), "quando": md.QUANDO.get(modelo.codigo, ""),
         "em_uso": ComunicacaoAgendada.objects.filter(modelo=modelo).select_related("evento").order_by("evento__nome"),
         "enviados": modelo.envios.count(), "menu": "emails",

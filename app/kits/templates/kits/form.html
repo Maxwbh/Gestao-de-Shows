@@ -64,31 +64,32 @@
       <div class="kit-etapas"{% if revisao %} hidden{% endif %}>
       <section class="cartao-secao">
         <h2>1. Dados do kit</h2>
-        <div class="grade-2">
-          <div class="campo">
+        <div class="campo">
             <label for="nome">Nome do kit</label>
             <input id="nome" name="nome" value="{{ f.nome }}" maxlength="120" required {% if erros.nome %}aria-invalid="true"{% endif %}>
             {% if erros.nome %}<p class="erro">{{ erros.nome }}</p>{% endif %}
-          </div>
-          <div class="campo">
+        </div>
+        <div class="linha-campos">
+          <div class="campo campo-qtd">
             <label for="prefixo">Prefixo dos cupons</label>
             <input id="prefixo" name="prefixo" value="{{ f.prefixo }}" maxlength="8" autocapitalize="characters" placeholder="EXPR26" {% if com_vendas %}disabled{% endif %} {% if erros.prefixo %}aria-invalid="true"{% endif %}>
             {% if erros.prefixo %}<p class="erro">{{ erros.prefixo }}</p>{% endif %}
           </div>
-          <div class="campo">
+          <div class="campo campo-dinheiro">
             <label for="preco">Preço do kit (R$)</label>
             <input id="preco" name="preco" value="{{ f.preco }}" inputmode="decimal" placeholder="250,00" {% if com_vendas %}disabled{% endif %} {% if erros.preco %}aria-invalid="true"{% endif %}>
             {% if erros.preco %}<p class="erro">{{ erros.preco }}</p>{% endif %}
           </div>
-          <div class="campo">
+          <div class="campo campo-qtd">
             <label for="quantidade">Kits à venda</label>
             <input id="quantidade" name="quantidade" value="{{ f.quantidade }}" inputmode="numeric" {% if com_vendas %}disabled{% endif %} {% if erros.quantidade %}aria-invalid="true"{% endif %}>
             {% if erros.quantidade %}<p class="erro">{{ erros.quantidade }}</p>{% endif %}
           </div>
         </div>
         <div class="campo">
-          <label for="descricao">Descrição <small class="apoio">(aparece na página do evento)</small></label>
-          <textarea id="descricao" name="descricao" rows="2" placeholder="Ex.: 5 ingressos gratuitos e 20% em mais 10" {% if com_vendas %}disabled{% endif %}>{{ f.descricao }}</textarea>
+          <label for="descricao">Descrição</label>
+          <textarea id="descricao" name="descricao" rows="2" placeholder="Ex.: 5 ingressos gratuitos e 20% em mais 10" aria-describedby="descricao-ajuda" {% if com_vendas %}disabled{% endif %}>{{ f.descricao }}</textarea>
+          <small class="apoio" id="descricao-ajuda">Aparece na página do evento.</small>
         </div>
       </section>
 
@@ -106,7 +107,7 @@
         <fieldset class="kit-item"{% if com_vendas %} disabled{% endif %}>
           <legend>Cupom {{ forloop.counter }}</legend>
           <div class="kit-item-campos">
-            <div class="campo">
+            <div class="campo campo-qtd">
               <label for="usos-{{ forloop.counter0 }}">Usos do cupom</label>
               <input id="usos-{{ forloop.counter0 }}" name="usos-{{ forloop.counter0 }}" value="{{ item.usos }}" inputmode="numeric" size="4">
               <label class="apoio kit-ilimitado"><input type="checkbox" name="ilimitado-{{ forloop.counter0 }}" value="1"{% if item.ilimitado %} checked{% endif %}> Ilimitado</label>
@@ -119,7 +120,7 @@
                 {% endfor %}
               </span>
             </div>
-            <div class="campo">
+            <div class="campo campo-dinheiro">
               <label for="valor-{{ forloop.counter0 }}">Valor (% ou R$)</label>
               <input id="valor-{{ forloop.counter0 }}" name="valor-{{ forloop.counter0 }}" value="{{ item.valor }}" inputmode="decimal" size="8">
             </div>
@@ -135,20 +136,24 @@
 
       <section class="cartao-secao">
         <h2>3. Validade</h2>
-        <div class="grade-2">
+        <div class="grade-periodos">
           <fieldset class="kit-periodo"{% if com_vendas %} disabled{% endif %}>
             <legend>Período de venda do kit</legend>
             <p class="apoio">Opcional. Vazio = segue a venda de kits do evento.</p>
-            <div class="campo"><label for="venda_inicio">Início</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="venda_inicio" name="venda_inicio" value="{{ f.venda_inicio }}"></div>
-            <div class="campo"><label for="venda_fim">Fim</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="venda_fim" name="venda_fim" value="{{ f.venda_fim }}"></div>
+            <div class="linha-campos">
+            <div class="campo campo-datahora"><label for="venda_inicio">Início</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="venda_inicio" name="venda_inicio" value="{{ f.venda_inicio }}"></div>
+            <div class="campo campo-datahora"><label for="venda_fim">Fim</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="venda_fim" name="venda_fim" value="{{ f.venda_fim }}"></div>
+            </div>
             {% if erros.venda %}<p class="erro">{{ erros.venda }}</p>{% endif %}
           </fieldset>
           <fieldset class="kit-periodo"{% if com_vendas %} disabled{% endif %}>
             <legend>Período de uso dos cupons</legend>
             <label class="pilula"><input type="radio" name="uso" value="sem_prazo"{% if f.uso != "entre" %} checked{% endif %}> Até o fim da venda de ingressos</label>
             <label class="pilula"><input type="radio" name="uso" value="entre"{% if f.uso == "entre" %} checked{% endif %}> Definir início e/ou fim</label>
-            <div class="campo"><label for="uso_de">De</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="uso_de" name="uso_de" value="{{ f.uso_de }}"></div>
-            <div class="campo"><label for="uso_ate">Até</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="uso_ate" name="uso_ate" value="{{ f.uso_ate }}"></div>
+            <div class="linha-campos">
+            <div class="campo campo-datahora"><label for="uso_de">De</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="uso_de" name="uso_de" value="{{ f.uso_de }}"></div>
+            <div class="campo campo-datahora"><label for="uso_ate">Até</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="uso_ate" name="uso_ate" value="{{ f.uso_ate }}"></div>
+            </div>
             {% if erros.uso %}<p class="erro">{{ erros.uso }}</p>{% endif %}
           </fieldset>
         </div>

@@ -10,7 +10,7 @@
     {% for v, r in situacoes %}<option value="{{ v }}" {% if f.situacao == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
   <div class="campo"><label for="modelo">Modelo</label><select id="modelo" name="modelo"><option value="">Todos</option>
     {% for m in modelos %}<option value="{{ m.pk }}" {% if f.modelo == m.pk|stringformat:"d" %}selected{% endif %}>{{ m.nome }}</option>{% endfor %}</select></div>
-  <div class="campo"><label for="evento">Evento</label><select id="evento" name="evento"><option value="">Todos</option>
+  <div class="campo"><label for="evento">Evento</label><select id="evento" name="evento" data-combobox data-placeholder="Todos os eventos"><option value="">Todos</option>
     {% for e in eventos %}<option value="{{ e.pk }}" {% if f.evento == e.pk|stringformat:"d" %}selected{% endif %}>{{ e.nome }}</option>{% endfor %}</select></div>
   <div class="campo"><button class="botao-secundario">Filtrar</button></div>
 </form>

@@ -2,10 +2,22 @@
 // Pré-requisito: servidor com CELERY_EAGER=1 sobre um banco recém-criado com `python manage.py dados_demo`.
 // Uso: node docs/manuais/capturar.js http://localhost:8000 <pasta de saída>
 // Depois: python3 prototipo/capturas/otimizar.py <pasta de saída> docs/imagens/manuais
-// O Administrador, a Portaria, a Bilheteria e o Cliente usam os prints de docs/aplicacao/capturar.js (mesmo menu).
+// Administrador: só os prints de Usuários (ADM-74 a 76). Os demais do Administrador, a Portaria, a Bilheteria e o Cliente
+// usam os prints de docs/aplicacao/capturar.js (mesmo menu).
 const { chromium } = require('playwright');
 
 const [base, saida] = process.argv.slice(2);
+
+// Combobox (static/combobox.js): escolhe pela opção do select original e redesenha o campo de pesquisa.
+async function escolher(pagina, seletor, rotulo) {
+  await pagina.$eval(seletor, (s, r) => {
+    const o = [...s.options].find(x => x.textContent.trim() === r);
+    if (!o) throw new Error('opção não encontrada: ' + r);
+    s.value = o.value;
+    s.dispatchEvent(new Event('change', { bubbles: true }));
+    if (window.Combobox) window.Combobox.atualizar(s);
+  }, rotulo);
+}
 const SENHA = 'senha-demo-123';
 
 (async () => {
@@ -42,7 +54,7 @@ const SENHA = 'senha-demo-123';
   await p.click('button[value=adicionar]');
   await p.fill('#s2-data', '19/12/2026');
   await p.fill('#s2-inicio', '16:30');
-  await p.selectOption('#s2-local', { label: 'Sede da Expressar — Sala de espetáculos · Sete Lagoas/MG · capacidade 120' });
+  await escolher(p, '#s2-local', 'Sede da Expressar — Sala de espetáculos · Sete Lagoas/MG · capacidade 120');
   await p.fill('input[name^=capacidade-]', '650');
   await p.press('input[name^=capacidade-]', 'Enter');
   await p.waitForLoadState();
@@ -80,7 +92,7 @@ const SENHA = 'senha-demo-123';
   await Promise.all([p.waitForNavigation(), p.locator('button[value^=pausar-]').first().click()]);
   await f('45-cortesias');
   await p.goto(`${base}/painel/eventos/${mostra}/painel/portaria/`);
-  await p.selectOption('#usuario', { label: 'Eva Martins · eva@expressar.test' });
+  await escolher(p, '#usuario', 'Eva Martins · eva@expressar.test');
   await Promise.all([p.waitForNavigation(), p.click('button[value=adicionar]')]);
   await f('46-portaria');
 
@@ -179,6 +191,33 @@ const SENHA = 'senha-demo-123';
   await g('145-chargeback-aberto');
   await fin.goto(`${base}/painel/eventos/${mostra}/painel/bordero/`);
   await g('107-bordero');
+
+  // Administrador: Usuários (plano de UX A1/A2), com o formulário no padrão de formulários.
+  const adm = await entrar('ana@expressar.test');
+  const fa = foto(adm, 'ADM');
+  await adm.goto(base + '/painel/configuracoes/equipe/novo/');
+  await adm.fill('#nome', 'Lia Rocha');
+  await adm.fill('#email', 'lia.rocha@exemplo.test');
+  await adm.fill('#telefone', '31988887777');
+  // Perfis somados (combobox múltiplo) e permissões por espetáculo (Adicionar + colunas).
+  for (const perfil of ['Financeiro', 'Bilheteria']) {
+    await adm.click('#perfis-busca');
+    await adm.click(`#perfis-lista [role=option]:has-text("${perfil}")`);
+  }
+  await adm.click('h1');
+  await adm.click('#novo_evento-busca');
+  await adm.locator('#novo_evento-lista [role=option]:visible').first().click();
+  await adm.click('[data-adicionar-espetaculo]');
+  await adm.locator('tr[data-linha] input[name=bilheteria]').first().check();
+  await adm.keyboard.press('Escape');
+  await fa('74-novo-usuario');
+  await adm.goto(base + '/painel/configuracoes/equipe/?q=caio');
+  await adm.click('tr:has-text("Caio") [data-menu-acoes] summary');
+  await adm.click('tr:has-text("Caio") a:has-text("Editar usuário")');
+  await fa('75-membro-equipe');
+  await adm.setViewportSize({ width: 360, height: 800 });
+  await adm.goto(base + '/painel/configuracoes/equipe/');
+  await fa('76-equipe-celular');
 
   await navegador.close();
 })();

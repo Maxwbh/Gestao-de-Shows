@@ -1,0 +1,27 @@
+# Homologação no Render grátis: o serviço dorme depois de 15 min sem acesso e o Celery (agendamentos)
+# para junto. Nos horários de teste, um acesso a cada 14 min mantém tudo ligado.
+# Só roda com a variável de repositório HML_URL (Settings > Secrets and variables > Actions > Variables),
+# ex.: https://gestao-shows-hml.onrender.com. Sem ela, não faz nada.
+#
+# Horário: segunda a sexta, 08h às 18h59 de Brasília (11h às 21h59 UTC), ~240 h/mês das 750 h grátis
+# do workspace do Render (que valem para todos os serviços grátis dele).
+name: Manter homologação ligada
+
+on:
+  schedule:
+    - cron: "*/14 11-21 * * 1-5"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: ${{ vars.HML_URL != '' }}
+    steps:
+      - name: Acessar /saude/
+        env:
+          HML_URL: ${{ vars.HML_URL }}
+        run: |
+          codigo=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 "${HML_URL%/}/saude/")
+          echo "HTTP $codigo"

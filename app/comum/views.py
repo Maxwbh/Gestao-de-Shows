@@ -27,9 +27,27 @@ def inicio(request):
     locais = {}
     for el in EventoLocal.objects.filter(evento__in=eventos).select_related("local").order_by("pk"):
         locais.setdefault(el.evento_id, el.local)
+    from eventos.publicacao import situacao_vendas
+    from pedidos.carrinho import brl, opcoes_de_compra
+
     for e in eventos:
         e.capa = capas.get(e.pk)
         e.local_vitrine = locais.get(e.pk)
+        # Preço e disponibilidade no cartão (plano de UX, D1): só com a venda de ingressos aberta.
+        e.vitrine_preco = e.vitrine_lugares = ""
+        if getattr(e, "proxima", None):
+            vendas = situacao_vendas(e, agora)
+            if not vendas["ingressos_abertos"]:
+                e.vitrine_lugares = vendas["linhas"][0]
+                continue
+            sessoes, linhas = opcoes_de_compra(e, agora)
+            precos = [li["preco"] for li in linhas]
+            if precos:
+                e.vitrine_preco = "Gratuito" if max(precos) == 0 else f"A partir de {brl(min(precos))}"
+            if sessoes and all(s.disponiveis == 0 for s in sessoes):
+                e.vitrine_lugares = "Esgotado"
+            elif any(s.situacao == "Últimos ingressos" for s in sessoes):
+                e.vitrine_lugares = "Últimos ingressos"
     return render(request, "comum/inicio.html", {"eventos": eventos, "q": q})
 
 
@@ -38,3 +56,28 @@ def saude(request):
     with connection.cursor() as cursor:
         cursor.execute("SELECT 1")
     return JsonResponse({"situacao": "ok"})
+
+
+# Mesmas pastas que o Caddy serve na VPS (deploy/Caddyfile); as demais (ingressos, lgpd, reembolsos,
+# prestacao) nunca saem por /media/.
+PASTAS_PUBLICAS = ("eventos", "incentivo", "locais", "produtora")
+
+
+def midia_publica(request, caminho):
+    """Imagens públicas pelo próprio Django, quando não há servidor web na frente (Render)."""
+    import mimetypes
+
+    from django.core.files.storage import default_storage
+    from django.http import FileResponse, Http404
+
+    pasta = caminho.split("/", 1)[0]
+    if pasta not in PASTAS_PUBLICAS or ".." in caminho.split("/") or caminho.endswith("/"):
+        raise Http404
+    try:
+        arquivo = default_storage.open(caminho, "rb")
+    except (FileNotFoundError, OSError, ValueError):
+        raise Http404 from None
+    resposta = FileResponse(arquivo, content_type=mimetypes.guess_type(caminho)[0] or "application/octet-stream")
+    resposta["Cache-Control"] = "public, max-age=604800"
+    resposta["X-Content-Type-Options"] = "nosniff"
+    return resposta

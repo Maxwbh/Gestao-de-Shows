@@ -45,7 +45,7 @@
     {% csrf_token %}
     <div class="campo">
       <label for="usuario">Adicionar pessoa</label>
-      <select id="usuario" name="usuario" required>
+      <select id="usuario" name="usuario" data-combobox data-placeholder="Pesquisar pessoa" required>
         {% for u in disponiveis %}<option value="{{ u.pk }}">{{ u.nome }} · {{ u.email }}</option>{% endfor %}
       </select>
     </div>

@@ -27,7 +27,7 @@
 {% if regras or inc %}
 <section class="cartao-secao">
   <h2>{% if inc %}Dados do projeto{% else %}Marcar como incentivado{% endif %}</h2>
-  {% if inc %}<p class="apoio">Regra: <strong>{{ inc.regra_copia.nome }}</strong>. Cópia guardada em {{ inc.criado_em|date:"d/m/Y H:i" }}{% if inc.marcado_por %} por {{ inc.marcado_por.nome|default:inc.marcado_por.email }}{% endif %}.</p>{% endif %}
+  {% if inc %}<p class="apoio">Regra: <strong>{{ inc.regra_copia.nome }}</strong>{% if inc.regra_copia.versao %}, versão {{ inc.regra_copia.versao }}{% endif %}.{% if inc.regra_copia.versao and inc.regra.versao > inc.regra_copia.versao %} A regra já está na versão {{ inc.regra.versao }}; este evento continua com a versão em que foi marcado.{% endif %} Cópia guardada em {{ inc.criado_em|date:"d/m/Y H:i" }}{% if inc.marcado_por %} por {{ inc.marcado_por.nome|default:inc.marcado_por.email }}{% endif %}.</p>{% endif %}
   {% if erros %}<p class="erro" role="alert">Confira os campos marcados.</p>{% endif %}
   <form method="post" novalidate>
     {% csrf_token %}

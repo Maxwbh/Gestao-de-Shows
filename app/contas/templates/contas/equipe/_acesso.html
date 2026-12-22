@@ -1,27 +1,63 @@
 {% load static %}
-<div data-acesso-equipe>
-  <fieldset class="grupo opcoes-perfil" {% if erros.perfil %}aria-describedby="perfil-erro"{% endif %}>
-    <legend>Perfil *</legend>
-    {% for valor, rotulo, descricao in perfis %}
-    <label class="opcao-perfil">
-      <input type="radio" name="perfil" value="{{ valor }}" {% if d.perfil == valor %}checked{% endif %}>
-      <span><strong>{{ rotulo }}</strong><br><small class="apoio">{{ descricao }}</small></span>
-    </label>
-    {% endfor %}
-    {% if erros.perfil %}<p class="erro" id="perfil-erro">{{ erros.perfil }}</p>{% endif %}
-  </fieldset>
-  <fieldset class="grupo" aria-describedby="eventos-ajuda{% if erros.eventos %} eventos-erro{% endif %}">
-    <legend>Eventos permitidos *</legend>
-    <input type="hidden" name="escolher_eventos" value="1">
-    <p class="apoio" id="eventos-ajuda">Marque um ou mais eventos. Para Portaria, escolha os eventos específicos.</p>
-    <label class="pilula" data-todos><input type="checkbox" name="todos" value="1" {% if d.todos %}checked{% endif %}> Todos os eventos</label>
-    {% for e in eventos %}
-    <label class="pilula"><input type="checkbox" name="eventos" value="{{ e.pk }}" {% if e.pk in escolhidos %}checked{% endif %}> {{ e.nome }}</label>
-    {% empty %}
-    <p class="apoio">Cadastre um evento para liberar acesso à Portaria.</p>
-    {% endfor %}
-    {% if erros.eventos %}<p class="erro" id="eventos-erro">{{ erros.eventos }}</p>{% endif %}
-  </fieldset>
-  <p class="apoio" role="status" data-resumo-acesso></p>
+<div data-acesso-equipe data-nome="{{ nome_resumo|default:'' }}">
+  <h2 class="titulo-grupo">Acesso ao sistema</h2>
+  <div class="campo campo-perfis" id="perfis-campo">
+    <label for="perfis">Perfis de acesso *</label>
+    <select id="perfis" name="perfis" multiple data-combobox data-placeholder="Escolha um ou mais perfis"
+            aria-describedby="perfis-ajuda{% if erros.perfis %} perfis-erro{% endif %}" {% if erros.perfis %}aria-invalid="true"{% endif %}>
+      {% for valor, rotulo, descricao, sistema in perfis %}
+      <option value="{{ valor }}" data-sistema="{{ sistema|yesno:'1,0' }}" data-descricao="{{ descricao }}. {% if sistema %}Todos os espetáculos{% else %}Só os espetáculos marcados{% endif %}" {% if valor in perfis_escolhidos %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+    <p class="apoio" id="perfis-ajuda">Os perfis somam. Administrador, Produtor e Financeiro valem para todos os espetáculos; Portaria e Bilheteria, só nos espetáculos marcados em Permissões por espetáculo.</p>
+    {% if erros.perfis %}<p class="erro" id="perfis-erro">{{ erros.perfis }}</p>{% endif %}
+  </div>
+  <section class="permissoes-espetaculo" id="acessos" tabindex="-1" data-permissoes aria-labelledby="acessos-titulo">
+    <h2 class="titulo-grupo" id="acessos-titulo">Permissões por espetáculo</h2>
+    <p class="apoio" id="acessos-ajuda">Para Portaria e Bilheteria. Escolha o espetáculo, clique em Adicionar e marque as colunas. As permissões que já existem continuam como estão.</p>
+    <div class="linha-campos adicionar-espetaculo">
+      <div class="campo campo-largo">
+        <label for="novo_evento">Espetáculo</label>
+        <select id="novo_evento" name="novo_evento" data-combobox data-placeholder="Pesquisar e selecionar espetáculo" data-novo-evento>
+          <option value="">Pesquisar e selecionar espetáculo</option>
+          {% for e in fora_da_tabela %}<option value="{{ e.pk }}">{{ e.nome }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="campo campo-acao">
+        <button class="botao-secundario" name="acao" value="adicionar" data-adicionar-espetaculo>＋ Adicionar</button>
+      </div>
+    </div>
+    <div class="tabela-rolagem" role="region" aria-label="Permissões por espetáculo" tabindex="0">
+    <table class="tabela tabela-permissoes">
+      <thead><tr><th scope="col">Espetáculo</th><th scope="col" data-coluna="portaria">Portaria</th><th scope="col" data-coluna="bilheteria">Bilheteria</th><th scope="col"><span class="oculto">Ações</span></th></tr></thead>
+      <tbody data-linhas>
+      {% for e, portaria, bilheteria in linhas %}
+        <tr data-linha="{{ e.pk }}">
+          <th scope="row"><input type="hidden" name="linha" value="{{ e.pk }}">{{ e.nome }}</th>
+          <td data-coluna="portaria"><input type="checkbox" name="portaria" value="{{ e.pk }}" aria-label="Portaria em {{ e.nome }}" {% if portaria %}checked{% endif %}></td>
+          <td data-coluna="bilheteria"><input type="checkbox" name="bilheteria" value="{{ e.pk }}" aria-label="Bilheteria em {{ e.nome }}" {% if bilheteria %}checked{% endif %}></td>
+          <td><button class="botao-icone" name="remover" value="{{ e.pk }}" data-remover title="Remover"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="oculto">Remover {{ e.nome }}</span></button></td>
+        </tr>
+      {% endfor %}
+        <tr data-sem-linhas {% if linhas %}hidden{% endif %}><td colspan="4" class="apoio">Nenhum espetáculo ainda. Escolha um acima e clique em Adicionar.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <template data-modelo-linha>
+      <tr data-linha="">
+        <th scope="row"><input type="hidden" name="linha" value=""><span data-nome></span></th>
+        <td data-coluna="portaria"><input type="checkbox" name="portaria" value=""></td>
+        <td data-coluna="bilheteria"><input type="checkbox" name="bilheteria" value=""></td>
+        <td><button class="botao-icone" type="button" data-remover title="Remover"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="oculto">Remover</span></button></td>
+      </tr>
+    </template>
+    {% if indisponiveis %}
+    <p class="aviso aviso-warning">Permissão salva em espetáculo cancelado: {% for e in indisponiveis %}{{ e.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}. Ela não dá acesso e sai quando você salvar.</p>
+    {% endif %}
+    <p class="erro" id="acessos-erro" {% if not erros.acessos %}hidden{% endif %} data-erro-acessos>{{ erros.acessos }}</p>
+  </section>
+  <div class="resumo-acesso" role="status">
+    <strong>Acesso que será salvo:</strong> <span data-resumo-acesso>{{ resumo }}</span>
+  </div>
 </div>
 <script src="{% static 'equipe.js' %}" defer></script>

@@ -26,8 +26,29 @@
         <li>
           <span>
             <strong>{{ l.item.tipo_ingresso.nome }} · {{ l.item.tipo_entrada.nome }}</strong>
-            {% if l.item.codigo_cupom %}<br><span class="apoio">Cupom {{ l.item.codigo_cupom }}{% if l.desconto %} −R$ {{ l.desconto|floatformat:"2g" }}{% elif not user.is_authenticated %} (validado ao entrar){% endif %}</span>{% endif %}
+            {% if l.item.codigo_cupom %}<br><span class="apoio">Cupom {{ l.item.codigo_cupom }}{% if l.desconto %} −R$ {{ l.desconto|floatformat:"2g" }}{% elif not user.is_authenticated %} (validado ao entrar){% endif %}</span>
+            {% elif l.item.sem_cupom %}<br><span class="apoio">Sem cupom: você tirou o desconto deste ingresso</span>{% endif %}
             {% if l.motivo_cupom %}<br><span class="erro">{{ l.motivo_cupom }}</span>{% endif %}
+            {% if user.is_authenticated %}
+            <span class="cupom-do-ingresso">
+              {% if l.item.codigo_cupom %}
+              <form method="post">{% csrf_token %}<button class="link" name="acao" value="tirar-do-ingresso-{{ l.item.pk }}">Remover desconto deste ingresso<span class="oculto"> ({{ l.item.tipo_ingresso.nome }} {{ l.item.tipo_entrada.nome }}, {{ forloop.counter }}º)</span></button></form>
+              {% else %}
+              {% for c in resumo.cupons %}{% if c.saldo_depois is None or c.saldo_depois > 0 %}
+              <form method="post">{% csrf_token %}<input type="hidden" name="codigo-{{ l.item.pk }}" value="{{ c.codigo }}"><button class="link" name="acao" value="cupom-no-{{ l.item.pk }}">Usar {{ c.codigo }} neste ingresso</button></form>
+              {% endif %}{% endfor %}
+              <details{% if erro_no_item == l.item.pk %} open{% endif %}>
+                <summary>Cupom neste ingresso</summary>
+                <form method="post" class="linha-cupom">{% csrf_token %}
+                  <label for="codigo-{{ l.item.pk }}" class="oculto">Código do cupom para este ingresso</label>
+                  <input id="codigo-{{ l.item.pk }}" name="codigo-{{ l.item.pk }}" autocomplete="off" placeholder="Código do cupom"{% if erro_no_item == l.item.pk %} value="{{ digitado_item }}" aria-invalid="true" aria-describedby="erro-item-{{ l.item.pk }}" autofocus{% endif %}>
+                  <button class="botao-secundario" name="acao" value="cupom-no-{{ l.item.pk }}">Aplicar neste ingresso</button>
+                </form>
+              </details>
+              {% endif %}
+              {% if erro_no_item == l.item.pk %}<span class="erro" id="erro-item-{{ l.item.pk }}" role="alert">{{ erro_item_texto }}</span>{% endif %}
+            </span>
+            {% endif %}
             {% if l.fora_de_venda %}<br><span class="erro">{{ l.fora_de_venda }}</span>{% endif %}
             {% if l.item.tipo_entrada.eh_meia_entrada %}<br><span class="apoio">Leve o documento que comprove o direito à meia no dia do evento.</span>{% endif %}
           </span>
@@ -50,25 +71,25 @@
         {% csrf_token %}
         <label for="codigo" class="oculto">Código do cupom</label>
         <input id="codigo" name="codigo" value="{{ codigo }}" autocomplete="off" placeholder="Código do cupom"{% if erro_cupom %} aria-invalid="true" aria-describedby="cupom-erro" autofocus{% endif %}>
-        <button class="botao-secundario" name="acao" value="cupom">{% if user.is_authenticated %}Aplicar{% else %}Entre para usar cupom{% endif %}</button>
+        <button class="botao-secundario" name="acao" value="cupom">{% if user.is_authenticated %}Aplicar a todos os ingressos elegíveis{% else %}Entre para usar cupom{% endif %}</button>
       </form>
       {% if erro_cupom %}<p class="erro" id="cupom-erro" role="alert">{{ erro_cupom }}</p>{% endif %}
-      <p class="apoio">Um cupom por ingresso. O código vale em cada ingresso elegível que ainda não tem cupom.</p>
+      <p class="apoio">Um cupom por ingresso. O mesmo código vale em vários ingressos, até o saldo de usos. Para escolher onde usar, aplique em cada ingresso, ao lado dele.</p>
       {% if resumo.cupons %}
-      <details class="mais-opcoes cupons-aplicados">
-        <summary>Ver cupons aplicados ({{ resumo.cupons|length }})</summary>
-        {% for codigo_aplicado, n, desconto in resumo.cupons %}
-        <form method="post" class="linha-cupom">{% csrf_token %}
-          <span>Cupom <strong>{{ codigo_aplicado }}</strong> aplicado a {{ n }} ingresso{{ n|pluralize }} · −R$ {{ desconto|floatformat:"2g" }}</span>
-          <button class="link" name="acao" value="tirar-cupom-{{ codigo_aplicado }}">Remover</button>
-        </form>
+      <ul class="cupons-aplicados" aria-label="Cupons aplicados">
+        {% for c in resumo.cupons %}
+        <li class="linha-cupom">
+          <span>Cupom <strong>{{ c.codigo }}</strong> em {{ c.n }} ingresso{{ c.n|pluralize }} · −R$ {{ c.desconto|floatformat:"2g" }}
+            <br><small class="apoio">{% if c.restantes is None %}Usos sem limite{% else %}Usa {{ c.usa }} de {{ c.restantes }} uso{{ c.restantes|pluralize }} restante{{ c.restantes|pluralize }} · saldo depois da compra: {{ c.saldo_depois }}{% endif %}</small></span>
+          <form method="post">{% csrf_token %}<button class="link" name="acao" value="tirar-cupom-{{ c.codigo }}">Remover do pedido<span class="oculto"> o cupom {{ c.codigo }}</span></button></form>
+        </li>
         {% endfor %}
-      </details>
+      </ul>
       {% endif %}
     </details>
     <dl class="totais">
       <dt>{{ resumo.quantidade }} ingresso{{ resumo.quantidade|pluralize }}</dt><dd>R$ {{ resumo.subtotal|floatformat:"2g" }}</dd>
-      {% if resumo.desconto %}<dt>Descontos</dt><dd>−R$ {{ resumo.desconto|floatformat:"2g" }}</dd>{% endif %}
+      {% if resumo.desconto %}<dt>Descontos (você economiza)</dt><dd>−R$ {{ resumo.desconto|floatformat:"2g" }}</dd>{% endif %}
       <dt class="total">Total</dt><dd class="total">R$ {{ resumo.total|floatformat:"2g" }}</dd>
     </dl>
     {% if resumo.com_desconto %}<p class="com-desconto">{{ resumo.com_desconto }} de {{ resumo.quantidade }} ingresso{{ resumo.quantidade|pluralize }} com desconto</p>{% endif %}

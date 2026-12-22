@@ -20,6 +20,7 @@
       {% if e.capa %}<img src="{{ e.capa.arquivo.url }}" alt="{{ e.capa.texto_alternativo }}">{% endif %}
       <h2>{{ e.nome }}</h2>
       <p class="apoio">{% if e.proxima %}{{ e.proxima|date:"d/m/Y H:i" }}{% if e.local_vitrine %} · {{ e.local_vitrine.nome }} · {{ e.local_vitrine.cidade }}/{{ e.local_vitrine.uf }}{% endif %}{% else %}Data e local a definir{% endif %}</p>
+      {% if e.vitrine_preco or e.vitrine_lugares %}<p class="vitrine-venda">{% if e.vitrine_preco %}<strong>{{ e.vitrine_preco }}</strong>{% endif %}{% if e.vitrine_preco and e.vitrine_lugares %} · {% endif %}{% if e.vitrine_lugares %}<span class="{% if e.vitrine_lugares == 'Esgotado' %}selo selo-cancelado{% else %}apoio{% endif %}">{{ e.vitrine_lugares }}</span>{% endif %}</p>{% endif %}
       <span class="botao vitrine-acao">{% if e.proxima %}Escolher ingressos{% else %}Ver evento e kits{% endif %}</span>
     </a>
   </li>

@@ -92,9 +92,6 @@ def criar(dados, nome, usuario, copiar_imagens=True):
     if not evento.categoria_id:
         evento.categoria = servicos.categoria_padrao()
         evento.save(update_fields=["categoria"])
-    from contas.permissoes import liberar_criador
-
-    liberar_criador(usuario, evento)
     ativos = set(Local.objects.filter(pk__in=[li["local_id"] for li in dados["locais"]], ativo=True).values_list("pk", flat=True))
     for li in dados["locais"]:
         if li["local_id"] in ativos:
