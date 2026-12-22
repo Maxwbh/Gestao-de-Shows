@@ -467,26 +467,23 @@ const [base, saida] = process.argv.slice(2);
   await Promise.all([p.waitForNavigation(), p.click('button[value=gerar]')]);
   await foto('APP-72-lote');
 
-  // Equipe e convites (HU-004).
+  // Usuários (HU-004, plano de UX A1/A2): cadastro direto; Portaria e Bilheteria escolhem os espetáculos.
   await p.goto(base + '/painel/configuracoes/equipe/');
   await foto('APP-73-equipe');
-  await p.click('a:has-text("Convidar pessoa")');
-  await p.fill('#nome', 'Marcos Alves');
-  await p.fill('#email', 'marcos@expressar.test');
-  await p.check('input[name=perfil][value=portaria]');
-  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Enviar convite")')]);
-  await foto('APP-74-convidar');
-  await p.check('input[name=eventos] >> nth=0');
-  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Enviar convite")')]);
-  await p.click('tr:has-text("Paulo Lima") a:has-text("Editar")');
+  await p.click('a:has-text("Novo usuário")');
+  await p.fill('#nome', 'Lia Rocha');
+  await p.fill('#email', 'lia.rocha@exemplo.test');
+  await p.check('input[name=perfil][value=bilheteria]');
+  await p.locator('input[name=eventos]').first().check();
+  await foto('APP-74-novo-usuario');
+  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Salvar usuário")')]);
+  await p.goto(base + '/painel/configuracoes/equipe/?q=caio');
+  await p.click('a:has-text("Editar")');
   await foto('APP-75-membro-equipe');
   await p.setViewportSize({ width: 360, height: 800 });
   await p.goto(base + '/painel/configuracoes/equipe/');
   await foto('APP-77-celular-equipe');
   await p.setViewportSize({ width: 1280, height: 800 });
-  const convidada = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
-  await convidada.goto(base + '/convite/convite-demo-carla/');
-  await convidada.screenshot({ path: `${saida}/APP-76-aceitar-convite.png`, fullPage: true });
 
   // Cancelar e reembolsar (HU-063, HU-082): o comprador cancela 1 ingresso no prazo e a equipe vê a fila.
   await c.setViewportSize({ width: 1280, height: 800 });
@@ -710,7 +707,7 @@ const [base, saida] = process.argv.slice(2);
   await caixa.fill('#id_password', 'senha-demo-123');
   await Promise.all([caixa.waitForNavigation(), caixa.click('button[type=submit]')]);
   await caixa.screenshot({ path: `${saida}/APP-146-bilheteria-sessoes.png`, fullPage: true });
-  await Promise.all([caixa.waitForNavigation(), caixa.locator('a.bilheteria-sessao', { hasText: 'Mostra' }).first().click()]);
+  await Promise.all([caixa.waitForNavigation(), caixa.locator('a.bilheteria-sessao').first().click()]);
   await caixa.locator('.bilheteria-itens input').first().fill('1');
   await caixa.check('input[name=meio][value=cartao_pos]');
   await Promise.all([caixa.waitForNavigation(), caixa.click('button:has-text("Registrar venda")')]);

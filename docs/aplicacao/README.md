@@ -892,4 +892,4 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/imagens/aplicacao
 ```
 
-O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-67`, mais `APP-02-meus-eventos-filtros`, `APP-24-participantes-erro` e `APP-39-local-cep-nao-encontrado` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.
+Os prints foram refeitos em 22/12/2026 com o padrão de formulários ([revisão de UX](../planejamento/revisao-ux.md#padrão-de-formulários--22122026)). O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-67`, mais `APP-02-meus-eventos-filtros`, `APP-24-participantes-erro` e `APP-39-local-cep-nao-encontrado` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.

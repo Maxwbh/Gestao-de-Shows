@@ -2,7 +2,8 @@
 // Pré-requisito: servidor com CELERY_EAGER=1 sobre um banco recém-criado com `python manage.py dados_demo`.
 // Uso: node docs/manuais/capturar.js http://localhost:8000 <pasta de saída>
 // Depois: python3 prototipo/capturas/otimizar.py <pasta de saída> docs/imagens/manuais
-// O Administrador, a Portaria, a Bilheteria e o Cliente usam os prints de docs/aplicacao/capturar.js (mesmo menu).
+// Administrador: só os prints de Usuários (ADM-74 a 76). Os demais do Administrador, a Portaria, a Bilheteria e o Cliente
+// usam os prints de docs/aplicacao/capturar.js (mesmo menu).
 const { chromium } = require('playwright');
 
 const [base, saida] = process.argv.slice(2);
@@ -179,6 +180,22 @@ const SENHA = 'senha-demo-123';
   await g('145-chargeback-aberto');
   await fin.goto(`${base}/painel/eventos/${mostra}/painel/bordero/`);
   await g('107-bordero');
+
+  // Administrador: Usuários (plano de UX A1/A2), com o formulário no padrão de formulários.
+  const adm = await entrar('ana@expressar.test');
+  const fa = foto(adm, 'ADM');
+  await adm.goto(base + '/painel/configuracoes/equipe/novo/');
+  await adm.fill('#nome', 'Lia Rocha');
+  await adm.fill('#email', 'lia.rocha@exemplo.test');
+  await adm.check('input[name=perfil][value=bilheteria]');
+  await adm.locator('input[name=eventos]').first().check();
+  await fa('74-novo-usuario');
+  await adm.goto(base + '/painel/configuracoes/equipe/?q=caio');
+  await adm.click('a:has-text("Editar")');
+  await fa('75-membro-equipe');
+  await adm.setViewportSize({ width: 360, height: 800 });
+  await adm.goto(base + '/painel/configuracoes/equipe/');
+  await fa('76-equipe-celular');
 
   await navegador.close();
 })();
