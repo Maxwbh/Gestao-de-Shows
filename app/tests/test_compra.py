@@ -214,6 +214,18 @@ class Vitrine(Comprador):
         self.assertContains(r, "0 eventos para “rock”")
         self.assertContains(r, "Nenhum evento encontrado.")
 
+    def test_cartao_mostra_preco_e_disponibilidade(self):
+        """Plano de UX, D1: a vitrine diz quanto custa e se está acabando, só com a venda aberta."""
+        self.assertContains(self.client.get(reverse("inicio")), "A partir de R$ 40,00")
+        Sessao.objects.filter(pk=self.sessao.pk).update(ocupados=510)
+        self.assertContains(self.client.get(reverse("inicio")), "Últimos ingressos")
+        Sessao.objects.filter(pk=self.sessao.pk).update(ocupados=520)
+        self.assertContains(self.client.get(reverse("inicio")), "Esgotado")
+        JanelaVenda.objects.filter(evento=self.e).update(estado_manual=JanelaVenda.Manual.FECHADA)
+        r = self.client.get(reverse("inicio"))
+        self.assertNotContains(r, "A partir de R$")
+        self.assertContains(r, "Vendas em breve")
+
 
 class PaginaECarrinho(Comprador):
     def test_pagina_com_quadro_de_compra(self):
@@ -225,6 +237,18 @@ class PaginaECarrinho(Comprador):
         self.assertContains(r, '<a class="botao" href="#ingressos-titulo">Escolher ingressos</a>')
         self.assertContains(r, "a partir de R$ 40,00")
         self.assertLess(r.content.index(b"atalho-ingressos"), r.content.index(b"sessoes-linhas"))
+        self.assertFalse(r.context["venda_varios_locais"])
+
+    def test_sessoes_em_locais_diferentes_mostram_o_local(self):
+        """Plano de UX, D1: com dois locais, a escolha da sessão diz onde é cada uma."""
+        dia = (timezone.now() + timedelta(days=61)).astimezone(SP).date()
+        atual = SessaoInformada(self.sessao.inicio.astimezone(SP).date(), time(16, 30), self.unifemm.pk, id=self.sessao.pk)
+        r = ev.salvar_data_e_local(self.e, [atual, SessaoInformada(dia, time(19, 0), self.sede.pk)],
+                                   {self.unifemm.pk: 520, self.sede.pk: 100}, timezone.now())
+        assert r.ok, r.erros
+        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        self.assertContains(r, " · UNIFEMM — Auditório principal, Sete Lagoas")
+        self.assertContains(r, " · Sede da Expressar")
 
     def test_vendas_fechadas_sem_compra(self):
         JanelaVenda.objects.filter(evento=self.e).update(estado_manual=JanelaVenda.Manual.FECHADA)

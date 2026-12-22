@@ -825,7 +825,8 @@ def participantes(request, pk):
         **topo, "filtros": filtros, "pagina": pagina, "linhas": [pt.linha(i) for i in pagina],
         "situacoes": pt.SITUACOES.items(), "origens": pt.ORIGENS.items(),
         "entradas": TipoEntrada.objects.filter(pk__in=pt.consulta(sessoes).values("tipo_entrada")).order_by("nome"),
-        "consulta": consulta.urlencode(), "exportar": exportar.urlencode(),
+        "consulta": consulta.urlencode(), "exportar": exportar.urlencode(), "total_filtrado": pagina.paginator.count,
+        "com_filtro": any(filtros.values()),
         "pode_exportar": pode(request.user, "exportar_dados"),
     })
 
@@ -1009,8 +1010,10 @@ def _topo_painel(request, evento, agora):
     return {
         "evento": evento, "menu": "eventos", "agora": agora, "escolhida": escolhida, "varias": len(todas) > 1,
         "sessoes": [escolhida] if escolhida else todas, "ocupacao_todas": ocupacao,
-        "chips": [{"sessao": li["sessao"], "texto": f"{li['vendidos']}/{li['capacidade']}"} for li in ocupacao],
-        "lugares": {"vendidos": sum(li["vendidos"] for li in ocupacao), "capacidade": sum(li["capacidade"] for li in ocupacao)},
+        "chips": [{"sessao": li["sessao"], "texto": f"{li['vendidos']}/{li['capacidade']}",
+                   "reservados": li["reservados"]} for li in ocupacao],
+        "lugares": {"vendidos": sum(li["vendidos"] for li in ocupacao), "capacidade": sum(li["capacidade"] for li in ocupacao),
+                    "reservados": sum(li["reservados"] for li in ocupacao)},
         "pode_editar": pode(request.user, "eventos"),
         "link": request.build_absolute_uri(reverse("pagina_evento", args=[evento.slug])),
     }
@@ -1121,6 +1124,7 @@ def pagina(request, slug):
     if contexto["vendas"]["ingressos_abertos"]:
         contexto["venda_sessoes"], contexto["venda_linhas"] = carrinho.opcoes_de_compra(
             evento, timezone.now(), carrinho.codigos_liberados(request, evento))
+        contexto["venda_varios_locais"] = len({s.evento_local.local_id for s in contexto["venda_sessoes"]}) > 1
         if contexto["venda_linhas"]:
             menor = min(linha["preco"] for linha in contexto["venda_linhas"])
             contexto["a_partir"] = carrinho.brl(menor) if menor else "Gratuito"

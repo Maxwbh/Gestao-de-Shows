@@ -106,6 +106,10 @@ class Tela(ComParticipantes):
         self.assertEqual(len(mail.outbox), 0)
 
     def test_csv_com_filtro_e_auditoria(self):
+        # Plano de UX, C5: o botão diz quantos participantes e de qual alcance vão no arquivo.
+        tela = self.abrir(situacao="pago")
+        self.assertContains(tela, "Exportar CSV (2 participantes)")
+        self.assertContains(tela, "com os filtros aplicados")
         r = self.abrir(situacao="pago", exportar="csv")
         self.assertEqual(r["Content-Type"], "text/csv; charset=utf-8")
         texto = r.content.decode("utf-8-sig")

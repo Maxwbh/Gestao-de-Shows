@@ -47,11 +47,11 @@ flowchart TD
 
 ## 3. Escolher o evento e os ingressos
 
-A vitrine mostra os próximos eventos. A busca acha por nome, local ou cidade.
+A vitrine mostra os próximos eventos. A busca acha por nome, local ou cidade. Com a venda aberta, cada cartão mostra o menor preço ("A partir de R$ 40,00" ou "Gratuito") e avisa **Últimos ingressos** ou **Esgotado**. Antes de a venda abrir, o cartão diz quando ela começa ou "Vendas em breve".
 
 ![Vitrine](../imagens/aplicacao/APP-20-vitrine.png)
 
-Na página do evento, escolha a **sessão** e a quantidade de cada tipo com os botões − e +. O botão diz quantos ingressos vão ao carrinho ("Adicionar 2 ingressos"). A página mostra também o local com o mapa, a política de cancelamento e o botão `Fale com a produtora pelo WhatsApp`.
+Na página do evento, escolha a **sessão** (quando o evento acontece em mais de um lugar, cada sessão mostra o local e a cidade) e a quantidade de cada tipo com os botões − e +. O botão diz quantos ingressos vão ao carrinho ("Adicionar 2 ingressos"). A página mostra também o local com o mapa, a política de cancelamento e o botão `Fale com a produtora pelo WhatsApp`.
 
 ![Página do evento](../imagens/aplicacao/APP-21-pagina-com-compra.png)
 
@@ -92,6 +92,8 @@ Escolha as parcelas (a tela mostra o valor de cada uma e, com juros, o total) e 
 Com total R$ 0,00 (cortesia ou cupom de 100%), o botão é `Confirmar ingresso`, sem pagamento.
 
 ![Compra confirmada](../imagens/aplicacao/APP-27-compra-confirmada.png)
+
+Em **Comprovante do pagamento**, na mesma tela, ficam o número do pedido, o desconto (se houve), o total, o meio (Pix, cartão com o número de parcelas) e a data e hora do pagamento.
 
 ## 7. Receber e usar o ingresso
 

@@ -34,7 +34,7 @@
   <tbody>
   {% for d in divergencias %}
     <tr>
-      <td><strong>{{ d.get_tipo_display }}</strong><br><small class="apoio">{{ d.criado_em|date:"d/m/Y H:i" }} · {{ d.identificador|truncatechars:24 }}</small></td>
+      <td><strong>{{ d.get_tipo_display }}</strong><br><small class="apoio">{{ d.criado_em|date:"d/m/Y H:i" }} · {{ d.identificador|truncatechars:24 }}{% if d.cobranca %} · {{ d.cobranca.get_meio_display }}{% endif %}<br>Origem: conciliação de {{ d.conciliacao.de|date:"d/m/Y" }} a {{ d.conciliacao.ate|date:"d/m/Y" }}{% if d.conciliacao.executada_por %} por {{ d.conciliacao.executada_por.nome }}{% else %} automática{% endif %}</small></td>
       <td>{% if d.pedido %}<a href="{% url 'cadastros:cliente' d.pedido.comprador_id %}">#{{ d.pedido.numero }}</a>{% else %}—{% endif %}</td>
       <td class="num">{% if d.valor_sistema is not None %}R$ {{ d.valor_sistema|floatformat:"2g" }}{% else %}—{% endif %}</td>
       <td class="num">{% if d.valor_banco is not None %}R$ {{ d.valor_banco|floatformat:"2g" }}{% else %}—{% endif %}</td>

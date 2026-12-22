@@ -100,7 +100,7 @@ A aba **Kits (caixa antecipado)** mostra quanto já entrou com os kits, dia a di
 | Pix recebido sem pedido | Identificar quem pagou e devolver ou vincular |
 | Não consultada | O banco não respondeu; conferir de novo depois |
 
-`Resolver` pede o que foi feito. Todo dia o sistema confere o dia anterior e manda e-mail ao Administrador e ao Financeiro se achar divergência nova. Vendas da bilheteria ficam fora (o dinheiro não passa pelo banco).
+Cada divergência diz a origem (a conciliação e o período, e quem a rodou ou se foi a automática) e o meio da cobrança. `Resolver` pede o que foi feito. Todo dia o sistema confere o dia anterior e manda e-mail ao Administrador e ao Financeiro se achar divergência nova. Vendas da bilheteria ficam fora (o dinheiro não passa pelo banco).
 
 ![Conciliação](../imagens/manuais/FINANCEIRO-143-conciliacao.png)
 
@@ -123,6 +123,8 @@ O banco avisa a contestação do cartão por fora do sistema; registre à mão e
 1. Nº do pedido, valor contestado, data do aviso do banco e motivo.
 2. O pedido sai do caixa, os ingressos ainda não usados passam a ser recusados na portaria e os cupons do kit são cancelados.
 3. Quando o banco decidir, registre o resultado: **ganha** devolve tudo como estava; **perdida** devolve os lugares à venda.
+
+A lista mostra o motivo e a próxima ação de cada contestação, com há quantos dias ela está aberta.
 
 ![Registrar chargeback](../imagens/manuais/FINANCEIRO-144-registrar-chargeback.png)
 

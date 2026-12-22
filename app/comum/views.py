@@ -27,9 +27,27 @@ def inicio(request):
     locais = {}
     for el in EventoLocal.objects.filter(evento__in=eventos).select_related("local").order_by("pk"):
         locais.setdefault(el.evento_id, el.local)
+    from eventos.publicacao import situacao_vendas
+    from pedidos.carrinho import brl, opcoes_de_compra
+
     for e in eventos:
         e.capa = capas.get(e.pk)
         e.local_vitrine = locais.get(e.pk)
+        # Preço e disponibilidade no cartão (plano de UX, D1): só com a venda de ingressos aberta.
+        e.vitrine_preco = e.vitrine_lugares = ""
+        if getattr(e, "proxima", None):
+            vendas = situacao_vendas(e, agora)
+            if not vendas["ingressos_abertos"]:
+                e.vitrine_lugares = vendas["linhas"][0]
+                continue
+            sessoes, linhas = opcoes_de_compra(e, agora)
+            precos = [li["preco"] for li in linhas]
+            if precos:
+                e.vitrine_preco = "Gratuito" if max(precos) == 0 else f"A partir de {brl(min(precos))}"
+            if sessoes and all(s.disponiveis == 0 for s in sessoes):
+                e.vitrine_lugares = "Esgotado"
+            elif any(s.situacao == "Últimos ingressos" for s in sessoes):
+                e.vitrine_lugares = "Últimos ingressos"
     return render(request, "comum/inicio.html", {"eventos": eventos, "q": q})
 
 

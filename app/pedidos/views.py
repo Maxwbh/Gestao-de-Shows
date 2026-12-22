@@ -321,8 +321,12 @@ def pedido(request, numero):
     sessoes = {}
     for i in linhas:  # agrupado por sessão, na ordem da compra
         sessoes.setdefault(i.sessao_id, {"sessao": i.sessao, "itens": []})["itens"].append(i)
+    from pagamentos.models import Cobranca
+
+    paga = Cobranca.objects.filter(pedido=p, situacao=Cobranca.Situacao.PAGA).order_by("-pago_em").first()
     return render(request, "pedidos/confirmado.html", {
-        "pedido": p, "linhas": ativas, "grupos": list(sessoes.values()), "prontos": prontos, "emitindo": len(ativas) - prontos,
+        "pedido": p, "linhas": ativas, "cobranca": paga, "grupos": list(sessoes.values()), "prontos": prontos,
+        "emitindo": len(ativas) - prontos,
         "cancelavel": any(o.pode for o in reembolsos.opcoes(p, timezone.now())),
     })
 

@@ -179,7 +179,7 @@ Aba **Kits e cupons › Cortesias**: com o nome e o e-mail do convidado, `Emitir
 
 ## 9. Participantes
 
-Aba **Participantes**: um por ingresso, com situação (Pago, Aguardando, Cancelado, Presente) e origem (Venda, Kit, Cortesia). Busque por nome, e-mail, CPF ou pedido. `Reenviar` manda o ingresso de novo; `Exportar CSV` abre no Excel.
+Aba **Participantes**: um por ingresso, com situação (Pago, Aguardando, Cancelado, Presente) e origem (Venda, Kit, Cortesia). Busque por nome, e-mail, CPF ou pedido. `Reenviar` manda o ingresso de novo; `Exportar CSV` abre no Excel; o botão diz quantos participantes vão no arquivo e se é uma sessão só ou todas, com ou sem filtros. No seletor de sessão, **em reserva** conta os lugares presos em carrinho ou Pix ainda não pago.
 
 ![Participantes](../imagens/manuais/PRODUTOR-44-participantes.png)
 

@@ -4,7 +4,7 @@ Plano recebido em 21/12/2026, sobre a revisão `f5d18e8` de `planejamento`. Uma 
 
 A classificação inicial dos lotes B a E veio da leitura do código e dos testes; cada item corrigido traz o teste novo. Telas no navegador foram conferidas nos itens marcados com "navegador".
 
-Execução de referência: 708 testes. Depois do lote A: **718 testes, OK**. Depois das correções P0: **725 testes, OK**. Depois do lote B: **731 testes, OK** (PostgreSQL 16, suíte completa).
+Execução de referência: 708 testes. Depois do lote A: **718 testes, OK**. Depois das correções P0: **725 testes, OK**. Depois do lote B: **731 testes, OK**. Depois dos lotes C, D e E: **735 testes, OK** (PostgreSQL 16, suíte completa).
 
 ## Lote A — Equipe e perfis
 
@@ -17,7 +17,7 @@ Execução de referência: 708 testes. Depois do lote A: **718 testes, OK**. Dep
 
 ## Lote B — Cadastros e configurações
 
-| ID | Situação | Lacuna encontrada (resumo) |
+| ID | Situação | Mudança, evidência e pendência |
 |---|---|---|
 | B1 · P1 | **Atendido** | Reenviar ingresso e cupons pedem confirmação com pedido, sessão, participante e destinatário mascarado; nada sai antes de **Reenviar agora**. A ficha volta para a lista com a mesma pesquisa. Busca sem acento (nome do comprador e do participante). Correção bloqueada após a entrada e auditoria do motivo preservadas. Testes: `test_clientes` (reenvio, busca e volta). |
 | B2 · P1 | **Atendido** | Ficha avisa cadastro rápido sem CEP/endereço. Mudar CEP, endereço, cidade, UF ou fuso com sessões futuras mostra as sessões afetadas e pede **Salvar mesmo assim**; fuso novo avisa que o horário mostrado muda e que não há aviso automático aos compradores. Teste: `test_locais.test_mudar_fuso_ou_endereco_mostra_as_sessoes_afetadas`, `test_cadastro_rapido_avisa_na_ficha`. |
@@ -30,33 +30,33 @@ Execução de referência: 708 testes. Depois do lote A: **718 testes, OK**. Dep
 
 ## Lote C — Produção e vendas
 
-| ID | Situação | Lacuna encontrada (resumo) |
+| ID | Situação | Mudança, evidência e pendência |
 |---|---|---|
 | C1 · P0 | **Atendido** | Chave por formulário de evento novo: o reenvio (resposta perdida, "Tentar novamente", duplo envio sem JavaScript) retoma o mesmo rascunho com o texto mais novo; envios simultâneos esperam um pelo outro (trava no banco). A criação passa a ir para a auditoria. Teste: `test_rascunho.test_resposta_perdida_ou_duplo_envio_nao_cria_outro_evento`. |
-| C2 · P1 | Atendido | — |
-| C3 · P0 | Atendido | — |
-| C4 · P1 | Atendido | — |
-| C5 · P1 | Parcial | Exportar CSV não diz o alcance; Reservados sem número próprio. |
+| C2 · P1 | Atendido | Já existia; conferido no código e nos testes atuais, sem mudança. |
+| C3 · P0 | Atendido | Já existia; conferido no código e nos testes atuais, sem mudança. |
+| C4 · P1 | Atendido | Já existia; conferido no código e nos testes atuais, sem mudança. |
+| C5 · P1 | **Atendido** | Exportar CSV diz quantos participantes e o alcance (uma sessão ou todas, com ou sem filtros) e lembra que o CPF sai mascarado e que a exportação fica na auditoria. Seletor de sessão mostra **em reserva** (carrinho e Pix em aberto) separado de vendidos. Testes: `test_participantes.test_csv_com_filtro_e_auditoria`, `test_painel_evento` (reserva). |
 | C6 · P0 | **Atendido** | Adiar trava o evento e as sessões e confere as datas dentro da transação: a segunda confirmação é recusada ("já foi registrado") sem outro e-mail nem nova extensão de cupons. Cancelar já era protegido. Teste: `test_situacao_evento.test_segunda_confirmacao_do_mesmo_adiamento_nao_repete_efeitos`. |
 
 ## Lote D — Comprador e checkout
 
-| ID | Situação | Lacuna encontrada (resumo) |
+| ID | Situação | Mudança, evidência e pendência |
 |---|---|---|
-| D1 · P1 | Parcial | Escolha de sessão sem o local quando há locais diferentes; vitrine sem preço e disponibilidade. |
-| D2 · P0 | Atendido | — |
+| D1 · P1 | **Atendido** | Escolha de sessão mostra local e cidade quando o evento tem mais de um local. Vitrine mostra "A partir de R$ X" ou "Gratuito" e **Últimos ingressos**/**Esgotado** só com a venda de ingressos aberta; antes, diz quando abre. Testes: `test_compra.test_cartao_mostra_preco_e_disponibilidade`, `test_sessoes_em_locais_diferentes_mostram_o_local`. |
+| D2 · P0 | Atendido | Já existia; conferido no código e nos testes atuais, sem mudança. |
 | D3 · P0 | **Bloqueado (decisão)** | Regra vigente (HU-165): cada código cobre as Inteiras até os usos restantes. No exemplo do plano dá **R$ 128,00 e 5 de 5** (teste `test_dois_cupons_do_kit_no_mesmo_pedido`), não R$ 144,00 e 4 de 5; e não existe remover o desconto de um único ingresso. Mudar altera preço. Meia recusada e "N de M" já existem. |
-| D4 · P1 | Atendido | Falta só um teste do erro no 2º participante. |
-| D5 · P0 | Atendido | — |
-| D6 · P1 | Atendido | Sem comprovante detalhado (meio, data, parcelas). |
+| D4 · P1 | **Atendido** | Teste do erro no 2º participante: resumo com link ao campo, `aria-describedby`, dados dos outros mantidos e pedido continua reservado. Teste: `test_compra_para_varias_pessoas.test_erro_no_segundo_participante_aponta_e_mantem_os_outros`. |
+| D5 · P0 | Atendido | Já existia; conferido no código e nos testes atuais, sem mudança. |
+| D6 · P1 | **Atendido** | **Comprovante do pagamento** na tela do pedido: número, subtotal e desconto (se houve), total, meio com parcelas, acréscimo e valor cobrado no cartão parcelado, data e hora do pagamento. Teste: `test_compra_para_varias_pessoas.test_envio_abertura_e_reenvio`. |
 
 ## Lote E — Financeiro, portaria e bilheteria
 
-| ID | Situação | Lacuna encontrada (resumo) |
+| ID | Situação | Mudança, evidência e pendência |
 |---|---|---|
 | E1 · P0 | **Atendido** | Abas de reembolso contam no mesmo recorte da lista (eventos permitidos, evento, origem, busca). Recebimentos filtra a lista e o CSV por situação, o botão diz quantos pedidos exporta e a auditoria registra o filtro; a tela diz que o borderô é por sessão. Decisão separada por perfil preservada. Testes: `test_reembolsos.test_contagens_no_mesmo_recorte_da_lista`, `test_recebimentos.test_aguardando_pagamento_aparece_na_lista`. |
-| E2 · P1 | Parcial | Chargebacks sem motivo e ação pendente na lista; conciliação sem origem e responsável. |
-| E3 · P0 | Atendido | Falta um teste de concorrência real (a unicidade está no banco). |
+| E2 · P1 | **Atendido** | Chargebacks: motivo e próxima ação na lista, com dias em aberto. Conciliação: cada divergência diz a origem (período e quem rodou, ou automática) e o meio da cobrança. Testes: `test_chargeback.test_registra_bloqueia_e_avisa`, `test_conciliacao.test_tela_resolver_e_permissao`. |
+| E3 · P0 | **Atendido** | Teste com duas conexões reais ao PostgreSQL: dois aparelhos leem o mesmo QR; o segundo espera o índice único e recebe "Já utilizado"; fica uma entrada. Teste: `test_checkin.LeituraSimultanea`. |
 | E4 · P0 | **Atendido** | Chave por formulário gravada na entrada (única no banco): repetir o envio devolve a mesma venda com aviso. Botão "Registrando…" bloqueia o segundo clique. Total a receber ao vivo, troco do dinheiro (não gravado), texto explícito de que registrar libera a entrada, **Suas vendas aqui** por operador. Testes: `test_bilheteria.PlanoUxBilheteria` (3); navegador 390 px com duplo clique real. |
 
 ## Decisões de negócio pendentes

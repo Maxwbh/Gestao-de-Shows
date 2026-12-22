@@ -54,7 +54,11 @@ class Registro(Base):
         self.assertTrue(RegistroAuditoria.objects.filter(acao="financeiro.chargeback_registrar").exists())
         # Sai do caixa: o painel financeiro não conta mais o pedido.
         self.assertEqual(painel.resultado(self.e, painel.Periodo()).pagos, 0)
-        self.assertContains(self.client.get(reverse("financeiro:chargebacks")), f"#{self.pedido.numero}")
+        lista = self.client.get(reverse("financeiro:chargebacks"))
+        self.assertContains(lista, f"#{self.pedido.numero}")
+        # Plano de UX, E2: motivo e próxima ação na lista.
+        self.assertContains(lista, "Código 4837: portador não reconhece")
+        self.assertContains(lista, "Responder ao banco e registrar o resultado · aberto há 0 dias")
 
     def test_ingresso_ja_usado_continua_usado(self):
         ingresso = Ingresso.objects.filter(item__pedido=self.pedido).first()

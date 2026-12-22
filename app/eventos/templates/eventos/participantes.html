@@ -34,7 +34,8 @@
     <button class="botao-secundario">Filtrar</button>
     {% if filtros.q or filtros.situacao or filtros.origem or filtros.entrada %}<a href="?{% if escolhida %}sessao={{ escolhida.pk }}{% endif %}">Limpar</a>{% endif %}
   </div>
-  {% if pode_exportar %}<a class="botao-secundario exportar" href="?{{ exportar }}">Exportar CSV</a>{% endif %}
+  {% if pode_exportar %}<p class="exportar"><a class="botao-secundario" href="?{{ exportar }}">Exportar CSV ({{ total_filtrado }} participante{{ total_filtrado|pluralize }})</a>
+    <small class="apoio">{% if escolhida %}Só a sessão de {{ escolhida.inicio|date:"d/m/Y H:i" }}{% else %}Todas as sessões{% endif %}{% if com_filtro %}, com os filtros aplicados{% endif %}. O arquivo traz o CPF do comprador mascarado e fica na auditoria.</small></p>{% endif %}
 </form>
 
 {% if linhas %}
