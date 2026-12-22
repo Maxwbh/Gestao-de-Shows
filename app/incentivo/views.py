@@ -3,6 +3,7 @@ Funcionam sem JavaScript."""
 from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 
 from cadastros.models import TipoEntrada
@@ -36,21 +37,43 @@ def regra(request, pk=None):
     d, cotas, marcas = rg.formulario(obj)
     erros = {}
     if request.method == "POST":
-        if request.POST.get("acao") in ("inativar", "ativar") and obj:
-            rg.mudar_situacao(obj, request.POST["acao"] == "ativar", request.user)
+        acao = request.POST.get("acao", "salvar")
+        if acao in ("inativar", "ativar") and obj:
+            rg.mudar_situacao(obj, acao == "ativar", request.user)
             messages.success(request, f"Regra “{obj.nome}” {'ativada' if obj.ativo else 'inativada'}.")
             return redirect("incentivo:regras")
+        if acao == "publicar" and obj:
+            erros = rg.publicar(obj, request.user)
+            if not erros:
+                obj.refresh_from_db()
+                n = obj.eventos.count()
+                manter = (f" {n} evento{'s' if n > 1 else ''} já marcado{'s' if n > 1 else ''} continua{'m' if n > 1 else ''} "
+                          "com a versão em que foi marcado." if n else "")
+                messages.success(request, f"Versão {obj.versao} da regra “{obj.nome}” publicada: vale para os próximos eventos.{manter}")
+                return redirect("incentivo:regra", pk=obj.pk)
+            messages.error(request, "Não foi possível publicar: " + "; ".join(erros.values()) + ". Corrija no rascunho.")
+            return redirect("incentivo:regra", pk=obj.pk)
+        if acao == "descartar" and obj:
+            if rg.descartar(obj, request.user):
+                messages.success(request, f"Rascunho descartado. A versão {obj.versao} publicada continua valendo.")
+            return redirect("incentivo:regra", pk=obj.pk)
         d, cotas, marcas = rg.ler(request.POST, request.FILES)
         valores, erros = rg.validar(d, cotas, marcas, obj)
-        if not erros:
-            salvo = rg.salvar(d, valores, cotas, marcas, request.user, obj)
-            messages.success(request, f"Regra “{salvo.nome}” salva. Os eventos já marcados mantêm os valores de quando foram marcados.")
+        if not erros and obj is None:
+            salvo = rg.salvar(d, valores, cotas, marcas, request.user)
+            messages.success(request, f"Regra “{salvo.nome}” criada e publicada (versão 1).")
             return redirect("incentivo:regra", pk=salvo.pk)
+        if not erros:
+            rg.guardar_rascunho(obj, d, valores, cotas, marcas, request.user)
+            messages.success(request, f"Rascunho salvo. A versão {obj.versao} publicada continua valendo até você publicar. "
+                                      "Confira a prévia.")
+            return redirect(reverse("incentivo:regra", args=[obj.pk]) + "#previa")
     return render(request, "incentivo/regra.html", {
         "regra": obj, "d": d, "cotas": cotas, "marcas": marcas, "erros": erros, "menu": "incentivo",
         "tipos": CotaIncentivo.Tipo.choices, "limites": CotaIncentivo.Limite.choices, "aviso": sv.AVISO_NORMA,
         "meias": TipoEntrada.objects.filter(eh_meia_entrada=True, ativo=True).order_by("nome"),
         "n_eventos": obj.eventos.count() if obj else 0, "historico": rg.historico(obj) if obj else [],
+        "previa": rg.previa(obj) if obj else [],
     })
 
 

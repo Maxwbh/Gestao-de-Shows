@@ -17,13 +17,14 @@
 {% if regras %}
 <div class="tabela-rolagem">
 <table class="tabela">
-  <thead><tr><th>Regra</th><th>Órgão</th><th>Norma de referência</th><th>Cotas</th><th>Eventos</th><th>Situação</th><th><span class="oculto">Ações</span></th></tr></thead>
+  <thead><tr><th>Regra</th><th>Órgão</th><th>Norma de referência</th><th>Versão</th><th>Cotas</th><th>Eventos</th><th>Situação</th><th><span class="oculto">Ações</span></th></tr></thead>
   <tbody>
   {% for r in regras %}
     <tr>
       <td><strong>{{ r.nome }}</strong></td>
       <td>{{ r.orgao|default:"—" }}</td>
       <td>{{ r.norma|default:"—" }}</td>
+      <td>{{ r.versao }}{% if r.rascunho %}<br><span class="selo selo-alerta">Rascunho</span>{% endif %}</td>
       <td>{{ r.n_cotas }}</td>
       <td>{{ r.n_eventos }}</td>
       <td><span class="selo {% if r.ativo %}selo-publicado{% endif %}">{% if r.ativo %}Ativa{% else %}Inativa{% endif %}</span></td>

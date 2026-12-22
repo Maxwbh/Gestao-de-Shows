@@ -70,11 +70,112 @@ class Regras(Base):
         cota = nova.cotas.get()
         self.client.post(reverse("incentivo:regra", args=[nova.pk]), {**base, "cota-0-pk": str(cota.pk), "cota-0-chave": cota.chave,
                                                                        "cota-0-percentual": "20", "orgao": "Secult-MG 2"})
+        self.client.post(reverse("incentivo:regra", args=[nova.pk]), {"acao": "publicar"})
         tela = self.client.get(reverse("incentivo:regra", args=[nova.pk]))
         self.assertContains(tela, "Histórico da regra")
-        self.assertContains(tela, "Criada por")
-        self.assertContains(tela, "Alterada por")
+        self.assertContains(tela, "Criada a versão 1 por")
+        self.assertContains(tela, "Rascunho salvo por")
+        self.assertContains(tela, "Publicada a versão 2 por")
         self.assertContains(tela, "órgão")
+
+    def test_rascunho_previa_e_publicacao(self):
+        """Plano de UX, B8: a edição vira rascunho; a prévia mostra o que muda; publicar cria a versão seguinte."""
+        self.marcar()
+        url = reverse("incentivo:regra", args=[self.regra.pk])
+        d, cotas, marcas = rg.formulario(self.regra)
+        dados = {k: v for k, v in d.items() if k != "exige_classificacao"}
+        dados["exige_classificacao"] = "1"
+        dados["cota"] = [str(c["i"]) for c in cotas]
+        for c in cotas:
+            for k in ("pk", "chave", "nome", "tipo", "limite", "percentual", "preco_maximo", "sobra_para"):
+                dados[f"cota-{c['i']}-{k}"] = str(c[k])
+            if c["ativa"]:
+                dados[f"cota-{c['i']}-ativa"] = "1"
+        dados["marca"] = [str(m["i"]) for m in marcas]
+        for m in marcas:
+            dados[f"marca-{m['i']}-pk"], dados[f"marca-{m['i']}-nome"] = str(m["pk"]), m["nome"]
+            for k in ("na_pagina", "no_ingresso", "nos_emails"):
+                if m[k]:
+                    dados[f"marca-{m['i']}-{k}"] = "1"
+        social = next(c for c in cotas if c["chave"] == "social")
+        dados[f"cota-{social['i']}-percentual"] = "25"
+        dados["prazo_prestacao_dias"] = "45"
+        r = self.client.post(url, {**dados, "acao": "salvar"}, follow=True)
+        self.assertContains(r, "Rascunho salvo. A versão 1 publicada continua valendo")
+        self.assertContains(r, "Prévia do rascunho")
+        self.assertContains(r, "Prazo da prestação")
+        self.assertContains(r, "Cota Social")
+        self.assertContains(r, "25%")
+        self.assertContains(r, "1 evento já marcado continua com a versão em que foi marcado")
+        self.assertContains(r, "Publicar versão 2")
+        self.assertContains(r, 'value="25"')  # o formulário mostra o rascunho
+        # Enquanto é rascunho, a regra publicada e um evento marcado agora não mudam.
+        self.regra.refresh_from_db()
+        self.assertEqual((self.regra.versao, self.regra.cotas.get(chave="social").percentual), (1, Decimal("10")))
+        self.assertContains(self.client.get(reverse("incentivo:regras")), "Rascunho")
+        # Publicar: versão 2; o evento continua na versão 1.
+        r = self.client.post(url, {"acao": "publicar"}, follow=True)
+        self.assertContains(r, "Versão 2 da regra")
+        self.assertContains(r, "1 evento já marcado continua com a versão em que foi marcado")
+        self.regra.refresh_from_db()
+        self.assertEqual((self.regra.versao, self.regra.prazo_prestacao_dias, self.regra.rascunho), (2, 45, None))
+        self.assertEqual(self.regra.cotas.get(chave="social").percentual, Decimal("25"))
+        inc = EventoIncentivado.objects.get(evento=self.e)
+        self.assertEqual((inc.regra_copia["versao"], next(c for c in inc.regra_copia["cotas"] if c["chave"] == "social")["percentual"]),
+                         (1, "10.00"))
+        tela = self.client.get(reverse("incentivo:evento", args=[self.e.pk]))
+        self.assertContains(tela, "versão 1. A regra já está na versão 2")
+        self.assertTrue(RegistroAuditoria.objects.filter(acao="incentivo.regra_publicar", objeto_id=str(self.regra.pk)).exists())
+        # Descartar um rascunho não muda a versão publicada.
+        dados["prazo_prestacao_dias"] = "60"
+        d2, cotas2, _ = rg.formulario(self.regra)
+        for c in cotas2:
+            if c["pk"]:
+                dados[f"cota-{c['i']}-pk"] = str(c["pk"])
+        self.client.post(url, {**dados, "acao": "salvar"})
+        r = self.client.post(url, {"acao": "descartar"}, follow=True)
+        self.assertContains(r, "Rascunho descartado. A versão 2 publicada continua valendo.")
+        self.regra.refresh_from_db()
+        self.assertEqual((self.regra.versao, self.regra.prazo_prestacao_dias, self.regra.rascunho), (2, 45, None))
+        self.assertContains(r, "Rascunho descartado por")
+
+    def test_imagem_de_marca_no_rascunho_so_vale_ao_publicar(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from tests.test_incentivo_b import PNG
+
+        url = reverse("incentivo:regra", args=[self.regra.pk])
+        d, cotas, marcas = rg.formulario(self.regra)
+        dados = {**{k: v for k, v in d.items() if k != "exige_classificacao"}, "cota": [], "marca": [str(m["i"]) for m in marcas]}
+        for c in cotas:
+            if c["pk"]:
+                dados["cota"].append(str(c["i"]))
+                for k in ("pk", "chave", "nome", "tipo", "limite", "percentual", "preco_maximo", "sobra_para"):
+                    dados[f"cota-{c['i']}-{k}"] = str(c[k])
+                dados[f"cota-{c['i']}-ativa"] = "1"
+        for m in marcas:
+            dados[f"marca-{m['i']}-pk"], dados[f"marca-{m['i']}-nome"] = str(m["pk"]), m["nome"]
+            dados[f"marca-{m['i']}-na_pagina"] = "1"
+        primeira = marcas[0]
+        dados[f"marca-{primeira['i']}-imagem"] = SimpleUploadedFile("marca.png", PNG, content_type="image/png")
+        r = self.client.post(url, {**dados, "acao": "salvar"}, follow=True)
+        self.assertContains(r, f"Marca {primeira['nome']}")
+        self.assertContains(r, "Imagem nova no rascunho")
+        marca = self.regra.marcas.get(pk=primeira["pk"])
+        self.assertFalse(marca.imagem)  # a versão publicada ainda não tem a imagem
+        self.client.post(url, {"acao": "publicar"})
+        marca.refresh_from_db()
+        self.assertTrue(marca.imagem.name.startswith(rg.PASTA_RASCUNHO))
+        # O campo oculto não aceita caminho fora da pasta de rascunho.
+        self.assertEqual(rg._imagem_de_rascunho("../config/settings/base.py"), "")
+
+    def test_rascunho_invalido_nao_e_salvo(self):
+        url = reverse("incentivo:regra", args=[self.regra.pk])
+        r = self.client.post(url, {"nome": "", "acao": "salvar"})
+        self.assertEqual(r.status_code, 200)
+        self.regra.refresh_from_db()
+        self.assertIsNone(self.regra.rascunho)
+        self.assertContains(self.client.post(url, {"acao": "publicar"}, follow=True), "Não há rascunho para publicar")
 
     def test_evento_guarda_copia_da_regra(self):
         self.marcar()

@@ -187,7 +187,15 @@ A política precisa manter o arrependimento de 7 dias. O pedido guarda a versão
 
 ## 8. Regras de incentivo
 
-`Configurações › Regras de incentivo` guarda as leis de incentivo à cultura. A **Lei Rouanet** vem pré-carregada: confira os valores com o texto oficial e envie as imagens das marcas obrigatórias. O evento incentivado guarda uma cópia da regra, então mudar a regra depois não muda o evento. No fim da tela, o **Histórico da regra** mostra quem criou, alterou, ativou ou inativou e quais campos mudaram.
+`Configurações › Regras de incentivo` guarda as leis de incentivo à cultura. A **Lei Rouanet** vem pré-carregada: confira os valores com o texto oficial e envie as imagens das marcas obrigatórias. O evento incentivado guarda uma cópia da regra, então mudar a regra depois não muda o evento. No fim da tela, o **Histórico da regra** mostra quem criou, salvou rascunho, publicou, ativou ou inativou e quais campos mudaram.
+
+Para mudar uma regra que já existe:
+
+1. Edite os campos, as cotas ou as marcas e clique em **Salvar rascunho**. A versão publicada continua valendo.
+2. Confira a **Prévia do rascunho**, no alto da tela. Cada linha mostra o valor publicado e o novo, e um aviso diz quantos eventos já marcados ficam como estão.
+3. Clique em **Publicar versão N**. A nova versão vale para os eventos marcados daí em diante. Para desistir, use **Descartar rascunho**.
+
+Na tela do evento incentivado aparece a versão da regra que ele segue. Se a regra já tiver uma versão mais nova, a tela avisa e mantém o evento na versão em que ele foi marcado.
 
 ![Regra da Lei Rouanet](../imagens/aplicacao/APP-134-regra-lei-rouanet.png)
 

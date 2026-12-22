@@ -77,6 +77,7 @@ class Clientes(Pago):
 
     def test_corrigir_nome_com_motivo_ate_o_checkin(self):
         ing = Ingresso.objects.filter(item__pedido=self.pedido).order_by("pk").first()
+        nome_antes = ing.participante_nome  # a ordem de emissão não acompanha a ordem dos participantes
         self.assertContains(self.client.get(self.url, {"corrigir": ing.pk}), "Nome correto")
         r = self.client.post(self.url, {"acao": "corrigir-nome", "alvo": ing.pk, "nome": "Ana Clara Souza", "motivo": ""})
         self.assertContains(r, "Informe o motivo da correção.")
@@ -86,7 +87,7 @@ class Clientes(Pago):
         ing.refresh_from_db()
         self.assertEqual((ing.participante_nome, ing.item.participante_nome), ("Ana Clara Souza", "Ana Clara Souza"))
         log = RegistroAuditoria.objects.get(acao="cliente.corrigir_nome")
-        self.assertEqual((log.antes["nome"], log.motivo), ("Participante 1", "Nome digitado errado"))
+        self.assertEqual((log.antes["nome"], log.motivo), (nome_antes, "Nome digitado errado"))
         Ingresso.objects.filter(pk=ing.pk).update(situacao="usado")
         r = self.client.post(self.url, {"acao": "corrigir-nome", "alvo": ing.pk, "nome": "Outra", "motivo": "x"}, follow=True)
         self.assertContains(r, "só pode ser corrigido até o check-in")

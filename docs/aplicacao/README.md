@@ -643,6 +643,13 @@ Taxas do Pix e do cartão ficam no extrato do banco: o sistema mostra o que os c
 
 **Regras de incentivo** ([HU-190](../planejamento/historias/EP16-incentivo-a-cultura/HU-190-regras-de-incentivo.md)). Em `Configurações › Regras de incentivo` (só Administrador), cada lei tem os percentuais, tetos e obrigações: preço médio do inteiro, valor por pessoa, meia de estudante mínima, ações formativas, prazo da prestação de contas, guarda dos dados, texto padrão de crédito, classificação em destaque, as cotas do plano (nome, gratuita ou com preço máximo, mínimo ou máximo em %, para onde vai a sobra) e as marcas obrigatórias (onde aparecem). A **Lei Rouanet** vem pré-carregada e editável, com o aviso para conferir os valores no texto oficial. As imagens oficiais das marcas são enviadas pelo administrador; enquanto faltarem, o checklist avisa.
 
+**Rascunho, prévia, publicação e histórico** (plano de UX, B8, 22/12/2026). Uma regra nova é criada já como versão 1, com `Salvar e publicar`.
+- Numa regra que já existe, `Salvar rascunho` guarda a edição sem mudar a versão publicada. Uma marca nova enviada no rascunho também fica fora da versão publicada.
+- A **Prévia do rascunho** mostra cada campo, cota e marca que muda (versão publicada × rascunho). Também diz quantos eventos já marcados continuam com a versão em que foram marcados.
+- `Publicar versão N` cria a versão seguinte, que vale para os eventos marcados a partir dali. `Descartar rascunho` volta ao que está publicado.
+- A lista mostra a versão e o selo **Rascunho**. O evento incentivado mostra a versão que segue e avisa quando a regra já tem uma mais nova.
+- O **Histórico da regra** registra criar, salvar rascunho, publicar, descartar, ativar e inativar, com os campos mudados.
+
 <img src="../imagens/aplicacao/APP-133-regras-de-incentivo.png" alt="Regras de incentivo" width="640">
 
 <img src="../imagens/aplicacao/APP-134-regra-lei-rouanet.png" alt="Regra da Lei Rouanet" width="640">
