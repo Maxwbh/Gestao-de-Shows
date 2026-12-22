@@ -170,6 +170,8 @@ Primeiras versões com templates Django, HTML semântico, tokens da M&S e HTMX o
 
 ## Próximos testes com usuários
 
+O roteiro completo, com as tarefas de perfis somados, cupom por ingresso e bilheteria, está em [validação com pessoas](validacao-com-pessoas.md).
+
 1. Produtor cria evento, corrige uma pendência pelo checklist e retoma o rascunho.
 2. Administrador cadastra um kit com desconto a definir, vê a venda de ingressos bloqueada e define o desconto para liberá-la.
 3. Comprador compra o kit e, depois, um ingresso com o cupom.

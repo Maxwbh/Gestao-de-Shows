@@ -66,4 +66,4 @@ Execução de referência: 708 testes. Depois do lote A: **718 testes, OK**. Dep
 
 ## Validação com pessoas
 
-**Pendente.** A rodada com 3 a 5 produtores, um administrador, compradores e a equipe de entrada ainda não ocorreu. Os itens acima foram verificados por testes automatizados e no navegador com dados fictícios, não por uso real.
+**Pendente.** A rodada com 3 a 5 produtores, um administrador, compradores e a equipe de entrada ainda não ocorreu. Os itens acima foram verificados por testes automatizados e no navegador com dados fictícios, não por uso real. Roteiro pronto (22/12/2026): [validação com pessoas](validacao-com-pessoas.md), com participantes, cuidados com dados, condução, tarefas por perfil, medidas e a tabela de resultados.
