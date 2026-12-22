@@ -76,7 +76,9 @@ Exemplo: CNPJ `12.345.678/0001-95`, nome fantasia "Expressar Sete Lagoas", telef
 3. Informe as credenciais do banco: client ID, client secret e o certificado (`.crt` + `.key`, ou `.pfx` + senha). Elas vão uma única vez ao serviço de cobrança; depois, os campos ficam em branco.
 4. Escolha os meios para **kits** e para **ingressos** (pelo menos um em cada). No cartão, defina as parcelas e o "sem juros até".
 5. Confira os dados, informe sua senha e clique em **Salvar**.
-6. Clique em `Testar conexão`: o sistema cria e cancela um Pix de R$ 0,01. A situação deve ficar **Conectada**.
+6. Em **Testar conexão** (abaixo do formulário), clique no botão: o sistema cria e cancela um Pix de R$ 0,01 com os dados **salvos**. A situação deve ficar **Conectada**. Se houver mudanças não salvas no formulário, o primeiro clique avisa.
+
+O topo da tela resume o que está salvo: **ambiente** (Sandbox não recebe dinheiro de verdade), banco, situação, validade do certificado e data do último teste. A linha **Próximo passo** diz o que fazer, por exemplo conferir credenciais depois de uma recusa ou repetir o teste quando o último tiver mais de 30 dias.
 
 ![Conta de recebimento conectada](../imagens/aplicacao/APP-41-conta-de-recebimento.png)
 

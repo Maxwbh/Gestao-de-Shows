@@ -152,7 +152,7 @@ def basico(request, pk=None):
             if evento:
                 servicos.atualizar_basico(evento, **dados)
             else:
-                evento = servicos.criar_evento(request.user, **dados)
+                evento, _ = servicos.criar_ou_retomar(request.user, request.POST.get("rascunho_chave"), **dados)
             textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdecimal()}
             imagens.salvar_textos(evento, textos)
             arquivos = request.FILES.getlist("imagens")
@@ -188,6 +188,8 @@ def basico(request, pk=None):
         "eventos/assistente_basico.html",
         {"evento": evento, "dados": dados, "erros": erros, "classificacoes": Evento.Classificacao.choices,
          "imagens": lista_imagens, "recusadas": recusadas, "maximo": imagens.MAXIMO, "revisao": revisao,
+         # Evento novo: uma chave por formulário, para o reenvio não criar outro evento (C1).
+         "rascunho_chave": servicos.chave_rascunho(request.POST.get("rascunho_chave")) or uuid4().hex,
          **_passos(1, evento)},
     )
 
@@ -215,7 +217,7 @@ def _autosalvar_basico(request, evento, dados):
     if evento:
         servicos.atualizar_basico(evento, **dados)
     else:
-        evento = servicos.criar_evento(request.user, **dados)
+        evento, _ = servicos.criar_ou_retomar(request.user, request.POST.get("rascunho_chave"), **dados)
     textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdecimal()}
     imagens.salvar_textos(evento, textos)
     return JsonResponse({"ok": True, "hora": timezone.localtime().strftime("%H:%M"),

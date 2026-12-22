@@ -119,6 +119,26 @@ class Adiar(ComPedido):
         self.assertIn(f"DTSTART:{self.sessao.inicio.astimezone(UTC).strftime('%Y%m%dT%H%M%SZ')}", ics)
         self.assertTrue(RegistroAuditoria.objects.filter(acao="evento.adiar").exists())
 
+    def test_segunda_confirmacao_do_mesmo_adiamento_nao_repete_efeitos(self):
+        """Plano de UX, C6: duas confirmações validadas antes de gravar geram um só adiamento."""
+        cupom = Cupom.objects.create(codigo="ANTES2", origem="promocional", tipo_desconto="percentual", valor_desconto=10,
+                                     valido_ate=timezone.now() + timedelta(days=50))
+        cupom.eventos.add(self.e)
+        agora = timezone.now()
+        sessoes = st.sessoes_adiaveis(self.e, agora)
+        leitura = st.ler_adiamento({f"nova-{self.sessao.pk}": self.nova(), "motivo": "Reforma do auditório", "prazo": "30",
+                                    "estender": "1"}, sessoes)
+        primeira, _ = st.validar_adiamento(self.e, sessoes, leitura, agora)
+        segunda, _ = st.validar_adiamento(self.e, st.sessoes_adiaveis(self.e, agora), leitura, agora)
+        st.adiar(self.e, primeira, self.adm, agora)
+        cupom.refresh_from_db()
+        validade = cupom.valido_ate
+        with self.assertRaisesMessage(st.MudancaRecusada, "Este adiamento já foi registrado"):
+            st.adiar(self.e, segunda, self.adm, agora)
+        self.assertEqual(Adiamento.objects.count(), 1)
+        cupom.refresh_from_db()
+        self.assertEqual(cupom.valido_ate, validade)
+
     def test_validacoes(self):
         self.como_adm()
         r = self.adiar(confirmar=False, **{f"nova-{self.sessao.pk}": datas.exibir(self.sessao.inicio, self.e.fuso_horario),

@@ -550,8 +550,10 @@ def fila(filtro, origem="", q="", evento=None):
     return qs
 
 
-def contagens():
-    return {chave: Reembolso.objects.filter(cond).count() for chave, (_, cond) in FILTROS.items() if chave != "todos"}
+def contagens(base=None):
+    """Quantos há em cada aba, no mesmo recorte da lista (eventos visíveis, evento, origem e busca)."""
+    base = Reembolso.objects.all() if base is None else base
+    return {chave: base.filter(cond).count() for chave, (_, cond) in FILTROS.items() if chave != "todos"}
 
 
 def valor_pendente():

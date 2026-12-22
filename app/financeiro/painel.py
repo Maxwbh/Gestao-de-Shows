@@ -31,6 +31,8 @@ SITUACAO_PEDIDO = {P.AGUARDANDO_PAGAMENTO: "Aguardando pagamento", P.CONFIRMADO:
                    "Parcialmente reembolsado", P.REEMBOLSADO: "Reembolsado"}
 
 
+# Filtro de situação da lista e do CSV de Recebimentos (plano de UX, E1).
+SITUACOES_FILTRO = ["Pago", "Aguardando pagamento", "Reembolso pendente", "Parcialmente reembolsado", "Reembolsado"]
 SELOS = {"Pago": "pago", "Aguardando pagamento": "aguardando", "Reembolso pendente": "pendente"}
 
 
@@ -224,8 +226,10 @@ def resultado(evento, periodo):
 
 # --- Recebimentos por pedido (HU-081) ---
 
-def pedidos(evento, periodo):
-    """Uma linha por pedido com itens do evento: pagos e aguardando pagamento, mais recentes primeiro."""
+def pedidos(evento, periodo, situacao=""):
+    """Uma linha por pedido com itens do evento: pagos e aguardando pagamento, mais recentes primeiro.
+
+    situacao: um rótulo de SITUACOES_FILTRO (vazio = todas). Vale para a tela e para o CSV."""
     from .reembolsos import ABERTOS
 
     linhas = OrderedDict()
@@ -253,6 +257,8 @@ def pedidos(evento, periodo):
         li["pago_em_txt"] = datas.exibir(li["pago_em"], evento.fuso_horario) if pago else "—"
         li["pago_em_data"] = datas.exibir_data(li["pago_em"], evento.fuso_horario) if pago else "—"
         li["selo"] = SELOS.get(li["situacao"], "reembolsado")
+    if situacao in SITUACOES_FILTRO:
+        saida = [li for li in saida if li["situacao"] == situacao]
     return saida
 
 

@@ -1,4 +1,6 @@
 """Bilheteria: lista de sessões, venda presencial e desfazer venda (HU-085). Funciona sem JS."""
+import uuid
+
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -27,22 +29,27 @@ def vender(request, pk):
         leitura = sv.ler(request.POST, linhas)
         if not leitura.erros:
             try:
-                pedido = sv.vender(sessao, leitura, request.user, agora)
+                pedido = sv.vender(sessao, leitura, request.user, agora, chave=request.POST.get("chave", ""))
             except sv.VendaRecusada as erro:
                 leitura.erros["itens"] = str(erro)
             else:
+                if pedido.repetida:
+                    messages.info(request, f"A venda #{pedido.numero} já estava registrada: o segundo envio não criou outra venda.")
+                    return redirect("bilheteria:vender", pk=sessao.pk)
                 n = leitura.quantidade
                 extra = f" Os ingressos vão para {leitura.email}." if leitura.email else ""
                 meio = f" em {sv.MEIOS[pedido.meio_pagamento].lower()}" if pedido.meio_pagamento else ""
                 messages.success(request, f"Venda #{pedido.numero} registrada: {n} ingresso{'s' if n > 1 else ''}, "
                                           f"{sv.brl(pedido.total)}{meio}. Entrada liberada.{extra}")
                 return redirect("bilheteria:vender", pk=sessao.pk)
-    vendas = sv.vendas(sessao)
+    vendas = sv.vendas(sessao, request.user)
     for p in vendas["lista"]:
         p.pode_desfazer = sv.pode_desfazer(p, request.user, agora)
     return render(request, "bilheteria/vender.html", {
         "sessao": sessao, "evento": sessao.evento_local.evento, "linhas": linhas, "d": leitura, "meios": sv.MEIOS,
-        "vendas": vendas, "total_txt": sv.brl(leitura.total) if leitura.itens else ""})
+        "vendas": vendas, "total_txt": sv.brl(leitura.total) if leitura.itens else "",
+        # Uma chave por formulário: repetir o envio não registra outra venda (E4).
+        "chave": sv.chave_valida(request.POST.get("chave", "")) or uuid.uuid4().hex})
 
 
 @exige("bilheteria")

@@ -43,9 +43,12 @@ A lista mostra só as sessões que ainda não acabaram. A venda vai até o fim d
 1. Informe a quantidade de cada ingresso (até 50 por venda). Os ingressos ocultos também aparecem aqui.
 2. Com meia-entrada, confira o documento e marque `Conferi o documento da meia-entrada`.
 3. Escolha como a pessoa pagou: **dinheiro**, **cartão na maquininha** ou **Pix na maquininha**.
-4. Receba o valor **antes** de registrar.
-5. Se a pessoa quiser os ingressos por e-mail, informe nome e e-mail (opcional).
-6. Clique em `Registrar venda e liberar entrada`.
+4. Confira o **Total a receber**, que aparece assim que você informa as quantidades. Em dinheiro, digite o valor recebido para ver o troco (o valor não é gravado).
+5. Receba o valor **antes** de registrar.
+6. Se a pessoa quiser os ingressos por e-mail, informe nome e e-mail (opcional).
+7. Clique em `Registrar venda e liberar entrada`. Registrar a venda **já libera a entrada**: os ingressos saem como usados nesta sessão.
+
+Clicou duas vezes ou a internet caiu no meio? O botão fica em "Registrando…" e o sistema não registra a mesma venda de novo: se o envio se repetir, a tela avisa que a venda já estava registrada.
 
 Exemplo na Mostra de Dança: 2 Inteiras de R$ 50,00 em dinheiro = R$ 100,00.
 
@@ -55,7 +58,7 @@ O sistema respeita os lugares e o estoque: se a sessão esgotar, a venda é recu
 
 ## 5. Vendas da sessão
 
-Abaixo do formulário ficam as vendas da sessão, com os totais por meio (dinheiro, cartão, Pix). Use esses totais para conferir o caixa no fim do turno. As vendas também aparecem para o Financeiro em Recebimentos e no borderô.
+Abaixo do formulário ficam as vendas da sessão, com os totais por meio (dinheiro, cartão, Pix), e a linha **Suas vendas aqui**, com as vendas, os ingressos e o valor que você registrou. Use esses totais para conferir o caixa no fim do turno. As vendas também aparecem para o Financeiro em Recebimentos e no borderô.
 
 ## 6. Desfazer uma venda
 

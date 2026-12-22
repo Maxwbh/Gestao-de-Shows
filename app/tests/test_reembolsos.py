@@ -11,7 +11,7 @@ from django.utils import timezone
 from configuracoes.models import RegrasVenda
 from contas.models import MembroEquipe, Perfil, Usuario
 from cupons.models import Cupom, UsoCupom
-from eventos.models import JanelaVenda, Sessao
+from eventos.models import Evento, JanelaVenda, Sessao
 from financeiro import reembolsos as rb
 from financeiro.models import Reembolso
 from ingressos.models import EstoqueSessao
@@ -206,6 +206,22 @@ class PainelDeReembolsos(ComPedidoPago):
         baixar = self.client.get(self.url("comprovante", self.reembolso.pk))
         self.assertEqual(b"".join(baixar.streaming_content), b"%PDF-1.4 estorno")
         self.reembolso.comprovante.delete(save=False)
+
+    def test_contagens_no_mesmo_recorte_da_lista(self):
+        """Plano de UX, E1: as abas contam só o que a pessoa vê e o filtro escolhido."""
+        outro = Evento.objects.get(pk=self.e.pk)
+        outro.pk = outro.id = None
+        outro.nome, outro.slug = "Outro evento", "outro-evento"
+        outro.save()
+        self.assertContains(self.client.get(self.url("reembolsos")), "Pendentes (1)")
+        self.assertContains(self.client.get(self.url("reembolsos") + f"?evento={outro.pk}"), "Pendentes (0)")
+        self.assertContains(self.client.get(self.url("reembolsos") + "?q=ninguem-com-esse-nome"), "Pendentes (0)")
+        restrito = self.equipe(Perfil.PRODUTOR, "restrito@exemplo.test")
+        restrito.membro_equipe.eventos_permitidos.set([outro])
+        self.client.force_login(restrito)
+        tela = self.client.get(self.url("reembolsos"))
+        self.assertContains(tela, "Pendentes (0)")
+        self.assertNotContains(tela, f"#{self.pedido.numero}")
 
     def test_produtor_ve_mas_nao_decide_e_portaria_nao_entra(self):
         self.client.force_login(self.equipe(Perfil.PRODUTOR, "prod@exemplo.test"))

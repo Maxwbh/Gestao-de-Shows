@@ -40,3 +40,20 @@
     }).finally(function () { botao.textContent = botao.textContent.indexOf("link") > -1 ? "Link copiado" : "Código copiado"; });
   });
 })();
+
+// Ação que usa os dados salvos (ex.: Testar conexão): se o formulário de edição mudou, o primeiro clique avisa.
+(function () {
+  document.querySelectorAll("form[data-avisa-pendente]").forEach(function (acao) {
+    var edicao = document.querySelector(acao.dataset.avisaPendente);
+    var aviso = acao.querySelector("[data-aviso-pendente]");
+    if (!edicao || !aviso) return;
+    var inicial = new URLSearchParams(new FormData(edicao)).toString();
+    acao.addEventListener("submit", function (ev) {
+      var agora = new URLSearchParams(new FormData(edicao)).toString();
+      if (agora !== inicial && aviso.hidden) {
+        ev.preventDefault();
+        aviso.hidden = false;
+      }
+    });
+  });
+})();

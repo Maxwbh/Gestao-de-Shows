@@ -3,6 +3,7 @@
 {% block conteudo %}
 <form method="post" enctype="multipart/form-data" novalidate{% if not evento or evento.status == "rascunho" %} data-autosalvar{% if request.method == "POST" %} data-pendente{% endif %}{% endif %}>
   {% csrf_token %}
+  {% if not evento %}<input type="hidden" name="rascunho_chave" value="{{ rascunho_chave }}">{% endif %}
   {% if revisao %}<input type="hidden" name="revisao" value="1">{% endif %}
   {# Enter num campo salva e continua (o primeiro botão do formulário é o padrão). #}
   <button class="oculto" name="acao" value="{% if revisao %}revisao{% else %}proximo{% endif %}" tabindex="-1" aria-hidden="true">Próximo</button>

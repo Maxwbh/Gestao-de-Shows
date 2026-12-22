@@ -40,6 +40,39 @@ def validar_basico(nome):
     return erros
 
 
+def chave_rascunho(texto):
+    """Chave do formulário de um evento novo (uuid em hex); vazia se inválida."""
+    texto = (texto or "").strip().lower()
+    return texto if len(texto) == 32 and all(c in "0123456789abcdef" for c in texto) else ""
+
+
+def criar_ou_retomar(usuario, chave, **dados):
+    """Cria o rascunho uma vez por formulário (plano de UX, C1).
+
+    Se a resposta do primeiro salvamento se perdeu (queda de conexão) ou o botão foi clicado duas vezes,
+    o novo envio com a mesma chave atualiza o evento já criado. Devolve (evento, retomado)."""
+    from django.db import connection, transaction
+
+    from eventos.publicacao import auditar
+    from privacidade.models import RegistroAuditoria
+
+    chave = chave_rascunho(chave)
+    if not chave:
+        return criar_evento(usuario, **dados), False
+    with transaction.atomic():
+        with connection.cursor() as cursor:  # dois envios simultâneos com a mesma chave esperam um pelo outro
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", [int(chave[:15], 16)])
+        registro = RegistroAuditoria.objects.filter(acao="evento.criar", usuario=usuario, depois__chave=chave).first()
+        evento = Evento.objects.filter(pk=registro.objeto_id).first() if registro else None
+        if evento is not None:
+            if evento.status == Evento.Status.RASCUNHO:
+                atualizar_basico(evento, **dados)
+            return evento, True
+        evento = criar_evento(usuario, **dados)
+        auditar(usuario, "evento.criar", evento, {"nome": evento.nome, "chave": chave})
+        return evento, False
+
+
 def criar_evento(usuario, nome, classificacao=Evento.Classificacao.LIVRE, descricao=""):
     """Etapa 1: só o nome é obrigatório para salvar o rascunho (HU-010, HU-140)."""
     from contas.permissoes import liberar_criador

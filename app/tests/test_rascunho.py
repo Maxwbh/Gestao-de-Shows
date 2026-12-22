@@ -27,6 +27,24 @@ class Autosalvar(Base):
         evento.refresh_from_db()
         self.assertEqual((evento.nome, evento.descricao), ("Mostra de Inverno 2027", "Turmas avançadas"))
 
+    def test_resposta_perdida_ou_duplo_envio_nao_cria_outro_evento(self):
+        """Plano de UX, C1: o reenvio com a mesma chave do formulário retoma o rascunho criado."""
+        tela = self.client.get(reverse("eventos:novo")).content.decode()
+        chave = tela.split('name="rascunho_chave" value="')[1][:32]
+        primeira = self.autosalvar(reverse("eventos:novo"), nome="Mostra de Inverno", rascunho_chave=chave).json()
+        # A resposta não chegou: o navegador tenta de novo no mesmo endereço, com o texto já mudado.
+        segunda = self.autosalvar(reverse("eventos:novo"), nome="Mostra de Inverno 2027", rascunho_chave=chave).json()
+        self.assertEqual(primeira["url"], segunda["url"])
+        r = self.client.post(reverse("eventos:novo"), {"nome": "Mostra de Inverno 2027", "classificacao": "L",
+                                                        "rascunho_chave": chave, "acao": "sair"})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(Evento.objects.count(), 1)
+        self.assertEqual(Evento.objects.get().nome, "Mostra de Inverno 2027")
+        # Outro formulário (outra chave) é outro evento.
+        self.assertNotIn(chave, self.client.get(reverse("eventos:novo")).content.decode())
+        self.autosalvar(reverse("eventos:novo"), nome="Gala", rascunho_chave="0" * 32)
+        self.assertEqual(Evento.objects.count(), 2)
+
     def test_sem_nome_nao_salva_e_diz_o_motivo(self):
         r = self.autosalvar(reverse("eventos:novo"), nome="  ")
         self.assertEqual(r.status_code, 422)

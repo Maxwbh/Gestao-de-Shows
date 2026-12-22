@@ -870,3 +870,10 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
   .tabela-equipe tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--ms-linha); }
   .tabela-equipe td { display: block; border: 0; padding: 0; overflow-wrap: anywhere; }
 }
+.bilheteria-total[hidden], .troco[hidden] { display: none; }
+/* Conta de recebimento (B6): resumo do que está salvo */
+.resumo-conta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; padding: 16px; border: 1px solid var(--ms-linha); border-radius: 12px; background: var(--ms-branco); }
+.resumo-conta dt { font-size: .85rem; color: var(--ms-apoio); }
+.resumo-conta dd { margin: 2px 0 0; font-weight: 600; }
+.selo-ambiente-sandbox { background: #FEF3E2; color: #8A5300; }
+.selo-ambiente-producao { background: #E7F6EF; color: var(--ms-sucesso); }

@@ -26,9 +26,19 @@
     <input type="text" inputmode="numeric" data-mascara="data" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" id="ate" name="ate" value="{{ form.ate }}" {% if erros.ate %}aria-invalid="true" aria-describedby="ate-erro"{% endif %}>
     {% if erros.ate %}<p class="erro" id="ate-erro">{{ erros.ate }}</p>{% endif %}
   </div>
+  {% if aba == "resultado" %}
+  <div class="campo">
+    <label for="situacao">Situação do pedido</label>
+    <select id="situacao" name="situacao" aria-describedby="situacao-ajuda">
+      <option value="">Todas</option>
+      {% for s in situacoes %}<option value="{{ s }}" {% if s == form.situacao %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+    <p class="apoio" id="situacao-ajuda">Vale para a lista e o CSV; os totais seguem o período.</p>
+  </div>
+  {% endif %}
   <div class="campo-botoes">
     <button class="botao-secundario">Ver</button>
-    {% if form.de or form.ate %}<a href="?evento={{ evento.pk }}&aba={{ aba }}">Desde a abertura</a>{% endif %}
+    {% if form.de or form.ate or form.situacao %}<a href="?evento={{ evento.pk }}&aba={{ aba }}">Limpar filtros</a>{% endif %}
   </div>
 </form>
 
@@ -38,7 +48,7 @@
   <a href="{% url 'eventos:participantes' evento.pk %}">Participantes</a>
   <a href="{% url 'eventos:bordero' evento.pk %}">Borderô</a>
 </nav>
-<p class="apoio">Período: {{ periodo.texto }}.</p>
+<p class="apoio">Período: {{ periodo.texto }}.{% if form.situacao %} Situação: {{ form.situacao }}.{% endif %} O borderô é por sessão e não usa o período.</p>
 
 {% if aba == "resultado" %}
 <div class="indicadores indicadores-financeiro">
@@ -66,7 +76,7 @@
 
 <div class="cabecalho">
   <h2>Recebimentos por pedido</h2>
-  {% if pode_exportar and pagina.paginator.count %}<a class="botao-secundario" href="?{{ consulta }}&exportar=pedidos">Exportar CSV</a>{% endif %}
+  {% if pode_exportar and pagina.paginator.count %}<a class="botao-secundario" href="?{{ consulta }}&exportar=pedidos">Exportar CSV ({{ pagina.paginator.count }} pedido{{ pagina.paginator.count|pluralize }})</a>{% endif %}
 </div>
 {% if pagina.paginator.count %}
 <div class="tabela-rolagem">

@@ -267,6 +267,28 @@ def testar(usuario, agora=None):
     return conta, erro
 
 
+REPETIR_TESTE_DIAS = 30
+
+
+def orientacao(conta, hoje=None):
+    """O que fazer agora, a partir da situação e do último erro (plano de UX, B6)."""
+    if not conta or conta.situacao == ContaRecebimento.Situacao.NAO_CONFIGURADA:
+        return "Preencha o banco, a conta e as credenciais, salve e depois teste a conexão."
+    if conta.situacao == ContaRecebimento.Situacao.NAO_TESTADA:
+        return "Dados novos ou alterados: clique em Testar conexão."
+    erro = (conta.ultimo_erro or "").lower()
+    if conta.situacao == ContaRecebimento.Situacao.COM_ERRO:
+        if "certificado" in erro:
+            return "Envie o certificado novo em Credenciais, salve e teste de novo."
+        if "recusou" in erro:
+            return "Confira client ID, client secret, certificado e ambiente com o banco, salve e teste de novo."
+        return "A Cobranca-API não respondeu. Tente o teste de novo em alguns minutos."
+    hoje = hoje or timezone.localdate()
+    if conta.testado_em and (hoje - timezone.localdate(conta.testado_em)).days > REPETIR_TESTE_DIAS:
+        return f"O último teste tem mais de {REPETIR_TESTE_DIAS} dias: repita antes de abrir uma venda."
+    return ""
+
+
 def certificado(conta, hoje=None):
     """Linha do certificado e se ele pede atenção (vence em até 30 dias ou já venceu)."""
     if not conta or not conta.certificado_valido_ate:

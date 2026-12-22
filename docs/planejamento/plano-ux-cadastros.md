@@ -4,7 +4,7 @@ Plano recebido em 21/12/2026, sobre a revisão `f5d18e8` de `planejamento`. Uma 
 
 A classificação inicial dos lotes B a E veio da leitura do código e dos testes; cada item corrigido traz o teste novo. Telas no navegador foram conferidas nos itens marcados com "navegador".
 
-Execução de referência: 708 testes. Depois do lote A: **718 testes, OK** (PostgreSQL 16, suíte completa).
+Execução de referência: 708 testes. Depois do lote A: **718 testes, OK**. Depois das correções P0: **725 testes, OK** (PostgreSQL 16, suíte completa).
 
 ## Lote A — Equipe e perfis
 
@@ -24,7 +24,7 @@ Execução de referência: 708 testes. Depois do lote A: **718 testes, OK** (Pos
 | B3 · P1 | Parcial | CNPJ duplicado não é verificado (nem entre inativas); mudança de situação sem explicação nem auditoria. Busca sem acento, responsável e CNPJ formatado: atendidos. |
 | B4 · P1 | Parcial | **Restaurar texto padrão e Excluir modelo sem confirmação** (perda de texto); variável inválida não aponta o trecho e `{Nome}` passa. |
 | B5 · P1 | Parcial | Sem grupos de identificação e contato público, sem indicação do que vai para a página do evento e sem prévia. Digitação manual na falha da consulta: atendida. |
-| B6 · P0 | Parcial | Credenciais protegidas e volta a "Não testada": atendidos. Falta evidenciar ambiente e banco no resumo, validade do certificado em todos os estados e aviso de edições não salvas ao Testar conexão. |
+| B6 · P0 | **Atendido** | Resumo do que está salvo: ambiente (Sandbox avisa que não recebe dinheiro de verdade), banco, situação, certificado e último teste, em qualquer estado. **Próximo passo** conforme a situação e o erro (credencial recusada, certificado vencido, API fora do ar, teste com mais de 30 dias). Testar conexão em formulário próprio, sobre os dados salvos, com aviso de mudanças não salvas. Credenciais protegidas e volta a "Não testada" preservadas. Teste: `test_conta_recebimento.test_resumo_proximo_passo_e_teste_em_formulario_proprio`; navegador 1280 px. |
 | B7 · P1 | **Bloqueado (decisão)** | Reembolso, arrependimento e correção leem a regra atual, não a do pedido, mas a tela diz "valem para os pedidos novos". Congelar por pedido muda prazo e política comercial. |
 | B8 · P1 | Parcial | Versão aceita só no banco; regra de incentivo sem rascunho e histórico; certificado Apple vencido ainda conta como pronto. |
 
@@ -32,12 +32,12 @@ Execução de referência: 708 testes. Depois do lote A: **718 testes, OK** (Pos
 
 | ID | Situação | Lacuna encontrada (resumo) |
 |---|---|---|
-| C1 · P0 | Parcial | Se a resposta do primeiro salvamento se perde, "Tentar novamente" cria outro evento. |
+| C1 · P0 | **Atendido** | Chave por formulário de evento novo: o reenvio (resposta perdida, "Tentar novamente", duplo envio sem JavaScript) retoma o mesmo rascunho com o texto mais novo; envios simultâneos esperam um pelo outro (trava no banco). A criação passa a ir para a auditoria. Teste: `test_rascunho.test_resposta_perdida_ou_duplo_envio_nao_cria_outro_evento`. |
 | C2 · P1 | Atendido | — |
 | C3 · P0 | Atendido | — |
 | C4 · P1 | Atendido | — |
 | C5 · P1 | Parcial | Exportar CSV não diz o alcance; Reservados sem número próprio. |
-| C6 · P0 | Parcial | Adiar sem trava: duas confirmações simultâneas duplicam e-mail e extensão de cupons. |
+| C6 · P0 | **Atendido** | Adiar trava o evento e as sessões e confere as datas dentro da transação: a segunda confirmação é recusada ("já foi registrado") sem outro e-mail nem nova extensão de cupons. Cancelar já era protegido. Teste: `test_situacao_evento.test_segunda_confirmacao_do_mesmo_adiamento_nao_repete_efeitos`. |
 
 ## Lote D — Comprador e checkout
 
@@ -54,10 +54,10 @@ Execução de referência: 708 testes. Depois do lote A: **718 testes, OK** (Pos
 
 | ID | Situação | Lacuna encontrada (resumo) |
 |---|---|---|
-| E1 · P0 | Parcial | Contagens das abas de reembolso ignoram o filtro e os eventos permitidos; Recebimentos sem filtro de situação. |
+| E1 · P0 | **Atendido** | Abas de reembolso contam no mesmo recorte da lista (eventos permitidos, evento, origem, busca). Recebimentos filtra a lista e o CSV por situação, o botão diz quantos pedidos exporta e a auditoria registra o filtro; a tela diz que o borderô é por sessão. Decisão separada por perfil preservada. Testes: `test_reembolsos.test_contagens_no_mesmo_recorte_da_lista`, `test_recebimentos.test_aguardando_pagamento_aparece_na_lista`. |
 | E2 · P1 | Parcial | Chargebacks sem motivo e ação pendente na lista; conciliação sem origem e responsável. |
 | E3 · P0 | Atendido | Falta um teste de concorrência real (a unicidade está no banco). |
-| E4 · P0 | Parcial | **Duplo clique registra duas vendas**; total não aparece antes de registrar; sem totais por turno. |
+| E4 · P0 | **Atendido** | Chave por formulário gravada na entrada (única no banco): repetir o envio devolve a mesma venda com aviso. Botão "Registrando…" bloqueia o segundo clique. Total a receber ao vivo, troco do dinheiro (não gravado), texto explícito de que registrar libera a entrada, **Suas vendas aqui** por operador. Testes: `test_bilheteria.PlanoUxBilheteria` (3); navegador 390 px com duplo clique real. |
 
 ## Decisões de negócio pendentes
 

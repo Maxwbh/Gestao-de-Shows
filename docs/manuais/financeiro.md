@@ -52,7 +52,9 @@ Escolha o evento e, se quiser, o período (dd/mm/aaaa). Os cartões mostram:
 
 Abaixo, os valores **por meio de pagamento** (Pix, cartão, Bilheteria: dinheiro, cartão ou Pix na maquininha) e **por tipo de ingresso**.
 
-A lista **Recebimentos por pedido** traz o CPF completo (para a prestação de contas da Lei Rouanet). `Exportar CSV` abre no Excel e fica na auditoria.
+A lista **Recebimentos por pedido** traz o CPF completo (para a prestação de contas da Lei Rouanet). Em **Situação do pedido**, filtre Pago, Aguardando pagamento, Reembolso pendente, Parcialmente reembolsado ou Reembolsado: o filtro vale para a lista e para o CSV, e os cartões de totais seguem o período. O botão diz quantos pedidos vão no arquivo, por exemplo `Exportar CSV (12 pedidos)`. O CSV abre no Excel e fica na auditoria. O borderô é por sessão e não usa o período.
+
+Nas abas de **Reembolsos**, os números entre parênteses contam só o que você vê: os eventos liberados para o seu perfil, o evento escolhido e a busca.
 
 Exemplo, na Mostra de Dança: 7 ingressos, receita bruta R$ 325,00; Pix R$ 50,00, cartão R$ 125,00, bilheteria em dinheiro R$ 100,00 e Pix na maquininha R$ 50,00.
 
