@@ -183,7 +183,8 @@ class ItemPedido(ModeloBase):
     conta_no_maximo_meias = models.BooleanField(default=False, help_text="Cópia da regra no momento da compra")
     participante_nome = models.CharField(max_length=150, blank=True)
     participante_email = models.EmailField(blank=True)
-    sem_cupom = models.BooleanField(default=False, help_text="O comprador tirou o cupom deste ingresso: não recebe código automaticamente (D3)")
+    sem_cupom = models.BooleanField(
+        default=False, help_text="O comprador tirou o cupom deste ingresso: não recebe código automaticamente (D3)")
     # Kit.
     kit = models.ForeignKey("kits.Kit", on_delete=models.PROTECT, null=True, blank=True, related_name="vendas")
     # Valores da unidade (preço no momento da compra, HU-161).
