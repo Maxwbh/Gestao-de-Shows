@@ -8,7 +8,8 @@ Parte dos dados fictícios (`dados_demo`) e ajusta o que as tarefas pedem:
 - Festival publicado, com o Kit Expressar e as vendas de kits e de ingressos abertas, e dois pedidos pagos (FI1).
 - Bruno e Eva na Portaria só da Mostra; Caio na Portaria e na Bilheteria só da Mostra (AD2, AD4, BI1).
 - Sessão do Administrador: sem a Marina, que é a tarefa AD1.
-- Sessão do Produtor: venda de ingressos do Festival fechada, para o kit com desconto a definir (PR3).
+- Sessão do Produtor: venda de ingressos do Festival fechada, para o kit com desconto a definir (PR3), e o Kit
+  Expressar já vendido, para só o nome mudar (PR7).
 - Sessão da Portaria: três ingressos na 1ª sessão da Mostra (válido, meia e já usado) e um para buscar pelo nome,
   com os QR em `cartoes-portaria.html` na pasta de saída, para imprimir (PO1, PO2, PO3).
 - Participante: código (P1, P2…), e-mail e CPF fictícios para o cadastro do comprador, sem dado real.
@@ -101,6 +102,9 @@ class Command(BaseCommand):
                 # PR3: o desconto "a definir" só cabe enquanto a venda de ingressos do evento não abriu.
                 JanelaVenda.objects.filter(evento=festival, tipo=JanelaVenda.Tipo.INGRESSOS).update(
                     estado_manual=JanelaVenda.Manual.FECHADA)
+                # PR7: o Kit Expressar já vendido (emitido sem cobrança para a Maria), para só o nome mudar.
+                kit = festival.kits.get(nome="Kit Expressar")
+                kits.emitir_sem_cobranca(kit, Usuario.objects.get(email="maria@exemplo.test"), ana, timezone.now())
             cartoes = ingressos_da_portaria(mostra) if o["sessao"] == "portaria" else []
         if cartoes:
             destino = Path(o["saida"])

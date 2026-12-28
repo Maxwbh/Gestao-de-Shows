@@ -37,7 +37,7 @@ Ninguém da equipe de desenvolvimento participa como usuário. Uma pessoa conduz
   |---|---|---|
   | Todas | — | Festival publicado com o Kit Expressar e as vendas de kits e ingressos abertas; dois pedidos pagos da Maria; Bruno e Eva na Portaria só da Mostra; Caio na Portaria e na Bilheteria só da Mostra |
   | administrador | Ana | Sem a Marina (ela é a AD1) |
-  | produtor | Paulo | Venda de ingressos do Festival fechada, para caber o desconto a definir da PR3 |
+  | produtor | Paulo | Venda de ingressos do Festival fechada, para caber o desconto a definir da PR3; o Kit Expressar já vendido para a Maria (PR7) |
   | financeiro | Marina (Financeiro + Portaria da Mostra) | Base comum (FI4 usa a Portaria da Marina) |
   | comprador | Cadastro novo | E-mail `p4@validacao.test` e um CPF fictício válido; o link de confirmação sai no terminal do servidor |
   | portaria | Bruno; Caio na Bilheteria | Pedido da Joana na 1ª sessão da Mostra (válido, meia, um já usado há 12 min e um para buscar pelo nome) e `cartoes-portaria.html` com os QR para imprimir e o gabarito do facilitador |
@@ -67,6 +67,9 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 | AD3 | "A Fabiana saiu da escola. Ela não pode mais entrar no painel." | Fabiana inativa (depois da confirmação) | Se procura "excluir"; se lê a confirmação; se entende que o histórico fica |
 | AD4 | "A Bilheteria do Caio acabou. Ele continua só na entrada da Mostra." | Caio sem Bilheteria e com Portaria na Mostra | Se entende o aviso "1 permissão revogada" |
 | AD5 | "O Paulo esqueceu a senha. Resolva." | Link enviado ao Paulo | Onde procura; se estranha a mensagem "Link para criar a senha enviado" (o Paulo já tinha senha) |
+| AD6 | "Confira se a escola já pode receber os pagamentos e teste a ligação com o banco." (MS-UX03) | Teste feito e a situação **Conectada**, com a data de hoje | Se lê o resumo antes de abrir as seções; se acha o teste no alto; se abre alguma seção sem precisar |
+| AD7 | "Os compradores dizem que o tempo para pagar o Pix é curto. Dobre esse tempo." (MS-UX05) | Prazo de pagamento salvo com 30 min | Se acha o campo pelo rótulo com a unidade; se abre o ⓘ; se confunde com a reserva do carrinho |
+| AD8 | "Troque a sua senha pela nova que está neste cartão: Palco-Novo-2027." Faça por último. (MS-UX13) | Senha trocada | Onde procura (menu da conta, Usuários, Configurações); se entende que precisa da senha atual |
 
 ### Produtor
 
@@ -77,6 +80,9 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 | PR3 | "No Festival, crie um kit família com 4 ingressos cujo desconto ainda não foi decidido. Depois defina 20% e abra a venda de ingressos." ([HU-162](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md)) | Venda de ingressos do Festival aberta | Se entende por que a venda estava bloqueada ("Não pode abrir: … desconto a definir"); se acha **Resolver pendência** |
 | PR4 | "Crie um cupom de 15% para alunos e depois encontre só os cupons da Mostra." | Cupom salvo; lista filtrada pela Mostra | Uso da pesquisa de evento no filtro |
 | PR5 | "Coloque a Eva para trabalhar também na entrada do Festival." | Eva na equipe de entrada do Festival | Se espera fazer isso no evento (aba Equipe e entradas) ou em Usuários |
+| PR6 | "Na Mostra, crie o Kit Janeiro: R$ 100,00, 20 kits, um cupom de 50% para 4 ingressos, vendido só de 01/01/2027 a 31/01/2027." (MS-UX11; se a rodada for depois de janeiro de 2027, troque pelo mês seguinte, antes da Mostra) | Kit salvo e a mensagem "Venda do kit: 01/01/2027 00:00 a 31/01/2027 23:59" | Se acha **Datas próprias** e as datas que aparecem; se o rótulo "Desconto (%)" basta; se lê o resumo antes de revisar |
+| PR7 | "O Kit Expressar do Festival já foi vendido. Mude o preço dele para R$ 120,00." (MS-UX11) | Diz que o preço não muda e usa Duplicar ou cria outro kit (ou desiste sabendo por quê) | Se lê o aviso de kit com vendas; se procura campos desabilitados; se acha Duplicar |
+| PR8 | "Crie um cupom para famílias: R$ 30,00 de desconto em cada pedido, que valha até 31/01/2027." (MS-UX11) | Cupom R$ por pedido, válido até 31/01/2027 | Se o rótulo do desconto muda e ajuda; se acha a validade em Mais opções; se abre as faixas sem precisar |
 
 ### Financeiro
 
@@ -119,6 +125,7 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 | Erros | Cada caminho errado, voltar sem querer, mensagem de erro vista |
 | Facilidade | Nota de 1 a 7 depois de cada tarefa |
 | Frases | O que a pessoa disse ao travar, palavra por palavra (sem dados pessoais) |
+| Ajuda ⓘ | Se abriu algum ⓘ, qual, e se a resposta bastou; se procurou uma explicação que não estava lá |
 
 **Gravidade de cada problema**
 
@@ -168,4 +175,12 @@ Antes da rodada, cada tarefa foi feita no navegador, na versão atual e com o es
 | PO3 | Parcial | A câmera só aparece em celular com câmera; o navegador automático não tem. Com câmera simulada: modos, leitura, `Ler próximo QR Code`, recarga no modo Câmera, `Digitar o código` e câmera negada funcionam | Experimento UX-014 feito; tarefa reescrita; confirmar em iOS e Android |
 | CO6 | Sim | Com `Escolher os ingressos`, o botão diz "Aplicar em 2 ingressos" e o resultado "Agora 2 de 3 ingressos com desconto · total R$ 130,00", no carrinho e no Pagamento | Experimento UX-017 feito |
 | BI1 | Sim | Total R$ 100,00 e troco R$ 100,00 com R$ 200 recebidos | — |
+| AD6 (MS-UX) | Sim | Com a conta conectada, as seções vêm fechadas com uma linha de resumo e o teste fica logo abaixo do resumo; o teste muda **Último teste** para agora | — |
+| AD7 (MS-UX) | Sim | O rótulo "Prazo de pagamento (min)" basta para achar o campo; ao salvar, a mensagem repetia o aviso fixo da tela ("Valem para os pedidos novos") | **Corrigido:** a mensagem diz só "Regras de venda salvas." |
+| AD8 (MS-UX) | Sim | A senha do primeiro cartão ("Expressar-2027") é recusada por ser parecida com o e-mail da Ana | Cartão com outra senha (Palco-Novo-2027); a recusa aparece junto ao campo |
+| PR6 (MS-UX) | Sim | Sem o prefixo, o kit não salva, e o rótulo não tinha asterisco (nem o preço e a quantidade). Depois de salvar com datas próprias, a mensagem dizia "A venda segue a venda de kits do evento" | **Corrigido:** asterisco nos três campos; a mensagem e o resumo dizem o período escolhido. Tarefa movida para a Mostra (março de 2027): no Festival, que é amanhã, o sistema aceitou um kit vendido em janeiro, depois das sessões (ver decisão pendente abaixo) |
+| PR7 (MS-UX) | Sim | A lista chama o botão do kit vendido de **Ver vendas e nome**; a tela não tem campo de preço e o aviso aponta Duplicar | O `preparar_validacao` emite o Kit Expressar para a Maria na sessão do Produtor |
+| PR8 (MS-UX) | Sim | O rótulo muda para "Desconto (R$ por pedido)"; a validade está em Mais opções. O código sugerido é "CUPOM10-…", com o 10 do valor de exemplo, mesmo num cupom de R$ 30 | Observar se a pessoa troca o código; texto do código sugerido como Baixa |
+
+**Decisão pendente (ensaio de 28/12/2026):** o kit pode ter a venda marcada para depois da última sessão do evento, e o sistema aceita. Limitar o fim da venda do kit à última sessão mexe em prazo de venda; fica para decisão do usuário, sem mudança no sistema.
 

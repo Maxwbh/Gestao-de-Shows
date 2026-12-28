@@ -111,7 +111,8 @@ def editar(request, pk, kit=None):
             valido, erros = sv.validar(evento, f, agora, kit)
             if valido and acao == "salvar":
                 novo = sv.salvar(evento, valido, request.user, kit)
-                messages.success(request, f"{novo.nome} salvo. A venda segue a venda de kits do evento"
+                # A mensagem diz o período escolhido; antes dizia sempre "segue a venda do evento" (ensaio piloto).
+                messages.success(request, f"{novo.nome} salvo. Venda do kit: {sv.texto_venda(f).lower()}"
                                           f"{' (pausado)' if novo.pausado else ''}.")
                 return redirect("eventos:kits", pk=evento.pk)
             if valido:

@@ -89,6 +89,9 @@ class EstadoDasSessoes(TestCase):
         rodar("--sessao", "produtor")
         janela = JanelaVenda.objects.get(evento__nome__startswith="Festival", tipo=JanelaVenda.Tipo.INGRESSOS)
         self.assertEqual(janela.estado_manual, JanelaVenda.Manual.FECHADA)
+        from kits import servicos as kits
+        from kits.models import Kit
+        self.assertTrue(kits.tem_vendas(Kit.objects.get(nome="Kit Expressar")))  # PR7: só o nome muda
 
     def test_comprador_recebe_email_e_cpf_ficticios_livres(self):
         saida = rodar("--sessao", "comprador", "--participante", "P4")

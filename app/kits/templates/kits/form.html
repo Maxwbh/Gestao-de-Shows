@@ -76,17 +76,17 @@
         {% else %}
         <div class="linha-campos">
           <div class="campo campo-qtd-largo">
-            <div class="rotulo-campo"><label for="prefixo">Prefixo dos cupons</label>{% ajuda "ajuda-prefixo" "Prefixo dos cupons" %}Começo dos códigos gerados para cada comprador, por exemplo {{ resumo.codigo }}.{% endajuda %}</div>
+            <div class="rotulo-campo"><label for="prefixo">Prefixo dos cupons *</label>{% ajuda "ajuda-prefixo" "Prefixo dos cupons" %}Começo dos códigos gerados para cada comprador, por exemplo {{ resumo.codigo }}.{% endajuda %}</div>
             <input id="prefixo" name="prefixo" value="{{ f.prefixo }}" maxlength="8" autocapitalize="characters" placeholder="EXPR26" aria-describedby="ajuda-prefixo" {% if erros.prefixo %}aria-invalid="true"{% endif %}>
             {% if erros.prefixo %}<p class="erro">{{ erros.prefixo }}</p>{% endif %}
           </div>
           <div class="campo campo-dinheiro">
-            <label for="preco">Preço do kit (R$)</label>
+            <label for="preco">Preço do kit (R$) *</label>
             <input id="preco" name="preco" value="{{ f.preco }}" inputmode="decimal" placeholder="250,00" {% if erros.preco %}aria-invalid="true"{% endif %}>
             {% if erros.preco %}<p class="erro">{{ erros.preco }}</p>{% endif %}
           </div>
           <div class="campo campo-qtd-largo">
-            <label for="quantidade">Kits à venda</label>
+            <label for="quantidade">Kits à venda *</label>
             <input id="quantidade" name="quantidade" value="{{ f.quantidade }}" inputmode="numeric" {% if erros.quantidade %}aria-invalid="true"{% endif %}>
             {% if erros.quantidade %}<p class="erro">{{ erros.quantidade }}</p>{% endif %}
           </div>

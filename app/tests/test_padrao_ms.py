@@ -222,3 +222,17 @@ class Catalogo(Base):
             self.assertContains(r, f'id="{secao}"')
         self.client.force_login(membro("fin@expressar.test", Perfil.FINANCEIRO))
         self.assertEqual(self.client.get(reverse("configuracoes:componentes")).status_code, 403)
+
+
+class MensagemDoKit(ComKits):
+    """Ensaio piloto: ao salvar, a mensagem diz o período escolhido, e não sempre "segue a venda do evento"."""
+
+    def test_mensagem_e_resumo_com_o_periodo_escolhido(self):
+        r, _ = self.criar(venda="datas", venda_inicio="01/01/2027 00:00", venda_fim="31/01/2027 23:59")
+        self.assertContains(r, "Venda do kit: 01/01/2027 00:00 a 31/01/2027 23:59.")
+        r, _ = self.criar(nome="Kit Dois", prefixo="dois26", venda="evento")
+        self.assertContains(r, "Kit Dois salvo. Venda do kit: segue a venda de kits do evento.")
+        f = kits_sv.formulario_do_post({**FORM, "venda": "datas", "venda_inicio": "01/01/2027 00:00"})
+        self.assertEqual(kits_sv.texto_venda(f), "A partir de 01/01/2027 00:00")
+        f = kits_sv.formulario_do_post({**FORM, "venda": "datas", "venda_fim": "31/01/2027 23:59"})
+        self.assertEqual(kits_sv.texto_venda(f), "Até 31/01/2027 23:59")
