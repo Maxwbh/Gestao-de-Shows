@@ -91,16 +91,25 @@ def carrinho(request):
                 request.session["codigo_cupom"] = codigo
                 return _login(request, "cupom", reverse("pedidos:carrinho"))
             # O erro do cupom aparece junto do campo, no resumo, com o código digitado (revisão de UX, lote 4).
+            padrao = [str(i.pk) for i in c.itens.filter(codigo_cupom="", sem_cupom=False)]
+            escolhidos = None if item_pk else _escolhidos(request, padrao)
             if not codigo:
                 request.session["cupom_erro"] = ["", "Informe o código do cupom."]
+            elif escolhidos == []:
+                request.session["cupom_erro"] = [codigo, "Marque pelo menos um ingresso para receber o cupom."]
             else:
-                n, motivo = cart.aplicar_codigo(c, codigo, request.user, agora, item_pk=item_pk)
+                if escolhidos:
+                    n, motivo = _aplicar_em_varios(lambda pk: cart.aplicar_codigo(c, codigo, request.user, agora, item_pk=pk),
+                                                   escolhidos)
+                else:
+                    n, motivo = cart.aplicar_codigo(c, codigo, request.user, agora, item_pk=item_pk)
                 if motivo:
                     request.session["cupom_erro"] = [codigo, f"{motivo}.", item_pk or ""]
                 elif item_pk:
                     messages.success(request, f"Cupom {codigo.upper()} aplicado neste ingresso.")
                 else:
-                    messages.success(request, f"Cupom {codigo.upper()} aplicado a {n} ingresso{'s' if n > 1 else ''}.")
+                    r = cart.resumo(c, request.user, agora)
+                    messages.success(request, _cobertura(codigo, n, r.com_desconto, r.quantidade, r.total))
         elif acao == "continuar":
             if not request.user.is_authenticated:
                 return _login(request, "continuar", reverse("pedidos:carrinho"))
@@ -133,6 +142,34 @@ def carrinho(request):
         "digitado_item": digitado, "passo": 1, "passos": PASSOS,
         "abertos": abertos, "confirmar_email": request.user.is_authenticated and request.user.email_confirmado_em is None,
     })
+
+
+def _escolhidos(request, padrao):
+    """Ingressos marcados em "Escolher os ingressos" (UX-017).
+
+    None quando a escolha não veio ou é a mesma de "Aplicar a todos" (segue a regra de sempre); lista vazia se
+    a pessoa desmarcou todos."""
+    if not request.POST.get("escolher"):
+        return None
+    marcados = [pk for pk in request.POST.getlist("itens") if pk.isdecimal()]
+    return None if sorted(marcados) == sorted(padrao) and marcados else marcados
+
+
+def _aplicar_em_varios(aplicar, pks):
+    """Aplica ingresso a ingresso, na ordem; devolve (quantos receberam, 1º motivo de recusa se nenhum recebeu)."""
+    n, motivo = 0, None
+    for pk in pks:
+        k, m = aplicar(int(pk))
+        n += k
+        motivo = motivo or m
+    return n, (None if n else motivo)
+
+
+def _cobertura(codigo, n, com_desconto, quantidade, total):
+    """Resultado do cupom com o alcance e o total: "4 de 5 ingressos com desconto · total R$ 144,00" (UX-017)."""
+    return (f"Cupom {codigo.upper()} aplicado a {n} ingresso{'s' if n > 1 else ''}. "
+            f"Agora {com_desconto} de {quantidade} ingresso{'s' if quantidade > 1 else ''} com desconto · "
+            f"total {cart.brl(total)}.")
 
 
 def _pedido(request, numero):
@@ -218,14 +255,24 @@ def pagamento(request, numero):
             return redirect("pedidos:participantes", numero=numero)
         if acao == "cupom":
             codigo = request.POST.get("codigo", "").strip()
+            escolhidos = _escolhidos(request, [str(i["pk"]) for i in _escolhas_do_pedido(_linhas(pedido)) if i["marcado"]])
             if not codigo:
                 messages.error(request, "Informe o código do cupom.")
+            elif escolhidos == []:
+                messages.error(request, "Marque pelo menos um ingresso para receber o cupom.")
             else:
-                n, motivo = compra.aplicar_cupom_no_pedido(pedido, codigo, request.user, agora)
+                if escolhidos:
+                    n, motivo = _aplicar_em_varios(
+                        lambda pk: compra.aplicar_cupom_no_pedido(pedido, codigo, request.user, agora, item_pk=pk), escolhidos)
+                else:
+                    n, motivo = compra.aplicar_cupom_no_pedido(pedido, codigo, request.user, agora)
                 if motivo:
                     messages.error(request, f"{motivo}.")
                 else:
-                    messages.success(request, f"Cupom {codigo.upper()} aplicado a {n} ingresso{'s' if n > 1 else ''}.")
+                    pedido.refresh_from_db()
+                    linhas = _linhas(pedido)
+                    messages.success(request, _cobertura(codigo, n, sum(1 for i in linhas if i.desconto), len(linhas),
+                                                         pedido.total))
             return redirect("pedidos:pagamento", numero=numero)
         if acao and acao.startswith("cupom-no-") and acao.removeprefix("cupom-no-").isdigit():
             item_pk = int(acao.removeprefix("cupom-no-"))
@@ -275,6 +322,13 @@ def pagamento(request, numero):
     return render(request, "pedidos/pagamento.html", contexto)
 
 
+def _escolhas_do_pedido(linhas):
+    """Ingressos do pedido ainda sem cupom, para "Escolher os ingressos" (UX-017)."""
+    return [{"pk": i.pk, "marcado": not i.sem_cupom,
+             "rotulo": f"{n}º · {i.tipo_entrada.nome}" + (f" · {i.participante_nome}" if i.participante_nome else "")}
+            for n, i in enumerate(linhas, 1) if not any(u.situacao != "devolvido" for u in i.usos_cupom.all())]
+
+
 def _contexto_pagamento(pedido, erro_pix=None):
     cobranca = compra.cobranca_aberta(pedido)
     pode_cupom = compra.pode_mudar_cupom(pedido, timezone.now())
@@ -288,6 +342,7 @@ def _contexto_pagamento(pedido, erro_pix=None):
         "simular": simulacao_ligada(), "passo": 3, "passos": _passos(pedido),
         "pode_cupom": pode_cupom, "cupons": compra.cupons_do_pedido(pedido) if pode_cupom else [],
         "com_desconto": sum(1 for i in linhas if i.desconto),
+        "escolhas": _escolhas_do_pedido(linhas) if pode_cupom else [],
         "url_situacao": reverse("pedidos:situacao", args=[pedido.numero]),
         "url_pagamento": reverse("pedidos:pagamento", args=[pedido.numero]),
     }

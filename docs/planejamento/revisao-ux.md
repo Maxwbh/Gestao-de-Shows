@@ -199,7 +199,8 @@ Conferido a 360 px e 1280 px, sem rolagem lateral nem erro de JavaScript. Testes
 
 | Não aplicado | Por quê |
 |---|---|
-| UX-014, UX-017 | Experimentos: entram no próximo roteiro de [validação com pessoas](validacao-com-pessoas.md). |
+| UX-014 | Experimento feito (28/12/2026, a pedido do usuário): a Portaria separa os modos `Câmera` e `Leitor ou digitar`, lembrados no aparelho. No modo Câmera o campo não ganha foco, e o teclado não cobre a câmera; no Leitor o foco fica no campo para o leitor físico. Câmera negada volta a digitar sem perder a sessão. Falta confirmar em iOS e Android reais (PO3 da [validação com pessoas](validacao-com-pessoas.md)). |
+| UX-017 | Experimento feito (28/12/2026): `Escolher os ingressos` junto de `Aplicar` no carrinho e no Pagamento, com o botão dizendo em quantos o cupom entra; o resultado mostra o alcance e o total ("Agora 4 de 5 ingressos com desconto · total R$ 144,00"); cada cupom aplicado mostra "em N de M ingressos". Falta confirmar com pessoas (CO6). |
 | UX-021 | Evolução futura. |
 
 ## Próximos testes com usuários

@@ -51,11 +51,13 @@ Cada celular vira um leitor ("Leitor 1", "Leitor 2"), para saber por onde a pess
 
 ## 4. Ler o ingresso
 
-- Toque em `Usar a câmera` e aponte para o QR do ingresso (no celular da pessoa ou no PDF impresso).
-- Com leitor Bluetooth, basta ler: o código entra no campo.
-- Sem QR legível, digite o **código curto** que aparece embaixo do QR.
+No celular com câmera, escolha no topo como ler. O aparelho lembra a escolha:
 
-Depois de cada resultado, toque em `Ler próximo QR Code`.
+- **Câmera:** aponte para o QR do ingresso (no celular da pessoa ou no PDF impresso). O campo de digitar fica escondido, para o teclado não cobrir a câmera. Para digitar um código, toque em `Digitar o código`.
+- **Leitor ou digitar:** com leitor Bluetooth, basta ler: o código entra no campo, que já fica pronto. Sem QR legível, digite o **código curto** que aparece embaixo do QR e toque em `Validar`.
+- Câmera negada ou sem câmera: a tela avisa "Câmera indisponível" e volta para o campo, sem perder a sessão.
+
+Depois de cada resultado, toque em `Ler próximo QR Code`; no modo Câmera, a câmera abre de novo.
 
 ## 5. O que cada cor quer dizer
 

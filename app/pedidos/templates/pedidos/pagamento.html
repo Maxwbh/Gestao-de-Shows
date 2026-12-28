@@ -14,12 +14,13 @@
       <form method="post" class="linha-cupom">{% csrf_token %}
         <label for="codigo" class="oculto">Código do cupom</label>
         <input id="codigo" name="codigo" autocomplete="off" placeholder="Código do cupom">
-        <button class="botao-secundario" name="acao" value="cupom">Aplicar a todos os ingressos elegíveis</button>
+        <button class="botao-secundario" name="acao" value="cupom" data-aplicar-cupom>Aplicar a todos os ingressos elegíveis</button>
+        {% include "pedidos/_escolher_ingressos.html" %}
       </form>
-      <p class="apoio">Um cupom por ingresso. O mesmo código vale em vários ingressos, até o saldo de usos. Para escolher onde usar, aplique em cada ingresso, no resumo.</p>
+      <p class="apoio">Um cupom por ingresso. O mesmo código vale em vários ingressos, até o saldo de usos.{% if escolhas|length > 1 %} Para usar só em alguns, escolha os ingressos antes de aplicar.{% endif %}</p>
       {% for codigo_aplicado, n, desconto in cupons %}
       <form method="post" class="linha-cupom">{% csrf_token %}
-        <span>Cupom <strong>{{ codigo_aplicado }}</strong> em {{ n }} ingresso{{ n|pluralize }} · −R$ {{ desconto|floatformat:"2g" }}</span>
+        <span>Cupom <strong>{{ codigo_aplicado }}</strong> em {{ n }} de {{ linhas|length }} ingresso{{ linhas|length|pluralize }} · −R$ {{ desconto|floatformat:"2g" }}</span>
         <button class="link" name="acao" value="tirar-cupom-{{ codigo_aplicado }}">Remover do pedido<span class="oculto"> o cupom {{ codigo_aplicado }}</span></button>
       </form>
       {% endfor %}

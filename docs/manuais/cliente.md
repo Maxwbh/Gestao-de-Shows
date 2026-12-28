@@ -62,6 +62,7 @@ Tem um **código de acesso** (pré-venda para famílias de alunos, por exemplo)?
 Cada ingresso pode ter um cupom, e você escolhe onde usar:
 
 - **Aplicar a todos os ingressos elegíveis**, em `Tenho um cupom`, ao lado do resumo, põe o código em cada ingresso que ainda não tem cupom, até o saldo de usos.
+- **Escolher os ingressos**, logo abaixo, mostra a lista dos ingressos sem cupom: desmarque os que não devem receber o código, e o botão passa a dizer em quantos ele vai entrar (`Aplicar em 2 ingressos`). Depois de aplicar, a mensagem diz quantos ficaram com desconto e o total, por exemplo "Agora 4 de 5 ingressos com desconto · total R$ 144,00".
 - **Cupom neste ingresso**, abaixo de cada ingresso, usa o código só ali. Os códigos já usados no pedido aparecem como `Usar <código> neste ingresso`.
 - **Remover desconto deste ingresso** tira o cupom só daquele ingresso. Ele fica sem desconto até você aplicar de novo nele, e assim você guarda usos do kit para outra compra.
 - **Remover do pedido** tira o código de todos os ingressos.

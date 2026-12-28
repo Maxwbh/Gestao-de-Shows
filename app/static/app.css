@@ -1172,3 +1172,19 @@ select:not([aria-invalid="true"]), textarea:not([aria-invalid="true"]), .combobo
 }
 /* O cupom do ingresso tem formulários dentro: como bloco, o toque em "Cupom neste ingresso" abre o campo (validação com pessoas, CO2). */
 .cupom-do-ingresso { display: block; }
+/* UX-017: escolha dos ingressos do cupom, logo abaixo do campo e de Aplicar. */
+.escolher-ingressos { flex-basis: 100%; margin-top: 2px; }
+.escolher-ingressos > summary { cursor: pointer; color: var(--ms-azul, #1D4ED8); font-weight: 500; }
+.escolher-ingressos fieldset { border: 0; padding: 6px 0 0; margin: 0; display: grid; gap: 4px; }
+.opcao-ingresso { display: flex; gap: 8px; align-items: center; min-height: 36px; }
+/* UX-014: modos de leitura da Portaria. */
+.portaria-modos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.portaria-modos [aria-pressed="true"] { background: var(--ms-tinta); color: var(--ms-branco); border-color: var(--ms-tinta); }
+.portaria-camera { display: grid; gap: 8px; }
+.portaria-camera[hidden], .portaria-digitar[hidden] { display: none; }
+.portaria-digitar { display: grid; gap: 10px; }
+.linha-cupom .opcao-ingresso input { flex: 0 0 auto; min-width: 0; width: 18px; height: 18px; margin: 0; }
+.opcao-ingresso { justify-content: flex-start; }
+.escolher-ingressos [data-cobertura] { margin-left: 4px; font-weight: 400; }
+.cupom-resumo .linha-cupom > input#codigo { flex: 1 1 100%; }
+.escolher-ingressos > summary { display: block; }

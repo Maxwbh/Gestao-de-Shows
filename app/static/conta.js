@@ -27,3 +27,26 @@
     if (atual.indexOf(erro.id) === -1) campo.setAttribute("aria-describedby", [erro.id].concat(atual).join(" "));
   });
 })();
+
+// UX-017: "Escolher os ingressos" junto de Aplicar. O botão diz em quantos o cupom vai entrar.
+(function () {
+  document.querySelectorAll("[data-escolher-ingressos]").forEach(function (caixa) {
+    var form = caixa.closest("form");
+    var botao = form && form.querySelector("[data-aplicar-cupom]");
+    var cobertura = caixa.querySelector("[data-cobertura]");
+    var marcas = Array.prototype.slice.call(caixa.querySelectorAll("input[name=itens]"));
+    if (!botao || !marcas.length) return;
+    var padrao = marcas.map(function (m) { return m.checked; }).join();
+    function atualizar() {
+      var n = marcas.filter(function (m) { return m.checked; }).length;
+      var igual = marcas.map(function (m) { return m.checked; }).join() === padrao;
+      botao.textContent = igual ? "Aplicar a todos os ingressos elegíveis"
+        : n === 0 ? "Marque pelo menos um ingresso"
+        : "Aplicar em " + n + " ingresso" + (n > 1 ? "s" : "");
+      botao.disabled = n === 0;
+      cobertura.textContent = "(" + n + " de " + marcas.length + " marcado" + (marcas.length > 1 ? "s" : "") + ")";
+    }
+    marcas.forEach(function (m) { m.addEventListener("change", atualizar); });
+    atualizar();
+  });
+})();

@@ -97,7 +97,7 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 | CO3 | "Informe quem vai usar cada ingresso." | Participantes salvos | Campos, erros, CPF |
 | CO4 | "Deixe pronto o ingresso que você vai mostrar na entrada, para o caso de ficar sem internet." | PDF baixado (ou ingresso aberto antes do modo avião) | Se acha Meus ingressos; se lê "Baixe o PDF para abrir sem internet" |
 | CO5 | "Você não vai mais poder ir. Cancele um dos ingressos." | Pedido de cancelamento enviado | Se entende prazo e valor de volta. O Festival é amanhã nos dados fictícios, então o pedido vai para a análise da produtora (menos de 48 h); diga isso só no fim |
-| CO6 | "Use o cupom em só um dos ingressos e confira o total." (experimento UX-017 da [revisão de 28/12/2026](revisao-ux.md#revisão-de-ux-e-ui--28122026)) | Total certo, sem gastar cupom por engano | Se percebe quais ingressos o desconto cobre |
+| CO6 | "Use o cupom em só um dos ingressos e confira o total." (experimento UX-017 da [revisão de 28/12/2026](revisao-ux.md#revisão-de-ux-e-ui--28122026), já na tela) | Total certo, sem gastar cupom por engano | Se usa `Escolher os ingressos` ou o cupom de cada ingresso; se lê "N de M ingressos com desconto · total" |
 
 ### Portaria e Bilheteria
 
@@ -105,7 +105,7 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 |---|---|---|---|
 | PO1 | "Confira a entrada destes três ingressos." Entregue os cartões A, B e C, um por vez. | A liberado; B liberado depois de conferir o documento; C recusado (já utilizado) | Se confirma a sessão; se lê a mensagem antes de liberar; se pede o documento na Meia |
 | PO2 | "A Helena Prates esqueceu o celular. Encontre o ingresso dela." | Ingresso encontrado e entrada confirmada | Se acha **Buscar**; o que digita |
-| PO3 | "Digite o código do cartão A com a câmera ligada." (experimento UX-014 da revisão de 28/12/2026; só no celular de verdade) | Código lido sem fechar a câmera | Se o teclado cobre a câmera; se o leitor físico continua com foco |
+| PO3 | "Leia o cartão A pela câmera do celular. Depois, digite o código do cartão C." (experimento UX-014 da revisão de 28/12/2026, já na tela; só no celular de verdade, iOS e Android; use antes de PO1 ou recrie a base) | A liberado pela câmera; C recusado (já utilizado) depois de digitar | Se acha os modos Câmera e Leitor ou digitar; se o teclado cobre a câmera; se acha `Digitar o código`; com a câmera negada, se continua sem ajuda |
 | BI1 | (Com o Caio) "Venda 2 ingressos Inteira em dinheiro para quem chegou na porta; a pessoa pagou com R$ 200." | Venda registrada e troco de R$ 100,00 | Se clica duas vezes; se usa o campo do troco |
 
 **Acessibilidade:** repita AD1 e CO2 com uma pessoa usando só o teclado, e CO1 com o celular com fonte grande.
@@ -165,6 +165,7 @@ Antes da rodada, cada tarefa foi feita no navegador, na versão atual e com o es
 | CO4 | Sim | Não há modo sem internet na página: o caminho é **Baixar PDF** | Tarefa e "Conclui quando" reescritos |
 | CO5 | Sim | Com o Festival a menos de 48 h, o cancelamento vai para a análise | Avisar só no fim; observar se entende o prazo |
 | PO1, PO2 | Sim | A: liberado; B: pede o documento; C: "Já utilizado" com a hora e o leitor; a busca acha a Helena pelo nome | Cartões e gabarito gerados pelo comando |
-| PO3 | Não testado | A câmera só aparece em celular com câmera; o navegador automático não tem | Fazer só no celular de verdade |
+| PO3 | Parcial | A câmera só aparece em celular com câmera; o navegador automático não tem. Com câmera simulada: modos, leitura, `Ler próximo QR Code`, recarga no modo Câmera, `Digitar o código` e câmera negada funcionam | Experimento UX-014 feito; tarefa reescrita; confirmar em iOS e Android |
+| CO6 | Sim | Com `Escolher os ingressos`, o botão diz "Aplicar em 2 ingressos" e o resultado "Agora 2 de 3 ingressos com desconto · total R$ 130,00", no carrinho e no Pagamento | Experimento UX-017 feito |
 | BI1 | Sim | Total R$ 100,00 e troco R$ 100,00 com R$ 200 recebidos | — |
 

@@ -351,6 +351,16 @@ class Resumo:
         """Quantos ingressos têm desconto, mostrado junto ao total (revisão de UX, 4ª rodada)."""
         return sum(1 for _, _, linhas in self.grupos for linha in linhas if linha.desconto)
 
+    @property
+    def escolhas(self):
+        """Ingressos sem cupom para "Escolher os ingressos" junto de Aplicar (UX-017): marcados os que "todos" pega."""
+        linhas = [linha for _, _, ls in self.grupos for linha in ls]
+        varias_sessoes = len(self.grupos) > 1
+        return [{"pk": linha.item.pk, "marcado": not linha.item.sem_cupom,
+                 "rotulo": f"{n}º · {linha.item.tipo_entrada.nome}"
+                           + (f" · {linha.item.sessao.inicio:%d/%m %H:%M}" if varias_sessoes else "")}
+                for n, linha in enumerate(linhas, 1) if not linha.item.codigo_cupom]
+
 
 def resumo(carrinho, usuario, agora, limpar_cupons_invalidos=False):
     """Linhas do carrinho com preço atual, desconto previsto e o que impede continuar (HU-050)."""

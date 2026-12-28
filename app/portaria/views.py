@@ -137,8 +137,13 @@ def ler(request, pk):
         contexto["presenca"] = eq.presenca([sessao])[0]
     return _com_cookie(render(request, "portaria/ler.html", {
         **contexto, "leitor": leitor, "resultado": resultado, "chave": ck.novo_identificador(),
-        "ultimas": ck.ultimas_leituras(sessao), "aba": "ler",
+        "ultimas": ck.ultimas_leituras(sessao), "aba": "ler", "modo_camera": _modo_camera(request),
     }), novo)
+
+
+def _modo_camera(request):
+    """O aparelho escolheu o modo Câmera (UX-014): o campo não ganha foco, para o teclado não cobrir a câmera."""
+    return request.COOKIES.get("portaria_modo") == "camera"
 
 
 def _origem(request):
@@ -157,7 +162,7 @@ def consultar(request, pk, chave):
     leitor, novo = _leitor(request, contexto["evento"])
     return _com_cookie(render(request, "portaria/ler.html", {
         **contexto, "leitor": leitor, "resultado": resultado, "chave": ck.novo_identificador(),
-        "ultimas": ck.ultimas_leituras(contexto["sessao"]), "aba": "ler",
+        "ultimas": ck.ultimas_leituras(contexto["sessao"]), "aba": "ler", "modo_camera": _modo_camera(request),
     }), novo)
 
 
