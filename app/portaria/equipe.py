@@ -27,6 +27,28 @@ def fim_do_acesso(sessoes):
     return max(fins) + timedelta(hours=HORAS_APOS_O_FIM) if fins else None
 
 
+def completar_pelas_permissoes(usuario, agora, evento=None):
+    """Portaria liberada em Usuários antes de o evento ter sessão futura (A1): o acesso à equipe da
+    portaria entra quando a sessão existir, sem o Administrador salvar de novo. Uma revogação
+    anterior à permissão vigente não vale mais: revogar pela aba Portaria já tira a permissão."""
+    from eventos import publicacao
+
+    permissoes = AcessoEspetaculo.objects.filter(membro__usuario=usuario, membro__situacao=MembroEquipe.Situacao.ATIVO,
+                                                 perfil=Perfil.PORTARIA).select_related("evento")
+    if evento is not None:
+        permissoes = permissoes.filter(evento=evento)
+    for permissao in permissoes:
+        fim = fim_do_acesso(publicacao._sessoes(permissao.evento))
+        if fim is None or fim <= agora:
+            continue
+        atual = AcessoPortaria.objects.filter(evento=permissao.evento, usuario=usuario).first()
+        if atual is None:
+            AcessoPortaria.objects.create(evento=permissao.evento, usuario=usuario, valido_ate=fim)
+        elif atual.revogado_em and atual.revogado_em < permissao.criado_em:
+            atual.valido_ate, atual.revogado_em, atual.revogado_por = fim, None, None
+            atual.save()
+
+
 def situacao(acesso, agora):
     if acesso.revogado_em:
         return "revogado"

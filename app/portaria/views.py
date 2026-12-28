@@ -33,6 +33,7 @@ def _eventos_do_operador(usuario, agora):
     if atua_no_sistema(usuario, "checkin"):
         return list(eventos_visiveis(usuario, Evento.objects.filter(status__in=ABERTOS), "checkin").order_by("nome"))
     if Perfil.PORTARIA in perfis_de(usuario):
+        eq.completar_pelas_permissoes(usuario, agora)  # liberada antes de o evento ter sessão
         ids = AcessoPortaria.objects.filter(usuario=usuario, revogado_em__isnull=True, valido_ate__gt=agora).values("evento_id")
         vinculados = eventos_visiveis(usuario, Evento.objects.filter(status__in=ABERTOS), "checkin")  # A1: só os liberados
         return list(vinculados.filter(pk__in=ids).order_by("nome"))

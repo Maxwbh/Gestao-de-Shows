@@ -43,6 +43,9 @@ def acesso_do_operador(usuario, evento, agora):
         return "Seu perfil não tem acesso à portaria."
     if not AcessoEspetaculo.objects.filter(membro__usuario=usuario, evento=evento, perfil=Perfil.PORTARIA).exists():
         return "Você não está vinculado a este espetáculo. Fale com o administrador."
+    from .equipe import completar_pelas_permissoes
+
+    completar_pelas_permissoes(usuario, agora, evento)
     acesso = AcessoPortaria.objects.filter(evento=evento, usuario=usuario).first()
     if acesso is None:
         return "Você não está na equipe da portaria deste evento. Fale com o responsável."

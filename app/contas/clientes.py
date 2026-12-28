@@ -12,6 +12,7 @@ from uuid import uuid4
 from django.db import transaction
 from django.db.models import Count, Max, Q
 
+from comum import datas
 from contas.cpf import mascarar as mascarar_cpf
 from contas.permissoes import eventos_visiveis
 from eventos.models import Evento
@@ -139,7 +140,8 @@ def resumo_reenvio(cliente, usuario, acao, alvo):
         s = i.sessao
         return {"acao": acao, "alvo": i.pk, "titulo": f"Reenviar o ingresso {i.codigo_curto}?",
                 "linhas": [f"Pedido #{i.item.pedido.numero}",
-                           f"{s.evento_local.evento.nome} · {s.inicio:%d/%m/%Y %H:%M} · {s.evento_local.local.nome}",
+                           f"{s.evento_local.evento.nome} · {datas.exibir(s.inicio, s.evento_local.evento.fuso_horario)} · "
+                           f"{s.evento_local.local.nome}",
                            f"Participante: {i.participante_nome}",
                            f"Para: {mascarar_email(i.participante_email)}"]}
     p = pedidos_visiveis(usuario).filter(comprador=cliente, pk=alvo if str(alvo).isdecimal() else 0).first()

@@ -354,12 +354,20 @@ class Resumo:
     @property
     def escolhas(self):
         """Ingressos sem cupom para "Escolher os ingressos" junto de Aplicar (UX-017): marcados os que "todos" pega."""
+        from comum import datas
+
         linhas = [linha for _, _, ls in self.grupos for linha in ls]
         varias_sessoes = len(self.grupos) > 1
-        return [{"pk": linha.item.pk, "marcado": not linha.item.sem_cupom,
-                 "rotulo": f"{n}º · {linha.item.tipo_entrada.nome}"
-                           + (f" · {linha.item.sessao.inicio:%d/%m %H:%M}" if varias_sessoes else "")}
-                for n, linha in enumerate(linhas, 1) if not linha.item.codigo_cupom]
+        saida = []
+        for n, linha in enumerate(linhas, 1):
+            if linha.item.codigo_cupom:
+                continue
+            rotulo = f"{n}º · {linha.item.tipo_entrada.nome}"
+            if varias_sessoes:  # no fuso do evento, como no resto da compra (dd/mm hh:mm)
+                quando = datas.exibir(linha.item.sessao.inicio, linha.item.sessao.evento.fuso_horario)
+                rotulo += f" · {quando[:5]} {quando[-5:]}"
+            saida.append({"pk": linha.item.pk, "marcado": not linha.item.sem_cupom, "rotulo": rotulo})
+        return saida
 
 
 def resumo(carrinho, usuario, agora, limpar_cupons_invalidos=False):

@@ -69,6 +69,9 @@ class Clientes(Pago):
         self.assertContains(r, f"Reenviar o ingresso {ing.codigo_curto}?")
         self.assertContains(r, f"Pedido #{self.pedido.numero}")
         self.assertContains(r, "Para: p***@exemplo.test")
+        from comum import datas
+
+        self.assertContains(r, datas.exibir(ing.sessao.inicio, ing.sessao.evento_local.evento.fuso_horario))  # fuso do evento
         self.assertEqual(mail.outbox, [])
         r = self.client.post(self.url, {"acao": "reenviar-ingresso", "alvo": ing.pk, "confirmar": "1"}, follow=True)
         self.assertContains(r, "Ingresso reenviado para p***@exemplo.test.")

@@ -149,13 +149,16 @@ def basico(request, pk=None):
         acao, alvo = _acao_com_alvo(request.POST.get("acao", "proximo"))
         erros = servicos.validar_basico(dados["nome"])
         if not erros:
+            retomado = False
             if evento:
                 servicos.atualizar_basico(evento, **dados)
             else:
-                evento, _ = servicos.criar_ou_retomar(request.user, request.POST.get("rascunho_chave"), **dados)
-            textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdecimal()}
-            imagens.salvar_textos(evento, textos)
-            arquivos = request.FILES.getlist("imagens")
+                evento, retomado = servicos.criar_ou_retomar(request.user, request.POST.get("rascunho_chave"), **dados)
+            if not retomado or evento.status == Evento.Status.RASCUNHO:
+                textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdecimal()}
+                imagens.salvar_textos(evento, textos)
+            # Reenvio do mesmo formulário (duplo clique, queda de conexão): as imagens já entraram no 1º envio (C1).
+            arquivos = [] if retomado else request.FILES.getlist("imagens")
             if arquivos:
                 enviadas, recusadas = imagens.enviar(evento, arquivos)
                 if enviadas:
@@ -217,7 +220,9 @@ def _autosalvar_basico(request, evento, dados):
     if evento:
         servicos.atualizar_basico(evento, **dados)
     else:
-        evento, _ = servicos.criar_ou_retomar(request.user, request.POST.get("rascunho_chave"), **dados)
+        evento, retomado = servicos.criar_ou_retomar(request.user, request.POST.get("rascunho_chave"), **dados)
+        if retomado and evento.status != Evento.Status.RASCUNHO:
+            return _nao_salvo(PUBLICADO_NAO_AUTOSALVA, 409)  # formulário antigo de um evento que já saiu do rascunho
     textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdecimal()}
     imagens.salvar_textos(evento, textos)
     return JsonResponse({"ok": True, "hora": timezone.localtime().strftime("%H:%M"),
