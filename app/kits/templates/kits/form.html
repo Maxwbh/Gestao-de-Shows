@@ -163,7 +163,7 @@
     </div>
 
     {% if not revisao %}
-    <aside class="cartao-secao kit-resumo" aria-label="Resumo do kit">
+    <aside class="cartao-secao kit-resumo" aria-label="Resumo do kit" id="kit-resumo">
       <h2>Resumo do kit</h2>
       <p class="kit-destaque"><strong>Gera {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }} por kit</strong><br><small>{{ resumo.composicao }} · cada uso vale 1 Inteira, em qualquer sessão</small></p>
       <h3>Códigos dos cupons</h3><p><code>{{ resumo.codigo }}</code><br><small class="apoio">1 código por cupom, por kit vendido</small></p>
@@ -173,10 +173,16 @@
       <h3>Uso dos cupons</h3><p>{{ resumo.uso }}</p>
       {% if resumo.a_definir %}<p class="aviso aviso-warning">Com desconto a definir, a venda de ingressos não abre até você definir em Kits.</p>{% endif %}
       {% if not revisao %}
-      <p><button class="botao botao-largo" name="acao" value="{% if com_vendas %}salvar{% else %}revisar{% endif %}">{% if com_vendas %}Salvar nome{% else %}Revisar e salvar{% endif %}</button></p>
+      <p><button class="botao botao-largo" name="acao" value="{% if com_vendas %}salvar{% else %}revisar{% endif %}">{% if com_vendas %}Salvar nome{% else %}Revisar kit{% endif %}</button></p>
+      {% if not com_vendas %}<p class="apoio"><small>Nada é gravado agora: a próxima tela mostra o kit para você conferir e salvar.</small></p>{% endif %}
       {% endif %}
       <p><a class="botao-secundario botao-largo" href="{% url 'eventos:kits' evento.pk %}">Cancelar</a></p>
     </aside>
+    {# No celular, o preço e a revisão ficam à mão no pé da tela, sem rolar até o resumo (UX-009). #}
+    <div class="kit-barra" aria-label="Preço e revisão do kit" role="group">
+      <a href="#kit-resumo" class="kit-barra-resumo"><span class="apoio">Preço do kit</span><strong>{{ resumo.preco }}</strong></a>
+      <button class="botao" name="acao" value="{% if com_vendas %}salvar{% else %}revisar{% endif %}">{% if com_vendas %}Salvar nome{% else %}Revisar kit{% endif %}</button>
+    </div>
     {% endif %}
   </div>
 </form>

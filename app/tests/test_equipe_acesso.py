@@ -144,9 +144,10 @@ class PerfisSomados(DoisEspetaculos):
     def test_portaria_em_a_e_bilheteria_em_b(self):
         lia = self.cadastrar("lia@expressar.test", "portaria,bilheteria", portaria=[self.e], bilheteria=[self.b])
         self.client.force_login(lia)
-        vendas = self.client.get(reverse("bilheteria:lista"))
-        self.assertContains(vendas, "Mostra de Inverno")
-        self.assertNotContains(vendas, "Festival Expressar 2026")
+        tela = self.client.get(reverse("bilheteria:lista")).content.decode()
+        vendas = tela[tela.index('class="portaria-lista"'):]  # o menu Conta lista as funções de cada espetáculo; aqui só as sessões
+        self.assertIn("Mostra de Inverno", vendas)
+        self.assertNotIn("Festival Expressar 2026", vendas)
         self.assertEqual(self.client.get(reverse("bilheteria:vender", args=[self.sessao.pk])).status_code, 404)
         self.assertEqual(self.client.get(reverse("bilheteria:vender", args=[self.sessao_b.pk])).status_code, 200)
         self.assertEqual(self.client.get(reverse("portaria:sessao", args=[self.e.pk])).status_code, 200)

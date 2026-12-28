@@ -147,7 +147,7 @@ class CadastroDireto(ComEquipe):
         maria = Usuario.objects.create_user("maria@exemplo.test", SENHA, nome="Maria Souza", cpf="52998224725")
         r = self.cadastrar(nome="Outro Nome", email="maria@exemplo.test", perfis=["financeiro"])
         self.assertContains(r, "Já existe uma conta com maria@exemplo.test")
-        self.assertContains(r, "Associar perfil à conta")
+        self.assertContains(r, "Associar acessos à conta")
         self.assertFalse(MembroEquipe.objects.filter(usuario=maria).exists())
         r = self.cadastrar(nome="Outro Nome", email="maria@exemplo.test", perfis=["financeiro"], associar="1")
         self.assertEqual(r.status_code, 302)
@@ -267,7 +267,7 @@ class Lista(ComEquipe):
         janela = self.client.get(url, HTTP_HX_REQUEST="true").content.decode()
         self.assertNotIn("<html", janela)  # só o trecho da janela
         self.assertIn("Liberar espetáculo", janela)
-        self.assertIn("Perfil: <strong>Portaria</strong>", janela)
+        self.assertIn("Função: <strong>Portaria</strong>", janela)
         r = self.client.post(url, {"evento": mostra.pk})
         self.assertEqual(r.status_code, 302)
         self.assertEqual(self.acessos(eva), [("portaria", "Festival Expressar 2026"), ("portaria", "Mostra de Inverno")])

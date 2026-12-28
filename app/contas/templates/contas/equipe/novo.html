@@ -11,10 +11,10 @@
   {% if d.conta and not erros %}
   <section class="cartao-secao confirmacao" aria-labelledby="conta-titulo" tabindex="-1" data-foco-inicial>
     <h2 id="conta-titulo">Já existe uma conta com {{ d.email }}</h2>
-    <p>A conta é de <strong>{{ d.conta.nome }}</strong>, que compra no site. Ao associar, a pessoa passa a ter o perfil escolhido e continua entrando com a senha que já usa. Compras, ingressos e dados pessoais ficam como estão; o nome da conta não muda.</p>
+    <p>A conta é de <strong>{{ d.conta.nome }}</strong>, que compra no site. Ao associar, a pessoa passa a ter os perfis escolhidos e continua entrando com a senha que já usa. Compras, ingressos e dados pessoais ficam como estão; o nome da conta não muda.</p>
     <p><strong>{{ resumo }}</strong></p>
     <div class="acoes">
-      <button class="botao" name="associar" value="1">Associar perfil à conta</button>
+      <button class="botao" name="associar" value="1">Associar acessos à conta</button>
       <a class="botao-secundario" href="#email">Usar outro e-mail</a>
     </div>
   </section>

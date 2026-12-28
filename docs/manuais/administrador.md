@@ -34,7 +34,7 @@ Entre em `/entrar/` com o e-mail e a senha. A sessão dura 8 horas. Depois de 5 
 
 ![Entrar](../imagens/aplicacao/APP-01-entrar.png)
 
-O painel abre em **Meus eventos**. Se estiver na página pública, use **Painel** para voltar. O menu lateral tem os grupos Eventos, Financeiro, Cadastros e **Configurações**, que só o Administrador vê.
+O painel abre em **Meus eventos**. O menu lateral tem os grupos **Eventos**, **Operação** (Portaria e Bilheteria), **Financeiro**, **Atendimento**, **Cadastros** e **Administração**, que só o Administrador vê e começa por **Usuários**. Cada grupo abre e fecha pelo título; o da tela atual já vem aberto. **Recolher menu**, no fim, deixa só os ícones. O nome no canto superior direito abre o menu da conta: **Minhas funções** (o que você pode fazer e em quais espetáculos), **Trocar área** (quando você atua em mais de uma) e **Sair**. Da página pública, volte por **Trocar área › Painel da produtora**.
 
 ![Meus eventos do Administrador](../imagens/aplicacao/APP-02-meus-eventos.png)
 
@@ -130,7 +130,7 @@ Cada perfil operacional precisa de pelo menos um espetáculo marcado na sua colu
 
 Quem ainda não tem conta recebe um e-mail com o link para **criar a senha**, válido por 7 dias. O cadastro não depende desse e-mail. Se ele não sair, a tela avisa; use **Enviar link de primeiro acesso** na ficha, ou peça para a pessoa usar **Esqueci minha senha** na tela de entrada.
 
-Se o e-mail já for de alguém da equipe, a mensagem leva à ficha dessa pessoa. Se for de um comprador do site, a tela pede para confirmar em **Associar perfil à conta**. A pessoa continua entrando com a senha que já usa, e compras, ingressos e dados pessoais ficam como estão.
+Se o e-mail já for de alguém da equipe, a mensagem leva à ficha dessa pessoa. Se for de um comprador do site, a tela pede para confirmar em **Associar acessos à conta**. A pessoa continua entrando com a senha que já usa, e compras, ingressos e dados pessoais ficam como estão.
 
 ![Novo usuário com Financeiro e Bilheteria e um espetáculo autorizado](../imagens/manuais/ADM-74-novo-usuario.png)
 
@@ -142,8 +142,8 @@ Na lista, o menu **⋮** de cada pessoa tem **Editar usuário**, **Gerenciar ace
 |---|---|
 | Somar ou tirar perfis, mudar permissões | **Editar usuário**, ajuste e **Salvar alterações**. Vale no próximo clique. Somar um perfil não mexe nas permissões que já existem. |
 | Tirar Portaria ou Bilheteria | A tela avisa quantas permissões por espetáculo foram revogadas. |
-| Liberar mais um espetáculo, sem abrir a ficha | **Liberar espetáculo**: escolha o espetáculo (e o perfil, se a pessoa tiver Portaria e Bilheteria) numa janela compacta. |
-| Inativar | Desligue **Situação** na ficha ou use **Desativar usuário**. O histórico fica preservado. |
+| Liberar mais um espetáculo, sem abrir a ficha | **Liberar espetáculo**: escolha o espetáculo e marque a função neste espetáculo numa janela compacta. Quem tem Portaria e Bilheteria pode receber as duas de uma vez. |
+| Inativar | Desligue **Situação** na ficha ou use **Desativar usuário**, que pede confirmação mostrando o nome e o acesso de hoje. O histórico fica preservado. |
 | Reativar | Ligue **Situação** ou use **Reativar usuário**. Quem tem Portaria ou Bilheteria só volta com pelo menos um espetáculo válido. |
 | Senha | **Redefinir senha** manda o link por e-mail; quem nunca entrou recebe o link de primeiro acesso. |
 

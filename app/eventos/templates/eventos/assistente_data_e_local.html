@@ -39,21 +39,21 @@
       <div class="grade-sessao">
         <div class="campo">
           <label for="s{{ li.n }}-data">Data *</label>
-          <input type="text" inputmode="numeric" data-mascara="data" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" id="s{{ li.n }}-data" name="sessao-{{ li.n }}-data" value="{{ li.data }}" {% if li.erros.data %}aria-invalid="true"{% endif %}>
-          {% if li.erros.data %}<p class="erro">{{ li.erros.data }}</p>{% endif %}
+          <input type="text" inputmode="numeric" data-mascara="data" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" id="s{{ li.n }}-data" name="sessao-{{ li.n }}-data" value="{{ li.data }}" {% if li.erros.data %}aria-invalid="true" aria-describedby="s{{ li.n }}-data-erro"{% endif %}>
+          {% if li.erros.data %}<p class="erro" id="s{{ li.n }}-data-erro">{{ li.erros.data }}</p>{% endif %}
         </div>
         <div class="campo">
           <label for="s{{ li.n }}-inicio">Horário *</label>
-          <input type="text" inputmode="numeric" data-mascara="hora" placeholder="hh:mm" maxlength="5" autocomplete="off" id="s{{ li.n }}-inicio" name="sessao-{{ li.n }}-inicio" value="{{ li.inicio }}" {% if li.erros.inicio %}aria-invalid="true"{% endif %}>
-          {% if li.erros.inicio %}<p class="erro">{{ li.erros.inicio }}</p>{% endif %}
+          <input type="text" inputmode="numeric" data-mascara="hora" placeholder="hh:mm" maxlength="5" autocomplete="off" id="s{{ li.n }}-inicio" name="sessao-{{ li.n }}-inicio" value="{{ li.inicio }}" {% if li.erros.inicio %}aria-invalid="true" aria-describedby="s{{ li.n }}-inicio-erro"{% endif %}>
+          {% if li.erros.inicio %}<p class="erro" id="s{{ li.n }}-inicio-erro">{{ li.erros.inicio }}</p>{% endif %}
         </div>
         <div class="campo">
           <label for="s{{ li.n }}-local">Local *</label>
-          <select id="s{{ li.n }}-local" name="sessao-{{ li.n }}-local" data-combobox data-placeholder="Pesquisar local" {% if li.erros.local %}aria-invalid="true"{% endif %}>
+          <select id="s{{ li.n }}-local" name="sessao-{{ li.n }}-local" data-combobox data-placeholder="Pesquisar local" {% if li.erros.local %}aria-invalid="true" aria-describedby="s{{ li.n }}-local-erro"{% endif %}>
             <option value="">Escolha o local</option>
             {% for lc in locais %}<option value="{{ lc.pk }}" {% if li.local == lc.pk|stringformat:"s" %}selected{% endif %}>{{ lc.nome }} · {{ lc.cidade }}/{{ lc.uf }} · capacidade {{ lc.capacidade_maxima }}</option>{% endfor %}
           </select>
-          {% if li.erros.local %}<p class="erro">{{ li.erros.local }}</p>{% endif %}
+          {% if li.erros.local %}<p class="erro" id="s{{ li.n }}-local-erro">{{ li.erros.local }}</p>{% endif %}
         </div>
       </div>
       {% if li.capacidade and not li.erros.local %}<p class="apoio">Vende até <strong>{{ li.capacidade }} lugares</strong> (limite de venda deste evento no local) · <a href="#limites">Alterar limite</a></p>{% endif %}
@@ -62,13 +62,13 @@
         <div class="grade-2">
           <div class="campo campo-hora">
             <label for="s{{ li.n }}-termino">Término</label>
-            <input type="text" inputmode="numeric" data-mascara="hora" placeholder="hh:mm" maxlength="5" autocomplete="off" id="s{{ li.n }}-termino" name="sessao-{{ li.n }}-termino" value="{{ li.termino }}" {% if li.erros.termino %}aria-invalid="true"{% endif %}>
-            {% if li.erros.termino %}<p class="erro">{{ li.erros.termino }}</p>{% endif %}
+            <input type="text" inputmode="numeric" data-mascara="hora" placeholder="hh:mm" maxlength="5" autocomplete="off" id="s{{ li.n }}-termino" name="sessao-{{ li.n }}-termino" value="{{ li.termino }}" {% if li.erros.termino %}aria-invalid="true" aria-describedby="s{{ li.n }}-termino-erro"{% endif %}>
+            {% if li.erros.termino %}<p class="erro" id="s{{ li.n }}-termino-erro">{{ li.erros.termino }}</p>{% endif %}
           </div>
           <div class="campo campo-hora">
             <label for="s{{ li.n }}-abertura">Abertura dos portões</label>
-            <input type="text" inputmode="numeric" data-mascara="hora" placeholder="hh:mm" maxlength="5" autocomplete="off" id="s{{ li.n }}-abertura" name="sessao-{{ li.n }}-abertura_portoes" value="{{ li.abertura_portoes }}" {% if li.erros.abertura_portoes %}aria-invalid="true"{% endif %}>
-            {% if li.erros.abertura_portoes %}<p class="erro">{{ li.erros.abertura_portoes }}</p>{% endif %}
+            <input type="text" inputmode="numeric" data-mascara="hora" placeholder="hh:mm" maxlength="5" autocomplete="off" id="s{{ li.n }}-abertura" name="sessao-{{ li.n }}-abertura_portoes" value="{{ li.abertura_portoes }}" {% if li.erros.abertura_portoes %}aria-invalid="true" aria-describedby="s{{ li.n }}-abertura_portoes-erro"{% endif %}>
+            {% if li.erros.abertura_portoes %}<p class="erro" id="s{{ li.n }}-abertura_portoes-erro">{{ li.erros.abertura_portoes }}</p>{% endif %}
           </div>
         </div>
       </details>

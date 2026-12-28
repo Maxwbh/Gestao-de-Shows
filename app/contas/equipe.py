@@ -457,6 +457,20 @@ def liberar(membro, evento, perfil, quem):
     return ""
 
 
+@transaction.atomic
+def liberar_varios(membro, evento, perfis, quem):
+    """Liberar espetáculo em uma ou nas duas funções. Libera o que faltar; erro só se nada for novo.
+    Devolve (erro, perfis liberados)."""
+    feitos, erros = [], []
+    validos = ordenar([p for p in perfis if p in Perfil.values])
+    for perfil in [p.value for p in validos] or list(perfis[:1]):
+        erro = liberar(membro, evento, perfil, quem)
+        (erros if erro else feitos).append(erro or perfil)
+    if feitos:
+        return "", feitos
+    return " ".join(erros) or "Escolha Portaria ou Bilheteria entre os perfis da pessoa.", []
+
+
 def mudanca_de_perfis(antes, depois, revogadas):
     """Frase para o aviso depois de salvar: perfis que entraram ou saíram e permissões revogadas."""
     entraram = [p.label for p in ordenar(depois) if p not in antes]

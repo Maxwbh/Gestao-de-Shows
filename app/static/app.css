@@ -1048,6 +1048,16 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
   color: var(--ms-tinta); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .menu-acoes-itens a:hover, .menu-acoes-itens button:hover, .menu-acoes-itens :focus-visible { background: var(--ms-nevoa); }
 .menu-acoes-itens .perigo { color: var(--ms-erro); }
+.menu-acoes-itens .separada { margin-top: 4px; border-top: 1px solid var(--ms-linha); border-radius: 0 0 6px 6px; }
+.menu-acoes-itens .fechar-menu { display: none; }
+/* Celular e tablet: as ações abrem numa folha no pé da tela, sempre inteiras (UX-001). */
+@media (max-width: 820px) {
+  .menu-acoes[open]::before { content: ""; position: fixed; inset: 0; z-index: 40; background: rgba(15, 23, 42, .35); }
+  .menu-acoes-itens { position: fixed; left: 12px; right: 12px; bottom: 12px; top: auto; z-index: 41; min-width: 0;
+    max-height: calc(100vh - 24px); overflow-y: auto; padding: 8px; border-radius: 12px; }
+  .menu-acoes-itens a, .menu-acoes-itens button { padding: 12px 14px; min-height: 44px; }
+  .menu-acoes-itens .fechar-menu { display: block; margin-top: 4px; text-align: center; font-weight: 600; background: var(--ms-nevoa); }
+}
 .tabela-equipe .tabela-rolagem, .tabela-rolagem:has(.menu-acoes[open]) { overflow: visible; }
 
 .janela { width: min(520px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 12px; box-shadow: 0 16px 48px rgba(15, 23, 42, .25); overflow: visible; }
@@ -1060,3 +1070,90 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
 .filtro-sessao .combobox { flex: 1 1 360px; max-width: 460px; }
 .filtros-participantes .combobox { min-width: 220px; }
 .combobox [hidden] { display: none; }
+
+/* Menu Conta (revisão de UX de 28/12/2026, UX-003, UX-007, UX-018, UX-019). */
+.menu-conta { position: relative; }
+.menu-conta > summary { list-style: none; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 6px 8px;
+  border-radius: 8px; cursor: pointer; color: inherit; font-weight: 600; }
+.menu-conta > summary::-webkit-details-marker { display: none; }
+.menu-conta > summary:hover, .menu-conta[open] > summary { background: var(--ms-nevoa); }
+.topo-painel .menu-conta > summary { color: var(--ms-branco); }
+.topo-painel .menu-conta > summary:hover, .topo-painel .menu-conta[open] > summary { background: rgba(255, 255, 255, .14); }
+.menu-conta-nome { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-conta-itens { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: max-content; min-width: 240px;
+  max-width: min(340px, calc(100vw - 24px)); padding: 8px; display: grid; gap: 2px; background: var(--ms-branco);
+  border: 1px solid var(--ms-linha); border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, .16); text-align: left; }
+.menu-conta-itens a, .topo-painel .menu-conta-itens a, .menu-conta-itens .link, .topo-painel .menu-conta-itens .link {
+  display: block; width: 100%; padding: 10px 12px; border-radius: 6px; color: var(--ms-tinta); text-decoration: none; text-align: left; font-weight: 400; }
+.menu-conta-itens a:hover, .menu-conta-itens .link:hover, .menu-conta-itens :focus-visible { background: var(--ms-nevoa); }
+.menu-conta-funcoes { margin: 0 0 4px; padding: 8px 12px 10px; border-bottom: 1px solid var(--ms-linha); font-size: .95rem; color: var(--ms-tinta); }
+.menu-conta-funcoes .apoio, .topo-painel .menu-conta-funcoes .apoio { display: block; color: var(--ms-apoio); font-size: .85rem; }
+.menu-conta-grupo { margin: 6px 12px 2px; font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ms-apoio); }
+.menu-conta-itens form { margin: 4px 0 0; padding-top: 4px; border-top: 1px solid var(--ms-linha); }
+@media (max-width: 560px) { .menu-conta-nome { max-width: 12ch; } }
+
+/* Lateral em grupos recolhíveis e modo recolhido (UX-005). */
+.menu-grupo { display: grid; gap: 2px; }
+.menu-grupo-itens { display: grid; gap: 2px; }
+.menu-grupo-itens[hidden] { display: none; }
+.menu-lateral .menu-titulo { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 36px; margin: 10px 0 2px;
+  padding: 6px 14px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: .8rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--ms-apoio); cursor: pointer; text-align: left; }
+.menu-lateral .menu-titulo:hover { background: var(--ms-branco); color: var(--ms-tinta); }
+.menu-lateral .menu-titulo .icone { width: 16px; height: 16px; transition: transform .15s; }
+.menu-lateral .menu-titulo[aria-expanded="false"] .icone { transform: rotate(-90deg); }
+.menu-recolher { display: flex; align-items: center; gap: 6px; margin-top: 16px; padding: 10px 14px; border: 0; border-radius: 8px;
+  background: none; color: var(--ms-apoio); font: inherit; cursor: pointer; }
+.menu-recolher:hover { background: var(--ms-branco); color: var(--ms-tinta); }
+.menu-recolher .icone { width: 18px; height: 18px; }
+@media (min-width: 721px) {
+  .painel.menu-recolhido { grid-template-columns: 56px minmax(0, 1fr); }
+  .menu-recolhido .menu-lateral .menu-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .menu-recolhido .menu-lateral .menu-titulo { display: none; }
+  .menu-recolhido .menu-grupo { padding-top: 8px; border-top: 1px solid var(--ms-linha); }
+  .menu-recolhido .menu-grupo:first-child { padding-top: 0; border-top: 0; }
+  .menu-recolhido .menu-grupo-itens[hidden] { display: grid; }
+  .menu-recolhido .menu-lateral a, .menu-recolhido .menu-recolher { justify-content: center; padding: 10px; }
+}
+@media (max-width: 720px) { .menu-recolher { display: none; } }
+
+/* Mais ações em grupos (UX-015) e Operar portaria (UX-012). */
+.mais-acoes-grupos { padding: 6px 0; }
+.mais-acoes-grupo { margin: 8px 14px 2px; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ms-apoio); }
+.mais-acoes-grupo:first-child { margin-top: 2px; }
+.mais-acoes-risco { margin-top: 6px; border-top: 1px solid var(--ms-linha); padding-top: 12px !important; }
+.operar-portaria { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 16px 0; }
+.operar-portaria .botao { display: inline-flex; align-items: center; gap: 8px; }
+.operar-portaria .icone { width: 18px; height: 18px; }
+
+/* Seções do evento no celular (UX-006): botão com a seção atual e a lista inteira. */
+.botao-secoes { display: none; }
+@media (max-width: 720px) {
+  .evento-topo.js-secoes .botao-secoes { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 8px; }
+  .evento-topo.js-secoes .botao-secoes .icone { width: 16px; height: 16px; transition: transform .15s; }
+  .evento-topo.js-secoes .botao-secoes[aria-expanded="true"] .icone { transform: rotate(180deg); }
+  .evento-topo.js-secoes .abas { display: none; }
+  .evento-topo.js-secoes .abas.aberta { display: grid; gap: 2px; overflow: visible; margin-top: 6px; padding: 6px; border: 1px solid var(--ms-linha); border-radius: 8px; background: var(--ms-branco); }
+  .evento-topo.js-secoes .abas.aberta a { border-bottom: 0; border-left: 3px solid transparent; border-radius: 4px; padding: 12px; }
+  .evento-topo.js-secoes .abas.aberta a[aria-current="page"] { border-left-color: var(--ms-acao); background: var(--ms-nevoa); }
+}
+
+/* Kit: barra compacta no celular com preço e Revisar kit (UX-009). */
+.kit-barra { display: none; }
+@media (max-width: 720px) {
+  .kit-barra { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin: 0 -16px; padding: 10px 16px; background: var(--ms-branco); border-top: 1px solid var(--ms-linha); box-shadow: 0 -4px 12px rgba(15, 23, 42, .08); }
+  .kit-barra-resumo { display: grid; color: var(--ms-tinta); text-decoration: none; line-height: 1.2; }
+  .kit-barra-resumo .apoio { font-size: .8rem; }
+  /* Com o teclado aberto num campo, a barra sai do caminho. */
+  .kit-form:has(input:focus, textarea:focus, select:focus) .kit-barra { position: static; box-shadow: none; }
+}
+
+/* Borda dos campos separada dos divisores (UX-020): #7D8BA5 dá 3,4:1 no branco e 3,2:1 na névoa; a linha #DDE5F2 segue nos divisores e cartões. */
+:root { --ms-borda-campo: #7D8BA5; }
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not(.combobox-entrada):not([aria-invalid="true"]),
+select:not([aria-invalid="true"]), textarea:not([aria-invalid="true"]), .combobox-campo { border-color: var(--ms-borda-campo); }
+.combobox-campo:has([aria-invalid="true"]), .combobox:has(select[aria-invalid="true"]) .combobox-campo { border-color: var(--ms-erro); }
+
+/* Abas do evento: no computador quebram linha em vez de esconder a última aba atrás da rolagem. */
+@media (min-width: 721px) { .evento-topo .abas { flex-wrap: wrap; overflow-x: visible; } }

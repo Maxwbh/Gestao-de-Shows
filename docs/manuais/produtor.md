@@ -22,7 +22,7 @@ O Produtor monta os eventos, abre e fecha as vendas, cuida de kits, cupons, cort
 
 ## 1. Entrar
 
-Entre em `/entrar/`. Você cai em **Meus eventos**, com os eventos que o seu acesso permite ver. O rascunho mostra a etapa em que parou (`Continuar rascunho`); o publicado abre o painel do evento.
+Entre em `/entrar/`. Você cai em **Meus eventos**, com os eventos que o seu acesso permite ver. O rascunho mostra a etapa em que parou (`Continuar rascunho`); o publicado abre o painel do evento. O nome no canto superior direito abre o menu da conta: **Minhas funções** (o que você pode fazer e em quais espetáculos), **Trocar área** (quando você atua em mais de uma) e **Sair**. No assistente de criação, `‹ Voltar a eventos` leva de volta à lista.
 
 ![Meus eventos do Produtor](../imagens/manuais/MAN-02-produtor-inicio.png)
 
@@ -107,7 +107,7 @@ Publicado, a tela traz o link do evento e o botão de compartilhar no WhatsApp.
 
 ## 5. Painel do evento
 
-O painel tem as abas **Visão geral**, **Sessões e ingressos**, **Kits e cupons**, **Participantes**, **Portaria**, **Borderô** e **Incentivo**, com o seletor de sessão no topo. Atualiza a cada minuto.
+O painel tem as abas **Visão geral**, **Sessões e ingressos**, **Kits e cupons**, **Participantes**, **Equipe e entradas**, **Borderô** e **Incentivo**, com o seletor de sessão no topo. Atualiza a cada minuto. No celular, as abas ficam em **Seções do evento**, que mostra a seção atual e abre a lista. **Mais ações** separa Configurar, Divulgar e reutilizar e Alterar programação; Cancelar evento fica à parte.
 
 ![Painel do evento](../imagens/manuais/PRODUTOR-43-painel-do-evento.png)
 
@@ -135,7 +135,7 @@ flowchart LR
 ```
 
 1. Aba **Kits e cupons › + Novo kit**: 1. Dados do kit → 2. Cupons → 3. Validade. `Usar o modelo Expressar` preenche o exemplo.
-2. `Revisar e salvar` mostra a revisão antes de `Salvar kit`.
+2. `Revisar kit` mostra a revisão antes de `Salvar kit`; nada é gravado antes. No celular, o preço e `Revisar kit` ficam numa barra no pé da tela.
 3. Com desconto **a definir**, a venda de ingressos não abre até você clicar em `Resolver pendência` e escolher o percentual. Os titulares recebem um e-mail.
 
 ![Novo kit](../imagens/manuais/PRODUTOR-53-kit-formulario.png)
@@ -187,7 +187,7 @@ Para corrigir o nome de um participante ou reenviar cupons, use `Cadastros › C
 
 ## 10. Portaria do evento
 
-Aba **Portaria**:
+Aba **Equipe e entradas**. No alto, **Operar portaria** abre a tela de check-in neste aparelho:
 
 1. Adicione as pessoas com perfil **Portaria** (e, se quiser, o portão). O acesso vale até 24 h depois da última sessão.
 2. No dia, acompanhe a entrada por sessão (válidos, presentes, faltam) e as ocorrências.

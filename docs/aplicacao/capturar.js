@@ -307,7 +307,7 @@ async function escolher(pagina, seletor, rotulo) {
   await p.locator('button[value^=pausar-]').first().click();
   await foto('APP-45-cortesias');
   // Portaria (E06): Eva entra na equipe do evento.
-  await p.click('.abas a:has-text("Portaria")');
+  await p.click('.abas a:has-text("Equipe e entradas")');
   await escolher(p, '#usuario', 'Eva Martins · eva@expressar.test');
   await p.click('button[value=adicionar]');
   await foto('APP-46-portaria');

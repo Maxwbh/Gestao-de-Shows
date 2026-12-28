@@ -215,21 +215,36 @@ def liberar(request, pk):
     """Liberar espetáculo: janela compacta, sem abrir o cadastro completo."""
     m = get_object_or_404(MembroEquipe.objects.select_related("usuario"), pk=pk)
     perfis = [p for p in equipe.ordenar(m.perfis) if p in OPERACIONAIS]
-    erro = ""
+    erro, marcados = "", [p.value for p in perfis] if len(perfis) == 1 else []
     if request.method == "POST":
         evento = _eventos().filter(pk=request.POST.get("evento") or 0).first() if (request.POST.get("evento") or "").isdecimal() else None
-        perfil = request.POST.get("perfil") or (perfis[0].value if len(perfis) == 1 else "")
+        # Uma ou as duas funções (decisão de 28/12/2026); a escolha volta marcada se houver erro (UX-002).
+        marcados = [p for p in request.POST.getlist("perfil") if p] or ([perfis[0].value] if len(perfis) == 1 else [])
         if evento is None:
             erro = "Escolha o espetáculo"
+        elif not marcados:
+            erro = "Escolha a função neste espetáculo"
         else:
-            erro = equipe.liberar(m, evento, perfil, request.user)
+            erro, feitos = equipe.liberar_varios(m, evento, marcados, request.user)
         if not erro:
-            messages.success(request, f"{evento.nome} liberado para {m.usuario.nome} na {Perfil(perfil).label}.")
+            funcoes = " e ".join(Perfil(p).label for p in feitos)
+            messages.success(request, f"{evento.nome} liberado para {m.usuario.nome} na {funcoes}.")
             return _voltar_com(request, f"membro:{m.pk}")
     modelo = "contas/equipe/_liberar.html" if request.headers.get("HX-Request") else "contas/equipe/liberar.html"
-    return render(request, modelo, {"membro": m, "perfis": perfis, "eventos": _eventos(), "erro": erro,
+    return render(request, modelo, {"membro": m, "perfis": perfis, "eventos": _eventos(), "erro": erro, "marcados": marcados,
                                     "escolhido": request.POST.get("evento", ""), "volta": _volta(request), "menu": "equipe"},
                   status=422 if erro else 200)
+
+
+@exige("configuracoes")
+def desativar(request, pk):
+    """Confirmar antes de desativar (UX-004): nome, funções e o que acontece. Cancelar não muda nada."""
+    m = get_object_or_404(MembroEquipe.objects.select_related("usuario"), pk=pk)
+    if request.method == "POST":
+        return _acao_rapida(request, m, "suspender")
+    modelo = "contas/equipe/_desativar.html" if request.headers.get("HX-Request") else "contas/equipe/desativar.html"
+    return render(request, modelo, {"membro": m, "funcoes": equipe.resumo("", m.perfis, equipe.acessos_validos(m)),
+                                    "volta": _volta(request), "menu": "equipe"})
 
 
 @exige("configuracoes")

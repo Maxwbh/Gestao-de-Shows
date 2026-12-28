@@ -12,11 +12,12 @@
   </div>
   {% if perfis|length > 1 %}
   <fieldset class="grupo">
-    <legend>Em qual perfil *</legend>
-    {% for p in perfis %}<label class="opcao"><input type="radio" name="perfil" value="{{ p.value }}" {% if forloop.first %}checked{% endif %}> {{ p.label }}</label>{% endfor %}
+    <legend>Função neste espetáculo *</legend>
+    {% for p in perfis %}<label class="opcao"><input type="checkbox" name="perfil" value="{{ p.value }}" {% if p.value in marcados %}checked{% endif %}> {{ p.label }}</label>{% endfor %}
+    <p class="apoio">Marque uma ou as duas.</p>
   </fieldset>
   {% else %}
-  <p class="apoio">Perfil: <strong>{{ perfis.0.label }}</strong></p>
+  <p class="apoio">Função: <strong>{{ perfis.0.label }}</strong></p>
   {% endif %}
   {% if erro %}<p class="erro" id="liberar-erro" role="alert">{{ erro }}</p>{% endif %}
   <div class="acoes">

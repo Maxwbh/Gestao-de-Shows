@@ -44,11 +44,13 @@
 
 <nav class="abas" aria-label="Financeiro do evento">
   {% for chave, rotulo in abas %}<a href="?evento={{ evento.pk }}&aba={{ chave }}{% if form.de %}&de={{ form.de|urlencode }}{% endif %}{% if form.ate %}&ate={{ form.ate|urlencode }}{% endif %}" {% if chave == aba %}aria-current="page"{% endif %}>{{ rotulo }}</a>{% endfor %}
-  <a href="{% url 'financeiro:reembolsos' %}?f=todos&evento={{ evento.pk }}">Reembolsos</a>
-  <a href="{% url 'eventos:participantes' evento.pk %}">Participantes</a>
-  <a href="{% url 'eventos:bordero' evento.pk %}">Borderô</a>
 </nav>
-<p class="apoio">Período: {{ periodo.texto }}.{% if form.situacao %} Situação: {{ form.situacao }}.{% endif %} O borderô é por sessão e não usa o período.</p>
+<p class="apoio">Período: {{ periodo.texto }}.{% if form.situacao %} Situação: {{ form.situacao }}.{% endif %}</p>
+{# Atalhos que saem do Financeiro: abrem o evento inteiro, sem o período, e isso fica dito (UX-011). #}
+<p class="atalhos-escopo">Ver também, do evento inteiro{% if form.de or form.ate %} (sem o período escolhido){% endif %}:
+  <a href="{% url 'financeiro:reembolsos' %}?f=todos&evento={{ evento.pk }}">Reembolsos</a> ·
+  <a href="{% url 'eventos:participantes' evento.pk %}">Participantes</a> ·
+  <a href="{% url 'eventos:bordero' evento.pk %}">Borderô</a> <span class="apoio">(por sessão)</span></p>
 
 {% if aba == "resultado" %}
 <div class="indicadores indicadores-financeiro">

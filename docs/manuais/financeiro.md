@@ -16,7 +16,9 @@ O Financeiro acompanha o dinheiro dos eventos: o que entrou, os reembolsos, a co
 
 ## 1. Entrar
 
-Entre em `/entrar/`. Você cai em **Recebimentos**. O menu tem só o que o Financeiro usa: Recebimentos, Reembolsos, Conciliação, Chargebacks e Clientes e pedidos.
+Entre em `/entrar/`. Você cai em **Recebimentos**. O menu tem só o que o Financeiro usa: os grupos **Financeiro** (Recebimentos, Reembolsos, Conciliação, Chargebacks) e **Atendimento** (Clientes e pedidos). O nome no canto superior direito abre o menu da conta: **Minhas funções** (o que você pode fazer e em quais espetáculos), **Trocar área** (quando você atua em mais de uma) e **Sair**.
+
+Em Recebimentos, os atalhos **Reembolsos**, **Participantes** e **Borderô** abrem o evento inteiro, sem o período escolhido, e a tela avisa isso.
 
 ![Recebimentos, a tela inicial do Financeiro](../imagens/manuais/MAN-01-financeiro-inicio.png)
 

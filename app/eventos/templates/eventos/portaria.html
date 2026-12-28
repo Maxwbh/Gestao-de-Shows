@@ -1,7 +1,13 @@
 {% extends "painel/base.html" %}
-{% block titulo %}Portaria — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block titulo %}Equipe e entradas — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="portaria" %}
+
+{# Operar (ler ingressos) vem antes de gerir a equipe: no dia do evento é o caminho mais usado (UX-012). #}
+<div class="operar-portaria">
+  <a class="botao" href="{{ link_checkin }}">{% include "icones/scan-line.html" %}Operar portaria</a>
+  <span class="apoio">Abre o leitor de QR deste evento, com a confirmação da sessão.</span>
+</div>
 
 <section class="cartao-secao">
   <h2>Equipe da portaria neste evento</h2>

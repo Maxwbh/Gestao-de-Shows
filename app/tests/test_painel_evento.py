@@ -132,7 +132,7 @@ class Tela(ComVendas):
         self.assertContains(r, "Ver o site")
         self.assertNotContains(r, "Meus ingressos")
         self.assertNotContains(r, "Carrinho")
-        for aba in ("Visão geral", "Sessões e ingressos", "Kits e cupons", "Participantes", "Portaria"):
+        for aba in ("Visão geral", "Sessões e ingressos", "Kits e cupons", "Participantes", "Equipe e entradas"):
             self.assertContains(r, aba)
         self.assertContains(r, "Mais ações")
 

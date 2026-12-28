@@ -5,8 +5,8 @@
 <header class="topo topo-portaria">
   {% include "_marca.html" with destino="portaria:lista" area="Portaria" %}
   <nav aria-label="Portaria">
-    <span class="apoio">{{ user.nome }}{% if leitor %} · {{ leitor.nome }}{% endif %}</span>
-    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sair</button></form>
+    {% if leitor %}<span class="apoio">{{ leitor.nome }}</span>{% endif %}
+    {% include "_conta.html" with area_atual="portaria" %}
   </nav>
 </header>
 {% endblock %}

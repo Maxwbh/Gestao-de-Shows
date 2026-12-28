@@ -76,6 +76,7 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 | CO3 | "Informe quem vai usar cada ingresso." | Participantes salvos | Campos, erros, CPF |
 | CO4 | "Mostre o ingresso que você vai apresentar na entrada, sem internet." | Ingresso aberto com o modo avião | Se acha Meus ingressos |
 | CO5 | "Você não vai mais poder ir. Cancele um ingresso." | Cancelamento pedido | Se entende prazo e valor de volta |
+| CO6 | "Use o cupom em só um dos ingressos e confira o total." (experimento UX-017 da [revisão de 28/12/2026](revisao-ux.md#revisão-de-ux-e-ui--28122026)) | Total certo, sem gastar cupom por engano | Se percebe quais ingressos o desconto cobre |
 
 ### Portaria e Bilheteria
 
@@ -83,6 +84,7 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 |---|---|---|---|
 | PO1 | "Confira a entrada destes três ingressos." (válido, Meia, já usado) | Os três com a resposta certa | Se lê a mensagem antes de liberar; se pede o documento na Meia |
 | PO2 | "A pessoa esqueceu o celular. Encontre o ingresso pelo nome." | Ingresso encontrado | Busca |
+| PO3 | "Digite o código de um ingresso com a câmera ligada." (experimento UX-014 da revisão de 28/12/2026) | Código lido sem fechar a câmera | Se o teclado cobre a câmera; se o leitor físico continua com foco |
 | BI1 | "Venda 2 ingressos em dinheiro para quem chegou na porta; a pessoa pagou com R$ 200." | Venda registrada e troco certo | Se clica duas vezes; se confere o troco |
 
 **Acessibilidade:** repita AD1 e CO2 com uma pessoa usando só o teclado, e CO1 com o celular com fonte grande.

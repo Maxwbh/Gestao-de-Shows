@@ -36,6 +36,21 @@ const SENHA = 'senha-demo-123';
     await p.screenshot({ path: `${saida}/${prefixo}-${nome}.png`, fullPage: true });
   };
 
+  // Telas iniciais (MAN-01 a 03): Financeiro em Recebimentos, Produtor em Meus eventos e o site com o menu da conta aberto.
+  {
+    const fin = await entrar('fabiana@expressar.test');
+    await fin.goto(base + '/painel/financeiro/');
+    await foto(fin, 'MAN')('01-financeiro-inicio');
+    await fin.context().close();
+    const prod = await entrar('paulo@expressar.test');
+    await prod.goto(base + '/painel/eventos/');
+    await prod.screenshot({ path: `${saida}/MAN-02-produtor-inicio.png` });
+    await prod.goto(base + '/');
+    await prod.click('header [data-menu-conta] summary');
+    await prod.screenshot({ path: `${saida}/MAN-03-site-com-link-do-painel.png` });
+    await prod.context().close();
+  }
+
   // Produtor: o menu sem Configurações.
   const p = await entrar('paulo@expressar.test');
   const f = foto(p, 'PRODUTOR');

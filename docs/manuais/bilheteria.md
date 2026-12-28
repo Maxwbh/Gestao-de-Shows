@@ -14,7 +14,7 @@ A Bilheteria vende ingressos na porta, no dia da sessão. O dinheiro **não pass
 
 ## 1. Entrar
 
-O Administrador cadastra você e marca os espetáculos em que você vende. Abra o e-mail e crie a sua senha pelo link. Depois, entre em `/entrar/`: você cai direto em **Bilheteria**, só com as sessões desses espetáculos.
+O Administrador cadastra você e marca os espetáculos em que você vende. Abra o e-mail e crie a sua senha pelo link. Depois, entre em `/entrar/`: você cai direto em **Bilheteria**, só com as sessões desses espetáculos. O seu nome, no topo, abre **Minhas funções**, **Trocar área** (se você também for da Portaria ou de outra área) e **Sair**.
 
 ## 2. Fluxo da venda
 

@@ -2,11 +2,12 @@
 {% block titulo %}{% if evento %}{{ evento.nome }}{% else %}Novo evento{% endif %} — Gestão de Shows{% endblock %}
 {% block topo %}
 <header class="assistente-topo">
-  <a href="{% url 'eventos:lista' %}">‹ Sair para Meus eventos</a>
+  <a href="{% url 'eventos:lista' %}">‹ Voltar a eventos</a>
   <strong>{% if evento %}{{ evento.nome }}{% else %}Novo evento{% endif %}</strong>
   <span class="topo-direita">
     {% if evento %}<a href="{% url 'eventos:previa' evento.pk %}" target="_blank" rel="noopener">Pré-visualizar</a>{% endif %}
     <span class="salvo">{% if evento %}✓ Salvo às {{ evento.atualizado_em|time:"H:i" }}{% endif %}</span>
+    {% include "_conta.html" with area_atual="painel" %}
   </span>
 </header>
 <ol class="passos" aria-label="Etapas do assistente">

@@ -72,6 +72,6 @@ flowchart LR
   P -->|Comprador| VI[Vitrine]
 ```
 
-Quem é da equipe e está no site vê o link **Painel** no cabeçalho, que leva de volta à sua tela.
+Quem é da equipe e está no site abre o menu do seu nome, no cabeçalho: **Minhas funções** diz o que a pessoa pode fazer e onde, e **Trocar área** leva de volta ao painel, à Portaria ou à Bilheteria, conforme as funções.
 
-![Site com o link Painel para quem é da equipe](../imagens/manuais/MAN-03-site-com-link-do-painel.png)
+![Site com o menu da conta de quem é da equipe](../imagens/manuais/MAN-03-site-com-link-do-painel.png)

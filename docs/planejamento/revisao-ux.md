@@ -168,6 +168,40 @@ O combobox (`static/combobox.js`) aprimora um `<select data-combobox>`: sem Java
 
 Primeiras versões com templates Django, HTML semântico, tokens da M&S e HTMX onde houver atualização parcial. JavaScript específico só para leitura de QR e interação local.
 
+## Revisão de UX e UI — 28/12/2026
+
+Revisão externa da versão de 27/12/2026, com 21 itens (UX-001 a UX-021) e 13 propostas em wireframe, testada num ambiente isolado com os dados de demonstração. O usuário pediu para aplicar **tudo menos os experimentos**. Ficaram de fora UX-014 e UX-017, que pedem teste com pessoas antes de decidir, e UX-021, marcado como evolução futura.
+
+**Decisão do usuário:** Liberar espetáculo permite **as duas funções** (Portaria e Bilheteria) no mesmo espetáculo de uma vez.
+
+| Item | O que mudou |
+|---|---|
+| UX-001 | Menu ⋮ de Usuários vira folha no pé da tela até 820 px, com itens de 44 px e `Fechar`; o foco volta ao botão do menu. |
+| UX-002 | Liberar espetáculo usa caixas de marcar (“Função neste espetáculo”). Após um erro, a escolha continua marcada; libera o que falta e só dá erro se nada for novo. |
+| UX-003 | Menu da conta (nome no topo) em todas as áreas: **Minhas funções**, com os perfis e os espetáculos, e Sair. |
+| UX-004 | `Desativar usuário` abre uma confirmação com o nome e o acesso de hoje; o acesso só é cortado no POST. Continua protegido o último Administrador. |
+| UX-005 | Menu lateral em grupos recolhíveis: Eventos, Operação, Financeiro, Atendimento, Cadastros e Administração, que começa por Usuários. O grupo da tela atual abre sozinho; os demais lembram o estado. `Recolher menu` deixa só os ícones. Sem JavaScript, tudo fica aberto. |
+| UX-006 | No celular, as abas do evento viram `Seções do evento: <atual>`, que abre a lista. |
+| UX-007 | O assistente troca “Sair para Meus eventos” por `‹ Voltar a eventos`; Sair fica no menu da conta. |
+| UX-008 | O título da página de Usuários deixa de carregar a janela e o script. |
+| UX-009 | Kit: `Revisar e salvar` vira `Revisar kit`, com o aviso de que nada é gravado antes da revisão; no celular, uma barra no pé repete o preço e o botão. |
+| UX-010 | Campo com erro aponta para a própria mensagem (`aria-describedby`), no assistente de data e local e, por um ajuste geral, em todos os formulários. |
+| UX-011 | Em Recebimentos, os atalhos para Reembolsos, Participantes e Borderô dizem que abrem o evento inteiro, sem o período escolhido. |
+| UX-012 | A aba Portaria do evento vira **Equipe e entradas**, com `Operar portaria` no alto. |
+| UX-013 | `Copiar link` só diz “copiado” quando a cópia funcionou; senão, seleciona o campo e pede para copiar. |
+| UX-015 | `Mais ações` agrupado: Configurar, Divulgar e reutilizar e Alterar programação; Cancelar evento fica separado, em vermelho. |
+| UX-016 | Cadastro de usuário: “Associar acessos à conta”, para quem já tem conta de comprador. |
+| UX-018 | Topo do comprador com Eventos, Meus ingressos, Carrinho e o menu da conta (Meus kits e Sair): 93 px a 360 px. |
+| UX-019 | **Trocar área** no menu da conta leva ao painel, à Portaria ou à Bilheteria, só nas áreas que a pessoa pode abrir. |
+| UX-020 | Borda de campo própria (`--ms-borda-campo`, #7D8BA5: 3,4:1 no branco), separada da linha dos divisores. |
+
+Conferido a 360 px e 1280 px, sem rolagem lateral nem erro de JavaScript. Testes em `app/tests/test_revisao_ux_28.py`.
+
+| Não aplicado | Por quê |
+|---|---|
+| UX-014, UX-017 | Experimentos: entram no próximo roteiro de [validação com pessoas](validacao-com-pessoas.md). |
+| UX-021 | Evolução futura. |
+
 ## Próximos testes com usuários
 
 O roteiro completo, com as tarefas de perfis somados, cupom por ingresso e bilheteria, está em [validação com pessoas](validacao-com-pessoas.md).

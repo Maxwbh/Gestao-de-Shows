@@ -5,7 +5,7 @@
 **Como** operador com permissão, **quero** desfazer um check-in feito por engano, **para** corrigir o registro (com auditoria).
 
 <!-- app -->
-**Na aplicação** (21/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Desfazer entrada` na aba Portaria, nas Ocorrências de "Já utilizado" e na busca por código, nome ou nº do pedido (só Administrador e Produtor). A tela mostra participante, ingresso, sessão, hora, operador e origem e exige o motivo; a entrada sai da presença, o ingresso volta a Disponível e a próxima leitura o valida de novo. O registro original fica em "Entradas desfeitas" e na auditoria.
+**Na aplicação** (21/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Desfazer entrada` na aba Equipe e entradas, nas Ocorrências de "Já utilizado" e na busca por código, nome ou nº do pedido (só Administrador e Produtor). A tela mostra participante, ingresso, sessão, hora, operador e origem e exige o motivo; a entrada sai da presença, o ingresso volta a Disponível e a próxima leitura o valida de novo. O registro original fica em "Entradas desfeitas" e na auditoria.
 
 <a href="../../../imagens/aplicacao/APP-126-desfazer-entrada.png"><img src="../../../imagens/aplicacao/APP-126-desfazer-entrada.png" alt="Desfazer entrada com motivo" width="720"></a>
 <!-- /app -->

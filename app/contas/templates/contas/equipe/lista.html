@@ -1,8 +1,6 @@
 {% extends "painel/base.html" %}
 {% load static %}
-{% block titulo %}Usuários — Gestão de Shows<dialog class="janela" data-janela-dialogo aria-labelledby="liberar-titulo"><div data-janela-conteudo></div></dialog>
-<script src="{% static 'equipe_lista.js' %}" defer></script>
-{% endblock %}
+{% block titulo %}Usuários — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <div class="cabecalho">
   <h1>Usuários</h1>
@@ -61,9 +59,11 @@
             {% if li.operacional %}<a href="{% url 'configuracoes:equipe_liberar' li.obj.pk %}" data-janela>Liberar espetáculo</a>{% endif %}
             <form method="post" action="{% url 'configuracoes:equipe_membro' li.obj.pk %}">{% csrf_token %}<input type="hidden" name="origem" value="lista">
               <button name="acao" value="redefinir_senha">Redefinir senha</button>
-              {% if li.situacao == "ativo" %}<button name="acao" value="suspender" class="perigo">Desativar usuário</button>{% else %}<button name="acao" value="reativar">Reativar usuário</button>{% endif %}
+              {% if li.situacao != "ativo" %}<button name="acao" value="reativar">Reativar usuário</button>{% endif %}
             </form>
             <a href="{% url 'configuracoes:equipe_membro' li.obj.pk %}#historico">Consultar histórico</a>
+            {% if li.situacao == "ativo" %}<a href="{% url 'configuracoes:equipe_desativar' li.obj.pk %}" data-janela class="perigo separada">Desativar usuário</a>{% endif %}
+            <button type="button" class="fechar-menu" data-fechar-menu>Fechar</button>
           </div>
         </details>
       </td>

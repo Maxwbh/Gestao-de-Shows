@@ -18,7 +18,7 @@ A Portaria confere os ingressos na entrada, pelo celular. Você só vê os event
 ## 1. Antes do evento
 
 1. O Administrador cadastra você e marca os espetáculos em que você trabalha. Abra o e-mail e crie a sua senha pelo link.
-2. Com isso você já entra na **Portaria** desses eventos. O Produtor também pode incluir você na aba Portaria do evento.
+2. Com isso você já entra na **Portaria** desses eventos. O Produtor também pode incluir você na aba Equipe e entradas do evento.
 3. No dia, use o celular com a bateria carregada e o navegador aberto em `/portaria/` (o Produtor tem o QR da tela de check-in).
 
 ## 2. Fluxo da entrada
@@ -43,7 +43,7 @@ flowchart TD
 
 ## 3. Começar o turno
 
-Entre em `/entrar/` com o seu e-mail e senha: você cai direto no check-in. Se tiver mais de um evento, escolha o evento. Depois, **confirme a sessão** em que está trabalhando (data e hora). O topo mostra a sessão e quantos já entraram; `Trocar sessão` muda.
+Entre em `/entrar/` com o seu e-mail e senha: você cai direto no check-in. Se tiver mais de um evento, escolha o evento. Depois, **confirme a sessão** em que está trabalhando (data e hora). O topo mostra a sessão e quantos já entraram; `Trocar sessão` muda. O seu nome, no topo, abre **Minhas funções** e, se você também for de outra área (como Financeiro ou Bilheteria), **Trocar área**.
 
 <img src="../imagens/aplicacao/APP-47-checkin-sessao.png" alt="Confirmar a sessão de trabalho" width="300">
 

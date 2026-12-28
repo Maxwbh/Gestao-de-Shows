@@ -17,7 +17,16 @@
     });
   });
   document.addEventListener("click", evento => {
-    if (!evento.target.closest("[data-menu-acoes]")) fecharMenus();
+    const fechar = evento.target.closest("[data-fechar-menu]");
+    if (fechar) {
+      const menu = fechar.closest("[data-menu-acoes]");
+      menu.open = false;
+      menu.querySelector("summary").focus();
+      return;
+    }
+    // Fora do menu, ou no fundo escurecido da folha (o próprio details, fora da lista de ações).
+    const dentro = evento.target.closest(".menu-acoes-itens, [data-menu-acoes] > summary");
+    if (!dentro) fecharMenus();
   });
 
   const dialogo = document.querySelector("[data-janela-dialogo]");

@@ -5,8 +5,7 @@
   {% include "_marca.html" with destino=inicio_painel|default:"eventos:lista" area="Painel da produtora" %}
   <nav aria-label="Conta">
     <a href="{% url 'inicio' %}" target="_blank" rel="noopener">Ver o site<span class="oculto"> (abre em nova aba)</span></a>
-    <span class="apoio">{{ user.nome }}</span>
-    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sair</button></form>
+    {% include "_conta.html" with area_atual="painel" %}
   </nav>
 </header>
 {% endblock %}
@@ -14,44 +13,70 @@
 <div class="painel">
   {# No celular o menu abre sob demanda; sem JavaScript ele vem depois do conteúdo. #}
   <button type="button" class="botao-secundario botao-menu" aria-expanded="false" aria-controls="menu-painel" data-botao-menu>{% include "icones/menu.html" %}<span data-botao-menu-texto>Menu</span></button>
+  {# Grupos recolhíveis (revisão de UX de 28/12/2026): o grupo da tela atual fica aberto; a escolha de cada grupo fica guardada no navegador. #}
   <nav class="menu-lateral" id="menu-painel" aria-label="Painel">
     {% if pode_eventos %}
-    <p class="menu-titulo">Eventos</p>
-    <a href="{% url 'eventos:lista' %}" {% if menu == "eventos" %}aria-current="page"{% endif %}>{% include "icones/calendar.html" %}Meus eventos</a>
-    {% if pode_checkin %}<a href="{% url 'portaria:lista' %}">{% include "icones/scan-line.html" %}Portaria</a>{% endif %}
-    {% if pode_bilheteria %}<a href="{% url 'bilheteria:lista' %}">{% include "icones/ticket.html" %}Bilheteria</a>{% endif %}
-    <a href="{% url 'cupons:lista' %}" {% if menu == "cupons" %}aria-current="page"{% endif %}>{% include "icones/tag.html" %}Cupons</a>
+    <div class="menu-grupo" data-menu-grupo="eventos">
+      <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-eventos" data-menu-grupo-botao><span class="menu-rotulo">Eventos</span>{% include "icones/chevron-down.html" %}</button>
+      <div class="menu-grupo-itens" id="menu-g-eventos">
+      <a href="{% url 'eventos:lista' %}" {% if menu == "eventos" %}aria-current="page"{% endif %}>{% include "icones/calendar.html" %}<span class="menu-rotulo">Meus eventos</span></a>
+      <a href="{% url 'cupons:lista' %}" {% if menu == "cupons" %}aria-current="page"{% endif %}>{% include "icones/tag.html" %}<span class="menu-rotulo">Cupons</span></a>
+      </div>
+    </div>
+    {% endif %}
+    {% if pode_checkin or pode_bilheteria %}
+    <div class="menu-grupo" data-menu-grupo="operacao">
+      <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-operacao" data-menu-grupo-botao><span class="menu-rotulo">Operação</span>{% include "icones/chevron-down.html" %}</button>
+      <div class="menu-grupo-itens" id="menu-g-operacao">
+      {% if pode_checkin %}<a href="{% url 'portaria:lista' %}">{% include "icones/scan-line.html" %}<span class="menu-rotulo">Portaria</span></a>{% endif %}
+      {% if pode_bilheteria %}<a href="{% url 'bilheteria:lista' %}">{% include "icones/ticket.html" %}<span class="menu-rotulo">Bilheteria</span></a>{% endif %}
+      </div>
+    </div>
     {% endif %}
     {% if pode_reembolsos %}
-    <p class="menu-titulo">Financeiro</p>
-    <a href="{% url 'financeiro:recebimentos' %}" {% if menu == "recebimentos" %}aria-current="page"{% endif %}>{% include "icones/banknote.html" %}Recebimentos</a>
-    <a href="{% url 'financeiro:reembolsos' %}" {% if menu == "reembolsos" %}aria-current="page"{% endif %}>{% include "icones/receipt.html" %}Reembolsos</a>
-    {% if pode_financeiro %}<a href="{% url 'financeiro:conciliacao' %}" {% if menu == "conciliacao" %}aria-current="page"{% endif %}>{% include "icones/circle-check.html" %}Conciliação</a>{% endif %}
-    {% if pode_financeiro %}<a href="{% url 'financeiro:chargebacks' %}" {% if menu == "chargebacks" %}aria-current="page"{% endif %}>{% include "icones/circle-alert.html" %}Chargebacks</a>{% endif %}
+    <div class="menu-grupo" data-menu-grupo="financeiro">
+      <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-financeiro" data-menu-grupo-botao><span class="menu-rotulo">Financeiro</span>{% include "icones/chevron-down.html" %}</button>
+      <div class="menu-grupo-itens" id="menu-g-financeiro">
+      <a href="{% url 'financeiro:recebimentos' %}" {% if menu == "recebimentos" %}aria-current="page"{% endif %}>{% include "icones/banknote.html" %}<span class="menu-rotulo">Recebimentos</span></a>
+      <a href="{% url 'financeiro:reembolsos' %}" {% if menu == "reembolsos" %}aria-current="page"{% endif %}>{% include "icones/receipt.html" %}<span class="menu-rotulo">Reembolsos</span></a>
+      {% if pode_financeiro %}<a href="{% url 'financeiro:conciliacao' %}" {% if menu == "conciliacao" %}aria-current="page"{% endif %}>{% include "icones/circle-check.html" %}<span class="menu-rotulo">Conciliação</span></a>{% endif %}
+      {% if pode_financeiro %}<a href="{% url 'financeiro:chargebacks' %}" {% if menu == "chargebacks" %}aria-current="page"{% endif %}>{% include "icones/circle-alert.html" %}<span class="menu-rotulo">Chargebacks</span></a>{% endif %}
+      </div>
+    </div>
     {% endif %}
-    {% if not pode_eventos %}{% if pode_checkin or pode_bilheteria %}
-    {# Perfis somados (ex.: Financeiro e Portaria): a operação aparece sem trocar de perfil. #}
-    <p class="menu-titulo">Operação</p>
-    {% if pode_checkin %}<a href="{% url 'portaria:lista' %}">{% include "icones/scan-line.html" %}Portaria</a>{% endif %}
-    {% if pode_bilheteria %}<a href="{% url 'bilheteria:lista' %}">{% include "icones/ticket.html" %}Bilheteria</a>{% endif %}
-    {% endif %}{% endif %}
-    <p class="menu-titulo">Cadastros</p>
-    {% if pode_reembolsos %}<a href="{% url 'cadastros:clientes' %}" {% if menu == "clientes" %}aria-current="page"{% endif %}>{% include "icones/user-search.html" %}Clientes e pedidos</a>{% endif %}
+    {% if pode_reembolsos %}
+    <div class="menu-grupo" data-menu-grupo="atendimento">
+      <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-atendimento" data-menu-grupo-botao><span class="menu-rotulo">Atendimento</span>{% include "icones/chevron-down.html" %}</button>
+      <div class="menu-grupo-itens" id="menu-g-atendimento">
+      <a href="{% url 'cadastros:clientes' %}" {% if menu == "clientes" %}aria-current="page"{% endif %}>{% include "icones/user-search.html" %}<span class="menu-rotulo">Clientes e pedidos</span></a>
+      </div>
+    </div>
+    {% endif %}
     {% if pode_eventos %}
-    <a href="{% url 'cadastros:locais' %}" {% if menu == "locais" %}aria-current="page"{% endif %}>{% include "icones/map-pin.html" %}Locais</a>
-    <a href="{% url 'incentivo:entidades' %}" {% if menu == "entidades" %}aria-current="page"{% endif %}>{% include "icones/school.html" %}Entidades</a>
-    <a href="{% url 'cadastros:emails' %}" {% if menu == "emails" %}aria-current="page"{% endif %}>{% include "icones/mail.html" %}Modelos de e-mail</a>
+    <div class="menu-grupo" data-menu-grupo="cadastros">
+      <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-cadastros" data-menu-grupo-botao><span class="menu-rotulo">Cadastros</span>{% include "icones/chevron-down.html" %}</button>
+      <div class="menu-grupo-itens" id="menu-g-cadastros">
+      <a href="{% url 'cadastros:locais' %}" {% if menu == "locais" %}aria-current="page"{% endif %}>{% include "icones/map-pin.html" %}<span class="menu-rotulo">Locais</span></a>
+      <a href="{% url 'incentivo:entidades' %}" {% if menu == "entidades" %}aria-current="page"{% endif %}>{% include "icones/school.html" %}<span class="menu-rotulo">Entidades</span></a>
+      <a href="{% url 'cadastros:emails' %}" {% if menu == "emails" %}aria-current="page"{% endif %}>{% include "icones/mail.html" %}<span class="menu-rotulo">Modelos de e-mail</span></a>
+      </div>
+    </div>
     {% endif %}
     {% if pode_configuracoes %}
-    <p class="menu-titulo">Configurações</p>
-    <a href="{% url 'configuracoes:produtora' %}" {% if menu == "produtora" %}aria-current="page"{% endif %}>{% include "icones/building.html" %}Produtora</a>
-    <a href="{% url 'configuracoes:conta_recebimento' %}" {% if menu == "conta" %}aria-current="page"{% endif %}>{% include "icones/wallet.html" %}Conta de recebimento</a>
-    <a href="{% url 'configuracoes:regras_venda' %}" {% if menu == "regras" %}aria-current="page"{% endif %}>{% include "icones/sliders.html" %}Regras de venda</a>
-    <a href="{% url 'incentivo:regras' %}" {% if menu == "incentivo" %}aria-current="page"{% endif %}>{% include "icones/award.html" %}Regras de incentivo</a>
-    <a href="{% url 'configuracoes:textos' %}" {% if menu == "textos" %}aria-current="page"{% endif %}>{% include "icones/file-text.html" %}Políticas e textos</a>
-    <a href="{% url 'configuracoes:carteira' %}" {% if menu == "carteira" %}aria-current="page"{% endif %}>{% include "icones/smartphone.html" %}Carteira digital</a>
-    <a href="{% url 'configuracoes:equipe' %}" {% if menu == "equipe" %}aria-current="page"{% endif %}>{% include "icones/users.html" %}Usuários</a>
+    <div class="menu-grupo" data-menu-grupo="administracao">
+      <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-administracao" data-menu-grupo-botao><span class="menu-rotulo">Administração</span>{% include "icones/chevron-down.html" %}</button>
+      <div class="menu-grupo-itens" id="menu-g-administracao">
+      <a href="{% url 'configuracoes:equipe' %}" {% if menu == "equipe" %}aria-current="page"{% endif %}>{% include "icones/users.html" %}<span class="menu-rotulo">Usuários</span></a>
+      <a href="{% url 'configuracoes:produtora' %}" {% if menu == "produtora" %}aria-current="page"{% endif %}>{% include "icones/building.html" %}<span class="menu-rotulo">Produtora</span></a>
+      <a href="{% url 'configuracoes:conta_recebimento' %}" {% if menu == "conta" %}aria-current="page"{% endif %}>{% include "icones/wallet.html" %}<span class="menu-rotulo">Conta de recebimento</span></a>
+      <a href="{% url 'configuracoes:regras_venda' %}" {% if menu == "regras" %}aria-current="page"{% endif %}>{% include "icones/sliders.html" %}<span class="menu-rotulo">Regras de venda</span></a>
+      <a href="{% url 'incentivo:regras' %}" {% if menu == "incentivo" %}aria-current="page"{% endif %}>{% include "icones/award.html" %}<span class="menu-rotulo">Regras de incentivo</span></a>
+      <a href="{% url 'configuracoes:textos' %}" {% if menu == "textos" %}aria-current="page"{% endif %}>{% include "icones/file-text.html" %}<span class="menu-rotulo">Políticas e textos</span></a>
+      <a href="{% url 'configuracoes:carteira' %}" {% if menu == "carteira" %}aria-current="page"{% endif %}>{% include "icones/smartphone.html" %}<span class="menu-rotulo">Carteira digital</span></a>
+      </div>
+    </div>
     {% endif %}
+    <button type="button" class="menu-recolher" aria-pressed="false" data-menu-recolher hidden>{% include "icones/menu.html" %}<span class="menu-rotulo">Recolher menu</span></button>
   </nav>
   <section class="painel-conteudo">
     {% include "painel/_mensagens.html" %}

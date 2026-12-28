@@ -22,7 +22,10 @@ Depois de 5 erros, o login fica bloqueado por 15 minutos. Espere ou use `Esqueci
 O seu perfil não abre aquela tela, ou o seu acesso está inativo. Peça ao Administrador para conferir os seus perfis e os espetáculos liberados. A mudança vale no próximo clique.
 
 **Estou no site e quero voltar ao painel.**
-Use o link **Painel** no cabeçalho (aparece para quem é da equipe).
+Clique no seu nome, no cabeçalho, e em **Trocar área › Painel da produtora** (aparece para quem é da equipe).
+
+**Tenho mais de uma função. Como passo de uma área para outra?**
+O seu nome, no topo, abre **Minhas funções**, que diz o que você pode fazer e em quais espetáculos, e **Trocar área**, com o painel, a Portaria ou a Bilheteria que você pode abrir.
 
 **Por quanto tempo fico logado?**
 8 horas. Depois, entre de novo.
