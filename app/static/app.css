@@ -1164,7 +1164,8 @@ select:not([aria-invalid="true"]), textarea:not([aria-invalid="true"]), .combobo
 @media (max-width: 420px) {
   .topo:not(.topo-painel):not(.topo-portaria) { flex-wrap: wrap; row-gap: 2px; padding-top: 8px; padding-bottom: 6px; }
   .topo:not(.topo-painel):not(.topo-portaria) > nav { width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
-  .menu-topo > a { white-space: nowrap; }
+  .menu-topo > a { white-space: nowrap; font-size: .95rem; }
+  .menu-topo .contador { margin-left: 2px; }
   .menu-topo > a .icone { display: none; }
   .menu-topo .menu-conta > summary { padding-left: 6px; padding-right: 6px; }
   .menu-topo .menu-conta-nome { display: none; }
@@ -1188,3 +1189,5 @@ select:not([aria-invalid="true"]), textarea:not([aria-invalid="true"]), .combobo
 .escolher-ingressos [data-cobertura] { margin-left: 4px; font-weight: 400; }
 .cupom-resumo .linha-cupom > input#codigo { flex: 1 1 100%; }
 .escolher-ingressos > summary { display: block; }
+/* Celular estreito (até 359 px): "Eventos" sai do topo; a marca já leva à lista de eventos. */
+@media (max-width: 359px) { .menu-topo > .menu-topo-eventos { display: none; } }

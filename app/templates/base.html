@@ -17,7 +17,7 @@
   <header class="topo">
     {% include "_marca.html" with destino="inicio" %}
     <nav aria-label="Comprador" class="menu-topo">
-      <a href="{% url 'inicio' %}">{% include "icones/calendar.html" %}Eventos</a>
+      <a href="{% url 'inicio' %}" class="menu-topo-eventos">{% include "icones/calendar.html" %}Eventos</a>
       {% if user.is_authenticated %}<a href="{% url 'pedidos:meus_ingressos' %}">{% include "icones/ticket.html" %}Meus ingressos</a>{% endif %}
       <a href="{% url 'pedidos:carrinho' %}">{% include "icones/shopping-cart.html" %}Carrinho{% if no_carrinho %} <span class="contador" aria-label="{{ no_carrinho }} ingressos">{{ no_carrinho }}</span>{% endif %}</a>
       {% if user.is_authenticated %}
