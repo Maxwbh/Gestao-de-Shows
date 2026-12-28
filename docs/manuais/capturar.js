@@ -141,6 +141,7 @@ const SENHA = 'senha-demo-123';
   await p.click('.mais-opcoes > summary');
   await p.fill('#limite_usos', '50');
   await p.fill('#usos_por_cpf', '1');
+  await p.click('.secao-faixas > summary');
   await p.fill('#faixa_quantidade_0', '10');
   await p.selectOption('#faixa_tipo_0', 'percentual');
   await p.fill('#faixa_valor_0', '30');

@@ -1,0 +1,54 @@
+# Padrão de interface M&S
+
+Regras comuns às telas do Gestão de Shows, a partir da [revisão MS-UX](../planejamento/revisao-ux.md#padrão-de-interface-ms-ms-ux--28122026). A referência visual fica no **catálogo de componentes** da aplicação (`/painel/configuracoes/componentes/`, só para o Administrador), feito com as mesmas classes das telas.
+
+## Ajuda
+
+- Nenhum comentário permanente por padrão. A explicação fica no **ⓘ** ao lado do rótulo: `{% load ajuda %}` e `{% ajuda "id" "Rótulo" %}texto{% endajuda %}`, dentro de `<div class="rotulo-campo">` ou no título (`<h2 class="rotulo-campo">`).
+- O campo aponta para o texto com `aria-describedby="id"`. O ⓘ abre por clique, toque ou Enter e fecha com Esc, com outro toque ou outro ⓘ; o preenchimento não se perde.
+- Ficam visíveis: erros (junto ao campo, `.erro`), consequências financeiras ou operacionais (`.aviso`) e, quando indispensável, uma frase curta (`.dica`).
+- Sem termos internos (nomes de serviços, versões, código) nas telas do operador.
+
+## Campos
+
+| Informação | Classe dentro de `linha-campos` | Largura |
+|---|---|---|
+| CEP | `campo-cep` | 150 px |
+| UF | `campo-uf` | 104 px |
+| Quantidade | `campo-qtd` | 140 px |
+| Quantidade com rótulo longo | `campo-qtd-largo` | rótulo até 250 px, campo 140 px |
+| Percentual | `campo-pct` | 140 px |
+| Valor em R$ | `campo-dinheiro` | 180 px |
+| Data e hora | `campo-datahora` | 240 px |
+| Nome, e-mail, descrição | `campo` | linha toda |
+
+A unidade vai no rótulo: "Prazo de pagamento (min)", "Desconto (%)". Campos e botões têm 44 px de altura, a área de toque mínima.
+
+## Escolhas e seções
+
+| Situação | Componente |
+|---|---|
+| Duas a quatro opções | Pílulas (`label.pilula` com radio) |
+| Permissões independentes | Caixas de marcar (`label.opcao`) |
+| Lista longa | `select` ou combobox com pesquisa |
+| Campo que só vale numa escolha | `data-mostrar-se="campo=valor"` (`condicional.js`); `data-rotulo-por` troca o rótulo |
+| Configurações avançadas | `details.mais-opcoes` ou `details.secao-recolhivel`, começam recolhidas |
+| Dados que não mudam mais | Resumo de consulta (`dl.leitura-linhas`), não campos desabilitados |
+
+Sem JavaScript, os blocos condicionais aparecem. Um bloco com erro (`aria-invalid`) nunca é escondido. Quando um campo escondido não deve valer, o servidor também o descarta.
+
+## Ações
+
+- Barra de ações (`.acoes`): voltar ou cancelar à esquerda, ação principal à direita.
+- Um só botão principal (`.botao`) por tela; o resto em `.botao-secundario` ou `.link`.
+- Ação que apaga, cancela ou reembolsa: `.botao.botao-perigo`, com confirmação.
+
+## Navegação
+
+- Menu lateral em grupos recolhíveis; o grupo da tela atual abre sozinho.
+- Nas telas de um evento, o **Evento atual** fica no alto do menu. O que vale para todos os eventos fica em **Administração da produtora**; o que vale só para um evento, em **Mais ações › Configurar este evento**.
+- O menu da conta (o nome no topo) é igual em todas as áreas: Minhas funções, Trocar área, Perfil e segurança e Sair.
+
+## Verificação
+
+Toda tela nova ou revista passa no axe (WCAG 2.1 AA) a 360 e 1.280 px, sem rolagem lateral, e é usada pelo teclado. Uma área que rola tem `role="region"`, nome e `tabindex="0"`.

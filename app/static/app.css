@@ -1240,3 +1240,22 @@ h1.rotulo-campo, h2.rotulo-campo, h3.rotulo-campo, legend.rotulo-campo { display
   font-size: .875rem; font-weight: 600; color: var(--ms-tinta); line-height: 1.4; margin: 0;
 }
 .secao-recolhivel > summary::after { flex: none; }
+
+/* MS-UX11: indicador de conteúdo público e kit com vendas em consulta. */
+.selo-publico { background: var(--ms-nevoa); color: var(--ms-tinta); font-size: .75rem; font-weight: 600; padding: 1px 8px; }
+.kit-consulta { margin-top: 12px; }
+.faixas .dica { margin-bottom: 8px; }
+
+/* MS-UX12: evento em trabalho no alto do menu, separado das configurações da produtora. */
+.menu-evento-atual { margin: 0 0 8px; padding: 8px; border-radius: 8px; background: var(--ms-nevoa); }
+.menu-evento-rotulo { display: block; margin: 0 0 4px 6px; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ms-apoio); }
+.menu-lateral .menu-evento-nome { font-weight: 600; border-color: transparent; }
+.menu-lateral .menu-evento-nome .menu-rotulo { overflow-wrap: anywhere; }
+@media (min-width: 721px) { .menu-recolhido .menu-evento-rotulo { display: none; } .menu-recolhido .menu-evento-atual { padding: 0; background: none; } }
+
+/* MS-UX14: catálogo de componentes. */
+.catalogo-indice { margin: 12px 0 16px; gap: 4px 12px; }
+.catalogo-cores { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.catalogo-cores li { display: flex; gap: 10px; align-items: center; font-size: .875rem; }
+.catalogo-amostra { flex: none; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--ms-linha); }
+.catalogo-tabela { margin-top: 16px; }

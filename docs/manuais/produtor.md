@@ -22,7 +22,7 @@ O Produtor monta os eventos, abre e fecha as vendas, cuida de kits, cupons, cort
 
 ## 1. Entrar
 
-Entre em `/entrar/`. Você cai em **Meus eventos**, com os eventos que o seu acesso permite ver. O rascunho mostra a etapa em que parou (`Continuar rascunho`); o publicado abre o painel do evento. O nome no canto superior direito abre o menu da conta: **Minhas funções** (o que você pode fazer e em quais espetáculos), **Trocar área** (quando você atua em mais de uma) e **Sair**. No assistente de criação, `‹ Voltar a eventos` leva de volta à lista.
+Entre em `/entrar/`. Você cai em **Meus eventos**, com os eventos que o seu acesso permite ver. O rascunho mostra a etapa em que parou (`Continuar rascunho`); o publicado abre o painel do evento. O nome no canto superior direito abre o menu da conta: **Minhas funções** (o que você pode fazer e em quais espetáculos), **Trocar área** (quando você atua em mais de uma), **Perfil e segurança** (seu nome e sua senha) e **Sair**. Nas telas de um evento, o alto do menu lateral mostra o **Evento atual**. No assistente de criação, `‹ Voltar a eventos` leva de volta à lista.
 
 ![Meus eventos do Produtor](../imagens/manuais/MAN-02-produtor-inicio.png)
 
@@ -136,7 +136,7 @@ flowchart LR
   E --> F[Cliente usa o cupom na compra]
 ```
 
-1. Aba **Kits e cupons › + Novo kit**: 1. Dados do kit → 2. Cupons → 3. Validade. `Usar o modelo Expressar` preenche o exemplo.
+1. Aba **Kits e cupons › + Novo kit**: 1. Dados do kit → 2. Cupons → 3. Validade. `Usar o modelo Expressar` preenche o exemplo. O selo **Público** marca a descrição, que aparece na página do evento. O campo do desconto muda conforme o tipo (% ou R$) e some no "a definir". As datas da venda e do uso só aparecem com **Datas próprias** e **Definir início e/ou fim**.
 2. `Revisar kit` mostra a revisão antes de `Salvar kit`; nada é gravado antes. No celular, o preço e `Revisar kit` ficam numa barra no pé da tela.
 3. Com desconto **a definir**, a venda de ingressos não abre até você clicar em `Resolver pendência` e escolher o percentual. Os titulares recebem um e-mail.
 
@@ -150,7 +150,7 @@ Outras ações em `Mais ações`: Pausar, Retomar, Duplicar e **Emitir sem cobra
 
 ![Regerar cupom](../imagens/manuais/PRODUTOR-110-regerar-cupom.png)
 
-> Com vendas, só o nome do kit muda.
+> Com vendas, só o nome do kit muda: o resto aparece como consulta, no resumo ao lado.
 
 ## 7. Cupons de desconto
 
@@ -163,7 +163,9 @@ Outras ações em `Mais ações`: Pausar, Retomar, Duplicar e **Emitir sem cobra
 | R$ por pedido | FAMILIA30: R$ 30,00 por pedido a partir de 3 ingressos |
 | Ingresso gratuito | 100% |
 
-Em `Mais opções`: validade, limite total, usos por CPF, mínimo e máximo de ingressos, tipos de ingresso e até 3 faixas ("100% nos 2 primeiros usos, depois 20%").
+O campo do desconto mostra a unidade do tipo escolhido, por exemplo **Desconto (R$ por pedido)**, e some no Ingresso gratuito.
+
+Em `Mais opções`: **Validade**, **Limites** (total, por CPF, mínimo e máximo no pedido) e os tipos de ingresso. As faixas ("100% nos 2 primeiros usos, depois 20%", até 3) ficam em **Faixas de desconto**, que abre quando você clica.
 
 ![Novo cupom](../imagens/manuais/PRODUTOR-69-cupom-novo.png)
 

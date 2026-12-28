@@ -15,6 +15,13 @@
   <button type="button" class="botao-secundario botao-menu" aria-expanded="false" aria-controls="menu-painel" data-botao-menu>{% include "icones/menu.html" %}<span data-botao-menu-texto>Menu</span></button>
   {# Grupos recolhíveis (revisão de UX de 28/12/2026): o grupo da tela atual fica aberto; a escolha de cada grupo fica guardada no navegador. #}
   <nav class="menu-lateral" id="menu-painel" aria-label="Painel">
+    {# Evento em trabalho (MS-UX12): fica à vista em todas as telas do evento, separado das configurações da produtora. #}
+    {% if evento.pk and evento.nome and pode_eventos %}
+    <div class="menu-evento-atual">
+      <span class="menu-evento-rotulo">Evento atual</span>
+      <a href="{% url 'eventos:painel' evento.pk %}" class="menu-evento-nome">{% include "icones/calendar.html" %}<span class="menu-rotulo">{{ evento.nome }}</span></a>
+    </div>
+    {% endif %}
     {% if pode_eventos %}
     <div class="menu-grupo" data-menu-grupo="eventos">
       <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-eventos" data-menu-grupo-botao><span class="menu-rotulo">Eventos</span>{% include "icones/chevron-down.html" %}</button>
@@ -64,7 +71,7 @@
     {% endif %}
     {% if pode_configuracoes %}
     <div class="menu-grupo" data-menu-grupo="administracao">
-      <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-administracao" data-menu-grupo-botao><span class="menu-rotulo">Administração</span>{% include "icones/chevron-down.html" %}</button>
+      <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-administracao" data-menu-grupo-botao><span class="menu-rotulo">Administração da produtora</span>{% include "icones/chevron-down.html" %}</button>
       <div class="menu-grupo-itens" id="menu-g-administracao">
       <a href="{% url 'configuracoes:equipe' %}" {% if menu == "equipe" %}aria-current="page"{% endif %}>{% include "icones/users.html" %}<span class="menu-rotulo">Usuários</span></a>
       <a href="{% url 'configuracoes:produtora' %}" {% if menu == "produtora" %}aria-current="page"{% endif %}>{% include "icones/building.html" %}<span class="menu-rotulo">Produtora</span></a>

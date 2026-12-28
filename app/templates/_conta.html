@@ -8,6 +8,7 @@
     {% for chave, nome, rota in areas_equipe %}{% if chave != area_atual %}<a href="{% url rota %}">{{ nome }}</a>{% endif %}{% endfor %}
     {% endif %}
     {% if area_atual == "site" %}<a href="{% url 'pedidos:meus_kits' %}">Meus kits</a>{% endif %}
+    <a href="{% url 'perfil' %}">Perfil e segurança</a>
     <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link menu-conta-sair">Sair</button></form>
   </div>
 </details>

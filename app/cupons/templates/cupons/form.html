@@ -1,4 +1,5 @@
 {% extends "painel/base.html" %}
+{% load ajuda %}
 {% block titulo %}{% if existente %}Cupom {{ existente.codigo }}{% else %}Novo cupom{% endif %} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <p><a href="{% url 'cupons:lista' %}">← Cupons</a></p>
@@ -38,9 +39,8 @@
   <button class="oculto" name="acao" value="atualizar" tabindex="-1" aria-hidden="true">Atualizar resumo</button>
   <div class="cartao">
     <fieldset class="grupo" {% if erros.eventos %}aria-describedby="eventos-erro"{% endif %}>
-      <legend>Evento *</legend>
+      <legend class="rotulo-campo">Evento * {% ajuda "ajuda-eventos" "Evento" %}Marque mais de um para o cupom valer em vários eventos da produtora.{% endajuda %}</legend>
       {% for e in eventos %}<label class="pilula"><input type="checkbox" name="eventos" value="{{ e.pk }}" {% if e.pk|stringformat:"s" in form.eventos %}checked{% endif %}> {{ e.nome }}</label>{% endfor %}
-      <p class="apoio">Marque mais de um para o cupom valer em vários eventos da produtora.</p>
       {% if erros.eventos %}<p class="erro" id="eventos-erro">{{ erros.eventos }}</p>{% endif %}
     </fieldset>
     <div class="campo campo-codigo">
@@ -54,11 +54,10 @@
     <fieldset class="grupo">
       <legend>Desconto *</legend>
       {% for chave, rotulo in tipos %}<label class="pilula"><input type="radio" name="tipo_desconto" value="{{ chave }}" {% if form.tipo_desconto == chave %}checked{% endif %}> {{ rotulo }}</label>{% endfor %}
-      <div class="campo campo-valor">
-        <label for="valor">Valor</label>
+      <div class="campo campo-valor" data-mostrar-se="!tipo_desconto=gratuito"{% if form.tipo_desconto == "gratuito" and not erros.valor %} hidden{% endif %}>
+        <div class="rotulo-campo"><label for="valor" data-rotulo-por="tipo_desconto" data-rotulo-percentual="Desconto (%)" data-rotulo-valor_ingresso="Desconto (R$ por ingresso)" data-rotulo-valor_pedido="Desconto (R$ por pedido)">{% if form.tipo_desconto == "valor_ingresso" %}Desconto (R$ por ingresso){% elif form.tipo_desconto == "valor_pedido" %}Desconto (R$ por pedido){% else %}Desconto (%){% endif %}</label>{% ajuda "valor-ajuda" "Desconto" %}R$ por pedido: um uso por pedido, e o valor se divide entre os ingressos do pedido com o cupom. O preço nunca fica negativo.{% endajuda %}</div>
         <input id="valor" name="valor" value="{{ form.valor }}" inputmode="decimal" aria-describedby="valor-ajuda{% if erros.valor %} valor-erro{% endif %}" {% if erros.valor %}aria-invalid="true"{% endif %}>
         {% if erros.valor %}<p class="erro" id="valor-erro">{{ erros.valor }}</p>{% endif %}
-        <p class="apoio" id="valor-ajuda">Em % ou R$; não vale para Ingresso gratuito. R$ por pedido: um uso por pedido; o valor se divide entre os ingressos do pedido com o cupom. O preço nunca fica negativo.</p>
       </div>
     </fieldset>
     <fieldset class="grupo">
@@ -67,47 +66,58 @@
     </fieldset>
     <details class="mais-opcoes" {% if mais_opcoes %}open{% endif %}>
       <summary>Mais opções: validade, limites, ingressos e faixas</summary>
-      <div class="grade-2">
+      <fieldset class="grupo">
+      <legend class="rotulo-campo">Validade {% ajuda "ajuda-validade" "Validade" %}Sem início, o cupom já vale. Sem fim, vale até o fim das vendas.{% endajuda %}</legend>
+      <div class="linha-campos">
         <div class="campo campo-datahora">
-          <label for="valido_de">Válido de</label>
+          <label for="valido_de">De</label>
           <input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="valido_de" name="valido_de" value="{{ form.valido_de }}" {% if erros.valido_de %}aria-invalid="true"{% endif %}>
-          {% if erros.valido_de %}<p class="erro">{{ erros.valido_de }}</p>{% else %}<p class="apoio">Vazio = já vale</p>{% endif %}
+          {% if erros.valido_de %}<p class="erro">{{ erros.valido_de }}</p>{% endif %}
         </div>
         <div class="campo campo-datahora">
           <label for="valido_ate">Até</label>
           <input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="valido_ate" name="valido_ate" value="{{ form.valido_ate }}" {% if erros.valido_ate %}aria-invalid="true"{% endif %}>
-          {% if erros.valido_ate %}<p class="erro">{{ erros.valido_ate }}</p>{% else %}<p class="apoio">Vazio = até o fim das vendas</p>{% endif %}
+          {% if erros.valido_ate %}<p class="erro">{{ erros.valido_ate }}</p>{% endif %}
         </div>
-        <div class="campo campo-qtd">
+      </div>
+      </fieldset>
+      <fieldset class="grupo">
+      <legend class="rotulo-campo">Limites {% ajuda "ajuda-limites" "Limites" %}Campos vazios não limitam. Um uso devolvido (pedido não pago ou reembolsado) volta para o cupom.{% endajuda %}</legend>
+      <div class="linha-campos">
+        <div class="campo campo-qtd-largo">
           <label for="limite_usos">Limite total de usos</label>
           <input id="limite_usos" name="limite_usos" value="{{ form.limite_usos }}" inputmode="numeric" placeholder="Sem limite" {% if erros.limite_usos %}aria-invalid="true"{% endif %}>
           {% if erros.limite_usos %}<p class="erro">{{ erros.limite_usos }}</p>{% endif %}
         </div>
-        <div class="campo campo-qtd">
+        <div class="campo campo-qtd-largo">
           <label for="usos_por_cpf">Usos por CPF</label>
           <input id="usos_por_cpf" name="usos_por_cpf" value="{{ form.usos_por_cpf }}" inputmode="numeric" placeholder="Sem limite" {% if erros.usos_por_cpf %}aria-invalid="true"{% endif %}>
           {% if erros.usos_por_cpf %}<p class="erro">{{ erros.usos_por_cpf }}</p>{% endif %}
         </div>
-        <div class="campo campo-qtd">
-          <label for="min_ingressos_pedido">Mínimo de ingressos no pedido</label>
+        <div class="campo campo-qtd-largo">
+          <label for="min_ingressos_pedido">Mínimo no pedido</label>
           <input id="min_ingressos_pedido" name="min_ingressos_pedido" value="{{ form.min_ingressos_pedido }}" inputmode="numeric" placeholder="Sem mínimo" {% if erros.min_ingressos_pedido %}aria-invalid="true"{% endif %}>
           {% if erros.min_ingressos_pedido %}<p class="erro">{{ erros.min_ingressos_pedido }}</p>{% endif %}
         </div>
-        <div class="campo campo-qtd">
-          <label for="max_ingressos_pedido">Máximo de ingressos no pedido</label>
+        <div class="campo campo-qtd-largo">
+          <label for="max_ingressos_pedido">Máximo no pedido</label>
           <input id="max_ingressos_pedido" name="max_ingressos_pedido" value="{{ form.max_ingressos_pedido }}" inputmode="numeric" placeholder="Sem máximo" {% if erros.max_ingressos_pedido %}aria-invalid="true"{% endif %}>
           {% if erros.max_ingressos_pedido %}<p class="erro">{{ erros.max_ingressos_pedido }}</p>{% endif %}
         </div>
       </div>
+      </fieldset>
       <fieldset class="grupo">
-        <legend>Só para estes ingressos <span class="apoio">(opcional; nenhum marcado = todos)</span></legend>
+        <legend class="rotulo-campo">Só para estes ingressos (opcional) {% ajuda "ajuda-ingressos" "Só para estes ingressos" %}Nenhum marcado: o cupom vale para todos os ingressos do evento.{% endajuda %}</legend>
         {% for ev, tipos_ev in tipos_por_evento %}
           {% for t in tipos_ev %}<label class="pilula"><input type="checkbox" name="tipos_ingresso" value="{{ t.pk }}" {% if t.pk|stringformat:"s" in form.tipos_ingresso %}checked{% endif %}> {{ t.nome }}{% if tipos_por_evento|length > 1 %} · {{ ev.nome }}{% endif %}</label>{% empty %}<p class="apoio">{{ ev.nome }}: nenhum ingresso cadastrado.</p>{% endfor %}
         {% empty %}<p class="apoio">Escolha o evento e clique em Atualizar resumo para ver os ingressos.</p>{% endfor %}
       </fieldset>
+      <details class="secao-faixas"{% if faixas_abertas %} open{% endif %}>
+      <summary>Faixas de desconto (opcional) · os primeiros usos com outro desconto</summary>
       <fieldset class="caixa faixas" {% if erros.faixas %}aria-describedby="faixas-erro"{% endif %}>
-        <legend>Faixas de desconto <span class="apoio">(opcional)</span></legend>
-        <p class="apoio">Os primeiros usos do cupom podem ter outro desconto. As faixas contam em todas as compras, e um uso devolvido libera a vaga.{% if faixas_travadas %} <strong>Depois do 1º uso as faixas não mudam.</strong>{% endif %}</p>
+        <legend class="oculto">Faixas de desconto</legend>
+        {% if faixas_travadas %}<p class="aviso aviso-warning">Depois do 1º uso as faixas não mudam.</p>{% endif %}
+        <p class="dica">As faixas contam em todas as compras; um uso devolvido libera a vaga.</p>
         {% for fx in form.faixas %}
         <div class="linha-faixa grade-3">
           <div class="campo campo-qtd">
@@ -128,6 +138,7 @@
         {% endfor %}
         {% for k, msg in erros.items %}{% if k|slice:":6" == "faixa_" or k == "faixas" %}<p class="erro" {% if k == "faixas" %}id="faixas-erro"{% endif %}>{{ msg }}</p>{% endif %}{% endfor %}
       </fieldset>
+      </details>
     </details>
     <div class="caixa resumo-cupom" aria-live="polite">
       <h2>Resumo</h2>

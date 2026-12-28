@@ -235,11 +235,13 @@ def formulario_do_post(post):
     n = min(int(post.get("n_itens", "1")) if post.get("n_itens", "1").isdecimal() else 1, 10)
     itens = [ItemForm(usos=post.get(f"usos-{i}", "").strip(), ilimitado=post.get(f"ilimitado-{i}") == "1",
                       tipo=post.get(f"tipo-{i}", "percentual"), valor=post.get(f"valor-{i}", "").strip()) for i in range(n)]
+    # "Segue a venda do evento" descarta as datas que ficaram escondidas no formulário (MS-UX11).
+    datas_proprias = post.get("venda") != "evento"
     return Formulario(
         nome=post.get("nome", "").strip()[:120], prefixo=post.get("prefixo", "").strip().upper()[:8],
         preco=post.get("preco", "").strip(), quantidade=post.get("quantidade", "").strip(),
-        descricao=post.get("descricao", "").strip()[:2000], venda_inicio=post.get("venda_inicio", ""),
-        venda_fim=post.get("venda_fim", ""), uso=post.get("uso", "sem_prazo"),
+        descricao=post.get("descricao", "").strip()[:2000], venda_inicio=post.get("venda_inicio", "") if datas_proprias else "",
+        venda_fim=post.get("venda_fim", "") if datas_proprias else "", uso=post.get("uso", "sem_prazo"),
         uso_de=post.get("uso_de", ""), uso_ate=post.get("uso_ate", ""), itens=itens,
     )
 

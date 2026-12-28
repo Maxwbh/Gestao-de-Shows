@@ -5,6 +5,7 @@ import re
 from django.template import Context, Template
 from django.test import SimpleTestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from configuracoes.models import ContaRecebimento
 from tests.test_equipe import ComEquipe
@@ -112,3 +113,112 @@ class AlcanceDoUsuario(ComEquipe):
         self.assertNotContains(r, "data-alcance-total hidden")
         r = self.client.get(reverse("configuracoes:equipe_novo"))
         self.assertContains(r, "data-alcance-total hidden")
+
+
+# ---- P2: MS-UX11 a 14 ----
+
+from kits import servicos as kits_sv  # noqa: E402
+from kits.models import Kit  # noqa: E402
+from privacidade.models import RegistroAuditoria  # noqa: E402
+from tests.test_kits_tela import FORM, ComKits  # noqa: E402
+
+
+class KitCompacto(ComKits):
+    def test_novo_kit_condicional_e_indicador_publico(self):
+        html = self.client.get(self.url("kit_novo")).content.decode()
+        self.assertIn('<span class="selo selo-publico" id="descricao-publico">Público</span>', html)
+        self.assertRegex(html, r'data-mostrar-se="venda=datas"\s+hidden')
+        self.assertRegex(html, r'data-mostrar-se="uso=entre"\s+hidden')
+        self.assertIn('data-rotulo-percentual="Desconto (%)"', html)
+        sem_comentario_permanente(self, html)
+
+    def test_segue_o_evento_descarta_as_datas_escondidas(self):
+        f = kits_sv.formulario_do_post({**FORM, "venda": "evento", "venda_inicio": "01/01/2027 10:00"})
+        self.assertEqual((f.venda_inicio, f.venda_fim), ("", ""))
+        f = kits_sv.formulario_do_post({**FORM, "venda": "datas", "venda_inicio": "01/01/2027 10:00"})
+        self.assertEqual(f.venda_inicio, "01/01/2027 10:00")
+        self.criar(venda="evento", venda_inicio="01/01/2027 10:00", venda_fim="02/01/2027 10:00")
+        self.assertIsNone(Kit.objects.get(evento=self.e).venda_inicio)
+
+    def test_kit_com_vendas_vira_consulta_sem_campos_desabilitados(self):
+        _, kit = self.criar(descricao="5 ingressos gratuitos")
+        kits_sv.emitir_sem_cobranca(kit, self.comprador(), self.adm, timezone.now())
+        html = self.client.get(self.url("kit_editar", kit.pk)).content.decode()
+        self.assertNotIn("disabled", html.split('id="kit-resumo"')[0])
+        self.assertNotIn('name="preco"', html)
+        self.assertIn('id="nome"', html)
+        self.assertIn("5 ingressos gratuitos", html)
+
+
+class MenuDoEvento(ComKits):
+    def test_evento_atual_no_menu_e_produtora_separada(self):
+        e = self.e
+        html = self.client.get(self.url("kits")).content.decode()
+        self.assertIn('<span class="menu-evento-rotulo">Evento atual</span>', html)
+        self.assertIn(f'href="{reverse("eventos:painel", args=[e.pk])}" class="menu-evento-nome"', html)
+        self.assertIn("Administração da produtora", html)
+        self.assertIn("Configurar este evento", html)
+        self.assertNotIn("menu-evento-atual", self.client.get(reverse("eventos:lista")).content.decode())
+
+
+class CupomCompacto(Base):
+    def setUp(self):
+        self.client.force_login(self.adm)
+
+    def test_valor_se_adapta_ao_tipo_e_faixas_recolhidas(self):
+        html = self.client.get(reverse("cupons:novo")).content.decode()
+        self.assertIn('data-rotulo-valor_pedido="Desconto (R$ por pedido)"', html)
+        self.assertIn('data-mostrar-se="!tipo_desconto=gratuito"', html)
+        self.assertIn('<details class="secao-faixas">', html)
+        self.assertNotIn("Vazio = já vale", html)
+
+
+class MenuEPerfil(Base):
+    def setUp(self):
+        self.client.force_login(self.adm)
+
+    def test_perfil_no_menu_da_conta_e_troca_de_nome(self):
+        r = self.client.get(reverse("perfil"))
+        self.assertContains(r, f'<a href="{reverse("perfil")}">Perfil e segurança</a>')
+        self.assertContains(r, "Administrador (todos os espetáculos)")
+        self.client.post(reverse("perfil"), {"acao": "dados", "nome": "  Ana   Lima "})
+        self.adm.refresh_from_db()
+        self.assertEqual(self.adm.nome, "Ana Lima")
+        self.assertContains(self.client.post(reverse("perfil"), {"acao": "dados", "nome": " "}), "Informe o seu nome.")
+
+    def test_troca_de_senha_pede_a_atual_e_mantem_a_sessao(self):
+        self.adm.set_password("senha-antiga-123")
+        self.adm.save()
+        self.client.force_login(self.adm)
+        r = self.client.post(reverse("perfil"), {"acao": "senha", "old_password": "errada",
+                                                 "new_password1": "Nova-senha-987", "new_password2": "Nova-senha-987"})
+        self.assertContains(r, 'aria-invalid="true" aria-describedby="erro-atual"')
+        r = self.client.post(reverse("perfil"), {"acao": "senha", "old_password": "senha-antiga-123",
+                                                 "new_password1": "Nova-senha-987", "new_password2": "Nova-senha-987"},
+                             follow=True)
+        self.assertContains(r, "Senha alterada.")
+        self.adm.refresh_from_db()
+        self.assertTrue(self.adm.check_password("Nova-senha-987"))
+        self.assertTrue(RegistroAuditoria.objects.filter(acao="conta.senha_alterada", objeto_id=str(self.adm.pk)).exists())
+
+    def test_perfil_exige_login_e_serve_o_comprador(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("perfil")).status_code, 302)
+        from contas.models import Usuario
+        comprador = Usuario.objects.create_user("cliente@exemplo.test", "senha-cliente-123", nome="Cliente")
+        self.client.force_login(comprador)
+        r = self.client.get(reverse("perfil"))
+        self.assertContains(r, "Perfil e segurança")
+        self.assertNotContains(r, "menu-lateral")
+
+
+class Catalogo(Base):
+    def test_so_administrador_abre_o_catalogo(self):
+        from contas.models import Perfil
+        from tests.test_eventos import membro
+        self.client.force_login(self.adm)
+        r = self.client.get(reverse("configuracoes:componentes"))
+        for secao in ("cat-cores", "cat-campos", "cat-ajuda", "cat-condicional", "cat-botoes", "cat-leitura"):
+            self.assertContains(r, f'id="{secao}"')
+        self.client.force_login(membro("fin@expressar.test", Perfil.FINANCEIRO))
+        self.assertEqual(self.client.get(reverse("configuracoes:componentes")).status_code, 403)

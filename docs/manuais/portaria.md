@@ -43,7 +43,7 @@ flowchart TD
 
 ## 3. Começar o turno
 
-Entre em `/entrar/` com o seu e-mail e senha: você cai direto no check-in. Se tiver mais de um evento, escolha o evento. Depois, **confirme a sessão** em que está trabalhando (data e hora). O topo mostra a sessão e quantos já entraram; `Trocar sessão` muda. O seu nome, no topo, abre **Minhas funções** e, se você também for de outra área (como Financeiro ou Bilheteria), **Trocar área**.
+Entre em `/entrar/` com o seu e-mail e senha: você cai direto no check-in. Se tiver mais de um evento, escolha o evento. Depois, **confirme a sessão** em que está trabalhando (data e hora). O topo mostra a sessão e quantos já entraram; `Trocar sessão` muda. O seu nome, no topo, abre **Minhas funções** e, se você também for de outra área (como Financeiro ou Bilheteria), **Trocar área**. **Perfil e segurança** troca o seu nome e a sua senha.
 
 <img src="../imagens/aplicacao/APP-47-checkin-sessao.png" alt="Confirmar a sessão de trabalho" width="300">
 

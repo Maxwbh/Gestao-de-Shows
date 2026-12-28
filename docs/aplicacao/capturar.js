@@ -464,6 +464,7 @@ async function escolher(pagina, seletor, rotulo) {
   await p.click('.mais-opcoes > summary');
   await p.fill('#limite_usos', '50');
   await p.fill('#usos_por_cpf', '1');
+  await p.click('.secao-faixas > summary');
   await p.fill('#faixa_quantidade_0', '10');
   await p.selectOption('#faixa_tipo_0', 'percentual');
   await p.fill('#faixa_valor_0', '30');
@@ -746,6 +747,13 @@ async function escolher(pagina, seletor, rotulo) {
   await caixa.check('input[name=meio][value=cartao_pos]');
   await Promise.all([caixa.waitForNavigation(), caixa.click('button:has-text("Registrar venda")')]);
   await caixa.screenshot({ path: `${saida}/APP-147-bilheteria-venda.png`, fullPage: true });
+
+  // Padrão de interface M&S (MS-UX13/14): Perfil e segurança e o catálogo de componentes.
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await p.goto(base + '/conta/perfil/');
+  await foto('APP-148-perfil-e-seguranca');
+  await p.goto(base + '/painel/configuracoes/componentes/');
+  await foto('APP-149-catalogo-de-componentes');
 
   // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
   const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();

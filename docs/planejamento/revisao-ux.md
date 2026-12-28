@@ -235,9 +235,31 @@ Testes em `app/tests/test_padrao_ms.py`.
 | Não aplicado | Por quê |
 |---|---|
 | MS-UX04, 06, 07 | São do outro sistema. |
-| MS-UX11 a 14 | P2; o usuário escolheu só os P1. |
+| MS-UX11 a 14 | P2: feitos no lote seguinte, abaixo. |
 | Switch "Disponível para venda" no ingresso | Nenhuma tela liga ou desliga um ingresso hoje: a venda segue a abertura do evento ou as datas próprias, e Oculto tira o ingresso da página. Pausar a venda de um ingresso seria regra nova; fica para decisão. |
 | Modelos de ingresso em combobox | Os modelos continuam como botões: cada um preenche o formulário na hora, e a escolha fica visível. |
+
+### Itens P2 (MS-UX11 a 14) — 28/12/2026
+
+Feitos a pedido do usuário ("Fazer os P2 do Shows").
+
+| Item | O que mudou |
+|---|---|
+| MS-UX11 | **Kit:** a descrição tem o selo **Público**; o campo do desconto mostra a unidade (% ou R$) e some no "a definir"; as datas de venda só aparecem com **Datas próprias** (o servidor descarta datas escondidas) e as de uso só com **Definir início e/ou fim**; as explicações dos cupons e da validade vão para o ⓘ. Kit com vendas mostra só o nome para editar, e o resto fica como consulta no resumo, sem campos desabilitados. **Cupom:** o rótulo do desconto segue o tipo (por exemplo "Desconto (R$ por pedido)") e o campo some no Ingresso gratuito; em Mais opções, **Validade** e **Limites** viram grupos com ⓘ, e as **Faixas de desconto** ficam numa seção recolhida. |
+| MS-UX12 | Nas telas de um evento, o alto do menu lateral mostra o **Evento atual**, com link para o painel dele. O grupo do menu passa a se chamar **Administração da produtora**, e o grupo de Mais ações do evento, **Configurar este evento**. |
+| MS-UX13 | Menu da conta igual nas quatro áreas (painel, site, Portaria e Bilheteria), agora com **Perfil e segurança**: nome, e-mail para consulta, funções e troca de senha com a senha atual. Trocar a senha encerra as outras sessões e fica na auditoria, sem dados pessoais. |
+| MS-UX14 | Catálogo de componentes em `Painel › /painel/configuracoes/componentes/` (só Administrador), feito com as classes reais: cores, campos e larguras, ajuda ⓘ, escolhas, exibição condicional, seções, avisos, selos, botões e resumo de consulta. Regras em [padrão de interface](../aplicacao/padrao-de-interface.md). |
+
+A exibição condicional virou componente (`condicional.js`, atributo `data-mostrar-se`): sem JavaScript, tudo aparece, e um bloco com erro nunca some. O axe não encontrou violações nas 12 telas a 360 e 1.280 px. A tabela de vendas do kit ganhou foco pelo teclado.
+
+| Divergência ou não aplicado | Por quê |
+|---|---|
+| Perfil e segurança | Não havia página nem história para isso. Feita no mínimo (nome e senha). O e-mail não muda aqui, porque é o login e o vínculo com pedidos; quem muda é o Administrador. A autenticação em dois fatores (HU-006) segue na versão futura. |
+| Evento do cupom em combobox com pesquisa e seleção múltipla | Mantidas as caixas de marcar: a produtora tem poucos eventos e todos ficam à vista. Rever se passar de uns dez eventos ativos. |
+| Código do cupom com geração automática | Já existia (`Gerar código`). |
+| Favoritos, busca no menu e atalhos de teclado | Não existem no sistema; criar seria funcionalidade nova. Ficam para quando houver a mesma regra no outro sistema. |
+| Botões Salvar, Cancelar e Voltar | Regra escrita no catálogo (voltar ou cancelar à esquerda, ação principal à direita, uma só por tela). As telas que fogem dela serão ajustadas quando forem revistas. |
+| Altura de 40–44 px no computador, rótulo de 14 px | Campos e botões seguem com 44 px (área de toque mínima); rótulos com 14 px. |
 
 ## Próximos testes com usuários
 

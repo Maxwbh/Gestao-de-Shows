@@ -83,3 +83,16 @@ def conta_recebimento(request):
         "recolher": bool(atual and atual.situacao == atual.Situacao.CONECTADA and not erros),
         "resumos": conta.resumos(atual),
     })
+
+
+CORES_CATALOGO = [("--ms-marinho", "Marinho · topo"), ("--ms-acao", "Ação · botão principal e links"),
+                  ("--ms-tinta", "Tinta · títulos"), ("--ms-texto", "Texto"), ("--ms-apoio", "Apoio · dicas"),
+                  ("--ms-linha", "Linha · divisores"), ("--ms-borda-campo", "Borda de campo"),
+                  ("--ms-nevoa", "Névoa · fundos"), ("--ms-informacao", "Informação"), ("--ms-sucesso", "Sucesso"),
+                  ("--ms-alerta", "Alerta"), ("--ms-erro", "Erro")]
+
+
+@exige("configuracoes")
+def componentes(request):
+    """Catálogo de componentes (MS-UX14): referência viva do padrão M&S, feita com as classes reais da aplicação."""
+    return render(request, "configuracoes/componentes.html", {"menu": "componentes", "cores": CORES_CATALOGO})

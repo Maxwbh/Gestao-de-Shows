@@ -169,3 +169,42 @@ def reenviar_confirmacao(request):
         enviar_confirmacao(request, request.user)
         messages.success(request, f"Enviamos um novo link para {request.user.email}.")
     return redirect(_destino(request, "pedidos:carrinho"))
+
+
+@login_required
+def perfil(request):
+    """Perfil e segurança (MS-UX13): nome, funções e troca de senha, no mesmo lugar para todos."""
+    from django.contrib.auth import update_session_auth_hash
+    from django.contrib.auth.forms import PasswordChangeForm
+
+    from .contexto import _areas
+    from .equipe import auditar
+
+    usuario = request.user
+    senha = PasswordChangeForm(usuario)
+    erro_nome = ""
+    if request.method == "POST":
+        if request.POST.get("acao") == "senha":
+            senha = PasswordChangeForm(usuario, request.POST)
+            if senha.is_valid():
+                senha.save()
+                update_session_auth_hash(request, senha.user)
+                auditar(usuario, "conta.senha_alterada", "usuario", usuario.pk)
+                messages.success(request, "Senha alterada. As outras sessões abertas foram encerradas.")
+                return redirect("perfil")
+        else:
+            nome = " ".join(request.POST.get("nome", "").split())[:150]
+            if len(nome) < 2:
+                erro_nome = "Informe o seu nome."
+            else:
+                if nome != usuario.nome:
+                    usuario.nome = nome
+                    usuario.save(update_fields=["nome"])
+                    auditar(usuario, "conta.nome_alterado", "usuario", usuario.pk)
+                messages.success(request, "Dados salvos.")
+                return redirect("perfil")
+    no_painel = any(chave == "painel" for chave, _, _ in _areas(usuario))
+    return render(request, "contas/perfil.html", {
+        "base": "painel/base.html" if no_painel else "base.html", "senha": senha, "erro_nome": erro_nome,
+        "nome": request.POST.get("nome", usuario.nome) if erro_nome else usuario.nome,
+    })

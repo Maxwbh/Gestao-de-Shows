@@ -131,7 +131,7 @@ class TelasDoEvento(ComVendas):
         tela = self.abrir().content.decode()
         self.assertIn("data-secoes-evento", tela)
         self.assertIn("Equipe e entradas", tela)
-        for grupo in ("Configurar", "Divulgar e reutilizar"):
+        for grupo in ("Configurar este evento", "Divulgar e reutilizar"):  # MS-UX12
             self.assertIn(f'<p class="mais-acoes-grupo">{grupo}</p>', tela)
         self.assertLess(tela.index("Salvar como modelo"), tela.index("Cancelar evento"))
 

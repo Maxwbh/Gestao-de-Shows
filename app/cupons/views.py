@@ -81,6 +81,7 @@ def cupom(request, pk=None):
         "pede_confirmacao": "confirmar_desconto" in erros, "faixas_travadas": bool(existente and existente.usos_feitos),
         "situacao": gestao.ROTULOS[gestao.situacao(existente)] if existente else "",
         "situacao_chave": gestao.situacao(existente) if existente else "", "links": links,
+        "faixas_abertas": any(f["quantidade"] for f in form["faixas"]) or any(k.startswith("faixa") for k in erros),
         "mais_opcoes": any(form.get(c) for c in ("valido_de", "valido_ate", "limite_usos", "usos_por_cpf",
                                                   "min_ingressos_pedido", "max_ingressos_pedido", "tipos_ingresso"))
         or any(f["quantidade"] for f in form["faixas"]) or any(k.startswith(("valido", "limite", "usos", "min_", "max_", "faixa"))

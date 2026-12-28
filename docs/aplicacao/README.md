@@ -901,7 +901,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 | [`test_preparar_validacao.py`](../../app/tests/test_preparar_validacao.py) | Validação com pessoas: só em desenvolvimento; não mistura com dados existentes; estado de cada sessão (sem a Marina, venda do Festival fechada, cartões e ingresso já usado da Portaria); CPF fictício válido; volta ao kit depois de confirmar o e-mail |
 | [`test_experimentos_ux.py`](../../app/tests/test_experimentos_ux.py) | Experimentos UX-014 e UX-017: modos Câmera e Leitor da Portaria (foco no campo só no Leitor, escolha lembrada no aparelho); Escolher os ingressos do cupom no carrinho e no Pagamento, com o alcance e o total no resultado (exemplo da HU-165: 4 de 5 e R$ 144,00) |
 | [`test_revisao_pr.py`](../../app/tests/test_revisao_pr.py) | Revisão do PR de 28/12/2026: hora da sessão no fuso do evento em Escolher os ingressos e no reenvio da ficha do cliente; Portaria liberada em Usuários antes de o evento ter sessão ganha o acesso quando a sessão existe; reenvio do evento novo com a mesma chave não duplica as imagens nem mexe em evento fora do rascunho |
-| [`test_padrao_ms.py`](../../app/tests/test_padrao_ms.py) | Padrão de interface M&S (MS-UX): ajuda ⓘ acessível e escapada; Regras de venda, Produtora e Local sem comentários permanentes; sem termos internos para o operador; conta de recebimento aberta no cadastro, recolhida com resumo e teste primeiro quando conectada, aberta com erro; ingresso com selo Gratuito e campos condicionais; aviso de alcance total no cadastro de usuário |
+| [`test_padrao_ms.py`](../../app/tests/test_padrao_ms.py) | Padrão de interface M&S (MS-UX): ajuda ⓘ acessível e escapada; Regras de venda, Produtora e Local sem comentários permanentes; sem termos internos para o operador; conta de recebimento aberta no cadastro, recolhida com resumo e teste primeiro quando conectada, aberta com erro; ingresso com selo Gratuito e campos condicionais; aviso de alcance total no cadastro de usuário; kit com selo Público, datas condicionais (as escondidas são descartadas) e kit com vendas em consulta; cupom com desconto adaptável e faixas recolhidas; Evento atual no menu; Perfil e segurança (nome e senha com a atual, auditoria); catálogo só para o Administrador |
 | [`test_inicio_perfil.py`](../../app/tests/test_inicio_perfil.py) | Tela inicial de cada perfil depois do login, Trocar área no site para a equipe, menu do Financeiro só com o que abre e Recebimentos com os links de Participantes e Borderô |
 
 ## Como atualizar os prints
@@ -915,5 +915,11 @@ node docs/aplicacao/capturar.js http://localhost:8000 /tmp/prints
 ```bash
 python3 prototipo/capturas/otimizar.py /tmp/prints docs/imagens/aplicacao
 ```
+
+As regras de tela (ajuda ⓘ, larguras, escolhas, ações e navegação) estão no [padrão de interface](padrao-de-interface.md), com o catálogo de componentes em `/painel/configuracoes/componentes/`.
+
+<img src="../imagens/aplicacao/APP-149-catalogo-de-componentes.png" alt="Catálogo de componentes" width="640">
+
+<img src="../imagens/aplicacao/APP-148-perfil-e-seguranca.png" alt="Perfil e segurança" width="640">
 
 Os prints foram refeitos em 22/12/2026 com o padrão de formulários ([revisão de UX](../planejamento/revisao-ux.md#padrão-de-formulários--22122026)). O script ([`capturar.js`](capturar.js)) usa o Playwright em pt-BR e gera `APP-01` a `APP-67`, mais `APP-02-meus-eventos-filtros`, `APP-24-participantes-erro` e `APP-39-local-cep-nao-encontrado` (o `APP-39` consulta a BrasilAPI e precisa de rede); o segundo comando reduz os PNGs.

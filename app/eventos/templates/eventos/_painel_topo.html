@@ -12,7 +12,7 @@
         <summary class="botao-secundario">Mais ações</summary>
         {# Agrupado por intenção, com Cancelar separado no fim (UX-015). #}
         <div class="mais-acoes-lista mais-acoes-grupos">
-          <p class="mais-acoes-grupo">Configurar</p>
+          <p class="mais-acoes-grupo">Configurar este evento</p>
           <a href="{% url 'eventos:basico' evento.pk %}">Editar evento</a>
           <a href="{% url 'eventos:revisar' evento.pk %}">Checklist e datas de venda</a>
           <a href="{% url 'eventos:politica' evento.pk %}">Política do evento</a>

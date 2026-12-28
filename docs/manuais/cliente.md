@@ -124,7 +124,7 @@ Na portaria, mostre o **QR Code** no celular ou impresso. Embaixo do QR há um c
 
 ## 8. Meus ingressos
 
-No topo ficam **Eventos**, **Meus ingressos** e **Carrinho**; o seu nome abre o menu da conta, com **Meus kits** e **Sair**.
+No topo ficam **Eventos**, **Meus ingressos** e **Carrinho**; o seu nome abre o menu da conta, com **Meus kits**, **Perfil e segurança** (seu nome e sua senha) e **Sair**.
 
 `Meus ingressos` agrupa os ingressos por evento e sessão, com `Abrir ingresso` e `Baixar PDF`. Pedidos ainda sem pagamento ficam no alto, com o link para voltar ao Pix. Se alguém comprou um ingresso no seu nome, ele aparece aqui com o selo "Comprado por" (depois que você confirmar o e-mail).
 
