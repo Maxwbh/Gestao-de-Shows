@@ -84,7 +84,7 @@ Decisão do usuário de 19/12/2026: a aplicação roda numa VPS com Docker, e os
 /opt/gestao-shows/deploy/deploy.sh main
 ```
 
-O script faz backup antes das migrações e só reinicia quando a versão nova responde no `/saude/`. A versão no ar fica em `VERSAO` no `.env`.
+O script faz backup antes das migrações e só reinicia quando a versão nova responde no `/saude/`. A versão no ar fica em `VERSAO` no `.env`. Antes de cada versão, siga o [roteiro de publicação](../docs/planejamento/publicacao.md).
 
 ## Voltar à versão anterior
 
