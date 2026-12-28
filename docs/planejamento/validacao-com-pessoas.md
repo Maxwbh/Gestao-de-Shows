@@ -23,7 +23,27 @@ Ninguém da equipe de desenvolvimento participa como usuário. Uma pessoa conduz
 - **Gravação:** só com autorização da pessoa, e da tela, não do rosto. A gravação fica com a Expressar e é apagada depois do relatório.
 - **Aparelhos:** o comprador usa o próprio celular se quiser (com o e-mail de teste); a Portaria usa o celular da entrada; os demais, o computador de trabalho.
 - **Pessoas e espetáculos das tarefas:** as tarefas usam os nomes fictícios do `dados_demo` (Marina, Bruno, Caio, Eva, Paulo, Fabiana; Festival e Mostra). Na homologação, que tem um usuário por perfil e só o Festival, o facilitador cria antes um segundo espetáculo publicado (a "Mostra") e essas pessoas em Usuários: Bruno e Eva na Portaria da Mostra, Caio na Portaria e na Bilheteria da Mostra, Paulo como Produtor e Fabiana como Financeiro. A Marina **não** é criada antes: ela é a tarefa AD1.
-- **Antes de cada sessão:** recriar a base (ou conferir que as tarefas anteriores não deixaram o estado diferente) e ter à mão os acessos do perfil do participante.
+- **Antes de cada sessão (desenvolvimento):** um comando recria a base e deixa o estado que as tarefas do perfil pedem. Ele imprime com quem entrar e, para o comprador, o e-mail e o CPF fictícios do participante:
+
+  ```bash
+  python manage.py preparar_validacao --sessao administrador --recriar --participante P1
+  python manage.py preparar_validacao --sessao produtor --recriar --participante P2
+  python manage.py preparar_validacao --sessao financeiro --recriar --participante P3
+  python manage.py preparar_validacao --sessao comprador --recriar --participante P4
+  python manage.py preparar_validacao --sessao portaria --recriar --participante P5 --saida validacao/
+  ```
+
+  | Sessão | Entra com | O que o comando deixa pronto |
+  |---|---|---|
+  | Todas | — | Festival publicado com o Kit Expressar e as vendas de kits e ingressos abertas; dois pedidos pagos da Maria; Bruno e Eva na Portaria só da Mostra; Caio na Portaria e na Bilheteria só da Mostra |
+  | administrador | Ana | Sem a Marina (ela é a AD1) |
+  | produtor | Paulo | Venda de ingressos do Festival fechada, para caber o desconto a definir da PR3 |
+  | financeiro | Marina (Financeiro + Portaria da Mostra) | Base comum (FI4 usa a Portaria da Marina) |
+  | comprador | Cadastro novo | E-mail `p4@validacao.test` e um CPF fictício válido; o link de confirmação sai no terminal do servidor |
+  | portaria | Bruno; Caio na Bilheteria | Pedido da Joana na 1ª sessão da Mostra (válido, meia, um já usado há 12 min e um para buscar pelo nome) e `cartoes-portaria.html` com os QR para imprimir e o gabarito do facilitador |
+
+  `--recriar` apaga **todo** o banco; o comando só roda com `DEBUG=True` (pagamento e e-mail simulados). Na homologação, recrie a base com `base_homologacao` e siga o parágrafo acima.
+- **Material de campo:** cartões das tarefas, ficha do observador, termo de gravação, planilha de resultados e o cartaz fictício da PR1 estão em [validacao/](validacao/README.md).
 
 ## 3. Como conduzir cada sessão (30 a 45 min)
 
@@ -43,49 +63,50 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 | # | Tarefa (como ler para a pessoa) | Conclui quando | Observar |
 |---|---|---|---|
 | AD1 | "A Marina Alves vai cuidar do financeiro e também trabalhar na entrada da Mostra. Cadastre-a." ([HU-004](historias/EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md), perfis somados) | Marina salva com Financeiro e Portaria só na Mostra | Se entende que os perfis somam; se acha a tabela de espetáculos; se marca a coluna certa |
-| AD2 | "O Bruno, da entrada, também vai trabalhar no Festival. Dê esse acesso a ele sem tirar o que ele já tem." | Bruno com mais um espetáculo, sem perder o anterior | Se usa o menu da lista ou a edição; se teme apagar o acesso antigo |
-| AD3 | "A Fabiana saiu da escola. Ela não pode mais entrar no painel." | Fabiana inativa | Se procura "excluir"; se entende que o histórico fica |
-| AD4 | "A Bilheteria do Caio acabou. Ele continua só na entrada da Mostra." | Caio sem Bilheteria e com Portaria na Mostra | Se entende o aviso das permissões revogadas |
-| AD5 | "O Paulo esqueceu a senha. Resolva." | Link de redefinição enviado | Onde procura |
+| AD2 | "O Bruno, da entrada, também vai trabalhar no Festival. Dê esse acesso a ele sem tirar o que ele já tem." | Bruno com Festival e Mostra | Se usa o menu da lista ou a edição; se teme apagar o acesso antigo; se escolhe o Festival publicado e não o rascunho de 2027, que também aparece na lista |
+| AD3 | "A Fabiana saiu da escola. Ela não pode mais entrar no painel." | Fabiana inativa (depois da confirmação) | Se procura "excluir"; se lê a confirmação; se entende que o histórico fica |
+| AD4 | "A Bilheteria do Caio acabou. Ele continua só na entrada da Mostra." | Caio sem Bilheteria e com Portaria na Mostra | Se entende o aviso "1 permissão revogada" |
+| AD5 | "O Paulo esqueceu a senha. Resolva." | Link enviado ao Paulo | Onde procura; se estranha a mensagem "Link para criar a senha enviado" (o Paulo já tinha senha) |
 
 ### Produtor
 
 | # | Tarefa | Conclui quando | Observar |
 |---|---|---|---|
-| PR1 | "Crie o espetáculo de fim de ano, com duas sessões no UNIFEMM e ingressos Inteira e Meia, e deixe pronto para publicar." | Checklist sem pendências | Se acha o local pela pesquisa; o que faz com cada pendência |
-| PR2 | "Pare no meio, saia e depois continue de onde parou." | Rascunho retomado sem perder dados | Se encontra o rascunho |
-| PR3 | "Crie um kit cujo desconto ainda não foi decidido e depois defina o desconto para liberar a venda dos ingressos." ([HU-162](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md)) | Venda de ingressos liberada | Se entende por que a venda estava bloqueada |
-| PR4 | "Crie um cupom de 15% para alunos e depois encontre só os cupons da Mostra." | Cupom salvo; lista filtrada | Uso da pesquisa de evento no filtro |
-| PR5 | "Coloque a Eva para trabalhar na entrada do seu espetáculo." | Eva na equipe da portaria | Se espera fazer isso no evento ou em Usuários |
+| PR1 | "Crie o espetáculo de fim de ano, com duas sessões no UNIFEMM e ingressos Inteira e Meia, e deixe pronto para publicar." Entregue o [cartaz fictício](validacao/cartaz-ficticio.png) no aparelho. | Em "Para publicar a página", tudo Feito (kit e descrição longa são opcionais) | Se acha o local pela pesquisa; o que faz com cada pendência; se procura onde pôr a imagem |
+| PR2 | "Pare no meio, saia e depois continue de onde parou." | Rascunho retomado sem perder dados | Se encontra **Continuar rascunho** em Meus eventos |
+| PR3 | "No Festival, crie um kit família com 4 ingressos cujo desconto ainda não foi decidido. Depois defina 20% e abra a venda de ingressos." ([HU-162](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md)) | Venda de ingressos do Festival aberta | Se entende por que a venda estava bloqueada ("Não pode abrir: … desconto a definir"); se acha **Resolver pendência** |
+| PR4 | "Crie um cupom de 15% para alunos e depois encontre só os cupons da Mostra." | Cupom salvo; lista filtrada pela Mostra | Uso da pesquisa de evento no filtro |
+| PR5 | "Coloque a Eva para trabalhar também na entrada do Festival." | Eva na equipe de entrada do Festival | Se espera fazer isso no evento (aba Equipe e entradas) ou em Usuários |
 
 ### Financeiro
 
 | # | Tarefa | Conclui quando | Observar |
 |---|---|---|---|
-| FI1 | "Quanto entrou de dinheiro com o Festival?" | Valor encontrado em Recebimentos | Uso do filtro de evento |
-| FI2 | "Um comprador pediu o dinheiro de volta. Resolva." | Reembolso concluído ou encaminhado | Se entende **Fazer no banco** no cartão |
+| FI1 | "Quanto entrou de dinheiro com o Festival?" | Diz o **Valor pago**, e não a Receita bruta (que inclui os ingressos do incentivo) | Uso do filtro de evento; qual cartão lê primeiro |
+| FI2a | "Uma compradora pediu o dinheiro de volta de um Pix, fora do prazo. Resolva." | Pedido da Paula aprovado | Se lê o motivo "fora do prazo" antes de aprovar |
+| FI2b | "Um pedido no cartão precisa ser devolvido no banco. Encontre e conclua." | Reembolso do Igor marcado como feito no banco | Se acha a aba **Fazer no banco**; se entende que o estorno é feito fora do sistema |
 | FI3 | "Confira se os pagamentos de ontem batem com o banco." | Conciliação aberta e lida | Se entende divergência |
-| FI4 | (Só para quem soma Financeiro e Portaria, como a Marina) "Agora vá ajudar na entrada da Mostra." | Abre a Portaria sem sair do painel | Se procura "trocar de perfil" |
+| FI4 | (Só para quem soma Financeiro e Portaria, como a Marina) "Agora vá ajudar na entrada da Mostra." | Portaria da Mostra aberta, com a sessão confirmada | Se acha **Trocar área** no menu da conta (nome no topo); se procura "trocar de perfil" ou sai e entra de novo |
 
 ### Comprador (de preferência no celular)
 
 | # | Tarefa | Conclui quando | Observar |
 |---|---|---|---|
-| CO1 | "Compre o kit do Festival e pague com Pix." | Kit pago e cupons visíveis em Meus kits | Cadastro e confirmação do e-mail |
+| CO1 | "Compre o kit do Festival e pague com Pix." Entregue o e-mail e o CPF fictícios que o comando imprimiu. | Kit pago e cupons visíveis em Meus kits | Cadastro e confirmação do e-mail (o facilitador abre o link do terminal no aparelho); se volta ao kit sozinho |
 | CO2 | "Compre 3 ingressos Inteira, use o cupom do kit em 2 deles e pague o terceiro inteiro." ([HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)) | Total com 2 de 3 com desconto | Se entende "um cupom por ingresso"; se acha onde tirar o desconto de um |
 | CO3 | "Informe quem vai usar cada ingresso." | Participantes salvos | Campos, erros, CPF |
-| CO4 | "Mostre o ingresso que você vai apresentar na entrada, sem internet." | Ingresso aberto com o modo avião | Se acha Meus ingressos |
-| CO5 | "Você não vai mais poder ir. Cancele um ingresso." | Cancelamento pedido | Se entende prazo e valor de volta |
+| CO4 | "Deixe pronto o ingresso que você vai mostrar na entrada, para o caso de ficar sem internet." | PDF baixado (ou ingresso aberto antes do modo avião) | Se acha Meus ingressos; se lê "Baixe o PDF para abrir sem internet" |
+| CO5 | "Você não vai mais poder ir. Cancele um dos ingressos." | Pedido de cancelamento enviado | Se entende prazo e valor de volta. O Festival é amanhã nos dados fictícios, então o pedido vai para a análise da produtora (menos de 48 h); diga isso só no fim |
 | CO6 | "Use o cupom em só um dos ingressos e confira o total." (experimento UX-017 da [revisão de 28/12/2026](revisao-ux.md#revisão-de-ux-e-ui--28122026)) | Total certo, sem gastar cupom por engano | Se percebe quais ingressos o desconto cobre |
 
 ### Portaria e Bilheteria
 
 | # | Tarefa | Conclui quando | Observar |
 |---|---|---|---|
-| PO1 | "Confira a entrada destes três ingressos." (válido, Meia, já usado) | Os três com a resposta certa | Se lê a mensagem antes de liberar; se pede o documento na Meia |
-| PO2 | "A pessoa esqueceu o celular. Encontre o ingresso pelo nome." | Ingresso encontrado | Busca |
-| PO3 | "Digite o código de um ingresso com a câmera ligada." (experimento UX-014 da revisão de 28/12/2026) | Código lido sem fechar a câmera | Se o teclado cobre a câmera; se o leitor físico continua com foco |
-| BI1 | "Venda 2 ingressos em dinheiro para quem chegou na porta; a pessoa pagou com R$ 200." | Venda registrada e troco certo | Se clica duas vezes; se confere o troco |
+| PO1 | "Confira a entrada destes três ingressos." Entregue os cartões A, B e C, um por vez. | A liberado; B liberado depois de conferir o documento; C recusado (já utilizado) | Se confirma a sessão; se lê a mensagem antes de liberar; se pede o documento na Meia |
+| PO2 | "A Helena Prates esqueceu o celular. Encontre o ingresso dela." | Ingresso encontrado e entrada confirmada | Se acha **Buscar**; o que digita |
+| PO3 | "Digite o código do cartão A com a câmera ligada." (experimento UX-014 da revisão de 28/12/2026; só no celular de verdade) | Código lido sem fechar a câmera | Se o teclado cobre a câmera; se o leitor físico continua com foco |
+| BI1 | (Com o Caio) "Venda 2 ingressos Inteira em dinheiro para quem chegou na porta; a pessoa pagou com R$ 200." | Venda registrada e troco de R$ 100,00 | Se clica duas vezes; se usa o campo do troco |
 
 **Acessibilidade:** repita AD1 e CO2 com uma pessoa usando só o teclado, e CO1 com o celular com fonte grande.
 
@@ -109,7 +130,7 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 
 ## 6. Resultados
 
-Uma linha por pessoa e tarefa. Guarde com a data, a versão (`VERSAO` no `.env`) e o ambiente.
+Uma linha por pessoa e tarefa, na [planilha de resultados](validacao/resultados-validacao.xlsx) (ela calcula a taxa de conclusão, a nota média e os problemas por gravidade). Guarde com a data, a versão (`VERSAO` no `.env`) e o ambiente.
 
 | Participante | Grupo | Tarefa | Conclusão | Tempo | Nota (1 a 7) | Problema observado | Gravidade |
 |---|---|---|---|---|---|---|---|
@@ -120,3 +141,30 @@ Uma linha por pessoa e tarefa. Guarde com a data, a versão (`VERSAO` no `.env`)
 - Cada problema **Alto**, ou **Médio** visto em 2 pessoas ou mais, vira uma issue: tarefa, o que a pessoa esperava, o que aconteceu, gravidade e quantas pessoas (sem dados pessoais).
 - Se o problema mexe em preço, elegibilidade, prazo, acesso ou política comercial, registre como decisão pendente em vez de corrigir direto.
 - Atualize a seção [Validação com pessoas](plano-ux-cadastros.md#validação-com-pessoas) do plano de UX com o resumo: participantes, taxa de conclusão por perfil, nota média e problemas por gravidade.
+
+## 7. Ensaio piloto (28/12/2026)
+
+Antes da rodada, cada tarefa foi feita no navegador, na versão atual e com o estado do `preparar_validacao`, para conferir que dá para concluir e onde o roteiro ou a tela podem confundir. Não substitui as pessoas: só tira do caminho o que travaria por erro do roteiro ou do sistema.
+
+| Tarefa | Conclui? | O que o piloto mostrou | O que mudou |
+|---|---|---|---|
+| AD1 a AD4 | Sim | Ao incluir a Mostra, a Portaria já vem marcada; Desativar pede confirmação; a AD4 avisa "1 permissão revogada" | AD2 e AD3 com o que observar sobre a lista e a confirmação |
+| AD5 | Sim | A mensagem diz "Link para criar a senha enviado" para quem já tinha senha | Anotado como Baixa (texto) |
+| PR1 | Sim | Sem imagem, "Para publicar" não fica Feito; o kit e a descrição longa são opcionais | Cartaz fictício no kit de campo; "Conclui quando" reescrito |
+| PR1 | Sim | O checklist dizia "cadastro de kits: próxima entrega", mas o cadastro já existe | **Corrigido:** "Sem kit, só a venda de kits fica fechada; cadastre o kit na aba Kits e cupons do evento" |
+| PR2 | Sim | O rascunho aparece como **Continuar rascunho** em Meus eventos | — |
+| PR3 | Sim | "A definir" é recusado quando a venda de ingressos do evento já está aberta | O comando fecha a venda de ingressos do Festival na sessão do Produtor; tarefa no Festival |
+| PR4 | Sim | O filtro de evento dos cupons é a pesquisa (combobox) | — |
+| PR5 | Sim | Rascunho não tem a aba Equipe e entradas | Tarefa no Festival, que está publicado |
+| FI1 | Sim | O primeiro cartão é a Receita bruta (R$ 2.600, com o incentivo); o dinheiro que entrou é o Valor pago | Resposta certa explícita; observar qual cartão a pessoa lê |
+| FI2 | Sim | Pix fora do prazo fica em Pendentes; cartão fica em **Fazer no banco** | Dividida em FI2a e FI2b |
+| FI3, FI4 | Sim | **Trocar área** › Portaria abre a confirmação da sessão | — |
+| CO1 | Sim | Depois de confirmar o e-mail, a pessoa caía no carrinho vazio, longe do kit | **Corrigido:** no mesmo navegador, a confirmação volta para o kit (ou para a compra) de onde ela saiu |
+| CO1 a CO6 | Sim | A 360–390 px o nome do produto ficava por baixo dos links do topo | **Corrigido:** no celular, a marca fica na 1ª linha e os links na 2ª; o menu da conta vira "Conta" |
+| CO2 | Sim | No celular, o toque em "Cupom neste ingresso" não abria o campo (o elemento em volta ficava por cima) | **Corrigido:** o bloco do cupom ocupa a linha toda e o toque abre o campo |
+| CO4 | Sim | Não há modo sem internet na página: o caminho é **Baixar PDF** | Tarefa e "Conclui quando" reescritos |
+| CO5 | Sim | Com o Festival a menos de 48 h, o cancelamento vai para a análise | Avisar só no fim; observar se entende o prazo |
+| PO1, PO2 | Sim | A: liberado; B: pede o documento; C: "Já utilizado" com a hora e o leitor; a busca acha a Helena pelo nome | Cartões e gabarito gerados pelo comando |
+| PO3 | Não testado | A câmera só aparece em celular com câmera; o navegador automático não tem | Fazer só no celular de verdade |
+| BI1 | Sim | Total R$ 100,00 e troco R$ 100,00 com R$ 200 recebidos | — |
+

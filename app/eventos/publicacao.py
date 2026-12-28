@@ -128,7 +128,7 @@ def checklist(evento, agora):
         publicar = [i for i in publicar if i is not item_imagem]
     # Pendências por ação (HU-143): kit é opcional e ingresso gratuito não precisa de conta.
     kits = [
-        Item("Ao menos 1 kit", tem_kit, "Sem kit, só a venda de kits fica fechada (cadastro de kits: próxima entrega)"),
+        Item("Ao menos 1 kit", tem_kit, "Sem kit, só a venda de kits fica fechada; cadastre o kit na aba Kits e cupons do evento"),
         Item("Conta de recebimento configurada e testada", conta_pronta(),
              "Configure e teste a conta de recebimento", corrigir="Configurar conta de recebimento",
              link="configuracoes:conta_recebimento"),

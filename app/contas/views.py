@@ -22,6 +22,9 @@ SAL_CONFIRMACAO = "contas.confirmar-email"
 VALIDADE_CONFIRMACAO = 3 * 24 * 60 * 60
 
 
+VOLTAR_APOS_CONFIRMAR = "voltar_apos_confirmar"
+
+
 def _destino(request, padrao="inicio"):
     proximo = request.POST.get("next") or request.GET.get("next") or ""
     if url_has_allowed_host_and_scheme(proximo, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
@@ -98,7 +101,10 @@ def criar_conta(request):
         login(request, usuario, backend="django.contrib.auth.backends.ModelBackend")
         enviar_confirmacao(request, usuario)
         messages.success(request, f"Conta criada. Enviamos um link de confirmação para {usuario.email}.")
-        return redirect(_destino(request))
+        destino = _destino(request)
+        # Confirmando no mesmo navegador, a pessoa volta para o que estava comprando (validação com pessoas, CO1).
+        request.session[VOLTAR_APOS_CONFIRMAR] = destino
+        return redirect(destino)
     return render(request, "contas/criar_conta.html", {"form": form, **_contexto_acesso(request)})
 
 
@@ -149,6 +155,10 @@ def confirmar_email(request, token):
         return render(request, "contas/confirmar_email.html", {"erro": "Link inválido."}, status=400)
     Usuario.objects.filter(pk=pk, email_confirmado_em__isnull=True).update(email_confirmado_em=timezone.now())
     messages.success(request, "E-mail confirmado. Você já pode comprar.")
+    voltar = request.session.pop(VOLTAR_APOS_CONFIRMAR, "")
+    if request.user.is_authenticated and request.user.pk == pk and voltar and url_has_allowed_host_and_scheme(
+            voltar, allowed_hosts={request.get_host()}, require_https=request.is_secure()) and voltar != reverse("inicio"):
+        return redirect(voltar)
     return redirect("pedidos:carrinho")
 
 

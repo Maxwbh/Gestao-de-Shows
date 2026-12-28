@@ -1157,3 +1157,18 @@ select:not([aria-invalid="true"]), textarea:not([aria-invalid="true"]), .combobo
 
 /* Abas do evento: no computador quebram linha em vez de esconder a última aba atrás da rolagem. */
 @media (min-width: 721px) { .evento-topo .abas { flex-wrap: wrap; overflow-x: visible; } }
+
+/* Topo do comprador no celular: a marca não encolhe por baixo dos links; os links quebram linha ao lado (validação com pessoas). */
+.topo > .marca { flex-shrink: 0; }
+.menu-conta-curto { display: none; }
+@media (max-width: 420px) {
+  .topo:not(.topo-painel):not(.topo-portaria) { flex-wrap: wrap; row-gap: 2px; padding-top: 8px; padding-bottom: 6px; }
+  .topo:not(.topo-painel):not(.topo-portaria) > nav { width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+  .menu-topo > a { white-space: nowrap; }
+  .menu-topo > a .icone { display: none; }
+  .menu-topo .menu-conta > summary { padding-left: 6px; padding-right: 6px; }
+  .menu-topo .menu-conta-nome { display: none; }
+  .menu-topo .menu-conta-curto { display: inline; }
+}
+/* O cupom do ingresso tem formulários dentro: como bloco, o toque em "Cupom neste ingresso" abre o campo (validação com pessoas, CO2). */
+.cupom-do-ingresso { display: block; }
