@@ -1,5 +1,6 @@
 /* Base da interface com os tokens da M&S do Brasil (marca/tokens). */
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; font-family: var(--ms-font-texto); color: var(--ms-texto); background: var(--ms-nevoa); line-height: 1.5; }
 h1, h2, h3 { font-family: var(--ms-font-display); color: var(--ms-tinta); }
 a { color: var(--ms-acao); }
@@ -872,7 +873,7 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 }
 .bilheteria-total[hidden], .troco[hidden] { display: none; }
 /* Conta de recebimento (B6): resumo do que está salvo */
-.resumo-conta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; padding: 16px; border: 1px solid var(--ms-linha); border-radius: 12px; background: var(--ms-branco); }
+.resumo-conta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: 12px; margin: 16px 0; padding: 16px; border: 1px solid var(--ms-linha); border-radius: 12px; background: var(--ms-branco); }
 .resumo-conta dt { font-size: .85rem; color: var(--ms-apoio); }
 .resumo-conta dd { margin: 2px 0 0; font-weight: 600; }
 .selo-ambiente-sandbox { background: #FEF3E2; color: #8A5300; }
@@ -1191,3 +1192,51 @@ select:not([aria-invalid="true"]), textarea:not([aria-invalid="true"]), .combobo
 .escolher-ingressos > summary { display: block; }
 /* Celular estreito (até 359 px): "Eventos" sai do topo; a marca já leva à lista de eventos. */
 @media (max-width: 359px) { .menu-topo > .menu-topo-eventos { display: none; } }
+
+/* Ajuda contextual padrão M&S (MS-UX01): ⓘ de 16 px junto do rótulo; texto curto em popover de até 300 px. */
+.rotulo-campo { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }
+.rotulo-campo > label, .rotulo-campo > legend { margin: 0; }
+h1.rotulo-campo, h2.rotulo-campo, h3.rotulo-campo, legend.rotulo-campo { display: flex; }
+.ajuda-botao { display: inline-grid; place-items: center; width: 20px; height: 18px; min-height: 18px; padding: 0; margin: 0;
+  border: 0; border-radius: 50%; background: none; cursor: pointer; flex: none; vertical-align: middle; }
+.ajuda-botao > span { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%;
+  border: 1.5px solid var(--ms-acao); color: var(--ms-acao); font: 700 11px/1 var(--ms-font-texto); font-style: normal; }
+.ajuda-botao:hover > span, .ajuda-botao[aria-expanded="true"] > span { background: var(--ms-acao); color: var(--ms-branco); }
+/* Área de toque de 44 px sem ocupar espaço no layout. */
+.ajuda-botao { position: relative; }
+.ajuda-botao::after { content: ""; position: absolute; inset: -13px -12px; }
+.ajuda-texto { display: none; position: fixed; inset: auto; margin: 0; max-width: 300px; padding: 10px 12px; border: 1px solid var(--ms-linha);
+  border-radius: 8px; background: var(--ms-tinta); color: var(--ms-branco); font-size: .875rem; font-weight: 400; line-height: 1.4;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .18); text-align: left; z-index: 50; }
+.ajuda-texto a { color: inherit; }
+.ajuda-texto:popover-open { display: block; }
+.ajuda-texto.aberta { display: block; }
+/* Comentário auxiliar curto (no máximo uma frase), quando indispensável. */
+.dica { color: var(--ms-apoio); font-size: .8125rem; margin: 0; }
+
+/* Seção recolhível (MS-UX03): título e resumo no summary; aberta durante o cadastro, fechada depois. */
+.secao-recolhivel { border: 1px solid var(--ms-linha); border-radius: 12px; padding: 0 20px; margin-top: 16px; background: var(--ms-branco); }
+.secao-recolhivel > summary { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 56px; padding: 8px 0; color: var(--ms-tinta); }
+.secao-recolhivel > summary::-webkit-details-marker { display: none; }
+.secao-recolhivel > summary::after { content: ""; margin-left: auto; width: 10px; height: 10px; border-right: 2px solid var(--ms-acao);
+  border-bottom: 2px solid var(--ms-acao); transform: rotate(45deg); transition: transform .15s; }
+.secao-recolhivel[open] > summary::after { transform: rotate(225deg); }
+.secao-recolhivel > summary .secao-titulo { font: 600 1.125rem/1.3 var(--ms-font-display); }
+.secao-recolhivel > summary .apoio { font-size: .875rem; }
+.secao-recolhivel > .secao-corpo { display: grid; gap: 12px; padding: 4px 0 20px; }
+.secao-recolhivel > .secao-corpo > h3 { margin: 4px 0 0; }
+/* Quantidade com rótulo longo (MS-UX10): o rótulo cabe numa linha e o campo continua com a largura de um número. */
+.linha-campos > .campo-qtd-largo { flex: 0 1 250px; }
+.campo-qtd-largo > input, .campo-qtd-largo > select, .linha-campos > .campo-qtd-largo > input { max-width: 140px; }
+.opcoes > .campo { flex-basis: 100%; margin: 4px 0 0; }
+.secao-teste { grid-template-columns: minmax(0, 1fr); }
+.detalhe-exemplo > summary { min-height: 44px; }
+.secao-recolhivel { min-width: 0; }
+.secao-recolhivel > .secao-corpo { grid-template-columns: minmax(0, 1fr); }
+.secao-recolhivel > .secao-corpo > * { min-width: 0; }
+/* Rótulo com ⓘ igual ao rótulo simples (MS-UX10): mesma fonte, mesma altura de linha. */
+.campo > .rotulo-campo:first-child { font-size: .875rem; line-height: 1.4; }
+.campo > .rotulo-campo > label:not(.pilula):not(.opcao), .campo > .rotulo-campo > .rotulo {
+  font-size: .875rem; font-weight: 600; color: var(--ms-tinta); line-height: 1.4; margin: 0;
+}
+.secao-recolhivel > summary::after { flex: none; }

@@ -52,6 +52,9 @@ if (acessoEquipe) {
     });
     if (!escolhidos().length) partes.push("Escolha pelo menos um perfil");
     resumo.textContent = partes.join(" · ");
+    // MS-UX09: o alcance total fica explícito, porque muda o que a pessoa pode ver e fazer.
+    const alcance = acessoEquipe.querySelector("[data-alcance-total]");
+    if (alcance) alcance.hidden = !sistema.length;
     if (ops.every(perfil => linhas().some(l => l.querySelector(`[name="${perfil}"]`)?.checked))) mostrarErro("");
   }
 

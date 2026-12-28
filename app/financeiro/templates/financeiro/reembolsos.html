@@ -5,8 +5,8 @@
   <h1>Reembolsos</h1>
   {% if decide %}<a class="botao" href="{% url 'financeiro:reembolso_novo' %}">Reembolso manual</a>{% endif %}
 </div>
-<p class="apoio">Pedidos de cancelamento dos compradores e reembolsos feitos pela equipe. O dinheiro volta pelo mesmo meio: Pix pela Cobranca-API; cartão no banco.</p>
-<p class="aviso aviso-warning">Cartão: a Cobranca-API ainda não faz estorno. Esses reembolsos ficam como <strong>"Fazer no banco"</strong>: faça no portal do C6 e marque como concluído com o comprovante.</p>
+<p class="apoio">Pedidos de cancelamento dos compradores e reembolsos feitos pela equipe. O dinheiro volta pelo mesmo meio: Pix direto pelo banco; cartão no portal do banco.</p>
+<p class="aviso aviso-warning">Cartão: o estorno ainda não é automático. Esses reembolsos ficam como <strong>"Fazer no banco"</strong>: faça no portal do C6 e marque como concluído com o comprovante.</p>
 {% if evento %}<p class="aviso">Só os reembolsos do evento <strong>{{ evento.nome }}</strong>. <a href="?f={{ filtro }}">Ver todos</a></p>{% endif %}
 {% if not decide %}<p class="aviso">Seu perfil vê os reembolsos. Aprovar, recusar e concluir é do Administrador e do Financeiro.</p>{% endif %}
 

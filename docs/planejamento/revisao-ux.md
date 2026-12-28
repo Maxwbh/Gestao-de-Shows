@@ -203,6 +203,42 @@ Conferido a 360 px e 1280 px, sem rolagem lateral nem erro de JavaScript. Testes
 | UX-017 | Experimento feito (28/12/2026): `Escolher os ingressos` junto de `Aplicar` no carrinho e no Pagamento, com o botão dizendo em quantos o cupom entra; o resultado mostra o alcance e o total ("Agora 4 de 5 ingressos com desconto · total R$ 144,00"); cada cupom aplicado mostra "em N de M ingressos". Falta confirmar com pessoas (CO6). |
 | UX-021 | Evolução futura. |
 
+## Padrão de interface M&S (MS-UX) — 28/12/2026
+
+Revisão externa que propõe um padrão comum aos sistemas da M&S do Brasil. O usuário pediu os itens **P1 do Gestão de Shows**. Os itens do outro sistema e os P2 ficaram para depois.
+
+**Regra da ajuda (MS-UX01).** Nenhum comentário permanente por padrão. A explicação fica num **ⓘ** de 16 px ao lado do rótulo, que abre um texto de até 300 px com clique, toque ou Enter e fecha com Esc, outro toque ou outro ⓘ. O texto continua no HTML: o campo aponta para ele (`aria-describedby`) e o leitor de tela o lê ao entrar no campo. Ficam visíveis: erros, consequências financeiras e operacionais e, quando indispensável, uma frase curta (`.dica`). Uso: `{% load ajuda %}` e `{% ajuda "id" "Rótulo" %}texto{% endajuda %}` dentro de `<div class="rotulo-campo">`.
+
+| Item | O que mudou |
+|---|---|
+| MS-UX01 | Componente `ajuda` (tag de modelo, `ajuda.js` e estilos). Popover nativo do navegador, posicionado junto do ⓘ, com área de toque de 44 px. Vale para trechos trazidos pelo htmx. |
+| MS-UX02 | Comentários dos formulários revistos viram ⓘ. Telas do Financeiro e da conta trocam "Cobranca-API" por "banco"; "Release 2" sai da tela (o boleto aparece como "em breve"). |
+| MS-UX03 | Conta de recebimento em seções recolhíveis: Dados bancários, Credenciais, Meios de pagamento, Cartão de crédito e Configurações avançadas (Carteira). No cadastro vêm abertas; com a conta **Conectada**, fechadas com uma linha de resumo, e `Testar conexão` sobe para logo depois do resumo. Com erro, tudo abre. Os campos do certificado seguem o tipo escolhido, o alerta de Produção aparece só em Produção e as parcelas do Pix Automático só com ele marcado. O exemplo de parcelas fica em "Ver exemplo". |
+| MS-UX05 | Regras de venda com a unidade no rótulo (min, dias, horas), uma única informação geral ("Estas configurações valem para os pedidos novos.") e a explicação de cada regra no ⓘ. Os limites continuam validados no servidor. |
+| MS-UX08 | Ingresso mostra o resultado: selo **Gratuito** com preço zero, preço da meia calculado, "Máximo: N" como dica. Datas de venda só com **Datas próprias**; código de acesso só no ingresso oculto. A legenda do resumo por sessão vai para "Como ler o resumo". |
+| MS-UX09 | Usuários: "E-mail de acesso" com exemplo no campo, explicações no ⓘ e o aviso visível "Este usuário terá acesso a todos os espetáculos da produtora." quando há perfil de sistema. A tabela de permissões por espetáculo continua igual. |
+| MS-UX10 | Campos de número com rótulo longo têm a largura de um número (`campo-qtd-largo`); rótulo com ⓘ tem a mesma altura do rótulo simples, e os campos da mesma linha ficam alinhados. |
+| MS-UX15 | axe-core (WCAG 2.1 AA) sem violações nas seis telas revistas a 360 e 1280 px, com as seções abertas; sem rolagem lateral; ⓘ testado por teclado e por toque (iPhone emulado), sem perder o preenchimento. |
+
+Altura do conteúdo a 360 × 800 px, com os dados de demonstração (conta já conectada) e blocos de apoio visíveis:
+
+| Formulário | Antes | Depois |
+|---|---|---|
+| Conta de recebimento (conectada) | 7.369 px · 14 blocos | 1.646 px · 3 |
+| Produtora | 3.352 px · 8 | 2.650 px · 0 |
+| Local | 2.354 px · 4 | 2.172 px · 0 |
+| Regras de venda | 2.017 px · 9 | 1.410 px · 0 |
+| Novo usuário | 1.312 px · 5 | 1.017 px · 1 |
+
+Testes em `app/tests/test_padrao_ms.py`.
+
+| Não aplicado | Por quê |
+|---|---|
+| MS-UX04, 06, 07 | São do outro sistema. |
+| MS-UX11 a 14 | P2; o usuário escolheu só os P1. |
+| Switch "Disponível para venda" no ingresso | Nenhuma tela liga ou desliga um ingresso hoje: a venda segue a abertura do evento ou as datas próprias, e Oculto tira o ingresso da página. Pausar a venda de um ingresso seria regra nova; fica para decisão. |
+| Modelos de ingresso em combobox | Os modelos continuam como botões: cada um preenche o formulário na hora, e a escolha fica visível. |
+
 ## Próximos testes com usuários
 
 O roteiro completo, com as tarefas de perfis somados, cupom por ingresso e bilheteria, está em [validação com pessoas](validacao-com-pessoas.md).

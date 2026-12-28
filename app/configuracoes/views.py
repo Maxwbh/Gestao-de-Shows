@@ -64,7 +64,7 @@ def conta_recebimento(request):
                 try:
                     salvo = conta.salvar(dados, request.user)
                 except (RecusaDaApi, FalhaTemporaria, RuntimeError) as e:
-                    erros["certificado"] = f"A Cobranca-API não aceitou as credenciais: {e}"
+                    erros["certificado"] = f"O banco não aceitou as credenciais: {e}"
                 else:
                     if salvo.situacao == salvo.Situacao.NAO_TESTADA:
                         messages.success(request, "Conta salva. Agora use Testar conexão.")
@@ -79,4 +79,7 @@ def conta_recebimento(request):
         "parcelas_pix_automatico": range(2, 7),
         "linha_certificado": linha_certificado, "certificado_atencao": certificado_atencao, "menu": "conta",
         "orientacao": conta.orientacao(atual),
+        # MS-UX03: conta conectada abre só com o resumo; cada seção abre sob demanda (com erro, tudo aberto).
+        "recolher": bool(atual and atual.situacao == atual.Situacao.CONECTADA and not erros),
+        "resumos": conta.resumos(atual),
     })

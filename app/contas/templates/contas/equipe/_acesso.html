@@ -1,20 +1,18 @@
-{% load static %}
+{% load static ajuda %}
 <div data-acesso-equipe data-nome="{{ nome_resumo|default:'' }}">
   <h2 class="titulo-grupo">Acesso ao sistema</h2>
   <div class="campo campo-perfis" id="perfis-campo">
-    <label for="perfis">Perfis de acesso *</label>
+    <div class="rotulo-campo"><label for="perfis">Perfis de acesso *</label>{% ajuda "perfis-ajuda" "Perfis de acesso" %}Os perfis somam. Administrador, Produtor e Financeiro valem para todos os espetáculos; Portaria e Bilheteria, só nos espetáculos marcados em Permissões por espetáculo.{% endajuda %}</div>
     <select id="perfis" name="perfis" multiple data-combobox data-placeholder="Escolha um ou mais perfis"
             aria-describedby="perfis-ajuda{% if erros.perfis %} perfis-erro{% endif %}" {% if erros.perfis %}aria-invalid="true"{% endif %}>
       {% for valor, rotulo, descricao, sistema in perfis %}
       <option value="{{ valor }}" data-sistema="{{ sistema|yesno:'1,0' }}" data-descricao="{{ descricao }}. {% if sistema %}Todos os espetáculos{% else %}Só os espetáculos marcados{% endif %}" {% if valor in perfis_escolhidos %}selected{% endif %}>{{ rotulo }}</option>
       {% endfor %}
     </select>
-    <p class="apoio" id="perfis-ajuda">Os perfis somam. Administrador, Produtor e Financeiro valem para todos os espetáculos; Portaria e Bilheteria, só nos espetáculos marcados em Permissões por espetáculo.</p>
     {% if erros.perfis %}<p class="erro" id="perfis-erro">{{ erros.perfis }}</p>{% endif %}
   </div>
   <section class="permissoes-espetaculo" id="acessos" tabindex="-1" data-permissoes aria-labelledby="acessos-titulo">
-    <h2 class="titulo-grupo" id="acessos-titulo">Permissões por espetáculo</h2>
-    <p class="apoio" id="acessos-ajuda">Para Portaria e Bilheteria. Escolha o espetáculo, clique em Adicionar e marque as colunas. As permissões que já existem continuam como estão.</p>
+    <h2 class="titulo-grupo rotulo-campo" id="acessos-titulo">Permissões por espetáculo {% ajuda "acessos-ajuda" "Permissões por espetáculo" %}Para Portaria e Bilheteria. Escolha o espetáculo, clique em Adicionar e marque as colunas. As permissões que já existem continuam como estão.{% endajuda %}</h2>
     <div class="linha-campos adicionar-espetaculo">
       <div class="campo campo-largo">
         <label for="novo_evento">Espetáculo</label>
@@ -56,6 +54,7 @@
     {% endif %}
     <p class="erro" id="acessos-erro" {% if not erros.acessos %}hidden{% endif %} data-erro-acessos>{{ erros.acessos }}</p>
   </section>
+  <p class="aviso aviso-warning" data-alcance-total {% if not perfis_sistema_escolhidos %}hidden{% endif %}>Este usuário terá acesso a todos os espetáculos da produtora.</p>
   <div class="resumo-acesso" role="status">
     <strong>Acesso que será salvo:</strong> <span data-resumo-acesso>{{ resumo }}</span>
   </div>

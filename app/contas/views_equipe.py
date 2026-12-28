@@ -55,6 +55,7 @@ def _contexto_form(request, d, erros, nome_resumo="", **extra):
     na_tabela = {e.pk for e in d.linhas}
     return {"d": d, "erros": erros, "eventos": _eventos(), "fora_da_tabela": [e for e in _eventos() if e.pk not in na_tabela],
             "perfis": _perfis(), "perfis_escolhidos": [p.value for p in d.perfis],
+            "perfis_sistema_escolhidos": any(equipe.eh_sistema(p) for p in d.perfis),
             "linhas": [(e, d.marcado(e, Perfil.PORTARIA), d.marcado(e, Perfil.BILHETERIA)) for e in d.linhas],
             "resumo": equipe.resumo(nome_resumo or d.nome, d.perfis, d.acessos), "resumo_erros": resumo_erros,
             "nome_resumo": nome_resumo, "volta": _volta(request), "menu": "equipe", **extra}

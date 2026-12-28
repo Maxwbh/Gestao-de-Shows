@@ -73,12 +73,14 @@ Exemplo: CNPJ `12.345.678/0001-95`, nome fantasia "Expressar Sete Lagoas", telef
 
 `Configurações › Conta de recebimento` liga o banco que recebe o Pix e o cartão, direto na conta da produtora. Não há repasse nem taxa de conveniência.
 
+A tela tem seções: **Dados bancários**, **Credenciais**, **Meios de pagamento**, **Cartão de crédito** e **Configurações avançadas**. No primeiro cadastro, elas vêm abertas. Com a conta **Conectada**, cada uma vem fechada e mostra em uma linha o que está salvo; clique no título para abrir e alterar. Em qualquer campo, o **ⓘ** ao lado do nome explica o campo; abre com clique, toque ou Enter e fecha com Esc.
+
 1. Escolha o ambiente (**Sandbox** para testes, **Produção** para valer) e o banco (cartão só no C6).
 2. Preencha agência, conta, convênio e chave Pix.
 3. Informe as credenciais do banco: client ID, client secret e o certificado (`.crt` + `.key`, ou `.pfx` + senha). Elas vão uma única vez ao serviço de cobrança; depois, os campos ficam em branco.
 4. Escolha os meios para **kits** e para **ingressos** (pelo menos um em cada). No cartão, defina as parcelas e o "sem juros até".
 5. Confira os dados, informe sua senha e clique em **Salvar**.
-6. Em **Testar conexão** (abaixo do formulário), clique no botão: o sistema cria e cancela um Pix de R$ 0,01 com os dados **salvos**. A situação deve ficar **Conectada**. Se houver mudanças não salvas no formulário, o primeiro clique avisa.
+6. Em **Testar conexão** (logo abaixo do resumo), clique no botão: o sistema cria e cancela um Pix de R$ 0,01 com os dados **salvos**. A situação deve ficar **Conectada**. Se houver mudanças não salvas no formulário, o primeiro clique avisa.
 
 O topo da tela resume o que está salvo: **ambiente** (Sandbox não recebe dinheiro de verdade), banco, situação, validade do certificado e data do último teste. A linha **Próximo passo** diz o que fazer, por exemplo conferir credenciais depois de uma recusa ou repetir o teste quando o último tiver mais de 30 dias.
 
@@ -124,7 +126,7 @@ Com abrangência **Sistema**, a pessoa atua em todos os espetáculos, dentro das
 1. Clique em **Novo usuário**. Em **Dados pessoais**, informe nome completo e e-mail. O telefone é opcional: é um contato interno, só o Administrador vê. Deixe **Situação** em **Ativo**.
 2. Em **Acesso ao sistema**, abra **Perfis de acesso** e escolha um ou mais perfis. Cada um vira uma etiqueta; o **×** tira o perfil.
 3. Com **Portaria** ou **Bilheteria**, aparece **Permissões por espetáculo**. Pesquise o espetáculo, clique em **＋ Adicionar** e marque as colunas (só aparecem as dos perfis escolhidos). A lixeira tira a linha.
-4. Confira **Acesso que será salvo** (por exemplo, `Marina Alves · Financeiro (todos os espetáculos) · Portaria em Mostra de Dança`) e clique em **Salvar usuário**.
+4. Com Administrador, Produtor ou Financeiro, a tela avisa "Este usuário terá acesso a todos os espetáculos da produtora.". Confira **Acesso que será salvo** (por exemplo, `Marina Alves · Financeiro (todos os espetáculos) · Portaria em Mostra de Dança`) e clique em **Salvar usuário**.
 
 Cada perfil operacional precisa de pelo menos um espetáculo marcado na sua coluna: sem isso, a tela mostra **Marque pelo menos um espetáculo na coluna Portaria** (ou Bilheteria) e nada é salvo. Se algo faltar, um resumo no topo lista os campos com erro, com link para cada um, e o que já foi preenchido continua no formulário.
 
@@ -165,12 +167,14 @@ Em **Configurações › Regras de venda**, confira os padrões aplicados a novo
 
 | Regra | Opções | Padrão |
 |---|---|---|
-| Reserva do carrinho | 5, 10, 15 ou 30 min | 5 min |
-| Prazo para pagar (Pix e link do cartão) | 10, 15 ou 30 min | 15 min |
-| Limite de ingressos por pedido | número | 6 |
-| Arrependimento | mínimo configurável de 7 dias | 7 dias |
-| Reembolso automático até | horas antes da sessão | 48 h |
-| Correção de dados do participante | vezes e prazo | 1 vez, até 24 h antes |
+| Reserva do carrinho (min) | 5, 10, 15 ou 30 | 5 |
+| Prazo de pagamento (min), do Pix e do link do cartão | 10, 15 ou 30 | 15 |
+| Ingressos por pedido | 1 a 20 | 6 |
+| Prazo de arrependimento (dias) | no mínimo 7 | 7 |
+| Reembolso automático (horas antes da sessão) | número | 48 |
+| Correções por ingresso e Correção até (horas antes da sessão) | vezes e prazo | 1 vez, até 24 h antes |
+
+O **ⓘ** ao lado de cada regra explica o que ela faz.
 
 A reserva cobre o preenchimento dos dados. O prazo para pagar começa quando o sistema gera o Pix ou o link do cartão. Pedidos que já aguardam pagamento mantêm o prazo anterior. Pedidos pagos mantêm o arrependimento, o reembolso automático e a correção de dados que valiam na data da compra: mudar aqui só vale para as próximas compras.
 

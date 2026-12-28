@@ -75,7 +75,7 @@ class TelaDaProdutora(Base):
         """Plano de UX, B5: grupos, o que é público e prévia do bloco da página do evento."""
         self.client.post(self.url, DADOS)
         r = self.client.get(self.url)
-        for texto in ("<legend>Identificação</legend>", "<legend>Contato com o público</legend>",
+        for texto in ("Identificação <button", "<legend>Contato com o público</legend>",  # ajuda ⓘ na legenda (MS-UX02)
                       "Como aparece na página do evento", "não aparecem para o público", "Use um e-mail de atendimento"):
             self.assertContains(r, texto, html=False)
         self.assertContains(r, "Contato: contato@expressar.test")

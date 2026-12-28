@@ -27,7 +27,7 @@ class Regras(Comprador):
     def test_salvar_audita_e_vale_para_pedido_novo(self):
         tela = self.client.get(self.url)
         self.assertContains(tela, "Regras de venda")
-        self.assertContains(tela, "Pode mudar no evento")
+        self.assertContains(tela, "pode mudar no evento")  # na ajuda ⓘ (MS-UX05)
         r = self.client.post(self.url, REGRAS, follow=True)
         self.assertContains(r, "Regras de venda salvas. Valem para os pedidos novos.")
         regras = RegrasVenda.objects.get(pk=1)

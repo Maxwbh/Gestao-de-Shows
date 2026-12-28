@@ -74,8 +74,10 @@ flowchart TD
 
 Escolha um modelo: Gratuito, Inteira + Meia, Só inteira ou Em branco. Exemplo da Mostra: Inteira R$ 50,00 e Meia R$ 25,00.
 
-- Em `Mais opções`: descrição, meia por percentual ou valor, tipos de meia aceitos, máximo de meias por sessão, limite por pedido, período de vendas e visibilidade.
+- A tela mostra o resultado enquanto você preenche: preço 0,00 ganha o selo **Gratuito**, e com meia-entrada ligada aparece o preço da meia (ex.: "Meia R$ 25,00").
+- Em `Mais opções`: descrição, meia por percentual ou valor, tipos de meia aceitos, máximo de meias por sessão, limite por pedido, período de vendas e visibilidade. As datas de venda só aparecem com **Datas próprias**, e o código de acesso só com **Oculto**.
 - **Oculto (só com código ou link)**: o ingresso só aparece para quem tem o código. Exemplo: "Pré-venda famílias de alunos", código `ALUNOS2026`.
+- Dúvida sobre um campo? Use o **ⓘ** ao lado do nome.
 
 ![Etapa Ingresso](../imagens/manuais/PRODUTOR-07-ingresso.png)
 

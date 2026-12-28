@@ -324,7 +324,11 @@ async function escolher(pagina, seletor, rotulo) {
   await celular.goto(base + '/entrar/');
   await celular.fill('#id_username', 'eva@expressar.test');
   await celular.fill('#id_password', 'senha-demo-123');
-  await celular.click('button[type=submit]');
+  await Promise.all([celular.waitForNavigation(), celular.click('button[type=submit]')]);
+  // Eva tem Portaria em dois espetáculos (Usuários): escolhe a Mostra na lista.
+  if (!(await celular.locator('text=Confirme a sessão').count())) {
+    await Promise.all([celular.waitForNavigation(), celular.click('a:has-text("Mostra de Dança Contemporânea")')]);
+  }
   await celular.waitForSelector('text=Confirme a sessão');
   await cel('APP-47-checkin-sessao');
   await celular.click('text=Confirmar e começar');
