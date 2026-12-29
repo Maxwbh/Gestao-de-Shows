@@ -280,9 +280,10 @@ def participantes(request, numero):
             return redirect("pedidos:pagamento", numero=numero)
         for linha in linhas:
             linha.participante_nome, linha.participante_email = valores[linha.pk]
-        marcadas = {v.pk for _, v in politicas if request.POST.get(f"politica-{v.pk}")}
+        aceitou = bool(request.POST.get("aceite-politicas"))
     else:
-        marcadas = set(pedido.aceites.values_list("versao_id", flat=True))
+        aceitas = set(pedido.aceites.values_list("versao_id", flat=True))
+        aceitou = bool(politicas) and {v.pk for _, v in politicas} <= aceitas
         if linhas and not linhas[0].participante_nome:
             # "Usar meus dados" no primeiro ingresso (HU-051).
             linhas[0].participante_nome, linhas[0].participante_email = request.user.nome, request.user.email
@@ -296,11 +297,16 @@ def participantes(request, numero):
             resumo_erros.append((f"email-{linha.pk}", f"Confira o e-mail do participante do ingresso {n}"))
     if erros.get("repetidos"):
         resumo_erros.append(("confirmar-repetidos", "Confirme os ingressos com o mesmo nome e e-mail"))
-    politicas = [(e, v, v.pk in marcadas, erros.get(f"politica-{v.pk}")) for e, v in politicas]
-    resumo_erros += [(f"politica-{v.pk}", f"Marque o aceite da política de {e.nome}") for e, v, _m, erro in politicas if erro]
+    # Mesma versão em vários eventos aparece uma vez, com os nomes dos eventos.
+    por_versao = {}
+    for e, v in politicas:
+        por_versao.setdefault(v.pk, (v, []))[1].append(e)
+    politicas = list(por_versao.values())
+    if erros.get("aceite_politicas"):
+        resumo_erros.append(("aceite-politicas", "Marque o aceite das políticas dos eventos"))
     return render(request, "pedidos/participantes.html", {
         "pedido": pedido, "linhas": linhas, "grupos": grupos, "politicas": politicas, "erros": erros,
-        "resumo_erros": resumo_erros, "passo": 2, "passos": _passos(pedido),
+        "resumo_erros": resumo_erros, "aceitou": aceitou, "passo": 2, "passos": _passos(pedido),
     })
 
 

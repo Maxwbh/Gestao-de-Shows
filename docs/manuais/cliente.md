@@ -93,7 +93,7 @@ Os ingressos aparecem por evento e por sessão (data e horário), com um selo di
 - **Mesma pessoa em outra sessão ou evento:** em `Usar dados de outra sessão`, escolha a pessoa já preenchida. Só o nome e o e-mail são copiados; o tipo do ingresso continua o mesmo.
 - **No celular,** o total e o botão principal ficam sempre no rodapé. `Ver resumo` mostra todos os ingressos; tocar num deles leva ao campo. Enquanto faltar alguém, o botão diz qual ingresso preencher (`Preencher ingresso 3`, `Ir ao próximo evento`).
 
-Leia e aceite a política do evento e clique em `Ir para pagamento`.
+No final, um aceite só vale para toda a compra: leia a política (ou as políticas, se os eventos tiverem políticas diferentes), marque `Li e aceito` e clique em `Ir para pagamento`.
 
 ![Participantes](../imagens/aplicacao/APP-24-participantes.png)
 

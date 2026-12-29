@@ -50,7 +50,7 @@ class DoisEventos(Comprador):
         return self.client.get(reverse("pedidos:participantes", args=[pedido.numero]))
 
     def enviar(self, pedido, pessoas, **extra):
-        dados = {"politica-x": "1"}
+        dados = {"aceite-politicas": "1"}
         for item, (nome, email) in pessoas.items():
             dados[f"nome-{item.pk}"], dados[f"email-{item.pk}"] = nome, email
         dados.update(extra)
@@ -126,3 +126,39 @@ class MesmaPessoa(DoisEventos):
         self.assertEqual({n1, n2}, {2, 3})
         r = self.enviar(pedido, pessoas, **{"confirmar-repetidos": "1"})
         self.assertRedirects(r, reverse("pedidos:pagamento", args=[pedido.numero]), fetch_redirect_response=False)
+
+
+class AceiteUnico(DoisEventos):
+    def test_um_aceite_no_fim_para_as_politicas_de_todos_os_eventos(self):
+        from cadastros.models import TextoLegal, VersaoTextoLegal
+        from pedidos import compra
+        from pedidos.models import AceitePolitica
+
+        # Padrão da produtora no Festival e política própria na Mostra: duas versões, um aceite.
+        VersaoTextoLegal.objects.create(tipo=TextoLegal.POLITICA_EVENTO, versao=1, titulo="Política da produtora",
+                                        texto="Regras gerais.", situacao="publicada", publicada_em=timezone.now())
+        VersaoTextoLegal.objects.create(tipo=TextoLegal.POLITICA_EVENTO, evento=self.mostra, versao=1, titulo="Política da Mostra",
+                                        texto="Sem estacionamento.", situacao="publicada", publicada_em=timezone.now())
+        self.mostra.usa_politica_padrao = False
+        self.mostra.save(update_fields=["usa_politica_padrao"])
+        self.adicionar(1, 0)
+        self.na_mostra(self.s1, self.inteira)
+        pedido = self.pedido()
+        versoes = {v.pk for _, v in compra.politicas(pedido)}
+        self.assertEqual(len(versoes), 2)
+        r = self.tela(pedido)
+        html = r.content.decode()
+        self.assertEqual(html.count('type="checkbox" id="aceite-politicas"'), 1)
+        self.assertNotIn('name="politica-', html)
+        self.assertLess(html.index('id="aceite-politicas"'), html.index("Ir para pagamento"))
+        self.assertGreater(html.index('id="aceite-politicas"'), html.rindex('class="cartao participante"'))
+        a, b = pedido.itens.order_by("pk")
+        pessoas = {a: ("Maria Souza", "maria@exemplo.test"), b: ("João Souza", "joao@exemplo.test")}
+        dados = {f"{c}-{i.pk}": v for i, (n, e) in pessoas.items() for c, v in (("nome", n), ("email", e))}
+        url = reverse("pedidos:participantes", args=[pedido.numero])
+        r = self.client.post(url, dados)
+        self.assertContains(r, '<a href="#aceite-politicas">Marque o aceite das políticas dos eventos</a>', html=True)
+        r = self.client.post(url, {**dados, "aceite-politicas": "1"})
+        self.assertRedirects(r, reverse("pedidos:pagamento", args=[pedido.numero]),
+                             fetch_redirect_response=False)
+        self.assertEqual(set(AceitePolitica.objects.filter(pedido=pedido).values_list("versao_id", flat=True)), versoes)

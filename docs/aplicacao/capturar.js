@@ -213,7 +213,7 @@ async function escolher(pagina, seletor, rotulo) {
   await emails.nth(1).fill('joao@exemplo.test');
   await nomes.nth(2).fill('Ana Clara Souza');
   await emails.nth(2).fill('anaclara@exemplo.test');
-  await c.check('input[name^=politica-]');
+  await c.check('#aceite-politicas');
   await tela('APP-24-participantes');
   await c.click('button[value=pagar] >> visible=true');
   await tela('APP-25-pagamento');
@@ -246,7 +246,7 @@ async function escolher(pagina, seletor, rotulo) {
   await Promise.all([c.waitForNavigation(), c.click('button[value=cupom]')]);
   await tela('APP-23-celular-carrinho-cupom');
   await c.click('button[value=continuar]');
-  await c.check('input[name^=politica-]');
+  await c.check('#aceite-politicas');
   await c.click('button[value=pagar] >> visible=true');
   await c.check('input[name=meio][value=cartao]');
   await c.selectOption('select[name=parcelas]', '3');
@@ -264,7 +264,7 @@ async function escolher(pagina, seletor, rotulo) {
   await c.locator('.linha-qtd input').nth(0).fill('1');
   await c.click('.quadro-compra button.botao-largo');
   await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
-  await c.check('input[name^=politica-]');
+  await c.check('#aceite-politicas');
   await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await c.check('input[name=meio][value=cartao]');
   await c.selectOption('select[name=parcelas]', '8');
@@ -456,7 +456,7 @@ async function escolher(pagina, seletor, rotulo) {
   await c.locator('.linha-qtd input').nth(0).fill('1');
   await c.click('.quadro-compra button.botao-largo');
   await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
-  await c.check('input[name^=politica-]');
+  await c.check('#aceite-politicas');
   await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await tela('APP-64-confirmar-ingresso-gratuito');
 
@@ -672,7 +672,7 @@ async function escolher(pagina, seletor, rotulo) {
   await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
   await c.locator('input[name^=nome-]').nth(1).fill('Maria Souza');
   await c.locator('input[name^=email-]').nth(1).fill('Maria@Exemplo.test');
-  await c.check('input[name^=politica-]');
+  await c.check('#aceite-politicas');
   await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await tela('APP-116-mesma-pessoa-duas-vezes');
   await Promise.all([c.waitForNavigation(), c.click('button[value=voltar]')]);

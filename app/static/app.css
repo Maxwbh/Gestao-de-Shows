@@ -1374,3 +1374,9 @@ fieldset.participante.part-completo legend::after { content: "✓"; color: var(-
   .part-data { padding-right: 10px; }
 }
 @media (max-height: 450px) { .form-participantes.js .part-barra:not([hidden]) { position: static; } .form-participantes.js { padding-bottom: 0; } }
+/* Um aceite só, no fim, para as políticas de todos os eventos da compra. */
+.part-politicas h2 { margin: 0 0 8px; }
+.part-politicas details { margin: 0 0 8px; }
+.part-politicas summary { color: var(--ms-acao); font-weight: 600; cursor: pointer; min-height: 32px; }
+.part-politica-eventos { margin: 0 0 4px; font-size: .875rem; }
+.part-politicas details { margin-bottom: 0; }

@@ -71,16 +71,6 @@
         {% endfor %}
       </div>
 
-      {% for evento, versao, marcada, erro in politicas %}
-      <section class="cartao" aria-labelledby="pol-{{ versao.pk }}-titulo">
-        <h2 id="pol-{{ versao.pk }}-titulo">{{ versao.titulo }}</h2>
-        <p class="apoio">{{ evento.nome }}</p>
-        <details><summary>Ler a política</summary><div class="descricao">{{ versao.texto|linebreaks }}</div></details>
-        <label class="opcao"><input type="checkbox" id="politica-{{ versao.pk }}" name="politica-{{ versao.pk }}" value="1" {% if marcada %}checked{% endif %}
-          {% if erro %}aria-invalid="true" aria-describedby="pol-{{ versao.pk }}-erro"{% endif %}> Li e aceito a política deste evento</label>
-        {% if erro %}<p class="erro" id="pol-{{ versao.pk }}-erro">{{ erro }}</p>{% endif %}
-      </section>
-      {% endfor %}
 
       {% if erros.repetidos %}
       <section class="cartao confirmar-repetidos" aria-labelledby="confirmar-repetidos-titulo">
@@ -89,6 +79,24 @@
         <label class="opcao"><input type="checkbox" id="confirmar-repetidos" name="confirmar-repetidos" value="1" aria-describedby="confirmar-repetidos-apoio">
           Sim, é a mesma pessoa; pode seguir</label>
         <p class="apoio" id="confirmar-repetidos-apoio">Se foi engano, corrija o nome ou o e-mail do ingresso acima. Cada ingresso é um lugar na sessão.</p>
+      </section>
+      {% endif %}
+
+      {% if politicas %}
+      {# Um aceite só, no fim, para as políticas de todos os eventos da compra. #}
+      <section class="cartao part-politicas" aria-labelledby="politicas-titulo">
+        <h2 id="politicas-titulo">{% if politicas|length > 1 %}Políticas dos eventos{% elif politicas.0.1|length > 1 %}Política dos eventos{% else %}Política do evento{% endif %}</h2>
+        {% for versao, eventos in politicas %}
+        <details>
+          <summary>Ler: {{ versao.titulo }}</summary>
+          <div class="descricao">{{ versao.texto|linebreaks }}</div>
+        </details>
+        <p class="apoio part-politica-eventos">Vale para {% for e in eventos %}{{ e.nome }}{% if not forloop.last %}{% if forloop.revcounter == 2 %} e {% else %}, {% endif %}{% endif %}{% endfor %}</p>
+        {% endfor %}
+        <label class="opcao"><input type="checkbox" id="aceite-politicas" name="aceite-politicas" value="1" {% if aceitou %}checked{% endif %}
+          {% if erros.aceite_politicas %}aria-invalid="true" aria-describedby="aceite-politicas-erro"{% endif %}>
+          Li e aceito {% if politicas|length > 1 %}as políticas dos eventos desta compra{% elif politicas.0.1|length > 1 %}a política dos eventos desta compra{% else %}a política deste evento{% endif %}</label>
+        {% if erros.aceite_politicas %}<p class="erro" id="aceite-politicas-erro">{{ erros.aceite_politicas }}</p>{% endif %}
       </section>
       {% endif %}
 

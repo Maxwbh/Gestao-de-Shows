@@ -198,9 +198,10 @@ def ler_participantes(pedido, dados):
     _mesmo_email, iguais = participantes.repetidos(list(valores.values()), [i.sessao_id for i in itens])
     if iguais and not erros and not dados.get("confirmar-repetidos"):
         erros["repetidos"] = participantes.texto_iguais(iguais)
-    for _evento, versao in politicas(pedido):
-        if not dados.get(f"politica-{versao.pk}"):
-            erros[f"politica-{versao.pk}"] = "Marque o aceite desta política."
+    # Um aceite só, no fim da tela, para as políticas de todos os eventos do pedido;
+    # o registro continua por versão de política (AceitePolitica).
+    if politicas(pedido) and not dados.get("aceite-politicas"):
+        erros["aceite_politicas"] = "Marque o aceite das políticas para continuar."
     return valores, erros
 
 

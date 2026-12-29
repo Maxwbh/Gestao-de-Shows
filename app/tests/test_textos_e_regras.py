@@ -146,7 +146,7 @@ class PoliticaDoEvento(Comprador):
         _, pedido = self.continuar()
         item = pedido.itens.first()
         self.client.post(reverse("pedidos:participantes", args=[pedido.numero]), {
-            f"nome-{item.pk}": "Maria Souza", f"email-{item.pk}": "maria@exemplo.test", f"politica-{propria.pk}": "1"})
+            f"nome-{item.pk}": "Maria Souza", f"email-{item.pk}": "maria@exemplo.test", "aceite-politicas": "1"})
         self.assertEqual(AceitePolitica.objects.get(pedido=pedido).versao, propria)
         # A padrão da produtora não mudou.
         self.padrao.refresh_from_db()
