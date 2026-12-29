@@ -15,6 +15,8 @@
   <button type="button" class="botao-secundario botao-menu" aria-expanded="false" aria-controls="menu-painel" data-botao-menu>{% include "icones/menu.html" %}<span data-botao-menu-texto>Menu</span></button>
   {# Grupos recolhíveis (revisão de UX de 28/12/2026): o grupo da tela atual fica aberto; a escolha de cada grupo fica guardada no navegador. #}
   <nav class="menu-lateral" id="menu-painel" aria-label="Painel">
+    {# Recolher sempre à vista, no topo do menu (R4). #}
+    <button type="button" class="menu-recolher" aria-pressed="false" data-menu-recolher hidden>{% include "icones/menu.html" %}<span class="menu-rotulo">Recolher menu</span></button>
     {# Evento em trabalho (MS-UX12): fica à vista em todas as telas do evento, separado das configurações da produtora. #}
     {% if evento.pk and evento.nome and pode_eventos %}
     <div class="menu-evento-atual">
@@ -52,12 +54,8 @@
     </div>
     {% endif %}
     {% if pode_reembolsos %}
-    <div class="menu-grupo" data-menu-grupo="atendimento">
-      <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-atendimento" data-menu-grupo-botao><span class="menu-rotulo">Atendimento</span>{% include "icones/chevron-down.html" %}</button>
-      <div class="menu-grupo-itens" id="menu-g-atendimento">
-      <a href="{% url 'cadastros:clientes' %}" {% if menu == "clientes" %}aria-current="page"{% endif %}>{% include "icones/user-search.html" %}<span class="menu-rotulo">Clientes e pedidos</span></a>
-      </div>
-    </div>
+    {# Atendimento tinha um item só: vira acesso direto, sem grupo (R4). #}
+    <a class="menu-direto" href="{% url 'cadastros:clientes' %}" {% if menu == "clientes" %}aria-current="page"{% endif %}>{% include "icones/user-search.html" %}<span class="menu-rotulo">Clientes e pedidos</span></a>
     {% endif %}
     {% if pode_eventos %}
     <div class="menu-grupo" data-menu-grupo="cadastros">
@@ -70,20 +68,25 @@
     </div>
     {% endif %}
     {% if pode_configuracoes %}
-    <div class="menu-grupo" data-menu-grupo="administracao">
-      <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-administracao" data-menu-grupo-botao><span class="menu-rotulo">Administração da produtora</span>{% include "icones/chevron-down.html" %}</button>
-      <div class="menu-grupo-itens" id="menu-g-administracao">
+    {# Administração da produtora em dois grupos de assunto, sem subníveis (R4). #}
+    <div class="menu-grupo" data-menu-grupo="produtora">
+      <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-produtora" data-menu-grupo-botao><span class="menu-rotulo">Produtora e equipe</span>{% include "icones/chevron-down.html" %}</button>
+      <div class="menu-grupo-itens" id="menu-g-produtora">
       <a href="{% url 'configuracoes:equipe' %}" {% if menu == "equipe" %}aria-current="page"{% endif %}>{% include "icones/users.html" %}<span class="menu-rotulo">Usuários</span></a>
       <a href="{% url 'configuracoes:produtora' %}" {% if menu == "produtora" %}aria-current="page"{% endif %}>{% include "icones/building.html" %}<span class="menu-rotulo">Produtora</span></a>
+      <a href="{% url 'configuracoes:textos' %}" {% if menu == "textos" %}aria-current="page"{% endif %}>{% include "icones/file-text.html" %}<span class="menu-rotulo">Políticas e textos</span></a>
+      </div>
+    </div>
+    <div class="menu-grupo" data-menu-grupo="vendas">
+      <button type="button" class="menu-titulo" aria-expanded="true" aria-controls="menu-g-vendas" data-menu-grupo-botao><span class="menu-rotulo">Vendas e recebimento</span>{% include "icones/chevron-down.html" %}</button>
+      <div class="menu-grupo-itens" id="menu-g-vendas">
       <a href="{% url 'configuracoes:conta_recebimento' %}" {% if menu == "conta" %}aria-current="page"{% endif %}>{% include "icones/wallet.html" %}<span class="menu-rotulo">Conta de recebimento</span></a>
       <a href="{% url 'configuracoes:regras_venda' %}" {% if menu == "regras" %}aria-current="page"{% endif %}>{% include "icones/sliders.html" %}<span class="menu-rotulo">Regras de venda</span></a>
       <a href="{% url 'incentivo:regras' %}" {% if menu == "incentivo" %}aria-current="page"{% endif %}>{% include "icones/award.html" %}<span class="menu-rotulo">Regras de incentivo</span></a>
-      <a href="{% url 'configuracoes:textos' %}" {% if menu == "textos" %}aria-current="page"{% endif %}>{% include "icones/file-text.html" %}<span class="menu-rotulo">Políticas e textos</span></a>
       <a href="{% url 'configuracoes:carteira' %}" {% if menu == "carteira" %}aria-current="page"{% endif %}>{% include "icones/smartphone.html" %}<span class="menu-rotulo">Carteira digital</span></a>
       </div>
     </div>
     {% endif %}
-    <button type="button" class="menu-recolher" aria-pressed="false" data-menu-recolher hidden>{% include "icones/menu.html" %}<span class="menu-rotulo">Recolher menu</span></button>
   </nav>
   <section class="painel-conteudo">
     {% include "painel/_mensagens.html" %}

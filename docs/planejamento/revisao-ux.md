@@ -261,6 +261,29 @@ A exibição condicional virou componente (`condicional.js`, atributo `data-most
 | Botões Salvar, Cancelar e Voltar | Regra escrita no catálogo (voltar ou cancelar à esquerda, ação principal à direita, uma só por tela). As telas que fogem dela serão ajustadas quando forem revistas. |
 | Altura de 40–44 px no computador, rótulo de 14 px | Campos e botões seguem com 44 px (área de toque mínima); rótulos com 14 px. |
 
+## 4ª revisão de UX — 29/12/2026
+
+Os arquivos anexos à revisão (relatório e propostas em HTML) não puderam ser abertos aqui; o trabalho seguiu a tabela de problemas e as recomendações de menu do texto. Cada problema foi reproduzido no navegador antes da correção e medido de novo depois.
+
+| Problema | Encontrado | O que mudou | Depois |
+|---|---|---|---|
+| Botão de liberar acesso fora da tela no celular deitado | Com uma função, a janela cabia; com Portaria e Bilheteria juntas (ou em 640×260), passava da tela e não rolava | Janelas rolam por dentro (`max-height` da tela) e os botões ficam presos embaixo | Botão à vista em 740×360 e 640×260, com a lista de espetáculos funcionando dentro da janela |
+| Resumo do kit com preço antigo após falha | Sem tratamento de erro no recálculo ao digitar | Tempo-limite de 8 s; na falha, o resumo esmaece com aviso ("confira em Revisar kit"), o preço da barra vira "—" e as prévias dos cupons somem; a próxima resposta boa volta ao normal | Testado com a rede cortada e restabelecida |
+| Toque na borda de cima do campo abre a ajuda | 23 campos (a revisão citou 10): a área de toque do ⓘ descia 13 px sobre o campo | A área de toque para 1 px acima do campo | 0 campos |
+| Ajudas cortadas em telas menores | Não reproduzido: 46 ajudas abertas em 740×360, 320×568 e 360×640, nenhuma cortada | Por garantia, a ajuda tem altura máxima com rolagem e, sem espaço acima nem abaixo, fica dentro da tela | 0 cortadas |
+| Menus com foco e fechamento pelo teclado | Menu da conta e ⋮ dos usuários não fechavam ao sair com Tab; Mais ações do evento não tinha Escape nem clique fora | `menus.js` comum a todos os menus suspensos (conta, ⋮, Configurar evento, Mais ações de evento, ingressos, cupons e kits): Escape fecha e devolve o foco, clique fora e Tab para fora fecham, abrir um fecha os outros | Escape, Tab e clique fora conferidos nos três tipos |
+| Rolagem horizontal no cadastro de usuários no tablet | Lista de usuários passava da tela em 768 e 820 px | A lista vira cartões até 960 px | Sem rolagem em 768, 820 e 1.024 px |
+| Conta de recebimento longa | 1.869 px no celular | Resumo em linhas de rótulo e valor; linha Situação retirada (o selo já diz); Testar conexão ao lado do resumo, sem seção própria | 1.643 px (−12%) no celular e 1.141 px no computador |
+
+| Recomendação de menu | O que mudou |
+|---|---|
+| Clientes e pedidos como acesso direto | O grupo Atendimento tinha um item só; virou link direto, separado por um divisor |
+| Recolher menu sempre à vista | Foi para o alto do menu |
+| Destacar Configurar evento | Botão próprio e principal no topo do evento (editar, checklist e datas, política, e-mails, status); Mais ações fica com divulgar, programação e cancelar. No celular, os botões quebram de linha |
+| Simplificar Administração da produtora | Dividida em **Produtora e equipe** (Usuários, Produtora, Políticas e textos) e **Vendas e recebimento** (Conta de recebimento, Regras de venda, Regras de incentivo, Carteira digital) |
+| Separar configurações pessoais e administrativas | Já estavam separadas: as pessoais (Perfil e segurança, Minhas funções) ficam no menu da conta; as da produtora, no menu lateral, só para o Administrador |
+| Evitar terceiro nível | Regra escrita no padrão de interface: grupo e item, nada abaixo |
+
 ## Próximos testes com usuários
 
 O roteiro completo, com as tarefas de perfis somados, cupom por ingresso e bilheteria, está em [validação com pessoas](validacao-com-pessoas.md).

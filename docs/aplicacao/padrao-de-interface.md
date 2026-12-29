@@ -46,7 +46,10 @@ Sem JavaScript, os blocos condicionais aparecem. Um bloco com erro (`aria-invali
 ## Navegação
 
 - Menu lateral em grupos recolhíveis; o grupo da tela atual abre sozinho.
-- Nas telas de um evento, o **Evento atual** fica no alto do menu. O que vale para todos os eventos fica em **Administração da produtora**; o que vale só para um evento, em **Mais ações › Configurar este evento**.
+- Nas telas de um evento, o **Evento atual** fica no alto do menu. O que vale para todos os eventos fica em **Produtora e equipe** e **Vendas e recebimento**; o que vale só para um evento, no botão **Configurar evento** do topo do evento.
+- No máximo dois níveis: grupo e item. Grupo com um item só vira acesso direto (Clientes e pedidos).
+- Menus suspensos (`details data-menu`, em `menus.js`): Escape fecha e devolve o foco ao botão; clicar fora ou sair com Tab também fecha.
+- Janelas (`.janela`) rolam por dentro, com os botões presos embaixo, para caber no celular deitado.
 - O menu da conta (o nome no topo) é igual em todas as áreas: Minhas funções, Trocar área, Perfil e segurança e Sair.
 
 ## Verificação

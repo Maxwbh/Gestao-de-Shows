@@ -156,8 +156,9 @@ class MenuDoEvento(ComKits):
         html = self.client.get(self.url("kits")).content.decode()
         self.assertIn('<span class="menu-evento-rotulo">Evento atual</span>', html)
         self.assertIn(f'href="{reverse("eventos:painel", args=[e.pk])}" class="menu-evento-nome"', html)
-        self.assertIn("Administração da produtora", html)
-        self.assertIn("Configurar este evento", html)
+        self.assertIn("Produtora e equipe", html)  # R4: Administração da produtora em dois grupos
+        self.assertIn("Vendas e recebimento", html)
+        self.assertIn('<summary class="botao">Configurar evento</summary>', html)  # R4: em destaque
         self.assertNotIn("menu-evento-atual", self.client.get(reverse("eventos:lista")).content.decode())
 
 
@@ -302,3 +303,34 @@ class ResumoAoDigitar(ComKits):
         _, kit = self.criar()
         kits_sv.emitir_sem_cobranca(kit, self.comprador(), self.adm, timezone.now())
         self.assertNotContains(self.client.get(self.url("kit_editar", kit.pk)), "hx-trigger")
+
+
+class Revisao4(ComKits):
+    """4ª revisão de UX (29/12/2026): problemas de uso e menus."""
+
+    def test_menus_com_comportamento_comum(self):
+        html = self.client.get(self.url("kits")).content.decode()
+        self.assertIn("menus.js", html)
+        self.assertIn('<details class="menu-conta" data-menu-conta data-menu>', html)
+        menus = re.findall(r'<details class="[^"]*mais-acoes[^"]*"[^>]*>', html)
+        self.assertTrue(menus)
+        self.assertTrue(all("data-menu" in m for m in menus), menus)
+
+    def test_clientes_direto_e_recolher_no_topo(self):
+        html = self.client.get(self.url("kits")).content.decode()
+        self.assertIn('class="menu-direto" href="' + reverse("cadastros:clientes"), html)
+        self.assertNotIn('data-menu-grupo="atendimento"', html)
+        self.assertLess(html.index("data-menu-recolher"), html.index('data-menu-grupo="eventos"'))
+
+    def test_configurar_separado_de_mais_acoes(self):
+        html = self.client.get(reverse("eventos:painel", args=[self.e.pk])).content.decode()
+        topo = html[html.index("Configurar evento</summary>"):]
+        self.assertLess(topo.index("Editar evento"), topo.index("Mais ações"))
+        self.assertGreater(topo.index("Duplicar evento"), topo.index("Mais ações"))
+        self.assertNotIn("Configurar este evento", html)
+
+    def test_kit_avisa_falha_do_resumo(self):
+        html = self.client.get(self.url("kit_novo")).content.decode()
+        self.assertIn("data-resumo-falha", html)
+        self.assertIn("kit_form.js", html)
+        self.assertIn('hx-request=\'{"timeout": 8000}\'', html)

@@ -14,6 +14,9 @@
     texto.style.top = (r.bottom + 6) + "px";
     var a = texto.getBoundingClientRect();
     if (a.bottom > window.innerHeight - 8 && r.top - a.height - 6 > 8) texto.style.top = (r.top - a.height - 6) + "px";
+    // Sem espaço acima nem abaixo (celular deitado, texto longo): fica dentro da tela e rola (CSS max-height).
+    a = texto.getBoundingClientRect();
+    if (a.bottom > window.innerHeight - 8 || a.top < 8) texto.style.top = Math.max(8, window.innerHeight - a.height - 8) + "px";
   }
 
   function fecharTodos(exceto) {

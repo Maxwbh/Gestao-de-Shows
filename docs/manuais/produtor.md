@@ -208,7 +208,7 @@ Você também pode fazer o check-in (menu **Portaria**) e vender na porta (menu 
 
 - `Cadastros › Modelos de e-mail`: edite os textos com as variáveis (`{nome}`, `{evento}`, `{sessao}`…), `Pré-visualizar` e `Enviar teste para mim`. `Restaurar texto padrão` desfaz, depois de confirmar. Variável errada aparece com o lugar (assunto ou linha do texto).
 - `Log de envios`, na tela de Modelos de e-mail: cada envio por destinatário, com a situação.
-- No evento, `Mais ações › E-mails automáticos`: lembretes X dias ou horas antes da sessão, após a compra ou depois do fim.
+- No evento, `Configurar evento › E-mails automáticos`: lembretes X dias ou horas antes da sessão, após a compra ou depois do fim.
 
 ![Editar modelo de e-mail](../imagens/manuais/PRODUTOR-101-editar-modelo-de-email.png)
 
@@ -216,7 +216,7 @@ Você também pode fazer o check-in (menu **Portaria**) e vender na porta (menu 
 
 ## 12. Adiar, cancelar e encerrar
 
-`Mais ações › Status e histórico` mostra o status e as mudanças permitidas (Encerrar vendas, Reabrir vendas, Marcar como realizado). O sistema marca como Realizado 12 h depois da última sessão.
+`Configurar evento › Status e histórico` mostra o status e as mudanças permitidas (Encerrar vendas, Reabrir vendas, Marcar como realizado). O sistema marca como Realizado 12 h depois da última sessão.
 
 - **Adiar**: nova data por sessão, motivo e prazo de reembolso (15, 30 ou 60 dias). Todos são avisados por e-mail e os ingressos continuam valendo.
 - **Cancelar**: digite o nome do evento para confirmar. As vendas fecham, os pagos são reembolsados (Pix na hora; cartão na fila do Financeiro) e todos recebem o e-mail.

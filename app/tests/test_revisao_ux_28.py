@@ -111,10 +111,11 @@ class MenuConta(ComEquipe):
     def test_lateral_em_grupos_com_usuarios_primeiro(self):
         """UX-005: Administração começa por Usuários; os grupos são recolhíveis."""
         tela = self.client.get(reverse("configuracoes:equipe")).content.decode()
-        for grupo in ("eventos", "operacao", "financeiro", "atendimento", "cadastros", "administracao"):
+        # R4: Atendimento virou acesso direto e a Administração, dois grupos (Produtora e equipe; Vendas e recebimento).
+        for grupo in ("eventos", "operacao", "financeiro", "cadastros", "produtora", "vendas"):
             self.assertIn(f'data-menu-grupo="{grupo}"', tela)
-        adm = tela[tela.index('data-menu-grupo="administracao"'):]
-        self.assertLess(adm.index("Usuários"), adm.index("Produtora"))
+        adm = tela[tela.index('data-menu-grupo="produtora"'):]
+        self.assertLess(adm.index(">Usuários<"), adm.index(">Produtora<"))
         self.assertIn("data-menu-recolher", tela)
 
     def test_assistente_volta_a_eventos(self):
@@ -131,8 +132,8 @@ class TelasDoEvento(ComVendas):
         tela = self.abrir().content.decode()
         self.assertIn("data-secoes-evento", tela)
         self.assertIn("Equipe e entradas", tela)
-        for grupo in ("Configurar este evento", "Divulgar e reutilizar"):  # MS-UX12
-            self.assertIn(f'<p class="mais-acoes-grupo">{grupo}</p>', tela)
+        self.assertIn('<summary class="botao">Configurar evento</summary>', tela)  # R4: menu próprio
+        self.assertIn('<p class="mais-acoes-grupo">Divulgar e reutilizar</p>', tela)
         self.assertLess(tela.index("Salvar como modelo"), tela.index("Cancelar evento"))
 
     def test_equipe_e_entradas_com_operar_portaria_no_topo(self):

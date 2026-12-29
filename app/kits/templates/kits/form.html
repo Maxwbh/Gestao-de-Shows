@@ -1,5 +1,5 @@
 {% extends "painel/base.html" %}
-{% load ajuda %}
+{% load ajuda static %}
 {% block titulo %}{% if kit %}{{ kit.nome }}{% else %}Novo kit{% endif %} — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <p><a href="{% url 'eventos:kits' evento.pk %}">← Kits do evento</a></p>
@@ -17,7 +17,7 @@
 
 <form method="post" class="kit-form" novalidate{% if not revisao and not com_vendas %}
       hx-post="{{ request.path }}" hx-trigger="input delay:400ms, change" hx-vals='{"acao": "resumo"}'
-      hx-target="#kit-resumo-dados" hx-swap="outerHTML" hx-sync="this:queue last"{% endif %}>
+      hx-target="#kit-resumo-dados" hx-swap="outerHTML" hx-sync="this:queue last" hx-request='{"timeout": 8000}'{% endif %}>
   {% csrf_token %}
   <input type="hidden" name="n_itens" value="{{ f.itens|length }}">
   <div class="kit-colunas{% if revisao %} kit-colunas-revisao{% endif %}">
@@ -176,6 +176,8 @@
     {% if not revisao %}
     <aside class="cartao-secao kit-resumo" aria-label="Resumo do kit" id="kit-resumo">
       <h2>Resumo do kit</h2>
+      {# Falha ao recalcular ao digitar (R4): avisa e apaga o preço antigo, para ninguém confiar num valor velho. #}
+      <p class="aviso aviso-warning kit-resumo-falha" role="status" hidden data-resumo-falha>Não foi possível atualizar o resumo. Os valores podem estar desatualizados: confira em Revisar kit.</p>
       {% include "kits/_resumo.html" %}
       {% if not revisao %}
       <p><button class="botao botao-largo" name="acao" value="{% if com_vendas %}salvar{% else %}revisar{% endif %}">{% if com_vendas %}Salvar nome{% else %}Revisar kit{% endif %}</button></p>
@@ -217,4 +219,5 @@
   {% endif %}
 </section>
 {% endif %}
+<script src="{% static 'kit_form.js' %}" defer></script>
 {% endblock %}

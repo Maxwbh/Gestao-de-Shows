@@ -87,7 +87,7 @@
         <a class="botao-secundario" href="{% url 'cupons:lote' c.lote_id %}?q={{ c.codigo }}">Ver no lote<span class="oculto"> {{ c.lote.prefixo }}</span></a>
         {% elif c.origem == "promocional" %}
         <a class="botao-secundario" href="{% url 'cupons:editar' c.pk %}">Editar<span class="oculto"> {{ c.codigo }}</span></a>
-        <details class="mais-acoes">
+        <details class="mais-acoes" data-menu>
           <summary class="botao-secundario">Mais ações<span class="oculto"> de {{ c.codigo }}</span></summary>
           <form method="post" action="{% url 'cupons:acao' c.pk %}" class="mais-acoes-lista">{% csrf_token %}
             <input type="hidden" name="voltar" value="{{ request.get_full_path }}">

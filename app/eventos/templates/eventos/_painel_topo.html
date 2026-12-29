@@ -8,16 +8,21 @@
     <div class="evento-topo-acoes">
       <a class="botao-secundario" href="{{ link }}" target="_blank" rel="noopener">Ver página<span class="oculto"> (abre em nova aba)</span></a>
       {% if pode_editar %}
-      <details class="mais-acoes">
-        <summary class="botao-secundario">Mais ações</summary>
-        {# Agrupado por intenção, com Cancelar separado no fim (UX-015). #}
-        <div class="mais-acoes-lista mais-acoes-grupos">
-          <p class="mais-acoes-grupo">Configurar este evento</p>
+      {# Configurar evento em destaque, num menu próprio; Mais ações fica com divulgar, programação e cancelar (R4). #}
+      <details class="mais-acoes menu-configurar" data-menu>
+        <summary class="botao">Configurar evento</summary>
+        <div class="mais-acoes-lista">
           <a href="{% url 'eventos:basico' evento.pk %}">Editar evento</a>
           <a href="{% url 'eventos:revisar' evento.pk %}">Checklist e datas de venda</a>
           <a href="{% url 'eventos:politica' evento.pk %}">Política do evento</a>
           <a href="{% url 'eventos:comunicacoes' evento.pk %}">E-mails automáticos</a>
           <a href="{% url 'eventos:situacao' evento.pk %}">Status e histórico</a>
+        </div>
+      </details>
+      <details class="mais-acoes" data-menu>
+        <summary class="botao-secundario">Mais ações</summary>
+        {# Agrupado por intenção, com Cancelar separado no fim (UX-015). #}
+        <div class="mais-acoes-lista mais-acoes-grupos">
           <p class="mais-acoes-grupo">Divulgar e reutilizar</p>
           <a href="{% url 'cupons:novo' %}?evento={{ evento.pk }}">Novo cupom</a>
           <a href="{% url 'eventos:duplicar' evento.pk %}">Duplicar evento</a>

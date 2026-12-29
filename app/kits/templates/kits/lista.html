@@ -130,7 +130,7 @@
   {% if pode_gerir %}
   <form method="post" class="kit-mais">
     {% csrf_token %}
-    <details class="mais-acoes">
+    <details class="mais-acoes" data-menu>
       <summary class="botao-secundario">Mais ações<span class="oculto"> de {{ li.kit.nome }}</span></summary>
       <div class="mais-acoes-lista">
         {% if li.kit.pausado %}<button name="acao" value="retomar-{{ li.kit.pk }}">Retomar venda</button>

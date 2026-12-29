@@ -9,10 +9,10 @@
 
 {# Situação da conexão: sempre visível (MS-UX03). #}
 {% if conta %}
+{# A situação está no selo ao lado do título (R4: sem repetir no resumo). #}
 <dl class="resumo-conta" aria-label="Resumo da conta salva">
   <div><dt>Ambiente</dt><dd><span class="selo selo-ambiente-{{ conta.ambiente }}">{{ conta.get_ambiente_display }}</span>{% if conta.ambiente == "sandbox" %}<br><small class="apoio">Teste: não recebe dinheiro de verdade</small>{% endif %}</dd></div>
   <div><dt>Banco</dt><dd>{{ conta.get_banco_display }}</dd></div>
-  <div><dt>Situação</dt><dd>{{ conta.get_situacao_display }}</dd></div>
   <div><dt>Certificado</dt><dd>{% if linha_certificado %}{{ linha_certificado }}{% else %}Validade não informada{% endif %}</dd></div>
   <div><dt>Último teste</dt><dd>{% if conta.testado_em %}{{ conta.testado_em|date:"d/m/Y H:i" }}{% else %}Nunca testada{% endif %}</dd></div>
 </dl>
@@ -28,15 +28,13 @@
 {% endif %}{# Conectada: o selo e o resumo acima já dizem a situação (MS-UX02). #}
 {% if certificado_atencao %}<p class="aviso aviso-warning">{{ linha_certificado }}. Peça um certificado novo ao banco e envie aqui com as credenciais.</p>{% endif %}
 
-{# Teste de conexão: ação de manutenção em destaque, logo depois da situação. #}
+{# Teste de conexão: logo abaixo do resumo, sem cartão próprio (R4: página mais curta). #}
 {% if conta.token_cobranca_api %}
-<section class="cartao-secao secao-teste" aria-labelledby="teste-titulo">
-  <h2 id="teste-titulo" class="rotulo-campo">Testar conexão {% ajuda "ajuda-teste" "Testar conexão" %}O teste usa os dados <strong>salvos</strong>: cria e cancela um Pix de R$ 0,01 no ambiente {{ conta.get_ambiente_display }}. Repita depois de mudar banco, conta, credenciais ou ambiente, e antes de abrir uma venda se o último teste for antigo.{% endajuda %}</h2>
-  <form method="post" data-avisa-pendente="#form-conta">{% csrf_token %}
-    <p class="aviso aviso-warning" role="alert" hidden data-aviso-pendente>Há alterações não salvas no formulário abaixo. O teste usa os dados salvos: clique em Salvar antes, ou em Testar conexão de novo para testar sem as mudanças.</p>
-    <button class="botao" name="acao" value="testar">Testar conexão</button>
-  </form>
-</section>
+<form method="post" class="teste-conexao" data-avisa-pendente="#form-conta" aria-label="Testar conexão">{% csrf_token %}
+  <p class="aviso aviso-warning" role="alert" hidden data-aviso-pendente>Há alterações não salvas no formulário abaixo. O teste usa os dados salvos: clique em Salvar antes, ou em Testar conexão de novo para testar sem as mudanças.</p>
+  <button class="botao" name="acao" value="testar">Testar conexão</button>
+  {% ajuda "ajuda-teste" "Testar conexão" %}O teste usa os dados <strong>salvos</strong>: cria e cancela um Pix de R$ 0,01 no ambiente {{ conta.get_ambiente_display }}. Repita depois de mudar banco, conta, credenciais ou ambiente, e antes de abrir uma venda se o último teste for antigo.{% endajuda %}
+</form>
 {% endif %}
 
 <form method="post" enctype="multipart/form-data" novalidate id="form-conta">

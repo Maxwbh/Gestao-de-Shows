@@ -45,7 +45,7 @@
           {% if not forloop.first %}<button class="botao-secundario" name="acao" value="subir-{{ li.tipo.pk }}" aria-label="Subir {{ li.tipo.nome }}">↑</button>{% endif %}
           {% if not forloop.last %}<button class="botao-secundario" name="acao" value="descer-{{ li.tipo.pk }}" aria-label="Descer {{ li.tipo.nome }}">↓</button>{% endif %}
           <button class="botao-secundario" name="acao" value="editar-{{ li.tipo.pk }}">Editar<span class="oculto"> {{ li.tipo.nome }}</span></button>
-          <details class="mais-acoes">
+          <details class="mais-acoes" data-menu>
             <summary class="botao-secundario">Mais ações<span class="oculto"> de {{ li.tipo.nome }}</span></summary>
             <div class="mais-acoes-lista">
               <button name="acao" value="duplicar-{{ li.tipo.pk }}">Duplicar</button>

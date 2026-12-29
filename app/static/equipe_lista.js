@@ -1,32 +1,20 @@
 // Usuários › lista: menu de ações por linha e a janela compacta de Liberar espetáculo.
 // Sem JavaScript, o menu (details) abre do mesmo jeito e Liberar espetáculo abre como página.
 (function () {
+  // Escape, clique fora e Tab para fora: menus.js (details[data-menu]). Aqui: foco no 1º item ao abrir e "Fechar".
   const menus = Array.from(document.querySelectorAll("[data-menu-acoes]"));
-  const fecharMenus = (exceto) => menus.forEach(m => { if (m !== exceto) m.open = false; });
+  const fecharMenus = () => menus.forEach(m => { m.open = false; });
   menus.forEach(menu => {
     menu.addEventListener("toggle", () => {
-      if (!menu.open) return;
-      fecharMenus(menu);
-      menu.querySelector(".menu-acoes-itens a, .menu-acoes-itens button")?.focus();
-    });
-    menu.addEventListener("keydown", evento => {
-      if (evento.key === "Escape" && menu.open) {
-        menu.open = false;
-        menu.querySelector("summary").focus();
-      }
+      if (menu.open) menu.querySelector(".menu-acoes-itens a, .menu-acoes-itens button")?.focus();
     });
   });
   document.addEventListener("click", evento => {
     const fechar = evento.target.closest("[data-fechar-menu]");
-    if (fechar) {
-      const menu = fechar.closest("[data-menu-acoes]");
-      menu.open = false;
-      menu.querySelector("summary").focus();
-      return;
-    }
-    // Fora do menu, ou no fundo escurecido da folha (o próprio details, fora da lista de ações).
-    const dentro = evento.target.closest(".menu-acoes-itens, [data-menu-acoes] > summary");
-    if (!dentro) fecharMenus();
+    if (!fechar) return;
+    const menu = fechar.closest("[data-menu-acoes]");
+    menu.open = false;
+    menu.querySelector("summary").focus();
   });
 
   const dialogo = document.querySelector("[data-janela-dialogo]");

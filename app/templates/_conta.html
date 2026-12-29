@@ -1,5 +1,5 @@
 {# Menu Conta (revisão de UX de 28/12/2026): funções somadas, troca de área sem novo login e Sair, no mesmo lugar em todas as áreas. #}
-<details class="menu-conta" data-menu-conta>
+<details class="menu-conta" data-menu-conta data-menu>
   <summary aria-label="Conta de {{ user.nome }}"><span class="menu-conta-nome">{{ user.nome }}</span><span class="menu-conta-curto" aria-hidden="true">Conta</span>{% include "icones/chevron-down.html" %}</summary>
   <div class="menu-conta-itens">
     {% if minhas_funcoes %}<p class="menu-conta-funcoes"><span class="apoio">Minhas funções</span>{{ minhas_funcoes }}</p>{% endif %}

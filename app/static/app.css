@@ -436,6 +436,12 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .trilha { margin: 0 0 2px; font-size: .9rem; }
 .evento-topo-linha { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .evento-topo-acoes { display: flex; gap: 8px; align-items: flex-start; }
+.evento-topo-acoes > a, .evento-topo-acoes summary { white-space: nowrap; }
+/* Celular: os botões quebram de linha em vez de passar da tela; o menu Configurar abre alinhado à esquerda (R4). */
+@media (max-width: 640px) {
+  .evento-topo-acoes { flex-wrap: wrap; }
+  .evento-topo-acoes .menu-configurar .mais-acoes-lista { left: 0; right: auto; }
+}
 .mais-acoes { position: relative; }
 .mais-acoes > summary { list-style: none; cursor: pointer; }
 .mais-acoes > summary::-webkit-details-marker { display: none; }
@@ -479,6 +485,9 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .filtro-sessao select { width: auto; flex: 0 1 auto; }
 .filtro-sessao-ver[hidden] { display: none; }
 .mais-acoes > summary::after { content: "▾"; margin-left: 6px; }
+/* Clientes e pedidos: acesso direto no menu lateral, alinhado aos títulos dos grupos (R4). */
+.menu-lateral > a.menu-direto { margin: 12px 0 4px; position: relative; }
+.menu-lateral > a.menu-direto::before { content: ""; position: absolute; left: 14px; right: 14px; top: -7px; border-top: 1px solid var(--ms-linha); }
 .painel .menu-lateral a:not([aria-current]) { border-color: transparent; background: transparent; }
 .painel .menu-lateral a:not([aria-current]):hover { background: var(--ms-branco); border-color: var(--ms-linha); }
 .menu-titulo { margin: 12px 0 2px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ms-apoio); }
@@ -661,6 +670,8 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .meio-opcao > span { display: grid; gap: 2px; }
 .parcelas { border: 0; padding: 0; margin: 12px 0 8px; }
 .parcela-detalhe { margin: 8px 0 4px; font-weight: 600; }
+.kit-resumo.desatualizado #kit-resumo-dados { opacity: .45; }
+.kit-resumo-falha { margin: 0 0 12px; }
 
 /* Cupons no painel (C01, C03, HU-135) */
 .selo-origem-promocional { background: #E6EEFD; color: var(--ms-acao); }
@@ -863,7 +874,9 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
   .painel.js-menu > .botao-menu { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; order: 0; }
   .painel.js-menu > .menu-lateral { order: 0; }
   .painel.js-menu > .menu-lateral:not(.aberto) { display: none; }
-  /* Equipe em cartões: nome, perfil, situação e ação primeiro */
+}
+/* Equipe em cartões até 960 px: no tablet, o menu lateral deixa pouco espaço para as cinco colunas (R4). */
+@media (max-width: 960px) {
   .tabela-equipe thead { display: none; }
   .tabela-equipe tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--ms-linha); }
   .tabela-equipe td { display: block; border: 0; padding: 0; overflow-wrap: anywhere; }
@@ -873,6 +886,13 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .resumo-conta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: 12px; margin: 16px 0; padding: 16px; border: 1px solid var(--ms-linha); border-radius: 12px; background: var(--ms-branco); }
 .resumo-conta dt { font-size: .85rem; color: var(--ms-apoio); }
 .resumo-conta dd { margin: 2px 0 0; font-weight: 600; }
+@media (max-width: 640px) {
+  .resumo-conta { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 16px; }
+  .resumo-conta > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+  .resumo-conta dd { margin: 0; }
+}
+.teste-conexao { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; }
+.teste-conexao .aviso { flex-basis: 100%; }
 .selo-ambiente-sandbox { background: #FEF3E2; color: #8A5300; }
 .selo-ambiente-producao { background: #E7F6EF; color: var(--ms-sucesso); }
 .acesso-espetaculos > summary { display: block; padding: 10px 0; }
@@ -1058,7 +1078,10 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
 }
 .tabela-equipe .tabela-rolagem, .tabela-rolagem:has(.menu-acoes[open]) { overflow: visible; }
 
-.janela { width: min(520px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 12px; box-shadow: 0 16px 48px rgba(15, 23, 42, .25); overflow: visible; }
+.janela { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 16px); padding: 24px; border: 0; border-radius: 12px; box-shadow: 0 16px 48px rgba(15, 23, 42, .25); overflow-y: auto; }
+/* Celular deitado (R4): a janela rola e a barra de botões fica presa embaixo, sempre à vista. */
+.janela .acoes { position: sticky; bottom: -24px; margin-bottom: -24px; padding: 12px 0 24px; background: var(--ms-branco); }
+@media (max-height: 480px) { .janela { padding: 16px 20px; } .janela .acoes { bottom: -16px; margin-bottom: -16px; padding-bottom: 16px; } .janela h2 { margin-bottom: 4px; } }
 .janela::backdrop { background: rgba(15, 23, 42, .45); }
 .janela h2 { margin-top: 0; }
 .bloco-compacto { max-width: 560px; }
@@ -1100,7 +1123,7 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
 .menu-lateral .menu-titulo:hover { background: var(--ms-branco); color: var(--ms-tinta); }
 .menu-lateral .menu-titulo .icone { width: 16px; height: 16px; transition: transform .15s; }
 .menu-lateral .menu-titulo[aria-expanded="false"] .icone { transform: rotate(-90deg); }
-.menu-recolher { display: flex; align-items: center; gap: 6px; margin-top: 16px; padding: 10px 14px; border: 0; border-radius: 8px;
+.menu-recolher { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 10px 14px; border: 0; border-radius: 8px;
   background: none; color: var(--ms-apoio); font: inherit; cursor: pointer; }
 .menu-recolher:hover { background: var(--ms-branco); color: var(--ms-tinta); }
 .menu-recolher .icone { width: 18px; height: 18px; }
@@ -1201,12 +1224,14 @@ h1.rotulo-campo, h2.rotulo-campo, h3.rotulo-campo, legend.rotulo-campo { display
 .ajuda-botao:hover > span, .ajuda-botao[aria-expanded="true"] > span { background: var(--ms-acao); color: var(--ms-branco); }
 /* Área de toque de 44 px sem ocupar espaço no layout. */
 .ajuda-botao { position: relative; }
-.ajuda-botao::after { content: ""; position: absolute; inset: -13px -12px; }
+/* Área de toque do ⓘ: 44 px de largura, cresce só para cima; embaixo fica o campo, que o toque precisa alcançar (R4). */
+.ajuda-botao::after { content: ""; position: absolute; inset: -12px -12px -1px; }
 .ajuda-texto { display: none; position: fixed; inset: auto; margin: 0; max-width: 300px; padding: 10px 12px; border: 1px solid var(--ms-linha);
   border-radius: 8px; background: var(--ms-tinta); color: var(--ms-branco); font-size: .875rem; font-weight: 400; line-height: 1.4;
   box-shadow: 0 6px 20px rgba(0, 0, 0, .18); text-align: left; z-index: 50; }
 .ajuda-texto a { color: inherit; }
 .ajuda-texto:popover-open { display: block; }
+.ajuda-texto { max-height: calc(100dvh - 16px); overflow-y: auto; }
 .ajuda-texto.aberta { display: block; }
 /* Comentário auxiliar curto (no máximo uma frase), quando indispensável. */
 .dica { color: var(--ms-apoio); font-size: .8125rem; margin: 0; }
@@ -1226,7 +1251,6 @@ h1.rotulo-campo, h2.rotulo-campo, h3.rotulo-campo, legend.rotulo-campo { display
 .linha-campos > .campo-qtd-largo { flex: 0 1 250px; }
 .campo-qtd-largo > input, .campo-qtd-largo > select, .linha-campos > .campo-qtd-largo > input { max-width: 140px; }
 .opcoes > .campo { flex-basis: 100%; margin: 4px 0 0; }
-.secao-teste { grid-template-columns: minmax(0, 1fr); }
 .detalhe-exemplo > summary { min-height: 44px; }
 .secao-recolhivel { min-width: 0; }
 .secao-recolhivel > .secao-corpo { grid-template-columns: minmax(0, 1fr); }
