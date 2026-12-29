@@ -94,14 +94,44 @@ class Cadastro(ComKits):
         _, kit = self.criar(**{"usos-0": "", "usos-1": "10"})
         self.assertEqual(list(kit.itens.values_list("usos", flat=True)), [None, 10])
 
-    def test_desconto_maximo_cita_o_cupom_e_mostra_a_conta(self):
+    def test_desconto_maximo_so_com_valor_que_se_pode_calcular(self):
         inteira = Decimal("50")
-        itens = [("percentual", Decimal("100"), 5), ("a_definir", None, 10), ("valor_ingresso", Decimal("20"), None)]
-        self.assertEqual(sv.desconto_maximo(itens, inteira), "R$ 250,00 + Cupom 2 (a definir) + Cupom 3 (ilimitado)")
-        self.assertEqual(sv.conta_maximo(itens, inteira), ["Cupom 1: 100% de R$ 50,00 × 5 = R$ 250,00"])
-        self.assertEqual(sv.conta_maximo([("valor_ingresso", Decimal("20"), 4)], inteira), ["Cupom 1: R$ 20,00 × 4 = R$ 80,00"])
+        cem = ("percentual", Decimal("100"), 5)
+        # Sem desconto definido ou ilimitado, não há máximo: diz o cupom, sem valor parcial.
+        itens = [cem, ("a_definir", None, 10)]
+        self.assertEqual(sv.desconto_maximo(itens, inteira), "Não dá para calcular: Cupom 2 sem desconto definido")
+        self.assertEqual(sv.conta_maximo(itens, inteira), ["Cupom 1: 100% de R$ 50,00 × 5 = R$ 250,00",
+                                                           "Cupom 2: desconto a definir × 10"])
+        itens = [cem, ("percentual", Decimal("20"), None), ("valor_ingresso", Decimal("5"), None)]
+        self.assertEqual(sv.desconto_maximo(itens, inteira), "Sem limite: Cupons 2 e 3 são ilimitados")
+        self.assertIn("Cupom 2: 20% de R$ 50,00 × ilimitado", sv.conta_maximo(itens, inteira))
+        itens = [cem, ("valor_ingresso", Decimal("20"), 4)]
+        self.assertEqual(sv.desconto_maximo(itens, inteira), "R$ 330,00")
+        self.assertEqual(sv.conta_maximo(itens, inteira)[1], "Cupom 2: R$ 20,00 × 4 = R$ 80,00")
+        self.assertEqual(sv.conta_maximo([cem], inteira), [])  # um cupom só: a conta repetiria o total
         r = self.client.post(self.url("kit_novo"), {**FORM, "acao": "resumo"})
         self.assertContains(r, "Cupom 1: 100% de R$")
+
+    def test_resumo_nao_calcula_com_cupom_invalido(self):
+        # Rodada de teste do resumo (29/12/2026): 150% e quantidade "abc" eram calculados como válidos.
+        for mudar, texto in [({"valor-0": "150"}, "Não dá para calcular: confira o desconto do Cupom 1"),
+                             ({"valor-0": ""}, "Não dá para calcular: confira o desconto do Cupom 1"),
+                             ({"usos-0": "abc"}, "Não dá para calcular: confira a quantidade do Cupom 1")]:
+            r = self.client.post(self.url("kit_novo"), {**FORM, **mudar, "acao": "resumo"}, HTTP_HX_REQUEST="true")
+            self.assertContains(r, texto)
+            # Sem prévia do cupom 1 com valor que a revisão recusaria; o cupom 2, válido, mantém a dele.
+            self.assertRegex(r.content.decode(), r'id="previa-0" hx-swap-oob="true" hidden></p>')
+            self.assertRegex(r.content.decode(), r'id="previa-1" hx-swap-oob="true">Inteira R\$ [\d.,]+ → paga')
+
+    def test_texto_do_uso_segue_o_padrao_da_venda(self):
+        f = SimpleNamespace(uso="entre", uso_de="", uso_ate="20/03/2027 23:00")
+        self.assertEqual(sv.texto_uso(f), "Até 20/03/2027 23:00")
+        f.uso_de = "01/03/2027 08:00"
+        self.assertEqual(sv.texto_uso(f), "01/03/2027 08:00 a 20/03/2027 23:00")
+        f.uso_ate = ""
+        self.assertEqual(sv.texto_uso(f), "A partir de 01/03/2027 08:00, até o fim da venda de ingressos")
+        f.uso = "sem_prazo"
+        self.assertEqual(sv.texto_uso(f), "Até o fim da venda de ingressos")
 
     def test_modelo_expressar_e_desconto_a_definir_so_com_ingressos_fechados(self):
         r = self.client.post(self.url("kit_novo"), {**FORM, "nome": "", "acao": "exemplo:expressar"})

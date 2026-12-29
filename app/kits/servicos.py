@@ -124,38 +124,70 @@ def previa_item(tipo, valor, inteira):
     return f"Inteira {brl(inteira)} → paga {brl(inteira - desconto)} por uso"
 
 
-def desconto_maximo(itens, inteira):
-    """Desconto máximo por kit com a Inteira do evento; None se não dá para calcular.
+def _numeros(ns):
+    """[2] -> 'Cupom 2'; [2, 3] -> 'Cupons 2 e 3'."""
+    if len(ns) == 1:
+        return f"Cupom {ns[0]}"
+    return "Cupons " + ", ".join(str(n) for n in ns[:-1]) + f" e {ns[-1]}"
 
-    Soma, em cada cupom, o desconto de um uso × a quantidade. Cupom a definir ou ilimitado não entra
-    na soma e é citado pelo número: 'R$ 250,00 + Cupom 2 (a definir)'."""
+
+def desconto_maximo(itens, inteira, problemas=()):
+    """Desconto máximo por kit com a Inteira do evento; None se não há Inteira.
+
+    Soma, em cada cupom, o desconto de um uso × a quantidade. Com um cupom a definir ou ilimitado, o máximo
+    não existe: o texto diz qual cupom impede a conta, em vez de um valor parcial (pedido do usuário, 29/12/2026)."""
     if inteira is None:
         return None
-    total, fora = Decimal("0"), []
+    if problemas:  # cupom com quantidade ou desconto inválido: não calcula com um valor que a revisão recusaria
+        return "Não dá para calcular: confira " + "; ".join(f"{o} do Cupom {n}" for n, o in problemas)
+    total, a_definir, ilimitados = Decimal("0"), [], []
     for n, (tipo, valor, usos) in enumerate(itens, 1):
         if tipo == "a_definir" or valor is None:
-            fora.append(f"Cupom {n} (a definir)")
-            continue
-        if not usos:
-            fora.append(f"Cupom {n} (ilimitado)")
-            continue
-        por_uso = min(inteira, inteira * valor / 100 if tipo == "percentual" else valor)
-        total += por_uso * usos
-    return " + ".join([brl(total.quantize(Decimal("0.01")))] + fora)
+            a_definir.append(n)
+        elif not usos:
+            ilimitados.append(n)
+        else:
+            total += min(inteira, inteira * valor / 100 if tipo == "percentual" else valor) * usos
+    if a_definir:
+        return f"Não dá para calcular: {_numeros(a_definir)} sem desconto definido"
+    if ilimitados:
+        return f"Sem limite: {_numeros(ilimitados)} {'é ilimitado' if len(ilimitados) == 1 else 'são ilimitados'}"
+    return brl(total.quantize(Decimal("0.01")))
+
+
+def problemas_resumo(f):
+    """[(n, 'a quantidade'|'o desconto')] dos cupons que a revisão recusaria, com as regras de validar().
+    Rodada de teste do resumo (29/12/2026): com 150% ou quantidade 'abc', o resumo calculava como se valesse."""
+    problemas = []
+    for n, i in enumerate(f.itens, 1):
+        if not i.ilimitado and not (i.usos.isdecimal() and int(i.usos) >= 1):
+            problemas.append((n, "a quantidade"))
+        if i.tipo in ("percentual", "valor_ingresso"):
+            v = ler_dinheiro(i.valor)
+            if v is None or v <= 0 or (i.tipo == "percentual" and v > 100):
+                problemas.append((n, "o desconto"))
+    return problemas
 
 
 def conta_maximo(itens, inteira):
-    """A conta do desconto máximo, cupom a cupom: ['Cupom 1: 100% de R$ 50,00 × 5 = R$ 250,00', ...]."""
+    """A conta do desconto, cupom a cupom: ['Cupom 1: 100% de R$ 50,00 × 5 = R$ 250,00',
+    'Cupom 2: desconto a definir × 10']. Vazia com um cupom só e valor calculado (a conta repetiria o total)."""
     if inteira is None:
         return []
-    linhas = []
+    linhas, calculados = [], 0
     for n, (tipo, valor, usos) in enumerate(itens, 1):
-        if tipo == "a_definir" or valor is None or not usos:
+        qtd = str(usos) if usos else "ilimitado"
+        if tipo == "a_definir" or valor is None:
+            linhas.append(f"Cupom {n}: desconto a definir × {qtd}")
             continue
         por_uso = min(inteira, inteira * valor / 100 if tipo == "percentual" else valor)
         desc = f"{valor.normalize():f}% de {brl(inteira)}" if tipo == "percentual" else brl(por_uso)
-        linhas.append(f"Cupom {n}: {desc} × {usos} = {brl((por_uso * usos).quantize(Decimal('0.01')))}")
-    return linhas
+        if usos:
+            calculados += 1
+            linhas.append(f"Cupom {n}: {desc} × {usos} = {brl((por_uso * usos).quantize(Decimal('0.01')))}")
+        else:
+            linhas.append(f"Cupom {n}: {desc} × ilimitado")
+    return [] if len(linhas) == 1 and calculados == 1 else linhas
 
 
 def composicao(kit):
@@ -371,6 +403,15 @@ def texto_venda(f):
     return "Segue a venda de kits do evento"
 
 
+def texto_uso(f):
+    """Período de uso dos cupons, no mesmo padrão da venda: 'X a Y', 'A partir de X', 'Até Y'."""
+    if f.uso != "entre" or not (f.uso_de or f.uso_ate):
+        return "Até o fim da venda de ingressos"
+    if f.uso_de and f.uso_ate:
+        return f"{f.uso_de} a {f.uso_ate}"
+    return f"A partir de {f.uso_de}, até o fim da venda de ingressos" if f.uso_de else f"Até {f.uso_ate}"
+
+
 def resumo_formulario(evento, f, agora):
     """Coluna Resumo do kit (K02), recalculada a cada envio, mesmo com erros."""
     inteira = preco_inteira(evento)
@@ -380,7 +421,10 @@ def resumo_formulario(evento, f, agora):
         valor = ler_dinheiro(i.valor) if i.tipo != "a_definir" else None
         itens.append((i.tipo, valor, usos))
     n = len(f.itens)
-    textos = [texto_item(t, v, u) for t, v, u in itens if t == "a_definir" or v is not None]
+    problemas = problemas_resumo(f)
+    ruins = {n for n, _ in problemas}
+    textos = [texto_item(t, v, u) for n, (t, v, u) in enumerate(itens, 1)
+              if n not in ruins and (t == "a_definir" or v is not None)]
     quantidade = int(f.quantidade) if f.quantidade.isdecimal() else None
     preco = ler_dinheiro(f.preco)
     janela = publicacao.janela(evento, JanelaVenda.Tipo.INGRESSOS)
@@ -390,11 +434,11 @@ def resumo_formulario(evento, f, agora):
         "preco": brl(preco) if preco is not None else "—",
         "potencial": brl(preco * quantidade) if preco is not None and quantidade else "",
         "quantidade": quantidade,
-        "maximo": desconto_maximo(itens, inteira), "conta": conta_maximo(itens, inteira),
+        "maximo": desconto_maximo(itens, inteira, problemas), "conta": [] if problemas else conta_maximo(itens, inteira),
+        "cupons_com_problema": ruins,
         "inteira": brl(inteira) if inteira is not None else None,
         "venda": texto_venda(f),
-        "uso": "Até o fim da venda de ingressos" if f.uso != "entre" else
-               f"{f.uso_de or 'desde já'} a {f.uso_ate or 'o fim das vendas'}",
+        "uso": texto_uso(f),
         "ingressos_abertos": venda_ingressos_aberta(evento, agora),
         "ingressos_em": publicacao._dmh(janela.inicio, evento) if janela and janela.inicio and not janela.estado_manual else "",
         "a_definir": any(t == "a_definir" for t, _, _ in itens),

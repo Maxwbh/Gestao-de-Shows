@@ -118,8 +118,11 @@ def editar(request, pk, kit=None):
             if valido:
                 revisao = valido
     resumo = sv.resumo_formulario(evento, f, agora)
-    if not erros:  # prévias por item mesmo sem revisar
-        for item in f.itens:
+    if not erros:  # prévias por item mesmo sem revisar; nada de prévia com valor que a revisão recusaria
+        for n, item in enumerate(f.itens, 1):
+            if n in resumo["cupons_com_problema"]:
+                item.previa = ""
+                continue
             valor = ler_dinheiro(item.valor) if item.tipo != "a_definir" else None
             item.previa = item.previa or sv.previa_item(item.tipo, valor, sv.preco_inteira(evento))
     if request.method == "POST" and request.headers.get("HX-Request") and acao == "resumo":
