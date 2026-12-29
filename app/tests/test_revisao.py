@@ -239,8 +239,9 @@ class EventosRevisao(ComCartaoPago):
         outra = SessaoInformada((timezone.now() + timedelta(days=90)).astimezone(SP).date(), time(20, 0), self.unifemm.pk)
         r = ev.salvar_data_e_local(self.e, [self._informar(self.sessao), outra], {self.unifemm.pk: 520}, timezone.now())
         self.assertTrue(r.ok, r.erros)
-        # Mudar a passada para outro horário no passado continua recusado.
-        r = ev.salvar_data_e_local(self.e, [self._informar(self.sessao, inicio=time(9, 0)), outra], {self.unifemm.pk: 520},
+        # Mudar a passada para outro horário no passado continua recusado (outro de verdade: às 9h, 9h seria igual).
+        outro_horario = time(10, 0) if timezone.localtime(self.sessao.inicio, SP).hour == 9 else time(9, 0)
+        r = ev.salvar_data_e_local(self.e, [self._informar(self.sessao, inicio=outro_horario), outra], {self.unifemm.pk: 520},
                                    timezone.now())
         self.assertIn("sessao-1-data", r.erros)
 
