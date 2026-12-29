@@ -177,6 +177,10 @@ details summary { cursor: pointer; min-height: 44px; display: flex; align-items:
 .valor { text-align: right; white-space: nowrap; }
 .linha-cupom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
 .linha-cupom input { flex: 1; min-width: 160px; text-transform: uppercase; }
+/* Cupom de um ingresso dentro da tabela do resumo: empilhado, para não alargar a tabela no celular (360 px). */
+td .linha-cupom { flex-direction: column; align-items: stretch; }
+td .linha-cupom input { min-width: 0; width: 100%; }
+td .linha-cupom .botao-secundario { white-space: normal; }
 .totais { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; }
 .totais dd { margin: 0; text-align: right; }
 .totais .total, .resumo-pedido .total { font-weight: 700; font-size: 1.15em; color: var(--ms-tinta); }
