@@ -7,9 +7,9 @@ agendadas do evento (HU-091) e podem ser excluídos enquanto nenhuma comunicaç�
 """
 import re
 
-from django.core.mail import EmailMessage
 from django.db import transaction
 
+from comum import email_html
 from contas.equipe import auditar
 
 from .models import ComunicacaoAgendada, ModeloEmail
@@ -326,5 +326,5 @@ def excluir(modelo, usuario):
 def enviar_teste(modelo, assunto, corpo, usuario):
     """Manda o texto em edição, com os dados de exemplo, só para quem está logado. Não entra no log de envios."""
     valores = {**exemplo(modelo.codigo), "nome": usuario.nome or usuario.email}
-    EmailMessage("[Teste] " + preencher(assunto, valores)[:190], preencher(corpo, valores), to=[usuario.email]).send()
+    email_html.mensagem("[Teste] " + preencher(assunto, valores)[:190], preencher(corpo, valores), to=[usuario.email]).send()
     auditar(usuario, "email.modelo_teste", "modelo_email", modelo.pk, depois={"para": usuario.email})

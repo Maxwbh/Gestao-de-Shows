@@ -49,7 +49,7 @@ class Emitir(ComCortesia):
         self.assertFalse(Cupom.objects.filter(origem="cortesia").exists())
 
     def test_falha_no_email_fica_nao_enviado_e_reenviar_resolve(self):
-        with mock.patch("cupons.cortesias.EmailMessage.send", side_effect=OSError("smtp fora")):
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("smtp fora")):
             r = self.emitir()
         c = self.cupom()
         self.assertIsNone(c.enviado_em)

@@ -16,12 +16,12 @@ from datetime import timedelta
 from urllib.parse import quote
 
 from django.conf import settings
-from django.core.mail import EmailMessage
 from django.db import transaction
 from django.db.models import F, Q, Sum
 from django.urls import reverse
 from django.utils import timezone
 
+from comum import email_html
 from cupons.models import Cupom
 
 from .models import EnvioEmail, ModeloEmail
@@ -133,7 +133,7 @@ def _mandar(envio, evento, usuario):
         try:
             valores = _valores(envio.modelo.codigo, evento, usuario)
             assunto = _preencher(envio.modelo.assunto, valores)[:200]
-            EmailMessage(assunto, _preencher(envio.modelo.corpo, valores), to=[envio.destinatario_email]).send()
+            email_html.mensagem(assunto, _preencher(envio.modelo.corpo, valores), to=[envio.destinatario_email]).send()
         except Exception as erro:  # noqa: BLE001 — falha fica registrada e é retomada pela varredura
             log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)
             envio.situacao, envio.erro = EnvioEmail.Situacao.FALHOU, f"{type(erro).__name__}: {erro}"[:2000]

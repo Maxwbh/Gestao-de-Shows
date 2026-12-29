@@ -23,14 +23,13 @@ from urllib.parse import urlencode
 import segno
 from django.conf import settings
 from django.core import signing
-from django.core.mail import EmailMessage
 from django.db import transaction
 from django.db.models import F
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
-from comum import datas
+from comum import datas, email_html
 from comunicacao.models import EnvioEmail, ModeloEmail
 
 from . import agenda, carteira
@@ -395,7 +394,7 @@ def enviar(ingresso_id, chave="confirmacao", aceitar_usado=False):
         envio.tentativas += 1
         try:
             corpo = _preencher(modelo.corpo, valores) + texto_email(ingresso.sessao.evento)
-            mensagem = EmailMessage(assunto, corpo, to=[envio.destinatario_email])
+            mensagem = email_html.mensagem(assunto, corpo, to=[envio.destinatario_email])
             mensagem.attach(f"ingresso-{ingresso.codigo_curto}.pdf", pdf(ingresso), "application/pdf")
             # Convite da sessão (HU-045): o mesmo identificador nos avisos de adiamento e cancelamento.
             mensagem.attach("agenda.ics", agenda.ics([ingresso.sessao], link), "text/calendar; method=PUBLISH; charset=utf-8")

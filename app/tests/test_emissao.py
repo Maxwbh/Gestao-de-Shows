@@ -87,7 +87,7 @@ class Emissao(Pago):
         self.assertEqual(len(mail.outbox), 2)  # o ingresso e o resumo, uma vez cada
 
     def test_falha_no_email_fica_registrada_e_a_varredura_reenvia(self):
-        with mock.patch("pedidos.emissao.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
             pedido = self.pagar(1, 0)
         ing = self.ingressos(pedido)[0]
         self.assertEqual(ing.situacao, "disponivel")

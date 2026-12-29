@@ -204,7 +204,7 @@ class RetomadaDosAvisos(ComEventoIdealizado):
         self.e.refresh_from_db()
 
     def test_falha_e_retomada(self):
-        with mock.patch("comunicacao.avisos.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
             with self.captureOnCommitCallbacks(execute=True):
                 self.sessoes()
         envio = EnvioEmail.objects.get()
@@ -216,7 +216,7 @@ class RetomadaDosAvisos(ComEventoIdealizado):
         self.assertEqual(avisos.retomar(), 0)
 
     def test_para_depois_de_5_tentativas(self):
-        with mock.patch("comunicacao.avisos.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
             with self.captureOnCommitCallbacks(execute=True):
                 self.sessoes()
             for _ in range(6):

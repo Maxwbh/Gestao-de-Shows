@@ -15,12 +15,12 @@ from decimal import Decimal
 from urllib.parse import quote
 
 from django.conf import settings
-from django.core.mail import EmailMessage
 from django.db import IntegrityError, transaction
 from django.db.models import Count, F, Q, Sum
 from django.urls import reverse
 from django.utils import timezone
 
+from comum import email_html
 from comum.models import normalizar
 from comunicacao.models import EnvioEmail, ModeloEmail
 from contas.models import Usuario
@@ -555,7 +555,7 @@ def _enviar(modelo, chave, para, valores, evento, pedido=None, usuario=None, ane
             return False
         envio.tentativas += 1
         try:
-            mensagem = EmailMessage(assunto, _preencher(modelo.corpo, valores), to=[envio.destinatario_email])
+            mensagem = email_html.mensagem(assunto, _preencher(modelo.corpo, valores), to=[envio.destinatario_email])
             for anexo in anexos:  # (nome, conteúdo, tipo): o .ics do adiamento e do cancelamento (HU-045)
                 mensagem.attach(*anexo)
             if not mensagem.send():

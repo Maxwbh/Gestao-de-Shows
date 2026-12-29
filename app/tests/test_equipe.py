@@ -117,7 +117,7 @@ class CadastroDireto(ComEquipe):
         self.assertNotIn("selected>", tela)  # começa sem perfil escolhido
 
     def test_cadastro_nao_depende_do_email(self):
-        with mock.patch("kits.servicos.EmailMessage.send", side_effect=OSError("servidor fora")):
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("servidor fora")):
             r = self.cadastrar(perfis=["financeiro"])
         self.assertEqual(r.status_code, 302)
         m = MembroEquipe.objects.get(usuario__email="eva@expressar.test")

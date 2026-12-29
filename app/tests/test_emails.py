@@ -121,7 +121,7 @@ class Modelos(ComAdm):
     def test_teste_sem_servidor_de_email_explica_e_mantem_o_texto(self):
         m = self.modelo(C.CONFIRMACAO_PEDIDO)
         url = reverse("cadastros:email", args=[m.pk])
-        with mock.patch("comunicacao.modelos.EmailMessage.send", side_effect=OSError("smtp fora")):
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("smtp fora")):
             r = self.client.post(url, {"acao": "teste", "assunto": "Oi {nome}", "corpo": "Texto em edição {evento}"}, follow=True)
         self.assertContains(r, "O e-mail de teste não saiu")
         self.assertContains(r, "Texto em edição {evento}")
@@ -202,7 +202,7 @@ class Automaticos(ComAdm):
         self.pagar(1, 0)
         self.criar("horas_antes", "48")
         quase = self.sessao.inicio - timedelta(hours=1)
-        with mock.patch("comunicacao.agendadas.EmailMessage.send", side_effect=OSError("smtp fora")):
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("smtp fora")):
             self.assertEqual(agendadas.varrer(quase), 0)
         envio = EnvioEmail.objects.get(modelo=self.lembrete)
         self.assertEqual((envio.situacao, envio.tentativas), ("falhou", 1))

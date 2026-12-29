@@ -8,11 +8,10 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 
 from django.conf import settings
-from django.core.mail import EmailMessage
 from django.urls import reverse
 from django.utils import timezone
 
-from comum import datas, planilha
+from comum import datas, email_html, planilha
 from pedidos.carrinho import brl
 from pedidos.models import Ingresso
 
@@ -310,7 +309,7 @@ def avisar_prazos(agora=None):
             continue
         envio.tentativas += 1
         try:
-            EmailMessage(assunto, _preencher(modelo.corpo, valores), to=[destino]).send()
+            email_html.mensagem(assunto, _preencher(modelo.corpo, valores), to=[destino]).send()
         except Exception as erro:  # noqa: BLE001 — fica registrado e a próxima rodada tenta de novo
             log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)
             envio.situacao, envio.erro = EnvioEmail.Situacao.FALHOU, f"{type(erro).__name__}: {erro}"[:2000]
