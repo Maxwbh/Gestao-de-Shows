@@ -20,13 +20,13 @@
     var cobertura = caixa.querySelector("[data-cobertura]");
     var marcas = Array.prototype.slice.call(caixa.querySelectorAll("input[name=itens]"));
     if (!botao || !marcas.length) return;
-    var padrao = marcas.map(function (m) { return m.checked; }).join();
+    // 5ª revisão de UX: o botão diz sempre em quantos ingressos o cupom vai entrar.
     function atualizar() {
       var n = marcas.filter(function (m) { return m.checked; }).length;
-      var igual = marcas.map(function (m) { return m.checked; }).join() === padrao;
-      botao.textContent = igual ? "Aplicar a todos os ingressos elegíveis"
-        : n === 0 ? "Marque pelo menos um ingresso"
-        : "Aplicar em " + n + " ingresso" + (n > 1 ? "s" : "");
+      botao.textContent = n === 0 ? "Selecione um ingresso"
+        : n === 1 ? "Aplicar a 1 ingresso"
+        : n === marcas.length ? "Aplicar aos " + n + " ingressos"
+        : "Aplicar a " + n + " ingressos";
       botao.disabled = n === 0;
       cobertura.textContent = "(" + n + " de " + marcas.length + " marcado" + (marcas.length > 1 ? "s" : "") + ")";
     }

@@ -7,14 +7,29 @@
   painel.classList.add("js-menu");
   var atual = menu.querySelector("a[aria-current]");
   if (atual) botao.querySelector("[data-botao-menu-texto]").textContent = "Menu · " + atual.textContent.trim();
+  // Ao abrir, o foco vai à página atual se ela estiver à vista; com o grupo dela recolhido, ao título do grupo
+  // (5ª revisão de UX). Escape fecha de qualquer ponto da página e devolve o foco ao botão Menu, a não ser que
+  // outra camada aberta (menu da conta, lista de um campo) já tenha tratado o Escape.
+  function visivel(el) { return el && el.getClientRects().length > 0; }
+  function alvo() {
+    var a = menu.querySelector("a[aria-current]");
+    if (visivel(a)) return a;
+    var grupo = a && a.closest("[data-menu-grupo]");
+    var titulo = grupo && grupo.querySelector("[data-menu-grupo-botao]");
+    if (visivel(titulo)) return titulo;
+    return Array.prototype.filter.call(menu.querySelectorAll("a, button"), visivel)[0];
+  }
   function abrir(sim) {
     botao.setAttribute("aria-expanded", String(sim));
     menu.classList.toggle("aberto", sim);
-    if (sim) (menu.querySelector("a[aria-current]") || menu.querySelector("a")).focus();
+    if (sim) { var el = alvo(); if (el) el.focus(); }
   }
   botao.addEventListener("click", function () { abrir(botao.getAttribute("aria-expanded") !== "true"); });
-  menu.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape" && menu.classList.contains("aberto")) { abrir(false); botao.focus(); }
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape" || ev.defaultPrevented || botao.getAttribute("aria-expanded") !== "true") return;
+    ev.preventDefault();
+    abrir(false);
+    botao.focus();
   });
 })();
 

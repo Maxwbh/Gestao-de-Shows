@@ -108,6 +108,7 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 | CO4 | "Deixe pronto o ingresso que você vai mostrar na entrada, para o caso de ficar sem internet." | PDF baixado (ou ingresso aberto antes do modo avião) | Se acha Meus ingressos; se lê "Baixe o PDF para abrir sem internet" |
 | CO5 | "Você não vai mais poder ir. Cancele um dos ingressos." | Pedido de cancelamento enviado | Se entende prazo e valor de volta. O Festival é amanhã nos dados fictícios, então o pedido vai para a análise da produtora (menos de 48 h); diga isso só no fim |
 | CO6 | "Use o cupom em só um dos ingressos e confira o total." (experimento UX-017 da [revisão de 28/12/2026](revisao-ux.md#revisão-de-ux-e-ui--28122026), já na tela) | Total certo, sem gastar cupom por engano | Se usa `Escolher os ingressos` ou o cupom de cada ingresso; se lê "N de M ingressos com desconto · total" |
+| CO7 | Com 3 ou mais ingressos: "Use o cupom só no 1º e no último ingresso. Digite o código com uma letra trocada e depois corrija." (5ª revisão de UX) | Desconto só nos ingressos escolhidos | Se percebe que a escolha voltou marcada; se lê o botão "Aplicar a 2 ingressos" antes de tocar |
 
 ### Portaria e Bilheteria
 
@@ -190,6 +191,7 @@ Antes da rodada, cada tarefa foi feita no navegador, na versão atual e com o es
 | AD10 (R4) | Sim | 4 toques de Tab até o nome no topo; Enter abre; **Minhas funções** é texto, não link; Escape fecha e o foco volta ao nome | — |
 | PR9 (R4) | Sim | O topo mostra Ver página, **Configurar evento** e Mais ações; E-mails automáticos está em Configurar evento. A base já tem lembretes de 2 dias e de 3 horas; o novo, "1 dia antes da sessão", é salvo | Observar se a pessoa abre Mais ações primeiro |
 | FI5 (R4) | Sim | No celular, o menu da Marina tem Operação, Financeiro e **Clientes e pedidos** direto; a busca "Maria" acha 1 cliente, com e-mail e CPF mascarados | — |
+| CO7 (R5) | Sim | Com 3 Inteiras da Mostra no carrinho, o botão começa em "Aplicar aos 3 ingressos" e, com o 1º e o último, diz "Aplicar a 2 ingressos". Com "MOSTRA2O", aparece "Cupom não encontrado." e a escolha volta marcada e aberta, com "A sua escolha foi mantida". Corrigido para MOSTRA20: "Cupom MOSTRA20 aplicado a 2 ingressos. Agora 2 de 3 ingressos com desconto · total R$ 130,00." | — |
 
 **Decisão (29/12/2026):** depois do ensaio, o usuário decidiu limitar a venda do kit à última sessão do evento. O sistema agora recusa início ou fim de venda do kit depois da última sessão, com a mensagem "A venda do kit não pode passar da última sessão (data)". Kit já vendido não é barrado, porque só o nome muda.
 

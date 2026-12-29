@@ -706,6 +706,18 @@ class CupomNoPagamento(Comprador):
         self.assertEqual((self.pedido.desconto, self.pedido.total, self.cupom.usos_feitos), (0, Decimal("200"), 0))
         self.assertEqual(self.pedido.itens.filter(desconto__gt=0).count(), 0)
 
+    def test_codigo_errado_mantem_a_escolha_dos_ingressos(self):
+        """5ª revisão de UX (HU-165): marcar só um, errar o código e voltar com a mesma escolha."""
+        inteira1, inteira2, _ = self.pedido.itens.order_by("pk")
+        tela = self.client.post(self.url, {"acao": "cupom", "codigo": "NAOEXISTE", "escolher": "1",
+                                           "itens": [str(inteira2.pk)]}, follow=True).content.decode()
+        self.assertIn("A sua escolha foi mantida. Confira antes de aplicar.", tela)
+        self.assertIn(f'value="{inteira2.pk}" checked', tela)
+        self.assertNotIn(f'value="{inteira1.pk}" checked', tela)
+        self.assertIn("<details class=\"escolher-ingressos\" data-escolher-ingressos open>", tela)
+        tela = self.client.get(self.url).content.decode()  # a escolha guardada vale uma vez só
+        self.assertNotIn("A sua escolha foi mantida", tela)
+
     def test_escolher_o_ingresso_do_cupom_no_pagamento(self):
         """Plano de UX, D3: no Pagamento, também um cupom por ingresso, com remoção individual."""
         inteira1, inteira2, meia = self.pedido.itens.order_by("pk")

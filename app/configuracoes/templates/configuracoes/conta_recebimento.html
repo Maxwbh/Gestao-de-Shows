@@ -41,8 +41,8 @@
   {% csrf_token %}
   <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
 
-  <details class="secao-recolhivel" {% if not recolher %}open{% endif %}>
-    <summary><span class="secao-titulo">Dados bancários</span>{% if recolher %}<span class="apoio">{{ resumos.banco }}</span>{% endif %}</summary>
+  <details class="secao-recolhivel" {% if abrir.banco %}open{% endif %}>
+    <summary><span class="secao-titulo">Dados bancários</span>{% if not abrir.banco %}<span class="apoio">{{ resumos.banco }}</span>{% endif %}</summary>
     <div class="secao-corpo">
     <div class="campo">
       <div class="rotulo-campo"><label for="banco">Banco *</label>{% ajuda "ajuda-banco" "Banco" %}Só bancos com conexão online com o sistema. O mesmo banco e a mesma credencial servem para Pix e cartão.{% endajuda %}</div>
@@ -69,7 +69,7 @@
     </div>
   </details>
 
-  <details class="secao-recolhivel" {% if not conta.token_cobranca_api or erros %}open{% endif %}>
+  <details class="secao-recolhivel" {% if abrir.credenciais %}open{% endif %}>
     <summary><span class="secao-titulo">Credenciais</span>{% if conta.token_cobranca_api %}<span class="apoio">{{ resumos.credenciais }}{% if conta.certificado_cn %} · certificado {{ conta.certificado_cn }}{% endif %}</span>{% endif %}</summary>
     <div class="secao-corpo">
     {% if conta.token_cobranca_api %}
@@ -101,8 +101,8 @@
     </div>
   </details>
 
-  <details class="secao-recolhivel" {% if not recolher %}open{% endif %}>
-    <summary><span class="secao-titulo">Meios de pagamento</span>{% if recolher %}<span class="apoio">{{ resumos.meios }}</span>{% endif %}</summary>
+  <details class="secao-recolhivel" {% if abrir.meios %}open{% endif %}>
+    <summary><span class="secao-titulo">Meios de pagamento</span>{% if not abrir.meios %}<span class="apoio">{{ resumos.meios }}</span>{% endif %}</summary>
     <div class="secao-corpo">
     <div class="grade-2">
       <fieldset class="opcoes"><legend class="rotulo-campo">Venda de kits {% ajuda "ajuda-meios" "Meios de pagamento" %}Ao menos 1 meio em cada venda. O banco e as parcelas do cartão são os mesmos nas duas.{% endajuda %}</legend>
@@ -128,8 +128,9 @@
     </div>
   </details>
 
-  <details class="secao-recolhivel" {% if not recolher %}open{% endif %}>
-    <summary><span class="secao-titulo">Cartão de crédito</span>{% if recolher %}<span class="apoio">{{ resumos.cartao }}</span>{% endif %}</summary>
+  {# Parcelas e taxas só quando o cartão está ligado em alguma venda (5ª revisão de UX). #}
+  <details class="secao-recolhivel" {% if abrir.cartao %}open{% endif %} data-mostrar-se="kits_cartao=on|ingressos_cartao=on">
+    <summary><span class="secao-titulo">Cartão de crédito</span>{% if not abrir.cartao %}<span class="apoio">{{ resumos.cartao }}</span>{% endif %}</summary>
     <div class="secao-corpo">
     <div class="linha-campos">
       <div class="campo campo-qtd-largo"><div class="rotulo-campo"><label for="cartao_parcelas_max">Parcelas no máximo</label>{% ajuda "ajuda-cartao" "Cartão de crédito" %}O comprador paga num link de pagamento do C6. O cartão não passa pelo Gestão de Shows.{% endajuda %}</div>

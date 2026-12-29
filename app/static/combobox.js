@@ -165,15 +165,54 @@
       }
     }
 
+    // Altura da lista (5ª revisão de UX): cabe no espaço visível entre o campo e o fim da tela ou da janela,
+    // descontando os botões presos embaixo e o teclado do celular (visualViewport). Abre para cima quando
+    // há mais espaço acima. Sem espaço para duas linhas, sobe o campo para o alto da janela e recalcula.
+    // Assim só a lista rola, sem precisar rolar a janela também.
+    const LINHA = 44, MAXIMO = 280;
+    function espaco() {
+      const janela = caixa.closest("dialog");
+      const vv = window.visualViewport;
+      const topoTela = vv ? vv.offsetTop : 0;
+      let baixo = topoTela + (vv ? vv.height : window.innerHeight);
+      let alto = topoTela;
+      if (janela) {
+        const r = janela.getBoundingClientRect();
+        baixo = Math.min(baixo, r.bottom);
+        alto = Math.max(alto, r.top);
+        const acoes = janela.querySelector(".acoes");
+        if (acoes && !caixa.contains(acoes)) {
+          const a = acoes.getBoundingClientRect();
+          if (a.top > campo.getBoundingClientRect().bottom) baixo = Math.min(baixo, a.top);
+        }
+      }
+      const c = campo.getBoundingClientRect();
+      return { abaixo: baixo - c.bottom - 12, acima: c.top - alto - 12 };
+    }
+    function posicionar(subiu) {
+      if (lista.hidden) return;
+      let { abaixo, acima } = espaco();
+      if (!subiu && abaixo < 2 * LINHA && acima < 2 * LINHA && caixa.closest("dialog")) {
+        campo.scrollIntoView({ block: "start" });
+        return posicionar(true);
+      }
+      const paraCima = abaixo < 2 * LINHA && acima > abaixo;
+      caixa.classList.toggle("lista-acima", paraCima);
+      lista.style.maxHeight = Math.max(LINHA, Math.min(MAXIMO, paraCima ? acima : abaixo)) + "px";
+    }
+    window.visualViewport?.addEventListener("resize", () => posicionar());
+
     function abrir() {
       if (entrada.disabled) return;
       lista.hidden = false;
       entrada.setAttribute("aria-expanded", "true");
       caixa.classList.add("aberto");
+      posicionar();
     }
 
     function fechar() {
       lista.hidden = true;
+      caixa.classList.remove("lista-acima");
       entrada.setAttribute("aria-expanded", "false");
       caixa.classList.remove("aberto");
       ativa = -1;

@@ -95,6 +95,7 @@ def carrinho(request):
             escolhidos = None if item_pk else _escolhidos(request, padrao)
             if not codigo:
                 request.session["cupom_erro"] = ["", "Informe o código do cupom."]
+                _guardar_marcados(request, "carrinho", escolhidos)
             elif escolhidos == []:
                 request.session["cupom_erro"] = [codigo, "Marque pelo menos um ingresso para receber o cupom."]
             else:
@@ -105,6 +106,7 @@ def carrinho(request):
                     n, motivo = cart.aplicar_codigo(c, codigo, request.user, agora, item_pk=item_pk)
                 if motivo:
                     request.session["cupom_erro"] = [codigo, f"{motivo}.", item_pk or ""]
+                    _guardar_marcados(request, "carrinho", escolhidos)
                 elif item_pk:
                     messages.success(request, f"Cupom {codigo.upper()} aplicado neste ingresso.")
                 else:
@@ -136,12 +138,38 @@ def carrinho(request):
         messages.info(request, f"Seu carrinho está vazio: a seleção expirou. Escolha os ingressos de novo e use o cupom {codigo.upper()}.")
     abertos = Pedido.objects.filter(comprador=request.user, situacao__in=compra.ABERTOS).order_by("-criado_em") \
         if request.user.is_authenticated else []
+    resumo = cart.resumo(c, request.user, agora)
+    escolhas_cupom, saiu = _remarcar(request, "carrinho", resumo.escolhas if c is not None else [])
     return render(request, "pedidos/carrinho.html", {
-        "resumo": cart.resumo(c, request.user, agora), "codigo": "" if erro_no_item else (codigo or digitado),
+        "escolhas_cupom": escolhas_cupom, "escolha_saiu": saiu,
+        "resumo": resumo, "codigo": "" if erro_no_item else (codigo or digitado),
         "erro_cupom": "" if erro_no_item else erro_cupom, "erro_no_item": erro_no_item, "erro_item_texto": erro_cupom,
         "digitado_item": digitado, "passo": 1, "passos": PASSOS,
         "abertos": abertos, "confirmar_email": request.user.is_authenticated and request.user.email_confirmado_em is None,
     })
+
+
+def _guardar_marcados(request, onde, escolhidos):
+    """5ª revisão de UX (HU-165): com o código errado, a escolha parcial de ingressos volta marcada."""
+    if escolhidos:
+        request.session["cupom_marcados"] = [onde, escolhidos]
+
+
+def _remarcar(request, onde, escolhas):
+    """Escolhas com a marcação guardada no erro e o aviso do que mudou (None quando não havia nada guardado)."""
+    guardado = request.session.pop("cupom_marcados", None)
+    if not guardado or guardado[0] != onde:
+        return escolhas, None
+    marcados = {str(pk) for pk in guardado[1]}
+    novas = [e | {"marcado": str(e["pk"]) in marcados} for e in escolhas]
+    ficaram = sum(1 for e in novas if e["marcado"])
+    if not ficaram:
+        return escolhas, "Os ingressos que você marcou não aceitam mais cupom. Escolha de novo."
+    saiu = len(marcados) - ficaram
+    if saiu:
+        return novas, (f"A sua escolha foi mantida, menos {saiu} ingresso{'s' if saiu > 1 else ''} que não "
+                       f"aceita{'m' if saiu > 1 else ''} mais cupom. Confira antes de aplicar.")
+    return novas, "A sua escolha foi mantida. Confira antes de aplicar."
 
 
 def _escolhidos(request, padrao):
@@ -258,6 +286,7 @@ def pagamento(request, numero):
             escolhidos = _escolhidos(request, [str(i["pk"]) for i in _escolhas_do_pedido(_linhas(pedido)) if i["marcado"]])
             if not codigo:
                 messages.error(request, "Informe o código do cupom.")
+                _guardar_marcados(request, pedido.numero, escolhidos)
             elif escolhidos == []:
                 messages.error(request, "Marque pelo menos um ingresso para receber o cupom.")
             else:
@@ -268,6 +297,7 @@ def pagamento(request, numero):
                     n, motivo = compra.aplicar_cupom_no_pedido(pedido, codigo, request.user, agora)
                 if motivo:
                     messages.error(request, f"{motivo}.")
+                    _guardar_marcados(request, pedido.numero, escolhidos)
                 else:
                     pedido.refresh_from_db()
                     linhas = _linhas(pedido)
@@ -318,6 +348,7 @@ def pagamento(request, numero):
             compra.simular_pagamento(pedido, agora)
             return redirect("pedidos:pedido", numero=numero)
     contexto = _contexto_pagamento(pedido, erro_pix) | escolha
+    contexto["escolhas"], contexto["escolha_saiu"] = _remarcar(request, pedido.numero, contexto["escolhas"])
     contexto["retorno"] = bool(request.GET.get("retorno"))
     return render(request, "pedidos/pagamento.html", contexto)
 

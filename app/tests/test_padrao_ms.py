@@ -66,7 +66,7 @@ class ContaRecebimentoCompacta(Base):
 
     def test_sem_conta_as_secoes_vem_abertas(self):
         html = self.client.get(self.url).content.decode()
-        self.assertEqual(html.count('<details class="secao-recolhivel" open>'), 4)  # avançadas fechadas
+        self.assertEqual(html.count('<details class="secao-recolhivel" open'), 4)  # avançadas fechadas
         self.assertNotIn("Testar conexão</h2>", html.split("<form")[0])
 
     def test_conectada_mostra_o_resumo_e_o_teste_primeiro(self):
@@ -280,7 +280,7 @@ class ResumoAoDigitar(ComKits):
 
     def test_formulario_pede_o_resumo_ao_digitar(self):
         r = self.client.get(self.url("kit_novo"))
-        self.assertContains(r, 'hx-trigger="input delay:400ms, change"')
+        self.assertContains(r, 'hx-trigger="input delay:400ms, change, kit:resumo"')
         self.assertContains(r, 'id="kit-resumo-dados"')
         self.assertContains(r, 'id="kit-barra-preco"')
 
@@ -334,3 +334,44 @@ class Revisao4(ComKits):
         self.assertIn("data-resumo-falha", html)
         self.assertIn("kit_form.js", html)
         self.assertIn('hx-request=\'{"timeout": 8000}\'', html)
+
+
+class Revisao5(ComKits):
+    """5ª revisão de UX (29/12/2026)."""
+
+    def test_kit_mostra_atualizando_e_permite_repetir(self):
+        html = self.client.get(self.url("kit_novo")).content.decode()
+        self.assertIn("data-resumo-estado>Atualizando…", html)
+        self.assertIn("data-resumo-repetir>Tentar novamente", html)
+        self.assertIn("Prévia indisponível", html)
+
+    def test_regras_de_venda_com_links_fora_da_ajuda(self):
+        html = self.client.get(reverse("configuracoes:regras_venda")).content.decode()
+        dica = html[html.index('id="ajuda-regras"'):]
+        dica = dica[:dica.index("</span>")]
+        self.assertNotIn("<a ", dica)
+        self.assertIn("Configurações relacionadas:", html)
+
+
+class ContaRecebimentoSecoes(Base):
+    """5ª revisão de UX: com erro, só abre a seção do erro; o cartão só aparece quando ligado."""
+
+    def setUp(self):
+        self.client.force_login(self.adm)
+        self.url = reverse("configuracoes:conta_recebimento")
+        ContaRecebimento.objects.create(agencia="0001", conta="1234567-8", convenio="229385", chave_pix="pix@expressar.test",
+                                        situacao="conectada", token_cobranca_api="tok", kits_pix=True, ingressos_pix=True)
+
+    def test_erro_abre_so_a_secao_dele(self):
+        from configuracoes.views import _secoes_abertas
+        conta = ContaRecebimento.objects.get()
+        self.assertEqual(_secoes_abertas(conta, {"chave_pix": "x"}),
+                         {"banco": True, "credenciais": False, "meios": False, "cartao": False})
+        self.assertEqual(_secoes_abertas(conta, {}), dict.fromkeys(("banco", "credenciais", "meios", "cartao"), False))
+        conta.situacao = "com_erro"
+        self.assertTrue(_secoes_abertas(conta, {})["credenciais"])
+        self.assertTrue(all(_secoes_abertas(None, {}).values()))
+
+    def test_cartao_so_quando_ligado(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertIn('data-mostrar-se="kits_cartao=on|ingressos_cartao=on"', html)

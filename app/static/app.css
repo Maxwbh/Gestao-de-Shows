@@ -671,6 +671,10 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .parcelas { border: 0; padding: 0; margin: 12px 0 8px; }
 .parcela-detalhe { margin: 8px 0 4px; font-weight: 600; }
 .kit-resumo.desatualizado #kit-resumo-dados { opacity: .45; }
+.kit-resumo.atualizando #kit-resumo-dados { opacity: .6; }
+/* "Atualizando…" no canto do resumo, sem mover nada: um aviso que empurra o botão Revisar faz o clique se perder. */
+.kit-resumo .kit-resumo-estado { position: absolute; top: 20px; right: 20px; margin: 0; font-size: .8125rem; }
+.kit-resumo .kit-resumo-falha p { margin: 0 0 8px; }
 .kit-resumo-falha { margin: 0 0 12px; }
 
 /* Cupons no painel (C01, C03, HU-135) */
@@ -1024,6 +1028,8 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
   border-left: 2px solid var(--ms-acao); border-bottom: 2px solid var(--ms-acao); transform: rotate(-45deg); }
 .combobox-lista [role=option][aria-disabled=true] { opacity: .5; cursor: not-allowed; }
 .combobox-vazio { padding: 8px 10px; color: var(--ms-apoio); }
+/* Lista para cima quando falta espaço abaixo (5ª revisão de UX; altura calculada em combobox.js). */
+.combobox.lista-acima .combobox-lista { top: auto; bottom: calc(100% + 4px); }
 .campo .combobox { max-width: 640px; }
 .campo-perfis .combobox { max-width: 720px; }
 
@@ -1166,6 +1172,8 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
     margin: 0 -16px; padding: 10px 16px; background: var(--ms-branco); border-top: 1px solid var(--ms-linha); box-shadow: 0 -4px 12px rgba(15, 23, 42, .08); }
   .kit-barra-resumo { display: grid; color: var(--ms-tinta); text-decoration: none; line-height: 1.2; }
   .kit-barra-resumo .apoio { font-size: .8rem; }
+  .kit-barra > .botao, .kit-barra > button { flex-shrink: 0; white-space: nowrap; }  /* o preço quebra, o botão não (R5) */
+  .kit-barra-resumo { min-width: 0; }
   /* Com o teclado aberto num campo, a barra sai do caminho. */
   .kit-form:has(input:focus, textarea:focus, select:focus) .kit-barra { position: static; box-shadow: none; }
 }
@@ -1226,6 +1234,9 @@ h1.rotulo-campo, h2.rotulo-campo, h3.rotulo-campo, legend.rotulo-campo { display
 .ajuda-botao { position: relative; }
 /* Área de toque do ⓘ: 44 px de largura, cresce só para cima; embaixo fica o campo, que o toque precisa alcançar (R4). */
 .ajuda-botao::after { content: ""; position: absolute; inset: -12px -12px -1px; }
+/* 5ª revisão de UX: o navegador do celular puxa o toque perto da borda de cima do campo para o ⓘ, se ele
+   estiver a menos de ~10 px. Subir o botão 4 px separa os alvos sem alongar a página nem encolher a área de toque. */
+.rotulo-campo .ajuda-botao { top: -4px; }
 .ajuda-texto { display: none; position: fixed; inset: auto; margin: 0; max-width: 300px; padding: 10px 12px; border: 1px solid var(--ms-linha);
   border-radius: 8px; background: var(--ms-tinta); color: var(--ms-branco); font-size: .875rem; font-weight: 400; line-height: 1.4;
   box-shadow: 0 6px 20px rgba(0, 0, 0, .18); text-align: left; z-index: 50; }

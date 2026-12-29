@@ -72,7 +72,7 @@
         <label for="codigo" class="oculto">Código do cupom</label>
         <input id="codigo" name="codigo" value="{{ codigo }}" autocomplete="off" placeholder="Código do cupom"{% if erro_cupom %} aria-invalid="true" aria-describedby="cupom-erro" autofocus{% endif %}>
         <button class="botao-secundario" name="acao" value="cupom"{% if user.is_authenticated %} data-aplicar-cupom{% endif %}>{% if user.is_authenticated %}Aplicar a todos os ingressos elegíveis{% else %}Entre para usar cupom{% endif %}</button>
-        {% if user.is_authenticated %}{% include "pedidos/_escolher_ingressos.html" with escolhas=resumo.escolhas %}{% endif %}
+        {% if user.is_authenticated %}{% include "pedidos/_escolher_ingressos.html" with escolhas=escolhas_cupom %}{% endif %}
       </form>
       {% if erro_cupom %}<p class="erro" id="cupom-erro" role="alert">{{ erro_cupom }}</p>{% endif %}
       <p class="apoio">Um cupom por ingresso. O mesmo código vale em vários ingressos, até o saldo de usos.{% if user.is_authenticated and resumo.escolhas|length > 1 %} Para usar só em alguns, escolha os ingressos antes de aplicar.{% endif %}</p>

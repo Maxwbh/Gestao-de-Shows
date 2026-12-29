@@ -284,6 +284,26 @@ Os arquivos anexos à revisão (relatório e propostas em HTML) não puderam ser
 | Separar configurações pessoais e administrativas | Já estavam separadas: as pessoais (Perfil e segurança, Minhas funções) ficam no menu da conta; as da produtora, no menu lateral, só para o Administrador |
 | Evitar terceiro nível | Regra escrita no padrão de interface: grupo e item, nada abaixo |
 
+## 5ª revisão de UX — 29/12/2026
+
+O relatório e as propostas vieram anexados. A revisão manteve a organização dos menus e confirmou como corrigidos o botão da janela, o tablet, o menu ⋮ e a falha do resumo do kit. Os pontos novos foram reproduzidos e medidos depois da correção, no Chromium com toque simulado.
+
+| Item | Encontrado | O que mudou | Depois |
+|---|---|---|---|
+| UX-044 · Seletor de espetáculo com duas rolagens | A lista abria sempre para baixo, com até 280 px, e passava do fim da janela | A lista calcula o espaço visível entre o campo e os botões da janela (com o teclado do celular aberto, pela `visualViewport`); abre para cima quando há mais espaço acima e, sem espaço para duas linhas, sobe o campo para o alto da janela | Com 1, 15 e 50 opções, em 667×375 e 844×390: a última aparece rolando só a lista, junto do botão de confirmar; seta e Enter escolhem; o 1º Escape fecha a lista e o 2º, a janela |
+| UX-026 e UX-027 · Botão do cupom | Começava em "Aplicar a todos os ingressos elegíveis" e, depois de um código errado, a escolha parcial se perdia | O botão diz a quantidade: "Selecione um ingresso" (desativado), "Aplicar a 1 ingresso", "Aplicar a 2 ingressos", "Aplicar aos 5 ingressos". No carrinho e no pagamento, o código errado devolve a escolha marcada e aberta, com "A sua escolha foi mantida. Confira antes de aplicar." e o aviso dos que não aceitam mais cupom | 0, 1, 2 e 5 marcados conferidos; teste automático com 1 de 3 marcado e código inválido. Regras comerciais sem mudança |
+| UX-045 · Resumo do kit na espera | O preço antigo ficava na barra até a resposta | "Atualizando…" na barra e no resumo já na digitação; só a resposta dos dados atuais atualiza (a de uma edição anterior é descartada); na falha, "Prévia indisponível" e **Tentar novamente**, sem redigitar | Espera, duas edições rápidas com resposta fora de hora, falha 503 e recuperação conferidas. Achado nas capturas: um "Atualizando…" numa linha nova empurrava o botão Revisar kit entre o apertar e o soltar, e o clique se perdia; o aviso foi para o canto do resumo, e o botão da barra do celular não quebra mais de linha |
+| UX-028 · Menu do celular com grupo recolhido | O foco ia para um link escondido e o Escape só valia dentro do menu | Ao abrir, o foco vai à página atual ou, com o grupo recolhido, ao título do grupo; Escape fecha de qualquer ponto e devolve o foco ao botão Menu; com o menu da conta aberto junto, o 1º Escape fecha só o menu da conta | Conferido em 360×800 depois de recarregar com o grupo recolhido |
+| UX-041 · Toque perto da borda abre a ajuda | 35 de 52 toques entre 1 e 4 px abaixo da borda de cima abriram o ⓘ, com 7 px entre o botão e o campo: o navegador do celular puxa o toque para o alvo pequeno vizinho. A pseudo-área de toque não influía | O ⓘ sobe 4 px (11 px de folga), sem alongar a página nem encolher a área de toque | 0 de 96 toques em 7 telas, de 1 a 8 px. Falta conferir em aparelho Android e iOS |
+| UX-042 · Ajuda do título de Regras de venda | Dois links dentro da dica (papel tooltip) e texto longo | A dica fica com uma frase; os links vão para "Configurações relacionadas", abaixo do título | Nenhuma das 46 ajudas cortada nem sobre o próprio ⓘ em 844×320, 360×320, 740×360 e 360×800 |
+| Conta de recebimento longa | — | Com erro, abrem só as seções com erro; conta salva e não conectada abre recolhida (o próximo passo é testar), com Credenciais aberta se o último teste falhou; a seção Cartão de crédito só aparece com o cartão ligado | A 360 px: 1.417 px conectada; 1.897 com erro na chave Pix; tudo aberto cai de 5.249 para 3.272 com o cartão desligado |
+
+| Recomendação | Situação |
+|---|---|
+| Manter Produtora e equipe, Vendas e recebimento, Clientes e pedidos direto e Configurar evento separado | Mantido, sem novo nível |
+| Observar se o produtor procura a política de venda em Vendas e recebimento | Incluído na validação com pessoas |
+| Testar em aparelho físico, leitor de tela e homologação | Pendente: não há aparelho nem leitor de tela neste ambiente |
+
 ## Próximos testes com usuários
 
 O roteiro completo, com as tarefas de perfis somados, cupom por ingresso e bilheteria, está em [validação com pessoas](validacao-com-pessoas.md).

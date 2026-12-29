@@ -2,6 +2,7 @@
 //   data-mostrar-se="campo=valor1,valor2"  mostra o bloco quando o campo (radio, checkbox ou select
 //                                           do mesmo formulário) tem um desses valores;
 //   data-mostrar-se="!campo=valor"         mostra quando NÃO tem;
+//   data-mostrar-se="a=on|b=on"            mostra quando uma das regras vale;
 //   data-rotulo-por="campo" + data-rotulo-<valor>="texto"  troca o texto do rótulo conforme o campo.
 // Sem JavaScript, tudo fica visível. Um bloco com erro (aria-invalid) nunca é escondido.
 (function () {
@@ -14,6 +15,8 @@
     return v;
   }
   function vale(form, regra) {
+    // "a=1|b=2": basta uma das regras valer (5ª revisão de UX).
+    if (regra.includes('|')) return regra.split('|').some((r) => vale(form, r));
     const negar = regra.startsWith('!');
     const [nome, lista] = (negar ? regra.slice(1) : regra).split('=');
     const aceitos = (lista || '').split(',');

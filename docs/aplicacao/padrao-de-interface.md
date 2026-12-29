@@ -50,6 +50,11 @@ Sem JavaScript, os blocos condicionais aparecem. Um bloco com erro (`aria-invali
 - No máximo dois níveis: grupo e item. Grupo com um item só vira acesso direto (Clientes e pedidos).
 - Menus suspensos (`details data-menu`, em `menus.js`): Escape fecha e devolve o foco ao botão; clicar fora ou sair com Tab também fecha.
 - Janelas (`.janela`) rolam por dentro, com os botões presos embaixo, para caber no celular deitado.
+- Lista de um campo com pesquisa (combobox): a altura cabe no espaço visível, abre para cima quando há mais espaço acima, e só ela rola. Escape fecha primeiro a lista, depois a janela.
+- Ajuda ⓘ: uma orientação curta, sem links; links vão para "Configurações relacionadas" abaixo do título. O ⓘ fica a pelo menos 10 px do campo, para o toque na borda do campo não abrir a ajuda.
+- Botão que age sobre itens marcados diz quantos: "Aplicar a 2 ingressos"; sem nenhum, "Selecione um ingresso", desativado. Depois de um erro, a marcação volta como estava.
+- Prévia calculada no servidor ao digitar: "Atualizando…" já na edição, só a resposta dos dados atuais vale, e a falha mostra "Prévia indisponível" com "Tentar novamente".
+- Formulário longo em seções: com erro, abrem só as seções com erro; uma seção que não se aplica (cartão desligado) não aparece.
 - O menu da conta (o nome no topo) é igual em todas as áreas: Minhas funções, Trocar área, Perfil e segurança e Sair.
 
 ## Verificação
