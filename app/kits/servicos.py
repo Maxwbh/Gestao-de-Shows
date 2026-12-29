@@ -292,11 +292,15 @@ def validar(evento, f, agora, kit=None):
     ini, fim = publicacao._ler_data_hora(f.venda_inicio, evento), publicacao._ler_data_hora(f.venda_fim, evento)
     if (f.venda_inicio and not ini) or (f.venda_fim and not fim) or (ini and fim and fim <= ini):
         erros["venda"] = "O fim da venda do kit precisa ser depois do início."
+    ultima = max(((s.termino or s.inicio) for s in publicacao._sessoes(evento)), default=None)
+    # Decisão do usuário (29/12/2026): a venda do kit não passa da última sessão. Evento sem data não tem limite;
+    # kit já vendido só muda o nome, então não é barrado por datas gravadas antes da regra.
+    if "venda" not in erros and ultima and not (kit is not None and tem_vendas(kit)) and (
+            (fim and fim > ultima) or (ini and ini >= ultima)):
+        erros["venda"] = f"A venda do kit não pode passar da última sessão ({publicacao._dmh(ultima, evento)})."
     de = ate = None
     if f.uso == "entre":
         de, ate = publicacao._ler_data_hora(f.uso_de, evento), publicacao._ler_data_hora(f.uso_ate, evento)
-        sessoes = publicacao._sessoes(evento)
-        ultima = max(((s.termino or s.inicio) for s in sessoes), default=None)
         if not (de or ate) or (f.uso_de and not de) or (f.uso_ate and not ate):
             erros["uso"] = "Informe o início, o fim ou os dois."
         elif de and ate and ate <= de:

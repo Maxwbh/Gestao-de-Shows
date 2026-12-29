@@ -236,3 +236,39 @@ class MensagemDoKit(ComKits):
         self.assertEqual(kits_sv.texto_venda(f), "A partir de 01/01/2027 00:00")
         f = kits_sv.formulario_do_post({**FORM, "venda": "datas", "venda_fim": "31/01/2027 23:59"})
         self.assertEqual(kits_sv.texto_venda(f), "Até 31/01/2027 23:59")
+
+
+class VendaDoKitAteAUltimaSessao(ComKits):
+    """Decisão do usuário (29/12/2026), depois do ensaio piloto: a venda do kit não passa da última sessão."""
+
+    def ultima(self):
+        from eventos import publicacao
+        return max((s.termino or s.inicio) for s in publicacao._sessoes(self.e))
+
+    def local(self, quando):
+        from eventos import publicacao
+        return publicacao._local(quando, self.e)
+
+    def test_fim_ou_inicio_depois_da_ultima_sessao_e_recusado(self):
+        from datetime import timedelta
+        u = self.ultima()
+        r, kit = self.criar(venda="datas", venda_fim=self.local(u + timedelta(days=1)))
+        self.assertContains(r, "A venda do kit não pode passar da última sessão")
+        self.assertIsNone(kit)
+        r, kit = self.criar(venda="datas", venda_inicio=self.local(u + timedelta(hours=1)))
+        self.assertContains(r, "A venda do kit não pode passar da última sessão")
+
+    def test_ate_a_ultima_sessao_e_aceito(self):
+        from datetime import timedelta
+        u = self.ultima()
+        _, kit = self.criar(venda="datas", venda_inicio=self.local(timezone.now() + timedelta(minutes=5)),
+                            venda_fim=self.local(u))
+        self.assertIsNotNone(kit)
+
+    def test_kit_vendido_ainda_troca_o_nome(self):
+        from datetime import timedelta
+        _, kit = self.criar()
+        Kit.objects.filter(pk=kit.pk).update(venda_fim=self.ultima() + timedelta(days=30))  # gravado antes da regra
+        kits_sv.emitir_sem_cobranca(kit, self.comprador(), self.adm, timezone.now())
+        r = self.client.post(self.url("kit_editar", kit.pk), {"nome": "Kit Família Plus", "acao": "salvar"}, follow=True)
+        self.assertContains(r, "Nome do kit salvo: Kit Família Plus.")

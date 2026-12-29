@@ -136,7 +136,7 @@ flowchart LR
   E --> F[Cliente usa o cupom na compra]
 ```
 
-1. Aba **Kits e cupons › + Novo kit**: 1. Dados do kit → 2. Cupons → 3. Validade. `Usar o modelo Expressar` preenche o exemplo. O selo **Público** marca a descrição, que aparece na página do evento. O campo do desconto muda conforme o tipo (% ou R$) e some no "a definir". As datas da venda e do uso só aparecem com **Datas próprias** e **Definir início e/ou fim**.
+1. Aba **Kits e cupons › + Novo kit**: 1. Dados do kit → 2. Cupons → 3. Validade. `Usar o modelo Expressar` preenche o exemplo. O selo **Público** marca a descrição, que aparece na página do evento. O campo do desconto muda conforme o tipo (% ou R$) e some no "a definir". As datas da venda e do uso só aparecem com **Datas próprias** e **Definir início e/ou fim**. A venda do kit vai no máximo até a última sessão do evento.
 2. `Revisar kit` mostra a revisão antes de `Salvar kit`; nada é gravado antes. No celular, o preço e `Revisar kit` ficam numa barra no pé da tela.
 3. Com desconto **a definir**, a venda de ingressos não abre até você clicar em `Resolver pendência` e escolher o percentual. Os titulares recebem um e-mail.
 
