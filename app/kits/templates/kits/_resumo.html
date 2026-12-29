@@ -1,0 +1,11 @@
+{# Dados do Resumo do kit: na página e, a cada digitação, pelo htmx (acao=resumo), com o preço da barra do celular. #}
+<div id="kit-resumo-dados">
+      <p class="kit-destaque"><strong>Gera {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }} por kit</strong><br><small>{{ resumo.composicao }} · cada uso vale 1 Inteira, em qualquer sessão</small></p>
+      <h3>Códigos dos cupons</h3><p><code>{{ resumo.codigo }}</code><br><small class="apoio">1 código por cupom, por kit vendido</small></p>
+      <h3>Preço do kit</h3><p>{{ resumo.preco }}{% if resumo.quantidade %}<br><small class="apoio">{{ resumo.quantidade }} kits à venda{% if resumo.potencial %} · até {{ resumo.potencial }} se todos venderem{% endif %}</small>{% endif %}</p>
+      <h3>Desconto máximo por kit</h3><p>{% if resumo.maximo %}{{ resumo.maximo }}{% else %}Valor em reais calculado quando o ingresso for cadastrado{% endif %}</p>
+      <h3>Venda do kit</h3><p>{{ resumo.venda }}</p>
+      <h3>Uso dos cupons</h3><p>{{ resumo.uso }}</p>
+      {% if resumo.a_definir %}<p class="aviso aviso-warning">Com desconto a definir, a venda de ingressos não abre até você definir em Kits.</p>{% endif %}
+</div>
+{% if oob %}<strong id="kit-barra-preco" hx-swap-oob="true">{{ resumo.preco }}</strong>{% endif %}

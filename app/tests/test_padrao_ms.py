@@ -272,3 +272,27 @@ class VendaDoKitAteAUltimaSessao(ComKits):
         kits_sv.emitir_sem_cobranca(kit, self.comprador(), self.adm, timezone.now())
         r = self.client.post(self.url("kit_editar", kit.pk), {"nome": "Kit Família Plus", "acao": "salvar"}, follow=True)
         self.assertContains(r, "Nome do kit salvo: Kit Família Plus.")
+
+
+class ResumoAoDigitar(ComKits):
+    """O Resumo do kit muda ao digitar: o htmx manda acao=resumo e recebe só a coluna, sem gravar nada."""
+
+    def test_formulario_pede_o_resumo_ao_digitar(self):
+        r = self.client.get(self.url("kit_novo"))
+        self.assertContains(r, 'hx-trigger="input delay:400ms, change"')
+        self.assertContains(r, 'id="kit-resumo-dados"')
+        self.assertContains(r, 'id="kit-barra-preco"')
+
+    def test_resumo_volta_so_a_coluna_e_nao_grava(self):
+        dados = {**FORM, "preco": "100,00", "quantidade": "20", "prefixo": "jan27", "acao": "resumo"}
+        r = self.client.post(self.url("kit_novo"), dados, HTTP_HX_REQUEST="true")
+        self.assertContains(r, "R$ 100,00")
+        self.assertContains(r, "JAN27-XXXXX")
+        self.assertContains(r, 'id="kit-barra-preco" hx-swap-oob="true"')
+        self.assertNotContains(r, "<form")
+        self.assertFalse(Kit.objects.exists())
+
+    def test_kit_com_vendas_nao_pede_resumo(self):
+        _, kit = self.criar()
+        kits_sv.emitir_sem_cobranca(kit, self.comprador(), self.adm, timezone.now())
+        self.assertNotContains(self.client.get(self.url("kit_editar", kit.pk)), "hx-trigger")
