@@ -992,9 +992,13 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
 .kit-item-campos > .campo-qtd > label:first-child { white-space: nowrap; }
 .kit-item-campos > .campo-dinheiro { flex: 0 1 112px; }
 .kit-item-campos > .campo-tipo-desconto { flex: 0 1 180px; }
-.kit-remover { position: absolute; top: -18px; right: 12px; width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0;
-  border-radius: 50%; background: var(--ms-branco); line-height: 1; }
-.kit-remover::after { content: ""; position: absolute; inset: -6px; }
+.kit-remover { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 1px solid transparent; border-radius: 8px; background: none; color: var(--ms-apoio); cursor: pointer; }
+.kit-remover .icone { width: 18px; height: 18px; }
+.kit-remover:hover { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+.kit-remover:focus-visible { outline: 3px solid var(--ms-acao); outline-offset: 2px; }
+.kit-remover::after { content: ""; position: absolute; inset: -4px; }
+.kit-conta { margin: 2px 0 0; font-size: .8125rem; }
 .grade-periodos { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
 
 /* Topo do comprador: os links quebram linha em vez de criar rolagem horizontal (ex.: 768 px). */

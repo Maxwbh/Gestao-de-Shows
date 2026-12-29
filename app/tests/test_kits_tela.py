@@ -68,11 +68,11 @@ class Cadastro(ComKits):
     def test_validacoes(self):
         self.criar()
         r = self.client.post(self.url("kit_novo"), {**FORM, "acao": "revisar", "prefixo": "a!", "preco": "-1",
-                                                    "quantidade": "0", "usos-0": "", "valor-1": "120",
+                                                    "quantidade": "0", "usos-0": "x", "valor-1": "120",
                                                     "venda_inicio": "2027-01-10T10:00", "venda_fim": "2027-01-01T10:00",
                                                     "uso": "entre", "uso_ate": "2099-01-01T10:00"})
         for texto in ("Já existe um kit com este nome neste evento.", "Use de 3 a 8 letras ou números",
-                      "Informe o preço do kit", "Informe quantos kits", "Informe os usos (1 ou mais) ou marque Ilimitado.",
+                      "Informe o preço do kit", "Informe quantos kits", "Informe a quantidade em números (0 ou vazio = ilimitado).",
                       "Informe um percentual de 1 a 100.", "O fim da venda do kit precisa ser depois do início.",
                       "O uso não pode terminar depois da última sessão", "Para salvar, corrija:"):
             self.assertContains(r, texto)
@@ -85,6 +85,23 @@ class Cadastro(ComKits):
         self.assertNotContains(r, "Cupom 2")
         _, kit = self.criar(**{"usos-1": "", "ilimitado-1": "1", "tipo-1": "valor_ingresso", "valor-1": "15,00"})
         self.assertEqual(list(kit.itens.values_list("usos", "tipo_desconto")), [(5, "percentual"), (None, "valor_ingresso")])
+
+    def test_quantidade_zero_ou_vazia_e_ilimitado(self):
+        # Sem caixa de marcar: 0 ou vazio na Quantidade = ilimitado (pedido do usuário, 29/12/2026).
+        _, kit = self.criar(**{"usos-1": "0", "tipo-1": "valor_ingresso", "valor-1": "15,00"})
+        self.assertEqual(list(kit.itens.values_list("usos", flat=True)), [5, None])
+        Kit.objects.all().delete()
+        _, kit = self.criar(**{"usos-0": "", "usos-1": "10"})
+        self.assertEqual(list(kit.itens.values_list("usos", flat=True)), [None, 10])
+
+    def test_desconto_maximo_cita_o_cupom_e_mostra_a_conta(self):
+        inteira = Decimal("50")
+        itens = [("percentual", Decimal("100"), 5), ("a_definir", None, 10), ("valor_ingresso", Decimal("20"), None)]
+        self.assertEqual(sv.desconto_maximo(itens, inteira), "R$ 250,00 + Cupom 2 (a definir) + Cupom 3 (ilimitado)")
+        self.assertEqual(sv.conta_maximo(itens, inteira), ["Cupom 1: 100% de R$ 50,00 × 5 = R$ 250,00"])
+        self.assertEqual(sv.conta_maximo([("valor_ingresso", Decimal("20"), 4)], inteira), ["Cupom 1: R$ 20,00 × 4 = R$ 80,00"])
+        r = self.client.post(self.url("kit_novo"), {**FORM, "acao": "resumo"})
+        self.assertContains(r, "Cupom 1: 100% de R$")
 
     def test_modelo_expressar_e_desconto_a_definir_so_com_ingressos_fechados(self):
         r = self.client.post(self.url("kit_novo"), {**FORM, "nome": "", "acao": "exemplo:expressar"})

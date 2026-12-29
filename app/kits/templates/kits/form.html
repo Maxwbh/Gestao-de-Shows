@@ -117,9 +117,9 @@
           <legend>Cupom {{ forloop.counter }}</legend>
           <div class="kit-item-campos">
             <div class="campo campo-qtd">
-              <label for="usos-{{ forloop.counter0 }}">Usos do cupom</label>
-              <input id="usos-{{ forloop.counter0 }}" name="usos-{{ forloop.counter0 }}" value="{{ item.usos }}" inputmode="numeric" size="4">
-              <label class="apoio kit-ilimitado"><input type="checkbox" name="ilimitado-{{ forloop.counter0 }}" value="1"{% if item.ilimitado %} checked{% endif %}> Ilimitado</label>
+              {# Quantidade 0 ou vazia = ilimitado, sem caixa de marcar (pedido do usuário, 29/12/2026). #}
+              <div class="rotulo-campo"><label for="usos-{{ forloop.counter0 }}">Quantidade</label>{% with n=forloop.counter0|stringformat:"s" %}{% ajuda "ajuda-usos-"|add:n "Quantidade" %}Quantos ingressos o cupom pode descontar. 0 ou vazio: ilimitado.{% endajuda %}{% endwith %}</div>
+              <input id="usos-{{ forloop.counter0 }}" name="usos-{{ forloop.counter0 }}" value="{% if not item.ilimitado %}{{ item.usos }}{% endif %}" inputmode="numeric" size="4" placeholder="Ilimitado">
             </div>
             {# Lista suspensa no lugar das pílulas (pedido do usuário, 29/12/2026): cabe na linha de usos e desconto. #}
             <div class="campo campo-tipo-desconto">
@@ -135,7 +135,7 @@
               <input id="valor-{{ forloop.counter0 }}" name="valor-{{ forloop.counter0 }}" value="{{ item.valor }}" inputmode="decimal" size="8">
             </div>
             {% if f.itens|length > 1 and not com_vendas %}
-            <button class="botao-secundario kit-remover" name="acao" value="remover-{{ forloop.counter0 }}" formnovalidate aria-label="Remover o cupom {{ forloop.counter }}">✕</button>
+            <button class="kit-remover" name="acao" value="remover-{{ forloop.counter0 }}" formnovalidate aria-label="Remover o cupom {{ forloop.counter }}" title="Remover o cupom {{ forloop.counter }}">{% include "icones/trash-2.html" %}</button>
             {% endif %}
           </div>
           {% if item.erro %}<p class="erro">{{ item.erro }}</p>{% endif %}

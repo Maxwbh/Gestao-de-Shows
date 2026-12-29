@@ -125,25 +125,37 @@ def previa_item(tipo, valor, inteira):
 
 
 def desconto_maximo(itens, inteira):
-    """Desconto máximo por kit com a Inteira do evento; None se não dá para calcular."""
+    """Desconto máximo por kit com a Inteira do evento; None se não dá para calcular.
+
+    Soma, em cada cupom, o desconto de um uso × a quantidade. Cupom a definir ou ilimitado não entra
+    na soma e é citado pelo número: 'R$ 250,00 + Cupom 2 (a definir)'."""
     if inteira is None:
         return None
-    total, pendente, ilimitado = Decimal("0"), False, False
-    for tipo, valor, usos in itens:
+    total, fora = Decimal("0"), []
+    for n, (tipo, valor, usos) in enumerate(itens, 1):
         if tipo == "a_definir" or valor is None:
-            pendente = True
+            fora.append(f"Cupom {n} (a definir)")
             continue
         if not usos:
-            ilimitado = True
+            fora.append(f"Cupom {n} (ilimitado)")
             continue
         por_uso = min(inteira, inteira * valor / 100 if tipo == "percentual" else valor)
         total += por_uso * usos
-    texto = brl(total.quantize(Decimal("0.01")))
-    if pendente:
-        texto += " + o item a definir"
-    if ilimitado:
-        texto += " + o item ilimitado"
-    return texto
+    return " + ".join([brl(total.quantize(Decimal("0.01")))] + fora)
+
+
+def conta_maximo(itens, inteira):
+    """A conta do desconto máximo, cupom a cupom: ['Cupom 1: 100% de R$ 50,00 × 5 = R$ 250,00', ...]."""
+    if inteira is None:
+        return []
+    linhas = []
+    for n, (tipo, valor, usos) in enumerate(itens, 1):
+        if tipo == "a_definir" or valor is None or not usos:
+            continue
+        por_uso = min(inteira, inteira * valor / 100 if tipo == "percentual" else valor)
+        desc = f"{valor.normalize():f}% de {brl(inteira)}" if tipo == "percentual" else brl(por_uso)
+        linhas.append(f"Cupom {n}: {desc} × {usos} = {brl((por_uso * usos).quantize(Decimal('0.01')))}")
+    return linhas
 
 
 def composicao(kit):
@@ -233,7 +245,9 @@ def formulario_do_kit(kit):
 
 def formulario_do_post(post):
     n = min(int(post.get("n_itens", "1")) if post.get("n_itens", "1").isdecimal() else 1, 10)
-    itens = [ItemForm(usos=post.get(f"usos-{i}", "").strip(), ilimitado=post.get(f"ilimitado-{i}") == "1",
+    # Quantidade 0 ou vazia = ilimitado (pedido do usuário, 29/12/2026); "ilimitado-N" segue aceito.
+    itens = [ItemForm(usos=post.get(f"usos-{i}", "").strip(),
+                      ilimitado=post.get(f"ilimitado-{i}") == "1" or _sem_limite(post.get(f"usos-{i}", "")),
                       tipo=post.get(f"tipo-{i}", "percentual"), valor=post.get(f"valor-{i}", "").strip()) for i in range(n)]
     # "Segue a venda do evento" descarta as datas que ficaram escondidas no formulário (MS-UX11).
     datas_proprias = post.get("venda") != "evento"
@@ -244,6 +258,11 @@ def formulario_do_post(post):
         venda_fim=post.get("venda_fim", "") if datas_proprias else "", uso=post.get("uso", "sem_prazo"),
         uso_de=post.get("uso_de", ""), uso_ate=post.get("uso_ate", ""), itens=itens,
     )
+
+
+def _sem_limite(texto):
+    texto = texto.strip()
+    return texto == "" or (texto.isdecimal() and int(texto) == 0)
 
 
 def usar_exemplo(f, chave, evento, agora):
@@ -315,7 +334,7 @@ def validar(evento, f, agora, kit=None):
         if not item.ilimitado:
             usos = int(item.usos) if item.usos.isdecimal() else 0
             if usos < 1:
-                item.erro = "Informe os usos (1 ou mais) ou marque Ilimitado."
+                item.erro = "Informe a quantidade em números (0 ou vazio = ilimitado)."
         valor = None
         if item.tipo == "a_definir":
             if aberta:
@@ -371,7 +390,8 @@ def resumo_formulario(evento, f, agora):
         "preco": brl(preco) if preco is not None else "—",
         "potencial": brl(preco * quantidade) if preco is not None and quantidade else "",
         "quantidade": quantidade,
-        "maximo": desconto_maximo(itens, inteira), "inteira": brl(inteira) if inteira is not None else None,
+        "maximo": desconto_maximo(itens, inteira), "conta": conta_maximo(itens, inteira),
+        "inteira": brl(inteira) if inteira is not None else None,
         "venda": texto_venda(f),
         "uso": "Até o fim da venda de ingressos" if f.uso != "entre" else
                f"{f.uso_de or 'desde já'} a {f.uso_ate or 'o fim das vendas'}",
