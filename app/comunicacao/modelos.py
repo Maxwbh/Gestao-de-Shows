@@ -46,6 +46,10 @@ VARIAVEIS = {
     "depois": ("O que acontece depois do prazo de pagamento", "Depois desse horário, o pedido é cancelado e o kit volta à venda."),
     "pagamento": ("Confirmação do pagamento do kit, com o valor", "Pagamento confirmado: R$ 250,00 pelo Kit Família (pedido #100245)."),
     "meus_kits": ("Link de Meus kits", "https://ingressos.exemplo/meus-kits/"),
+    "primeiro_nome": ("Primeiro nome do participante (com o número, se repetir na mesma sessão)", "Ana"),
+    "total": ("Total do pedido", "R$ 120,00"),
+    "contato": ("Contato da produtora (e-mail e telefone do cadastro)",
+                "Dúvidas? Entre em contato com a produtora: contato@expressar.test · (31) 3771-0000."),
     "proximo": ("O que fazer depois que o Pix expirou",
                 "Os lugares voltaram à venda. Pelo link abaixo você põe os ingressos de novo no carrinho, se ainda houver lugares:"),
     "fim_vendas": ("Fim das vendas de ingressos", "19/03/2027 23:59"),
@@ -79,7 +83,7 @@ def _padroes():
     from incentivo.relatorio import MODELO_PRAZO
     from kits.regerar import MODELO as REGERADO
     from kits.servicos import MODELO_CUPONS, MODELO_DEFINIDO
-    from pedidos.emissao import MODELO_CONFIRMACAO
+    from pedidos.emissao import MODELO_CONFIRMACAO, MODELO_RESUMO
 
     from .agendadas import MODELO_LEMBRETE
     from .avisos import MODELOS as AVISOS
@@ -87,6 +91,7 @@ def _padroes():
 
     return {
         C.CONFIRMACAO_PEDIDO: MODELO_CONFIRMACAO,
+        C.RESUMO_PEDIDO: MODELO_RESUMO,
         C.AGUARDANDO_PAGAMENTO: MODELO_AGUARDANDO,
         C.PIX_EXPIRADO: MODELO_PIX_EXPIRADO,
         C.BOLETO_EMITIDO: {"nome": "Boleto emitido (Release 2)", "assunto": "Pedido #{pedido}: boleto",
@@ -119,12 +124,18 @@ VARIAVEIS_PROPRIAS = {
                    "- KITFAM01: ingresso Inteira gratuito · 5 usos\n- KITFAM02: 20% de desconto · 1 uso"),
         "link": ("Link do 1º cupom que já pode ser usado (ou Meus kits)", "https://ingressos.exemplo/meus-kits/"),
     },
+    C.RESUMO_PEDIDO: {
+        "link": ("Link do pedido (com login)", "https://ingressos.exemplo/pedido/100245/"),
+        "sessoes": ("Sessões do pedido por evento, com a quantidade",
+                    "Mostra de Dança\n- 24/03/2027 20:00 · 2 ingressos\n- 25/03/2027 18:00 · 1 ingresso"),
+    },
     C.PIX_EXPIRADO: {"link": ("Link do pedido (põe os ingressos de novo no carrinho)", "https://ingressos.exemplo/pedido/100245/pagamento/")},
     C.AGUARDANDO_PAGAMENTO: {"validade": ("Prazo do pagamento, com o fuso", "18/03/2027 14:20 (horário de Brasília)")},
 }
 # Sem estas o e-mail perde a razão de ser: o modelo não é salvo sem elas.
 OBRIGATORIAS = {
     C.CONFIRMACAO_PEDIDO: ["link_ingresso"],
+    C.RESUMO_PEDIDO: ["link"],
     C.CUPONS_DO_KIT: ["cupons"],
     C.AGUARDANDO_PAGAMENTO: ["link", "validade"],
     C.PIX_EXPIRADO: ["link"],
@@ -138,7 +149,9 @@ def _variavel(codigo, v):
 AGENDADA = ["nome", "evento", "data", "local", "link_ingresso", "pedido"]
 VARIAVEIS_DO_TIPO = {
     C.CONFIRMACAO_PEDIDO: ["nome", "evento", "sessao", "abertura", "local", "tipo", "codigo", "pedido", "link_ingresso", "aviso_meia",
-                           "aviso_conta", "adicionar_agenda", "carteira"],
+                           "aviso_conta", "adicionar_agenda", "carteira", "primeiro_nome",
+                           "contato"],
+    C.RESUMO_PEDIDO: ["nome", "pedido", "compra", "sessoes", "total", "link", "contato"],
     C.AGUARDANDO_PAGAMENTO: ["nome", "evento", "pedido", "link", "validade", "compra", "depois"],
     C.PIX_EXPIRADO: ["nome", "evento", "pedido", "link", "compra", "proximo"],
     C.BOLETO_EMITIDO: ["nome", "evento", "pedido", "linha_digitavel"],
@@ -162,6 +175,8 @@ VARIAVEIS_DO_TIPO = {
 }
 QUANDO = {
     C.CONFIRMACAO_PEDIDO: "A cada ingresso emitido, para o participante.",
+    C.RESUMO_PEDIDO: ("Ao comprador, depois da emissão: as sessões do pedido e o total, com o link do pedido "
+                      "(sem os ingressos de terceiros)."),
     C.AGUARDANDO_PAGAMENTO: "Quando o Pix ou o link do cartão é gerado, com o link para voltar ao pagamento.",
     C.PIX_EXPIRADO: "Quando o pedido com Pix expira sem pagamento e os lugares voltam à venda.",
     C.BOLETO_EMITIDO: "Release 2 (boleto).",

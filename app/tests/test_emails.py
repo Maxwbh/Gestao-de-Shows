@@ -113,7 +113,7 @@ class Modelos(ComAdm):
         self.assertEqual(m.assunto, "Expressar: {evento}")
         self.client.post(url, {"acao": "restaurar", "confirmar": "1"})
         m.refresh_from_db()
-        self.assertEqual(m.assunto, "Seu ingresso: {evento} · {sessao}")
+        self.assertEqual(m.assunto, "Ingresso de {primeiro_nome} · {evento} · {sessao}")
         self.assertContains(self.client.get(url), '<span class="selo">Padrão</span>', html=False)
         r = self.client.post(url, {"acao": "excluir", "confirmar": "1"}, follow=True)
         self.assertContains(r, "Modelos do sistema podem ser editados, mas não excluídos.")

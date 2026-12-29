@@ -204,7 +204,7 @@ def lembrar_usos_kit(agora=None):
 
 
 MAX_TENTATIVAS = 5
-RETOMADOS = (C.CUPONS_DO_KIT, C.AGUARDANDO_PAGAMENTO, C.PIX_EXPIRADO)
+RETOMADOS = (C.CUPONS_DO_KIT, C.AGUARDANDO_PAGAMENTO, C.PIX_EXPIRADO, C.RESUMO_PEDIDO)
 
 
 def retomar_transacionais(agora=None):
@@ -225,6 +225,10 @@ def retomar_transacionais(agora=None):
     for pk, codigo, pedido_id, chave, tentativas in list(parados):
         if codigo == C.CUPONS_DO_KIT:
             enviar_cupons(pedido_id, reenvio=chave.split(":reenvio:", 1)[1] if ":reenvio:" in chave else "")
+        elif codigo == C.RESUMO_PEDIDO:
+            from pedidos.emissao import enviar_resumo
+
+            enviar_resumo(pedido_id)
         elif codigo == C.AGUARDANDO_PAGAMENTO:
             avisar_aguardando(pedido_id)
         else:

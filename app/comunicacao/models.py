@@ -10,6 +10,7 @@ class ModeloEmail(ModeloBase):
 
     class Codigo(models.TextChoices):
         CONFIRMACAO_PEDIDO = "confirmacao_pedido", "Confirmação do pedido com ingresso"
+        RESUMO_PEDIDO = "resumo_pedido", "Resumo do pedido confirmado (comprador)"
         AGUARDANDO_PAGAMENTO = "aguardando_pagamento", "Aguardando pagamento"
         PIX_EXPIRADO = "pix_expirado", "Pix expirado"
         BOLETO_EMITIDO = "boleto_emitido", "Boleto emitido (Release 2)"

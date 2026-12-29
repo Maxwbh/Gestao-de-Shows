@@ -68,7 +68,13 @@ class CenarioDeAceite(CincoPessoas):
     def test_cada_um_recebe_so_o_proprio_ingresso(self):
         mail.outbox.clear()
         self.pagar()
-        self.assertEqual(sorted(m.to[0] for m in mail.outbox), sorted(e.lower() for _, e in PESSOAS))
+        ingressos = [m for m in mail.outbox if " confirmado · " not in m.subject]
+        self.assertEqual(sorted(m.to[0] for m in ingressos), sorted(e.lower() for _, e in PESSOAS))
+        resumo = [m for m in mail.outbox if " confirmado · " in m.subject]  # um resumo ao comprador, sem os ingressos
+        self.assertEqual(len(resumo), 1)
+        self.assertEqual(resumo[0].attachments, [])
+        for ing in self.ings:
+            self.assertNotIn(ing.codigo_curto, resumo[0].body)
         self.assertEqual(self.ings[4].participante_email, "maria.joao@email.com")
         for ing in self.ings:
             corpo = self.email_de(ing.participante_email).body
