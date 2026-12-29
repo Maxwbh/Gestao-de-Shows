@@ -1,12 +1,12 @@
 # Rodada de teste do Resumo do kit
 
-Gerado por `rodada.js` em 2026-12-29 15:15 (UTC), na base de demonstração (dados fictícios). Evento: Mostra de Dança Contemporânea Expressar, Inteira R$ 50,00, venda de ingressos fechada. Tela de 1280 px.
+Gerado por `rodada.js` em 2026-12-29 16:26 (UTC), na base de demonstração (dados fictícios). Evento: Mostra de Dança Contemporânea Expressar, Inteira R$ 50,00, venda de ingressos fechada. Tela de 1280 px.
 
 **15 de 15 cenários conferem.**
 
 | Cenário | Preenchido | Resultado |
 |---|---|---|
-| R01 Modelo Expressar: 5 × 100% + 10 × a definir | Usar o modelo Expressar<br>Preço 150,00 · Kits 30 | Confere |
+| R01 Kit Expressar: 5 × 100% + 10 × a definir | Cupom 1: 5 × 100%<br>Cupom 2: 10 × A definir<br>Preço 150,00 · Kits 30 | Confere |
 | R02 5 × 100% + 10 × 20% | Cupom 1: 5 × 100%<br>Cupom 2: 10 × 20%<br>Preço 250,00 · Kits 40 | Confere |
 | R03 Um cupom de R$ 20 × 4 | Cupom 1: 4 × R$ 20,00<br>Preço 60,00 · Kits 10 | Confere |
 | R04 100% × 5 + 10% com Quantidade vazia (ilimitado) | Cupom 1: 5 × 100%<br>Cupom 2: (vazio) × 10%<br>Preço 200,00 · Kits 20 | Confere |
@@ -22,7 +22,7 @@ Gerado por `rodada.js` em 2026-12-29 15:15 (UTC), na base de demonstração (dad
 | R14 Uso dos cupons com data de fim | Cupom 1: 1 × 100%<br>Preço 30,00 · Kits 3 | Confere |
 | R15 Uso dos cupons com início e fim | Cupom 1: 1 × 100%<br>Preço 30,00 · Kits 3 | Confere |
 
-## R01 Modelo Expressar: 5 × 100% + 10 × a definir
+## R01 Kit Expressar: 5 × 100% + 10 × a definir
 
 ![Resumo R01](R01.png)
 

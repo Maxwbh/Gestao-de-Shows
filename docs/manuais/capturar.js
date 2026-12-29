@@ -117,7 +117,12 @@ const SENHA = 'senha-demo-123';
   await f('67-confirmar-fechar-venda');
   await Promise.all([p.waitForNavigation(), p.click('.confirmacao button[value=fechar-ingressos]')]);
   await p.goto(`${base}/painel/eventos/${mostra}/painel/kits/novo/`);
-  await p.click('button[value="exemplo:expressar"]');
+  // Sem modelo pronto: os dois cupons do Kit Expressar preenchidos à mão (5 × 100% + 10 × a definir).
+  await p.fill('#nome', 'Kit Mostra de Dança Contemporânea Expressar');
+  await p.fill('#prefixo', 'MOSTRA');
+  await p.click('button[value=adicionar]'); await p.waitForLoadState();
+  await p.fill('#usos-0', '5'); await p.selectOption('#tipo-0', 'percentual'); await p.fill('#valor-0', '100');
+  await p.fill('#usos-1', '10'); await p.selectOption('#tipo-1', 'a_definir');
   await p.fill('#preco', '150,00');
   await p.fill('#quantidade', '30');
   await p.fill('#descricao', '5 ingressos gratuitos e mais 10 com desconto');

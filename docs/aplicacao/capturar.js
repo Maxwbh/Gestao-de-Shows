@@ -362,7 +362,7 @@ async function escolher(pagina, seletor, rotulo) {
   await foto('APP-126-desfazer-entrada');
   await p.click('button:has-text("Desfazer entrada")');
 
-  // Kits (K01, K02, K03): a Mostra com a venda de ingressos fechada, modelo Expressar com X a definir.
+  // Kits (K01, K02, K03): a Mostra com a venda de ingressos fechada, Kit Expressar com X a definir.
   const recital = await evento('Mostra de Dança Contemporânea Expressar');
   // Abrir e fechar vendas ficam na aba Sessões e ingressos e pedem confirmação com o efeito.
   await p.goto(`${base}/painel/eventos/${recital}/painel/vendas/`);
@@ -372,7 +372,12 @@ async function escolher(pagina, seletor, rotulo) {
     await p.click('.confirmacao button[value=fechar-ingressos]');
   }
   await p.goto(`${base}/painel/eventos/${recital}/painel/kits/novo/`);
-  await p.click('button[value="exemplo:expressar"]');
+  // Sem modelo pronto: os dois cupons do Kit Expressar preenchidos à mão (5 × 100% + 10 × a definir).
+  await p.fill('#nome', 'Kit Mostra de Dança Contemporânea Expressar');
+  await p.fill('#prefixo', 'MOSTRA');
+  await p.click('button[value=adicionar]'); await p.waitForLoadState();
+  await p.fill('#usos-0', '5'); await p.selectOption('#tipo-0', 'percentual'); await p.fill('#valor-0', '100');
+  await p.fill('#usos-1', '10'); await p.selectOption('#tipo-1', 'a_definir');
   await p.fill('#preco', '150,00');
   await p.fill('#quantidade', '30');
   await p.fill('#descricao', '5 ingressos gratuitos e mais 10 com desconto');

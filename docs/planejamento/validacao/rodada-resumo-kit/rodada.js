@@ -9,7 +9,7 @@ const saida = process.argv[3] || __dirname;
 // Cada cenário: o que preencher e, por campo do resumo, o texto esperado (exato) ou /regex/.
 // cupons: [quantidade, tipo, valor]; tipo: percentual | valor_ingresso | a_definir.
 const CENARIOS = [
-  { id: 'R01', nome: 'Modelo Expressar: 5 × 100% + 10 × a definir', modelo: 'expressar', dados: { preco: '150,00', quantidade: '30' },
+  { id: 'R01', nome: 'Kit Expressar: 5 × 100% + 10 × a definir', cupons: [['5', 'percentual', '100'], ['10', 'a_definir', '']], dados: { prefixo: 'MOSTRA', preco: '150,00', quantidade: '30' },
     esperado: { destaque: 'Gera 2 cupons por kit', composicao: /^100% \(ingresso gratuito\) × 5 usos \+ desconto a definir × 10 usos/,
       codigo: 'MOSTRA-XXXXX', preco: 'R$ 150,00', potencial: /30 kits à venda · até R\$ 4\.500,00/,
       maximo: 'Não dá para calcular: Cupom 2 sem desconto definido', conta: ['Cupom 1: 100% de R$ 50,00 × 5 = R$ 250,00', 'Cupom 2: desconto a definir × 10'],
@@ -72,8 +72,7 @@ const mostrar = v => v === null ? '(nada)' : v instanceof RegExp ? `≈ ${v.sour
   const resultados = [];
   for (const c of CENARIOS) {
     await p.goto(`${base}/painel/eventos/${evento}/painel/kits/novo/`);
-    if (c.modelo) { await p.click(`button[value="exemplo:${c.modelo}"]`); await p.waitForLoadState(); }
-    else {
+    {
       for (let i = 1; i < c.cupons.length; i++) { await p.click('button[value=adicionar]'); await p.waitForLoadState(); }
       for (const [i, [q, t, v]] of c.cupons.entries()) {
         await p.selectOption(`#tipo-${i}`, t);
@@ -81,8 +80,8 @@ const mostrar = v => v === null ? '(nada)' : v instanceof RegExp ? `≈ ${v.sour
         if (t !== 'a_definir') await p.fill(`#valor-${i}`, v);
       }
     }
-    if (!c.modelo) await p.fill('#nome', `Kit rodada ${c.id}`);
-    if (c.dados.prefixo !== undefined) await p.fill('#prefixo', c.dados.prefixo); else if (!c.modelo) await p.fill('#prefixo', 'RODADA');
+    await p.fill('#nome', `Kit rodada ${c.id}`);
+    await p.fill('#prefixo', c.dados.prefixo !== undefined ? c.dados.prefixo : 'RODADA');
     await p.fill('#preco', c.dados.preco); await p.fill('#quantidade', c.dados.quantidade);
     if (c.venda) { await p.check('input[name=venda][value=datas]');
       await p.fill('#venda_inicio', c.venda[0]); await p.fill('#venda_fim', c.venda[1]); }
@@ -113,7 +112,7 @@ const mostrar = v => v === null ? '(nada)' : v instanceof RegExp ? `≈ ${v.sour
     `Evento: Mostra de Dança Contemporânea Expressar, Inteira R$ 50,00, venda de ingressos fechada. Tela de 1280 px.\n\n**${ok} de ${resultados.length} cenários conferem.**\n\n`;
   md += '| Cenário | Preenchido | Resultado |\n|---|---|---|\n';
   for (const r of resultados) {
-    const pre = r.modelo ? 'Usar o modelo Expressar' : r.cupons.map(([q, t, v], i) => `Cupom ${i + 1}: ${q === '' ? '(vazio)' : q} × ${t === 'a_definir' ? 'A definir' : (t === 'percentual' ? `${v || '(vazio)'}%` : `R$ ${v}`)}`).join('<br>');
+    const pre = r.cupons.map(([q, t, v], i) => `Cupom ${i + 1}: ${q === '' ? '(vazio)' : q} × ${t === 'a_definir' ? 'A definir' : (t === 'percentual' ? `${v || '(vazio)'}%` : `R$ ${v}`)}`).join('<br>');
     md += `| ${r.id} ${r.nome} | ${pre}<br>Preço ${r.dados.preco || '(vazio)'} · Kits ${r.dados.quantidade || '(vazio)'} | ${r.linhas.every(l => l.ok) ? 'Confere' : '**Diverge**'} |\n`;
   }
   for (const r of resultados) {

@@ -133,9 +133,9 @@ class Cadastro(ComKits):
         f.uso = "sem_prazo"
         self.assertEqual(sv.texto_uso(f), "Até o fim da venda de ingressos")
 
-    def test_modelo_expressar_e_desconto_a_definir_so_com_ingressos_fechados(self):
-        r = self.client.post(self.url("kit_novo"), {**FORM, "nome": "", "acao": "exemplo:expressar"})
-        self.assertContains(r, "Gera 2 cupons por kit")
+    def test_desconto_a_definir_so_com_ingressos_fechados(self):
+        # Sem modelos prontos (pedido do usuário, 29/12/2026): o produtor monta todos os cupons.
+        self.assertNotContains(self.client.get(self.url("kit_novo")), "exemplo:")
         # Venda de ingressos aberta: o X vira % a informar.
         r = self.client.post(self.url("kit_novo"), {**FORM, "tipo-1": "a_definir", "valor-1": "", "acao": "revisar"})
         self.assertContains(r, "Desconto a definir: a venda de ingressos deste evento já está aberta; informe o %.")

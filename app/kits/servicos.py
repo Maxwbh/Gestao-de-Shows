@@ -38,12 +38,6 @@ log = logging.getLogger(__name__)
 
 TIPOS = {"percentual": "%", "valor_ingresso": "R$", "a_definir": "A definir"}
 PAGOS = [Pedido.Situacao.CONFIRMADO, Pedido.Situacao.PARCIALMENTE_REEMBOLSADO]
-EXEMPLOS = {
-    "expressar": ("Usar o modelo Expressar (100% × 5 usos + X% × 10 usos)", [("5", "percentual", "100"), ("10", "a_definir", "")]),
-    "extra": ("100% × 5 + 10% ilimitado", [("5", "percentual", "100"), ("", "percentual", "10")]),
-    "valor": ("R$ 20 × 4 usos", [("4", "valor_ingresso", "20,00")]),
-    "dois": ("100% × 2 usos", [("2", "percentual", "100")]),
-}
 MODELO_CUPONS = {
     "nome": "Cupons do kit",
     "assunto": "{evento}: seus cupons do {kit}",
@@ -295,16 +289,6 @@ def formulario_do_post(post):
 def _sem_limite(texto):
     texto = texto.strip()
     return texto == "" or (texto.isdecimal() and int(texto) == 0)
-
-
-def usar_exemplo(f, chave, evento, agora):
-    _, itens = EXEMPLOS[chave]
-    aberta = venda_ingressos_aberta(evento, agora)
-    f.itens = [ItemForm(usos=u, ilimitado=not u, tipo="percentual" if (t == "a_definir" and aberta) else t, valor=v)
-               for u, t, v in itens]
-    if chave == "expressar" and not f.nome:
-        f.nome, f.prefixo = f"Kit {evento.nome}"[:120], (normalizar(evento.nome).replace(" ", "")[:6] or "KIT").upper()
-    return f
 
 
 @dataclass

@@ -105,8 +105,6 @@ def editar(request, pk, kit=None):
             f.itens.append(sv.ItemForm())
         elif acao == "remover" and alvo is not None and len(f.itens) > 1:
             f.itens.pop(min(alvo, len(f.itens) - 1))
-        elif acao.startswith("exemplo:") and acao[8:] in sv.EXEMPLOS:
-            sv.usar_exemplo(f, acao[8:], evento, agora)
         elif acao in ("revisar", "salvar"):
             valido, erros = sv.validar(evento, f, agora, kit)
             if valido and acao == "salvar":
@@ -132,7 +130,7 @@ def editar(request, pk, kit=None):
     topo.pop("sessoes")
     return render(request, "kits/form.html", {
         **topo, "kit": kit, "f": f, "erros": erros, "revisao": revisao, "resumo": resumo, "com_vendas": com_vendas,
-        "exemplos": [(k, v[0]) for k, v in sv.EXEMPLOS.items()], "tipos": sv.TIPOS,
+        "tipos": sv.TIPOS,
         "vendas": sv.vendas(kit) if kit else [], "sessoes_evento": topo["ocupacao_todas"],
     })
 

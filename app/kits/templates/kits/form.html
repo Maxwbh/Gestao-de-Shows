@@ -105,13 +105,6 @@
 
       <section class="cartao-secao">
         <h2 class="rotulo-campo">2. Cupons {% ajuda "ajuda-cupons" "Cupons" %}Cada cupom é gerado uma vez por kit vendido, com os usos indicados. Cada uso vale 1 ingresso Inteira, em qualquer sessão. Pedido não pago devolve o uso.{% endajuda %}</h2>
-        {% if not com_vendas %}
-        <p class="linha-botoes kit-exemplos">
-          {% for chave, texto in exemplos %}
-          <button class="{% if forloop.first %}botao-secundario{% else %}link{% endif %}" name="acao" value="exemplo:{{ chave }}" formnovalidate>{{ texto }}</button>
-          {% endfor %}
-        </p>
-        {% endif %}
         {% for item in f.itens %}
         <fieldset class="kit-item">
           <legend>Cupom {{ forloop.counter }}</legend>

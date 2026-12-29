@@ -389,7 +389,6 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .kit-item-campos .campo { margin: 0; }
 .kit-periodo { border: 1px solid var(--ms-linha); border-radius: 12px; padding: 10px 14px; margin: 0; display: grid; gap: 8px; }
 .kit-periodo legend { font-weight: 600; padding: 0 4px; }
-.kit-exemplos .link { font-size: .9em; }
 .kit-revisao { border-color: var(--ms-acao); }
 .rotulo { display: block; }
 .kit-ilimitado { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
