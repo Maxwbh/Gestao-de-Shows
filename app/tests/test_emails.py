@@ -256,7 +256,7 @@ class Pagamento(Pago):
             self.assertFalse(expirar_pedido(pedido.pk, depois))
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].subject, f"Pedido #{pedido.numero}: o Pix expirou")
-        self.assertIn(reverse("pagina_evento", args=[self.e.slug]), mail.outbox[0].body)
+        self.assertIn(reverse("pedidos:pagamento", args=[pedido.numero]), mail.outbox[0].body)  # põe os ingressos de novo no carrinho
         # Reserva que vence antes de gerar o Pix não manda e-mail.
         Pedido.objects.filter(comprador__email="maria@exemplo.test").exclude(pk=pedido.pk).delete()
         self.adicionar(1, 0)

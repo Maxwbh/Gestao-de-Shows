@@ -168,7 +168,7 @@ class Pagar(ComKitAVenda):
             self.client.post(url, {"acao": "pix"})
         falta = mail.outbox[-1]
         self.assertEqual(falta.subject, f"Pedido #{pedido.numero}: falta pagar")
-        self.assertIn(f"({self.kit.nome} · {self.e.nome})", falta.body)
+        self.assertIn(f"({self.kit.nome} · {self.e.nome} · R$ 250,00)", falta.body)
         self.assertIn("o kit volta à venda", falta.body)
         self.assertNotIn("lugares", falta.body)  # kit não reserva lugar
         cobranca = Cobranca.objects.get(pedido=pedido)
@@ -177,9 +177,9 @@ class Pagar(ComKitAVenda):
             processar_aviso("ev-k2", cobranca.id_externo, cobranca.valor_cobrado, {}, timezone.now())
         corpo = mail.outbox[0].body
         self.assertIn(f"Pagamento confirmado: R$ 250,00 pelo {self.kit.nome} (pedido #{pedido.numero}).", corpo)
+        self.assertNotIn("Comprar com este cupom", corpo)  # venda de ingressos ainda fechada
         for c in Cupom.objects.filter(kit_vendido__pedido=pedido):
-            self.assertIn("Comprar com este cupom: http", corpo)
-            self.assertIn(f"?cupom={c.codigo}", corpo)
+            self.assertIn(f"- {c.codigo}: ", corpo)
         self.assertIn(f"Seus kits e o saldo de cada cupom: {settings.SITE_URL}{reverse('pedidos:meus_kits')}", corpo)
         # Meus kits no celular: cada célula com o próprio rótulo, para virar cartão.
         meus = self.client.get(reverse("pedidos:meus_kits"))

@@ -30,8 +30,9 @@ MODELO_AGUARDANDO = {
 }
 MODELO_PIX_EXPIRADO = {
     "nome": "Pix expirado", "assunto": "Pedido #{pedido}: o Pix expirou",
-    "corpo": ("Olá, {nome}.\n\nO Pix do pedido #{pedido} expirou sem pagamento e os lugares voltaram à venda. "
-              "Nada foi cobrado.\n\nSe ainda quiser ir ao {evento}, faça uma nova compra: {link}\n"),
+    "corpo": ("Olá, {nome}.\n\nO Pix do pedido #{pedido} ({compra}) expirou sem confirmação do pagamento. "
+              "Nada foi cobrado.\n\n{proximo}\n{link}\n\nSe o valor saiu da sua conta, confira o pedido pelo link "
+              "antes de fazer outra compra.\n"),
 }
 MODELO_USOS_KIT = {
     "nome": "Lembrete de usos restantes do kit", "assunto": "{evento}: ainda restam usos no seu kit",
@@ -68,19 +69,49 @@ def _link_pagamento(pedido):
     return settings.SITE_URL + reverse(nome, args=[pedido.numero])
 
 
+FUSOS = {"America/Sao_Paulo": "horário de Brasília"}
+
+
+def _prazo(pedido, evento):
+    fuso = evento.fuso_horario
+    return f"{datas.exibir(pedido.pagamento_expira_em, fuso)} ({FUSOS.get(fuso, fuso)})"
+
+
+def _compra(pedido):
+    """O pedido inteiro, não só o 1º item: kit, ou ingressos por evento, e o total."""
+    from kits.servicos import brl
+    from pedidos.models import Pedido
+
+    total = f" · {brl(pedido.total)}" if pedido.total else ""
+    if pedido.tipo == Pedido.Tipo.KITS:
+        itens = list(pedido.itens.filter(tipo="kit").select_related("kit__evento").order_by("pk"))
+        nomes = itens[0].kit.nome if len(itens) == 1 else f"{len(itens)} kits"
+        eventos = list(dict.fromkeys(i.kit.evento.nome for i in itens))
+        return f"{nomes} · {' e '.join(eventos)}{total}"
+    por_evento = {}
+    for i in pedido.itens.filter(tipo="ingresso").select_related("sessao__evento_local__evento").order_by("pk"):
+        nome = i.sessao.evento.nome
+        por_evento[nome] = por_evento.get(nome, 0) + 1
+    n = sum(por_evento.values())
+    if len(por_evento) == 1:
+        eventos = next(iter(por_evento))
+    else:
+        partes = [f"{nome} ({q})" for nome, q in por_evento.items()]
+        eventos = ", ".join(partes[:-1]) + " e " + partes[-1]
+    return f"{n} ingresso{'s' if n != 1 else ''} · {eventos}{total}"
+
+
 def _compra_e_prazo(pedido, evento):
     """O que está sendo pago e o que acontece depois do prazo: kit não reserva lugar."""
     from pedidos.models import Pedido
 
     if pedido.tipo == Pedido.Tipo.KITS:
-        kits = [i.kit.nome for i in pedido.itens.filter(tipo="kit").select_related("kit").order_by("pk")]
-        nomes = kits[0] if len(kits) == 1 else f"{len(kits)} kits"
-        return {"compra": f"{nomes} · {evento.nome}",
-                "depois": "Depois desse horário, o pedido é cancelado e o kit volta à venda. Os cupons chegam por e-mail "
-                          "assim que o pagamento for confirmado."}
-    n = pedido.itens.filter(tipo="ingresso").count()
-    return {"compra": f"{n} ingresso{'s' if n != 1 else ''} · {evento.nome}",
-            "depois": "Seus lugares estão reservados até esse horário. Depois dele, voltam à venda."}
+        depois = ("Depois desse horário, o pedido é cancelado e o kit volta à venda. Os cupons chegam por e-mail "
+                  "assim que o pagamento for confirmado.")
+    else:
+        depois = "Seus lugares ficam reservados até esse horário. Depois dele, voltam à venda."
+    return {"compra": _compra(pedido),
+            "depois": depois + " Se você já pagou, confira o pedido pelo link antes de pagar de novo."}
 
 
 def avisar_aguardando(pedido_id):
@@ -91,7 +122,7 @@ def avisar_aguardando(pedido_id):
     if pedido.situacao != Pedido.Situacao.AGUARDANDO_PAGAMENTO or evento is None:
         return False
     valores = {"nome": pedido.comprador.nome or pedido.comprador.email, "evento": evento.nome, "pedido": pedido.numero,
-               "link": _link_pagamento(pedido), "validade": datas.exibir(pedido.pagamento_expira_em, evento.fuso_horario),
+               "link": _link_pagamento(pedido), "validade": _prazo(pedido, evento),
                **_compra_e_prazo(pedido, evento)}
     return _enviar(C.AGUARDANDO_PAGAMENTO, MODELO_AGUARDANDO, f"pedido:{pedido.pk}:aguardando", pedido.comprador.email,
                    valores, evento, pedido=pedido, usuario=pedido.comprador)
@@ -104,8 +135,12 @@ def avisar_pix_expirado(pedido_id):
     evento = _evento_do_pedido(pedido)
     if pedido.situacao != Pedido.Situacao.EXPIRADO or evento is None:
         return False
+    if pedido.tipo == Pedido.Tipo.KITS:
+        proximo = "O kit voltou à venda. Para tentar de novo, confira se ainda há kits disponíveis e faça um novo pedido:"
+    else:
+        proximo = "Os lugares voltaram à venda. Pelo link abaixo você põe os ingressos de novo no carrinho, se ainda houver lugares:"
     valores = {"nome": pedido.comprador.nome or pedido.comprador.email, "evento": evento.nome, "pedido": pedido.numero,
-               "link": settings.SITE_URL + reverse("pagina_evento", args=[evento.slug])}
+               "link": _link_pagamento(pedido), "compra": _compra(pedido), "proximo": proximo}
     return _enviar(C.PIX_EXPIRADO, MODELO_PIX_EXPIRADO, f"pedido:{pedido.pk}:pix_expirado", pedido.comprador.email,
                    valores, evento, pedido=pedido, usuario=pedido.comprador)
 

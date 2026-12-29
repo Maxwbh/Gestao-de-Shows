@@ -41,10 +41,13 @@ VARIAVEIS = {
     "kit": ("Nome do kit", "Kit Família"),
     "cupons": ("Cupons e usos", "- KITFAM01: 100% · 5 usos"),
     "cupons_restantes": ("Usos que ainda restam", "3"),
-    "compra": ("O que o pedido compra (ingressos ou kit, e o evento)", "Kit Família · Festival Expressar 2026"),
+    "compra": ("O que o pedido compra (ingressos por evento, ou o kit) e o total",
+               "5 ingressos · Mostra de Dança (3) e Festival Expressar 2026 (2) · R$ 120,00"),
     "depois": ("O que acontece depois do prazo de pagamento", "Depois desse horário, o pedido é cancelado e o kit volta à venda."),
     "pagamento": ("Confirmação do pagamento do kit, com o valor", "Pagamento confirmado: R$ 250,00 pelo Kit Família (pedido #100245)."),
     "meus_kits": ("Link de Meus kits", "https://ingressos.exemplo/meus-kits/"),
+    "proximo": ("O que fazer depois que o Pix expirou",
+                "Os lugares voltaram à venda. Pelo link abaixo você põe os ingressos de novo no carrinho, se ainda houver lugares:"),
     "fim_vendas": ("Fim das vendas de ingressos", "19/03/2027 23:59"),
     "desconto": ("Desconto definido", "30%"),
     "motivo": ("Motivo informado pela produtora", "Reforma no palco do teatro."),
@@ -107,12 +110,37 @@ def _padroes():
     }
 
 
+# Mesma variável com outro sentido em um e-mail: descrição e exemplo próprios (prévia do painel).
+VARIAVEIS_PROPRIAS = {
+    C.CUPONS_DO_KIT: {
+        "abertura": ("Situação da venda de ingressos (aberta, ou quando abre)",
+                     "A venda de ingressos abre em 01/03/2027 10:00. Avisaremos por e-mail quando você puder usar os cupons."),
+        "cupons": ("Cada cupom com desconto, saldo e o link de compra (só quando já pode ser usado)",
+                   "- KITFAM01: ingresso Inteira gratuito · 5 usos\n- KITFAM02: 20% de desconto · 1 uso"),
+        "link": ("Link do 1º cupom que já pode ser usado (ou Meus kits)", "https://ingressos.exemplo/meus-kits/"),
+    },
+    C.PIX_EXPIRADO: {"link": ("Link do pedido (põe os ingressos de novo no carrinho)", "https://ingressos.exemplo/pedido/100245/pagamento/")},
+    C.AGUARDANDO_PAGAMENTO: {"validade": ("Prazo do pagamento, com o fuso", "18/03/2027 14:20 (horário de Brasília)")},
+}
+# Sem estas o e-mail perde a razão de ser: o modelo não é salvo sem elas.
+OBRIGATORIAS = {
+    C.CONFIRMACAO_PEDIDO: ["link_ingresso"],
+    C.CUPONS_DO_KIT: ["cupons"],
+    C.AGUARDANDO_PAGAMENTO: ["link", "validade"],
+    C.PIX_EXPIRADO: ["link"],
+}
+
+
+def _variavel(codigo, v):
+    return VARIAVEIS_PROPRIAS.get(codigo, {}).get(v) or VARIAVEIS[v]
+
+
 AGENDADA = ["nome", "evento", "data", "local", "link_ingresso", "pedido"]
 VARIAVEIS_DO_TIPO = {
     C.CONFIRMACAO_PEDIDO: ["nome", "evento", "sessao", "abertura", "local", "tipo", "codigo", "pedido", "link_ingresso", "aviso_meia",
                            "aviso_conta", "adicionar_agenda", "carteira"],
     C.AGUARDANDO_PAGAMENTO: ["nome", "evento", "pedido", "link", "validade", "compra", "depois"],
-    C.PIX_EXPIRADO: ["nome", "evento", "pedido", "link"],
+    C.PIX_EXPIRADO: ["nome", "evento", "pedido", "link", "compra", "proximo"],
     C.BOLETO_EMITIDO: ["nome", "evento", "pedido", "linha_digitavel"],
     C.LEMBRETE_EVENTO: AGENDADA,
     C.EVENTO_ADIADO: ["nome", "evento", "motivo", "sessoes", "prazo", "link"],
@@ -173,7 +201,7 @@ def garantir_todos():
 
 def variaveis(modelo_ou_codigo):
     codigo = getattr(modelo_ou_codigo, "codigo", modelo_ou_codigo)
-    return [(v, *VARIAVEIS[v]) for v in VARIAVEIS_DO_TIPO[codigo]]
+    return [(v, *_variavel(codigo, v)) for v in VARIAVEIS_DO_TIPO[codigo]]
 
 
 def desconhecidas(codigo, *textos):
@@ -207,7 +235,7 @@ def preencher(texto, valores):
 
 
 def exemplo(codigo):
-    return {v: VARIAVEIS[v][1] for v in VARIAVEIS_DO_TIPO[codigo]}
+    return {v: _variavel(codigo, v)[1] for v in VARIAVEIS_DO_TIPO[codigo]}
 
 
 def validar(codigo, nome, assunto, corpo):
@@ -227,6 +255,11 @@ def validar(codigo, nome, assunto, corpo):
 
 def salvar(modelo, nome, assunto, corpo, usuario):
     erros = validar(modelo.codigo, nome, assunto, corpo)
+    # Só ao salvar (o e-mail de teste de um rascunho pode sair sem elas).
+    faltam = [v for v in OBRIGATORIAS.get(modelo.codigo, []) if "{" + v + "}" not in f"{assunto or ''}{corpo or ''}"]
+    if faltam and not erros.get("corpo"):
+        erros["obrigatorias"] = ("Este e-mail precisa de " + ", ".join("{" + v + "}" for v in faltam)
+                                 + ": sem isso quem recebe não tem como seguir. Inclua no texto.")
     if erros:
         return erros
     antes = {"assunto": modelo.assunto, "corpo": modelo.corpo}

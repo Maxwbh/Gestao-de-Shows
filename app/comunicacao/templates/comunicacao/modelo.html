@@ -34,6 +34,7 @@
   {% csrf_token %}
   <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
   {% if erros.variaveis %}<p class="erro" role="alert">{{ erros.variaveis }}</p>{% endif %}
+  {% if erros.obrigatorias %}<p class="erro" role="alert">{{ erros.obrigatorias }}</p>{% endif %}
   {% if not modelo.sistema %}
   <div class="campo"><label for="nome">Nome do modelo *</label>
     <input id="nome" name="nome" value="{{ nome }}" maxlength="120" {% if erros.nome %}aria-invalid="true"{% endif %}>
@@ -43,7 +44,7 @@
     <input id="assunto" name="assunto" value="{{ assunto }}" maxlength="200" {% if erros.assunto %}aria-invalid="true"{% endif %}>
     {% if erros.assunto %}<p class="erro">{{ erros.assunto }}</p>{% endif %}</div>
   <div class="campo"><label for="corpo">Texto *</label>
-    <textarea id="corpo" name="corpo" rows="14" {% if erros.corpo or erros.variaveis %}aria-invalid="true"{% endif %}>{{ corpo }}</textarea>
+    <textarea id="corpo" name="corpo" rows="14" {% if erros.corpo or erros.variaveis or erros.obrigatorias %}aria-invalid="true"{% endif %}>{{ corpo }}</textarea>
     {% if erros.corpo %}<p class="erro">{{ erros.corpo }}</p>{% else %}<small class="apoio">Texto simples. Use as variáveis entre chaves, como {nome}.</small>{% endif %}</div>
   {% if not modelo.sistema %}
   <div class="campo campo-situacao">
