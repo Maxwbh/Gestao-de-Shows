@@ -202,9 +202,12 @@ async function escolher(pagina, seletor, rotulo) {
   const nomes = c.locator('input[name^=nome-]');
   const emails = c.locator('input[name^=email-]');
   // Erro: resumo no alto aponta o ingresso e o campo; o que foi digitado continua na tela.
+  // Com algum ingresso vazio o botão leva até ele; com todos preenchidos, envia e o servidor confere o e-mail.
   await nomes.nth(1).fill('João Lima');
   await emails.nth(1).fill('joao@');
-  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await nomes.nth(2).fill('Ana Clara Souza');
+  await emails.nth(2).fill('anaclara@exemplo.test');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await tela('APP-24-participantes-erro');
   await nomes.nth(1).fill('João Lima');
   await emails.nth(1).fill('joao@exemplo.test');
@@ -212,14 +215,14 @@ async function escolher(pagina, seletor, rotulo) {
   await emails.nth(2).fill('anaclara@exemplo.test');
   await c.check('input[name^=politica-]');
   await tela('APP-24-participantes');
-  await c.click('button[value=pagar]');
+  await c.click('button[value=pagar] >> visible=true');
   await tela('APP-25-pagamento');
   // Cartão pelo link do C6 (HU-054): parcelas com o total e o acréscimo antes de pagar.
   await c.check('input[name=meio][value=cartao]');
   await c.selectOption('select[name=parcelas]', '7');
   await tela('APP-66-pagamento-cartao');
   await c.check('input[name=meio][value=pix]');
-  await c.click('button[value=pagar]');
+  await c.click('button[value=pagar] >> visible=true');
   await tela('APP-26-pix');
   await c.click('button[value=simular]');
   await tela('APP-27-compra-confirmada');
@@ -244,12 +247,12 @@ async function escolher(pagina, seletor, rotulo) {
   await tela('APP-23-celular-carrinho-cupom');
   await c.click('button[value=continuar]');
   await c.check('input[name^=politica-]');
-  await c.click('button[value=pagar]');
+  await c.click('button[value=pagar] >> visible=true');
   await c.check('input[name=meio][value=cartao]');
   await c.selectOption('select[name=parcelas]', '3');
   await tela('APP-66-celular-pagamento-cartao');
   await c.check('input[name=meio][value=pix]');
-  await c.click('button[value=pagar]');
+  await c.click('button[value=pagar] >> visible=true');
   await tela('APP-29-celular-pix');
   await c.goto(base + '/meus-ingressos/');
   await tela('APP-28-celular-meus-ingressos');
@@ -262,10 +265,10 @@ async function escolher(pagina, seletor, rotulo) {
   await c.click('.quadro-compra button.botao-largo');
   await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
   await c.check('input[name^=politica-]');
-  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await c.check('input[name=meio][value=cartao]');
   await c.selectOption('select[name=parcelas]', '8');
-  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await tela('APP-67-cartao-retorno');
   await c.click('button[value=simular]');
   await c.setViewportSize({ width: 360, height: 800 });
@@ -415,7 +418,7 @@ async function escolher(pagina, seletor, rotulo) {
   await tela('APP-58-comprar-kit');
   await c.click('button[value=continuar]');
   await c.check('input[name=meio][value=pix]');
-  await c.click('button[value=pagar]');
+  await c.click('button[value=pagar] >> visible=true');
   await tela('APP-59-kit-pix');
   await c.click('button[value=simular]');
   await tela('APP-60-kit-pago');
@@ -431,7 +434,7 @@ async function escolher(pagina, seletor, rotulo) {
   await c.check('input[name=meio][value=pix_auto]');
   await c.selectOption('select[name=parcelas_pa]', '3');
   await tela('APP-121-kit-pix-automatico');
-  await c.click('button[value=pagar]');
+  await c.click('button[value=pagar] >> visible=true');
   await tela('APP-122-kit-pix-automatico-qr');
   await c.click('button[value=simular]');
   await tela('APP-123-kit-pix-automatico-pago');
@@ -454,7 +457,7 @@ async function escolher(pagina, seletor, rotulo) {
   await c.click('.quadro-compra button.botao-largo');
   await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
   await c.check('input[name^=politica-]');
-  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await tela('APP-64-confirmar-ingresso-gratuito');
 
 
@@ -670,7 +673,7 @@ async function escolher(pagina, seletor, rotulo) {
   await c.locator('input[name^=nome-]').nth(1).fill('Maria Souza');
   await c.locator('input[name^=email-]').nth(1).fill('Maria@Exemplo.test');
   await c.check('input[name^=politica-]');
-  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await tela('APP-116-mesma-pessoa-duas-vezes');
   await Promise.all([c.waitForNavigation(), c.click('button[value=voltar]')]);
 

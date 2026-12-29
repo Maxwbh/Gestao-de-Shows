@@ -136,18 +136,37 @@ def _numeros(grupo):
     return n[0] if len(n) == 1 else f"{', '.join(n[:-1])} e {n[-1]}"
 
 
-def repetidos(valores_em_ordem):
+def ordenar(itens):
+    """Ingressos na ordem da tela de participantes: por evento (pela 1ª sessão
+    dele), depois por sessão. É a ordem dos números "Ingresso 1, 2…" (B05)."""
+    itens = list(itens)
+    primeira = {}
+    for i in itens:
+        ev = i.sessao.evento_local.evento_id
+        primeira[ev] = min(primeira.get(ev, i.sessao.inicio), i.sessao.inicio)
+    return sorted(itens, key=lambda i: (
+        primeira[i.sessao.evento_local.evento_id], i.sessao.evento_local.evento_id, i.sessao.inicio, i.sessao_id, i.pk))
+
+
+def repetidos(valores_em_ordem, sessoes=None):
     """Recebe [(nome, email)] na ordem dos ingressos. Devolve (mesmo e-mail, mesmo nome e e-mail):
-    listas de grupos de números de ingresso (1, 2, ...) com 2 ou mais."""
-    por_email, por_pessoa = {}, {}
-    for n, (nome, email) in enumerate(valores_em_ordem, 1):
+    listas de grupos de números de ingresso (1, 2, ...) com 2 ou mais.
+
+    Com ``sessoes`` (a sessão de cada ingresso), mesmo nome e e-mail só conta na
+    mesma sessão: a mesma pessoa em outra sessão ou evento é o esperado
+    ("Usar dados de outra sessão"), e não pede confirmação. Mesmo e-mail só
+    avisa quando os nomes diferem (criança com o e-mail do responsável)."""
+    sessoes = sessoes or [None] * len(valores_em_ordem)
+    por_email, nomes, por_pessoa = {}, {}, {}
+    for n, ((nome, email), sessao) in enumerate(zip(valores_em_ordem, sessoes, strict=True), 1):
         if not email:
             continue
+        nome = sem_acento(" ".join(nome.split()))
         por_email.setdefault(email, []).append(n)
-        por_pessoa.setdefault((sem_acento(" ".join(nome.split())), email), []).append(n)
+        nomes.setdefault(email, set()).add(nome)
+        por_pessoa.setdefault((nome, email, sessao), []).append(n)
     iguais = [g for g in por_pessoa.values() if len(g) > 1]
-    em_iguais = {n for g in iguais for n in g}
-    mesmo_email = [g for g in por_email.values() if len(g) > 1 and not set(g) <= em_iguais]
+    mesmo_email = [g for email, g in por_email.items() if len(g) > 1 and len(nomes[email]) > 1]
     return mesmo_email, iguais
 
 

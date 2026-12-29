@@ -211,6 +211,42 @@ def _linhas(pedido):
     ).prefetch_related("usos_cupom__cupom").order_by("pk"))
 
 
+MESES = "JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ".split()
+
+
+def _grupos(linhas):
+    """Ingressos por evento e por sessão, na ordem das datas (B05).
+
+    Numera cada linha (``linha.numero``) nessa ordem e devolve
+    [{evento, local, dia, mes, ano, sessoes: [{sessao, linhas}], n}].
+    """
+    eventos = {}
+    for linha in linhas:  # já em pessoas.ordenar
+        ev = eventos.setdefault(linha.sessao.evento.pk, {"evento": linha.sessao.evento, "sessoes": {}})
+        ev["sessoes"].setdefault(linha.sessao.pk, {"sessao": linha.sessao, "linhas": []})["linhas"].append(linha)
+    grupos, numero = [], 0
+    for ev in eventos.values():
+        sessoes = list(ev["sessoes"].values())
+        for s in sessoes:
+            for linha in s["linhas"]:
+                numero += 1
+                linha.numero = numero
+        primeira, ultima = (timezone.localtime(x["sessao"].inicio) for x in (sessoes[0], sessoes[-1]))
+        if primeira.date() == ultima.date():
+            dia, mes = f"{primeira.day:02d}", MESES[primeira.month - 1]
+        elif (primeira.year, primeira.month) == (ultima.year, ultima.month):
+            dia, mes = f"{primeira.day:02d}–{ultima.day:02d}", MESES[primeira.month - 1]
+        else:
+            dia, mes = f"{primeira.day:02d}", f"{MESES[primeira.month - 1]}–{MESES[ultima.month - 1]}"
+        locais = {s["sessao"].local.nome for s in sessoes}
+        grupos.append({
+            "evento": ev["evento"], "dia": dia, "mes": mes, "ano": ultima.year, "sessoes": sessoes,
+            "local": locais.pop() if len(locais) == 1 else f"{len(locais)} locais",
+            "n": sum(len(s["linhas"]) for s in sessoes),
+        })
+    return grupos
+
+
 def _encerrado(request, pedido):
     """Telas da finalização com o pedido fora de reservado/aguardando."""
     if pedido.situacao == Pedido.Situacao.CONFIRMADO:
@@ -226,7 +262,7 @@ def participantes(request, numero):
         return redirect("pedidos:pagamento", numero=numero)
     if pedido.situacao != Pedido.Situacao.RESERVADO:
         return _encerrado(request, pedido)
-    linhas = _linhas(pedido)
+    linhas = pessoas.ordenar(_linhas(pedido))
     politicas = compra.politicas(pedido)
     erros = {}
     if request.method == "POST":
@@ -238,7 +274,7 @@ def participantes(request, numero):
         if not erros:
             compra.salvar_participantes(pedido, valores, [v for _, v in politicas], request.META.get("REMOTE_ADDR"), timezone.now())
             # E-mail repetido é permitido (criança com o e-mail do responsável); só avisa (HU-059).
-            mesmo_email, _iguais = pessoas.repetidos([valores[i.pk] for i in linhas])
+            mesmo_email, _iguais = pessoas.repetidos([valores[i.pk] for i in linhas], [i.sessao_id for i in linhas])
             for texto in pessoas.texto_mesmo_email(mesmo_email):
                 messages.info(request, texto)
             return redirect("pedidos:pagamento", numero=numero)
@@ -250,6 +286,7 @@ def participantes(request, numero):
         if linhas and not linhas[0].participante_nome:
             # "Usar meus dados" no primeiro ingresso (HU-051).
             linhas[0].participante_nome, linhas[0].participante_email = request.user.nome, request.user.email
+    grupos = _grupos(linhas)
     resumo_erros = []  # resumo no alto, que aponta o ingresso e o campo (padrão GOV.UK)
     for n, linha in enumerate(linhas, 1):
         linha.erro_nome, linha.erro_email = erros.get(f"nome-{linha.pk}"), erros.get(f"email-{linha.pk}")
@@ -262,8 +299,8 @@ def participantes(request, numero):
     politicas = [(e, v, v.pk in marcadas, erros.get(f"politica-{v.pk}")) for e, v in politicas]
     resumo_erros += [(f"politica-{v.pk}", f"Marque o aceite da política de {e.nome}") for e, v, _m, erro in politicas if erro]
     return render(request, "pedidos/participantes.html", {
-        "pedido": pedido, "linhas": linhas, "politicas": politicas, "erros": erros, "resumo_erros": resumo_erros,
-        "passo": 2, "passos": _passos(pedido),
+        "pedido": pedido, "linhas": linhas, "grupos": grupos, "politicas": politicas, "erros": erros,
+        "resumo_erros": resumo_erros, "passo": 2, "passos": _passos(pedido),
     })
 
 

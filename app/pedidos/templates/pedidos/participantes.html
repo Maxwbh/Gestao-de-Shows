@@ -12,33 +12,64 @@
   <p class="apoio">Os outros dados continuam preenchidos.</p>
 </div>
 {% endif %}
-<form method="post" novalidate>
+<form method="post" novalidate class="form-participantes" data-participantes>
   {% csrf_token %}
   <div class="compra-grade">
     <div>
-      <p class="apoio">Cada participante recebe o próprio ingresso no e-mail informado. O CPF do ingresso é o da sua conta.</p>
-      {% for i in linhas %}
-      <fieldset class="cartao participante">
-        <legend>Ingresso {{ forloop.counter }} · {{ i.tipo_entrada.nome }} · {{ i.sessao.inicio|date:"d/m/Y H:i" }}</legend>
-        <p class="apoio">{{ i.sessao.evento.nome }} · {{ i.tipo_ingresso.nome }}</p>
-        {% if forloop.first %}<p class="selo selo-info participante-conta">Dados da sua conta · altere se outra pessoa usar este ingresso</p>{% endif %}
-        <div class="grade-2">
-          <div class="campo">
-            <label for="nome-{{ i.pk }}">Nome</label>
-            <input id="nome-{{ i.pk }}" name="nome-{{ i.pk }}" value="{{ i.participante_nome }}" autocomplete="{% if forloop.first %}name{% else %}off{% endif %}" required
-                   {% if i.erro_nome %}aria-invalid="true" aria-describedby="nome-{{ i.pk }}-erro"{% endif %}>
-            {% if i.erro_nome %}<p class="erro" id="nome-{{ i.pk }}-erro">{{ i.erro_nome }}</p>{% endif %}
+      <p class="apoio">Cada participante recebe o próprio ingresso no e-mail informado.</p>
+      <details class="part-cpf"><summary>Qual CPF aparece no ingresso?</summary><p>O CPF da sua conta, a de quem faz a compra.</p></details>
+
+      <div class="part-eventos"{% if grupos|length > 1 %} data-carrossel{% endif %}>
+        {% if grupos|length > 1 %}
+        {# Carrossel de eventos (só com JS e 2 ou mais eventos). Sem JS, os eventos ficam um abaixo do outro. #}
+        <div class="part-nav" hidden>
+          <div class="part-nav-grupo">
+            <button type="button" class="part-seta" data-ir="-1" aria-label="Evento anterior">{% include "icones/chevron-left.html" %}</button>
+            {% for g in grupos %}<button type="button" class="part-ponto" data-ponto="{{ forloop.counter0 }}" aria-label="{{ g.evento.nome }}"><span></span></button>{% endfor %}
+            <button type="button" class="part-seta" data-ir="1" aria-label="Próximo evento">{% include "icones/chevron-right.html" %}</button>
           </div>
-          <div class="campo">
-            <label for="email-{{ i.pk }}">E-mail</label>
-            <input id="email-{{ i.pk }}" name="email-{{ i.pk }}" type="email" value="{{ i.participante_email }}" autocomplete="{% if forloop.first %}email{% else %}off{% endif %}" required
-                   {% if i.erro_email %}aria-invalid="true" aria-describedby="email-{{ i.pk }}-erro"{% endif %}>
-            {% if i.erro_email %}<p class="erro" id="email-{{ i.pk }}-erro">{{ i.erro_email }}</p>{% endif %}
-          </div>
+          <small class="part-posicao" aria-live="polite"></small>
+          <small class="part-progresso" role="status"></small>
         </div>
-        {% if i.tipo_entrada.eh_meia_entrada %}<p class="aviso aviso-warning">Meia-entrada: leve o documento que comprove o direito no dia do evento{% if i.tipo_entrada.documentos_aceitos %} ({{ i.tipo_entrada.documentos_aceitos }}){% endif %}.</p>{% endif %}
-      </fieldset>
-      {% endfor %}
+        {% endif %}
+        {% for g in grupos %}
+        <section class="part-evento" data-evento="{{ forloop.counter0 }}" aria-labelledby="evento-{{ forloop.counter }}-titulo">
+          <div class="part-bilhete">
+            <p class="part-data" aria-hidden="true"><b>{{ g.dia }}</b>{{ g.mes }}<br>{{ g.ano }}</p>
+            <div>
+              <h2 id="evento-{{ forloop.counter }}-titulo">{{ g.evento.nome }}</h2>
+              <p>{{ g.local }} · {{ g.sessoes|length }} sess{{ g.sessoes|length|pluralize:"ão,ões" }} · {{ g.n }} ingresso{{ g.n|pluralize }}</p>
+            </div>
+          </div>
+          {% for s in g.sessoes %}
+          <h3 class="part-sessao">{{ s.sessao.inicio|date:"d/m/Y H:i" }} <small>{{ s.linhas|length }} ingresso{{ s.linhas|length|pluralize }}</small></h3>
+          {% for i in s.linhas %}
+          <fieldset class="cartao participante" data-sessao="{{ s.sessao.pk }}" data-item="{{ i.pk }}">
+            <legend>Ingresso {{ i.numero }} <span class="selo-entrada{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" title="{{ i.tipo_entrada.nome }}" aria-hidden="true">{{ i.tipo_entrada.selo }}</span><span class="oculto"> · {{ i.tipo_entrada.nome }}</span></legend>
+            <p class="apoio part-tipo">{{ i.tipo_ingresso.nome }}</p>
+            {% if i.numero == 1 %}<p class="selo selo-info participante-conta">Dados da sua conta · altere se outra pessoa usar este ingresso</p>{% endif %}
+            <button type="button" class="link part-reusar" aria-haspopup="dialog" hidden>Usar dados de outra sessão</button>
+            <div class="grade-2">
+              <div class="campo">
+                <label for="nome-{{ i.pk }}">Nome</label>
+                <input id="nome-{{ i.pk }}" name="nome-{{ i.pk }}" value="{{ i.participante_nome }}" autocomplete="{% if i.numero == 1 %}name{% else %}off{% endif %}" required
+                       {% if i.erro_nome %}aria-invalid="true" aria-describedby="nome-{{ i.pk }}-erro"{% endif %}>
+                {% if i.erro_nome %}<p class="erro" id="nome-{{ i.pk }}-erro">{{ i.erro_nome }}</p>{% endif %}
+              </div>
+              <div class="campo">
+                <label for="email-{{ i.pk }}">E-mail</label>
+                <input id="email-{{ i.pk }}" name="email-{{ i.pk }}" type="email" value="{{ i.participante_email }}" autocomplete="{% if i.numero == 1 %}email{% else %}off{% endif %}" required
+                       {% if i.erro_email %}aria-invalid="true" aria-describedby="email-{{ i.pk }}-erro"{% endif %}>
+                {% if i.erro_email %}<p class="erro" id="email-{{ i.pk }}-erro">{{ i.erro_email }}</p>{% endif %}
+              </div>
+            </div>
+            {% if i.tipo_entrada.eh_meia_entrada %}<p class="aviso aviso-warning">{{ i.tipo_entrada.nome }}: leve o documento que comprove o direito no dia do evento{% if i.tipo_entrada.documentos_aceitos %} ({{ i.tipo_entrada.documentos_aceitos }}){% endif %}.</p>{% endif %}
+          </fieldset>
+          {% endfor %}
+          {% endfor %}
+        </section>
+        {% endfor %}
+      </div>
 
       {% for evento, versao, marcada, erro in politicas %}
       <section class="cartao" aria-labelledby="pol-{{ versao.pk }}-titulo">
@@ -61,21 +92,49 @@
       </section>
       {% endif %}
 
-      {# Ação principal depois do aceite, na ordem de leitura e de teclado; no celular, junto ao total. #}
+      {# Ação principal depois do aceite, na ordem de leitura e de teclado. #}
       <div class="cartao acao-final">
         <p class="acao-final-total"><span>Total</span> <strong>R$ {{ pedido.total|floatformat:"2g" }}</strong></p>
-        <button class="botao" name="acao" value="pagar">{% if pedido.total %}Ir para pagamento{% else %}Ir para confirmação{% endif %}</button>
+        <button class="botao" name="acao" value="pagar" data-principal>{% if pedido.total %}Ir para pagamento{% else %}Ir para confirmação{% endif %}</button>
         <button class="botao-secundario" name="acao" value="voltar" formnovalidate>Voltar ao carrinho</button>
         <p class="apoio">Voltar desfaz a reserva; os ingressos continuam no carrinho.</p>
       </div>
     </div>
-    <aside class="cartao resumo-lateral resumo-so-leitura" aria-label="Resumo do pedido">
-      <h2>Total</h2>
-      <p class="total-grande">R$ {{ pedido.total|floatformat:"2g" }}</p>
-      <p class="apoio">{{ linhas|length }} ingresso{{ linhas|length|pluralize }} · pedido #{{ pedido.numero }}</p>
-      <p class="apoio">Preencha os participantes e aceite a política para continuar.</p>
+    <aside class="cartao resumo-lateral resumo-so-leitura part-resumo" aria-labelledby="part-resumo-titulo">
+      <h2 id="part-resumo-titulo">Resumo da compra</h2>
+      <div class="part-resumo-lista">
+        {% for g in grupos %}
+        <h3 class="part-resumo-evento">{{ g.evento.nome }}</h3>
+        {% for s in g.sessoes %}
+        <p class="part-resumo-sessao">{{ s.sessao.inicio|date:"d/m/Y H:i" }}</p>
+        <ul>
+          {% for i in s.linhas %}
+          <li><a href="#nome-{{ i.pk }}"><span class="selo-entrada{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" aria-hidden="true">{{ i.tipo_entrada.selo }}</span>
+            <span><span class="oculto">Ingresso {{ i.numero }}, {{ i.tipo_entrada.nome }}: </span><span data-resumo-item="{{ i.pk }}">{{ i.participante_nome|default:"Falta preencher" }}</span></span></a></li>
+          {% endfor %}
+        </ul>
+        {% endfor %}
+        {% endfor %}
+      </div>
+      <p class="part-resumo-total"><span>{{ linhas|length }} ingresso{{ linhas|length|pluralize }}</span> <strong class="total-grande">R$ {{ pedido.total|floatformat:"2g" }}</strong></p>
+      <p class="apoio">Pedido #{{ pedido.numero }}. Preencha os participantes e aceite a política para continuar.</p>
     </aside>
   </div>
+  {# Celular: total e ação sempre à vista (só com JS); o resumo abre por cima. #}
+  <div class="part-barra" hidden>
+    <button type="button" class="part-barra-total" data-abrir-resumo aria-haspopup="dialog"><small>Ver resumo</small> <strong>R$ {{ pedido.total|floatformat:"2g" }}</strong></button>
+    <button class="botao" name="acao" value="pagar" data-principal>{% if pedido.total %}Ir para pagamento{% else %}Ir para confirmação{% endif %}</button>
+  </div>
 </form>
+<dialog class="part-dialogo" id="dialogo-resumo" aria-labelledby="dialogo-resumo-titulo">
+  <div class="part-dialogo-topo"><h2 id="dialogo-resumo-titulo">Resumo da compra</h2><button type="button" class="link" data-fechar>Fechar</button></div>
+  <div class="part-dialogo-corpo"></div>
+</dialog>
+<dialog class="part-dialogo" id="dialogo-reusar" aria-labelledby="dialogo-reusar-titulo">
+  <div class="part-dialogo-topo"><h2 id="dialogo-reusar-titulo">Usar dados de outra sessão</h2><button type="button" class="link" data-fechar>Fechar</button></div>
+  <p class="apoio">Copia só o nome e o e-mail. O tipo deste ingresso continua o mesmo.</p>
+  <ul class="part-pessoas"></ul>
+</dialog>
 <script src="{% static 'compra.js' %}" defer></script>
+<script src="{% static 'participantes.js' %}" defer></script>
 {% endblock %}

@@ -409,7 +409,7 @@ class ReservaEParticipantes(Comprador):
         self.assertContains(tela, "Seus ingressos estão reservados")
         self.assertContains(tela, 'value="Maria Souza"')
         self.assertContains(tela, 'value="maria@exemplo.test"')
-        self.assertContains(tela, "Meia-entrada: leve o documento")
+        self.assertContains(tela, f"{self.meia.nome}: leve o documento")
 
     def test_nome_e_email_obrigatorios_e_politica_aceita(self):
         politica = VersaoTextoLegal.objects.create(tipo=TextoLegal.POLITICA_EVENTO, versao=1, titulo="Política do evento",

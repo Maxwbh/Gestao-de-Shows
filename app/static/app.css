@@ -1306,3 +1306,71 @@ h1.rotulo-campo, h2.rotulo-campo, h3.rotulo-campo, legend.rotulo-campo { display
 .catalogo-cores li { display: flex; gap: 10px; align-items: center; font-size: .875rem; }
 .catalogo-amostra { flex: none; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--ms-linha); }
 .catalogo-tabela { margin-top: 16px; }
+
+/* Participantes por evento e sessão (proposta do carrossel, 29/12/2026): cartão do evento,
+   selo discreto do tipo de entrada, reaproveitar dados, resumo e barra fixa no celular. */
+.part-cpf { margin: 0; }
+.part-cpf summary { color: var(--ms-acao); font-weight: 600; cursor: pointer; min-height: 32px; }
+.part-cpf p { margin: 4px 0 0; }
+.part-eventos { display: grid; gap: 12px; }
+.part-evento { display: grid; gap: 10px; }
+.part-evento + .part-evento { margin-top: 12px; }
+.part-bilhete { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 14px; color: #fff;
+  background: linear-gradient(115deg, var(--ms-marinho), #203E81); position: relative; overflow: hidden; }
+.part-bilhete::after { content: ""; position: absolute; right: -70px; bottom: -90px; width: 170px; height: 170px; border: 1px solid #ffffff25; border-radius: 50%; box-shadow: 0 0 0 16px #ffffff0a, 0 0 0 34px #ffffff08; }
+.part-bilhete h2 { color: #fff; margin: 0; font-size: 1.05rem; line-height: 1.25; }
+.part-bilhete p { margin: 4px 0 0; color: #D6E4FF; font-size: .875rem; }
+.part-data { margin: 0 !important; flex: none; text-align: center; font-size: .7rem !important; font-weight: 700; letter-spacing: .08em; color: #A8EADA !important;
+  border-right: 1px dashed #A7BEE176; padding-right: 14px; }
+.part-data b { display: block; font-size: 1.5rem; line-height: 1.1; color: #fff; white-space: nowrap; letter-spacing: 0; }
+.part-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.part-nav-grupo { display: flex; align-items: center; }
+.part-nav button { font: inherit; background: none; border: 0; min-height: 44px; min-width: 32px; display: grid; place-items: center; color: var(--ms-acao); cursor: pointer; border-radius: 8px; }
+.part-nav button:hover { background: #E5EBFA; }
+.part-seta .icone { width: 20px; height: 20px; }
+.part-ponto span { width: 8px; height: 8px; border-radius: 8px; background: #B7C4DA; }
+.part-ponto[aria-current="true"] span { width: 22px; background: var(--ms-acao); }
+.part-nav small { font-weight: 600; color: var(--ms-texto); }
+.part-progresso { margin-left: auto; }
+.part-sessao { margin: 6px 0 0; display: flex; justify-content: space-between; gap: 8px; font-size: .95rem; color: var(--ms-tinta); }
+.part-sessao small { font-weight: 500; color: var(--ms-apoio); }
+fieldset.participante legend { display: flex; align-items: center; gap: 8px; }
+.part-tipo { margin: 0 0 8px; font-size: .875rem; }
+.selo-entrada { display: inline-block; padding: 2px 7px; border-radius: 6px; background: #EAF2FA; color: #285275; font: 700 .75rem/1.3 var(--ms-font-texto); white-space: nowrap; }
+.selo-entrada.selo-inteira { background: #F0F2F6; color: #465470; }
+.part-reusar { display: block; min-height: 36px; padding: 0; margin: 0 0 6px; font-size: .9rem; font-weight: 600; }
+.part-reusar[hidden] { display: none; }
+fieldset.participante.part-completo legend::after { content: "✓"; color: var(--ms-sucesso); font-weight: 700; }
+/* Resumo da compra: na lateral (computador) e no diálogo (celular). */
+.part-resumo h2 { margin: 0; font-size: 1.1rem; }
+.part-resumo-lista { display: grid; gap: 2px; }
+.part-resumo-evento { margin: 8px 0 0; font-size: .95rem; padding: 6px 10px; border-radius: 8px; background: var(--ms-marinho); color: #fff; }
+.part-resumo-sessao { margin: 6px 0 0; font-weight: 600; font-size: .875rem; color: var(--ms-tinta); }
+.part-resumo-lista ul { list-style: none; margin: 0; padding: 0; }
+.part-resumo-lista a { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 0; border-bottom: 1px solid var(--ms-linha); color: var(--ms-texto); text-decoration: none; overflow-wrap: anywhere; }
+.part-resumo-lista a:hover { color: var(--ms-acao); }
+.part-resumo-total { margin: 8px 0 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.part-resumo-total .total-grande { margin: 0; }
+.part-barra { display: none; }
+.part-dialogo { width: min(92vw, 440px); max-height: 85dvh; padding: 16px; border: 1px solid var(--ms-linha); border-radius: 14px; color: var(--ms-texto); }
+.part-dialogo::backdrop { background: #09152A8C; }
+.part-dialogo-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: sticky; top: -16px; background: var(--ms-branco); z-index: 1; }
+.part-dialogo-topo h2 { margin: 0; font-size: 1.1rem; }
+.part-pessoas { list-style: none; margin: 8px 0 0; padding: 0; }
+.part-pessoa { font: inherit; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--ms-linha); padding: 10px 0; min-height: 44px; cursor: pointer; color: var(--ms-tinta); overflow-wrap: anywhere; }
+.part-pessoa:hover { color: var(--ms-acao); }
+.part-pessoa small { display: block; color: var(--ms-apoio); }
+@media (max-width: 720px) {
+  .form-participantes.js { padding-bottom: 84px; }
+  html:has(.form-participantes.js) { scroll-padding-bottom: 96px; }
+  .form-participantes.js .part-barra:not([hidden]) { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; gap: 16px; align-items: center;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--ms-branco); border-top: 1px solid var(--ms-linha); box-shadow: 0 -5px 20px #14234010; }
+  .part-barra-total { font: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: var(--ms-tinta); min-height: 44px; }
+  .part-barra-total small { display: block; color: var(--ms-acao); font-weight: 600; }
+  .part-barra-total strong { font-size: 1.2rem; white-space: nowrap; }
+  .part-barra .botao { flex: 1; }
+  .form-participantes.js .acao-final .botao { display: none; }
+  .part-bilhete { padding: 12px; gap: 10px; }
+  .part-data { padding-right: 10px; }
+}
+@media (max-height: 450px) { .form-participantes.js .part-barra:not([hidden]) { position: static; } .form-participantes.js { padding-bottom: 0; } }

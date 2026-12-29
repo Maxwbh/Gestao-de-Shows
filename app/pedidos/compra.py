@@ -178,7 +178,8 @@ def ler_participantes(pedido, dados):
     from django.core.validators import validate_email
 
     valores, erros = {}, {}
-    for item in pedido.itens.filter(tipo="ingresso").order_by("pk"):
+    itens = participantes.ordenar(pedido.itens.filter(tipo="ingresso").select_related("sessao__evento_local"))
+    for item in itens:
         nome = " ".join(dados.get(f"nome-{item.pk}", "").split())
         email = dados.get(f"email-{item.pk}", "").strip().lower()
         if not nome:
@@ -193,8 +194,8 @@ def ler_participantes(pedido, dados):
             except ValidationError:
                 erros[f"email-{item.pk}"] = "E-mail inválido."
         valores[item.pk] = (nome, email)
-    # Mesmo nome e e-mail em dois ingressos: provável erro de digitação; segue com a confirmação (HU-059).
-    _mesmo_email, iguais = participantes.repetidos(list(valores.values()))
+    # Mesmo nome e e-mail em dois ingressos da mesma sessão: provável erro de digitação; segue com a confirmação (HU-059).
+    _mesmo_email, iguais = participantes.repetidos(list(valores.values()), [i.sessao_id for i in itens])
     if iguais and not erros and not dados.get("confirmar-repetidos"):
         erros["repetidos"] = participantes.texto_iguais(iguais)
     for _evento, versao in politicas(pedido):

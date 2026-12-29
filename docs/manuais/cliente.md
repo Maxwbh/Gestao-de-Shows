@@ -88,6 +88,11 @@ O resumo mostra **4 de 5 ingressos com desconto**. Se você remover o desconto d
 
 Cada ingresso pede o **nome e o e-mail de quem vai** ao evento. O primeiro vem com os seus dados. Cada pessoa recebe o próprio ingresso por e-mail.
 
+Os ingressos aparecem por evento e por sessão (data e horário), com um selo discreto do tipo: `Inteira`, `Meia`, `60+`, `PCD`. Com ingressos de 2 ou mais eventos, passe de um evento a outro pelas setas, pelos pontos ou deslizando o dedo no cartão do evento.
+
+- **Mesma pessoa em outra sessão ou evento:** em `Usar dados de outra sessão`, escolha a pessoa já preenchida. Só o nome e o e-mail são copiados; o tipo do ingresso continua o mesmo.
+- **No celular,** o total e o botão principal ficam sempre no rodapé. `Ver resumo` mostra todos os ingressos; tocar num deles leva ao campo. Enquanto faltar alguém, o botão diz qual ingresso preencher (`Preencher ingresso 3`, `Ir ao próximo evento`).
+
 Leia e aceite a política do evento e clique em `Ir para pagamento`.
 
 ![Participantes](../imagens/aplicacao/APP-24-participantes.png)

@@ -1,0 +1,173 @@
+// Participantes (B05): carrossel de eventos, progresso, "Usar dados de outra sessão",
+// botão principal que leva ao próximo ingresso vazio e resumo da compra no celular.
+// Sem JS, os eventos ficam um abaixo do outro e o formulário envia como sempre.
+(function () {
+  var form = document.querySelector("[data-participantes]");
+  if (!form) return;
+  form.classList.add("js");
+  var secoes = Array.prototype.slice.call(form.querySelectorAll(".part-evento"));
+  var fichas = Array.prototype.slice.call(form.querySelectorAll("fieldset.participante"));
+  var carrossel = form.querySelector("[data-carrossel]");
+  var nav = form.querySelector(".part-nav");
+  var atual = 0;
+
+  function campos(f) { return { nome: f.querySelector("input[id^=nome-]"), email: f.querySelector("input[id^=email-]") }; }
+  function letras(t) { return (t.match(/\p{L}/gu) || []).length; }
+  // Pendente = nome ou e-mail vazio; o formato do e-mail o servidor confere e explica.
+  function completo(f) { var c = campos(f); return letras(c.nome.value) >= 2 && c.email.value.trim() !== ""; }
+  function secaoDe(el) { return secoes.indexOf(el.closest(".part-evento")); }
+
+  function mostrar(k) {
+    if (!carrossel) return;
+    atual = (k + secoes.length) % secoes.length;
+    secoes.forEach(function (s, j) { s.hidden = j !== atual; });
+    nav.querySelectorAll("[data-ponto]").forEach(function (b, j) { b.setAttribute("aria-current", j === atual ? "true" : "false"); });
+    nav.querySelector(".part-posicao").textContent = "Evento " + (atual + 1) + " de " + secoes.length;
+    atualizar();
+  }
+
+  function pendente() {
+    // Primeiro ingresso vazio, começando pelo evento à vista.
+    var ordem = fichas.filter(function (f) { return secaoDe(f) === atual; }).concat(fichas.filter(function (f) { return secaoDe(f) !== atual; }));
+    return ordem.filter(function (f) { return !completo(f); })[0];
+  }
+
+  function outros(f) {
+    // Pessoas já preenchidas em outras sessões (sem repetir), para copiar nome e e-mail.
+    var vistas = {}, lista = [];
+    fichas.forEach(function (o) {
+      if (o.dataset.sessao === f.dataset.sessao || !completo(o)) return;
+      var c = campos(o), chave = c.nome.value.trim().toLowerCase() + "|" + c.email.value.trim().toLowerCase();
+      if (vistas[chave]) return;
+      vistas[chave] = true;
+      lista.push({ nome: c.nome.value.trim(), email: c.email.value.trim() });
+    });
+    return lista;
+  }
+
+  function atualizar() {
+    var feitos = 0;
+    fichas.forEach(function (f) {
+      var c = campos(f), ok = completo(f);
+      if (ok) feitos++;
+      f.classList.toggle("part-completo", ok);
+      f.querySelector(".part-reusar").hidden = !!(c.nome.value.trim() || c.email.value.trim()) || !outros(f).length;
+      var alvo = form.querySelector('[data-resumo-item="' + f.dataset.item + '"]');
+      if (alvo) alvo.textContent = c.nome.value.trim() || "Falta preencher";
+    });
+    var progresso = form.querySelector(".part-progresso");
+    if (progresso) progresso.textContent = feitos + "/" + fichas.length + " preenchidos";
+    var p = pendente(), texto;
+    if (!p) texto = form.dataset.textoFinal;
+    else if (carrossel && secaoDe(p) !== atual) texto = "Ir ao próximo evento";
+    else texto = "Preencher " + p.querySelector("legend").firstChild.textContent.trim().toLowerCase();
+    form.querySelectorAll("[data-principal]").forEach(function (b) { b.textContent = texto; });
+  }
+
+  function focar(f) {
+    var c = campos(f), alvo = letras(c.nome.value) >= 2 ? c.email : c.nome;
+    alvo.focus();
+  }
+
+  form.dataset.textoFinal = form.querySelector("[data-principal]").textContent.trim();
+  form.addEventListener("input", atualizar);
+  form.querySelector(".part-barra").hidden = false;
+
+  // Botão principal: enquanto faltar alguém, leva ao ingresso vazio; depois, envia.
+  form.querySelectorAll("[data-principal]").forEach(function (b) {
+    b.addEventListener("click", function (ev) {
+      var p = pendente();
+      if (!p) return;
+      ev.preventDefault();
+      if (carrossel && secaoDe(p) !== atual) {
+        mostrar(secaoDe(p));
+        carrossel.scrollIntoView({ block: "start" });
+        nav.querySelector(".part-posicao").focus();
+        return;
+      }
+      p.scrollIntoView({ block: "center" });
+      focar(p);
+    });
+  });
+
+  // Carrossel: setas, pontos, teclado e deslizar o dedo no cartão do evento.
+  if (carrossel) {
+    nav.hidden = false;
+    nav.querySelector(".part-posicao").tabIndex = -1;
+    nav.querySelectorAll("[data-ir]").forEach(function (b) { b.addEventListener("click", function () { mostrar(atual + Number(b.dataset.ir)); }); });
+    nav.querySelectorAll("[data-ponto]").forEach(function (b) { b.addEventListener("click", function () { mostrar(Number(b.dataset.ponto)); }); });
+    nav.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); mostrar(atual + (ev.key === "ArrowLeft" ? -1 : 1)); }
+    });
+    secoes.forEach(function (s) {
+      var x0 = 0, y0 = 0, bilhete = s.querySelector(".part-bilhete");
+      bilhete.addEventListener("touchstart", function (ev) { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
+      bilhete.addEventListener("touchend", function (ev) {
+        var dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0;
+        if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) mostrar(atual + (dx < 0 ? 1 : -1));
+      });
+    });
+    // Links para um campo (resumo de erros, resumo da compra) mostram o evento dele antes de rolar.
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest('a[href^="#nome-"], a[href^="#email-"]');
+      var alvo = a && document.getElementById(a.getAttribute("href").slice(1));
+      if (alvo && secaoDe(alvo) >= 0) mostrar(secaoDe(alvo));
+    }, true);
+    var erro = form.querySelector(".part-evento [aria-invalid=true]");
+    mostrar(erro ? secaoDe(erro) : 0);
+  } else {
+    atualizar();
+  }
+
+  // Diálogos: resumo (celular) e pessoas de outras sessões.
+  function abrir(d) { d.showModal(); d.scrollTop = 0; }
+  document.querySelectorAll(".part-dialogo [data-fechar]").forEach(function (b) { b.addEventListener("click", function () { b.closest("dialog").close(); }); });
+  var dResumo = document.getElementById("dialogo-resumo");
+  form.querySelectorAll("[data-abrir-resumo]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var corpo = dResumo.querySelector(".part-dialogo-corpo");
+      corpo.replaceChildren();
+      form.querySelectorAll(".part-resumo-lista, .part-resumo-total").forEach(function (el) { corpo.append(el.cloneNode(true)); });
+      abrir(dResumo);
+    });
+  });
+  dResumo.addEventListener("click", function (ev) {
+    var a = ev.target.closest("a[href^='#nome-']");
+    if (!a) return;
+    ev.preventDefault();
+    dResumo.close();
+    var alvo = document.getElementById(a.getAttribute("href").slice(1));
+    if (carrossel) mostrar(secaoDe(alvo));
+    alvo.closest("fieldset").scrollIntoView({ block: "center" });
+    alvo.focus({ preventScroll: true });
+  });
+
+  var dReusar = document.getElementById("dialogo-reusar"), destino = null;
+  fichas.forEach(function (f) {
+    f.querySelector(".part-reusar").addEventListener("click", function () {
+      destino = f;
+      var ul = dReusar.querySelector(".part-pessoas");
+      ul.replaceChildren();
+      outros(f).forEach(function (pessoa) {
+        var li = document.createElement("li"), b = document.createElement("button");
+        b.type = "button";
+        b.className = "part-pessoa";
+        var nome = document.createElement("strong"), email = document.createElement("small");
+        nome.textContent = pessoa.nome;
+        email.textContent = pessoa.email;
+        b.append(nome, email);
+        b.addEventListener("click", function () {
+          var c = campos(destino);
+          c.nome.value = pessoa.nome;
+          c.email.value = pessoa.email;
+          dReusar.close();
+          atualizar();
+          c.nome.focus();
+        });
+        li.append(b);
+        ul.append(li);
+      });
+      abrir(dReusar);
+    });
+  });
+})();

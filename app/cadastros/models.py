@@ -43,6 +43,9 @@ class TipoEntrada(CadastroBase):
     conta_na_cota_meia = models.BooleanField(default=False, help_text="Cota de 40% (Lei 12.933/2013): só alerta")
     conta_no_maximo_meias = models.BooleanField(default=True, help_text="Idoso (60+) vem desmarcado (HU-032)")
     exige_conferencia_portaria = models.BooleanField(default=False, help_text="Alerta de meia (HU-074)")
+    rotulo_curto = models.CharField(
+        max_length=12, blank=True, help_text="Selo curto na compra (ex.: Meia, 60+, PCD). Vazio: usa o nome"
+    )
 
     class Meta:
         verbose_name = "tipo de entrada"
@@ -57,6 +60,12 @@ class TipoEntrada(CadastroBase):
                 condition=~Q(regra_preco="valor_fixo") | Q(valor_fixo__gte=0), name="tipo_entrada_valor_fixo_valido"
             ),
         ]
+
+
+    @property
+    def selo(self):
+        """Texto do selo discreto do ingresso na compra (participantes)."""
+        return self.rotulo_curto or self.nome
 
 
 class CategoriaEvento(CadastroBase):

@@ -39,7 +39,8 @@ Depois do pagamento:
 - **Nome:** espaços repetidos viram um só (já é assim). Aceita só o primeiro nome, como "joao". O nome é gravado como foi digitado, sem trocar maiúsculas nem acentos; a busca ignora maiúsculas e acentos ("joao" acha "João").
 - **Mínimo:** nome com pelo menos 2 letras.
 - **E-mail repetido no pedido:** permitido, porque uma criança sem e-mail pode usar o do responsável. A tela avisa, sem bloquear: "Os ingressos 2 e 4 vão para o mesmo e-mail."
-- **Nome e e-mail iguais em dois ingressos:** provável erro de digitação. A tela pede confirmação: "Os ingressos 2 e 4 estão com o mesmo nome e e-mail. É a mesma pessoa duas vezes?" Com o sim, segue.
+- **Nome e e-mail iguais em dois ingressos da mesma sessão:** provável erro de digitação. A tela pede confirmação: "Os ingressos 2 e 4 estão com o mesmo nome e e-mail. É a mesma pessoa duas vezes?" Com o sim, segue.
+- **Mesma pessoa em outra sessão ou evento do pedido** (29/12/2026, com `Usar dados de outra sessão` da proposta do carrossel): é o esperado e não pede confirmação. Antes, a regra valia para quaisquer dois ingressos do pedido; com o reaproveitamento, pedir confirmação para a mesma pessoa em sessões diferentes atrapalharia o caso comum.
 - **Mesma pessoa em pedidos diferentes:** sem regra nova; limites por pessoa ficam nas regras de venda ([HU-112](../EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md)).
 
 ## Pedido por pessoa (visão do comprador)
