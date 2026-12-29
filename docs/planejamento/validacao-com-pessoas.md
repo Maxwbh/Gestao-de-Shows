@@ -70,6 +70,8 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 | AD6 | "Confira se a escola já pode receber os pagamentos e teste a ligação com o banco." (MS-UX03) | Teste feito e a situação **Conectada**, com a data de hoje | Se lê o resumo antes de abrir as seções; se acha o teste no alto; se abre alguma seção sem precisar |
 | AD7 | "Os compradores dizem que o tempo para pagar o Pix é curto. Dobre esse tempo." (MS-UX05) | Prazo de pagamento salvo com 30 min | Se acha o campo pelo rótulo com a unidade; se abre o ⓘ; se confunde com a reserva do carrinho |
 | AD8 | "Troque a sua senha pela nova que está neste cartão: Palco-Novo-2027." Faça por último. (MS-UX13) | Senha trocada | Onde procura (menu da conta, Usuários, Configurações); se entende que precisa da senha atual |
+| AD9 | No celular deitado: "Libere o Recital Infantil para o Caio, na entrada e na bilheteria." (4ª revisão) | Caio com Portaria e Bilheteria no Recital | Se acha Usuários em **Produtora e equipe**; se o botão da janela fica à vista sem rolar a página |
+| AD10 | "Sem usar o mouse, abra o menu com o seu nome, diga quais são as suas funções e feche o menu sem escolher nada." (4ª revisão) | Funções lidas e menu fechado | Se usa Escape; para onde vai o foco ao fechar |
 
 ### Produtor
 
@@ -83,6 +85,7 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 | PR6 | "Na Mostra, crie o Kit Janeiro: R$ 100,00, 20 kits, um cupom de 50% para 4 ingressos, vendido só de 01/01/2027 a 31/01/2027." (MS-UX11; se a rodada for depois de janeiro de 2027, troque pelo mês seguinte, antes da Mostra) | Kit salvo e a mensagem "Venda do kit: 01/01/2027 00:00 a 31/01/2027 23:59" | Se acha **Datas próprias** e as datas que aparecem; se o rótulo "Desconto (%)" basta; se lê o resumo antes de revisar |
 | PR7 | "O Kit Expressar do Festival já foi vendido. Mude o preço dele para R$ 120,00." (MS-UX11) | Diz que o preço não muda e usa Duplicar ou cria outro kit (ou desiste sabendo por quê) | Se lê o aviso de kit com vendas; se procura campos desabilitados; se acha Duplicar |
 | PR8 | "Crie um cupom para famílias: R$ 30,00 de desconto em cada pedido, que valha até 31/01/2027." (MS-UX11) | Cupom R$ por pedido, válido até 31/01/2027 | Se o rótulo do desconto muda e ajuda; se acha a validade em Mais opções; se abre as faixas sem precisar |
+| PR9 | "Na Mostra, programe um e-mail de lembrete para 1 dia antes da sessão." (4ª revisão) | Lembrete de 1 dia criado | Se vai direto a **Configurar evento** ou procura em Mais ações |
 
 ### Financeiro
 
@@ -93,6 +96,7 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 | FI2b | "Um pedido no cartão precisa ser devolvido no banco. Encontre e conclua." | Reembolso do Igor marcado como feito no banco | Se acha a aba **Fazer no banco**; se entende que o estorno é feito fora do sistema |
 | FI3 | "Confira se os pagamentos de ontem batem com o banco." | Conciliação aberta e lida | Se entende divergência |
 | FI4 | (Só para quem soma Financeiro e Portaria, como a Marina) "Agora vá ajudar na entrada da Mostra." | Portaria da Mostra aberta, com a sessão confirmada | Se acha **Trocar área** no menu da conta (nome no topo); se procura "trocar de perfil" ou sai e entra de novo |
+| FI5 | No celular: "A Maria Souza ligou perguntando dos pedidos dela. Encontre." (4ª revisão) | Ficha da Maria aberta | Se acha **Clientes e pedidos** no menu sem grupo |
 
 ### Comprador (de preferência no celular)
 
@@ -126,6 +130,7 @@ Os números do tipo HU-004 levam às histórias. "Observar" é o que o observado
 | Facilidade | Nota de 1 a 7 depois de cada tarefa |
 | Frases | O que a pessoa disse ao travar, palavra por palavra (sem dados pessoais) |
 | Ajuda ⓘ | Se abriu algum ⓘ, qual, e se a resposta bastou; se procurou uma explicação que não estava lá |
+| Menu | Em que grupo do menu procurou primeiro; se abriu **Mais ações** quando o item estava em **Configurar evento** |
 
 **Gravidade de cada problema**
 
@@ -149,7 +154,7 @@ Uma linha por pessoa e tarefa, na [planilha de resultados](validacao/resultados-
 - Se o problema mexe em preço, elegibilidade, prazo, acesso ou política comercial, registre como decisão pendente em vez de corrigir direto.
 - Atualize a seção [Validação com pessoas](plano-ux-cadastros.md#validação-com-pessoas) do plano de UX com o resumo: participantes, taxa de conclusão por perfil, nota média e problemas por gravidade.
 
-## 7. Ensaio piloto (28/12/2026)
+## 7. Ensaio piloto (28 e 29/12/2026)
 
 Antes da rodada, cada tarefa foi feita no navegador, na versão atual e com o estado do `preparar_validacao`, para conferir que dá para concluir e onde o roteiro ou a tela podem confundir. Não substitui as pessoas: só tira do caminho o que travaria por erro do roteiro ou do sistema.
 
@@ -181,6 +186,10 @@ Antes da rodada, cada tarefa foi feita no navegador, na versão atual e com o es
 | PR6 (MS-UX) | Sim | Sem o prefixo, o kit não salva, e o rótulo não tinha asterisco (nem o preço e a quantidade). Depois de salvar com datas próprias, a mensagem dizia "A venda segue a venda de kits do evento" | **Corrigido:** asterisco nos três campos; a mensagem e o resumo dizem o período escolhido. Tarefa movida para a Mostra (março de 2027): no Festival, que é amanhã, o sistema aceitou um kit vendido em janeiro, depois das sessões (ver a decisão abaixo) |
 | PR7 (MS-UX) | Sim | A lista chama o botão do kit vendido de **Ver vendas e nome**; a tela não tem campo de preço e o aviso aponta Duplicar | O `preparar_validacao` emite o Kit Expressar para a Maria na sessão do Produtor |
 | PR8 (MS-UX) | Sim | O rótulo muda para "Desconto (R$ por pedido)"; a validade está em Mais opções. O código sugerido é "CUPOM10-…", com o 10 do valor de exemplo, mesmo num cupom de R$ 30 | Observar se a pessoa troca o código; texto do código sugerido como Baixa |
+| AD9 (R4) | Sim | Em 740×360, o grupo **Produtora e equipe** vem fechado a partir de Meus eventos: é preciso abri-lo para achar Usuários. A janela mostra Portaria e Bilheteria e o botão fica à vista; a mensagem diz "Recital Infantil Expressar 2026 liberado para Caio Nunes na Portaria e Bilheteria" | Observar se a pessoa procura Usuários no grupo novo |
+| AD10 (R4) | Sim | 4 toques de Tab até o nome no topo; Enter abre; **Minhas funções** é texto, não link; Escape fecha e o foco volta ao nome | — |
+| PR9 (R4) | Sim | O topo mostra Ver página, **Configurar evento** e Mais ações; E-mails automáticos está em Configurar evento. A base já tem lembretes de 2 dias e de 3 horas; o novo, "1 dia antes da sessão", é salvo | Observar se a pessoa abre Mais ações primeiro |
+| FI5 (R4) | Sim | No celular, o menu da Marina tem Operação, Financeiro e **Clientes e pedidos** direto; a busca "Maria" acha 1 cliente, com e-mail e CPF mascarados | — |
 
 **Decisão (29/12/2026):** depois do ensaio, o usuário decidiu limitar a venda do kit à última sessão do evento. O sistema agora recusa início ou fim de venda do kit depois da última sessão, com a mensagem "A venda do kit não pode passar da última sessão (data)". Kit já vendido não é barrado, porque só o nome muda.
 
