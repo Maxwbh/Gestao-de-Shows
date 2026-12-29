@@ -540,27 +540,33 @@ def _preencher(texto, valores):
 
 
 def _enviar(modelo, chave, para, valores, evento, pedido=None, usuario=None, anexos=()):
+    """Um envio por chave, com a linha travada: dois workers não mandam o mesmo e-mail."""
     assunto = _preencher(modelo.assunto, valores)[:200]
     envio, _ = EnvioEmail.objects.get_or_create(
         chave_idempotencia=chave[:120],
         defaults={"modelo": modelo, "destinatario_email": para, "evento": evento, "pedido": pedido, "usuario": usuario,
                   "assunto": assunto},
     )
-    if envio.situacao == EnvioEmail.Situacao.ENVIADO:
-        return True
-    envio.tentativas += 1
-    try:
-        mensagem = EmailMessage(assunto, _preencher(modelo.corpo, valores), to=[para])
-        for anexo in anexos:  # (nome, conteúdo, tipo): o .ics do adiamento e do cancelamento (HU-045)
-            mensagem.attach(*anexo)
-        mensagem.send()
-    except Exception as erro:  # noqa: BLE001 — fica registrado; o worker de e-mails tenta de novo
-        log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)
-        envio.situacao, envio.erro = EnvioEmail.Situacao.FALHOU, f"{type(erro).__name__}: {erro}"[:2000]
-        envio.save(update_fields=["situacao", "erro", "tentativas"])
-        return False
-    envio.situacao, envio.erro, envio.enviado_em = EnvioEmail.Situacao.ENVIADO, "", timezone.now()
-    envio.save(update_fields=["situacao", "erro", "enviado_em", "tentativas"])
+    with transaction.atomic():
+        envio = EnvioEmail.objects.select_for_update().get(pk=envio.pk)
+        if envio.situacao == EnvioEmail.Situacao.ENVIADO:
+            return True
+        if envio.situacao == EnvioEmail.Situacao.CANCELADO:
+            return False
+        envio.tentativas += 1
+        try:
+            mensagem = EmailMessage(assunto, _preencher(modelo.corpo, valores), to=[envio.destinatario_email])
+            for anexo in anexos:  # (nome, conteúdo, tipo): o .ics do adiamento e do cancelamento (HU-045)
+                mensagem.attach(*anexo)
+            if not mensagem.send():
+                raise RuntimeError("o transporte não aceitou a mensagem")
+        except Exception as erro:  # noqa: BLE001 — fica registrado; a varredura tenta de novo
+            log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)
+            envio.situacao, envio.erro = EnvioEmail.Situacao.FALHOU, f"{type(erro).__name__}: {erro}"[:2000]
+            envio.save(update_fields=["situacao", "erro", "tentativas"])
+            return False
+        envio.situacao, envio.erro, envio.enviado_em = EnvioEmail.Situacao.ENVIADO, "", timezone.now()
+        envio.save(update_fields=["situacao", "erro", "enviado_em", "tentativas"])
     return True
 
 

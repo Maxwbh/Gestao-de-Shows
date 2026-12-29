@@ -69,6 +69,8 @@ class EnvioEmail(models.Model):
         PENDENTE = "pendente", "Pendente"
         ENVIADO = "enviado", "Enviado"
         FALHOU = "falhou", "Falhou"
+        # O destinatário foi corrigido depois da falha: a tentativa antiga não vai mais (nem ao endereço antigo).
+        CANCELADO = "cancelado", "Cancelado (destinatário corrigido)"
 
     modelo = models.ForeignKey(ModeloEmail, on_delete=models.PROTECT, related_name="envios")
     destinatario_email = models.EmailField()

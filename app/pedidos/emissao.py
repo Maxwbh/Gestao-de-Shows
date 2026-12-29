@@ -250,6 +250,17 @@ MODELO_CONFIRMACAO = {
 }
 
 
+def aviso_documento(ingresso):
+    """Orientação do documento conforme a regra do tipo de entrada, sem presumir que toda categoria seja meia."""
+    tipo = ingresso.item.tipo_entrada
+    if not (ingresso.eh_meia or tipo.exige_conferencia_portaria):
+        return ""
+    docs = " ".join(tipo.documentos_aceitos.split())
+    if docs:
+        return f"\nLeve o documento para a conferência na entrada ({tipo.nome}): {docs}\n"
+    return f"\nLeve o documento que comprova o direito ao ingresso {tipo.nome}.\n"
+
+
 def aviso_conta(ingresso):
     """Para quem ganhou o ingresso: criar conta ou entrar para vê-lo no site (HU-067). Vazio para o comprador."""
     from contas.models import Usuario
@@ -281,30 +292,38 @@ def enviar(ingresso_id, chave="confirmacao", aceitar_usado=False):
     """Manda o ingresso ao participante, uma vez por chave (HU-056). Devolve a situação do envio.
 
     ``chave`` distingue o envio da confirmação dos reenvios pedidos pela equipe (HU-101).
-    ``aceitar_usado``: venda na bilheteria, em que o ingresso já sai com a entrada feita (HU-085)."""
-    ingresso = _carregar(ingresso_id)
-    validas = (Ingresso.Situacao.DISPONIVEL, Ingresso.Situacao.USADO) if aceitar_usado else (Ingresso.Situacao.DISPONIVEL,)
-    if ingresso.situacao not in validas:
-        return None
+    ``aceitar_usado``: venda na bilheteria, em que o ingresso já sai com a entrada feita (HU-085).
+
+    Tudo dentro de uma transação com o ingresso travado (a correção de e-mail usa a mesma trava): o e-mail
+    sai só para o destinatário vigente. Uma tentativa que falhou para um endereço já corrigido é cancelada,
+    sem mandar PDF, convite nem link ao endereço antigo."""
     from incentivo.servicos import texto_email
 
-    modelo = _modelo()
-    d = detalhes(ingresso)
-    link = link_acesso(ingresso)
-    valores = {**d, "nome": d["participante"], "link_ingresso": link,
-               "adicionar_agenda": agenda.texto_email(ingresso.sessao, link), "carteira": carteira.texto_email(ingresso, link),
-               "aviso_meia": "\nLeve o documento que comprova a meia-entrada.\n" if d["meia"] else "",
-               "aviso_conta": aviso_conta(ingresso)}
-    assunto = _preencher(modelo.assunto, valores)[:200]
-    envio, _ = EnvioEmail.objects.get_or_create(
-        chave_idempotencia=f"ingresso:{ingresso.pk}:{chave}",
-        defaults={"modelo": modelo, "destinatario_email": ingresso.participante_email, "usuario": ingresso.item.pedido.comprador,
-                  "evento": ingresso.sessao.evento, "pedido": ingresso.item.pedido, "ingresso": ingresso, "assunto": assunto},
-    )
     with transaction.atomic():
+        Ingresso.objects.select_for_update().filter(pk=ingresso_id).exists()
+        ingresso = _carregar(ingresso_id)
+        validas = (Ingresso.Situacao.DISPONIVEL, Ingresso.Situacao.USADO) if aceitar_usado else (Ingresso.Situacao.DISPONIVEL,)
+        if ingresso.situacao not in validas:
+            return None
+        modelo = _modelo()
+        d = detalhes(ingresso)
+        link = link_acesso(ingresso)
+        valores = {**d, "nome": d["participante"], "link_ingresso": link,
+                   "adicionar_agenda": agenda.texto_email(ingresso.sessao, link), "carteira": carteira.texto_email(ingresso, link),
+                   "aviso_meia": aviso_documento(ingresso), "aviso_conta": aviso_conta(ingresso)}
+        assunto = _preencher(modelo.assunto, valores)[:200]
+        envio, _ = EnvioEmail.objects.get_or_create(
+            chave_idempotencia=f"ingresso:{ingresso.pk}:{chave}",
+            defaults={"modelo": modelo, "destinatario_email": ingresso.participante_email, "usuario": ingresso.item.pedido.comprador,
+                      "evento": ingresso.sessao.evento, "pedido": ingresso.item.pedido, "ingresso": ingresso, "assunto": assunto},
+        )
         # A linha fica bloqueada durante o envio: dois workers não mandam o mesmo e-mail.
         envio = EnvioEmail.objects.select_for_update().get(pk=envio.pk)
-        if envio.situacao == EnvioEmail.Situacao.ENVIADO:
+        if envio.situacao in (EnvioEmail.Situacao.ENVIADO, EnvioEmail.Situacao.CANCELADO):
+            return envio.situacao
+        if envio.destinatario_email.strip().lower() != ingresso.participante_email.strip().lower():
+            envio.situacao, envio.erro = EnvioEmail.Situacao.CANCELADO, "Destinatário corrigido depois desta tentativa."
+            envio.save(update_fields=["situacao", "erro"])
             return envio.situacao
         envio.tentativas += 1
         try:
@@ -313,13 +332,15 @@ def enviar(ingresso_id, chave="confirmacao", aceitar_usado=False):
             mensagem.attach(f"ingresso-{ingresso.codigo_curto}.pdf", pdf(ingresso), "application/pdf")
             # Convite da sessão (HU-045): o mesmo identificador nos avisos de adiamento e cancelamento.
             mensagem.attach("agenda.ics", agenda.ics([ingresso.sessao], link), "text/calendar; method=PUBLISH; charset=utf-8")
-            mensagem.send()
+            if not mensagem.send():
+                raise RuntimeError("o transporte não aceitou a mensagem")
         except Exception as erro:  # noqa: BLE001 — falha de envio fica registrada e é retomada (HU-122)
             log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)
             envio.situacao, envio.erro = EnvioEmail.Situacao.FALHOU, f"{type(erro).__name__}: {erro}"[:2000]
         else:
             envio.situacao, envio.erro, envio.enviado_em = EnvioEmail.Situacao.ENVIADO, "", timezone.now()
-        envio.save(update_fields=["situacao", "erro", "enviado_em", "tentativas"])
+            envio.assunto = assunto
+        envio.save(update_fields=["situacao", "erro", "enviado_em", "tentativas", "assunto"])
     return envio.situacao
 
 
@@ -333,6 +354,10 @@ def emitir_e_enviar(pedido_id):
     return resultado
 
 
+def _chave(ingresso_pk, chave_idempotencia):
+    return chave_idempotencia.removeprefix(f"ingresso:{ingresso_pk}:")
+
+
 def retomar(agora=None):
     """Varredura (HU-122): emissões paradas há 2 min ou com falha, e e-mails que falharam."""
     agora = agora or timezone.now()
@@ -343,8 +368,11 @@ def retomar(agora=None):
     emitidos = sum(1 for pk in list(parados) if emitir(pk) and enviar(pk) is not None)
     falhos = EnvioEmail.objects.filter(
         situacao=EnvioEmail.Situacao.FALHOU, ingresso__isnull=False, tentativas__lt=MAX_TENTATIVAS_EMAIL
-    ).values_list("ingresso_id", flat=True)[:200]
-    reenviados = sum(1 for pk in list(falhos) if enviar(pk) == EnvioEmail.Situacao.ENVIADO)
+    ).order_by("pk").values_list("ingresso_id", "chave_idempotencia")[:200]
+    # Cada envio é retomado pela própria chave (confirmação, reenvio ou correção), não pela confirmação padrão.
+    reenviados = sum(1 for pk, chave in list(falhos)
+                     if enviar(pk, chave=_chave(pk, chave), aceitar_usado=_chave(pk, chave) == "bilheteria")
+                     == EnvioEmail.Situacao.ENVIADO)
     return {"emitidos": emitidos, "reenviados": reenviados}
 
 

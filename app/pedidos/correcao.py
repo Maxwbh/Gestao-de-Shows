@@ -14,6 +14,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from comum import datas
+from comunicacao.models import EnvioEmail
 from configuracoes.regras import do_pedido as regras_do
 
 from .models import CorrecaoParticipante, Ingresso, ItemPedido, Pedido
@@ -114,5 +115,9 @@ def corrigir(pedido, ingresso_pk, usuario, dados, agora=None):
             email_antes=ingresso.participante_email, email_depois=dados["email"])
         Ingresso.objects.filter(pk=ingresso.pk).update(participante_nome=dados["nome"], participante_email=dados["email"])
         ItemPedido.objects.filter(pk=ingresso.item_id).update(participante_nome=dados["nome"], participante_email=dados["email"])
+        # Tentativas que falharam para outro endereço não são mais retomadas (o histórico fica).
+        EnvioEmail.objects.filter(ingresso=ingresso, situacao__in=[EnvioEmail.Situacao.FALHOU, EnvioEmail.Situacao.PENDENTE]).exclude(
+            destinatario_email__iexact=dados["email"]).update(situacao=EnvioEmail.Situacao.CANCELADO,
+                                                              erro="Destinatário corrigido depois desta tentativa.")
         transaction.on_commit(lambda: emissao.enviar(ingresso.pk, chave=f"correcao:{c.pk}"))
     return c, {}

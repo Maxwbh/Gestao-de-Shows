@@ -63,7 +63,7 @@ class Emissao(Pago):
         self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["p1@exemplo.test", "p2@exemplo.test", "p3@exemplo.test"])
         meia = next(m for m in mail.outbox if m.to == ["p3@exemplo.test"])
         self.assertIn("Seu ingresso: Festival Expressar 2026", meia.subject)
-        self.assertIn("Leve o documento que comprova a meia-entrada.", meia.body)
+        self.assertIn("Leve o documento para a conferência na entrada (Meia-entrada estudante):", meia.body)
         nome, conteudo, tipo = meia.attachments[0]
         self.assertEqual((nome, tipo), (f"ingresso-{ingressos[2].codigo_curto}.pdf", "application/pdf"))
         self.assertTrue(conteudo.startswith(b"%PDF"))

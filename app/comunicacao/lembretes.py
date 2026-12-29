@@ -166,3 +166,38 @@ def lembrar_usos_kit(agora=None):
                 continue
             enviados += bool(_enviar(C.LEMBRETE_USOS_KIT, MODELO_USOS_KIT, chave, titular.email, valores, evento, usuario=titular))
     return enviados
+
+
+MAX_TENTATIVAS = 5
+RETOMADOS = (C.CUPONS_DO_KIT, C.AGUARDANDO_PAGAMENTO, C.PIX_EXPIRADO)
+
+
+def retomar_transacionais(agora=None):
+    """Varredura dos e-mails do pedido que falharam (cupons do kit, falta pagar, Pix expirado).
+
+    Cada envio é refeito pela própria chave, com os dados atuais. O que não se aplica mais (pedido já pago,
+    cupons já finalizados) é cancelado, para não voltar à fila."""
+    from django.db.models import Q
+
+    from kits.servicos import enviar_cupons
+
+    agora = agora or timezone.now()
+    parados = (EnvioEmail.objects.filter(
+        Q(situacao=EnvioEmail.Situacao.FALHOU) | Q(situacao=EnvioEmail.Situacao.PENDENTE, criado_em__lte=agora - timedelta(minutes=2)),
+        modelo__codigo__in=RETOMADOS, tentativas__lt=MAX_TENTATIVAS, pedido__isnull=False)
+        .order_by("pk").values_list("pk", "modelo__codigo", "pedido_id", "chave_idempotencia", "tentativas")[:200])
+    enviados = 0
+    for pk, codigo, pedido_id, chave, tentativas in list(parados):
+        if codigo == C.CUPONS_DO_KIT:
+            enviar_cupons(pedido_id, reenvio=chave.split(":reenvio:", 1)[1] if ":reenvio:" in chave else "")
+        elif codigo == C.AGUARDANDO_PAGAMENTO:
+            avisar_aguardando(pedido_id)
+        else:
+            avisar_pix_expirado(pedido_id)
+        envio = EnvioEmail.objects.get(pk=pk)
+        if envio.situacao == EnvioEmail.Situacao.ENVIADO:
+            enviados += 1
+        elif envio.tentativas == tentativas:  # nada foi tentado: não se aplica mais
+            EnvioEmail.objects.filter(pk=pk).exclude(situacao=EnvioEmail.Situacao.ENVIADO).update(
+                situacao=EnvioEmail.Situacao.CANCELADO, erro="Não se aplica mais (pedido ou cupons mudaram).")
+    return enviados
