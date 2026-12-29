@@ -1380,3 +1380,15 @@ fieldset.participante.part-completo legend::after { content: "✓"; color: var(-
 .part-politicas summary { color: var(--ms-acao); font-weight: 600; cursor: pointer; min-height: 32px; }
 .part-politica-eventos { margin: 0 0 4px; font-size: .875rem; }
 .part-politicas details { margin-bottom: 0; }
+/* Meus kits no celular: um cartão por cupom, sem tabela larga (os botões ficavam fora do cartão). */
+@media (max-width: 560px) {
+  .cupons-tabela, .cupons-tabela tbody, .cupons-tabela tr, .cupons-tabela td { display: block; }
+  .cupons-tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cupons-tabela tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--ms-linha); }
+  .cupons-tabela td { padding: 0; }
+  .cupons-tabela td[data-rotulo]::before { content: attr(data-rotulo); display: block; font: 600 .75rem/1.4 var(--ms-font-texto); letter-spacing: 0; color: var(--ms-apoio); }
+  .cupons-tabela .cupom-codigo { grid-column: 1 / -1; overflow-wrap: anywhere; }
+  .cupons-tabela .cupom-acao { grid-column: 1 / -1; }
+  .cupons-tabela .cupom-acao:empty { display: none; }
+  .cupons-tabela .cupom-acao .botao-secundario { display: flex; justify-content: center; align-items: center; width: 100%; box-sizing: border-box; }
+}

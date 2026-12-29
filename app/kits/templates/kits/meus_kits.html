@@ -26,11 +26,11 @@
     <tbody>
     {% for x in k.cupons %}
     <tr>
-      <td class="cupom-codigo">{{ x.cupom.codigo }}</td>
-      <td>{{ x.desconto }}</td>
-      <td>{{ x.usos }}</td>
-      <td>{{ x.situacao }}</td>
-      <td>{% if x.usar %}<a class="botao-secundario" href="{% url 'pagina_evento' k.evento.slug %}?cupom={{ x.cupom.codigo|urlencode }}">Usar cupom</a>{% endif %}</td>
+      <td class="cupom-codigo" data-rotulo="Cupom">{{ x.cupom.codigo }}</td>
+      <td data-rotulo="Desconto">{{ x.desconto }}</td>
+      <td data-rotulo="Usos">{{ x.usos }}</td>
+      <td data-rotulo="Situação">{{ x.situacao }}</td>
+      <td class="cupom-acao">{% if x.usar %}<a class="botao-secundario" href="{% url 'pagina_evento' k.evento.slug %}?cupom={{ x.cupom.codigo|urlencode }}">Usar cupom</a>{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>

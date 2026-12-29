@@ -2,6 +2,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.core import mail
 from django.test import override_settings
 from django.urls import reverse
@@ -158,6 +159,32 @@ class Pagar(ComKitAVenda):
         meus = self.client.get(reverse("pedidos:meus_kits"))
         self.assertContains(meus, "Usar cupom")
         self.assertContains(meus, f"?cupom={cupons.first().codigo}")
+
+    def test_emails_do_kit_dizem_o_que_foi_pago_e_trazem_cada_cupom(self):
+        pedido = self.reservar()
+        url = reverse("pedidos:kit_pedido", args=[pedido.numero])
+        mail.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(url, {"acao": "pix"})
+        falta = mail.outbox[-1]
+        self.assertEqual(falta.subject, f"Pedido #{pedido.numero}: falta pagar")
+        self.assertIn(f"({self.kit.nome} · {self.e.nome})", falta.body)
+        self.assertIn("o kit volta à venda", falta.body)
+        self.assertNotIn("lugares", falta.body)  # kit não reserva lugar
+        cobranca = Cobranca.objects.get(pedido=pedido)
+        mail.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            processar_aviso("ev-k2", cobranca.id_externo, cobranca.valor_cobrado, {}, timezone.now())
+        corpo = mail.outbox[0].body
+        self.assertIn(f"Pagamento confirmado: R$ 250,00 pelo {self.kit.nome} (pedido #{pedido.numero}).", corpo)
+        for c in Cupom.objects.filter(kit_vendido__pedido=pedido):
+            self.assertIn("Comprar com este cupom: http", corpo)
+            self.assertIn(f"?cupom={c.codigo}", corpo)
+        self.assertIn(f"Seus kits e o saldo de cada cupom: {settings.SITE_URL}{reverse('pedidos:meus_kits')}", corpo)
+        # Meus kits no celular: cada célula com o próprio rótulo, para virar cartão.
+        meus = self.client.get(reverse("pedidos:meus_kits"))
+        self.assertContains(meus, 'data-rotulo="Usos"')
+        self.assertContains(meus, 'class="cupom-acao"')
 
     def test_pix_vencido_devolve_o_kit(self):
         pedido = self.reservar()

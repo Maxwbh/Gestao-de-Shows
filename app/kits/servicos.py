@@ -41,9 +41,10 @@ PAGOS = [Pedido.Situacao.CONFIRMADO, Pedido.Situacao.PARCIALMENTE_REEMBOLSADO]
 MODELO_CUPONS = {
     "nome": "Cupons do kit",
     "assunto": "{evento}: seus cupons do {kit}",
-    "corpo": ("Olá, {nome}.\n\nSeus cupons do {kit} ({evento}):\n{cupons}\n\nCada uso vale 1 ingresso Inteira, em qualquer "
-              "sessão, na compra do ingresso. Você pode usar em uma ou várias compras e passar o código para outras "
-              "pessoas, que usam com a própria conta. {abertura}\n\nComprar com o cupom: {link}\n"),
+    "corpo": ("Olá, {nome}.\n\n{pagamento}\n\nSeus cupons do {kit} ({evento}):\n{cupons}\n\nCada uso vale 1 ingresso "
+              "Inteira, em qualquer sessão, na compra do ingresso. Você pode usar em uma ou várias compras e passar o "
+              "código para outras pessoas, que usam com a própria conta. {abertura}\n\n"
+              "Seus kits e o saldo de cada cupom: {meus_kits}\n"),
 }
 MODELO_DEFINIDO = {
     "nome": "Desconto de kit definido",
@@ -588,8 +589,15 @@ def enviar_cupons(pedido_id, reenvio=""):
         agora = timezone.now()
         abertura = ("A venda de ingressos já está aberta." if venda_ingressos_aberta(evento, agora)
                     else "Os cupons valem quando a venda de ingressos abrir; avisaremos por e-mail.")
+        if pedido.origem == Pedido.Origem.SEM_COBRANCA:
+            pagamento = f"Seu {item.kit.nome} foi emitido sem cobrança (pedido #{pedido.numero})."
+        else:
+            pagamento = f"Pagamento confirmado: {brl(item.valor_final)} pelo {item.kit.nome} (pedido #{pedido.numero})."
+        # Cada cupom com o próprio link de compra (o 1º link sozinho levava só o 1º código).
+        linhas = [f"{_texto_cupom(c)}\n  Comprar com este cupom: {_link(evento, c.codigo)}" for c in cupons]
         valores = {"nome": pedido.comprador.nome, "kit": item.kit.nome, "evento": evento.nome,
-                   "cupons": "\n".join(_texto_cupom(c) for c in cupons), "abertura": abertura,
+                   "cupons": "\n".join(linhas), "abertura": abertura, "pagamento": pagamento,
+                   "meus_kits": settings.SITE_URL + reverse("pedidos:meus_kits"),
                    "link": _link(evento, cupons[0].codigo)}
         chave = f"kit:{item.pk}:cupons" + (f":reenvio:{reenvio}" if reenvio else "")
         ok &= _enviar(_modelo(ModeloEmail.Codigo.CUPONS_DO_KIT, MODELO_CUPONS), chave, pedido.comprador.email, valores, evento,

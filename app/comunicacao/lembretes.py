@@ -25,8 +25,8 @@ log = logging.getLogger(__name__)
 C = ModeloEmail.Codigo
 MODELO_AGUARDANDO = {
     "nome": "Aguardando pagamento", "assunto": "Pedido #{pedido}: falta pagar",
-    "corpo": ("Olá, {nome}.\n\nSeu pedido #{pedido} do {evento} está reservado e aguarda o pagamento até {validade}.\n\n"
-              "Para pagar ou ver o Pix de novo: {link}\n\nDepois desse horário, os lugares voltam à venda.\n"),
+    "corpo": ("Olá, {nome}.\n\nSeu pedido #{pedido} ({compra}) aguarda o pagamento até {validade}.\n\n"
+              "Para pagar ou ver o Pix de novo: {link}\n\n{depois}\n"),
 }
 MODELO_PIX_EXPIRADO = {
     "nome": "Pix expirado", "assunto": "Pedido #{pedido}: o Pix expirou",
@@ -68,6 +68,21 @@ def _link_pagamento(pedido):
     return settings.SITE_URL + reverse(nome, args=[pedido.numero])
 
 
+def _compra_e_prazo(pedido, evento):
+    """O que está sendo pago e o que acontece depois do prazo: kit não reserva lugar."""
+    from pedidos.models import Pedido
+
+    if pedido.tipo == Pedido.Tipo.KITS:
+        kits = [i.kit.nome for i in pedido.itens.filter(tipo="kit").select_related("kit").order_by("pk")]
+        nomes = kits[0] if len(kits) == 1 else f"{len(kits)} kits"
+        return {"compra": f"{nomes} · {evento.nome}",
+                "depois": "Depois desse horário, o pedido é cancelado e o kit volta à venda. Os cupons chegam por e-mail "
+                          "assim que o pagamento for confirmado."}
+    n = pedido.itens.filter(tipo="ingresso").count()
+    return {"compra": f"{n} ingresso{'s' if n != 1 else ''} · {evento.nome}",
+            "depois": "Seus lugares estão reservados até esse horário. Depois dele, voltam à venda."}
+
+
 def avisar_aguardando(pedido_id):
     from pedidos.models import Pedido
 
@@ -76,7 +91,8 @@ def avisar_aguardando(pedido_id):
     if pedido.situacao != Pedido.Situacao.AGUARDANDO_PAGAMENTO or evento is None:
         return False
     valores = {"nome": pedido.comprador.nome or pedido.comprador.email, "evento": evento.nome, "pedido": pedido.numero,
-               "link": _link_pagamento(pedido), "validade": datas.exibir(pedido.pagamento_expira_em, evento.fuso_horario)}
+               "link": _link_pagamento(pedido), "validade": datas.exibir(pedido.pagamento_expira_em, evento.fuso_horario),
+               **_compra_e_prazo(pedido, evento)}
     return _enviar(C.AGUARDANDO_PAGAMENTO, MODELO_AGUARDANDO, f"pedido:{pedido.pk}:aguardando", pedido.comprador.email,
                    valores, evento, pedido=pedido, usuario=pedido.comprador)
 
