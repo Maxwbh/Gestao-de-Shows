@@ -292,6 +292,12 @@ class ResumoAoDigitar(ComKits):
         self.assertNotContains(r, "<form")
         self.assertFalse(Kit.objects.exists())
 
+    def test_resumo_traz_a_previa_de_cada_cupom(self):
+        dados = {**FORM, "acao": "resumo"}
+        r = self.client.post(self.url("kit_novo"), dados, HTTP_HX_REQUEST="true")
+        self.assertContains(r, 'id="previa-0" hx-swap-oob="true"')
+        self.assertContains(r, "→ paga")
+
     def test_kit_com_vendas_nao_pede_resumo(self):
         _, kit = self.criar()
         kits_sv.emitir_sem_cobranca(kit, self.comprador(), self.adm, timezone.now())

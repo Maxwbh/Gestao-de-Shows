@@ -8,4 +8,5 @@
       <h3>Uso dos cupons</h3><p>{{ resumo.uso }}</p>
       {% if resumo.a_definir %}<p class="aviso aviso-warning">Com desconto a definir, a venda de ingressos não abre até você definir em Kits.</p>{% endif %}
 </div>
-{% if oob %}<strong id="kit-barra-preco" hx-swap-oob="true">{{ resumo.preco }}</strong>{% endif %}
+{% if oob %}<strong id="kit-barra-preco" hx-swap-oob="true">{{ resumo.preco }}</strong>
+{% for item in itens %}{% include "kits/_previa.html" with i=forloop.counter0 previa=item.previa erro="" %}{% endfor %}{% endif %}

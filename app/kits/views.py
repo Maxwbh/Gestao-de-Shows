@@ -118,13 +118,13 @@ def editar(request, pk, kit=None):
             if valido:
                 revisao = valido
     resumo = sv.resumo_formulario(evento, f, agora)
-    if request.method == "POST" and request.headers.get("HX-Request") and acao == "resumo":
-        # Resumo do kit ao digitar: só a coluna, recalculada com a mesma conta da página; nada é gravado.
-        return render(request, "kits/_resumo.html", {"resumo": resumo, "oob": True})
     if not erros:  # prévias por item mesmo sem revisar
         for item in f.itens:
             valor = ler_dinheiro(item.valor) if item.tipo != "a_definir" else None
             item.previa = item.previa or sv.previa_item(item.tipo, valor, sv.preco_inteira(evento))
+    if request.method == "POST" and request.headers.get("HX-Request") and acao == "resumo":
+        # Ao digitar: só a coluna do resumo e a prévia de cada cupom, com a mesma conta da página; nada é gravado.
+        return render(request, "kits/_resumo.html", {"resumo": resumo, "oob": True, "itens": f.itens})
     topo = _topo_painel(request, evento, agora)
     topo.pop("sessoes")
     return render(request, "kits/form.html", {

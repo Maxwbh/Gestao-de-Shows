@@ -136,7 +136,8 @@
             <button class="botao-secundario kit-remover" name="acao" value="remover-{{ forloop.counter0 }}" formnovalidate aria-label="Remover o cupom {{ forloop.counter }}">✕</button>
             {% endif %}
           </div>
-          {% if item.erro %}<p class="erro">{{ item.erro }}</p>{% elif item.previa %}<p class="apoio">{{ item.previa }}</p>{% endif %}
+          {% if item.erro %}<p class="erro">{{ item.erro }}</p>{% endif %}
+          {% include "kits/_previa.html" with i=forloop.counter0 previa=item.previa erro=item.erro %}
           <p class="dica" data-mostrar-se="tipo-{{ forloop.counter0 }}=a_definir"{% if item.tipo != "a_definir" %} hidden{% endif %}>Defina o desconto depois em Kits: a venda de ingressos só abre com ele definido.</p>
         </fieldset>
         {% endfor %}
