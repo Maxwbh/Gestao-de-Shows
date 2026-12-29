@@ -71,6 +71,11 @@ class CartaoNoPagamento(Comprador):
         self.assertContains(tela, "Cartão de crédito")
         self.assertContains(tela, "Parcelas · 1x a 6x sem juros; 7x a 12x com acréscimo")
         self.assertContains(tela, "7× de R$ 13,02 · total R$ 91,12 (acréscimo de 13,90%)")
+        # Parcelas em lista suspensa (padrão MS-UX: lista longa): opção curta, texto completo no data-texto.
+        self.assertContains(tela, '<select id="id-parcelas" name="parcelas">')
+        self.assertContains(tela, '>7× de R$ 13,02</option>')
+        self.assertContains(tela, '>2× de R$ 40,00 sem juros</option>')
+        self.assertContains(tela, ' à vista</option>')
         self.assertContains(tela, "Você paga num link do C6")
         self.assertContains(tela, ">Continuar<")
         ContaRecebimento.objects.update(ingressos_cartao=False, kits_cartao=True)

@@ -216,7 +216,7 @@ async function escolher(pagina, seletor, rotulo) {
   await tela('APP-25-pagamento');
   // Cartão pelo link do C6 (HU-054): parcelas com o total e o acréscimo antes de pagar.
   await c.check('input[name=meio][value=cartao]');
-  await c.click('label.pilula:has(input[name=parcelas][value="7"])');
+  await c.selectOption('select[name=parcelas]', '7');
   await tela('APP-66-pagamento-cartao');
   await c.check('input[name=meio][value=pix]');
   await c.click('button[value=pagar]');
@@ -246,7 +246,7 @@ async function escolher(pagina, seletor, rotulo) {
   await c.check('input[name^=politica-]');
   await c.click('button[value=pagar]');
   await c.check('input[name=meio][value=cartao]');
-  await c.click('label.pilula:has(input[name=parcelas][value="3"])');
+  await c.selectOption('select[name=parcelas]', '3');
   await tela('APP-66-celular-pagamento-cartao');
   await c.check('input[name=meio][value=pix]');
   await c.click('button[value=pagar]');
@@ -264,7 +264,7 @@ async function escolher(pagina, seletor, rotulo) {
   await c.check('input[name^=politica-]');
   await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
   await c.check('input[name=meio][value=cartao]');
-  await c.click('label.pilula:has(input[name=parcelas][value="8"])');
+  await c.selectOption('select[name=parcelas]', '8');
   await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
   await tela('APP-67-cartao-retorno');
   await c.click('button[value=simular]');
@@ -423,7 +423,7 @@ async function escolher(pagina, seletor, rotulo) {
   await c.check('input[name=aceite]');
   await c.click('button[value=continuar]');
   await c.check('input[name=meio][value=pix_auto]');
-  await c.check('input[name=parcelas_pa][value="3"]');
+  await c.selectOption('select[name=parcelas_pa]', '3');
   await tela('APP-121-kit-pix-automatico');
   await c.click('button[value=pagar]');
   await tela('APP-122-kit-pix-automatico-qr');

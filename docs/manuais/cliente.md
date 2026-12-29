@@ -104,7 +104,7 @@ Leia e aceite a política do evento e clique em `Ir para pagamento`.
 
 **Cartão de crédito**
 
-Escolha as parcelas (a tela mostra o valor de cada uma e, com juros, o total) e clique em `Pagar`. Você digita o cartão **no site do banco**, não no nosso. Ao voltar, a tela confere o pagamento sozinha.
+Escolha as parcelas na lista (abaixo dela aparece o valor de cada uma e, com juros, o total) e clique em `Pagar`. Você digita o cartão **no site do banco**, não no nosso. Ao voltar, a tela confere o pagamento sozinha.
 
 ![Pagamento com cartão](../imagens/aplicacao/APP-66-pagamento-cartao.png)
 

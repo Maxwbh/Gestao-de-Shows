@@ -30,7 +30,7 @@ A unidade vai no rótulo: "Prazo de pagamento (min)", "Desconto (%)". Campos e b
 |---|---|
 | Duas a quatro opções | Pílulas (`label.pilula` com radio) |
 | Permissões independentes | Caixas de marcar (`label.opcao`) |
-| Lista longa | `select` ou combobox com pesquisa |
+| Lista longa (cinco opções ou mais, como as parcelas) | `select` ou combobox com pesquisa; opção curta e o texto completo da escolhida logo abaixo |
 | Campo que só vale numa escolha | `data-mostrar-se="campo=valor"` (`condicional.js`); `data-rotulo-por` troca o rótulo |
 | Configurações avançadas | `details.mais-opcoes` ou `details.secao-recolhivel`, começam recolhidas |
 | Dados que não mudam mais | Resumo de consulta (`dl.leitura-linhas`), não campos desabilitados |

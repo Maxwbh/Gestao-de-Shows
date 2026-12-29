@@ -103,6 +103,8 @@ class Adesao(ComPixAutomatico):
         self.assertContains(r, "Pix Automático em até 4x")
         self.assertContains(r, 'value="pix_auto"')
         self.assertContains(r, "1ª parcela agora de R$ 83,34 + 2 parcelas mensais de R$ 83,33")
+        self.assertContains(r, '<select id="id-parcelas-pa" name="parcelas_pa">')
+        self.assertContains(r, ">3 parcelas · 1ª de R$ 83,34</option>")
 
     def test_qr_da_primeira_parcela_autoriza_a_recorrencia(self):
         pedido = self.aderir(3)
