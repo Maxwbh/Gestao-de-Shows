@@ -387,7 +387,6 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .kit-item legend { font-weight: 600; padding: 0 4px; }
 .kit-item-campos { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
 .kit-item-campos .campo { margin: 0; }
-.kit-remover { margin-left: auto; }
 .kit-periodo { border: 1px solid var(--ms-linha); border-radius: 12px; padding: 10px 14px; margin: 0; display: grid; gap: 8px; }
 .kit-periodo legend { font-weight: 600; padding: 0 4px; }
 .kit-exemplos .link { font-size: .9em; }
@@ -982,7 +981,20 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
 .kit-item-campos .pilula { white-space: nowrap; }
 .kit-ilimitado { font-size: .875rem; }
 .kit-periodo .linha-campos > .campo-datahora { flex: 1 1 190px; max-width: 260px; }
-.kit-remover { align-self: flex-start; margin-top: calc(.875rem * 1.4 + var(--rotulo-gap)); }
+/* Kit numa linha (pedido do usuário, 29/12/2026): prefixo, preço e quantidade; e, em cada cupom, usos, tipo e
+   desconto. O ✕ de remover fica na borda do cupom, ao lado do título, para não ocupar a linha. */
+.kit-dados-linha > .campo-prefixo { flex: 1 1 150px; }
+.kit-dados-linha > .campo-dinheiro { flex: 0 1 140px; }
+.kit-dados-linha > .campo-kits { flex: 0 1 104px; }
+.kit-item { position: relative; }
+.kit-item-campos { column-gap: 10px; }
+.kit-item-campos > .campo-qtd { flex: 0 1 116px; }
+.kit-item-campos > .campo-qtd > label:first-child { white-space: nowrap; }
+.kit-item-campos > .campo-dinheiro { flex: 0 1 112px; }
+.kit-item-campos > .campo-tipo-desconto { flex: 0 1 180px; }
+.kit-remover { position: absolute; top: -18px; right: 12px; width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0;
+  border-radius: 50%; background: var(--ms-branco); line-height: 1; }
+.kit-remover::after { content: ""; position: absolute; inset: -6px; }
 .grade-periodos { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
 
 /* Topo do comprador: os links quebram linha em vez de criar rolagem horizontal (ex.: 768 px). */

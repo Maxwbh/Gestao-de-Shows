@@ -376,6 +376,7 @@ async function escolher(pagina, seletor, rotulo) {
   await p.fill('#preco', '150,00');
   await p.fill('#quantidade', '30');
   await p.fill('#descricao', '5 ingressos gratuitos e mais 10 com desconto');
+  await p.waitForTimeout(600); await p.waitForSelector('[data-resumo-estado]', { state: 'hidden' });  // resumo já atualizado
   await foto('APP-53-kit-formulario');
   await p.click('button[value=revisar]');
   await p.waitForSelector('text=Revisão antes de salvar');

@@ -76,8 +76,9 @@
         {# Kit com vendas: o resto vira consulta, sem campos desabilitados (MS-UX11). #}
         {% if f.descricao %}<dl class="leitura-linhas kit-consulta"><div><dt>Descrição <span class="selo selo-publico">Público</span></dt><dd>{{ f.descricao }}</dd></div></dl>{% endif %}
         {% else %}
-        <div class="linha-campos">
-          <div class="campo campo-qtd-largo">
+        {# Prefixo, preço e quantidade numa linha só (pedido do usuário, 29/12/2026); no celular, quebram. #}
+        <div class="linha-campos kit-dados-linha">
+          <div class="campo campo-prefixo">
             <div class="rotulo-campo"><label for="prefixo">Prefixo dos cupons *</label>{% ajuda "ajuda-prefixo" "Prefixo dos cupons" %}Começo dos códigos gerados para cada comprador, por exemplo {{ resumo.codigo }}.{% endajuda %}</div>
             <input id="prefixo" name="prefixo" value="{{ f.prefixo }}" maxlength="8" autocapitalize="characters" placeholder="EXPR26" aria-describedby="ajuda-prefixo" {% if erros.prefixo %}aria-invalid="true"{% endif %}>
             {% if erros.prefixo %}<p class="erro">{{ erros.prefixo }}</p>{% endif %}
@@ -87,7 +88,7 @@
             <input id="preco" name="preco" value="{{ f.preco }}" inputmode="decimal" placeholder="250,00" {% if erros.preco %}aria-invalid="true"{% endif %}>
             {% if erros.preco %}<p class="erro">{{ erros.preco }}</p>{% endif %}
           </div>
-          <div class="campo campo-qtd-largo">
+          <div class="campo campo-kits">
             <label for="quantidade">Kits à venda *</label>
             <input id="quantidade" name="quantidade" value="{{ f.quantidade }}" inputmode="numeric" {% if erros.quantidade %}aria-invalid="true"{% endif %}>
             {% if erros.quantidade %}<p class="erro">{{ erros.quantidade }}</p>{% endif %}
@@ -120,13 +121,14 @@
               <input id="usos-{{ forloop.counter0 }}" name="usos-{{ forloop.counter0 }}" value="{{ item.usos }}" inputmode="numeric" size="4">
               <label class="apoio kit-ilimitado"><input type="checkbox" name="ilimitado-{{ forloop.counter0 }}" value="1"{% if item.ilimitado %} checked{% endif %}> Ilimitado</label>
             </div>
-            <div class="campo" role="radiogroup" aria-label="Tipo de desconto do cupom {{ forloop.counter }}">
-              <span class="rotulo">Tipo de desconto</span>
-              <span class="linha-botoes">
-                {% for valor, rotulo in tipos.items %}
-                <label class="pilula"><input type="radio" name="tipo-{{ forloop.parentloop.counter0 }}" value="{{ valor }}"{% if item.tipo == valor %} checked{% endif %}> {{ rotulo }}</label>
-                {% endfor %}
-              </span>
+            {# Lista suspensa no lugar das pílulas (pedido do usuário, 29/12/2026): cabe na linha de usos e desconto. #}
+            <div class="campo campo-tipo-desconto">
+              <label for="tipo-{{ forloop.counter0 }}">Tipo de desconto</label>
+              <select id="tipo-{{ forloop.counter0 }}" name="tipo-{{ forloop.counter0 }}">
+                <option value="percentual"{% if item.tipo == "percentual" %} selected{% endif %}>Percentual (%)</option>
+                <option value="valor_ingresso"{% if item.tipo == "valor_ingresso" %} selected{% endif %}>Valor (R$)</option>
+                <option value="a_definir"{% if item.tipo == "a_definir" %} selected{% endif %}>A definir</option>
+              </select>
             </div>
             <div class="campo campo-dinheiro" data-mostrar-se="tipo-{{ forloop.counter0 }}=percentual,valor_ingresso"{% if item.tipo == "a_definir" %} hidden{% endif %}>
               <label for="valor-{{ forloop.counter0 }}" data-rotulo-por="tipo-{{ forloop.counter0 }}" data-rotulo-percentual="Desconto (%)" data-rotulo-valor_ingresso="Desconto (R$)">{% if item.tipo == "valor_ingresso" %}Desconto (R$){% else %}Desconto (%){% endif %}</label>
