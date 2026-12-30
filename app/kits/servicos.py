@@ -742,11 +742,13 @@ def definir_desconto(item, valor, usuario):
     return len(cupons)
 
 
-def vendas(kit):
-    """Pedidos do kit (HU-167): titular, data, situação e usos dos cupons."""
+def vendas(kit, titular=""):
+    """Pedidos do kit (HU-167): titular, data, situação e usos dos cupons. ``titular`` filtra por nome ou e-mail."""
     itens = (ItemPedido.objects.filter(kit=kit).select_related("pedido__comprador")
              .exclude(pedido__situacao__in=[Pedido.Situacao.RESERVADO, Pedido.Situacao.EXPIRADO])
              .order_by("-pedido__criado_em"))
+    if titular:
+        itens = itens.filter(Q(pedido__comprador__nome__icontains=titular) | Q(pedido__comprador__email__icontains=titular))
     linhas = []
     for i in itens:
         p = i.pedido
@@ -758,6 +760,38 @@ def vendas(kit):
             situacao = "Aguardando pagamento"
         else:
             situacao = p.get_situacao_display()
-        linhas.append({"pedido": p, "titular": p.comprador, "situacao": situacao,
-                       "cupons": list(Cupom.objects.filter(kit_vendido=i).order_by("pk"))})
+        cupons = list(Cupom.objects.filter(kit_vendido=i).order_by("pk"))
+        linhas.append({"pedido": p, "titular": p.comprador, "situacao": situacao, "cupons": cupons,
+                       # Reenviar o e-mail dos cupons (HU-167, HU-175): só pedido confirmado e com código válido.
+                       "reenviar": situacao in ("Pago", "Sem cobrança")
+                       and any(c.situacao != Cupom.Situacao.FINALIZADO for c in cupons)})
     return linhas
+
+
+def csv_vendas(kit, linhas, fuso):
+    """CSV das vendas do kit (HU-167), na mesma ordem e com o mesmo filtro da tela."""
+    import io
+
+    from comum import datas, planilha
+
+    saida = io.StringIO()
+    w = planilha.escritor(saida)
+    w.writerow(["Pedido", "Titular", "E-mail", "Data", "Situação", "Cupom", "Desconto", "Usos feitos", "Limite de usos",
+                "Situação do cupom"])
+    for v in linhas:
+        base = [f"#{v['pedido'].numero}", v["titular"].nome, v["titular"].email,
+                datas.exibir(v["pedido"].criado_em, fuso), v["situacao"]]
+        if not v["cupons"]:
+            w.writerow([*base, "", "", "", "", ""])
+        for c in v["cupons"]:
+            w.writerow([*base, c.codigo, _desconto_cupom(c), c.usos_feitos,
+                        "ilimitado" if c.limite_usos is None else c.limite_usos, c.get_situacao_display()])
+    return "\ufeff" + saida.getvalue()
+
+
+def _desconto_cupom(c):
+    from cupons.gestao import texto_desconto
+
+    if c.situacao == Cupom.Situacao.DESCONTO_A_DEFINIR or c.valor_desconto is None and c.tipo_desconto != "gratuito":
+        return "Desconto a definir"
+    return texto_desconto(c.tipo_desconto, c.valor_desconto)

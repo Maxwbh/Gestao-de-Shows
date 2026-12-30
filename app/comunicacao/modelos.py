@@ -91,7 +91,13 @@ def _padroes():
 
     from .agendadas import MODELO_LEMBRETE
     from .avisos import MODELOS as AVISOS
-    from .lembretes import MODELO_AGUARDANDO, MODELO_PARCELA_ATRASO, MODELO_PIX_EXPIRADO, MODELO_USOS_KIT
+    from .lembretes import (
+        MODELO_AGUARDANDO,
+        MODELO_DESCONTO_PENDENTE,
+        MODELO_PARCELA_ATRASO,
+        MODELO_PIX_EXPIRADO,
+        MODELO_USOS_KIT,
+    )
 
     return {
         C.CONFIRMACAO_PEDIDO: MODELO_CONFIRMACAO,
@@ -112,6 +118,7 @@ def _padroes():
         C.DATA_LOCAL_DEFINIDOS: AVISOS[C.DATA_LOCAL_DEFINIDOS],
         C.VENDA_INGRESSOS_ABERTA: AVISOS[C.VENDA_INGRESSOS_ABERTA],
         C.LEMBRETE_USOS_KIT: MODELO_USOS_KIT,
+        C.DESCONTO_PENDENTE: MODELO_DESCONTO_PENDENTE,
         C.PARCELA_EM_ATRASO: MODELO_PARCELA_ATRASO,
         C.CORTESIA: CORTESIA,
         C.CONVITE_EQUIPE: MODELO_ACESSO,
@@ -127,6 +134,12 @@ VARIAVEIS_PROPRIAS = {
         "cupons": ("Cada cupom com desconto, saldo e o link de compra (só quando já pode ser usado)",
                    "- KITFAM01: 100% de desconto na Inteira (gratuito) · 5 usos\n- KITFAM02: 20% de desconto na Inteira · 1 uso"),
         "link": ("Link do 1º cupom que já pode ser usado (ou Meus kits)", "https://ingressos.exemplo/meus-kits/"),
+    },
+    C.DESCONTO_PENDENTE: {
+        "abertura": ("Abertura agendada da venda de ingressos", "01/03/2027 10:00"),
+        "cupons": ("Kits e cupons com desconto a definir", "- Kit Expressar: cupom 2 com desconto a definir"),
+        "dias": ("Dias até a abertura agendada", "7"),
+        "link": ("Link da aba Kits do painel, com os descontos pendentes", "https://ingressos.exemplo/eventos/3/painel/kits/"),
     },
     C.RESUMO_PEDIDO: {
         "link": ("Link do pedido (com login)", "https://ingressos.exemplo/pedido/100245/"),
@@ -176,6 +189,7 @@ VARIAVEIS_DO_TIPO = {
     C.DATA_LOCAL_DEFINIDOS: ["nome", "evento", "sessoes"],
     C.VENDA_INGRESSOS_ABERTA: ["nome", "evento", "sessoes", "cupons", "link"],
     C.LEMBRETE_USOS_KIT: ["nome", "evento", "cupons", "cupons_restantes", "fim_vendas", "link"],
+    C.DESCONTO_PENDENTE: ["evento", "cupons", "abertura", "dias", "link"],
     C.PARCELA_EM_ATRASO: ["nome", "evento", "pedido", "parcela", "valor", "vencimento", "link"],
     C.CORTESIA: ["nome", "evento", "sessoes", "codigo", "link"],
     C.CONVITE_EQUIPE: ["nome", "quem", "perfil", "eventos", "link", "validade"],
@@ -201,6 +215,8 @@ QUANDO = {
     C.DATA_LOCAL_DEFINIDOS: "Quando o evento ganha a 1ª sessão, para os titulares de kit.",
     C.VENDA_INGRESSOS_ABERTA: "Na 1ª abertura da venda de ingressos, para os titulares de kit com usos.",
     C.LEMBRETE_USOS_KIT: "7 e 1 dia antes do fim das vendas de ingressos, para os titulares com usos.",
+    C.DESCONTO_PENDENTE: ("7 e 1 dia antes da abertura agendada da venda de ingressos, para a produtora, enquanto "
+                          "algum kit do evento tiver desconto a definir."),
     C.PARCELA_EM_ATRASO: "Quando uma parcela do Pix Automático do kit não é paga depois das tentativas do banco.",
     C.CORTESIA: "Ao emitir ou reenviar uma cortesia.",
     C.CONVITE_EQUIPE: "Ao cadastrar uma pessoa nova na equipe e em Enviar link de primeiro acesso, com o link para criar a senha.",

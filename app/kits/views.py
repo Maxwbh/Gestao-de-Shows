@@ -1,7 +1,7 @@
 """K01 Kits do evento (aba do painel), K02 Novo/Editar kit, K03 Definir desconto e emitir sem cobrança."""
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -89,6 +89,24 @@ def editar(request, pk, kit=None):
     com_vendas = kit is not None and sv.tem_vendas(kit)
     f = sv.formulario_do_kit(kit) if kit else sv.Formulario()
     erros, revisao = {}, None
+    titular = request.GET.get("titular", "").strip()[:80]
+    if kit and request.GET.get("formato") == "csv":  # vendas do kit em CSV, com o filtro da tela (HU-167)
+        conteudo = sv.csv_vendas(kit, sv.vendas(kit, titular), evento.fuso_horario)
+        resposta = HttpResponse(conteudo, content_type="text/csv; charset=utf-8")
+        resposta["Content-Disposition"] = f'attachment; filename="vendas-kit-{kit.pk}.csv"'
+        return resposta
+    if request.method == "POST" and kit and request.POST.get("acao", "").startswith("reenviar-"):
+        # Reenviar o e-mail dos cupons ao titular (HU-167, HU-175): chave nova, o histórico fica no log de e-mails.
+        _, alvo = _acao_com_alvo(request.POST["acao"])
+        venda = next((v for v in sv.vendas(kit) if v["pedido"].pk == alvo and v["reenviar"]), None)
+        if venda is None:
+            raise Http404
+        if sv.enviar_cupons(venda["pedido"].pk, reenvio=timezone.now().strftime("%Y%m%d%H%M%S")):
+            messages.success(request, f"E-mail dos cupons do pedido #{venda['pedido'].numero} reenviado ao titular.")
+        else:
+            messages.error(request, f"Não foi possível reenviar o e-mail do pedido #{venda['pedido'].numero}. "
+                                    "Tente de novo em alguns minutos.")
+        return redirect(reverse("eventos:kit_editar", args=[evento.pk, kit.pk]) + "#vendas-kit")
     if request.method == "POST":
         acao, alvo = _acao_com_alvo(request.POST.get("acao", ""))
         f = sv.formulario_do_post(request.POST)
@@ -131,7 +149,8 @@ def editar(request, pk, kit=None):
     return render(request, "kits/form.html", {
         **topo, "kit": kit, "f": f, "erros": erros, "revisao": revisao, "resumo": resumo, "com_vendas": com_vendas,
         "tipos": sv.TIPOS,
-        "vendas": sv.vendas(kit) if kit else [], "sessoes_evento": topo["ocupacao_todas"],
+        "vendas": sv.vendas(kit, titular) if kit else [], "titular": titular,
+        "total_vendas": len(sv.vendas(kit)) if kit and titular else None, "sessoes_evento": topo["ocupacao_todas"],
     })
 
 

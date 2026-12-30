@@ -195,12 +195,23 @@
 </form>
 
 {% if kit %}
-<section class="cartao-secao">
-  <h2>Vendas do kit</h2>
+<section class="cartao-secao" id="vendas-kit" aria-labelledby="vendas-kit-titulo">
+  <h2 id="vendas-kit-titulo">Vendas do kit</h2>
+  {% if vendas or titular %}
+  <form method="get" action="#vendas-kit" class="filtro-vendas-kit" role="search">
+    <label for="titular">Titular (nome ou e-mail)</label>
+    <span class="busca-linha">
+      <input type="search" id="titular" name="titular" value="{{ titular }}" autocomplete="off">
+      <button class="botao-secundario">Filtrar</button>
+      <a class="botao-secundario" href="?formato=csv{% if titular %}&amp;titular={{ titular|urlencode }}{% endif %}">Baixar CSV</a>
+    </span>
+  </form>
+  {% if titular %}<p class="filtro-resumo" role="status">{{ vendas|length }} de {{ total_vendas }} venda{{ total_vendas|pluralize }} para “{{ titular }}” · <a href="{% url 'eventos:kit_editar' evento.pk kit.pk %}#vendas-kit">Limpar filtro</a></p>{% endif %}
+  {% endif %}
   {% if vendas %}
   <div class="tabela-rolagem" role="region" aria-label="Vendas do kit" tabindex="0">
   <table class="tabela">
-    <thead><tr><th>Pedido</th><th>Titular</th><th>Data</th><th>Situação</th><th>Cupons e usos</th></tr></thead>
+    <thead><tr><th>Pedido</th><th>Titular</th><th>Data</th><th>Situação</th><th>Cupons e usos</th><th><span class="oculto">Ações</span></th></tr></thead>
     <tbody>
     {% for v in vendas %}
       <tr>
@@ -209,11 +220,14 @@
         <td>{{ v.pedido.criado_em|date:"d/m/Y H:i" }}</td>
         <td><span class="selo">{{ v.situacao }}</span></td>
         <td>{% for c in v.cupons %}<code>{{ c.codigo }}</code> {{ c.usos_feitos }}{% if c.limite_usos is not None %}/{{ c.limite_usos }}{% endif %} usos{% if c.situacao == "a_definir" %} · desconto a definir{% endif %}<br>{% empty %}—{% endfor %}</td>
+        <td>{% if v.reenviar %}<form method="post">{% csrf_token %}<button class="botao-secundario" name="acao" value="reenviar-{{ v.pedido.pk }}" aria-label="Reenviar e-mail dos cupons do pedido #{{ v.pedido.numero }}">Reenviar e-mail</button></form>{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
   </div>
+  {% elif titular %}
+  <p class="apoio">Nenhuma venda para esse titular.</p>
   {% else %}
   <p class="apoio">Nenhuma venda ainda.</p>
   {% endif %}

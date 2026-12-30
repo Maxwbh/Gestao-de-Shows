@@ -6,6 +6,8 @@
   o comprador recebe o link do evento para comprar de novo. Uma vez por pedido.
 - Lembrete de usos restantes do kit: 7 e 1 dia antes do fim das vendas de ingressos, para os
   titulares de cupom de kit que ainda têm usos (beat de hora em hora). Uma vez por cupom e prazo.
+- Desconto de kit a definir (HU-162): 7 e 1 dia antes da abertura agendada da venda de ingressos, para a
+  produtora, enquanto algum kit do evento tiver desconto a definir. Uma vez por evento, prazo e data agendada.
 
 Tudo vai para o log (EnvioEmail) com chave de idempotência; falha fica registrada.
 """
@@ -48,7 +50,14 @@ MODELO_PARCELA_ATRASO = {
               "{vencimento}, não foi paga depois das tentativas do banco.\n\nOs cupons do kit que ainda têm usos estão "
               "suspensos até o pagamento. Ingressos já emitidos continuam válidos.\n\nPagar parcela com Pix: {link}\n"),
 }
+MODELO_DESCONTO_PENDENTE = {
+    "nome": "Lembrete de desconto de kit a definir", "assunto": "{evento}: defina o desconto dos kits antes de {abertura}",
+    "corpo": ("A venda de ingressos de {evento} está agendada para {abertura} (faltam {dias} dia(s)), mas ainda há "
+              "desconto a definir nos kits:\n{cupons}\n\nEnquanto o desconto não for definido, a venda de ingressos não "
+              "abre, nem na data agendada.\n\nDefinir o desconto: {link}\n"),
+}
 PRAZOS_KIT = (7, 1)  # dias antes do fim das vendas
+PRAZOS_DESCONTO = (7, 1)  # dias antes da abertura agendada da venda de ingressos (HU-162)
 
 
 def _enviar(codigo, padrao, chave, para, valores, evento, pedido=None, usuario=None):
@@ -225,6 +234,47 @@ def lembrar_usos_kit(agora=None):
             if EnvioEmail.objects.filter(chave_idempotencia=chave, situacao=EnvioEmail.Situacao.ENVIADO).exists():
                 continue
             enviados += bool(_enviar(C.LEMBRETE_USOS_KIT, MODELO_USOS_KIT, chave, titular.email, valores, evento, usuario=titular))
+    return enviados
+
+
+def lembrar_desconto_pendente(agora=None):
+    """Beat (HU-162): 7 e 1 dia antes da abertura agendada da venda de ingressos, avisa a produtora dos kits com
+    desconto a definir. Sem desconto pendente, sem data agendada ou com a venda já aberta, não envia."""
+    from configuracoes.models import Produtora
+    from eventos.models import Evento, JanelaVenda
+    from eventos.publicacao import kits_a_definir
+    from kits.servicos import venda_ingressos_aberta
+
+    agora = agora or timezone.now()
+    produtora = Produtora.objects.first()
+    enviados = 0
+    janelas = JanelaVenda.objects.filter(
+        tipo=JanelaVenda.Tipo.INGRESSOS, modo=JanelaVenda.Modo.POR_DATA, inicio__gt=agora,
+        inicio__lte=agora + timedelta(days=PRAZOS_DESCONTO[0]), evento__status=Evento.Status.PUBLICADO,
+    ).select_related("evento")
+    for janela in janelas:
+        evento = janela.evento
+        kits = kits_a_definir(evento)
+        if not kits or venda_ingressos_aberta(evento, agora):
+            continue
+        para = produtora.email_contato if produtora and produtora.email_contato else ""
+        para = para or evento.criado_por.email  # sem e-mail de contato da produtora: quem criou o evento
+        if not para:
+            log.warning("desconto_pendente_sem_destino evento=%s", evento.pk)
+            continue
+        falta = janela.inicio - agora
+        prazo = next(d for d in reversed(PRAZOS_DESCONTO) if falta <= timedelta(days=d))  # o menor que já venceu
+        linhas = []
+        for k in kits:
+            numeros = [n for n, i in enumerate(k.itens.order_by("pk"), 1) if i.tipo_desconto == "a_definir"]
+            linhas.append(f"- {k.nome}: cupom {', '.join(map(str, numeros))} com desconto a definir")
+        valores = {"evento": evento.nome, "cupons": "\n".join(linhas),
+                   "abertura": datas.exibir(janela.inicio, evento.fuso_horario), "dias": max(1, falta.days + (falta.seconds > 0)),
+                   "link": settings.SITE_URL + reverse("eventos:kits", args=[evento.pk]) + "?situacao=pendente"}
+        chave = f"kit:desconto_pendente:{evento.pk}:{prazo}d:{janela.inicio:%Y%m%d%H%M}"
+        if EnvioEmail.objects.filter(chave_idempotencia=chave, situacao=EnvioEmail.Situacao.ENVIADO).exists():
+            continue
+        enviados += bool(_enviar(C.DESCONTO_PENDENTE, MODELO_DESCONTO_PENDENTE, chave, para, valores, evento))
     return enviados
 
 

@@ -1629,3 +1629,4 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .kit-detalhes ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: .9rem; color: var(--ms-texto); }
 .kits-contato { margin-top: 32px; }
 @media (max-width: 640px) { .pagina-kits .galeria-palco .carrossel-trilho img { aspect-ratio: 2 / 1; } }
+#vendas-kit td button { white-space: nowrap; }
