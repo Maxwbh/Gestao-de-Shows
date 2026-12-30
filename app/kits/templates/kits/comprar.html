@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load icones %}
 {% block titulo %}Comprar {{ c.kit.nome }} — {{ evento.nome }}{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'pagina_kits' evento.slug %}">← Venda de kits</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'pagina_kits' evento.slug %}">{% icone "chevron-left" "icone-16" %}Venda de kits</a></p>
 <section class="cartao estreito" aria-labelledby="comprar-titulo">
   <h1 id="comprar-titulo">Comprar {{ c.kit.nome }}</h1>
   <p>{{ c.cupons }}, por kit. Cada kit gera códigos novos, só seus. <strong>Você recebe cupons, não ingressos.</strong></p>
@@ -14,9 +14,9 @@
     <div class="campo">
       <label for="quantidade">Quantidade de kits</label>
       <div class="kit-qtd">
-        <button class="botao-secundario" name="acao" value="menos" aria-label="Menos um kit" {% if quantidade <= 1 %}disabled{% endif %}>−</button>
+        <button class="botao-secundario" name="acao" value="menos" aria-label="Menos um kit" {% if quantidade <= 1 %}disabled{% endif %}>{% icone "minus" "icone-16" %}</button>
         <input type="number" id="quantidade" name="quantidade" min="1" max="{{ limite }}" value="{{ quantidade }}" inputmode="numeric">
-        <button class="botao-secundario" name="acao" value="mais" aria-label="Mais um kit" {% if quantidade >= limite %}disabled{% endif %}>+</button>
+        <button class="botao-secundario" name="acao" value="mais" aria-label="Mais um kit" {% if quantidade >= limite %}disabled{% endif %}>{% icone "plus" "icone-16" %}</button>
       </div>
       <p class="apoio">Você recebe {{ c.n_cupons }} cupo{{ c.n_cupons|pluralize:"m,ns" }} por kit · {{ quantidade }} kit{{ quantidade|pluralize }} = {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }} · restam {{ c.restam }} kit{{ c.restam|pluralize }}</p>
     </div>

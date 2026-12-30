@@ -1880,3 +1880,8 @@ details.comprovante > summary.com-icone { display: flex; }
 .ingresso-entrada .selo.com-icone { display: inline-flex; align-items: center; gap: 4px; }
 .ingresso-detalhes > summary.com-icone { display: flex; align-items: center; gap: 6px; }
 .link-voltar { display: inline-flex; align-items: center; gap: 4px; }
+/* Kits com ícones (pedido do usuário, 30/12/2026). */
+.kit-qtd .botao-secundario { display: inline-flex; align-items: center; justify-content: center; }
+.kit-qtd .botao-secundario .icone { margin: 0; }
+.situacao-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--ms-sucesso); }
+.situacao-ok .icone { margin: 0; }

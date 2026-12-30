@@ -8,7 +8,8 @@ Cada linha: (nome do arquivo, uso, não usar para, observação).
 
 CATALOGO = [
     ("Ações", [
-        ("plus", "Novo cadastro", "", "Sempre com texto: \"Novo evento\""),
+        ("plus", "Novo cadastro; mais um (quantidade)", "", "Sempre com texto: \"Novo evento\"; na quantidade, só o ícone com aria-label"),
+        ("minus", "Menos um (quantidade)", "", "Só o ícone, com aria-label"),
         ("pencil", "Editar", "", ""),
         ("copy", "Duplicar ou copiar", "", ""),
         ("save", "Salvar", "", ""),

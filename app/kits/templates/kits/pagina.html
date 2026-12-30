@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static icones %}
 {% block titulo %}{% if previa %}Prévia: {% endif %}Venda de kits{% endblock %}
 {% block topo %}
 {% if previa %}{% include "eventos/_faixa_previa.html" with pagina_kits=True %}{% else %}{{ block.super }}{% endif %}
@@ -44,7 +44,7 @@ as duas não aparecem na mesma página (usuário).{% endcomment %}
         <p class="kit-cupons">{{ c.cupons }}</p>
         <p class="apoio kit-meta">O kit não reserva lugar · {% if c.restam %}Restam {{ c.restam }} kit{{ c.restam|pluralize }}{% else %}Esgotado{% endif %}</p>
         {% if c.a_venda and not previa %}
-        <a class="botao botao-largo" href="{% url 'pedidos:kit_comprar' g.evento.slug c.kit.pk %}">Comprar kit</a>
+        <a class="botao botao-largo com-icone" href="{% url 'pedidos:kit_comprar' g.evento.slug c.kit.pk %}">{% icone "package" "icone-16" %}Comprar kit</a>
         {% else %}
         <button class="botao botao-largo" disabled>Comprar kit</button>
         {% if previa %}<p class="apoio">A prévia não permite compra.</p>{% endif %}

@@ -123,6 +123,8 @@ class Comprar(ComKitAVenda):
         r = self.client.get(self.comprar_url())
         self.assertContains(r, "Comprar Kit Família")
         self.assertContains(r, "Você recebe cupons, não ingressos.")
+        self.assertNotContains(r, "← Venda de kits")  # chevron-left e ícones minus/plus do padrão (30/12/2026)
+        self.assertContains(r, 'aria-label="Menos um kit"')
         self.assertContains(r, "Li e aceito as regras do kit:")
         self.assertContains(r, "CPF ***.***.")
         r = self.client.post(self.comprar_url(), {"quantidade": "1", "acao": "mais"})
