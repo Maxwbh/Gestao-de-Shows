@@ -14,7 +14,7 @@
   <h1 id="ing-titulo">{{ d.evento }}</h1>
   <p class="ingresso-sessao">{{ d.sessao }}</p>
   <p class="ingresso-participante">{{ d.participante }}</p>
-  <p class="selo {% if ing.situacao == 'disponivel' %}selo-publicado{% elif ing.situacao == 'cancelado' %}selo-cancelado{% endif %}" role="status">{{ situacao }}</p>
+  <p class="selo {% if ing.situacao == 'disponivel' %}selo-publicado{% elif ing.situacao == 'cancelado' %}selo-cancelado{% endif %} com-icone" role="status">{% if ing.situacao == "disponivel" %}{% icone "circle-check" "icone-14" %}{% elif ing.situacao == "cancelado" %}{% icone "circle-x" "icone-14" %}{% endif %}{{ situacao }}</p>
   {% if qr %}
   <div class="qr-ingresso">{{ qr|safe }}</div>
   {% elif ing.situacao == "cancelado" %}
@@ -33,7 +33,7 @@
   {% include "pedidos/_carteira.html" with ingresso=ing chave=chave %}
   {% endif %}
   <details class="ingresso-detalhes">
-    <summary>Local, horário e pedido</summary>
+    <summary class="com-icone">{% icone "map-pin" "icone-16" %}Local, horário e pedido</summary>
     <dl class="ingresso-dados">
       <dt>Abertura dos portões</dt><dd>{{ d.abertura }}</dd>
       <dt>Local</dt><dd>{{ d.local }}</dd>
@@ -42,7 +42,7 @@
   </details>
   {% if ing.situacao == "disponivel" %}<div class="ingresso-agenda">{% include "pedidos/_agenda.html" with sessao=ing.sessao %}</div>{% endif %}
   {% if incentivo %}{% include "incentivo/_divulgacao.html" with d=incentivo %}{% endif %}
-  {% if na_conta %}<p><a href="{% url 'pedidos:meus_ingressos' %}">Voltar para Meus ingressos</a></p>{% endif %}
+  {% if na_conta %}<p><a class="com-icone link-voltar" href="{% url 'pedidos:meus_ingressos' %}">{% icone "chevron-left" "icone-16" %}Voltar para Meus ingressos</a></p>{% endif %}
 </article>
 <script src="{% static 'carteira.js' %}" defer></script>
 {% endblock %}

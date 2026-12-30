@@ -1876,3 +1876,7 @@ details.comprovante > summary.com-icone { display: flex; }
 .lista-ingressos .pessoa-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .lista-ingressos .acoes-pessoa { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; }
 .lista-ingressos .acoes-pessoa .link-corrigir { text-decoration: none; }
+/* Ingresso aberto com ícones (pedido do usuário, 30/12/2026). */
+.ingresso-entrada .selo.com-icone { display: inline-flex; align-items: center; gap: 4px; }
+.ingresso-detalhes > summary.com-icone { display: flex; align-items: center; gap: 6px; }
+.link-voltar { display: inline-flex; align-items: center; gap: 4px; }
