@@ -1891,3 +1891,4 @@ details.comprovante > summary.com-icone { display: flex; }
 .situacao-fim .icone, .situacao-alerta .icone { margin: 0; }
 .kit-cartao-topo .selo.com-icone, .cancelar-link a.com-icone { display: inline-flex; align-items: center; gap: 4px; }
 .cancelar-link a.com-icone .icone, .kit-cartao-topo .selo .icone { margin: 0; }
+.icone-alerta { color: #B45309; }
