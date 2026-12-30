@@ -98,10 +98,11 @@ class CartaoNoPagamento(Comprador):
         pedido.refresh_from_db()
         self.assertEqual((pedido.situacao, pedido.meio_pagamento), ("aguardando", "cartao"))
         tela = self.client.get(r["Location"])
-        self.assertContains(tela, "Aguardando o pagamento no cartão")
+        self.assertContains(tela, "Aguardando pagamento<span class=\"oculto\"> no cartão</span>")
         self.assertContains(tela, "Você voltou do banco.")
         self.assertContains(tela, "7× no cartão de crédito · acréscimo de R$ 11,12 sobre R$ 80,00")
-        self.assertContains(self.client.get(reverse("pedidos:situacao", args=[pedido.numero])), "Aguardando o pagamento no cartão")
+        situacao = self.client.get(reverse("pedidos:situacao", args=[pedido.numero]))
+        self.assertContains(situacao, "Aguardando pagamento<span class=\"oculto\"> no cartão</span>")
         self.assertContains(self.client.get(reverse("pedidos:meus_ingressos")), "Pague no cartão até")
 
     def test_parcelas_fora_do_maximo_nao_gera_link(self):
@@ -168,6 +169,6 @@ class CartaoNoKit(ComKitAVenda):
         cobranca = Cobranca.objects.get(pedido=pedido)
         self.assertEqual((cobranca.meio, cobranca.parcelas, cobranca.acrescimo), ("cartao", 1, 0))
         self.assertIn("· kits", api.links[0][3])
-        self.assertContains(self.client.get(url), "Aguardando o pagamento no cartão")
-        self.assertContains(self.client.get(reverse("pedidos:kit_situacao", args=[pedido.numero])), "Ir para o pagamento no C6")
+        self.assertContains(self.client.get(url), "Aguardando pagamento<span class=\"oculto\"> no cartão</span>")
+        self.assertContains(self.client.get(reverse("pedidos:kit_situacao", args=[pedido.numero])), "Pagar no C6")
         self.assertContains(self.client.get(reverse("pedidos:meus_kits")), "Ver o pagamento")

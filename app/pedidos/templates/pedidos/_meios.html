@@ -29,10 +29,11 @@ Sem JavaScript tudo aparece e o botão diz "Continuar"; com JS, o botão mostra 
   <div class="campo parcelas" id="parcelas">
     <label for="id-parcelas">Parcelas{% if resumo_parcelas %} · {{ resumo_parcelas }}{% endif %}</label>
     <select id="id-parcelas" name="parcelas">
-      {% for o in cartao %}<option value="{{ o.n }}" data-texto="{{ o.texto }}" data-total="{{ o.total|floatformat:'2g' }}"{% if o.n == parcelas_escolhidas %} selected{% endif %}>{{ o.n }}× de R$ {{ o.parcela|floatformat:'2g' }}{% if o.n == 1 %} à vista{% elif o.sem_juros %} sem juros{% endif %}</option>{% endfor %}
+      {% for o in cartao %}<option value="{{ o.n }}" data-texto="{% if not o.sem_juros %}{{ o.texto }}{% endif %}" data-total="{{ o.total|floatformat:'2g' }}"{% if o.n == parcelas_escolhidas %} selected{% endif %}>{{ o.n }}× de R$ {{ o.parcela|floatformat:'2g' }}{% if o.n == 1 %} à vista{% elif o.sem_juros %} sem juros{% endif %}</option>{% endfor %}
     </select>
     {# A opção fica curta para caber no celular; o texto completo (total e acréscimo) aparece aqui. #}
-    <p class="parcela-detalhe" id="parcela-detalhe" aria-live="polite">{% for o in cartao %}{% if o.n == parcelas_escolhidas %}{{ o.texto }}{% endif %}{% endfor %}</p>
+    {# Só com acréscimo: sem juros, o detalhe repetia a opção (teste do cartão, 30/12/2026). #}
+    <p class="parcela-detalhe" id="parcela-detalhe" aria-live="polite">{% for o in cartao %}{% if o.n == parcelas_escolhidas and not o.sem_juros %}{{ o.texto }}{% endif %}{% endfor %}</p>
     <p class="apoio">Você paga num link do C6 com as parcelas escolhidas aqui; o cartão é digitado no site do banco. O link vale {{ minutos_pagar }} minutos.</p>
   </div>
   {% endif %}

@@ -1866,3 +1866,4 @@ h2.com-icone .icone { margin: 0; width: 24px; height: 24px; color: var(--icone-n
 .pix-botoes .botao-icone { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .qr-pix svg { margin: 12px auto; }
 .pix-botoes .botao-secundario.botao-icone { border: 1px solid var(--ms-linha); background: #fff; border-radius: 10px; color: var(--ms-tinta); }
+.pix-botoes a.botao { flex: 1 1 auto; justify-content: center; }

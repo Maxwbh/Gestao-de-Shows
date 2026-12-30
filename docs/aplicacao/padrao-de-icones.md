@@ -216,6 +216,7 @@ transparente, sem referência a limitação física. Legível de 20 a 24 px.
 | Pagamento › resumo | nome completo, evento repetido em cada linha, "Remover desconto deste ingresso" em texto | evento e data uma vez; selo + participante; valores alinhados à direita; mesmo desenho do carrinho (`_janela_cupom.html` compartilhado) |
 | Pagamento › forma de pagamento | só texto | `qr-code` Pix, `calendar-sync` Pix Automático, `credit-card` Cartão de crédito |
 | Pix › tela do QR Code | sem ícones; "✓" de texto ao copiar; Atualizar com texto quebrando a linha | título com `qr-code` (Cartão: `credit-card`; Pix Automático do kit: `calendar-sync`); `copy` + "Copiar código Pix" vira `check` + "Código copiado"; Atualizar só com `refresh-cw` (title); QR Code centralizado |
+| Cartão › link do banco | "Ir para o pagamento no C6" e Atualizar quebrando linha; selo sem o ponto; parcela sem juros repetida embaixo da lista | `external-link` + "Pagar no C6" (na volta: "Abrir o C6 de novo"); Atualizar só com `refresh-cw`; selo "Aguardando pagamento" com o ponto, como no Pix; o detalhe da parcela só aparece com acréscimo |
 | Carrinho › meia-entrada | ⓘ em cada linha e "Cupom neste ingresso" | um só ⓘ no Resumo, com o documento de cada tipo |
 | Carrinho › Tenho um cupom | só texto | `tag` |
 | Carrinho vazio | só texto | `shopping-cart` a 40 px, na cor de inativo |

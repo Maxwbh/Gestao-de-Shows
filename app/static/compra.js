@@ -49,7 +49,7 @@
       } else if (cartao) {
         var p = form.querySelector("select[name=parcelas] option:checked");
         if (!p) return;
-        if (detalhe) detalhe.textContent = p.dataset.texto;
+        if (detalhe) { detalhe.textContent = p.dataset.texto; detalhe.hidden = !p.dataset.texto; }
         botao.textContent = "Pagar R$ " + p.dataset.total + (p.value === "1" ? " no cartão" : " em " + p.value + "x");
       } else {
         botao.textContent = "Gerar Pix de R$ " + form.dataset.total;
