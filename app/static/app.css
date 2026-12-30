@@ -1761,3 +1761,8 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .selo-inativo { background: #F1F5F9; color: var(--icone-inativo); }
 .selo.com-icone { display: inline-flex; align-items: center; gap: 4px; }
 .selo.com-icone .icone { margin: 0; }
+/* Itens do menu ⋮ com ícone de 16 px (aprovado pelo usuário, 30/12/2026); Fechar segue só com texto. */
+.menu-acoes-itens a:has(> .icone), .menu-acoes-itens button:has(> .icone) { display: flex; align-items: center; gap: 10px; }
+.menu-acoes-itens .icone { width: 16px; height: 16px; margin: 0; flex: none; color: var(--icone-navegacao); }
+.menu-acoes-itens .perigo .icone { color: var(--icone-erro); }
+@media (min-width: 821px) { .menu-acoes-itens { min-width: 250px; } .menu-acoes-itens a, .menu-acoes-itens button { white-space: nowrap; } }

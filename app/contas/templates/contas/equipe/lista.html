@@ -54,15 +54,15 @@
         <details class="menu-acoes" data-menu-acoes data-menu>
           <summary aria-label="Ações de {{ li.nome }}" title="Ações">{% icone "ellipsis-vertical" %}</summary>
           <div class="menu-acoes-itens">
-            <a href="{% url 'configuracoes:equipe_membro' li.obj.pk %}">Editar usuário</a>
-            <a href="{% url 'configuracoes:equipe_membro' li.obj.pk %}#perfis-campo">Gerenciar acessos</a>
-            {% if li.operacional %}<a href="{% url 'configuracoes:equipe_liberar' li.obj.pk %}" data-janela>Liberar espetáculo</a>{% endif %}
+            <a href="{% url 'configuracoes:equipe_membro' li.obj.pk %}">{% icone "pencil" %}Editar usuário</a>
+            <a href="{% url 'configuracoes:equipe_membro' li.obj.pk %}#perfis-campo">{% icone "shield-check" %}Gerenciar acessos</a>
+            {% if li.operacional %}<a href="{% url 'configuracoes:equipe_liberar' li.obj.pk %}" data-janela>{% icone "calendar" %}Liberar espetáculo</a>{% endif %}
             <form method="post" action="{% url 'configuracoes:equipe_membro' li.obj.pk %}">{% csrf_token %}<input type="hidden" name="origem" value="lista">
-              <button name="acao" value="redefinir_senha">Redefinir senha</button>
-              {% if li.situacao != "ativo" %}<button name="acao" value="reativar">Reativar usuário</button>{% endif %}
+              <button name="acao" value="redefinir_senha">{% icone "key-round" %}Redefinir senha</button>
+              {% if li.situacao != "ativo" %}<button name="acao" value="reativar">{% icone "user-check" %}Reativar usuário</button>{% endif %}
             </form>
-            <a href="{% url 'configuracoes:equipe_membro' li.obj.pk %}#historico">Consultar histórico</a>
-            {% if li.situacao == "ativo" %}<a href="{% url 'configuracoes:equipe_desativar' li.obj.pk %}" data-janela class="perigo separada">Desativar usuário</a>{% endif %}
+            <a href="{% url 'configuracoes:equipe_membro' li.obj.pk %}#historico">{% icone "history" %}Consultar histórico</a>
+            {% if li.situacao == "ativo" %}<a href="{% url 'configuracoes:equipe_desativar' li.obj.pk %}" data-janela class="perigo separada">{% icone "user-x" %}Desativar usuário</a>{% endif %}
             <button type="button" class="fechar-menu" data-fechar-menu>Fechar</button>
           </div>
         </details>

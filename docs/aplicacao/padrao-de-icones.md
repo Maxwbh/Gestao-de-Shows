@@ -28,7 +28,7 @@ Revisado e aprovado pelo usuário com ajustes em 30/12/2026.
 - Ícone ao lado de texto é decorativo (`aria-hidden="true"`, já no arquivo). Ação só com ícone leva
   `aria-label` e `title` (tooltip), com foco visível; no celular, área de toque de 44 × 44 px.
 - Sem ícone decorativo em todo campo de formulário.
-- Ações secundárias ficam no menu ⋮ (`ellipsis-vertical`); a principal fica visível.
+- Ações secundárias ficam no menu ⋮ (`ellipsis-vertical`); a principal fica visível. Cada item do menu leva o ícone da ação, a 16 px, na cor de navegação; o item destrutivo, separado, em vermelho; "Fechar" (celular) fica só com texto (aprovado pelo usuário, 30/12/2026).
 - Cores fortes só para ação relevante e situação; o resto usa a cor de navegação.
 - Situação sempre com texto ao lado (o ícone não é a única pista).
 - Traço de 1,75 a 2 px (padrão 1,85; o 60+ usa 1,5 por causa do texto).
@@ -88,6 +88,9 @@ As classes `icone-14`, `icone-16`, `icone-18` e `icone-40` ajustam o tamanho qua
 | `settings` | Configurações | — |  |
 | `log-out` | Sair | — |  |
 | `history` | Histórico | — |  |
+| `key-round` | Redefinir senha | lock-keyhole |  |
+| `user-check` | Reativar usuário | — |  |
+| `user-x` | Desativar usuário | trash-2 | Ação destrutiva: #B91C1C |
 
 ## 2. Áreas e entidades
 
@@ -103,7 +106,7 @@ As classes `icone-14`, `icone-16`, `icone-18` e `icone-40` ajustam o tamanho qua
 | `layers` | Lotes | — |  |
 | `scan-line` | Portaria (leitura do QR Code) | — |  |
 | `ticket-plus` | Bilheteria (venda de ingressos no local) | ticket |  |
-| `clipboard-list` | Clientes e pedidos | — |  |
+| `clipboard-list` | Clientes e pedidos; Ver pedido | — |  |
 | `school` | Entidades (escolas e instituições) | Estudante |  |
 | `mail` | E-mail e modelos de e-mail | — |  |
 | `users` | Usuários | — |  |
@@ -203,3 +206,5 @@ transparente, sem referência a limitação física. Legível de 20 a 24 px.
 | Ingresso e galeria: anterior e próximo | caracteres ‹ › | `chevron-left`, `chevron-right` (com tooltip) |
 | Ingresso: Baixar PDF e aviso da meia | sem ícone | `download` e `circle-alert` |
 | Meus ingressos › Cancelados | "Cancelado · reembolsado" em vermelho | `circle-x` e "Reembolsado" ou "Cancelado" na cor de inativo |
+| Menu ⋮ do ingresso | só texto | `download`, `clipboard-list`, `send`, `wallet` e `circle-x` (Cancelar) |
+| Menu ⋮ dos usuários | só texto | `pencil`, `shield-check`, `calendar`, `key-round`, `user-check`, `history` e `user-x` (Desativar) |

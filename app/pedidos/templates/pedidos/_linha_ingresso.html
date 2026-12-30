@@ -19,14 +19,14 @@
     <details class="menu-acoes" data-menu data-menu-acoes>
       <summary aria-label="Mais ações do ingresso de {{ i.participante_nome|default:'participante' }}" title="Mais ações">{% icone "ellipsis-vertical" %}</summary>
       <div class="menu-acoes-itens">
-        {% if ing.situacao == "disponivel" or ing.situacao == "usado" %}<a href="{% url 'pedidos:ingresso_pdf' ing.codigo_curto %}">Baixar PDF</a>{% endif %}
-        {% if not i.de_outro %}<a href="{% url 'pedidos:pedido' i.pedido.numero %}">Ver pedido #{{ i.pedido.numero }}</a>{% endif %}
+        {% if ing.situacao == "disponivel" or ing.situacao == "usado" %}<a href="{% url 'pedidos:ingresso_pdf' ing.codigo_curto %}">{% icone "download" %}Baixar PDF</a>{% endif %}
+        {% if not i.de_outro %}<a href="{% url 'pedidos:pedido' i.pedido.numero %}">{% icone "clipboard-list" %}Ver pedido #{{ i.pedido.numero }}</a>{% endif %}
         {% if i.reenviavel and not i.de_outro and aba == "proximos" %}
         <form method="post" action="{% url 'pedidos:pedido' i.pedido.numero %}">{% csrf_token %}<input type="hidden" name="voltar" value="meus">
-          <button name="acao" value="reenviar-{{ ing.pk }}">Reenviar por e-mail</button></form>
+          <button name="acao" value="reenviar-{{ ing.pk }}">{% icone "send" %}Reenviar por e-mail</button></form>
         {% endif %}
-        {% if ing.situacao == "disponivel" and aba == "proximos" %}{% carteira_botoes ing "" as cart %}{% if cart.google %}<a href="{{ cart.google }}" target="_blank" rel="noopener">Adicionar à Carteira do Google<span class="oculto"> (abre em nova aba)</span></a>{% endif %}{% if cart.apple %}<a href="{{ cart.apple }}">Adicionar à Apple Wallet</a>{% endif %}{% endif %}
-        {% if i.cancelavel and not i.em_reembolso and not i.de_outro and aba == "proximos" %}<a class="perigo separada" href="{% url 'pedidos:cancelar' i.pedido.numero %}?item={{ i.pk }}">Cancelar ingresso<span class="oculto"> de {{ i.participante_nome }}</span></a>{% endif %}
+        {% if ing.situacao == "disponivel" and aba == "proximos" %}{% carteira_botoes ing "" as cart %}{% if cart.google %}<a href="{{ cart.google }}" target="_blank" rel="noopener">{% icone "wallet" %}Adicionar à Carteira do Google<span class="oculto"> (abre em nova aba)</span></a>{% endif %}{% if cart.apple %}<a href="{{ cart.apple }}">{% icone "wallet" %}Adicionar à Apple Wallet</a>{% endif %}{% endif %}
+        {% if i.cancelavel and not i.em_reembolso and not i.de_outro and aba == "proximos" %}<a class="perigo separada" href="{% url 'pedidos:cancelar' i.pedido.numero %}?item={{ i.pk }}">{% icone "circle-x" %}Cancelar ingresso<span class="oculto"> de {{ i.participante_nome }}</span></a>{% endif %}
         <button type="button" class="fechar-menu" data-fechar-menu>Fechar</button>
       </div>
     </details>
