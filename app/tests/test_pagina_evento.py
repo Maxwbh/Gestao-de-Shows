@@ -138,3 +138,29 @@ class FaleComAProdutora(Comprador):
         self.assertEqual(link_whatsapp("+55 (31) 3771-0000"), "https://wa.me/553137710000")
         self.assertEqual(link_whatsapp("031 98765-4321"), "https://wa.me/5531987654321")
         self.assertEqual(link_whatsapp("3771-0000"), "")
+
+
+class CarrosselDeImagens(Comprador):
+    """Avaliação dos carrosséis (30/12/2026): sem JS segue com links #foto-N; com JS, botões sem mexer na URL,
+    ponto atual marcado e imagens a partir da 2ª carregadas sob demanda."""
+
+    def imagens(self, n):
+        from eventos.models import ImagemEvento
+        ImagemEvento.objects.filter(evento=self.e).delete()
+        for k in range(n):
+            ImagemEvento.objects.create(evento=self.e, arquivo=f"eventos/foto{k}.webp", ordem=k, texto_alternativo=f"Foto {k}")
+        return self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+
+    def test_varias_imagens(self):
+        r = self.imagens(3)
+        self.assertContains(r, "data-carrossel-imagens")
+        self.assertContains(r, "/static/carrossel.js")
+        self.assertContains(r, 'href="#foto-1" aria-label="Imagem 1" aria-current="true"', html=False)
+        html = r.content.decode()
+        self.assertEqual(html.count('loading="lazy"'), 2)  # a capa carrega na hora
+        self.assertIn('alt="Foto 0">', html)
+
+    def test_uma_imagem_sem_controles(self):
+        r = self.imagens(1)
+        self.assertNotContains(r, "data-carrossel-imagens")
+        self.assertNotContains(r, 'class="pontos"')

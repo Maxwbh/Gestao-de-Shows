@@ -25,7 +25,8 @@
         <div class="part-nav" hidden>
           <div class="part-nav-grupo">
             <button type="button" class="part-seta" data-ir="-1" aria-label="Evento anterior">{% include "icones/chevron-left.html" %}</button>
-            {% for g in grupos %}<button type="button" class="part-ponto" data-ponto="{{ forloop.counter0 }}" aria-label="{{ g.evento.nome }}"><span></span></button>{% endfor %}
+            {# Abas com o nome do evento e o progresso, no lugar dos pontos (avaliação dos carrosséis, 30/12/2026). #}
+            <div class="part-abas">{% for g in grupos %}<button type="button" class="part-aba" data-ponto="{{ forloop.counter0 }}" title="{{ g.evento.nome }}"><span class="part-aba-nome">{{ g.evento.nome }}</span> <small class="part-aba-prog" data-prog="{{ forloop.counter0 }}">0/{{ g.n }}</small></button>{% endfor %}</div>
             <button type="button" class="part-seta" data-ir="1" aria-label="Próximo evento">{% include "icones/chevron-right.html" %}</button>
           </div>
           <small class="part-posicao" aria-live="polite"></small>

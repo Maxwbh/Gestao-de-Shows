@@ -22,11 +22,11 @@
 <div class="pagina-evento{% if celular %} moldura-celular{% endif %}">
   {% if situacao_evento %}<p class="aviso {% if evento.status == 'cancelado' %}aviso-erro{% else %}aviso-warning{% endif %} aviso-situacao" role="status"><strong>{{ evento.get_status_display }}.</strong> {{ situacao_evento }}</p>{% endif %}
   {% if imagens %}
-  <section class="carrossel" aria-roledescription="carrossel" aria-label="Imagens do evento">
+  <section class="carrossel" aria-roledescription="carrossel" aria-label="Imagens do evento"{% if imagens|length > 1 %} data-carrossel-imagens{% endif %}>
     <div class="carrossel-trilho">
       {% for im in imagens %}
       <figure id="foto-{{ forloop.counter }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} de {{ imagens|length }}{% if forloop.first %} (capa){% endif %}">
-        <img src="{{ im.arquivo.url }}" alt="{{ im.texto_alternativo }}">
+        <img src="{{ im.arquivo.url }}" alt="{{ im.texto_alternativo }}"{% if not forloop.first %} loading="lazy"{% endif %}>
         {% if imagens|length > 1 %}
         <a class="seta seta-ant" href="#foto-{% if forloop.first %}{{ imagens|length }}{% else %}{{ forloop.counter|add:-1 }}{% endif %}" aria-label="Imagem anterior">‹</a>
         <a class="seta seta-prox" href="#foto-{% if forloop.last %}1{% else %}{{ forloop.counter|add:1 }}{% endif %}" aria-label="Próxima imagem">›</a>
@@ -36,7 +36,7 @@
     </div>
     {% if imagens|length > 1 %}
     <nav class="pontos" aria-label="Escolher imagem">
-      {% for im in imagens %}<a href="#foto-{{ forloop.counter }}" aria-label="Imagem {{ forloop.counter }}"></a>{% endfor %}
+      {% for im in imagens %}<a href="#foto-{{ forloop.counter }}" aria-label="Imagem {{ forloop.counter }}"{% if forloop.first %} aria-current="true"{% endif %}></a>{% endfor %}
     </nav>
     {% endif %}
   </section>
@@ -211,4 +211,5 @@
   </div>
 </div>
 <script src="{% static 'pagina.js' %}" defer></script>
+<script src="{% static 'carrossel.js' %}" defer></script>
 {% endblock %}

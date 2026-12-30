@@ -20,8 +20,15 @@
   function mostrar(k) {
     if (!carrossel) return;
     atual = (k + secoes.length) % secoes.length;
-    secoes.forEach(function (s, j) { s.hidden = j !== atual; });
-    nav.querySelectorAll("[data-ponto]").forEach(function (b, j) { b.setAttribute("aria-current", j === atual ? "true" : "false"); });
+    secoes.forEach(function (s, j) {
+      var antes = s.hidden;
+      s.hidden = j !== atual;
+      if (antes && !s.hidden) { s.classList.remove("part-entrando"); void s.offsetWidth; s.classList.add("part-entrando"); }
+    });
+    nav.querySelectorAll("[data-ponto]").forEach(function (b, j) {
+      b.setAttribute("aria-current", j === atual ? "true" : "false");
+      if (j === atual && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
     nav.querySelector(".part-posicao").textContent = "Evento " + (atual + 1) + " de " + secoes.length;
     atualizar();
   }
@@ -54,6 +61,18 @@
       f.querySelector(".part-reusar").hidden = !!(c.nome.value.trim() || c.email.value.trim()) || !outros(f).length;
       var alvo = form.querySelector('[data-resumo-item="' + f.dataset.item + '"]');
       if (alvo) alvo.textContent = c.nome.value.trim() || "Falta preencher";
+    });
+    // Abas: "2/3" por evento, ✓ quando o evento está completo.
+    secoes.forEach(function (s, k) {
+      var el = form.querySelector('[data-prog="' + k + '"]');
+      if (!el) return;
+      var dele = fichas.filter(function (f) { return secaoDe(f) === k; });
+      var ok = dele.filter(completo).length;
+      var tudo = ok === dele.length;
+      el.textContent = tudo ? "✓" : ok + "/" + dele.length;
+      el.closest(".part-aba").classList.toggle("part-aba-completa", tudo);
+      el.closest(".part-aba").setAttribute("aria-label", s.querySelector("h2").textContent.trim() + ": " +
+        (tudo ? "todos preenchidos" : ok + " de " + dele.length + " preenchidos"));
     });
     var progresso = form.querySelector(".part-progresso");
     if (progresso) progresso.textContent = feitos + "/" + fichas.length + " preenchidos";

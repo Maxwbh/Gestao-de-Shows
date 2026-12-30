@@ -1348,8 +1348,6 @@ h1.rotulo-campo, h2.rotulo-campo, h3.rotulo-campo, legend.rotulo-campo { display
 .part-nav button { font: inherit; background: none; border: 0; min-height: 44px; min-width: 32px; display: grid; place-items: center; color: var(--ms-acao); cursor: pointer; border-radius: 8px; }
 .part-nav button:hover { background: #E5EBFA; }
 .part-seta .icone { width: 20px; height: 20px; }
-.part-ponto span { width: 8px; height: 8px; border-radius: 8px; background: #B7C4DA; }
-.part-ponto[aria-current="true"] span { width: 22px; background: var(--ms-acao); }
 .part-nav small { font-weight: 600; color: var(--ms-texto); }
 .part-progresso { margin-left: auto; }
 .part-sessao { margin: 6px 0 0; display: flex; justify-content: space-between; gap: 8px; font-size: .95rem; color: var(--ms-tinta); }
@@ -1478,3 +1476,26 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
     transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .carregando::after { border-right-color: currentColor; opacity: .5; }
 }
+
+
+/* Carrossel de imagens (avaliação dos carrosséis, 30/12/2026): ponto atual marcado. */
+.pontos a[aria-current="true"]::before { width: 22px; border-radius: 8px; background: var(--ms-acao);
+  transition: width var(--ms-duracao-rapida) var(--ms-curva); }
+.pontos a:focus-visible { outline: 3px solid var(--ms-foco); outline-offset: 2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .carrossel-trilho { scroll-behavior: auto; } }
+
+
+/* Participantes: abas com o nome do evento e o progresso (avaliação dos carrosséis, 30/12/2026). */
+.part-nav-grupo { min-width: 0; flex: 1 1 100%; width: 0; gap: 4px; }
+.part-abas { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1 1 0; width: 0; min-width: 0; padding: 2px; }
+.part-abas::-webkit-scrollbar { display: none; }
+.part-nav .part-aba { display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; flex: 1 1 0; min-width: 112px; max-width: 260px; padding: 6px 12px;
+  border: 1px solid var(--ms-linha); border-radius: 999px; background: var(--ms-branco); color: var(--ms-texto); font-weight: 600; }
+.part-aba-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.part-aba-prog { flex: none; padding: 1px 6px; border-radius: 999px; background: var(--ms-nevoa); color: var(--ms-apoio); font-weight: 700; }
+.part-nav .part-aba[aria-current="true"] { border-color: var(--ms-acao); background: #E5EBFA; color: var(--ms-acao); }
+.part-aba-completa .part-aba-prog { background: #ECFDF3; color: var(--ms-sucesso); }
+@keyframes ms-entrar-evento { from { opacity: 0; transform: translateX(12px); } }
+.part-evento.part-entrando { animation: ms-entrar-evento var(--ms-duracao-media) var(--ms-curva); }
+/* Celular: as abas já levam a cada evento (e o cartão desliza); as setas saem para dar lugar aos nomes. */
+@media (max-width: 480px) { .part-nav .part-seta { display: none; } }

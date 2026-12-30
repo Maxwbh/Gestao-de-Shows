@@ -84,6 +84,10 @@ class Agrupamento(DoisEventos):
         # Resumo da compra com cada ingresso, que leva ao campo do nome.
         self.assertContains(r, f'<a href="#nome-{ordem[2]}">', html=False)
         self.assertContains(r, "Usar dados de outra sessão")
+        # Abas com o nome do evento e o progresso no lugar dos pontos (avaliação dos carrosséis).
+        self.assertContains(r, '<span class="part-aba-nome">Festival Expressar 2026</span>', html=False)
+        self.assertContains(r, '<small class="part-aba-prog" data-prog="1">0/2</small>', html=False)
+        self.assertNotContains(r, "part-ponto")
 
     def test_um_evento_so_nao_tem_carrossel(self):
         self.adicionar(1, 1)

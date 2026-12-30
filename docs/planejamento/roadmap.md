@@ -107,7 +107,7 @@ Como está: com 2 ou mais eventos no pedido, mostra um evento por vez (setas, po
 
 Também para os dois: uma transição curta ao trocar (deslizar 150–250 ms, só `transform` e `opacity`), já coberta pela proteção de "reduzir movimento".
 
-**Situação:** avaliado e registrado; implementar só com aprovação.
+**Situação:** aprovado e implementado em 30/12/2026 (opção B nos dois; sem troca automática das imagens). No celular, as setas dos participantes saem e as abas dividem a largura.
 
 ## Decisões em aberto
 
