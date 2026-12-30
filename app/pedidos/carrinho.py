@@ -375,7 +375,7 @@ class Resumo:
         varias_sessoes = len(self.grupos) > 1
         saida = []
         for n, linha in enumerate(linhas, 1):
-            if linha.item.codigo_cupom:
+            if linha.item.codigo_cupom or getattr(linha, "preco", None) == 0:  # o de R$ 0,00 não recebe cupom (30/12/2026)
                 continue
             rotulo = f"{n}º · {linha.item.tipo_entrada.nome}"
             if varias_sessoes:  # no fuso do evento, como no resto da compra (dd/mm hh:mm)

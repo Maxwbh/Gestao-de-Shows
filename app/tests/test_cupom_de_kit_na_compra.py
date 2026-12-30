@@ -132,16 +132,32 @@ class CupomDeKitNaCompra(ComKitAVenda):
 
     def test_linha_do_carrinho_com_cupom_e_meia(self):
         """Carrinho (pedido do usuário, 30/12/2026): cupom numa linha com ⓧ, lixeira só com ícone, ⓘ da meia no Resumo
-        e, na meia, sem o campo "Cupom neste ingresso" (o cupom do Resumo continua valendo)."""
+        e + Cupom (numa janela) também na meia."""
         self.adicionar(1, 1)
         inteira, meia = ItemCarrinho.objects.filter(carrinho__usuario=self.maria).order_by("tipo_entrada__eh_meia_entrada", "pk")
         self.no_ingresso(inteira, self.cupons[0])
         r = self.client.get(reverse("pedidos:carrinho"))
         self.assertContains(r, f'value="tirar-do-ingresso-{inteira.pk}" title="Remover o cupom deste ingresso"')
         self.assertContains(r, f'value="remover-{meia.pk}" class="botao-icone perigo-suave"')
-        self.assertNotContains(r, f'for="codigo-{meia.pk}"')
+        self.assertContains(r, f'popovertarget="cupom-item-{meia.pk}"')  # + Cupom em qualquer ingresso pago, numa janela
         self.assertContains(r, 'class="meia-resumo"', count=1)
         self.assertNotContains(r, f'ajuda-meia-{meia.pk}')
+
+    def test_ingresso_de_zero_nao_recebe_cupom(self):
+        """Decisão do usuário (30/12/2026): só o ingresso de R$ 0,00 não aceita cupom; não aparece + Cupom nele."""
+        from cadastros.models import TipoEntrada
+
+        gratuito = TipoEntrada.objects.create(nome="Criança de colo", regra_preco="gratuito", categoria="crianca")
+        self.tipo.tipos_entrada.add(gratuito)
+        self.client.post(reverse("pedidos:adicionar", args=[self.e.slug]), {"sessao": self.sessao.pk, f"q-{self.tipo.pk}-{gratuito.pk}": 1})
+        item = ItemCarrinho.objects.get(carrinho__usuario=self.maria, tipo_entrada=gratuito)
+        r = self.client.get(reverse("pedidos:carrinho"))
+        self.assertContains(r, "R$ 0,00")
+        self.assertNotContains(r, f'popovertarget="cupom-item-{item.pk}"')
+        r = self.no_ingresso(item, self.cupons[0])
+        self.assertContains(r, "Ingresso gratuito não recebe cupom")
+        item.refresh_from_db()
+        self.assertEqual(item.codigo_cupom, "")
 
     def test_ingresso_elegivel_recebe_sugestao(self):
         cem = self.cupons[0]

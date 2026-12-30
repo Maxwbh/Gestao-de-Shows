@@ -1831,3 +1831,14 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .itens-carrinho .cupom-do-item .cupom-campo { margin-top: 6px; }
 .itens-carrinho .item-extra { grid-template-columns: minmax(0, 1fr); }
 .itens-carrinho .cupom-do-item[open] { box-sizing: border-box; }
+/* Janela do + Cupom (popover), pedido do usuário 30/12/2026. */
+.itens-carrinho .cupom-do-item { display: inline-flex; align-items: center; gap: 2px; font-size: .88em; color: var(--ms-texto-apoio, #64748B); text-decoration: none; padding: 2px 0; min-height: 0; }
+.itens-carrinho .cupom-do-item:hover, .itens-carrinho .cupom-do-item:focus-visible { color: var(--ms-acao); }
+.itens-carrinho .cupom-do-item .icone { margin: 0; }
+.janela-cupom { position: fixed; inset: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(360px, calc(100vw - 32px));
+  margin: 0; padding: 16px 16px 14px; border: 1px solid var(--ms-linha); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(15, 23, 42, .18); }
+.janela-cupom::backdrop { background: rgba(15, 23, 42, .35); }
+.janela-cupom-titulo { display: flex; align-items: center; gap: 6px; margin: 0 32px 10px 0; font-weight: 600; }
+.janela-cupom-titulo .icone { margin: 0; color: var(--icone-navegacao); }
+.janela-cupom-fechar { position: absolute; top: 8px; right: 8px; }
+.cupom-do-item-aberto { justify-self: stretch; width: 100%; max-width: 360px; box-sizing: border-box; }
