@@ -68,6 +68,47 @@ Decisão do usuário (21/12/2026): o que não é essencial para o funcionamento 
 - ~~**Incentivo à cultura**~~ Feito em 21/12/2026 ([HU-190](historias/EP16-incentivo-a-cultura/HU-190-regras-de-incentivo.md) a [HU-196](historias/EP16-incentivo-a-cultura/HU-196-acoes-formativas-e-lista-de-presenca.md); [pesquisa](incentivo-a-cultura.md)): regras de cada lei como configuração, já com a Lei Rouanet, evento incentivado, plano por cotas, cortesias para entidades, borderô por sessão, relatório de democratização e ações formativas.
 - **Anonimização dos dados pessoais** (usuário, 09/12/2026; faz parte da LGPD, na versão futura): "Excluir minha conta" e a anonimização de nome, e-mail, celular e CPF ([HU-066](historias/EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md)). No MVP, o comprador baixa os dados; pedidos de exclusão são registrados na [HU-180](historias/EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) e tratados fora do sistema.
 
+## Carrosséis: avaliação e recomendação (30/12/2026)
+
+Pedido do usuário: identificar o que fica melhor para os dois carrosséis do sistema. Só avaliação, sem mudança no código. Referências consideradas: biblioteca própria (o que já existe), CSS nativo com JavaScript leve, bibliotecas de carrossel em JavaScript puro e os sites avaliados na mesma data (transitions.dev tem um padrão `carousel`, sem licença declarada para as peças gratuitas; React Bits exige React, que o sistema não usa).
+
+### 1. Imagens do evento na página pública ([HU-145](historias/EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md))
+
+Como está: trilho com `scroll-snap` em CSS, uma imagem por vez em 2:1, setas e pontos feitos com links `#foto-N`, sem JavaScript.
+
+| Ponto | Situação hoje |
+|---|---|
+| Funciona sem JavaScript e desliza no celular | Sim |
+| Setas e pontos | Links `#foto-N`: o navegador rola a página até a imagem e cada clique entra no histórico (o Voltar passa pelas fotos) |
+| Ponto da imagem atual | Não marcado: todos os pontos têm a mesma cor |
+| Teclado (← →) | Só pelo Tab nas setas |
+| Carregamento | Todas as imagens carregam de uma vez, mesmo as que não aparecem |
+| Troca automática (opcional na HU-145) | Não existe |
+
+| Opção | Avaliação |
+|---|---|
+| A. Manter como está | Simples, mas com os problemas acima |
+| **B. Manter o `scroll-snap` e somar JavaScript leve (recomendada)** | Setas e pontos viram botões que deslizam o trilho, sem mexer na URL nem no histórico; o ponto atual fica marcado (`aria-current`); ← → no carrossel; `loading="lazy"` a partir da 2ª imagem; sem JavaScript, continua como hoje. Segue o padrão das microinterações (CSS e JS próprios, "reduzir movimento") |
+| C. Biblioteca de carrossel em JavaScript puro | Resolve tudo, mas soma uma dependência para no máximo 10 imagens; não compensa |
+| D. React Bits ou peças do transitions.dev | Fora: exigem React ou não têm licença declarada; servem só de referência visual |
+
+Troca automática: **não recomendada**. Atrapalha quem lê, exige botão de pausa (acessibilidade) e, na página de compra, tira a atenção do botão de ingressos. Se for pedida, só com pausa visível e desligada para "reduzir movimento".
+
+### 2. Participantes por evento ([HU-059](historias/EP06-carrinho-checkout-e-pagamento/HU-059-compra-para-varias-pessoas.md))
+
+Como está: com 2 ou mais eventos no pedido, mostra um evento por vez (setas, pontos, teclado, deslizar no cartão do evento), "Evento 1 de 2" e "3/5 preenchidos"; sem JavaScript, os eventos ficam um abaixo do outro.
+
+| Opção | Avaliação |
+|---|---|
+| A. Manter o carrossel | Já funciona e tem progresso; mas os pontos não dizem o nome do evento nem quantos faltam em cada um, e esconder um formulário atrás de deslizar é pouco evidente |
+| **B. Trocar os pontos por abas com o nome do evento e o progresso (recomendada)** | Mesmo comportamento (um evento por vez, setas, deslizar), mas cada aba mostra o nome curto e "2/3" ou ✓; quem preenche vê na hora qual evento falta. Sem JavaScript, igual a hoje |
+| C. Um abaixo do outro, com seções recolhíveis | Bom para 2 eventos; com 3 ou mais, a página fica longa no celular |
+| D. Etapas (evento 1 → evento 2 → pagamento) | Mais clara para muitos eventos, mas soma telas e envios; não compensa para o porte atual (2 eventos) |
+
+Também para os dois: uma transição curta ao trocar (deslizar 150–250 ms, só `transform` e `opacity`), já coberta pela proteção de "reduzir movimento".
+
+**Situação:** avaliado e registrado; implementar só com aprovação.
+
 ## Decisões em aberto
 
 São configuração, sem desenvolvimento no produto (usuário, 21/12/2026).
