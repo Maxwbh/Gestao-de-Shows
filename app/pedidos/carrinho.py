@@ -65,6 +65,10 @@ def quantidade(request):
 # --- Preço e venda aberta ---
 
 def preco(tipo_ingresso, tipo_entrada):
+    # Tipo de entrada gratuito sai a R$ 0,00 em qualquer ingresso (decisão do usuário, 30/12/2026): antes valia o
+    # preço do ingresso, e "Criança até 5 anos" (gratuito) aparecia a R$ 50,00 no carrinho.
+    if tipo_entrada.regra_preco == "gratuito":
+        return Decimal("0.00")
     if tipo_entrada.eh_meia_entrada:
         return preco_da_meia(tipo_ingresso.preco_inteira, tipo_ingresso.meia_regra,
                              tipo_ingresso.meia_percentual, tipo_ingresso.meia_valor)

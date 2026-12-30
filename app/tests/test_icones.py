@@ -140,3 +140,23 @@ class IconesDaPortaria(SimpleTestCase):
         icones_usados = {r.icone for r in casos}
         self.assertTrue(icones_usados <= set(icones.nomes()), icones_usados)
         self.assertEqual(Resultado("recusado", "x", motivo="outra_sessao").icone, "calendar-x")
+
+
+class PrecoDoTipoGratuito(SimpleTestCase):
+    """Tipo de entrada gratuito sai a R$ 0,00 (decisão do usuário, 30/12/2026); antes valia o preço do ingresso."""
+
+    def test_gratuito_sai_a_zero_e_os_outros_seguem_o_ingresso(self):
+        from decimal import Decimal
+
+        from ingressos.models import TipoIngresso
+        from pedidos.carrinho import preco
+
+        ingresso = TipoIngresso(preco_inteira=Decimal("50.00"), meia_regra=TipoIngresso.RegraMeia.PERCENTUAL,
+                                meia_percentual=Decimal("50"))
+        gratuito = TipoEntrada(nome="Criança até 5 anos", regra_preco="gratuito", categoria="crianca")
+        inteira = TipoEntrada(nome="Inteira", regra_preco="percentual", percentual_inteira=100, categoria="inteira")
+        meia = TipoEntrada(nome="Meia-entrada estudante", regra_preco="percentual", percentual_inteira=50,
+                           eh_meia_entrada=True, categoria="estudante")
+        self.assertEqual(preco(ingresso, gratuito), Decimal("0.00"))
+        self.assertEqual(preco(ingresso, inteira), Decimal("50.00"))
+        self.assertEqual(preco(ingresso, meia), Decimal("25.00"))
