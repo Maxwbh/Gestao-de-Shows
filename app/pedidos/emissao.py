@@ -257,7 +257,7 @@ MODELO_RESUMO = {
 
 
 def contato():
-    """'Dúvidas? Entre em contato com a produtora' com o e-mail e o telefone cadastrados (responder o e-mail também chega a ela)."""
+    """'Dúvidas? Entre em contato com a produtora' com o e-mail e o telefone cadastrados (o remetente não recebe respostas)."""
     from configuracoes.servicos import atual
 
     p = atual()

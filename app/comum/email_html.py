@@ -190,7 +190,7 @@ def _cartao_ingresso(d):
             f'<p style="margin:0;font-size:16px;"><strong>{_e(d["nome"])}</strong>{selo}</p></td></tr></table>')
 
 
-def html_de(assunto, corpo, marca="Gestão de Shows", destaque=None, responde_para=False):
+def html_de(assunto, corpo, marca="Gestão de Shows", destaque=None):
     m = _Montagem()
     if destaque:
         m.partes.append(_cartao_ingresso(destaque))
@@ -213,7 +213,7 @@ def html_de(assunto, corpo, marca="Gestão de Shows", destaque=None, responde_pa
 {"".join(m.partes)}
 </td></tr>
 <tr><td style="padding:14px 24px;border-top:1px solid {LINHA};color:{APOIO};font-size:12px;line-height:1.5;{FONTE}">
-Enviado automaticamente por {_e(marca)}. {RODAPE_RESPOSTA if responde_para else RODAPE_SEM_RESPOSTA}</td></tr>
+Enviado automaticamente por {_e(marca)}. Este endereço não recebe respostas.</td></tr>
 </table></td></tr></table></body></html>"""
 
 
@@ -227,37 +227,8 @@ def _marca():
         return "Gestão de Shows"
 
 
-RODAPE_RESPOSTA = "Se responder, sua mensagem vai para a produtora."
-RODAPE_SEM_RESPOSTA = "Este endereço não recebe respostas."
-
-
-def responder_para():
-    """E-mail de contato da produtora (Configurações), para o "responder para"; vazio se não houver um válido."""
-    from django.core.exceptions import ValidationError
-    from django.core.validators import validate_email
-
-    try:
-        from configuracoes.servicos import atual
-
-        p = atual()
-        email = (p.email_contato or "").strip() if p else ""
-    except Exception:  # noqa: BLE001 — sem cadastro (testes, instalação nova): sem "responder para"
-        return ""
-    try:
-        validate_email(email)
-    except ValidationError:
-        return ""
-    return email
-
-
 def mensagem(assunto, corpo, to, destaque=None, **extra):
-    """E-mail com o texto e a alternativa HTML (``destaque``: o cartão do ingresso no topo).
-
-    A resposta do destinatário vai para o contato da produtora (decisão de 30/12/2026); sem contato
-    cadastrado, o rodapé avisa que o endereço não recebe respostas.
-    """
-    if "reply_to" not in extra and (contato := responder_para()):
-        extra["reply_to"] = [contato]
+    """E-mail com o texto e a alternativa HTML (``destaque``: o cartão do ingresso no topo)."""
     msg = EmailMultiAlternatives(assunto, corpo, to=to, **extra)
-    msg.attach_alternative(html_de(assunto, corpo, _marca(), destaque, bool(msg.reply_to)), "text/html")
+    msg.attach_alternative(html_de(assunto, corpo, _marca(), destaque), "text/html")
     return msg

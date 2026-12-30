@@ -59,26 +59,3 @@ class AgendaSemLinkPessoal(Pago):
         self.assertIn(">Abrir meu ingresso</a>", html)
         self.assertIn("#142f64", html)  # cartão do ingresso com o nome do participante
         self.assertIn(ing.participante_nome, html)
-
-
-class RespostaVaiParaAProdutora(Pago):
-    """Decisão de 30/12/2026: o "responder para" dos e-mails é o contato da produtora."""
-
-    def test_com_contato_responde_para_a_produtora(self):
-        from configuracoes.models import Produtora
-        Produtora.objects.update_or_create(id=1, defaults={
-            "razao_social": "Escola Expressar Ltda.", "nome_fantasia": "Expressar Sete Lagoas", "cnpj": "11222333000181",
-            "email_contato": "contato@expressar.test"})
-        self.pagar(1, 0)
-        m = next(m for m in mail.outbox if m.attachments)
-        self.assertEqual(m.reply_to, ["contato@expressar.test"])
-        self.assertIn("Se responder, sua mensagem vai para a produtora.", m.alternatives[0][0])
-        self.assertNotIn("não recebe respostas", m.alternatives[0][0])
-
-    def test_sem_contato_valido_avisa_que_nao_recebe_resposta(self):
-        from comum import email_html
-        from configuracoes.models import Produtora
-        Produtora.objects.filter(pk=1).update(email_contato="")
-        m = email_html.mensagem("Assunto", "Texto", to=["a@exemplo.test"])
-        self.assertEqual(m.reply_to, [])
-        self.assertIn("Este endereço não recebe respostas.", m.alternatives[0][0])
