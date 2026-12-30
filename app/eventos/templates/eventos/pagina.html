@@ -3,108 +3,47 @@
 {% block titulo %}{% if previa %}Prévia: {% endif %}{{ evento.nome }}{% endblock %}
 {% block topo %}
 {% if previa %}
-<header class="faixa-previa">
-  <strong>Pré-visualização — não publicado</strong>
-  <nav class="linha-botoes" aria-label="Modo da prévia">
-    <a class="botao-secundario" href="?modo=computador" {% if not celular %}aria-current="page"{% endif %}>Computador</a>
-    <a class="botao-secundario" href="?modo=celular" {% if celular %}aria-current="page"{% endif %}>Celular</a>
-  </nav>
-  <span class="link-copiar">
-    <label for="link-previa">Link para a equipe</label>
-    <input id="link-previa" value="{{ link_previa }}" readonly>
-  </span>
-  <a class="botao-secundario" href="{% url 'eventos:revisar' evento.pk %}">Fechar</a>
-</header>
+{% include "eventos/_faixa_previa.html" %}
 {% else %}{{ block.super }}{% endif %}
 {% endblock %}
 {% block corpo %}
 {% for m in messages %}<p class="aviso aviso-{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
 <div class="pagina-evento{% if celular %} moldura-celular{% endif %}">
   {% if situacao_evento %}<p class="aviso {% if evento.status == 'cancelado' %}aviso-erro{% else %}aviso-warning{% endif %} aviso-situacao" role="status"><strong>{{ evento.get_status_display }}.</strong> {{ situacao_evento }}</p>{% endif %}
-  {% if imagens %}
-  <section class="carrossel" aria-roledescription="carrossel" aria-label="Imagens do evento"{% if imagens|length > 1 %} data-carrossel-imagens{% endif %}>
-    <div class="carrossel-trilho">
-      {% for im in imagens %}
-      <figure id="foto-{{ forloop.counter }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} de {{ imagens|length }}{% if forloop.first %} (capa){% endif %}">
-        <img src="{{ im.arquivo.url }}" alt="{{ im.texto_alternativo }}"{% if not forloop.first %} loading="lazy"{% endif %}>
-        {% if imagens|length > 1 %}
-        <a class="seta seta-ant" href="#foto-{% if forloop.first %}{{ imagens|length }}{% else %}{{ forloop.counter|add:-1 }}{% endif %}" aria-label="Imagem anterior">‹</a>
-        <a class="seta seta-prox" href="#foto-{% if forloop.last %}1{% else %}{{ forloop.counter|add:1 }}{% endif %}" aria-label="Próxima imagem">›</a>
-        {% endif %}
-      </figure>
-      {% endfor %}
-    </div>
-    {% if imagens|length > 1 %}
-    <nav class="pontos" aria-label="Escolher imagem">
-      {% for im in imagens %}<a href="#foto-{{ forloop.counter }}" aria-label="Imagem {{ forloop.counter }}"{% if forloop.first %} aria-current="true"{% endif %}></a>{% endfor %}
-    </nav>
-    {% endif %}
-  </section>
-  {% endif %}
+  {% include "eventos/_galeria.html" %}
 
   {# Ordem no celular (revisão de UX, 4ª rodada): título e local, depois sessões e preços, depois o resto. #}
   <div class="pagina-grade">
     <div class="pagina-cabeca">
+      <p class="evento-sobretitulo">{% if evento.categoria and evento.categoria.nome != "Base" %}{{ evento.categoria.nome }} · {% endif %}{% if sessoes %}{{ sessoes|length }} sess{{ sessoes|length|pluralize:"ão,ões" }}{% else %}Em breve{% endif %}</p>
       <h1>{{ evento.nome }}</h1>
+      {% if sessoes or locais %}
+      <ul class="evento-pilulas">
+        {% if periodo %}<li>{% include "icones/calendar.html" %}{{ periodo }}</li>{% endif %}
+        {% for el in locais %}<li><a href="#local-titulo">{% include "icones/map-pin.html" %}{{ el.local.nome }} · {{ el.local.cidade }}/{{ el.local.uf }}<span class="oculto"> — endereço e mapa</span></a></li>{% endfor %}
+      </ul>
+      {% endif %}
       {# Celular: a ação de compra logo abaixo do título, antes de rolar a página (revisão de UX, lote 4). #}
       {% if venda_linhas and venda_sessoes %}
       <p class="atalho-ingressos"><a class="botao" href="#ingressos-titulo">Escolher ingressos</a>
         <span class="apoio">{% if a_partir == "Gratuito" %}Gratuito{% else %}a partir de {{ a_partir }}{% endif %}</span></p>
-      {% elif kits and not sessoes %}
-      <p class="atalho-ingressos"><a class="botao" href="#kits-titulo">Ver kits</a></p>
       {% endif %}
       {% if sessoes %}
       <ul class="sessoes-linhas">
-        {% for s in sessoes %}<li>{{ s.inicio|date:"d/m/Y H:i" }}{% if locais|length > 1 %} · {{ s.evento_local.local.nome }}{% endif %}
-          {% if not previa and evento.status != "cancelado" and evento.status != "realizado" %}{% include "pedidos/_agenda.html" with sessao=s %}{% endif %}</li>{% endfor %}
+        {% for s in sessoes %}<li><span class="sessao-selo" aria-hidden="true"><b>{{ s.selo_dia }}</b>{{ s.selo_mes }}</span>
+          <span class="sessao-texto"><span class="sessao-quando">{{ s.inicio|date:"d/m/Y H:i" }}{% if locais|length > 1 %} · {{ s.evento_local.local.nome }}{% endif %}</span>
+          <span class="sessao-dia apoio">{{ s.dia_semana }}</span>
+          {% if not previa and evento.status != "cancelado" and evento.status != "realizado" %}{% include "pedidos/_agenda.html" with sessao=s %}{% endif %}</span></li>{% endfor %}
       </ul>
       {% else %}
-      <p><strong>Data e local a definir</strong><br><span class="apoio">A data e o local serão anunciados depois da venda dos kits.</span></p>
+      <p><strong>Data e local a definir</strong><br><span class="apoio">A data e o local serão anunciados em breve.</span></p>
       {% endif %}
-      {% for el in locais %}
-      <p><strong>{{ el.local.nome }}</strong> · {{ el.local.cidade }}/{{ el.local.uf }} · <a href="#local-titulo">endereço e mapa</a></p>
-      {% endfor %}
     </div>
     <div class="pagina-detalhes">
       {% if incentivo.classificacao_destaque %}<p><span class="classificacao-destaque">Classificação indicativa: {{ evento.get_classificacao_display }}</span></p>{% else %}<p class="apoio">Classificação: {{ evento.get_classificacao_display }}</p>{% endif %}
       {% if evento.descricao %}<div class="descricao">{{ evento.descricao|linebreaks }}</div>{% endif %}
       <p class="apoio">Crianças até 2 anos não pagam: entram no colo do responsável, sem ingresso.</p>
 
-      {% if kits %}
-      <section class="secao-evento kits-pagina" id="kits" aria-labelledby="kits-titulo">
-        <h2 id="kits-titulo">Kits e pacotes</h2>
-        <p class="apoio">{{ vendas.linhas|join:" · " }}. Para comprar é preciso entrar com a sua conta de comprador.</p>
-        {% if not sessoes %}<p class="aviso" role="status">A data e o local serão anunciados depois da venda dos kits. Você recebe um e-mail quando forem definidos.</p>{% endif %}
-        <ol class="kit-passos">
-          <li><strong>Compre o kit</strong> Você recebe cupons de desconto com usos, não ingressos.</li>
-          <li><strong>Use os cupons na compra</strong> {% if kits.0.abertura %}A partir de {{ kits.0.abertura }}, cada{% else %}Na venda de ingressos, cada{% endif %} uso vale 1 ingresso Inteira na sessão que você escolher, em uma ou várias compras.</li>
-          <li><strong>Receba o ingresso</strong> Com a compra confirmada, o Ingresso para entrada (QR Code) aparece em Meus ingressos.</li>
-        </ol>
-        {% for c in kits %}
-        <article class="cartao kit-cartao" aria-labelledby="kit-{{ c.kit.pk }}">
-          <div class="kit-cartao-topo">
-            <h3 id="kit-{{ c.kit.pk }}">{{ c.kit.nome }}</h3>
-            {% if c.a_venda %}<span class="selo selo-aberta">À venda{% if c.pendente %} · desconto a definir{% endif %}</span>
-            {% else %}<span class="selo">{{ c.motivo }}</span>{% endif %}
-          </div>
-          <p><span class="total-grande">{{ c.preco }}</span> <span class="apoio">preço total do kit · sem taxa</span></p>
-          <p><strong>{{ c.cupons }}</strong></p>
-          {% if c.kit.descricao %}<p class="apoio">{{ c.kit.descricao }}</p>{% endif %}
-          {% if c.pendente %}<p class="apoio">O % do cupom a definir é informado antes da abertura da venda de ingressos{% if c.abertura %} ({{ c.abertura }}){% endif %}; avisamos você por e-mail.</p>{% endif %}
-          {% if c.economia %}<p class="apoio">Economia de até {{ c.economia }} em relação à Inteira avulsa.</p>{% endif %}
-          <p><strong>Uso dos cupons:</strong> {% if c.abertura %}de {{ c.abertura }} (abertura da venda de ingressos){% else %}da abertura da venda de ingressos{% endif %} até o fim das vendas. Desconto calculado sobre o preço do ingresso no momento da compra.</p>
-          <p class="aviso aviso-warning"><strong>O kit não reserva lugar:</strong> cada uso do cupom compra 1 ingresso Inteira na sessão que você escolher.</p>
-          <p class="apoio">{% if c.restam %}Restam {{ c.restam }} kit{{ c.restam|pluralize }}{% else %}Esgotado{% endif %} · {{ c.n_cupons }} cupo{{ c.n_cupons|pluralize:"m,ns" }} por kit{% if c.usos %} ({{ c.usos }} usos){% endif %}</p>
-          {% if c.a_venda and not previa %}
-          <a class="botao botao-largo" href="{% url 'pedidos:kit_comprar' evento.slug c.kit.pk %}">Comprar kit</a>
-          {% else %}
-          <button class="botao botao-largo" disabled>Comprar kit</button>
-          {% if previa %}<p class="apoio">A prévia não permite compra.</p>{% endif %}
-          {% endif %}
-        </article>
-        {% endfor %}
-      </section>
-      {% endif %}
 
     </div>
 
@@ -210,6 +149,12 @@
     </div>
   </div>
 </div>
+{% if venda_linhas and venda_sessoes and not previa %}
+<div class="barra-compra" data-barra-compra hidden>
+  <span><small class="apoio">{% if a_partir == "Gratuito" %}Ingressos{% else %}a partir de{% endif %}</small><strong>{{ a_partir }}</strong></span>
+  <a class="botao" href="#ingressos-titulo">Escolher ingressos</a>
+</div>
+{% endif %}
 <script src="{% static 'pagina.js' %}" defer></script>
 <script src="{% static 'carrossel.js' %}" defer></script>
 {% endblock %}

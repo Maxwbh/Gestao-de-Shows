@@ -37,9 +37,11 @@ class ComKitAVenda(ComKits):
         return Pedido.objects.filter(tipo=Pedido.Tipo.KITS).order_by("-pk").first()
 
 
-class PaginaDoEvento(ComKitAVenda):
+class PaginaDosKits(ComKitAVenda):
+    """O kit é uma venda e o ingresso é outra: cada um na sua página (usuário, 30/12/2026)."""
+
     def test_secao_kits_e_pacotes(self):
-        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        r = self.client.get(reverse("pagina_kits", args=[self.e.slug]))
         self.assertContains(r, "Kits e pacotes")
         self.assertContains(r, "Kit Família")
         self.assertContains(r, "R$ 250,00")
@@ -48,18 +50,36 @@ class PaginaDoEvento(ComKitAVenda):
         self.assertContains(r, "Restam 40 kits")
         self.assertContains(r, "Economia de até R$ 560,00")
         self.assertContains(r, self.comprar_url())
+        self.assertContains(r, "data-carrossel-imagens", count=0)  # cenário com 1 imagem: sem controles
+        self.assertNotContains(r, "ingressos-titulo")  # sem sessões nem quadro de ingressos
+
+    def test_pagina_do_evento_nao_mostra_kits(self):
+        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        self.assertEqual(r.status_code, 200)
+        self.assertNotContains(r, "Kits e pacotes")
+        self.assertNotContains(r, "Kit Família")
+        self.assertNotContains(r, self.comprar_url())
+        self.assertNotContains(r, "Kits à venda")
+        self.assertNotContains(r, reverse("pagina_kits", args=[self.e.slug]))
+
+    def test_vitrine_com_cartoes_separados(self):
+        vitrine = self.client.get("/").content.decode()
+        self.assertIn(f'href="{reverse("pagina_kits", args=[self.e.slug])}"', vitrine)
+        self.assertIn(f'href="{reverse("pagina_evento", args=[self.e.slug])}"', vitrine)
+        self.assertIn("Ver kits", vitrine)
+        self.assertNotIn("Ver evento e kits", vitrine)
 
     def test_esgotado_e_pausado(self):
         Kit.objects.filter(pk=self.kit.pk).update(ocupados=40)
-        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        r = self.client.get(reverse("pagina_kits", args=[self.e.slug]))
         self.assertContains(r, "Esgotado")
         self.assertNotContains(r, self.comprar_url())
         Kit.objects.filter(pk=self.kit.pk).update(pausado=True)
-        self.assertNotContains(self.client.get(reverse("pagina_evento", args=[self.e.slug])), "Kits e pacotes")
+        self.assertEqual(self.client.get(reverse("pagina_kits", args=[self.e.slug])).status_code, 404)
 
     def test_venda_de_kits_fechada(self):
         JanelaVenda.objects.filter(evento=self.e, tipo=JanelaVenda.Tipo.KITS).update(estado_manual=JanelaVenda.Manual.FECHADA)
-        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        r = self.client.get(reverse("pagina_kits", args=[self.e.slug]))
         self.assertContains(r, "Venda de kits do evento fechada")
         self.assertNotContains(r, self.comprar_url())
 

@@ -1478,11 +1478,6 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 }
 
 
-/* Carrossel de imagens (avaliação dos carrosséis, 30/12/2026): ponto atual marcado. */
-.pontos a[aria-current="true"]::before { width: 22px; border-radius: 8px; background: var(--ms-acao);
-  transition: width var(--ms-duracao-rapida) var(--ms-curva); }
-.pontos a:focus-visible { outline: 3px solid var(--ms-foco); outline-offset: 2px; border-radius: 8px; }
-@media (prefers-reduced-motion: reduce) { .carrossel-trilho { scroll-behavior: auto; } }
 
 
 /* Participantes: abas com o nome do evento e o progresso (avaliação dos carrosséis, 30/12/2026). */
@@ -1499,3 +1494,113 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .part-evento.part-entrando { animation: ms-entrar-evento var(--ms-duracao-media) var(--ms-curva); }
 /* Celular: as abas já levam a cada evento (e o cartão desliza); as setas saem para dar lugar aos nomes. */
 @media (max-width: 480px) { .part-nav .part-seta { display: none; } }
+
+/* Página do evento (30/12/2026): galeria de divulgação e visual mais atual.
+   Galeria: destaque grande, miniaturas de todas as imagens, troca automática com pausa e tela cheia.
+   Movimento inspirado no Carousel do transitions.dev (translate 400 ms com curva suave), reescrito aqui. */
+:root { --ms-curva-galeria: cubic-bezier(.22, 1, .36, 1); --ms-sombra-cartao: 0 1px 2px rgba(13, 27, 75, .06), 0 8px 24px rgba(13, 27, 75, .06); }
+.pagina-evento { max-width: 1160px; }
+.galeria { display: grid; gap: 10px; }
+.galeria-palco { position: relative; overflow: hidden; border-radius: 20px; background: var(--ms-marinho); box-shadow: var(--ms-sombra-cartao); }
+.galeria-palco .carrossel-trilho { border-radius: 0; }
+.galeria-palco .carrossel-trilho img { aspect-ratio: 2 / 1; max-height: min(480px, 60vh); }
+.galeria.js .galeria-palco { touch-action: pan-y; cursor: zoom-in; user-select: none; }
+.galeria.js .carrossel-trilho { overflow: visible; scroll-snap-type: none; transition: transform 400ms var(--ms-curva-galeria); will-change: transform; }
+.galeria.js.galeria-arrastando .carrossel-trilho { transition: none; cursor: grabbing; }
+.galeria.js figure .seta { display: none; }
+/* Degradê no rodapé para os controles ficarem legíveis sobre qualquer imagem. */
+.galeria-palco::after { content: ""; position: absolute; inset: auto 0 0; height: 96px; pointer-events: none;
+  background: linear-gradient(to top, rgba(13, 27, 75, .55), transparent); }
+.galeria-seta { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px;
+  border: 0; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--ms-tinta); cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  opacity: 0; transition: opacity var(--ms-duracao-rapida) var(--ms-curva), transform var(--ms-duracao-rapida) var(--ms-curva); }
+.galeria-seta .icone { width: 22px; height: 22px; }
+.galeria-ant { left: 16px; } .galeria-prox { right: 16px; }
+.galeria-palco:hover .galeria-seta, .galeria-seta:focus-visible { opacity: 1; }
+.galeria-seta:active { transform: translateY(-50%) scale(.94); }
+@media (hover: none) { .galeria-palco .galeria-seta { display: none; } }
+.galeria-controles { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+.galeria-controles > * { pointer-events: auto; }
+.galeria-pausa, .galeria-ampliar { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: rgba(13, 27, 75, .62); color: #fff; font: 600 .85rem/1 var(--ms-font-texto); cursor: pointer; backdrop-filter: blur(6px); }
+.galeria-pausa:hover, .galeria-ampliar:hover { background: rgba(13, 27, 75, .82); }
+.galeria-pausa-icone { width: 10px; height: 12px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+.galeria-pausa[aria-pressed="true"] .galeria-pausa-icone { border: 0; width: 0; height: 0; border-left: 10px solid currentColor; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.galeria-contador { margin-left: auto; padding: 6px 10px; border-radius: 999px; background: rgba(13, 27, 75, .62); color: #fff; font: 600 .85rem/1 var(--ms-font-texto); font-variant-numeric: tabular-nums; }
+.galeria-ampliar { position: absolute; top: 14px; right: 14px; z-index: 2; }
+.galeria-ampliar .icone { width: 16px; height: 16px; }
+/* Miniaturas de todas as imagens; a atual com contorno e a barrinha da troca automática. */
+.galeria-miniaturas { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.galeria-miniaturas::-webkit-scrollbar { display: none; }
+.galeria-miniaturas a { position: relative; flex: none; width: 96px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; opacity: .6;
+  outline: 2px solid transparent; outline-offset: 2px; transition: opacity var(--ms-duracao-rapida) var(--ms-curva), outline-color var(--ms-duracao-rapida) var(--ms-curva); }
+.galeria-miniaturas a:hover { opacity: .9; }
+.galeria-miniaturas a[aria-current="true"] { opacity: 1; outline-color: var(--ms-acao); }
+.galeria-miniaturas a:focus-visible { outline: 3px solid var(--ms-foco); opacity: 1; }
+.galeria-miniaturas img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.galeria-miniaturas a[aria-current="true"]::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #fff; }
+.galeria-rodando .galeria-miniaturas a[aria-current="true"]::after { animation: ms-progresso-galeria var(--galeria-intervalo, 5s) linear forwards; }
+@keyframes ms-progresso-galeria { to { width: 100%; } }
+/* Tela cheia */
+.galeria-tela-cheia { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #050A1E; color: #fff; }
+.galeria-tela-cheia[open] { display: grid; place-items: center; animation: ms-entrar-popup var(--ms-duracao-media) var(--ms-curva); }
+.galeria-tela-cheia::backdrop { background: transparent; }
+.galeria-tela-cheia figure { margin: 0; display: grid; gap: 12px; justify-items: center; padding: 56px 72px; }
+.galeria-tela-cheia img { max-width: min(1400px, calc(100vw - 144px)); max-height: calc(100vh - 150px); object-fit: contain; border-radius: 12px; }
+.galeria-tela-cheia figcaption { color: #D6E4FF; font-size: .95rem; text-align: center; }
+.galeria-tela-cheia .galeria-seta { opacity: 1; font-size: 1.8rem; line-height: 1; }
+.galeria-fechar { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer; }
+.galeria-fechar:hover { background: rgba(255, 255, 255, .24); }
+
+/* Cabeçalho do evento: sobretítulo, título maior e pílulas de data e local. */
+.evento-sobretitulo { margin: 0 0 4px; color: var(--ms-acao); font: 700 .8rem/1.3 var(--ms-font-texto); letter-spacing: .08em; text-transform: uppercase; }
+.pagina-cabeca h1 { margin: 0 0 12px; font-size: clamp(1.9rem, 3.6vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em; }
+.evento-pilulas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.evento-pilulas li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--ms-branco);
+  border: 1px solid var(--ms-linha); color: var(--ms-tinta); font-weight: 600; font-size: .9rem; }
+.evento-pilulas .icone { width: 16px; height: 16px; color: var(--ms-acao); flex: none; }
+.evento-pilulas a { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
+.evento-pilulas li:has(a):hover { border-color: var(--ms-acao); }
+/* Sessões em cartões com o selo da data. */
+.sessoes-linhas { display: grid; gap: 10px; margin: 0 0 16px; font-weight: 400; }
+.sessoes-linhas li { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--ms-branco); border: 1px solid var(--ms-linha); }
+.sessao-selo { flex: none; display: grid; place-items: center; width: 56px; padding: 6px 0; border-radius: 10px; background: var(--ms-marinho); color: #A8EADA;
+  font: 700 .7rem/1.2 var(--ms-font-texto); letter-spacing: .08em; text-transform: uppercase; }
+.sessao-selo b { color: #fff; font-size: 1.4rem; line-height: 1.1; letter-spacing: 0; }
+.sessao-texto { display: grid; gap: 2px; min-width: 0; }
+.sessao-quando { font-weight: 700; color: var(--ms-tinta); }
+.sessao-dia { font-size: .875rem; }
+.sessoes-linhas .agenda-links { margin: 4px 0 0; font-size: .85rem; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+/* Quadro de ingressos fixo ao rolar e seções em cartões. */
+.pagina-grade { gap: 32px; padding-top: 24px; }
+.quadro-ingressos { position: sticky; top: 16px; border-radius: 20px; box-shadow: var(--ms-sombra-cartao); }
+.pagina-detalhes .descricao { font-size: 1.05rem; line-height: 1.65; }
+.pagina-mais .secao-evento, .pagina-mais .politica-evento { border: 1px solid var(--ms-linha); border-radius: 16px; background: var(--ms-branco); padding: 16px 20px; margin-top: 16px; }
+.pagina-mais .secao-evento h2 { margin-top: 4px; }
+/* Celular: galeria sem cantos nas laterais, quadro de ingressos sem fixar e barra fixa de compra. */
+.barra-compra { display: none; }
+@media (max-width: 720px) {
+  .galeria-palco { margin: 0 -16px; border-radius: 0; }
+  .galeria-miniaturas a { width: 72px; }
+  .quadro-ingressos { position: static; }
+  .barra-compra:not([hidden]) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--ms-branco); border-top: 1px solid var(--ms-linha); box-shadow: 0 -6px 20px rgba(13, 27, 75, .08);
+    animation: ms-entrar-barra var(--ms-duracao-media) var(--ms-curva); }
+  .barra-compra span { display: grid; } .barra-compra strong { font-size: 1.1rem; color: var(--ms-tinta); }
+  .galeria-tela-cheia figure { padding: 56px 8px; }
+  .galeria-tela-cheia img { max-width: calc(100vw - 16px); }
+  .galeria-tela-cheia .galeria-seta { top: auto; bottom: 16px; transform: none; }
+}
+@keyframes ms-entrar-barra { from { transform: translateY(100%); } }
+.moldura-celular .galeria-palco { border-radius: 0; }
+.moldura-celular .quadro-ingressos { position: static; }
+@media (prefers-reduced-motion: reduce) { .galeria.js .carrossel-trilho { transition: none; } }
+
+/* Página dos kits e vitrine separada (30/12/2026): o kit é uma venda e o ingresso é outra. */
+.kits-grade { display: grid; gap: 24px; max-width: 880px; padding-top: 24px; }
+.pagina-kits .kits-pagina h2 { margin-top: 0; }
+.pagina-kits .kit-cartao { border-radius: 20px; box-shadow: var(--ms-sombra-cartao); padding: 24px; }
+.pagina-kits .secao-evento { border: 1px solid var(--ms-linha); border-radius: 16px; background: var(--ms-branco); padding: 16px 20px; margin-top: 0; }
+.vitrine-titulo { margin: 24px 0 12px; font-size: 1.25rem; }
+.vitrine-tipo { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--ms-acao); font: 700 .75rem/1.3 var(--ms-font-texto); letter-spacing: .08em; text-transform: uppercase; }
+.vitrine-tipo .icone { width: 14px; height: 14px; }

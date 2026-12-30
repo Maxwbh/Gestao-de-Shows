@@ -94,7 +94,7 @@ def pedido(request, numero):
             evento = compra.evento_do_pedido(p)
             if pc.pagamentos.desistir(p.pk, obter_api()):
                 messages.success(request, "Compra do kit cancelada. Nenhum valor foi cobrado.")
-            return redirect(reverse("pagina_evento", args=[evento.slug]) + "#kits" if evento else "inicio")
+            return redirect(reverse("pagina_kits", args=[evento.slug]) if evento else "inicio")
         if acao in ("pix", "pagar"):
             retorno = request.build_absolute_uri(reverse("pedidos:kit_pedido", args=[numero]) + "?retorno=1")
             cobranca, erro_pix, meio = pc.pagar(p, request.POST, "kits", compra.pix_disponivel(), obter_api(), agora, retorno)

@@ -1,0 +1,16 @@
+<header class="faixa-previa">
+  <strong>Pré-visualização — não publicado</strong>
+  <nav class="linha-botoes" aria-label="Modo da prévia">
+    <a class="botao-secundario" href="?modo=computador" {% if not celular %}aria-current="page"{% endif %}>Computador</a>
+    <a class="botao-secundario" href="?modo=celular" {% if celular %}aria-current="page"{% endif %}>Celular</a>
+  </nav>
+  <span class="link-copiar">
+    <label for="link-previa">Link para a equipe</label>
+    <input id="link-previa" value="{{ link_previa }}" readonly>
+  </span>
+  {% if kits %}<nav class="linha-botoes" aria-label="Página da prévia">
+    <a class="botao-secundario" href="{% url 'eventos:previa' evento.pk %}" {% if not pagina_kits %}aria-current="page"{% endif %}>Ingressos</a>
+    <a class="botao-secundario" href="{% url 'eventos:previa_kits' evento.pk %}" {% if pagina_kits %}aria-current="page"{% endif %}>Kits</a>
+  </nav>{% endif %}
+  <a class="botao-secundario" href="{% url 'eventos:revisar' evento.pk %}">Fechar</a>
+</header>

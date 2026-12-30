@@ -315,7 +315,7 @@ def sem_lugar(pedido):
              "motivo_curto": _MOTIVO_CURTO.get(r.motivo, "não há mais lugar")}
     if saida["kit"]:
         item = pedido.itens.filter(tipo="kit").select_related("kit__evento").first()
-        saida["voltar"] = (reverse("pagina_evento", args=[item.kit.evento.slug]) + "#kits") if item else reverse("inicio")
+        saida["voltar"] = reverse("pagina_kits", args=[item.kit.evento.slug]) if item else reverse("inicio")
         saida["motivo_curto"] = "o kit solicitado está indisponível"
     else:
         from pedidos.compra import cabem_agora

@@ -136,14 +136,19 @@ class TelasDoEventoIdealizado(ComEventoIdealizado):
         com_data = self.evento("Recital de inverno")
         self.sessoes(com_data)
         Evento.objects.filter(pk=com_data.pk).update(status=Evento.Status.PUBLICADO, publicado_em=AGORA)
-        pagina = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        # Sem data e local, o evento não tem página: o link leva à venda dos kits (usuário, 30/12/2026).
+        self.assertRedirects(self.client.get(reverse("pagina_evento", args=[self.e.slug])),
+                             reverse("pagina_kits", args=[self.e.slug]))
+        pagina = self.client.get(reverse("pagina_kits", args=[self.e.slug]))
         self.assertContains(pagina, "Data e local a definir")
         self.assertContains(pagina, "A data e o local serão anunciados depois da venda dos kits.")
         self.assertContains(self.client.get(reverse("eventos:lista")), "Data e local a definir")
         self.assertContains(self.client.get(reverse("eventos:revisar", args=[self.e.pk])), "Data e local a definir")
         vitrine = self.client.get("/").content.decode()
-        self.assertLess(vitrine.index("Recital de inverno"), vitrine.index("Festival Expressar 2027"))
+        # Kits primeiro (a venda que vem antes), depois os eventos com data; o idealizado só tem o cartão do kit.
+        self.assertLess(vitrine.index("Festival Expressar 2027"), vitrine.index("Recital de inverno"))
         self.assertIn("Data e local a definir", vitrine)
+        self.assertNotIn(f'href="{reverse("pagina_evento", args=[self.e.slug])}"', vitrine)
 
 
 class AvisoVendaDeIngressosAberta(ComEventoIdealizado):

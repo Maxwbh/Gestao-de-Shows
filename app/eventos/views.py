@@ -1042,6 +1042,24 @@ def _endereco(local):
     return " — ".join(p for p in partes if p)
 
 
+SEMANA = "segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado domingo".split()
+
+
+def _datas_da_pagina(contexto):
+    """Selo da data e dia da semana de cada sessão e o período do evento, já em texto (30/12/2026).
+
+    Os templates só formatam datas como dd/mm/aaaa e hh:mm; o resto vem pronto daqui."""
+    from pedidos.views import MESES
+
+    sessoes = contexto["sessoes"]
+    for s in sessoes:
+        local = timezone.localtime(s.inicio)
+        s.selo_dia, s.selo_mes, s.dia_semana = f"{local.day:02d}", MESES[local.month - 1], SEMANA[local.weekday()].capitalize()
+    if sessoes:
+        p, u = timezone.localtime(sessoes[0].inicio).date(), timezone.localtime(sessoes[-1].inicio).date()
+        contexto["periodo"] = p.strftime("%d/%m/%Y") if p == u else f"{p:%d/%m/%Y} a {u:%d/%m/%Y}"
+
+
 def _pagina(request, evento, previa):
     """Contexto comum da página pública e da prévia: política, local com mapa, produtora e meios de pagamento."""
     from configuracoes import conta
@@ -1061,6 +1079,7 @@ def _pagina(request, evento, previa):
     from pedidos.carrinho import marcar_vendas_ate
 
     marcar_vendas_ate(evento, contexto["sessoes"])
+    _datas_da_pagina(contexto)
     from incentivo.servicos import divulgacao
 
     contexto["incentivo"] = divulgacao(evento, "pagina")
@@ -1076,13 +1095,56 @@ def _pagina(request, evento, previa):
     return contexto
 
 
+def _so_ingressos(contexto):
+    """Página do evento: só a venda de ingressos. O kit é outra venda, com página própria (usuário, 30/12/2026)."""
+    linhas = [li for li in contexto["vendas"]["linhas"] if not li.startswith("Kits")]
+    contexto["vendas"] = {**contexto["vendas"], "linhas": linhas or ["Vendas em breve"]}
+
+
+def _so_kits(contexto):
+    """Página dos kits: só a venda de kits; sessões e ingressos ficam na página do evento."""
+    linhas = [li for li in contexto["vendas"]["linhas"] if li.startswith("Kits")]
+    contexto["vendas"] = {**contexto["vendas"], "linhas": linhas or ["Kits em breve"]}
+
+
 @exige("eventos")
 def previa(request, pk):
     """T06: prévia só para a equipe, sem compra (HU-142)."""
     evento = _evento(request, pk)
     contexto = _pagina(request, evento, previa=True)
+    _so_ingressos(contexto)
     contexto["link_previa"] = request.build_absolute_uri(reverse("eventos:previa", args=[evento.pk]))
     return render(request, "eventos/pagina.html", contexto)
+
+
+@exige("eventos")
+def previa_kits(request, pk):
+    """Prévia da página dos kits, só para a equipe, sem compra."""
+    evento = _evento(request, pk)
+    contexto = _pagina(request, evento, previa=True)
+    _so_kits(contexto)
+    contexto["link_previa"] = request.build_absolute_uri(reverse("eventos:previa_kits", args=[evento.pk]))
+    return render(request, "kits/pagina.html", contexto)
+
+
+def _publicado(slug):
+    St = Evento.Status
+    return get_object_or_404(Evento, slug=slug, publicado_em__isnull=False,
+                             status__in=[St.PUBLICADO, St.VENDAS_ENCERRADAS, St.REALIZADO, St.CANCELADO])
+
+
+def pagina_kits(request, slug):
+    """Página pública da venda de kits do evento (30/12/2026): galeria, como funciona e os kits.
+
+    O kit é uma venda e o ingresso é outra; as duas não aparecem na mesma página (usuário, 30/12/2026)."""
+    evento = _publicado(slug)
+    contexto = _pagina(request, evento, previa=False)
+    if not contexto["kits"]:
+        raise Http404("Este evento não tem kits.")
+    _so_kits(contexto)
+    if evento.status != Evento.Status.PUBLICADO:
+        contexto["situacao_evento"] = AVISO_STATUS[evento.status]
+    return render(request, "kits/pagina.html", contexto)
 
 
 AVISO_STATUS = {
@@ -1101,9 +1163,16 @@ def pagina(request, slug):
     from pedidos import carrinho
 
     St = Evento.Status
-    evento = get_object_or_404(Evento, slug=slug, publicado_em__isnull=False,
-                               status__in=[St.PUBLICADO, St.VENDAS_ENCERRADAS, St.REALIZADO, St.CANCELADO])
+    evento = _publicado(slug)
+    if not publicacao._sessoes(evento):
+        # Sem data e local, o evento ainda não tem página: só a venda de kits (usuário, 30/12/2026).
+        from kits import compra as kits_compra
+
+        if kits_compra.cartoes(evento, timezone.now()):
+            return redirect("pagina_kits", slug=evento.slug)
+        raise Http404("Evento sem sessões.")
     contexto = _pagina(request, evento, previa=False)
+    _so_ingressos(contexto)
     if evento.status != St.PUBLICADO:
         # HU-011/HU-018: a página continua no ar para quem tem o link, com o aviso e sem compra.
         contexto["situacao_evento"] = AVISO_STATUS[evento.status]

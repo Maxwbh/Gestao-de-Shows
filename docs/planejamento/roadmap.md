@@ -107,7 +107,11 @@ Como está: com 2 ou mais eventos no pedido, mostra um evento por vez (setas, po
 
 Também para os dois: uma transição curta ao trocar (deslizar 150–250 ms, só `transform` e `opacity`), já coberta pela proteção de "reduzir movimento".
 
-**Situação:** aprovado e implementado em 30/12/2026 (opção B nos dois; sem troca automática das imagens). No celular, as setas dos participantes saem e as abas dividem a largura.
+**Situação:** aprovado e implementado em 30/12/2026 (opção B nos dois). No celular, as setas dos participantes saem e as abas dividem a largura.
+
+**Revisão do usuário (30/12/2026):** o carrossel serve para promover o evento, deve mostrar todas as imagens e a página deve ser mais atual. Decisões: destaque grande com miniaturas de todas as imagens; troca automática **com pausa** (substitui o "não recomendada" acima), parada com o mouse em cima, com o foco ou com a aba escondida, e desligada para "reduzir movimento"; tela cheia ao clicar; página do evento inteira com visual novo. Referência escolhida entre os sites avaliados: o Carousel do transitions.dev (deslize com curva suave, arraste, item ativo destacado), reescrito no sistema porque não declara licença; o React Bits ficou de fora por exigir React.
+
+**Kit e evento em páginas separadas (usuário, 30/12/2026):** "KIT é uma venda. Evento é outra. Os dois não existem na mesma página." A venda de kits tem página própria (`/e/<evento>/kits/`) e cartão próprio na vitrine; a página do evento não menciona kits; sem data e local, o evento não tem página e o link leva à venda dos kits.
 
 ## Decisões em aberto
 
