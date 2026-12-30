@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% load ajuda %}
 {% block titulo %}Catálogo de componentes — Gestão de Shows{% endblock %}
 {% block conteudo %}
@@ -129,11 +129,16 @@
     <thead><tr><th scope="col">Ícone</th><th scope="col">Nome</th><th scope="col">Uso</th><th scope="col">Não usar para</th><th scope="col">Observação</th></tr></thead>
     <tbody>
     {% for nome, uso, nao_usar, obs in itens %}
-      <tr><td>{% include "icones/"|add:nome|add:".html" %}</td><td><code>{{ nome }}</code></td><td>{{ uso }}</td><td>{{ nao_usar|default:"—" }}</td><td>{{ obs }}</td></tr>
+      <tr><td>{% icone nome %}</td><td><code>{{ nome }}</code></td><td>{{ uso }}</td><td>{{ nao_usar|default:"—" }}</td><td>{{ obs }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
   {% endfor %}
+  <h3>Tamanhos e cores</h3>
+  <table class="tabela"><thead><tr><th scope="col">Aplicação</th><th scope="col">Tamanho</th></tr></thead>
+    <tbody>{% for uso, px in tamanhos %}<tr><td>{{ uso }}</td><td>{{ px }} px</td></tr>{% endfor %}</tbody></table>
+  <table class="tabela"><thead><tr><th scope="col">Uso</th><th scope="col">Cor</th></tr></thead>
+    <tbody>{% for uso, cor in cores_icones %}<tr><td>{{ uso }}</td><td><span style="color: {{ cor }}">{% icone "circle-check" %}</span> <code>{{ cor }}</code></td></tr>{% endfor %}</tbody></table>
 </section>
 
 <section class="cartao-secao" id="cat-selos" aria-labelledby="t-selos">

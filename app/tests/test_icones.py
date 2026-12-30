@@ -1,7 +1,7 @@
 """Padrão de ícones (docs/aplicacao/padrao-de-icones.md, catálogo em configuracoes/icones.py).
 
 Como no Gestão de Contratos: um ícone, um significado; todo ícone usado está no catálogo; o menu do
-painel não repete ícone em duas áreas; cada tipo de entrada comum tem o seu ícone.
+painel não repete ícone em duas áreas; o ícone do tipo de entrada vem da categoria cadastrada.
 """
 import re
 from collections import Counter
@@ -16,7 +16,7 @@ from configuracoes import icones
 from tests.test_eventos import Base
 
 RAIZ = Path(settings.BASE_DIR)
-INCLUDE = re.compile(r'icones/([a-z0-9-]+)\.html')
+INCLUDE = re.compile(r'icones/([a-z0-9-]+)\.html|\{% icone "([a-z0-9-]+)"')
 
 
 def _templates():
@@ -37,7 +37,7 @@ class Catalogo(SimpleTestCase):
 
     def test_todo_icone_usado_esta_no_catalogo(self):
         fora = [f"{p.relative_to(RAIZ)}: {n}" for p in _templates()
-                for n in INCLUDE.findall(p.read_text(encoding="utf-8")) if n not in icones.nomes()]
+                for m in INCLUDE.findall(p.read_text(encoding="utf-8")) for n in m if n and n not in icones.nomes()]
         self.assertEqual(fora, [])
 
     def test_icones_sao_decorativos(self):
@@ -46,42 +46,71 @@ class Catalogo(SimpleTestCase):
 
     def test_menu_do_painel_nao_repete_icone(self):
         texto = (RAIZ / "templates" / "painel" / "base.html").read_text(encoding="utf-8")
-        areas = re.findall(r'icones/([a-z0-9-]+)\.html" %\}<span class="menu-rotulo">([^<{]+)', texto)
+        areas = re.findall(r'\{% icone "([a-z0-9-]+)" %\}<span class="menu-rotulo">([^<{]+)', texto)
+        self.assertGreater(len(areas), 15)
         por_icone = {}
         for nome, area in areas:
             if nome != "calendar":  # evento atual e Meus eventos são a mesma área
                 por_icone.setdefault(nome, set()).add(area.strip())
         self.assertEqual({n: a for n, a in por_icone.items() if len(a) > 1}, {})
         self.assertNotIn("ticket", por_icone, "ticket é o ingresso, não a Bilheteria")
+        self.assertEqual(por_icone.get("ticket-plus"), {"Bilheteria"})
+        self.assertEqual(por_icone.get("landmark"), {"Conta de recebimento"})
+        self.assertEqual(por_icone.get("wallet"), {"Carteira digital"})
+
+    def test_tag_recusa_icone_fora_do_padrao(self):
+        from django.template import Context, Template, TemplateSyntaxError
+        self.assertIn("<svg", Template('{% load icones %}{% icone "plus" "icone-16" %}').render(Context()))
+        self.assertIn('class="icone icone-16"', Template('{% load icones %}{% icone "plus" "icone-16" %}').render(Context()))
+        with self.assertRaises(TemplateSyntaxError):
+            Template('{% load icones %}{% icone "store" %}').render(Context())
+
+    def test_sem_emoji_nos_templates(self):
+        emoji = re.compile("[\U0001F000-\U0001FAFF]")  # ✓ e ✕ tipográficos das etapas ficam
+        achados = [str(p.relative_to(RAIZ)) for p in _templates() if emoji.search(p.read_text(encoding="utf-8"))]
+        self.assertEqual(achados, [])
+
+    def test_selo_60_mais_e_proprio_e_usa_a_cor_do_texto(self):
+        svg = (RAIZ / "templates" / "icones" / "age-60-plus.html").read_text(encoding="utf-8")
+        self.assertIn(">60+</text>", svg)
+        self.assertIn('fill="currentColor"', svg)
+        self.assertNotIn("#", svg.split("<circle")[1], "Sem cor fixa: usa currentColor")
 
 
 class IconeDoTipoDeEntrada(TestCase):
-    def tipo(self, nome, **kw):
-        dados = {"regra_preco": "percentual", "percentual_inteira": 50, "eh_meia_entrada": True} | kw
-        return TipoEntrada(nome=nome, **dados)
+    """O ícone e o selo vêm da categoria cadastrada, não do nome (revisão do usuário, 30/12/2026)."""
 
-    def test_tipos_comuns_tem_icones_diferentes(self):
-        casos = {
-            "Inteira": self.tipo("Inteira", percentual_inteira=100, eh_meia_entrada=False),
-            "Meia-entrada estudante": self.tipo("Meia-entrada estudante"),
-            "Meia-entrada idoso (60+)": self.tipo("Meia-entrada idoso (60+)"),
-            "Meia-entrada PCD": self.tipo("Meia-entrada PCD"),
-            "ID Jovem": self.tipo("ID Jovem"),
-            "Professor": self.tipo("Professor"),
-            "Criança": self.tipo("Criança", regra_preco="gratuito", percentual_inteira=None, eh_meia_entrada=False),
-            "Meia promocional": self.tipo("Meia promocional"),
-        }
-        obtidos = {n: t.icone for n, t in casos.items()}
+    def tipo(self, categoria, nome="Tipo qualquer", **kw):
+        return TipoEntrada(nome=nome, categoria=categoria, regra_preco="percentual", percentual_inteira=50, **kw)
+
+    def test_cada_categoria_tem_icone_e_selo_curto(self):
+        C = TipoEntrada.Categoria
+        obtidos = {c: (self.tipo(c).icone, self.tipo(c).selo) for c in C.values}
         self.assertEqual(obtidos, {
-            "Inteira": "ticket", "Meia-entrada estudante": "graduation-cap", "Meia-entrada idoso (60+)": "hand-heart",
-            "Meia-entrada PCD": "accessibility", "ID Jovem": "id-card", "Professor": "book-open", "Criança": "baby",
-            "Meia promocional": "ticket-percent",
+            "inteira": ("", "Inteira"), "estudante": ("graduation-cap", "Estudante"), "id_jovem": ("id-card", "ID Jovem"),
+            "idoso": ("", "60+"), "pcd": ("accessibility", "PCD"), "acompanhante": ("users-round", "Acompanhante"),
+            "professor": ("book-open", "Professor"), "crianca": ("baby", "Criança"), "meia": ("ticket-percent", "Meia"),
+            "cortesia": ("gift", "Cortesia"),
         })
-        self.assertTrue(set(obtidos.values()) <= set(icones.nomes()))
+        usados = {i for i, _ in obtidos.values() if i}
+        self.assertTrue(usados <= set(icones.nomes()))
+        self.assertEqual(len(usados), 8, "PCD e Acompanhante, e cada categoria, com ícones diferentes")
 
-    def test_rotulo_curto_tambem_decide_e_sem_acento(self):
-        self.assertEqual(self.tipo("Meia especial", rotulo_curto="60+").icone, "hand-heart")
-        self.assertEqual(self.tipo("MEIA ESTUDANTIL").icone, "graduation-cap")
+    def test_o_nome_nao_decide_o_icone(self):
+        self.assertEqual(self.tipo("meia", nome="Meia-entrada estudante").icone, "ticket-percent")
+        self.assertEqual(self.tipo("estudante", nome="Promoção da escola").icone, "graduation-cap")
+
+    def test_outras_meias_usam_o_rotulo_curto(self):
+        self.assertEqual(self.tipo("meia", rotulo_curto="Doador").selo, "Doador")
+        self.assertEqual(self.tipo("idoso", rotulo_curto="Doador").selo, "60+")
+
+    def test_tipos_da_instalacao_ficam_classificados(self):
+        por_nome = dict(TipoEntrada.objects.values_list("nome_normalizado", "categoria"))
+        self.assertEqual(por_nome.get("inteira"), "inteira")
+        self.assertEqual(por_nome.get("meia-entrada estudante"), "estudante")
+        self.assertEqual(por_nome.get("meia-entrada idoso (60+)"), "idoso")
+        self.assertEqual(por_nome.get("meia-entrada pcd e acompanhante"), "pcd")
+        self.assertEqual(por_nome.get("meia id jovem"), "id_jovem")
 
 
 class PaginaDeComponentes(Base):
@@ -89,5 +118,6 @@ class PaginaDeComponentes(Base):
         self.client.force_login(self.adm)
         r = self.client.get(reverse("configuracoes:componentes"))
         self.assertContains(r, 'id="cat-icones"')
-        for nome in ("graduation-cap", "store", "scale", "shield-alert"):
+        for nome in ("graduation-cap", "ticket-plus", "arrow-left-right", "shield-alert", "age-60-plus"):
             self.assertContains(r, f"<code>{nome}</code>")
+        self.assertContains(r, "<code>#047857</code>")

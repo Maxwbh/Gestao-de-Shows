@@ -1,70 +1,95 @@
 """Catálogo de ícones do sistema: um ícone, um significado (padrão de interface M&S, como no Gestão de Contratos).
 
-Fonte única para a página de componentes, o documento docs/aplicacao/padrao-de-icones.md e o teste
-tests/test_icones.py. Os ícones são da Lucide (ISC), copiados para templates/icones/<nome>.html.
-Cada linha: (nome do arquivo, uso, não usar para isto, observação).
+Fonte única para a tag {% icone %} (comum/templatetags/icones.py), a página de componentes, o documento
+docs/aplicacao/padrao-de-icones.md e o teste tests/test_icones.py. Ícones da Lucide (ISC), copiados para
+templates/icones/<nome>.html; age-60-plus é o único desenhado aqui. Revisado pelo usuário em 30/12/2026.
+Cada linha: (nome do arquivo, uso, não usar para, observação).
 """
 
 CATALOGO = [
     ("Ações", [
-        ("menu", "Abrir e recolher o menu do painel", "", "Botão só com ícone leva aria-label"),
-        ("chevron-down", "Expandir e recolher grupo, menu da conta", "", "Gira com a seção"),
-        ("chevron-left", "Anterior (galeria, ingresso anterior)", "", "Próximo: chevron-right"),
-        ("chevron-right", "Próximo (galeria, próximo ingresso)", "", ""),
-        ("eye", "Ver (imagem ampliada, mostrar senha)", "", "Ocultar: eye-off"),
-        ("eye-off", "Ocultar senha", "", ""),
+        ("plus", "Novo cadastro", "", "Sempre com texto: \"Novo evento\""),
+        ("pencil", "Editar", "", ""),
+        ("copy", "Duplicar ou copiar", "", ""),
+        ("save", "Salvar", "", ""),
         ("trash-2", "Excluir ou remover um item", "", "Sempre com confirmação"),
-        ("rotate-cw", "Salvando ou atualizando", "", "Gira só enquanto salva"),
+        ("search", "Pesquisar", "", ""),
+        ("list-filter", "Filtrar", "", ""),
+        ("ellipsis-vertical", "Mais ações (menu ⋮)", "", "Botão só com ícone: aria-label e title"),
+        ("download", "Baixar (PDF, CSV)", "", ""),
+        ("upload", "Importar", "", ""),
+        ("printer", "Imprimir", "", ""),
+        ("qr-code", "Apresentar ingresso", "scan-line", ""),
+        ("calendar-plus", "Adicionar à agenda", "calendar", ""),
+        ("send", "Enviar ou reenviar", "mail", ""),
+        ("menu", "Abrir e recolher o menu do painel", "", ""),
+        ("chevron-down", "Expandir e recolher", "", "Gira com a seção"),
+        ("chevron-left", "Anterior (galeria, ingresso)", "", ""),
+        ("chevron-right", "Próximo (galeria, ingresso)", "", ""),
+        ("eye", "Ver, mostrar senha", "", ""),
+        ("eye-off", "Ocultar senha", "", ""),
+        ("loader-circle", "Salvando ou processando", "", "Gira só enquanto processa"),
+        ("circle-help", "Ajuda contextual", "", "16 px, abre o tooltip"),
+        ("settings", "Configurações", "", ""),
+        ("log-out", "Sair", "", ""),
+        ("history", "Histórico", "", ""),
     ]),
     ("Áreas e entidades", [
         ("layout-dashboard", "Início do painel", "", "Sem uso hoje; reservado"),
-        ("calendar", "Eventos e data da sessão", "", "Meus eventos no painel"),
+        ("calendar", "Eventos e data da sessão", "", ""),
         ("map-pin", "Local e endereço", "", ""),
-        ("ticket", "Ingresso: Meus ingressos e o selo da Inteira", "Bilheteria", "Tipo de entrada sem desconto"),
-        ("gift", "Kits", "Cortesia", ""),
+        ("ticket", "Ingresso: Meus ingressos", "Bilheteria, Inteira", ""),
+        ("package", "Kits", "gift", "Presente sugere gratuidade"),
         ("shopping-cart", "Carrinho", "", ""),
         ("tag", "Cupons", "Preço, tipo de entrada", ""),
+        ("layers", "Lotes", "", ""),
         ("scan-line", "Portaria (leitura do QR Code)", "", ""),
-        ("store", "Bilheteria (venda no local)", "", "Novo (30/12/2026)"),
-        ("banknote", "Recebimentos", "", ""),
-        ("receipt", "Reembolsos", "", ""),
-        ("scale", "Conciliação", "circle-check", "Novo (30/12/2026)"),
-        ("shield-alert", "Chargebacks (contestação no cartão)", "circle-alert", "Novo (30/12/2026)"),
-        ("user-search", "Clientes e pedidos", "", ""),
-        ("school", "Entidades (escolas e instituições)", "Meia estudante", ""),
+        ("ticket-plus", "Bilheteria (venda de ingressos no local)", "ticket", ""),
+        ("clipboard-list", "Clientes e pedidos", "", ""),
+        ("school", "Entidades (escolas e instituições)", "Estudante", ""),
         ("mail", "E-mail e modelos de e-mail", "", ""),
         ("users", "Usuários", "", ""),
+        ("shield-check", "Permissões", "", ""),
+        ("lock-keyhole", "Restrições de acesso", "", ""),
         ("building", "Produtora", "", ""),
         ("file-text", "Políticas e textos", "", ""),
-        ("wallet", "Conta de recebimento", "", ""),
         ("sliders", "Regras de venda", "", ""),
-        ("award", "Regras de incentivo", "", ""),
-        ("smartphone", "Carteira digital", "", ""),
+        ("badge-percent", "Regras de incentivo", "", "Benefício"),
+        ("wallet", "Carteira digital (Google, Apple)", "Conta de recebimento", ""),
     ]),
-    ("Tipos de entrada (selo na compra)", [
-        ("graduation-cap", "Meia-entrada estudante", "school", "Nome com \"estudante\""),
-        ("id-card", "ID Jovem", "", "Nome com \"ID Jovem\" ou \"jovem\""),
-        ("hand-heart", "Idoso (60+)", "", "Nome com \"idoso\" ou \"60\""),
-        ("accessibility", "Pessoa com deficiência e acompanhante", "", "Nome com \"PCD\", \"deficiência\" ou \"acompanhante\""),
-        ("book-open", "Professor", "school", "Nome com \"professor\""),
-        ("baby", "Criança", "", "Nome com \"criança\""),
-        ("ticket-percent", "Outras meias e descontos", "ticket", "Quando nenhum nome acima casa"),
+    ("Financeiro", [
+        ("banknote", "Recebimentos", "", ""),
+        ("undo-2", "Reembolsos (devolução)", "", ""),
+        ("arrow-left-right", "Conciliação", "", ""),
+        ("shield-alert", "Chargebacks (contestação no cartão)", "", ""),
+        ("landmark", "Conta de recebimento (banco)", "wallet", ""),
+    ]),
+    ("Tipos de entrada (selo na compra, na carteira e na portaria)", [
+        ("graduation-cap", "Estudante", "school", "Categoria Estudante"),
+        ("id-card", "ID Jovem", "", "Categoria ID Jovem"),
+        ("age-60-plus", "60+ (desenhado no projeto)", "", "No selo pequeno, só o texto 60+; o ícone a partir de 20 px"),
+        ("accessibility", "PCD", "", "Categoria PCD"),
+        ("users-round", "Acompanhante", "accessibility", "Categoria Acompanhante"),
+        ("book-open", "Professor", "school", "Categoria Professor"),
+        ("baby", "Criança", "", "Categoria Criança"),
+        ("ticket-percent", "Outras meias (selo Meia)", "ticket", "Categoria Meia"),
+        ("gift", "Cortesia", "Kits", "Categoria Cortesia"),
     ]),
     ("Situação (sempre com texto ao lado)", [
-        ("circle-check", "Sucesso: confirmado, disponível", "Conciliação", ""),
-        ("circle-alert", "Atenção: documento da meia, falta algo", "Chargebacks", ""),
+        ("circle-check", "Confirmado, disponível", "", "#047857"),
+        ("clock", "Pendente", "", "#B45309"),
+        ("circle-alert", "Atenção (documento da meia, falta algo)", "", "#B45309"),
+        ("triangle-alert", "Alerta importante", "", "#B91C1C ou #B45309"),
+        ("circle-x", "Cancelado", "", "#64748B"),
     ]),
 ]
 
-# Tipo de entrada → ícone, pela ordem: o primeiro termo que aparece no nome (sem acento) decide.
-TIPOS_DE_ENTRADA = [
-    (("estudant",), "graduation-cap"),
-    (("id jovem", "idjovem", "jovem"), "id-card"),
-    (("idoso", "60"), "hand-heart"),
-    (("pcd", "deficien", "acompanhante"), "accessibility"),
-    (("professor",), "book-open"),
-    (("crianc",), "baby"),
-]
+# Tamanhos (px) por aplicação, aplicados pelo CSS (.icone e as classes icone-NN).
+TAMANHOS = [("Menu lateral do painel", 20), ("Menu superior", 18), ("Botões com texto", 16), ("Ações em tabelas", 16),
+            ("Selos de ingresso", 14), ("Ajuda contextual", 16), ("Estados vazios", 40)]
+
+CORES = [("Navegação padrão", "#475569"), ("Identidade institucional", "#142B55"), ("Selecionado e ação principal", "#1D4ED8"),
+         ("Confirmado", "#047857"), ("Pendente", "#B45309"), ("Erro ou ação destrutiva", "#B91C1C"), ("Inativo", "#64748B")]
 
 
 def nomes():

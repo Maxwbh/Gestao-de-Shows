@@ -80,7 +80,7 @@ class Agrupamento(DoisEventos):
         self.assertContains(r, "1 sessão · 1 ingresso")
         # Selo discreto: o rótulo curto da meia; o nome completo fica para o leitor de tela.
         self.assertContains(r, f'{self.meia.selo}</span><span class="oculto"> · {self.meia.nome}</span>', html=False)
-        self.assertContains(r, 'selo-entrada com-icone selo-inteira" title="Inteira" aria-hidden="true"><svg', html=False)
+        self.assertContains(r, 'selo-entrada com-icone selo-inteira" title="Inteira" aria-hidden="true">Inteira</span>', html=False)
         self.assertContains(r, 'Inteira</span><span class="oculto"> · Inteira</span>', html=False)
         # Resumo da compra com cada ingresso, que leva ao campo do nome.
         self.assertContains(r, f'<a href="#nome-{ordem[2]}">', html=False)
@@ -98,11 +98,11 @@ class Agrupamento(DoisEventos):
         self.assertEqual(r.content.decode().count('class="part-evento"'), 1)
 
     def test_rotulo_curto_dos_tipos_iniciais(self):
-        rotulos = dict(TipoEntrada.objects.values_list("nome", "rotulo_curto"))
-        self.assertEqual(rotulos["Meia-entrada estudante"], "Meia")
-        self.assertEqual(rotulos["Meia-entrada idoso (60+)"], "60+")
-        self.assertEqual(rotulos["Meia-entrada PCD e acompanhante"], "PCD")
-        self.assertEqual(TipoEntrada(nome="Cortesia").selo, "Cortesia")  # vazio: usa o nome
+        selos = {t.nome: t.selo for t in TipoEntrada.objects.all()}  # o selo vem da categoria (padrão de ícones)
+        self.assertEqual(selos["Meia-entrada estudante"], "Estudante")
+        self.assertEqual(selos["Meia-entrada idoso (60+)"], "60+")
+        self.assertEqual(selos["Meia-entrada PCD e acompanhante"], "PCD")
+        self.assertEqual(TipoEntrada(nome="Outra").selo, "Meia")  # categoria padrão
 
 
 class MesmaPessoa(DoisEventos):

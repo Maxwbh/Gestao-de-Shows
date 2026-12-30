@@ -1,106 +1,195 @@
 # Padrão de ícones
 
 Mesmo padrão do Gestão de Contratos (`docs/development/PADRAO_INTERFACE.md`, §5): um ícone, um
-significado, tabelas por grupo e a coluna "Não usar para". O Gestão de Contratos usa Font Awesome; aqui os
-ícones são SVG da [Lucide](https://lucide.dev) (licença ISC), copiados um a um para
-`app/templates/icones/<nome>.html`, sem dependência externa.
+significado, tabelas por grupo e a coluna "Não usar para". Biblioteca única: [Lucide](https://lucide.dev)
+(licença ISC, em `app/templates/icones/LICENSE-lucide.txt`), copiada ícone a ícone para
+`app/templates/icones/<nome>.html`, sem dependência externa. O único desenhado no projeto é o `age-60-plus`.
+Revisado e aprovado pelo usuário com ajustes em 30/12/2026.
 
-A fonte única é `app/configuracoes/icones.py`. A página **Configurações › Catálogo de componentes**
-(seção Ícones) mostra cada ícone desenhado, e `app/tests/test_icones.py` impede ícone sem catálogo,
-ícone repetido no catálogo e ícone repetido em duas áreas do menu do painel.
+## Como usar no Django
 
-Regras gerais:
+```django
+{% load icones %}
+<a href="…">{% icone "ticket-plus" %}Bilheteria</a>
+<button type="button" aria-label="Mais ações" title="Mais ações">{% icone "ellipsis-vertical" %}</button>
+{% icone tipo_entrada.icone "icone-14" %}
+```
 
-- Um ícone, um significado: a mesma ação ou área usa o mesmo ícone em todas as telas, e um ícone não
-  representa duas coisas diferentes.
-- Ícone ao lado de texto é decorativo (`aria-hidden="true"`, já no arquivo). Botão só com ícone leva
-  `aria-label` com a ação.
+- A fonte única é `app/configuracoes/icones.py`. A tag `{% icone %}` (`comum/templatetags/icones.py`) só aceita
+  nomes do catálogo: um nome fora dele é erro na página, e `tests/test_icones.py` falha.
+- A página **Configurações › Catálogo de componentes** (seção Ícones) mostra cada ícone, os tamanhos e as cores.
+- Ícone novo: copiar o SVG da Lucide para `templates/icones/` com o mesmo cabeçalho dos demais e
+  acrescentar a linha no catálogo.
+
+## Regras
+
+- Uma biblioteca só (Lucide) e nenhum emoji na interface.
+- Um ícone, um significado; nunca o mesmo ícone, nem a mesma situação, repetido na mesma linha.
+- Ícone ao lado de texto é decorativo (`aria-hidden="true"`, já no arquivo). Ação só com ícone leva
+  `aria-label` e `title` (tooltip), com foco visível; no celular, área de toque de 44 × 44 px.
+- Sem ícone decorativo em todo campo de formulário.
+- Ações secundárias ficam no menu ⋮ (`ellipsis-vertical`); a principal fica visível.
+- Cores fortes só para ação relevante e situação; o resto usa a cor de navegação.
 - Situação sempre com texto ao lado (o ícone não é a única pista).
-- Ícone novo: copiar o SVG da Lucide para `templates/icones/`, com o mesmo cabeçalho dos demais, e
-  acrescentar a linha em `configuracoes/icones.py`. Ícone fora das tabelas pode ser usado numa tela;
-  ao repetir em outra, entra aqui.
-- Particular deste projeto: o selo do **tipo de entrada** na compra usa o ícone do tipo (tabela 3), para
-  Inteira, Meia, 60+, PCD etc. não ficarem iguais (pedido do usuário, 30/12/2026).
+- Traço de 1,75 a 2 px (padrão 1,85; o 60+ usa 1,5 por causa do texto).
+
+## Tamanhos
+
+| Aplicação | Tamanho |
+|---|---|
+| Menu lateral do painel | 20 px |
+| Menu superior | 18 px |
+| Botões com texto | 16 px |
+| Ações em tabelas | 16 px |
+| Selos de ingresso | 14 px |
+| Ajuda contextual | 16 px |
+| Estados vazios | 40 px |
+
+As classes `icone-14`, `icone-16`, `icone-18` e `icone-40` ajustam o tamanho quando o contexto não basta.
+
+## Cores
+
+| Uso | Cor | Variável |
+|---|---|---|
+| Navegação padrão | `#475569` | `--icone-navegacao` |
+| Identidade institucional | `#142B55` | `--icone-institucional` |
+| Selecionado e ação principal | `#1D4ED8` | `--icone-selecionado` |
+| Confirmado | `#047857` | `--icone-confirmado` |
+| Pendente | `#B45309` | `--icone-pendente` |
+| Erro ou ação destrutiva | `#B91C1C` | `--icone-erro` |
+| Inativo | `#64748B` | `--icone-inativo` |
 
 ## 1. Ações
 
 | Ícone | Uso | Não usar para | Observação |
 |---|---|---|---|
-| `menu` | Abrir e recolher o menu do painel | — | Botão só com ícone leva aria-label |
-| `chevron-down` | Expandir e recolher grupo, menu da conta | — | Gira com a seção |
-| `chevron-left` | Anterior (galeria, ingresso anterior) | — | Próximo: chevron-right |
-| `chevron-right` | Próximo (galeria, próximo ingresso) | — |  |
-| `eye` | Ver (imagem ampliada, mostrar senha) | — | Ocultar: eye-off |
-| `eye-off` | Ocultar senha | — |  |
+| `plus` | Novo cadastro | — | Sempre com texto: "Novo evento" |
+| `pencil` | Editar | — |  |
+| `copy` | Duplicar ou copiar | — |  |
+| `save` | Salvar | — |  |
 | `trash-2` | Excluir ou remover um item | — | Sempre com confirmação |
-| `rotate-cw` | Salvando ou atualizando | — | Gira só enquanto salva |
+| `search` | Pesquisar | — |  |
+| `list-filter` | Filtrar | — |  |
+| `ellipsis-vertical` | Mais ações (menu ⋮) | — | Botão só com ícone: aria-label e title |
+| `download` | Baixar (PDF, CSV) | — |  |
+| `upload` | Importar | — |  |
+| `printer` | Imprimir | — |  |
+| `qr-code` | Apresentar ingresso | scan-line |  |
+| `calendar-plus` | Adicionar à agenda | calendar |  |
+| `send` | Enviar ou reenviar | mail |  |
+| `menu` | Abrir e recolher o menu do painel | — |  |
+| `chevron-down` | Expandir e recolher | — | Gira com a seção |
+| `chevron-left` | Anterior (galeria, ingresso) | — |  |
+| `chevron-right` | Próximo (galeria, ingresso) | — |  |
+| `eye` | Ver, mostrar senha | — |  |
+| `eye-off` | Ocultar senha | — |  |
+| `loader-circle` | Salvando ou processando | — | Gira só enquanto processa |
+| `circle-help` | Ajuda contextual | — | 16 px, abre o tooltip |
+| `settings` | Configurações | — |  |
+| `log-out` | Sair | — |  |
+| `history` | Histórico | — |  |
 
 ## 2. Áreas e entidades
 
 | Ícone | Uso | Não usar para | Observação |
 |---|---|---|---|
 | `layout-dashboard` | Início do painel | — | Sem uso hoje; reservado |
-| `calendar` | Eventos e data da sessão | — | Meus eventos no painel |
+| `calendar` | Eventos e data da sessão | — |  |
 | `map-pin` | Local e endereço | — |  |
-| `ticket` | Ingresso: Meus ingressos e o selo da Inteira | Bilheteria | Tipo de entrada sem desconto |
-| `gift` | Kits | Cortesia |  |
+| `ticket` | Ingresso: Meus ingressos | Bilheteria, Inteira |  |
+| `package` | Kits | gift | Presente sugere gratuidade |
 | `shopping-cart` | Carrinho | — |  |
 | `tag` | Cupons | Preço, tipo de entrada |  |
+| `layers` | Lotes | — |  |
 | `scan-line` | Portaria (leitura do QR Code) | — |  |
-| `store` | Bilheteria (venda no local) | — | Novo (30/12/2026) |
-| `banknote` | Recebimentos | — |  |
-| `receipt` | Reembolsos | — |  |
-| `scale` | Conciliação | circle-check | Novo (30/12/2026) |
-| `shield-alert` | Chargebacks (contestação no cartão) | circle-alert | Novo (30/12/2026) |
-| `user-search` | Clientes e pedidos | — |  |
-| `school` | Entidades (escolas e instituições) | Meia estudante |  |
+| `ticket-plus` | Bilheteria (venda de ingressos no local) | ticket |  |
+| `clipboard-list` | Clientes e pedidos | — |  |
+| `school` | Entidades (escolas e instituições) | Estudante |  |
 | `mail` | E-mail e modelos de e-mail | — |  |
 | `users` | Usuários | — |  |
+| `shield-check` | Permissões | — |  |
+| `lock-keyhole` | Restrições de acesso | — |  |
 | `building` | Produtora | — |  |
 | `file-text` | Políticas e textos | — |  |
-| `wallet` | Conta de recebimento | — |  |
 | `sliders` | Regras de venda | — |  |
-| `award` | Regras de incentivo | — |  |
-| `smartphone` | Carteira digital | — |  |
+| `badge-percent` | Regras de incentivo | — | Benefício |
+| `wallet` | Carteira digital (Google, Apple) | Conta de recebimento |  |
 
-## 3. Tipos de entrada (selo na compra)
-
-| Ícone | Uso | Não usar para | Observação |
-|---|---|---|---|
-| `graduation-cap` | Meia-entrada estudante | school | Nome com "estudante" |
-| `id-card` | ID Jovem | — | Nome com "ID Jovem" ou "jovem" |
-| `hand-heart` | Idoso (60+) | — | Nome com "idoso" ou "60" |
-| `accessibility` | Pessoa com deficiência e acompanhante | — | Nome com "PCD", "deficiência" ou "acompanhante" |
-| `book-open` | Professor | school | Nome com "professor" |
-| `baby` | Criança | — | Nome com "criança" |
-| `ticket-percent` | Outras meias e descontos | ticket | Quando nenhum nome acima casa |
-
-## 4. Situação (sempre com texto ao lado)
+## 3. Financeiro
 
 | Ícone | Uso | Não usar para | Observação |
 |---|---|---|---|
-| `circle-check` | Sucesso: confirmado, disponível | Conciliação |  |
-| `circle-alert` | Atenção: documento da meia, falta algo | Chargebacks |  |
+| `banknote` | Recebimentos | — |  |
+| `undo-2` | Reembolsos (devolução) | — |  |
+| `arrow-left-right` | Conciliação | — |  |
+| `shield-alert` | Chargebacks (contestação no cartão) | — |  |
+| `landmark` | Conta de recebimento (banco) | wallet |  |
 
-## Como o tipo de entrada escolhe o ícone
+## 4. Tipos de entrada (selo na compra, na carteira e na portaria)
 
-O tipo de entrada não tem campo de ícone: ele sai do nome e do rótulo curto, sem acento e sem diferença
-de maiúsculas, pelo primeiro termo que aparecer (`TipoEntrada.icone`):
-
-- “estudant” → `graduation-cap`
-- “id jovem”, “idjovem”, “jovem” → `id-card`
-- “idoso”, “60” → `hand-heart`
-- “pcd”, “deficien”, “acompanhante” → `accessibility`
-- “professor” → `book-open`
-- “crianc” → `baby`
-- nenhum termo e preço cheio (100% da Inteira, sem meia) → `ticket`
-- nenhum termo nos demais casos → `ticket-percent`
-
-## Trocas feitas na criação do padrão (30/12/2026)
-
-| Onde | Antes | Agora | Motivo |
+| Ícone | Uso | Não usar para | Observação |
 |---|---|---|---|
-| Menu › Bilheteria | `ticket` | `store` | `ticket` é o ingresso |
-| Menu › Conciliação | `circle-check` | `scale` | `circle-check` é sucesso |
-| Menu › Chargebacks | `circle-alert` | `shield-alert` | `circle-alert` é atenção |
-| Selo do tipo de entrada | `ticket` em todos | ícone do tipo | Tipos diferentes com o mesmo ícone |
+| `graduation-cap` | Estudante | school | Categoria Estudante |
+| `id-card` | ID Jovem | — | Categoria ID Jovem |
+| `age-60-plus` | 60+ (desenhado no projeto) | — | No selo pequeno, só o texto 60+; o ícone a partir de 20 px |
+| `accessibility` | PCD | — | Categoria PCD |
+| `users-round` | Acompanhante | accessibility | Categoria Acompanhante |
+| `book-open` | Professor | school | Categoria Professor |
+| `baby` | Criança | — | Categoria Criança |
+| `ticket-percent` | Outras meias (selo Meia) | ticket | Categoria Meia |
+| `gift` | Cortesia | Kits | Categoria Cortesia |
+
+## 5. Situação (sempre com texto ao lado)
+
+| Ícone | Uso | Não usar para | Observação |
+|---|---|---|---|
+| `circle-check` | Confirmado, disponível | — | #047857 |
+| `clock` | Pendente | — | #B45309 |
+| `circle-alert` | Atenção (documento da meia, falta algo) | — | #B45309 |
+| `triangle-alert` | Alerta importante | — | #B91C1C ou #B45309 |
+| `circle-x` | Cancelado | — | #64748B |
+
+## Tipo de entrada: a categoria decide
+
+O ícone e o texto do selo vêm do campo **categoria** do tipo de entrada (`TipoEntrada.categoria`), não de
+palavras no nome. A categoria não muda preço, direito nem documento. Ela fica no suporte
+(`/suporte/` › Tipos de entrada); a migração `cadastros 0006` classificou uma vez os tipos que já existiam.
+
+| Categoria | Selo | Ícone |
+|---|---|---|
+| Inteira | Inteira | sem ícone |
+| Estudante | Estudante | `graduation-cap` |
+| ID Jovem | ID Jovem | `id-card` |
+| Idoso | 60+ | sem ícone no selo: o texto 60+ é o selo; `age-60-plus` a partir de 20 px |
+| PCD | PCD | `accessibility` |
+| Acompanhante | Acompanhante | `users-round` |
+| Professor | Professor | `book-open` |
+| Criança | Criança | `baby` |
+| Meia (outras) | o rótulo curto, ou Meia | `ticket-percent` |
+| Cortesia | Cortesia | `gift` |
+
+A lista mostra só o selo curto ("60+", e não "Meia-entrada idoso (60+)"); o nome completo fica no `title` e
+para o leitor de tela.
+
+### O 60+ (`age-60-plus`)
+
+Desenhado no projeto: "60+" dentro de um círculo, traço fino, monocromático, `currentColor`, fundo
+transparente, sem referência a limitação física. Legível de 20 a 24 px.
+
+## Trocas aprovadas (30/12/2026)
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Kits | `gift` | `package` |
+| Bilheteria | `store` | `ticket-plus` |
+| Reembolsos | `receipt` | `undo-2` |
+| Conciliação | `scale` | `arrow-left-right` |
+| Clientes e pedidos | `user-search` | `clipboard-list` |
+| Conta de recebimento | `wallet` | `landmark` |
+| Carteira digital | `smartphone` | `wallet` |
+| Regras de incentivo | `award` | `badge-percent` |
+| Salvando | `rotate-cw` | `loader-circle` |
+| Idoso | `hand-heart` | selo 60+ (`age-60-plus`) |
+| Inteira | `ticket` | sem ícone |
+| Menu ⋮ e ajuda ⓘ | desenho próprio | `ellipsis-vertical` e `circle-help` |
+| Adicionar à agenda | `calendar` | `calendar-plus` |

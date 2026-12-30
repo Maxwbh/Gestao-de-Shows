@@ -34,7 +34,26 @@ class TipoEntrada(CadastroBase):
         VALOR_FIXO = "valor_fixo", "Valor fixo"
         GRATUITO = "gratuito", "Gratuito"
 
+    class Categoria(models.TextChoices):
+        """Define o ícone e o texto do selo (padrão de ícones, 30/12/2026); não muda preço nem direito."""
+        INTEIRA = "inteira", "Inteira"
+        ESTUDANTE = "estudante", "Estudante"
+        ID_JOVEM = "id_jovem", "ID Jovem"
+        IDOSO = "idoso", "60+"
+        PCD = "pcd", "PCD"
+        ACOMPANHANTE = "acompanhante", "Acompanhante"
+        PROFESSOR = "professor", "Professor"
+        CRIANCA = "crianca", "Criança"
+        MEIA = "meia", "Meia"
+        CORTESIA = "cortesia", "Cortesia"
+
+    # Inteira sem ícone e 60+ como selo tipográfico (sem ícone): o texto já identifica.
+    ICONES = {"estudante": "graduation-cap", "id_jovem": "id-card", "pcd": "accessibility", "acompanhante": "users-round",
+              "professor": "book-open", "crianca": "baby", "meia": "ticket-percent", "cortesia": "gift"}
+
     regra_preco = models.CharField(max_length=12, choices=RegraPreco.choices)
+    categoria = models.CharField(max_length=12, choices=Categoria.choices, default=Categoria.MEIA,
+                                 help_text="Ícone e selo na compra, na carteira e na portaria")
     percentual_inteira = Percentual(null=True, blank=True, help_text="100 = Inteira, 50 = Meia")
     valor_fixo = Dinheiro(null=True, blank=True)
     eh_meia_entrada = models.BooleanField(default=False)
@@ -44,7 +63,7 @@ class TipoEntrada(CadastroBase):
     conta_no_maximo_meias = models.BooleanField(default=True, help_text="Idoso (60+) vem desmarcado (HU-032)")
     exige_conferencia_portaria = models.BooleanField(default=False, help_text="Alerta de meia (HU-074)")
     rotulo_curto = models.CharField(
-        max_length=12, blank=True, help_text="Selo curto na compra (ex.: Meia, 60+, PCD). Vazio: usa o nome"
+        max_length=12, blank=True, help_text="Selo das outras meias (categoria Meia). Vazio: Meia"
     )
 
     class Meta:
@@ -64,22 +83,15 @@ class TipoEntrada(CadastroBase):
 
     @property
     def selo(self):
-        """Texto do selo discreto do ingresso na compra (participantes)."""
-        return self.rotulo_curto or self.nome
+        """Texto curto do selo (compra, carteira, portaria): o da categoria; nas outras meias, o rótulo curto."""
+        if self.categoria == self.Categoria.MEIA:
+            return self.rotulo_curto or "Meia"
+        return self.get_categoria_display()
 
     @property
     def icone(self):
-        """Ícone do selo, pelo nome (padrão de ícones, configuracoes/icones.py); sem desconto, o ingresso."""
-        from unicodedata import combining, normalize
-
-        from configuracoes.icones import TIPOS_DE_ENTRADA
-
-        texto = "".join(c for c in normalize("NFD", f"{self.nome} {self.rotulo_curto}".lower()) if not combining(c))
-        for termos, icone in TIPOS_DE_ENTRADA:
-            if any(t in texto for t in termos):
-                return icone
-        sem_desconto = self.regra_preco == self.RegraPreco.PERCENTUAL_INTEIRA and self.percentual_inteira == 100
-        return "ticket" if sem_desconto and not self.eh_meia_entrada else "ticket-percent"
+        """Ícone do selo pela categoria (configuracoes/icones.py); vazio na Inteira e no 60+."""
+        return self.ICONES.get(self.categoria, "")
 
 
 class CategoriaEvento(CadastroBase):

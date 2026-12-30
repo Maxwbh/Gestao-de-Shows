@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load icones %}
 {% block titulo %}Compra confirmada — pedido #{{ pedido.numero }}{% endblock %}
 {% block conteudo %}
 <section class="cartao confirmado">
@@ -46,7 +46,7 @@
       {% if i.situacao == "reembolsado" %}<span class="selo selo-cancelado">Cancelado · reembolsado</span>
       {% elif i.em_reembolso %}<span class="selo selo-participante-aguardando">Cancelamento em análise</span>
       {% elif i.ingresso.situacao == "disponivel" %}
-      <span class="selo selo-publicado com-icone">{% include "icones/circle-check.html" %}Disponível</span>
+      <span class="selo selo-publicado com-icone">{% icone "circle-check" %}Disponível</span>
       <span class="linha-botoes">
         <a class="botao" href="{% url 'pedidos:ingresso' i.ingresso.codigo_curto %}">Abrir ingresso</a>
         <a class="botao-secundario" href="{% url 'pedidos:ingresso_pdf' i.ingresso.codigo_curto %}">Baixar PDF</a>

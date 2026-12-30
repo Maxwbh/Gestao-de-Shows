@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% load static %}
 {% block titulo %}Usuários — Gestão de Shows{% endblock %}
 {% block conteudo %}
@@ -52,7 +52,7 @@
       <td><span class="selo selo-equipe-{{ li.situacao }}">{% if li.situacao == "ativo" %}Ativo{% else %}Inativo{% endif %}</span>{% if li.detalhe %}<br><small class="apoio">{{ li.detalhe }}</small>{% endif %}<br><small class="apoio">Último acesso: {{ li.ultimo_acesso }}</small></td>
       <td class="celula-menu">
         <details class="menu-acoes" data-menu-acoes data-menu>
-          <summary aria-label="Ações de {{ li.nome }}" title="Ações"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg></summary>
+          <summary aria-label="Ações de {{ li.nome }}" title="Ações">{% icone "ellipsis-vertical" %}</summary>
           <div class="menu-acoes-itens">
             <a href="{% url 'configuracoes:equipe_membro' li.obj.pk %}">Editar usuário</a>
             <a href="{% url 'configuracoes:equipe_membro' li.obj.pk %}#perfis-campo">Gerenciar acessos</a>

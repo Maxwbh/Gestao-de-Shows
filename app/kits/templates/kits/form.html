@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% load ajuda static %}
 {% block titulo %}{% if kit %}{{ kit.nome }}{% else %}Novo kit{% endif %} — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
@@ -131,7 +131,7 @@
               <input id="valor-{{ forloop.counter0 }}" name="valor-{{ forloop.counter0 }}" value="{{ item.valor }}" inputmode="decimal" size="8">
             </div>
             {% if f.itens|length > 1 and not com_vendas %}
-            <button class="kit-remover" name="acao" value="remover-{{ forloop.counter0 }}" formnovalidate aria-label="Remover o cupom {{ forloop.counter }}" title="Remover o cupom {{ forloop.counter }}">{% include "icones/trash-2.html" %}</button>
+            <button class="kit-remover" name="acao" value="remover-{{ forloop.counter0 }}" formnovalidate aria-label="Remover o cupom {{ forloop.counter }}" title="Remover o cupom {{ forloop.counter }}">{% icone "trash-2" %}</button>
             {% endif %}
           </div>
           {% if item.erro %}<p class="erro">{{ item.erro }}</p>{% endif %}

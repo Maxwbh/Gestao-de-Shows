@@ -1264,9 +1264,8 @@ select:not([aria-invalid="true"]), textarea:not([aria-invalid="true"]), .combobo
 h1.rotulo-campo, h2.rotulo-campo, h3.rotulo-campo, legend.rotulo-campo { display: flex; }
 .ajuda-botao { display: inline-grid; place-items: center; width: 20px; height: 18px; min-height: 18px; padding: 0; margin: 0;
   border: 0; border-radius: 50%; background: none; cursor: pointer; flex: none; vertical-align: middle; }
-.ajuda-botao > span { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%;
-  border: 1.5px solid var(--ms-acao); color: var(--ms-acao); font: 700 11px/1 var(--ms-font-texto); font-style: normal; }
-.ajuda-botao:hover > span, .ajuda-botao[aria-expanded="true"] > span { background: var(--ms-acao); color: var(--ms-branco); }
+.ajuda-botao .icone { width: 16px; height: 16px; color: var(--ms-acao); }
+.ajuda-botao:hover, .ajuda-botao[aria-expanded="true"] { background: #DBEAFE; }
 /* Área de toque de 44 px sem ocupar espaço no layout. */
 .ajuda-botao { position: relative; }
 /* Área de toque do ⓘ: 44 px de largura, cresce só para cima; embaixo fica o campo, que o toque precisa alcançar (R4). */
@@ -1726,3 +1725,22 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
   .carteira-abas { gap: 0; }
   .carteira-acoes .botao-compacto { padding: 6px 12px; }
 }
+
+/* Padrão de ícones (docs/aplicacao/padrao-de-icones.md, revisado em 30/12/2026): tamanhos por aplicação e cores. */
+:root {
+  --icone-navegacao: #475569; --icone-institucional: #142B55; --icone-selecionado: #1D4ED8;
+  --icone-confirmado: #047857; --icone-pendente: #B45309; --icone-erro: #B91C1C; --icone-inativo: #64748B;
+}
+.icone { stroke-width: 1.85; }
+.icone-14 { width: 14px !important; height: 14px !important; }
+.icone-16 { width: 16px !important; height: 16px !important; }
+.icone-18 { width: 18px !important; height: 18px !important; }
+.icone-40 { width: 40px !important; height: 40px !important; stroke-width: 1.75; }
+.menu-lateral .icone { width: 20px; height: 20px; color: var(--icone-navegacao); }
+.menu-lateral [aria-current="page"] .icone { color: var(--icone-selecionado); }
+.menu-topo .icone { width: 18px; height: 18px; color: var(--icone-navegacao); }
+.botao .icone, .botao-secundario .icone, .menu-acoes-itens .icone, td .icone { width: 16px; height: 16px; }
+.selo-entrada.com-icone .icone { width: 14px; height: 14px; }
+.menu-acoes > summary .icone { width: 20px; height: 20px; }
+@media (max-width: 820px) { .menu-acoes > summary { min-width: 44px; min-height: 44px; } }
+.icone.icone-60 { stroke-width: 1.5; }

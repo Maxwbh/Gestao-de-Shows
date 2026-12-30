@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load icones %}
 {% load static %}
 {% block titulo %}{% if previa %}Prévia: {% endif %}{{ evento.nome }}{% endblock %}
 {% block topo %}
@@ -19,8 +19,8 @@
       <h1>{{ evento.nome }}</h1>
       {% if sessoes or locais %}
       <ul class="evento-pilulas">
-        {% if periodo %}<li>{% include "icones/calendar.html" %}{{ periodo }}</li>{% endif %}
-        {% for el in locais %}<li><a href="#local-titulo">{% include "icones/map-pin.html" %}{{ el.local.nome }} · {{ el.local.cidade }}/{{ el.local.uf }}<span class="oculto"> — endereço e mapa</span></a></li>{% endfor %}
+        {% if periodo %}<li>{% icone "calendar" %}{{ periodo }}</li>{% endif %}
+        {% for el in locais %}<li><a href="#local-titulo">{% icone "map-pin" %}{{ el.local.nome }} · {{ el.local.cidade }}/{{ el.local.uf }}<span class="oculto"> — endereço e mapa</span></a></li>{% endfor %}
       </ul>
       {% endif %}
       {# Celular: a ação de compra logo abaixo do título, antes de rolar a página (revisão de UX, lote 4). #}

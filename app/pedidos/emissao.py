@@ -302,7 +302,7 @@ def destaque(ingresso):
     dt = ingresso.sessao.inicio.astimezone(ZoneInfo(ingresso.sessao.evento.fuso_horario))
     return {"sobre": f"{dt:%d} {MESES_CURTOS[dt.month - 1]} {dt:%Y} · {_hora(dt)}", "titulo": ingresso.sessao.evento.nome,
             "nome": ingresso.participante_nome,
-            "selo": (ingresso.item.tipo_entrada.rotulo_curto or ingresso.item.tipo_entrada.nome)
+            "selo": ingresso.item.tipo_entrada.selo
             if ingresso.item.tipo_entrada else ""}
 
 
