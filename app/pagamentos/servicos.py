@@ -9,8 +9,9 @@ from datetime import timedelta
 
 from django.db import IntegrityError, transaction
 from django.db.models import F
+from django.utils import timezone
 
-from cupons.models import UsoCupom
+from cupons.models import Cupom, UsoCupom
 from eventos.models import Sessao
 from ingressos.models import EstoqueSessao
 from kits.models import Kit
@@ -164,6 +165,8 @@ def processar_aviso(chave_evento, txid, valor_pago, payload, agora):
             elif cobranca.pago_em is None and Pedido.objects.registrar_pago_apos_expirar(pedido_id):
                 Cobranca.objects.filter(pk=cobranca.pk).update(pago_em=agora, valor_pago=valor_pago)
                 resultado = AvisoPagamento.Resultado.APOS_EXPIRAR
+                # Pago depois do prazo: tenta refazer a reserva e concluir; sem lugar, devolve o valor.
+                transaction.on_commit(lambda: _resolver_depois(pedido_id))
             else:
                 # Pedido já confirmado ou já na fila financeira por outro aviso.
                 resultado = AvisoPagamento.Resultado.DUPLICADO
@@ -175,6 +178,97 @@ def processar_aviso(chave_evento, txid, valor_pago, payload, agora):
         if anterior is None:
             raise
         return anterior
+
+
+class SemLugarDeNovo(Exception):
+    """Pagamento depois do prazo: algum lugar, ingresso, kit ou cupom do pedido não está mais disponível."""
+
+
+def _reservar_de_novo(pedido, agora):
+    """Refaz a reserva do pedido expirado com as mesmas condições (lugar, tipo, kit e cupom), ou levanta."""
+    from collections import Counter
+
+    itens = list(pedido.itens.filter(situacao="ativo").select_related("sessao", "tipo_ingresso", "kit"))
+    if not itens:
+        raise SemLugarDeNovo("O pedido não tem itens para refazer.")
+    por_sessao = Counter(i.sessao_id for i in itens if i.tipo == "ingresso")
+    for sessao_id in sorted(por_sessao):
+        sessao = next(i.sessao for i in itens if i.sessao_id == sessao_id)
+        if sessao.inicio <= agora:
+            raise SemLugarDeNovo("A sessão já começou.")
+        if not Sessao.objects.reservar_lugares(sessao_id, por_sessao[sessao_id]):
+            raise SemLugarDeNovo("Os lugares da sessão acabaram.")
+    estoque = {}
+    for i in itens:
+        if i.tipo == "ingresso":
+            n, meias, tipo = estoque.get((i.sessao_id, i.tipo_ingresso_id), (0, 0, i.tipo_ingresso))
+            estoque[(i.sessao_id, i.tipo_ingresso_id)] = (n + 1, meias + int(i.conta_no_maximo_meias), tipo)
+    for (sessao_id, _), (n, meias, tipo) in sorted(estoque.items()):
+        if not EstoqueSessao.objects.reservar(tipo, sessao_id, n, meias):
+            raise SemLugarDeNovo("Este tipo de ingresso esgotou na sessão.")
+    for kit_id, n in Counter(i.kit_id for i in itens if i.tipo == "kit").items():
+        if not Kit.objects.filter(pk=kit_id, ocupados__lte=F("quantidade_disponivel") - n).update(ocupados=F("ocupados") + n):
+            raise SemLugarDeNovo("Os kits esgotaram.")
+    # Os usos de cupom voltaram ao cupom na expiração: reserva de novo (desconto por pedido conta 1 vez).
+    usos = list(UsoCupom.objects.filter(pedido=pedido, situacao="devolvido").select_related("cupom"))
+    por_pedido = set()
+    for uso in usos:
+        if uso.cupom.tipo_desconto == "valor_pedido":
+            if uso.cupom_id in por_pedido:
+                continue
+            por_pedido.add(uso.cupom_id)
+        if not Cupom.objects.reservar_uso(uso.cupom_id):
+            raise SemLugarDeNovo("O cupom usado no pedido não tem mais usos.")
+    UsoCupom.objects.filter(pk__in=[u.pk for u in usos]).update(situacao="reservado", devolvido_em=None)
+
+
+def resolver_pago_apos_expirar(pedido_id, agora=None, api=None):
+    """Pagamento que chegou depois do prazo do Pix.
+
+    Se ainda há lugar para todo o pedido, refaz a reserva e conclui a venda (ingressos e cupons
+    saem como numa compra normal). Se não há, devolve o valor pago e avisa o comprador.
+    Devolve "confirmado", "devolvido" ou None (pedido não está mais nessa situação).
+    """
+    from contas.equipe import auditar
+    from financeiro import reembolsos
+
+    agora = agora or timezone.now()
+    with transaction.atomic():
+        pedido = Pedido.objects.select_for_update().filter(pk=pedido_id, situacao=Pedido.Situacao.PAGO_APOS_EXPIRAR).first()
+        if pedido is None:
+            return None
+        cobranca = Cobranca.objects.filter(pedido=pedido, pago_em__isnull=False).order_by("-pago_em", "-pk").first()
+        try:
+            with transaction.atomic():
+                _reservar_de_novo(pedido, agora)
+                Pedido.objects.filter(pk=pedido.pk).update(situacao=Pedido.Situacao.CONFIRMADO, confirmado_em=agora)
+                if cobranca:
+                    Cobranca.objects.filter(pk=cobranca.pk).update(situacao=Cobranca.Situacao.PAGA)
+                _efeitos_da_confirmacao(pedido.pk)
+            resultado, motivo = "confirmado", ""
+        except SemLugarDeNovo as erro:
+            motivo = str(erro)
+            if cobranca:
+                Cobranca.objects.filter(pk=cobranca.pk).update(situacao=Cobranca.Situacao.PAGA)
+            reembolsos.pago_sem_lugar(Pedido.objects.get(pk=pedido.pk), motivo, agora, api)
+            resultado = "devolvido"
+        auditar(None, "pedido.pago_apos_expirar", "pedido", pedido.pk, depois={"resultado": resultado, "motivo": motivo})
+    return resultado
+
+
+def _resolver_depois(pedido_id):
+    try:
+        resolver_pago_apos_expirar(pedido_id)
+    except Exception:  # noqa: BLE001 — a varredura periódica tenta de novo
+        log.exception("pago_apos_expirar_falhou pedido=%s", pedido_id)
+
+
+def resolver_pendentes(agora=None):
+    """Varredura: pedidos pagos depois do prazo que ainda não foram resolvidos (worker reiniciado, erro)."""
+    ids = list(Pedido.objects.filter(situacao=Pedido.Situacao.PAGO_APOS_EXPIRAR).values_list("pk", flat=True)[:100])
+    for pk in ids:
+        _resolver_depois(pk)
+    return len(ids)
 
 
 def _efeitos_da_confirmacao(pedido_id):

@@ -258,6 +258,44 @@ def por_evento(pedido, itens, usuario, motivo, agora, api=None):
     return reembolso
 
 
+def pago_sem_lugar(pedido, motivo, agora, api=None):
+    """Pagamento depois do prazo sem lugar para refazer a compra: devolve todo o valor pago, sem análise.
+
+    Os lugares e os usos de cupom já voltaram à venda na expiração: só os itens são marcados como reembolsados.
+    O comprador vê o motivo num alerta na tela do pedido (``sem_lugar``); o e-mail é só o do reembolso concluído.
+    """
+    cobranca = Cobranca.objects.filter(pedido=pedido, pago_em__isnull=False).order_by("-pago_em", "-pk").first()
+    itens = list(pedido.itens.filter(situacao=ItemPedido.Situacao.ATIVO))
+    valor = (cobranca.valor_pago if cobranca and cobranca.valor_pago is not None else pedido.total) or Decimal("0")
+    r = Reembolso.objects.create(pedido=pedido, origem=Reembolso.Origem.PAGO_APOS_EXPIRAR, total=True, valor=valor,
+                                 motivo=motivo[:1000], decidido_em=agora)
+    ItemReembolso.objects.bulk_create([ItemReembolso(reembolso=r, item=i, valor=i.valor_final) for i in itens])
+    ItemPedido.objects.filter(pk__in=[i.pk for i in itens]).update(situacao=ItemPedido.Situacao.REEMBOLSADO, atualizado_em=agora)
+    Pedido.objects.filter(pk=pedido.pk).update(situacao=Pedido.Situacao.REEMBOLSADO, atualizado_em=agora)
+    if valor <= 0:
+        r.situacao, r.concluido_em = S.CONCLUIDO, agora
+    elif cobranca and cobranca.meio == "pix":
+        r.situacao = S.EM_PROCESSAMENTO
+    else:
+        r.situacao = S.FAZER_NO_BANCO
+    r.save(update_fields=["situacao", "concluido_em", "atualizado_em"])
+    auditar(None, "reembolso.pago_sem_lugar", "reembolso", r.pk, depois={"pedido": pedido.numero, "valor": str(valor)})
+    if r.situacao == S.EM_PROCESSAMENTO:
+        transaction.on_commit(lambda: processar_pix(r.pk, api))
+    return r
+
+
+def sem_lugar(pedido):
+    """Alerta da tela do pedido: o Pix chegou depois do prazo e não havia mais lugar (valor devolvido)."""
+    r = Reembolso.objects.filter(pedido=pedido, origem=Reembolso.Origem.PAGO_APOS_EXPIRAR).order_by("-pk").first()
+    if r is None:
+        return None
+    devolvido = r.situacao == S.CONCLUIDO
+    como = {"pix": "no Pix que pagou o pedido", "cartao": "no cartão usado na compra"}.get(meio(pedido), "pelo mesmo meio de pagamento")
+    return {"valor": brl(r.valor), "motivo": r.motivo, "devolvido": devolvido, "como": como,
+            "no_banco": r.situacao == S.FAZER_NO_BANCO}
+
+
 def _travar(reembolso_id, situacoes):
     r = Reembolso.objects.select_for_update().select_related("pedido").filter(pk=reembolso_id, situacao__in=situacoes).first()
     if r is None:

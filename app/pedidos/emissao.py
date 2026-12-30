@@ -240,19 +240,19 @@ def emitir(ingresso_id):
 
 # O mesmo texto das migrações do modelo (comunicacao 0003, 0007 e 0008): é o "Restaurar texto padrão".
 MODELO_CONFIRMACAO = {
-    "nome": "Confirmação do pedido com ingresso", "assunto": "Ingresso de {primeiro_nome} · {evento} · {sessao}",
-    "corpo": ("Olá, {nome}.\n\nSeu ingresso para {evento} está pronto.\n\nSessão: {sessao}\nAbertura dos portões: {abertura}\n"
-              "Local: {local}\n\nAbrir ingresso: {link_ingresso}\n\nTipo: {tipo}\nCódigo do ingresso: {codigo}\n"
-              "O PDF vai anexo, para imprimir ou abrir sem internet. O link é pessoal: não compartilhe.\n"
-              "{carteira}{adicionar_agenda}{aviso_meia}{aviso_conta}\nPedido #{pedido}. {contato}\n"),
+    "nome": "Confirmação do pedido com ingresso", "assunto": "Ingresso de {nome_curto} · {quando_curto} · #{pedido}",
+    "corpo": ("Olá, {nome}.\n\nAbrir meu ingresso: {link_ingresso}\nO link é pessoal. Para usar o ingresso sem internet, "
+              "salve o PDF anexo.\n\nEvento: {evento}\nSessão: {sessao}\nAbertura dos portões: {abertura}\nLocal: {local}\n"
+              "Tipo: {tipo}\nCódigo do ingresso: {codigo}\n{carteira}{adicionar_agenda}{aviso_meia}{aviso_conta}\n"
+              "Pedido #{pedido}. {contato}\n"),
 }
 
 # Resumo ao comprador depois da emissão: as sessões e o total, sem os ingressos de terceiros (EM-05).
 MODELO_RESUMO = {
-    "nome": "Resumo do pedido confirmado (comprador)", "assunto": "Pedido #{pedido} confirmado · {compra}",
-    "corpo": ("Olá, {nome}.\n\nSua compra foi confirmada.\n\n{sessoes}\n\nTotal do pedido: {total}\n\n"
-              "Cada ingresso vai ao e-mail informado para o participante. No pedido você vê o envio de cada um e pode "
-              "pedir o reenvio: {link}\n\nPedido #{pedido}. {contato}\n"),
+    "nome": "Resumo do pedido confirmado (comprador)", "assunto": "Compra confirmada · {itens_curto} · #{pedido}",
+    "corpo": ("Olá, {nome}. Sua compra foi confirmada.\n\n{sessoes}\n\nTotal do pedido: {total}\n\n"
+              "Cada ingresso vai ao e-mail informado para o participante. No pedido você confere o envio de cada um ou "
+              "pede o reenvio.\n\nVer meu pedido: {link}\n\n{contato}\n"),
 }
 
 
@@ -263,6 +263,47 @@ def contato():
     p = atual()
     meios = [m for m in (p.email_contato, p.telefone) if m] if p else []
     return "Dúvidas? Entre em contato com a produtora" + (f": {' · '.join(meios)}." if meios else ".")
+
+
+MESES_CURTOS = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
+
+
+def _hora(dt):
+    return f"{dt:%H}h{dt:%M}" if dt.minute else f"{dt:%H}h"
+
+
+def quando_curto(sessao):
+    """'01/01 às 19h' no fuso do evento (assunto do ingresso)."""
+    from zoneinfo import ZoneInfo
+
+    dt = sessao.inicio.astimezone(ZoneInfo(sessao.evento.fuso_horario))
+    return f"{dt:%d/%m} às {_hora(dt)}"
+
+
+def nome_curto(ingresso):
+    """'Ana S.' no assunto; se outro ingresso da mesma sessão do pedido ficar igual, o número dele."""
+    def curto(nome):
+        partes = nome.split() or ["Participante"]
+        if len(partes) == 1:
+            return partes[0].title()
+        ultimo = partes[-1]
+        return f"{partes[0].title()} {ultimo if ultimo[0].isdigit() else ultimo[0].upper() + '.'}"
+
+    meu = curto(ingresso.participante_nome)
+    iguais = [i.pk for i in Ingresso.objects.filter(item__pedido_id=ingresso.item.pedido_id, sessao_id=ingresso.sessao_id)
+              .order_by("item_id") if curto(i.participante_nome) == meu]
+    return f"{meu} ({iguais.index(ingresso.pk) + 1})" if len(iguais) > 1 and ingresso.pk in iguais else meu
+
+
+def destaque(ingresso):
+    """Cartão do ingresso no topo do HTML: data, evento, participante e o tipo de entrada (discreto)."""
+    from zoneinfo import ZoneInfo
+
+    dt = ingresso.sessao.inicio.astimezone(ZoneInfo(ingresso.sessao.evento.fuso_horario))
+    return {"sobre": f"{dt:%d} {MESES_CURTOS[dt.month - 1]} {dt:%Y} · {_hora(dt)}", "titulo": ingresso.sessao.evento.nome,
+            "nome": ingresso.participante_nome,
+            "selo": (ingresso.item.tipo_entrada.rotulo_curto or ingresso.item.tipo_entrada.nome)
+            if ingresso.item.tipo_entrada else ""}
 
 
 def primeiro_nome(ingresso):
@@ -307,7 +348,10 @@ def enviar_resumo(pedido_id):
     if len(ingressos) == 1 and ingressos[0].participante_email.strip().lower() == comprador:
         return False
     evento = ingressos[0].sessao.evento
-    valores = {"nome": pedido.comprador.nome or pedido.comprador.email, "pedido": pedido.numero, "compra": _compra(pedido),
+    from comunicacao.lembretes import _itens_curto
+
+    valores = {"nome": (pedido.comprador.nome or pedido.comprador.email).split()[0], "pedido": pedido.numero,
+               "compra": _compra(pedido), "itens_curto": _itens_curto(pedido),
                "sessoes": sessoes_do_pedido(pedido), "total": brl(pedido.total) if pedido.total else "sem custo",
                "link": settings.SITE_URL + reverse("pedidos:pedido", args=[pedido.numero]), "contato": contato()}
     return _enviar(_modelo(ModeloEmail.Codigo.RESUMO_PEDIDO, MODELO_RESUMO), f"pedido:{pedido.pk}:resumo",
@@ -374,9 +418,10 @@ def enviar(ingresso_id, chave="confirmacao", aceitar_usado=False):
         d = detalhes(ingresso)
         link = link_acesso(ingresso)
         valores = {**d, "nome": d["participante"], "link_ingresso": link,
-                   "adicionar_agenda": agenda.texto_email(ingresso.sessao, link), "carteira": carteira.texto_email(ingresso, link),
+                   "adicionar_agenda": agenda.texto_email(ingresso.sessao), "carteira": carteira.texto_email(ingresso, link),
                    "aviso_meia": aviso_documento(ingresso), "aviso_conta": aviso_conta(ingresso),
-                   "primeiro_nome": primeiro_nome(ingresso), "contato": contato()}
+                   "primeiro_nome": primeiro_nome(ingresso), "contato": contato(), "nome_curto": nome_curto(ingresso),
+                   "quando_curto": quando_curto(ingresso.sessao)}
         assunto = _preencher(modelo.assunto, valores)[:200]
         envio, _ = EnvioEmail.objects.get_or_create(
             chave_idempotencia=f"ingresso:{ingresso.pk}:{chave}",
@@ -394,10 +439,10 @@ def enviar(ingresso_id, chave="confirmacao", aceitar_usado=False):
         envio.tentativas += 1
         try:
             corpo = _preencher(modelo.corpo, valores) + texto_email(ingresso.sessao.evento)
-            mensagem = email_html.mensagem(assunto, corpo, to=[envio.destinatario_email])
+            mensagem = email_html.mensagem(assunto, corpo, to=[envio.destinatario_email], destaque=destaque(ingresso))
             mensagem.attach(f"ingresso-{ingresso.codigo_curto}.pdf", pdf(ingresso), "application/pdf")
             # Convite da sessão (HU-045): o mesmo identificador nos avisos de adiamento e cancelamento.
-            mensagem.attach("agenda.ics", agenda.ics([ingresso.sessao], link), "text/calendar; method=PUBLISH; charset=utf-8")
+            mensagem.attach("agenda.ics", agenda.ics([ingresso.sessao]), "text/calendar; method=PUBLISH; charset=utf-8")
             if not mensagem.send():
                 raise RuntimeError("o transporte não aceitou a mensagem")
         except Exception as erro:  # noqa: BLE001 — falha de envio fica registrada e é retomada (HU-122)

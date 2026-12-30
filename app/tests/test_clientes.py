@@ -127,4 +127,4 @@ class ClienteComKit(ComKitAVenda):
         r = self.client.post(url, {"acao": "reenviar-cupons", "alvo": pedido.pk, "confirmar": "1"}, follow=True)
         self.assertContains(r, "Cupons reenviados para m***@exemplo.test.")
         self.assertEqual(len(mail.outbox), 1)
-        self.assertIn("seus cupons", mail.outbox[0].subject)
+        self.assertIn("cupons", mail.outbox[0].subject)

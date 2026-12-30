@@ -104,7 +104,7 @@ class CuponsDoKitRetomados(ComKitAVenda):
         mail.outbox.clear()
         self.assertEqual(retomar_transacionais(), 1)
         self.assertEqual(len(mail.outbox), 1)
-        self.assertIn("Seus cupons do Kit Família", mail.outbox[0].body)
+        self.assertIn("Recebemos R$ 250,00 pelo Kit Família", mail.outbox[0].body)
         self.assertEqual(retomar_transacionais(), 0)
 
 

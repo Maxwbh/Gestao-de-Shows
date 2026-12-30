@@ -32,10 +32,10 @@ class CuponsConformeAVenda(ComKitAVenda):
     def test_venda_fechada_nao_oferece_compra(self):
         self.pagar()
         corpo = mail.outbox[0].body
-        self.assertNotIn("Comprar com este cupom", corpo)
+        self.assertNotIn("Usar cupom", corpo)
         self.assertIn("Avisaremos por e-mail quando você puder usar os cupons.", corpo)
-        self.assertIn("ingresso Inteira gratuito · 5 usos", corpo)  # 100% é gratuidade, não "desconto"
-        self.assertIn("20% de desconto · 10 usos", corpo)
+        self.assertIn("100% de desconto na Inteira (gratuito) · 5 usos", corpo)
+        self.assertIn("20% de desconto na Inteira · 10 usos", corpo)
 
     def test_venda_aberta_link_so_no_cupom_usavel_e_saldo_no_singular(self):
         pedido = self.pagar()
@@ -48,7 +48,7 @@ class CuponsConformeAVenda(ComKitAVenda):
         corpo = mail.outbox[0].body
         self.assertNotIn(f"?cupom={primeiro.codigo}", corpo)  # nenhum link aplica o código que não vale
         self.assertIn("O desconto deste cupom ainda será informado por e-mail.", corpo)
-        self.assertIn(f"- {segundo.codigo}: 20% de desconto · 1 uso disponível\n  Comprar com este cupom:", corpo)
+        self.assertIn(f"- {segundo.codigo}: 20% de desconto na Inteira · 1 uso disponível\n  Usar cupom {segundo.codigo}:", corpo)
         self.assertIn(f"?cupom={segundo.codigo}", corpo)
         self.assertNotIn("1 usos", corpo)
 
@@ -59,10 +59,10 @@ class PedidoCompletoNoLembrete(DoisEventos):
         self.na_mostra(self.s1, self.inteira)
         self.na_mostra(self.s2, self.inteira)
         pedido = self.pedido()
-        texto = lembretes._compra(pedido)
-        self.assertTrue(texto.startswith("3 ingressos · "), texto)
-        self.assertIn("Festival Expressar 2026 (1)", texto)
-        self.assertIn("Mostra Expressar (2)", texto)
+        self.assertTrue(lembretes._compra(pedido).startswith("3 ingressos · "))
+        itens = lembretes._itens(pedido)  # uma linha por evento, com a quantidade
+        self.assertIn("- Festival Expressar 2026 · 1 ingresso", itens)
+        self.assertIn("- Mostra Expressar · 2 ingressos", itens)
 
 
 class ObrigatoriasDoModelo(ComKitAVenda):

@@ -113,6 +113,10 @@ def pedido(request, numero):
             return redirect("pedidos:kit_pedido", numero=numero)
     contexto = _contexto(p, erro_pix) | escolha
     contexto["retorno"] = bool(request.GET.get("retorno"))
+    if p.situacao == Pedido.Situacao.REEMBOLSADO:
+        from financeiro.reembolsos import sem_lugar
+
+        contexto["sem_lugar"] = sem_lugar(p)
     if p.situacao == Pedido.Situacao.CONFIRMADO:
         contexto["kits"] = [k for k in compra.meus_kits(request.user, agora) if k["pedido"].pk == p.pk]
         contexto["parcelamento"] = pix_automatico.resumo(p)

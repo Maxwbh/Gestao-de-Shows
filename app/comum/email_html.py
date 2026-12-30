@@ -26,11 +26,11 @@ FONTE = "font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
 def _rotulo(frase, url):
     """Texto curto do botão a partir da frase que leva ao link."""
     f = frase.lower()
-    if len(frase) <= 30 and not frase.endswith("."):
+    if len(frase) <= 34 and not frase.endswith("."):
         return frase
     for chave, rotulo in (("crie sua conta", "Criar minha conta"), ("entre na sua conta", "Entrar na conta"),
                           ("pix", "Pagar ou ver o Pix"), ("carrinho", "Pôr no carrinho de novo"), ("kits", "Ver meus kits"),
-                          ("cupom", "Comprar com este cupom"), ("reenvio", "Ver meu pedido"), ("pedido", "Ver o pedido"),
+                          ("cupom", "Usar este cupom"), ("reenvio", "Ver meu pedido"), ("pedido", "Ver o pedido"),
                           ("ingresso", "Abrir ingresso")):
         if chave in f:
             return rotulo
@@ -133,7 +133,7 @@ def _bloco(m, linhas):
             rotulo = lk["rotulo"].strip()
             if any(p in rotulo.lower() for p in MENORES):
                 m.botao(rotulo, lk["url"], menor=True)
-            elif len(rotulo) > 30 or rotulo.endswith("."):
+            elif len(rotulo) > 34 or rotulo.endswith("."):
                 m.paragrafo(rotulo + ":")
                 m.botao(_rotulo(rotulo, lk["url"]), lk["url"])
             else:
@@ -179,8 +179,21 @@ def _bloco(m, linhas):
         i += 1
 
 
-def html_de(assunto, corpo, marca="Gestão de Shows"):
+def _cartao_ingresso(d):
+    """Cartão azul do ingresso (data, evento, participante e o tipo de entrada, discreto)."""
+    selo = (f' <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:6px;'
+            f'background:rgba(255,255,255,.16);font-size:13px;font-weight:600;">{_e(d["selo"])}</span>') if d.get("selo") else ""
+    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0 4px;'
+            f'background:#142f64;border-radius:14px;"><tr><td style="padding:18px 20px;color:#ffffff;{FONTE}">'
+            f'<p style="margin:0;color:#a8eee4;font-size:13px;font-weight:700;letter-spacing:.04em;">{_e(d["sobre"])}</p>'
+            f'<p style="margin:8px 0 12px;font-size:20px;line-height:1.25;font-weight:700;">{_e(d["titulo"])}</p>'
+            f'<p style="margin:0;font-size:16px;"><strong>{_e(d["nome"])}</strong>{selo}</p></td></tr></table>')
+
+
+def html_de(assunto, corpo, marca="Gestão de Shows", destaque=None):
     m = _Montagem()
+    if destaque:
+        m.partes.append(_cartao_ingresso(destaque))
     blocos = [b.split("\n") for b in re.split(r"\n\s*\n", (corpo or "").strip())]
     for linhas in blocos:
         _bloco(m, [li.rstrip() for li in linhas if li.strip()])
@@ -214,8 +227,8 @@ def _marca():
         return "Gestão de Shows"
 
 
-def mensagem(assunto, corpo, to, **extra):
-    """E-mail com o texto e a alternativa HTML."""
+def mensagem(assunto, corpo, to, destaque=None, **extra):
+    """E-mail com o texto e a alternativa HTML (``destaque``: o cartão do ingresso no topo)."""
     msg = EmailMultiAlternatives(assunto, corpo, to=to, **extra)
-    msg.attach_alternative(html_de(assunto, corpo, _marca()), "text/html")
+    msg.attach_alternative(html_de(assunto, corpo, _marca(), destaque), "text/html")
     return msg

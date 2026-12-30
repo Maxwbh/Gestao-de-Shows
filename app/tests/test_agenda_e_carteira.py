@@ -43,8 +43,9 @@ class Agenda(CincoPessoas):
     def test_email_do_ingresso_traz_o_ics_e_os_links(self):
         self.pagar()
         m = self.email_de("maria@email.com.br")
-        self.assertIn("Google Agenda: https://calendar.google.com/calendar/render?action=TEMPLATE", m.body)
-        self.assertIn("Outlook: https://outlook.live.com/calendar/0/deeplink/compose?", m.body)
+        # Agenda só pelo .ics anexo: os links do Google e do Outlook levavam o link pessoal do ingresso.
+        self.assertIn("abra o arquivo agenda.ics anexo", m.body)
+        self.assertNotIn("calendar.google.com", m.body)
         self.assertNotIn("Carteira", m.body)  # sem credenciais, sem botão
         nomes = [a[0] for a in m.attachments]
         self.assertEqual(nomes, [f"ingresso-{self.ings[1].codigo_curto}.pdf", "agenda.ics"])
@@ -57,7 +58,10 @@ class Agenda(CincoPessoas):
         self.assertIn("TRIGGER:-P1D", ics)
         self.assertIn("TRIGGER:-PT2H", ics)
         desdobrado = ics.replace("\r\n ", "")
-        self.assertIn(f"/ingresso/{self.ings[1].codigo_curto}/?a=", desdobrado)
+        # O convite não leva o link pessoal nem o código (a agenda pode ser compartilhada): só a página do evento.
+        self.assertNotIn("/ingresso/", desdobrado)
+        self.assertNotIn(self.ings[1].codigo_curto, desdobrado)
+        self.assertIn("Página do evento:", desdobrado)
         self.assertNotIn(self.ings[1].qr_token, desdobrado)  # o convite não é o ingresso
         self.assertNotIn(self.joao.cpf, desdobrado)
         self.assertTrue(all(len(linha.encode()) <= 75 for linha in ics.split("\r\n")))

@@ -63,8 +63,8 @@ class Emissao(Pago):
         self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["maria@exemplo.test", "p1@exemplo.test", "p2@exemplo.test",
                                                                  "p3@exemplo.test"])  # 3 ingressos + o resumo do comprador
         meia = next(m for m in mail.outbox if m.to == ["p3@exemplo.test"])
-        # O mesmo primeiro nome na mesma sessão ganha o número: assuntos distintos.
-        self.assertIn("Ingresso de Participante (3) · Festival Expressar 2026", meia.subject)
+        # Assunto curto: nome abreviado, data e hora da sessão e o pedido (2ª revisão dos e-mails).
+        self.assertRegex(meia.subject, r"^Ingresso de Participante 3 · \d\d/\d\d às \d\dh(\d\d)? · #\d+$")
         self.assertEqual(len({m.subject for m in mail.outbox}), 4, [m.subject for m in mail.outbox])
         resumo = next(m for m in mail.outbox if m.to == ["maria@exemplo.test"])
         self.assertIn("Festival Expressar 2026\n- ", resumo.body)

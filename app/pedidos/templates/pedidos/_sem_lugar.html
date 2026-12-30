@@ -1,0 +1,6 @@
+{# Pix pago depois do prazo, sem lugar para refazer a compra: alerta na tela do pedido. #}
+<div class="aviso aviso-error" role="alert">
+  <p><strong>Não foi possível concluir a compra.</strong></p>
+  <p>O pagamento de {{ sem_lugar.valor }} chegou depois do prazo e {{ sem_lugar.motivo|lower }}</p>
+  <p>{% if sem_lugar.devolvido %}O valor já foi devolvido {{ sem_lugar.como }}.{% elif sem_lugar.no_banco %}A produtora vai devolver o valor {{ sem_lugar.como }}.{% else %}O valor está sendo devolvido {{ sem_lugar.como }}.{% endif %}</p>
+</div>

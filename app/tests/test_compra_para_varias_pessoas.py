@@ -68,9 +68,9 @@ class CenarioDeAceite(CincoPessoas):
     def test_cada_um_recebe_so_o_proprio_ingresso(self):
         mail.outbox.clear()
         self.pagar()
-        ingressos = [m for m in mail.outbox if " confirmado · " not in m.subject]
+        ingressos = [m for m in mail.outbox if not m.subject.startswith("Compra confirmada")]
         self.assertEqual(sorted(m.to[0] for m in ingressos), sorted(e.lower() for _, e in PESSOAS))
-        resumo = [m for m in mail.outbox if " confirmado · " in m.subject]  # um resumo ao comprador, sem os ingressos
+        resumo = [m for m in mail.outbox if m.subject.startswith("Compra confirmada")]  # um resumo ao comprador, sem os ingressos
         self.assertEqual(len(resumo), 1)
         self.assertEqual(resumo[0].attachments, [])
         for ing in self.ings:

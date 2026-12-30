@@ -113,7 +113,7 @@ class Modelos(ComAdm):
         self.assertEqual(m.assunto, "Expressar: {evento}")
         self.client.post(url, {"acao": "restaurar", "confirmar": "1"})
         m.refresh_from_db()
-        self.assertEqual(m.assunto, "Ingresso de {primeiro_nome} · {evento} · {sessao}")
+        self.assertEqual(m.assunto, "Ingresso de {nome_curto} · {quando_curto} · #{pedido}")
         self.assertContains(self.client.get(url), '<span class="selo">Padrão</span>', html=False)
         r = self.client.post(url, {"acao": "excluir", "confirmar": "1"}, follow=True)
         self.assertContains(r, "Modelos do sistema podem ser editados, mas não excluídos.")
@@ -242,7 +242,7 @@ class Pagamento(Pago):
         pedido = self.gerar_pix()
         self.assertEqual(len(mail.outbox), 1)
         m = mail.outbox[0]
-        self.assertEqual((m.to, m.subject), (["maria@exemplo.test"], f"Pedido #{pedido.numero}: falta pagar"))
+        self.assertEqual((m.to, m.subject), (["maria@exemplo.test"], f"Pagamento pendente · 1 ingresso · #{pedido.numero}"))
         self.assertIn(reverse("pedidos:pagamento", args=[pedido.numero]), m.body)
         self.assertIn(datas.exibir(pedido.pagamento_expira_em, self.e.fuso_horario), m.body)
         self.assertTrue(EnvioEmail.objects.filter(pedido=pedido, modelo__codigo=C.AGUARDANDO_PAGAMENTO, situacao="enviado").exists())
@@ -255,7 +255,7 @@ class Pagamento(Pago):
             self.assertTrue(expirar_pedido(pedido.pk, depois))
             self.assertFalse(expirar_pedido(pedido.pk, depois))
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].subject, f"Pedido #{pedido.numero}: o Pix expirou")
+        self.assertEqual(mail.outbox[0].subject, f"Prazo do Pix encerrado · #{pedido.numero}")
         self.assertIn(reverse("pedidos:pagamento", args=[pedido.numero]), mail.outbox[0].body)  # põe os ingressos de novo no carrinho
         # Reserva que vence antes de gerar o Pix não manda e-mail.
         Pedido.objects.filter(comprador__email="maria@exemplo.test").exclude(pk=pedido.pk).delete()

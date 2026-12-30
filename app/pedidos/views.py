@@ -251,7 +251,7 @@ def _encerrado(request, pedido):
     """Telas da finalização com o pedido fora de reservado/aguardando."""
     if pedido.situacao == Pedido.Situacao.CONFIRMADO:
         return redirect("pedidos:pedido", numero=pedido.numero)
-    return render(request, "pedidos/expirado.html", {"pedido": pedido}, status=200)
+    return render(request, "pedidos/expirado.html", {"pedido": pedido, "sem_lugar": reembolsos.sem_lugar(pedido)}, status=200)
 
 
 @login_required

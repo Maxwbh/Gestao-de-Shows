@@ -40,11 +40,10 @@ TIPOS = {"percentual": "%", "valor_ingresso": "R$", "a_definir": "A definir"}
 PAGOS = [Pedido.Situacao.CONFIRMADO, Pedido.Situacao.PARCIALMENTE_REEMBOLSADO]
 MODELO_CUPONS = {
     "nome": "Cupons do kit",
-    "assunto": "{evento}: seus cupons do {kit}",
-    "corpo": ("Olá, {nome}.\n\n{pagamento}\n\nSeus cupons do {kit} ({evento}):\n{cupons}\n\nCada uso vale 1 ingresso "
-              "Inteira, em qualquer sessão, na compra do ingresso. Você pode usar em uma ou várias compras e passar o "
-              "código para outras pessoas, que usam com a própria conta. {abertura}\n\n"
-              "Seus kits e o saldo de cada cupom: {meus_kits}\n"),
+    "assunto": "Kit confirmado · {seus_cupons} · #{pedido}",
+    "corpo": ("Olá, {nome}. {pagamento}\n\n{abertura}\n\n{cupons}\n\nCada uso vale 1 ingresso Inteira, em qualquer "
+              "sessão; você pode dividir os usos entre compras. Para compartilhar, envie apenas o código: a outra pessoa "
+              "usa com a própria conta.\n\nVer saldo em Meus kits: {meus_kits}\n\n{contato}\n"),
 }
 MODELO_DEFINIDO = {
     "nome": "Desconto de kit definido",
@@ -575,6 +574,12 @@ def _link(evento, codigo=""):
     return f"{pagina}?cupom={quote(codigo)}" if codigo else pagina
 
 
+def _contato():
+    from pedidos.emissao import contato
+
+    return contato()
+
+
 def _usos(n):
     return f"{n} uso{'s' if n != 1 else ''}"
 
@@ -589,9 +594,9 @@ def _texto_cupom(c):
     if c.situacao == Cupom.Situacao.DESCONTO_A_DEFINIR:
         return f"- {c.codigo}: desconto a definir · {usos}"
     if c.tipo_desconto == "percentual":
-        desconto = "ingresso Inteira gratuito" if c.valor_desconto >= 100 else f"{_pct(c.valor_desconto)} de desconto"
+        desconto = f"{_pct(c.valor_desconto)} de desconto na Inteira" + (" (gratuito)" if c.valor_desconto >= 100 else "")
     else:
-        desconto = f"{brl(c.valor_desconto)} de desconto por ingresso"
+        desconto = f"{brl(c.valor_desconto)} de desconto na Inteira"
     return f"- {c.codigo}: {desconto} · {usos}"
 
 
@@ -601,7 +606,7 @@ def _linha_cupom(c, evento, aberta):
 
     situacao = situacao_cupom(c)
     if situacao == "Disponível" and aberta:
-        return f"{_texto_cupom(c)}\n  Comprar com este cupom: {_link(evento, c.codigo)}", True
+        return f"{_texto_cupom(c)}\n  Usar cupom {c.codigo}: {_link(evento, c.codigo)}", True
     if situacao == "Desconto a definir":
         return f"{_texto_cupom(c)}\n  O desconto deste cupom ainda será informado por e-mail.", False
     if situacao != "Disponível":
@@ -622,24 +627,25 @@ def enviar_cupons(pedido_id, reenvio=""):
 
         aberta = venda_ingressos_aberta(evento, timezone.now())
         if aberta:
-            abertura = "A venda de ingressos já está aberta."
+            abertura = "A venda de ingressos está aberta: escolha um cupom para comprar."
         else:
             data = abertura_ingressos(evento)
             abertura = (f"A venda de ingressos abre em {data}." if data else "A venda de ingressos ainda não abriu.") + \
                 " Avisaremos por e-mail quando você puder usar os cupons."
         if pedido.origem == Pedido.Origem.SEM_COBRANCA:
-            pagamento = f"Seu {item.kit.nome} foi emitido sem cobrança (pedido #{pedido.numero})."
+            pagamento = f"Seu {item.kit.nome} ({evento.nome}) foi emitido sem cobrança."
         elif not item.valor_final:
-            pagamento = f"Seu {item.kit.nome} está confirmado, sem custo (pedido #{pedido.numero})."
+            pagamento = f"Seu {item.kit.nome} ({evento.nome}) está confirmado, sem custo."
         else:
-            pagamento = f"Pagamento confirmado: {brl(item.valor_final)} pelo {item.kit.nome} (pedido #{pedido.numero})."
+            pagamento = f"Recebemos {brl(item.valor_final)} pelo {item.kit.nome} ({evento.nome})."
         # Cada cupom com o próprio estado; o link de compra só no cupom que já pode ser usado.
         linhas = [_linha_cupom(c, evento, aberta) for c in cupons]
         usavel = next((c for c, (_, ok) in zip(cupons, linhas, strict=True) if ok), None)
         meus = settings.SITE_URL + reverse("pedidos:meus_kits")
         valores = {"nome": pedido.comprador.nome, "kit": item.kit.nome, "evento": evento.nome,
                    "cupons": "\n".join(t for t, _ in linhas), "abertura": abertura, "pagamento": pagamento,
-                   "meus_kits": meus,
+                   "meus_kits": meus, "pedido": pedido.numero, "contato": _contato(),
+                   "seus_cupons": "Seu cupom" if len(cupons) == 1 else f"Seus {len(cupons)} cupons",
                    # Modelos antigos usam {link}: o 1º cupom usável, ou Meus kits (nunca um código que não vale).
                    "link": _link(evento, usavel.codigo) if usavel else meus}
         chave = f"kit:{item.pk}:cupons" + (f":reenvio:{reenvio}" if reenvio else "")
