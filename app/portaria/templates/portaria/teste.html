@@ -1,9 +1,9 @@
-{% extends "portaria/base.html" %}
+{% extends "portaria/base.html" %}{% load icones %}
 {% block conteudo %}
 <p class="aviso aviso-warning portaria-modo-teste" role="status"><strong>Modo de teste</strong> · nada é gravado e não conta presença.</p>
 {% if resultado %}
 <section class="leitura leitura-{{ resultado.tipo }}" role="alert">
-  <p class="leitura-titulo">{% if resultado.tipo == "liberado" %}✓{% elif resultado.tipo == "meia" %}!{% else %}✕{% endif %} {{ resultado.titulo }}</p>
+  <p class="leitura-titulo">{% if resultado.tipo == "liberado" %}{% icone "circle-check" %}{% elif resultado.tipo == "meia" %}{% icone "circle-alert" %}{% else %}{% icone "circle-x" %}{% endif %} {{ resultado.titulo }}</p>
   {% if resultado.detalhe %}<p class="leitura-detalhe">{{ resultado.detalhe }}</p>{% endif %}
   <p>{{ resultado.explica }}</p>
 </section>

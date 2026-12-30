@@ -101,13 +101,13 @@ class Resultado:
 
     # Recusas distintas na tela (revisão de UX, 4ª rodada): selo, ícone e orientação por motivo.
     _RECUSAS = {
-        "ja_utilizado": ("Recusado · já utilizado", "✕",
+        "ja_utilizado": ("Recusado · já utilizado", "circle-x",
                          "Não libere: um ingresso vale uma entrada. Se a pessoa contestar, chame o responsável com o nº do pedido."),
-        "outra_sessao": ("Recusado · outra sessão", "⇄",
+        "outra_sessao": ("Recusado · outra sessão", "calendar-x",
                          "Não libere. Oriente a voltar na sessão do ingresso, com este mesmo ingresso; nada foi registrado."),
-        "outro_evento": ("Recusado · outro evento", "✕", "Não libere: o ingresso é de outro evento."),
-        "cancelado": ("Recusado · cancelado", "✕", "Não libere: o pedido foi cancelado."),
-        "invalido": ("Recusado · código inválido", "✕", "Se o QR não ler, digite o código impresso abaixo dele."),
+        "outro_evento": ("Recusado · outro evento", "circle-x", "Não libere: o ingresso é de outro evento."),
+        "cancelado": ("Recusado · cancelado", "circle-x", "Não libere: o pedido foi cancelado."),
+        "invalido": ("Recusado · código inválido", "circle-x", "Se o QR não ler, digite o código impresso abaixo dele."),
     }
 
     @property
@@ -116,11 +116,12 @@ class Resultado:
 
     @property
     def icone(self):
+        """Ícone do padrão (configuracoes/icones.py), sempre ao lado do título."""
         if self.verde:
-            return "✓"
+            return "circle-check"
         if self.tipo == "meia":
-            return "!"
-        return self._RECUSAS.get(self.motivo, ("", "✕", ""))[1]
+            return "circle-alert"
+        return self._RECUSAS.get(self.motivo, ("", "circle-x", ""))[1]
 
     @property
     def orientacao(self):

@@ -121,3 +121,13 @@ class PaginaDeComponentes(Base):
         for nome in ("graduation-cap", "ticket-plus", "arrow-left-right", "shield-alert", "age-60-plus"):
             self.assertContains(r, f"<code>{nome}</code>")
         self.assertContains(r, "<code>#047857</code>")
+
+
+class IconesDaPortaria(SimpleTestCase):
+    def test_resultados_usam_icones_do_catalogo(self):
+        from portaria.checkin import Resultado
+        casos = [Resultado("liberado", "x"), Resultado("meia", "x")] + [
+            Resultado("recusado", "x", motivo=m) for m in ("ja_utilizado", "outra_sessao", "outro_evento", "cancelado", "invalido")]
+        icones_usados = {r.icone for r in casos}
+        self.assertTrue(icones_usados <= set(icones.nomes()), icones_usados)
+        self.assertEqual(Resultado("recusado", "x", motivo="outra_sessao").icone, "calendar-x")

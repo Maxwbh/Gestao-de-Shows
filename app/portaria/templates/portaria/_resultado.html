@@ -1,11 +1,11 @@
-{% if resultado %}
+{% load icones %}{% if resultado %}
 <section class="leitura leitura-{{ resultado.tipo }}{% if resultado.motivo %} leitura-{{ resultado.motivo }}{% endif %}" role="alert" aria-live="assertive" data-resultado>
   {% if resultado.selo %}<p class="leitura-selo">{{ resultado.selo }}</p>{% endif %}
-  <p class="leitura-titulo"><span aria-hidden="true">{{ resultado.icone }}</span> {{ resultado.titulo }}</p>
+  <p class="leitura-titulo">{% icone resultado.icone %} {{ resultado.titulo }}</p>
   {% if resultado.detalhe %}<p class="leitura-detalhe">{{ resultado.detalhe }}</p>{% endif %}
   {% if resultado.linhas %}
   <dl class="leitura-linhas">
-    {% for rotulo, valor in resultado.linhas %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}
+    {% for rotulo, valor in resultado.linhas %}<div><dt>{{ rotulo }}</dt><dd>{% if rotulo == "Tipo" and resultado.ingresso %}{% include "portaria/_selo_tipo.html" with entrada=resultado.ingresso.item.tipo_entrada %}{% else %}{{ valor }}{% endif %}</dd></div>{% endfor %}
   </dl>
   {% endif %}
   {% if resultado.orientacao %}<p class="leitura-orientacao">{{ resultado.orientacao }}</p>{% endif %}

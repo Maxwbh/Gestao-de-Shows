@@ -80,7 +80,8 @@ CATALOGO = [
         ("clock", "Pendente", "", "#B45309"),
         ("circle-alert", "Atenção (documento da meia, falta algo)", "", "#B45309"),
         ("triangle-alert", "Alerta importante", "", "#B91C1C ou #B45309"),
-        ("circle-x", "Cancelado", "", "#64748B"),
+        ("circle-x", "Cancelado; na portaria, recusado", "", "#64748B; #B91C1C na portaria"),
+        ("calendar-x", "Portaria: ingresso de outra sessão", "arrow-left-right", "#B91C1C"),
         ("wifi-off", "Sem conexão (portaria)", "", "#B91C1C"),
     ]),
 ]
