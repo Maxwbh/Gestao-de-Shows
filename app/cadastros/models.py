@@ -67,6 +67,20 @@ class TipoEntrada(CadastroBase):
         """Texto do selo discreto do ingresso na compra (participantes)."""
         return self.rotulo_curto or self.nome
 
+    @property
+    def icone(self):
+        """Ícone do selo, pelo nome (padrão de ícones, configuracoes/icones.py); sem desconto, o ingresso."""
+        from unicodedata import combining, normalize
+
+        from configuracoes.icones import TIPOS_DE_ENTRADA
+
+        texto = "".join(c for c in normalize("NFD", f"{self.nome} {self.rotulo_curto}".lower()) if not combining(c))
+        for termos, icone in TIPOS_DE_ENTRADA:
+            if any(t in texto for t in termos):
+                return icone
+        sem_desconto = self.regra_preco == self.RegraPreco.PERCENTUAL_INTEIRA and self.percentual_inteira == 100
+        return "ticket" if sem_desconto and not self.eh_meia_entrada else "ticket-percent"
+
 
 class CategoriaEvento(CadastroBase):
     """Categoria exigida para publicar (HU-012). No MVP a instalação cria só a

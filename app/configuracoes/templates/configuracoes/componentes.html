@@ -8,7 +8,7 @@
 <nav aria-label="Seções do catálogo" class="linha-botoes catalogo-indice">
   <a href="#cat-cores">Cores</a> <a href="#cat-campos">Campos</a> <a href="#cat-ajuda">Ajuda</a> <a href="#cat-escolhas">Escolhas</a>
   <a href="#cat-condicional">Condicional</a> <a href="#cat-secoes">Seções</a> <a href="#cat-avisos">Avisos</a>
-  <a href="#cat-selos">Selos</a> <a href="#cat-botoes">Botões</a> <a href="#cat-leitura">Consulta</a>
+  <a href="#cat-icones">Ícones</a> <a href="#cat-selos">Selos</a> <a href="#cat-botoes">Botões</a> <a href="#cat-leitura">Consulta</a>
 </nav>
 
 <section class="cartao-secao" id="cat-cores" aria-labelledby="t-cores">
@@ -118,6 +118,22 @@
   <p class="aviso aviso-success">Sucesso: dados salvos.</p>
   <p class="aviso aviso-warning">Consequência: este usuário terá acesso a todos os espetáculos da produtora.</p>
   <p class="aviso aviso-error">Erro: o banco não aceitou as credenciais.</p>
+</section>
+
+<section class="cartao-secao" id="cat-icones" aria-labelledby="t-icones">
+  <h2 id="t-icones">Ícones</h2>
+  <p class="apoio">Um ícone, um significado. Ícone ao lado de texto é decorativo (<code>aria-hidden</code>); botão só com ícone leva <code>aria-label</code>. Fora desta lista, um ícone pode ser usado uma vez; ao repetir em outra tela, entra aqui. Detalhes em <code>docs/aplicacao/padrao-de-icones.md</code>.</p>
+  {% for grupo, itens in icones %}
+  <h3>{{ grupo }}</h3>
+  <table class="tabela catalogo-icones">
+    <thead><tr><th scope="col">Ícone</th><th scope="col">Nome</th><th scope="col">Uso</th><th scope="col">Não usar para</th><th scope="col">Observação</th></tr></thead>
+    <tbody>
+    {% for nome, uso, nao_usar, obs in itens %}
+      <tr><td>{% include "icones/"|add:nome|add:".html" %}</td><td><code>{{ nome }}</code></td><td>{{ uso }}</td><td>{{ nao_usar|default:"—" }}</td><td>{{ obs }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
 </section>
 
 <section class="cartao-secao" id="cat-selos" aria-labelledby="t-selos">

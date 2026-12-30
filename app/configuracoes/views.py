@@ -6,7 +6,7 @@ from cadastros.servicos import UFS
 from contas.permissoes import exige
 from pagamentos.servicos import FalhaTemporaria, RecusaDaApi
 
-from . import conta, servicos
+from . import conta, icones, servicos
 
 
 @exige("configuracoes")
@@ -124,4 +124,5 @@ CORES_CATALOGO = [("--ms-marinho", "Marinho · topo"), ("--ms-acao", "Ação · 
 @exige("configuracoes")
 def componentes(request):
     """Catálogo de componentes (MS-UX14): referência viva do padrão M&S, feita com as classes reais da aplicação."""
-    return render(request, "configuracoes/componentes.html", {"menu": "componentes", "cores": CORES_CATALOGO})
+    return render(request, "configuracoes/componentes.html", {"menu": "componentes", "cores": CORES_CATALOGO,
+                                                           "icones": icones.CATALOGO})

@@ -2,6 +2,10 @@
 
 Regras comuns às telas do Gestão de Shows, a partir da [revisão MS-UX](../planejamento/revisao-ux.md#padrão-de-interface-ms-ms-ux--28122026). A referência visual fica no **catálogo de componentes** da aplicação (`/painel/configuracoes/componentes/`, só para o Administrador), feito com as mesmas classes das telas.
 
+## Ícones
+
+Um ícone, um significado. Tabelas, regras e a escolha do ícone do tipo de entrada em [padrão de ícones](padrao-de-icones.md).
+
 ## Ajuda
 
 - Nenhum comentário permanente por padrão. A explicação fica no **ⓘ** ao lado do rótulo: `{% load ajuda %}` e `{% ajuda "id" "Rótulo" %}texto{% endajuda %}`, dentro de `<div class="rotulo-campo">` ou no título (`<h2 class="rotulo-campo">`).

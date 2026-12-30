@@ -1648,3 +1648,4 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .cupom-resumo { position: relative; }
 .cupom-resumo .cupom-regra { position: absolute; top: .2em; left: 8.6em; }
 .cupom-resumo:not([open]) .cupom-regra { display: none; }
+.catalogo-icones td:first-child { width: 48px; color: var(--ms-marinho, #0F172A); }

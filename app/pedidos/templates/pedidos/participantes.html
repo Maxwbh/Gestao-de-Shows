@@ -46,7 +46,7 @@
           <h3 class="part-sessao">{{ s.sessao.inicio|date:"d/m/Y H:i" }} <small>{{ s.linhas|length }} ingresso{{ s.linhas|length|pluralize }}</small></h3>
           {% for i in s.linhas %}
           <fieldset class="cartao participante" data-sessao="{{ s.sessao.pk }}" data-item="{{ i.pk }}">
-            <legend>Ingresso {{ i.numero }} <span class="selo-entrada com-icone{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" title="{{ i.tipo_entrada.nome }}" aria-hidden="true">{% include "icones/ticket.html" %}{{ i.tipo_entrada.selo }}</span><span class="oculto"> · {{ i.tipo_entrada.nome }}</span>{% include "pedidos/_aviso_meia.html" with entrada=i.tipo_entrada sufixo=i.pk|stringformat:"s" %}{% if g.evento|varios_tipos %} <span class="apoio part-tipo">{{ i.tipo_ingresso.nome }}</span>{% endif %}</legend>
+            <legend>Ingresso {{ i.numero }} <span class="selo-entrada com-icone{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" title="{{ i.tipo_entrada.nome }}" aria-hidden="true">{% include "icones/"|add:i.tipo_entrada.icone|add:".html" %}{{ i.tipo_entrada.selo }}</span><span class="oculto"> · {{ i.tipo_entrada.nome }}</span>{% include "pedidos/_aviso_meia.html" with entrada=i.tipo_entrada sufixo=i.pk|stringformat:"s" %}{% if g.evento|varios_tipos %} <span class="apoio part-tipo">{{ i.tipo_ingresso.nome }}</span>{% endif %}</legend>
             {% if i.numero == 1 %}<p class="selo selo-info participante-conta">Dados da sua conta · altere se outra pessoa usar este ingresso</p>{% endif %}
             <button type="button" class="link part-reusar" aria-haspopup="dialog" hidden>Usar dados de outra sessão</button>
             <div class="grade-2">
@@ -116,7 +116,7 @@
         <p class="part-resumo-sessao">{{ s.sessao.inicio|date:"d/m/Y H:i" }}</p>
         <ul>
           {% for i in s.linhas %}
-          <li><a href="#nome-{{ i.pk }}"><span class="selo-entrada com-icone{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" aria-hidden="true">{% include "icones/ticket.html" %}{{ i.tipo_entrada.selo }}</span>
+          <li><a href="#nome-{{ i.pk }}"><span class="selo-entrada com-icone{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" aria-hidden="true">{% include "icones/"|add:i.tipo_entrada.icone|add:".html" %}{{ i.tipo_entrada.selo }}</span>
             <span><span class="oculto">Ingresso {{ i.numero }}, {{ i.tipo_entrada.nome }}: </span><span data-resumo-item="{{ i.pk }}">{{ i.participante_nome|default:"Falta preencher" }}</span></span></a></li>
           {% endfor %}
         </ul>
