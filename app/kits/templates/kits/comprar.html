@@ -29,7 +29,7 @@
     </div>
     <p class="apoio"><strong>Dados da sua conta (titular dos cupons):</strong> {{ conta }}</p>
     <div class="linha-botoes">
-      <button class="botao" name="acao" value="continuar">Continuar para o Pix de {{ resumo.total }}</button>
+      <button class="botao" name="acao" value="continuar" data-processando="Gerando Pix…">Continuar para o Pix de {{ resumo.total }}</button>
       <a class="botao-secundario" href="{% url 'pagina_evento' evento.slug %}#kits">Cancelar</a>
     </div>
   </form>

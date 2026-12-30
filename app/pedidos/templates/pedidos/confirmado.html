@@ -2,7 +2,7 @@
 {% block titulo %}Compra confirmada — pedido #{{ pedido.numero }}{% endblock %}
 {% block conteudo %}
 <section class="cartao confirmado">
-  <h1>{% if pedido.situacao == "parcial" %}Pedido #{{ pedido.numero }}{% else %}✓ Compra confirmada{% endif %}</h1>
+  <h1>{% if pedido.situacao == "parcial" %}Pedido #{{ pedido.numero }}{% else %}<span class="sinal-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Compra confirmada{% endif %}</h1>
   {% if pedido.situacao == "parcial" %}<p class="aviso">Parte dos ingressos deste pedido foi cancelada e reembolsada.</p>{% endif %}
   <p class="apoio">Pedido #{{ pedido.numero }} · {% if pedido.total %}pagamento de R$ {{ pedido.total|floatformat:"2g" }} recebido{% else %}pedido gratuito{% endif %}</p>
   {# A mensagem vem da situação real de cada ingresso (revisão de UX, P0). #}

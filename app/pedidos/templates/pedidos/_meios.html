@@ -50,7 +50,7 @@ Sem JavaScript tudo aparece e o botão diz "Continuar"; com JS, o botão mostra 
   {% endif %}
   {% if pix_disponivel %}<p class="apoio so-pix">Depois de gerar o Pix, você tem {{ minutos_pagar }} minutos para pagar.</p>{% endif %}
   <div class="linha-botoes">
-    <button class="botao" name="acao" value="pagar" id="botao-pagar">{% if erro_pix or cobranca %}Tentar de novo{% elif pix_disponivel and cartao %}Continuar{% elif cartao %}Ir para o pagamento com cartão{% else %}Gerar Pix{% if mostrar_total_pix %} de R$ {{ total|floatformat:"2g" }}{% endif %}{% endif %}</button>
+    <button class="botao" name="acao" value="pagar" id="botao-pagar" data-processando="Processando…">{% if erro_pix or cobranca %}Tentar de novo{% elif pix_disponivel and cartao %}Continuar{% elif cartao %}Ir para o pagamento com cartão{% else %}Gerar Pix{% if mostrar_total_pix %} de R$ {{ total|floatformat:"2g" }}{% endif %}{% endif %}</button>
     <button class="botao-secundario" name="acao" value="{{ acao_secundaria }}">{{ rotulo_secundario }}</button>
   </div>
 </form>

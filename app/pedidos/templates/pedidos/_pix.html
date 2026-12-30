@@ -1,5 +1,5 @@
 <div id="pix" hx-get="{{ url_situacao }}" hx-trigger="every 5s" hx-swap="outerHTML">
-  <p class="selo selo-agendada" role="status">Aguardando pagamento</p>
+  <p class="selo selo-agendada" role="status"><span class="ponto-vivo" aria-hidden="true"></span>Aguardando pagamento</p>
   <p class="total-grande">R$ {{ cobranca.valor_cobrado|floatformat:"2g" }}</p>
   {% include "pedidos/_cronometro.html" with fim=pedido.pagamento_expira_em texto="Pague" %}
   <div class="qr-pix">{{ qr|safe }}</div>

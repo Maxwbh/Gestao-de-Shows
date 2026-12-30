@@ -1070,9 +1070,9 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
 
 .switch { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 600; }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.switch-trilho { width: 44px; height: 24px; border-radius: 999px; background: var(--ms-linha); position: relative; transition: background .15s; flex: none; }
+.switch-trilho { width: 44px; height: 24px; border-radius: 999px; background: var(--ms-linha); position: relative; transition: background var(--ms-duracao-rapida) var(--ms-curva); flex: none; }
 .switch-trilho::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ms-branco);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; }
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform var(--ms-duracao-rapida) var(--ms-curva); }
 .switch input:checked + .switch-trilho { background: var(--ms-sucesso); }
 .switch input:checked + .switch-trilho::after { transform: translateX(20px); }
 .switch input:focus-visible + .switch-trilho { outline: 3px solid var(--ms-foco); outline-offset: 2px; }
@@ -1162,7 +1162,7 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
   padding: 6px 14px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: .8rem; font-weight: 700;
   text-transform: uppercase; letter-spacing: .06em; color: var(--ms-apoio); cursor: pointer; text-align: left; }
 .menu-lateral .menu-titulo:hover { background: var(--ms-branco); color: var(--ms-tinta); }
-.menu-lateral .menu-titulo .icone { width: 16px; height: 16px; transition: transform .15s; }
+.menu-lateral .menu-titulo .icone { width: 16px; height: 16px; transition: transform var(--ms-duracao-rapida) var(--ms-curva); }
 .menu-lateral .menu-titulo[aria-expanded="false"] .icone { transform: rotate(-90deg); }
 .menu-recolher { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 10px 14px; border: 0; border-radius: 8px;
   background: none; color: var(--ms-apoio); font: inherit; cursor: pointer; }
@@ -1192,7 +1192,7 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
 .botao-secoes { display: none; }
 @media (max-width: 720px) {
   .evento-topo.js-secoes .botao-secoes { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 8px; }
-  .evento-topo.js-secoes .botao-secoes .icone { width: 16px; height: 16px; transition: transform .15s; }
+  .evento-topo.js-secoes .botao-secoes .icone { width: 16px; height: 16px; transition: transform var(--ms-duracao-rapida) var(--ms-curva); }
   .evento-topo.js-secoes .botao-secoes[aria-expanded="true"] .icone { transform: rotate(180deg); }
   .evento-topo.js-secoes .abas { display: none; }
   .evento-topo.js-secoes .abas.aberta { display: grid; gap: 2px; overflow: visible; margin-top: 6px; padding: 6px; border: 1px solid var(--ms-linha); border-radius: 8px; background: var(--ms-branco); }
@@ -1287,7 +1287,7 @@ h1.rotulo-campo, h2.rotulo-campo, h3.rotulo-campo, legend.rotulo-campo { display
 .secao-recolhivel > summary { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 56px; padding: 8px 0; color: var(--ms-tinta); }
 .secao-recolhivel > summary::-webkit-details-marker { display: none; }
 .secao-recolhivel > summary::after { content: ""; margin-left: auto; width: 10px; height: 10px; border-right: 2px solid var(--ms-acao);
-  border-bottom: 2px solid var(--ms-acao); transform: rotate(45deg); transition: transform .15s; }
+  border-bottom: 2px solid var(--ms-acao); transform: rotate(45deg); transition: transform var(--ms-duracao-rapida) var(--ms-curva); }
 .secao-recolhivel[open] > summary::after { transform: rotate(225deg); }
 .secao-recolhivel > summary .secao-titulo { font: 600 1.125rem/1.3 var(--ms-font-display); }
 .secao-recolhivel > summary .apoio { font-size: .875rem; }
@@ -1423,3 +1423,58 @@ fieldset.participante.part-completo legend::after { content: "✓"; color: var(-
 .entrada-unidade.unidade-depois .unidade { border: 1px solid var(--ms-linha); border-left: 0; border-radius: 0 8px 8px 0; }
 .entrada-unidade.unidade-depois input { border-radius: 8px 0 0 8px; text-align: right; }
 .form-cupom .campo-situacao { margin: 8px 0 16px; }
+
+
+/* Movimento (avaliação de referências de UI, 30/12/2026): durações padronizadas, só transform e opacity,
+   e nada de movimento para quem pede "reduzir movimento". Nenhum conteúdo depende da animação para aparecer. */
+:root { --ms-duracao-rapida: 150ms; --ms-duracao-media: 250ms; --ms-curva: cubic-bezier(.2, .8, .2, 1); }
+
+/* Popup de alerta: entra com leve aproximação. */
+@keyframes ms-entrar-popup { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes ms-fundo { from { opacity: 0; } }
+.alerta-dialogo[open] { animation: ms-entrar-popup var(--ms-duracao-media) var(--ms-curva); }
+.alerta-dialogo[open]::backdrop { animation: ms-fundo var(--ms-duracao-media) ease-out; }
+
+/* Avisos do topo (mensagens depois de uma ação): descem suavemente. */
+@keyframes ms-entrar-aviso { from { opacity: 0; transform: translateY(-6px); } }
+main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curva); }
+
+/* Copiar: o botão confirma com um sinal. */
+@keyframes ms-pulso { 50% { transform: scale(.96); } }
+[data-copiar].copiado { animation: ms-pulso var(--ms-duracao-media) var(--ms-curva); }
+[data-copiar].copiado::before { content: "✓"; margin-right: 6px; }
+
+/* Botão em processamento: não aceita outro clique e mostra um giro discreto. */
+@keyframes ms-girar { to { transform: rotate(360deg); } }
+.botao.carregando, .botao-secundario.carregando { cursor: progress; opacity: .85; }
+.carregando::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: 8px; vertical-align: -.15em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ms-girar .7s linear infinite; }
+
+/* Sinal de confirmação: o traço do ✓ se desenha. */
+@keyframes ms-tracar { from { stroke-dashoffset: 24; } }
+@keyframes ms-surgir { from { opacity: 0; transform: scale(.6); } }
+.sinal-ok { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: 8px; vertical-align: -.2em;
+  border-radius: 50%; background: var(--ms-sucesso); color: var(--ms-branco); animation: ms-surgir var(--ms-duracao-media) var(--ms-curva); }
+.sinal-ok svg { width: .8em; height: .8em; stroke-dasharray: 24; animation: ms-tracar 400ms 150ms var(--ms-curva) backwards; }
+
+/* Contador do carrinho: destaca quando o número muda. */
+@keyframes ms-pop { 40% { transform: scale(1.3); } }
+.contador.mudou { animation: ms-pop 300ms var(--ms-curva); }
+
+/* Item removido do carrinho: sai suave enquanto a página recarrega. */
+.lista-itens > li { transition: opacity var(--ms-duracao-media) var(--ms-curva), transform var(--ms-duracao-media) var(--ms-curva); }
+.lista-itens > li.saindo { opacity: 0; transform: translateX(16px); }
+
+/* Atualização em segundo plano (htmx): o bloco esmaece enquanto recalcula. */
+.kit-form.htmx-request #kit-resumo-dados, [aria-busy="true"].atualizando { opacity: .55; transition: opacity var(--ms-duracao-rapida) ease-out; }
+
+/* Pix aguardando: um ponto pulsa para mostrar que a confirmação está sendo consultada. */
+@keyframes ms-respirar { 50% { opacity: .3; } }
+.selo-agendada .ponto-vivo { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%;
+  background: currentColor; animation: ms-respirar 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .carregando::after { border-right-color: currentColor; opacity: .5; }
+}

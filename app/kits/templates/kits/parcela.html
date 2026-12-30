@@ -28,7 +28,7 @@
   </form>
   {% endif %}
   {% else %}
-  <form method="post">{% csrf_token %}<button class="botao" name="acao" value="gerar">Gerar Pix de {{ valor }}</button></form>
+  <form method="post">{% csrf_token %}<button class="botao" name="acao" value="gerar" data-processando="Gerando Pix…">Gerar Pix de {{ valor }}</button></form>
   {% endif %}
   {% endif %}
   <p><a href="{% url 'pedidos:meus_kits' %}">Voltar para Meus kits</a></p>
