@@ -80,7 +80,7 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 |  | [HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) Cupons do kit | K05 |
 |  | [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) Comprar ingresso com cupom de kit | K06 |
 |  | [HU-167](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-167-painel-de-kits.md) Painel de kits | K01 · E01 |
-|  | [HU-168](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md) Kits na página do evento | K04 |
+|  | [HU-168](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md) Venda de kits (/VendaKit) | K04 |
 |  | [HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md) Abrir e fechar a venda de kits e de ingressos | E01 |
 |  | [HU-182](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-182-caixa-antecipado-dos-kits.md) Caixa antecipado dos kits | F01 · E01 |
 | EP15 | [HU-171](historias/EP15-cadastros-da-administracao/HU-171-tipos-de-entrada-e-regras-de-meia-entrada.md) Tipos de entrada e regras de meia-entrada | A02 |

@@ -2,7 +2,7 @@
 
 [Índice das HUs](../README.md)
 
-> **Conceito.** Um **kit** é um pacote vendido **ao público, na página do evento**, que dá direito a **vários cupons de desconto** com regras próprias. Ao confirmar a venda do kit, o sistema gera **um cupom por item do kit**, com uma **quantidade de usos** (ex.: 5) ou **usos ilimitados**; cada uso vale 1 ingresso (usuário, 04/12/2026). Cada compra do kit gera cupons próprios daquele comprador. Não existe troca de cupom por ingresso: o ingresso é sempre **comprado** na tela de compra normal (sessão, tipo Inteira ou Meia, quantidade) e o comprador **inclui o cupom** em cada ingresso; o mesmo código pode ser usado em vários ingressos, no mesmo pedido ou em compras diferentes, até acabarem os usos. O cupom de kit vale só na Inteira. O desconto pode ser de qualquer valor (R$) ou percentual, inclusive 100% (o pedido sai por R$ 0,00, mas continua sendo uma compra).
+> **Conceito.** Um **kit** é um pacote vendido **ao público, na venda de kits (`/VendaKit/`), separada da página do evento** (usuário, 30/12/2026), que dá direito a **vários cupons de desconto** com regras próprias. Ao confirmar a venda do kit, o sistema gera **um cupom por item do kit**, com uma **quantidade de usos** (ex.: 5) ou **usos ilimitados**; cada uso vale 1 ingresso (usuário, 04/12/2026). Cada compra do kit gera cupons próprios daquele comprador. Não existe troca de cupom por ingresso: o ingresso é sempre **comprado** na tela de compra normal (sessão, tipo Inteira ou Meia, quantidade) e o comprador **inclui o cupom** em cada ingresso; o mesmo código pode ser usado em vários ingressos, no mesmo pedido ou em compras diferentes, até acabarem os usos. O cupom de kit vale só na Inteira. O desconto pode ser de qualquer valor (R$) ou percentual, inclusive 100% (o pedido sai por R$ 0,00, mas continua sendo uma compra).
 
 > **Exemplo principal: Kit Expressar** (definição do usuário, 03/12/2026). **5 ingressos gratuitos + 10 ingressos com X%**: cada kit vendido gera **2 cupons**, um de **100% com 5 usos** e um de **X% com 10 usos**; cada uso vale **1 ingresso Inteira** do espetáculo, em qualquer sessão do evento. **X é definido no cadastro** ou fica **a definir** e o administrador informa depois, antes de abrir a venda de ingressos ([HU-162](HU-162-desconto-a-definir.md)). Os códigos são únicos por kit vendido; o ingresso é comprado na tela de compra com o cupom (o de 100% sai por R$ 0,00). Sem reserva de lugares (o público senta em qualquer lugar).
 
@@ -37,7 +37,7 @@
 > Os exemplos vêm da lista inicial do negócio (nela havia dois "Kit 3"; o segundo virou o Exemplo 4). Em 04/12/2026, com o cupom de kit só na Inteira, o antigo Exemplo 5 (2 Inteira + 3 Meia) foi removido. O antigo Exemplo 6, que prendia o item a um setor do mapa, virou o Exemplo 5, preso à Inteira.
 
 **Decisões do negócio (02/12/2026)**
-1. Kits são vendidos **ao público**, na página do evento.
+1. Kits são vendidos **ao público**, na venda de kits (`/VendaKit/`); a página do evento não mostra kits (30/12/2026).
 2. Um item pode ser um **desconto extra**: cupom adicional para comprar mais ingressos (ex.: o 10% do Exemplo 1, com usos ilimitados), não desconto no preço do kit.
 3. Item com **cupom de 100%** (ex.: os 5 gratuitos do Kit Expressar; Exemplos 1 e 5): a compra do ingresso com o cupom sai por R$ 0,00.
 4. Desconto "a definir" não informado: a **venda de ingressos do evento não abre** até o administrador definir o valor (usuário, 04/12/2026; substitui a regra anterior de compra sem desconto).
@@ -65,7 +65,7 @@
 | [HU-164](HU-164-cupons-do-kit.md) | Cupons do kit | M | NV |
 | [HU-165](HU-165-aplicar-cupons-de-kit-na-compra.md) | Aplicar cupons de kit na compra de ingressos | M | NV |
 | [HU-167](HU-167-painel-de-kits.md) | Painel de kits | M | NV |
-| [HU-168](HU-168-kits-na-pagina-do-evento.md) | Kits na página do evento | M | NV |
+| [HU-168](HU-168-kits-na-pagina-do-evento.md) | Venda de kits (/VendaKit) | M | NV |
 | [HU-181](HU-181-abrir-e-fechar-a-venda-de-kits.md) | Abrir e fechar a venda de kits e de ingressos | M | NV |
 | [HU-182](HU-182-caixa-antecipado-dos-kits.md) | Caixa antecipado dos kits | M | NV |
 | [HU-183](HU-183-regerar-cupom-de-kit-vazado.md) | Regerar cupom de kit vazado | M | NV |

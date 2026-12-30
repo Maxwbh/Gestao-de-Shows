@@ -1,8 +1,10 @@
-# HU-168 — Kits na página do evento · M · NV
+# HU-168 — Venda de kits (/VendaKit) · M · NV
 
 [Índice das HUs](../README.md) · [EP14 — Kits de ingressos e cupons de kit](README.md)
 
-**Como** comprador, **quero** ver os kits públicos na página do evento, **para** comprar um pacote para meu grupo.
+**Como** comprador, **quero** ver os kits à venda numa página própria, **para** comprar um pacote para meu grupo.
+
+> **Revisão de 30/12/2026 (usuário):** "KIT é uma venda. Evento é outra. Os dois não existem na mesma página." A venda de kits saiu da página do evento e ganhou endereço próprio, independente do evento: **`/VendaKit/`**, uma página com todos os kits à venda. Depois, "a página de venda de kit está poluída de informações": o cartão mostra só o essencial e o restante fica em "Detalhes". As telas K04 do protótipo abaixo mostram a versão anterior, com os kits na página do evento.
 
 <!-- telas -->
 **Tela no protótipo:** K04 Kits na página do evento
@@ -27,14 +29,20 @@
 **Na aplicação** (17/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): seção "Kits e pacotes" na página do evento com preço, cupons e usos, economia sobre a Inteira (só com ingresso cadastrado), janela de uso, "O kit não reserva lugar" e quantos restam; esgotado, fora do período ou venda fechada em texto. `Comprar kit` leva ao login e volta ao kit; a tela de compra tem quantidade (até 10 e até o estoque), total, aceite das regras (com "Data e local ainda não definidos" sem sessão) e os dados da conta. Pagamento só por Pix por enquanto.
 
 <a href="../../../imagens/aplicacao/APP-57-kits-na-pagina.png"><img src="../../../imagens/aplicacao/APP-57-kits-na-pagina.png" alt="Kits na página do evento" width="720"></a> <a href="../../../imagens/aplicacao/APP-58-comprar-kit.png"><img src="../../../imagens/aplicacao/APP-58-comprar-kit.png" alt="Comprar kit" width="720"></a>
+
+Desde 30/12/2026 a venda de kits fica em `/VendaKit/`, fora da página do evento, com o cartão enxuto e "Como funciona?" e "Detalhes" recolhidos (ver os critérios). A prévia do evento tem os botões `Ingressos` e `Kits`.
 <!-- /app -->
 
 **Critérios de aceite**
-- Seção "Kits e pacotes" com composição, preço, economia em relação aos ingressos avulsos e validade dos cupons.
+- **Página própria** (30/12/2026): a venda de kits fica em `/VendaKit/`, independente do evento, numa página com todos os kits à venda. Cada evento com kits é um bloco com as imagens (galeria), o nome, a data e o local, e os cartões dos kits; o endereço não leva o nome do evento, mas a página continua dizendo de qual evento são os cupons.
+- **Página do evento sem kits:** a página do evento mostra só as sessões e os ingressos, sem nenhuma menção a kit. Na vitrine, a venda de kits tem cartão próprio ("Kits"), separado do cartão de ingressos.
+- **Endereços:** `/e/<evento>/kits/` e `/vendakit/` levam ao `/VendaKit/` (no bloco do evento), para não quebrar links já enviados. Evento só por link ([HU-148](../EP02-gestao-de-eventos/HU-148-evento-visivel-so-por-link.md)) fica fora da lista e entra pelo link do evento (`?evento=<endereço>`). Evento sem kits à venda responde "não encontrada" no endereço antigo.
+- **Página enxuta** (30/12/2026): o cartão mostra nome, situação, preço, economia, cupons, "O kit não reserva lugar", quantos restam e `Comprar kit`. "Como funciona?" (os 3 passos e o aviso de conta) e os "Detalhes" de cada kit (preço sem taxa, cupons por kit, janela de uso, reserva de lugar, descrição, desconto a definir, data e local a anunciar) ficam recolhidos. O contato do produtor fica numa linha no fim.
+- O cartão traz composição, preço, economia em relação aos ingressos avulsos e validade dos cupons (validade em "Detalhes").
 - O cartão do kit mostra o **preço total**, os **cupons com os usos** (Kit Expressar: "2 cupons: 100% para 5 ingressos + 20% para 10 ingressos"; com o percentual a definir, "desconto a definir antes da abertura da venda de ingressos") e a **janela de uso** dos cupons (da abertura da venda de ingressos até o fim das vendas) (matriz de UX do comprador, 04/12/2026).
-- Desde o início fica claro que **comprar o kit libera cupons, não ingressos**: "O kit não reserva lugar. Cada uso do cupom compra 1 ingresso Inteira na sessão que você escolher." O ingresso com QR Code só existe depois da compra para uma sessão ([HU-165](HU-165-aplicar-cupons-de-kit-na-compra.md)).
+- Desde o início fica claro que **comprar o kit libera cupons, não ingressos**: o cartão diz "O kit não reserva lugar" e os detalhes completam: "Cada uso do cupom compra 1 ingresso Inteira na sessão que você escolher." O ingresso com QR Code só existe depois da compra para uma sessão ([HU-165](HU-165-aplicar-cupons-de-kit-na-compra.md)).
 - Na venda antecipada, informar antes do pagamento que o kit ajuda a financiar a produção do espetáculo. Mostrar nome, preço e condições do kit, com o aviso de que data e local serão definidos após essa etapa.
-- **Evento sem data e local** (usuário, 10/12/2026): a página mostra "Data e local a definir" e, junto aos kits, "A data e o local serão anunciados depois da venda dos kits. Você recebe um e-mail quando forem definidos." Sem ingresso cadastrado, a economia em reais não aparece; o cartão mostra só os cupons e os percentuais.
+- **Evento sem data e local** (usuário, 10/12/2026): o bloco do evento mostra "Data e local a definir" e os detalhes do kit, "A data e o local serão anunciados depois da venda dos kits. Você recebe um e-mail quando forem definidos." Esse evento não tem página de evento: o link dele leva ao `/VendaKit/` (30/12/2026). Sem ingresso cadastrado, a economia em reais não aparece; o cartão mostra só os cupons e os percentuais.
 - Kit esgotado ou fora do período de venda aparece como tal, por texto.
 - O comprador pode comprar **mais de um kit no mesmo pedido**, até o estoque do kit; recebe os cupons de cada kit (ex.: 2 Kits Expressar = 4 cupons, 2 de 100% com 5 usos e 2 de 20% com 10 usos) (usuário, 04/12/2026).
 - "Comprar kit" leva ao login quando o comprador não está logado e volta ao mesmo kit depois de entrar ([HU-001](../EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md), [HU-002](../EP01-contas-e-permissoes/HU-002-login-e-recuperacao-de-senha.md)).

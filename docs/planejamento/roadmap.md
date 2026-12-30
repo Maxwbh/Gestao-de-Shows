@@ -113,6 +113,8 @@ Também para os dois: uma transição curta ao trocar (deslizar 150–250 ms, s�
 
 **Kit e evento em páginas separadas (usuário, 30/12/2026):** "KIT é uma venda. Evento é outra. Os dois não existem na mesma página." A venda de kits tem página própria (`/e/<evento>/kits/`) e cartão próprio na vitrine; a página do evento não menciona kits; sem data e local, o evento não tem página e o link leva à venda dos kits.
 
+**Venda de kits em `/VendaKit` (usuário, 30/12/2026):** endereço independente do evento, numa página com todos os kits à venda; cada evento é um bloco com as suas imagens, data e local (a página continua dizendo de qual evento são os cupons). `/e/<evento>/kits/` redireciona para o bloco do evento; evento só por link entra com `?evento=<endereço>`. Depois, "a página de venda de kit está poluída de informações": ficaram à vista só nome, preço, economia, cupons, situação e `Comprar kit`; "Como funciona?" e os "Detalhes" de cada kit (uso dos cupons, reserva de lugar, descrição) ficam recolhidos; galeria mais baixa e contato numa linha.
+
 ## Decisões em aberto
 
 São configuração, sem desenvolvimento no produto (usuário, 21/12/2026).

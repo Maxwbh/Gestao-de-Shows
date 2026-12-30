@@ -1612,3 +1612,19 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .kits-evento + .kits-evento { margin-top: 24px; border-top: 1px solid var(--ms-linha); }
 .kits-evento-nome { margin: 0 0 12px; font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; }
 .kits-produtor { max-width: 880px; margin-top: 32px; }
+/* /VendaKit enxuta: galeria mais baixa, cartões lado a lado, detalhes recolhidos. */
+.pagina-kits .galeria-palco .carrossel-trilho img { aspect-ratio: 3 / 1; max-height: 300px; }
+.kits-como summary, .kit-detalhes summary { cursor: pointer; color: var(--ms-acao); font-weight: 600; min-height: 32px; }
+.kits-como .kit-passos { margin: 8px 0; }
+.kits-evento-cabeca { display: grid; gap: 2px; }
+.kits-evento-cabeca .kits-evento-nome { margin: 0; }
+.kits-evento-cabeca p { margin: 0; }
+.kits-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 8px; }
+.pagina-kits .kit-cartao { display: grid; gap: 10px; align-content: start; margin: 0; padding: 20px; }
+.pagina-kits .kit-cartao p { margin: 0; }
+.kit-preco { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.kit-economia { padding: 3px 10px; border-radius: 999px; background: #ECFDF3; color: var(--ms-sucesso); font-weight: 700; font-size: .85rem; }
+.kit-cupons { font-weight: 600; color: var(--ms-tinta); }
+.kit-meta { font-size: .875rem; }
+.kit-detalhes ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: .9rem; color: var(--ms-texto); }
+.kits-contato { margin-top: 32px; }
