@@ -5,7 +5,7 @@
   {% if resultado.detalhe %}<p class="leitura-detalhe">{{ resultado.detalhe }}</p>{% endif %}
   {% if resultado.linhas %}
   <dl class="leitura-linhas">
-    {% for rotulo, valor in resultado.linhas %}<div><dt>{{ rotulo }}</dt><dd>{% if rotulo == "Tipo" and resultado.ingresso %}{% include "portaria/_selo_tipo.html" with entrada=resultado.ingresso.item.tipo_entrada %}{% else %}{{ valor }}{% endif %}</dd></div>{% endfor %}
+    {% for rotulo, valor in resultado.linhas %}<div><dt>{{ rotulo }}</dt><dd>{% if rotulo == "Tipo" and resultado.ingresso %}{% include "_selo_tipo.html" with entrada=resultado.ingresso.item.tipo_entrada %}{% else %}{{ valor }}{% endif %}</dd></div>{% endfor %}
   </dl>
   {% endif %}
   {% if resultado.orientacao %}<p class="leitura-orientacao">{{ resultado.orientacao }}</p>{% endif %}

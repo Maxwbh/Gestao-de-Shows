@@ -1645,7 +1645,7 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .part-resumo-meias .icone { flex: none; width: 16px; height: 16px; margin-top: 2px; color: #B45309; }
 /* ⓘ das regras do cupom ao lado de "Tenho um cupom" (pedido do usuário, 30/12/2026). */
 .cupom-resumo { position: relative; }
-.cupom-resumo .cupom-regra { position: absolute; top: .2em; left: 8.6em; }
+.cupom-resumo .cupom-regra { position: absolute; top: .2em; left: calc(8.6em + 22px); /* 22px: ícone tag do título */ }
 .cupom-resumo:not([open]) .cupom-regra { display: none; }
 .catalogo-icones td:first-child { width: 48px; color: var(--ms-marinho, #0F172A); }
 
@@ -1766,3 +1766,10 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .menu-acoes-itens .icone { width: 16px; height: 16px; margin: 0; flex: none; color: var(--icone-navegacao); }
 .menu-acoes-itens .perigo .icone { color: var(--icone-erro); }
 @media (min-width: 821px) { .menu-acoes-itens { min-width: 250px; } .menu-acoes-itens a, .menu-acoes-itens button { white-space: nowrap; } }
+/* Carrinho com os ícones do padrão. */
+.lista-itens strong .selo-entrada { margin-right: 6px; vertical-align: 1px; }
+.link.com-icone { display: inline-flex; align-items: center; gap: 4px; }
+.link.com-icone .icone, #cupom-titulo .icone { margin: 0; }
+#cupom-titulo .icone { vertical-align: -2px; margin-right: 6px; }
+.estado-vazio { text-align: center; }
+.estado-vazio > .icone { display: block; margin: 4px auto 8px; color: var(--icone-inativo); }

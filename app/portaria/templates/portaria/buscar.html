@@ -4,7 +4,7 @@
 <section class="cartao-secao">
   <h1>{{ escolhido.ingresso.participante_nome }}</h1>
   <dl class="leitura-linhas">
-    <div><dt>Tipo</dt><dd>{% include "portaria/_selo_tipo.html" with entrada=escolhido.ingresso.item.tipo_entrada %}</dd></div>
+    <div><dt>Tipo</dt><dd>{% include "_selo_tipo.html" with entrada=escolhido.ingresso.item.tipo_entrada %}</dd></div>
     <div><dt>Pedido</dt><dd>#{{ escolhido.ingresso.item.pedido.numero }}</dd></div>
     <div><dt>Código</dt><dd>{{ escolhido.ingresso.codigo_curto }}</dd></div>
     <div><dt>Situação</dt><dd>{{ escolhido.situacao }}</dd></div>
@@ -37,7 +37,7 @@
     {% for a in achados %}
     <li><a href="?q={{ termo|urlencode }}&amp;ingresso={{ a.ingresso.pk }}">
       <strong>{{ a.ingresso.participante_nome }}</strong>
-      <small class="apoio">{% include "portaria/_selo_tipo.html" with entrada=a.ingresso.item.tipo_entrada %} · {{ a.email }} · código {{ a.ingresso.codigo_curto }} · pedido #{{ a.ingresso.item.pedido.numero }}{% if a.cpf %} · CPF {{ a.cpf }}{% endif %}</small>
+      <small class="apoio">{% include "_selo_tipo.html" with entrada=a.ingresso.item.tipo_entrada %} · {{ a.email }} · código {{ a.ingresso.codigo_curto }} · pedido #{{ a.ingresso.item.pedido.numero }}{% if a.cpf %} · CPF {{ a.cpf }}{% endif %}</small>
       <small>{{ a.situacao }}</small>
     </a></li>
     {% endfor %}

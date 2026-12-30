@@ -208,3 +208,6 @@ transparente, sem referência a limitação física. Legível de 20 a 24 px.
 | Meus ingressos › Cancelados | "Cancelado · reembolsado" em vermelho | `circle-x` e "Reembolsado" ou "Cancelado" na cor de inativo |
 | Menu ⋮ do ingresso | só texto | `download`, `clipboard-list`, `send`, `wallet` e `circle-x` (Cancelar) |
 | Menu ⋮ dos usuários | só texto | `pencil`, `shield-check`, `calendar`, `key-round`, `user-check`, `history` e `user-x` (Desativar) |
+| Carrinho › linha do ingresso | só o nome | selo da categoria (o mesmo de participantes e portaria) e `trash-2` em Remover |
+| Carrinho › Tenho um cupom | só texto | `tag` |
+| Carrinho vazio | só texto | `shopping-cart` a 40 px, na cor de inativo |
