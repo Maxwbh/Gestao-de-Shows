@@ -1,45 +1,41 @@
-{% load carrinho_extras %}<table class="tabela resumo-pedido">
-  <caption class="oculto">Resumo do pedido</caption>
-  <thead><tr><th scope="col">Ingresso</th><th scope="col" class="valor">Valor</th></tr></thead>
-  <tbody>
-  {% for i in linhas %}
-  <tr>
-    <td>
-      <strong>{% if i.sessao.evento|varios_tipos %}{{ i.tipo_ingresso.nome }} · {% endif %}{{ i.tipo_entrada.nome }}</strong><br>
-      <span class="apoio">{{ i.sessao.evento.nome }} · {{ i.sessao.inicio|date:"d/m/Y H:i" }}</span>
-      {% if i.participante_nome %}<br><span class="apoio">{{ i.participante_nome }}</span>{% endif %}
-      {% for u in i.usos_cupom.all %}{% if u.situacao != "devolvido" %}<br><span class="apoio">Cupom {{ u.cupom.codigo }} −R$ {{ u.valor_desconto|floatformat:"2g" }}</span>{% endif %}{% endfor %}
-      {% if pode_cupom %}
-      <span class="cupom-do-ingresso">
-        {% if i.desconto %}
-        <form method="post">{% csrf_token %}<button class="link" name="acao" value="tirar-do-ingresso-{{ i.pk }}">Remover desconto deste ingresso<span class="oculto"> ({{ i.tipo_entrada.nome }}, {{ forloop.counter }}º)</span></button></form>
-        {% else %}
-        {% if i.sem_cupom %}<br><span class="apoio">Sem cupom: você tirou o desconto deste ingresso</span>{% endif %}
+{% load carrinho_extras icones %}{# Resumo do pedido no Pagamento no padrão do carrinho (pedido do usuário, 30/12/2026): evento uma vez, selo e participante, cupom em linha com ⓧ e + Cupom numa janela. #}
+{% regroup linhas by sessao as grupos %}
+<div class="resumo-pedido">
+  {% for g in grupos %}
+  <p class="resumo-sessao"><strong>{{ g.grouper.evento.nome }}</strong> <span class="apoio">· {{ g.grouper.inicio|date:"d/m/Y H:i" }}</span></p>
+  <ul class="lista-itens itens-carrinho itens-pagamento" aria-label="Ingressos de {{ g.grouper.evento.nome }}">
+    {% for i in g.list %}
+    <li>
+      <strong class="item-nome">{% if i.sessao.evento|varios_tipos %}{{ i.tipo_ingresso.nome }} · {% endif %}{% include "_selo_tipo.html" with entrada=i.tipo_entrada so_selo=True %}{% if i.participante_nome %}<span class="item-participante">{{ i.participante_nome }}</span>{% endif %}</strong>
+      <span class="valor">R$ {{ i.valor_final|floatformat:"2g" }}{% if i.desconto %}<s><span class="oculto">de </span>R$ {{ i.preco_unitario|floatformat:"2g" }}</s>{% endif %}</span>
+      {% for u in i.usos_cupom.all %}{% if u.situacao != "devolvido" %}
+      <div class="item-cupom">
+        {% icone "tag" "icone-14" %}<span class="oculto">Cupom </span><span class="item-cupom-codigo">{{ u.cupom.codigo }}</span>
+        <span class="item-cupom-desconto">−R$ {{ u.valor_desconto|floatformat:"2g" }}</span>
+      </div>
+      {% if pode_cupom %}<form method="post" class="item-cupom-tirar">{% csrf_token %}<button class="botao-icone" name="acao" value="tirar-do-ingresso-{{ i.pk }}" title="Remover o cupom deste ingresso">{% icone "circle-x" "icone-16" %}<span class="oculto">Remover desconto deste ingresso ({{ i.tipo_entrada.nome }}, {{ forloop.parentloop.counter }}º)</span></button></form>{% endif %}
+      {% endif %}{% endfor %}
+      {% if pode_cupom and not i.desconto %}
+      {% if i.sem_cupom or i.sugestoes or i.preco_unitario %}
+      <div class="item-extra">
+        {% if i.sem_cupom %}<span class="apoio">Sem cupom: você tirou o desconto deste ingresso</span>{% endif %}
         {% for codigo_aplicado in i.sugestoes %}
         <form method="post">{% csrf_token %}<input type="hidden" name="codigo-{{ i.pk }}" value="{{ codigo_aplicado }}"><button class="link" name="acao" value="cupom-no-{{ i.pk }}">Usar {{ codigo_aplicado }} neste ingresso<span class="oculto"> ({{ forloop.parentloop.counter }}º)</span></button></form>
         {% endfor %}
-        <details>
-          <summary>Cupom neste ingresso</summary>
-          <form method="post" class="linha-cupom">{% csrf_token %}
-            <label for="codigo-{{ i.pk }}" class="oculto">Código do cupom para este ingresso</label>
-            <input id="codigo-{{ i.pk }}" name="codigo-{{ i.pk }}" autocomplete="off" placeholder="Código do cupom">
-            <button class="botao-secundario" name="acao" value="cupom-no-{{ i.pk }}">Aplicar neste ingresso</button>
-          </form>
-        </details>
-        {% endif %}
-      </span>
+        {% if i.preco_unitario %}{% include "pedidos/_janela_cupom.html" with pk=i.pk entrada=i.tipo_entrada %}{% endif %}
+      </div>
       {% endif %}
-    </td>
-    <td class="valor">{% if i.desconto %}<s>R$ {{ i.preco_unitario|floatformat:"2g" }}</s><br>{% endif %}R$ {{ i.valor_final|floatformat:"2g" }}</td>
-  </tr>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
   {% endfor %}
-  </tbody>
-  <tfoot>
+  <dl class="totais">
     {% if pedido.desconto %}
-    <tr><th scope="row">Subtotal</th><td class="valor">R$ {{ pedido.subtotal|floatformat:"2g" }}</td></tr>
-    <tr><th scope="row">Descontos</th><td class="valor">−R$ {{ pedido.desconto|floatformat:"2g" }}</td></tr>
+    <dt>{{ linhas|length }} ingresso{{ linhas|length|pluralize }}</dt><dd>R$ {{ pedido.subtotal|floatformat:"2g" }}</dd>
+    <dt>Descontos (você economiza)</dt><dd>−R$ {{ pedido.desconto|floatformat:"2g" }}</dd>
     {% endif %}
-    <tr class="total"><th scope="row">Total</th><td class="valor">R$ {{ pedido.total|floatformat:"2g" }}</td></tr>
-    {% if pedido.desconto %}<tr><td colspan="2" class="com-desconto">{{ com_desconto }} de {{ linhas|length }} ingresso{{ linhas|length|pluralize }} com desconto</td></tr>{% endif %}
-  </tfoot>
-</table>
+    <dt class="total">Total</dt><dd class="total">R$ {{ pedido.total|floatformat:"2g" }}</dd>
+  </dl>
+  {% if pedido.desconto %}<p class="com-desconto">{{ com_desconto }} de {{ linhas|length }} ingresso{{ linhas|length|pluralize }} com desconto</p>{% endif %}
+</div>

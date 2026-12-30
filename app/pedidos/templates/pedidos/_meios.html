@@ -1,4 +1,4 @@
-{% comment %}Forma de pagamento (B06, K04): Pix e cartão pelo link do C6 (HU-053, HU-054).
+{% load icones %}{% comment %}Forma de pagamento (B06, K04): Pix e cartão pelo link do C6 (HU-053, HU-054).
 Sem JavaScript tudo aparece e o botão diz "Continuar"; com JS, o botão mostra o total escolhido.{% endcomment %}
 {% if erro_pix == "recusa" %}
   <div class="aviso aviso-error" role="alert"><p><strong>Não foi possível gerar {% if meio_erro == "cartao" %}o link do cartão{% elif meio_erro == "pix_auto" %}o Pix Automático{% else %}o Pix{% endif %}.</strong> Tente de novo ou escolha outro meio; se continuar, fale com a produtora.</p></div>
@@ -12,15 +12,15 @@ Sem JavaScript tudo aparece e o botão diz "Continuar"; com JS, o botão mostra 
     <div class="meios-opcoes">
       {% if pix_disponivel %}
       <label class="meio-opcao"><input type="radio" name="meio" value="pix" {% if meio_escolhido != "cartao" %}checked{% endif %}>
-        <span><strong>Pix</strong><span class="apoio">QR Code ou copia e cola · {{ texto_pix|default:"confirmação logo após o pagamento" }}</span></span></label>
+        <span><strong>{% icone "qr-code" "icone-16" %}Pix</strong><span class="apoio">QR Code ou copia e cola · {{ texto_pix|default:"confirmação logo após o pagamento" }}</span></span></label>
       {% endif %}
       {% if pix_automatico %}
       <label class="meio-opcao"><input type="radio" name="meio" value="pix_auto" {% if meio_escolhido == "pix_auto" %}checked{% endif %}>
-        <span><strong>Pix Automático</strong><span class="apoio">em até {{ pix_automatico_max }}x mensais · a 1ª agora, as outras debitadas no seu banco</span></span></label>
+        <span><strong>{% icone "calendar-sync" "icone-16" %}Pix Automático</strong><span class="apoio">em até {{ pix_automatico_max }}x mensais · a 1ª agora, as outras debitadas no seu banco</span></span></label>
       {% endif %}
       {% if cartao %}
       <label class="meio-opcao"><input type="radio" name="meio" value="cartao" {% if meio_escolhido == "cartao" or not pix_disponivel %}checked{% endif %}>
-        <span><strong>Cartão de crédito</strong><span class="apoio">{{ resumo_cartao }}</span></span></label>
+        <span><strong>{% icone "credit-card" "icone-16" %}Cartão de crédito</strong><span class="apoio">{{ resumo_cartao }}</span></span></label>
       {% endif %}
     </div>
   </fieldset>

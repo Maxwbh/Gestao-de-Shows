@@ -421,7 +421,8 @@ def _escolhas_do_pedido(linhas):
     """Ingressos do pedido ainda sem cupom, para "Escolher os ingressos" (UX-017)."""
     return [{"pk": i.pk, "marcado": not i.sem_cupom,
              "rotulo": f"{n}º · {i.tipo_entrada.nome}" + (f" · {i.participante_nome}" if i.participante_nome else "")}
-            for n, i in enumerate(linhas, 1) if not any(u.situacao != "devolvido" for u in i.usos_cupom.all())]
+            for n, i in enumerate(linhas, 1)
+            if i.preco_unitario and not any(u.situacao != "devolvido" for u in i.usos_cupom.all())]  # R$ 0,00 sem cupom
 
 
 def _sugerir_cupons(pedido, linhas, cupons):

@@ -64,16 +64,7 @@
               <button class="botao-secundario com-icone" name="acao" value="cupom-no-{{ l.item.pk }}" aria-label="Aplicar neste ingresso">{% icone "check" "icone-16" %}Aplicar</button>
             </form>
             {% else %}
-            <button type="button" class="link cupom-do-item" popovertarget="cupom-item-{{ l.item.pk }}">{% icone "plus" "icone-14" %}Cupom<span class="oculto"> neste ingresso</span></button>
-            <div class="janela-cupom" id="cupom-item-{{ l.item.pk }}" popover role="dialog" aria-labelledby="cupom-item-{{ l.item.pk }}-titulo">
-              <p class="janela-cupom-titulo" id="cupom-item-{{ l.item.pk }}-titulo">{% icone "tag" "icone-16" %}Cupom para {{ l.item.tipo_entrada.selo }}</p>
-              <form method="post" class="cupom-campo">{% csrf_token %}
-                <label for="codigo-{{ l.item.pk }}" class="oculto">Código do cupom para este ingresso</label>
-                <input id="codigo-{{ l.item.pk }}" name="codigo-{{ l.item.pk }}" autocomplete="off" placeholder="Código" autofocus>
-                <button class="botao-secundario com-icone" name="acao" value="cupom-no-{{ l.item.pk }}" aria-label="Aplicar neste ingresso">{% icone "check" "icone-16" %}Aplicar</button>
-              </form>
-              <button type="button" class="botao-icone janela-cupom-fechar" popovertarget="cupom-item-{{ l.item.pk }}" popovertargetaction="hide" title="Fechar">{% icone "x" "icone-16" %}<span class="oculto">Fechar</span></button>
-            </div>
+            {% include "pedidos/_janela_cupom.html" with pk=l.item.pk entrada=l.item.tipo_entrada %}
             {% endif %}
             {% endif %}
             {% endif %}

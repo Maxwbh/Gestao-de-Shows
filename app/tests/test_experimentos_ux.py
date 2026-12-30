@@ -68,7 +68,7 @@ class EscolherIngressosNoPagamento(ComCupons):
         self.assertContains(tela, "Escolher os ingressos")
         r = self.client.post(url, {"acao": "cupom", "codigo": "ALUNOS20", "escolher": "1", "itens": [itens[2].pk]}, follow=True)
         self.assertContains(r, "Cupom ALUNOS20 aplicado a 1 ingresso. Agora 1 de 3 ingressos com desconto · total R$ 224,00.")
-        self.assertContains(r, "Cupom ALUNOS20 −R$")  # na linha do ingresso; o resumo não repete
+        self.assertContains(r, '<span class="item-cupom-codigo">ALUNOS20</span>')  # na linha do ingresso; o resumo não repete
         pedido.refresh_from_db()
         self.assertEqual(pedido.total, 224)
         r = self.client.post(url, {"acao": "cupom", "codigo": "ALUNOS20", "escolher": "1"}, follow=True)

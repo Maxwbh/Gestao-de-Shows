@@ -10,11 +10,13 @@
     {% include "pedidos/_resumo.html" %}
     {% if pode_cupom %}
     <section class="cupom-pagamento" aria-labelledby="cupom-titulo">
-      <div class="rotulo-campo"><h3 id="cupom-titulo">Tenho um cupom</h3>{% ajuda "ajuda-cupom" "Cupom" %}Um cupom por ingresso. O mesmo código vale em vários ingressos, até o saldo de usos.{% if escolhas|length > 1 %} Para usar só em alguns, escolha os ingressos antes de aplicar.{% endif %}{% endajuda %}</div>
-      <form method="post" class="linha-cupom">{% csrf_token %}
+      <div class="rotulo-campo"><h3 id="cupom-titulo">{% icone "tag" "icone-16" %}Tenho um cupom</h3>{% ajuda "ajuda-cupom" "Cupom" %}Um cupom por ingresso. O mesmo código vale em vários ingressos, até o saldo de usos.{% if escolhas|length > 1 %} Para usar só em alguns, escolha os ingressos antes de aplicar.{% endif %}{% endajuda %}</div>
+      <form method="post" class="cupom-form">{% csrf_token %}
+        <div class="cupom-campo">
         <label for="codigo" class="oculto">Código do cupom</label>
-        <input id="codigo" name="codigo" autocomplete="off" placeholder="Código do cupom">
+        <input id="codigo" name="codigo" autocomplete="off" placeholder="Código">
         <button class="botao-secundario com-icone" name="acao" value="cupom" data-aplicar-cupom aria-label="Aplicar a todos os ingressos elegíveis">{% icone "check" "icone-16" %}<span data-rotulo>Aplicar</span></button>
+        </div>
         {% include "pedidos/_escolher_ingressos.html" %}
       </form>
       {# O cupom de cada ingresso já aparece no resumo acima; aqui não se repete (pedido do usuário, 30/12/2026). #}

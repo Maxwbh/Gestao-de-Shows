@@ -127,8 +127,13 @@ class CupomDeKitNaCompra(ComKitAVenda):
         self.participantes(pedido, **{"aceite-politicas": "1"})
         r = self.client.get(reverse("pedidos:pagamento", args=[pedido.numero]))
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, f"Cupom {cem.codigo}")
+        self.assertContains(r, f'<span class="item-cupom-codigo">{cem.codigo}</span>')
         self.assertNotContains(r, f"Usar {cem.codigo} neste ingresso")
+        # Pagamento no padrão do carrinho (30/12/2026): selo, + Cupom numa janela e ⓧ na linha do cupom.
+        meia_no_pedido = pedido.itens.get(tipo="ingresso", tipo_entrada__eh_meia_entrada=True)
+        self.assertContains(r, f'popovertarget="cupom-item-{meia_no_pedido.pk}"')
+        self.assertContains(r, 'title="Remover o cupom deste ingresso"')
+        self.assertContains(r, 'placeholder="Código"')
 
     def test_linha_do_carrinho_com_cupom_e_meia(self):
         """Carrinho (pedido do usuário, 30/12/2026): cupom numa linha com ⓧ, lixeira só com ícone, ⓘ da meia no Resumo
