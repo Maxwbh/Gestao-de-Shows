@@ -1758,3 +1758,6 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .ingresso-aviso-meia { display: flex; gap: 8px; align-items: flex-start; justify-content: center; text-align: left; }
 .ingresso-aviso-meia .icone { flex: none; margin-top: 3px; color: var(--icone-pendente); }
 .seta .icone { width: 24px; height: 24px; margin: 0; }
+.selo-inativo { background: #F1F5F9; color: var(--icone-inativo); }
+.selo.com-icone { display: inline-flex; align-items: center; gap: 4px; }
+.selo.com-icone .icone { margin: 0; }

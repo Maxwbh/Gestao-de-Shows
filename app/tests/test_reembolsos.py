@@ -83,7 +83,7 @@ class CancelarNoArrependimento(ComPedidoPago):
         self.assertContains(tela, "1 ingresso disponível")
         self.assertContains(tela, 'Cancelados <span class="contagem">1</span>')
         tela = self.client.get(reverse("pedidos:meus_ingressos") + "?aba=cancelados")
-        self.assertContains(tela, "Cancelado · reembolsado", count=1)
+        self.assertContains(tela, "Reembolsado</span>", count=1)
         self.assertNotContains(tela, "Cancelar ingresso")
         self.assertNotContains(tela, "Abrir ingresso")
         tela = self.client.get(reverse("pedidos:pedido", args=[self.pedido.numero]))

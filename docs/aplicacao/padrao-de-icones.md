@@ -202,3 +202,4 @@ transparente, sem referência a limitação física. Legível de 20 a 24 px.
 | Portaria: linha Tipo e busca | só o nome | selo da categoria e o nome, se diferente |
 | Ingresso e galeria: anterior e próximo | caracteres ‹ › | `chevron-left`, `chevron-right` (com tooltip) |
 | Ingresso: Baixar PDF e aviso da meia | sem ícone | `download` e `circle-alert` |
+| Meus ingressos › Cancelados | "Cancelado · reembolsado" em vermelho | `circle-x` e "Reembolsado" ou "Cancelado" na cor de inativo |

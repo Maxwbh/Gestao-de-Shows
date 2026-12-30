@@ -7,8 +7,9 @@
   </div>
   <span class="selo-entrada com-icone{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" title="{{ i.tipo_entrada.nome }}">{% if i.tipo_entrada.icone %}{% icone i.tipo_entrada.icone "icone-14" %}{% endif %}{{ i.tipo_entrada.selo }}</span>
   <div class="carteira-acoes">
-    {% if i.situacao == "reembolsado" %}<span class="selo selo-cancelado">Cancelado · reembolsado</span>
-    {% elif ing.situacao == "cancelado" %}<span class="selo selo-cancelado">Cancelado</span>
+    {# Na aba Cancelados a situação já está no contexto: só o que muda, em cor de inativo (padrão de ícones). #}
+    {% if i.situacao == "reembolsado" %}<span class="selo selo-inativo com-icone">{% icone "circle-x" "icone-14" %}Reembolsado</span>
+    {% elif ing.situacao == "cancelado" %}<span class="selo selo-inativo com-icone">{% icone "circle-x" "icone-14" %}Cancelado</span>
     {% elif ing.situacao == "disponivel" or ing.situacao == "usado" %}
       {% if ing.situacao == "usado" %}<span class="selo">Usado</span>{% endif %}
       {% if i.em_reembolso %}<span class="selo selo-participante-aguardando">Cancelamento em análise</span>{% endif %}
