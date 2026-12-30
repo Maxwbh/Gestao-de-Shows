@@ -192,6 +192,7 @@ class Pagar(ComKitAVenda):
         self.assertEqual((r.status_code, r["HX-Redirect"]), (204, url))
         tela = self.client.get(url)
         self.assertContains(tela, f"Kit pago! Pedido #{pedido.numero}")
+        self.assertContains(tela, 'class="com-icone situacao-ok"')  # situação do cupom com ícone, igual a Meus kits
         self.assertContains(tela, "Ver meus cupons")
         cupons = Cupom.objects.filter(kit_vendido__pedido=pedido)
         self.assertEqual(cupons.count(), 4)
@@ -242,6 +243,7 @@ class Pagar(ComKitAVenda):
         Pedido.objects.filter(pk=pedido.pk).update(pagamento_expira_em=timezone.now() - timedelta(seconds=1))
         r = self.client.get(url)
         self.assertContains(r, "O prazo do kit terminou")
+        self.assertContains(r, "Comprar de novo")
         self.assertContains(r, "Comprar de novo")
         self.kit.refresh_from_db()
         self.assertEqual(self.kit.ocupados, 0)

@@ -29,7 +29,7 @@
       <td class="cupom-codigo" data-rotulo="Cupom">{{ x.cupom.codigo }}</td>
       <td data-rotulo="Desconto">{{ x.desconto }}</td>
       <td data-rotulo="Usos">{{ x.usos }}</td>
-      <td data-rotulo="Situação">{% if x.situacao == "Disponível" %}<span class="com-icone situacao-ok">{% icone "circle-check" "icone-14" %}{{ x.situacao }}</span>{% elif x.situacao == "Esgotado" or x.situacao == "Cancelado" or x.situacao == "Expirado" %}<span class="com-icone situacao-fim">{% icone "circle-x" "icone-14" %}{{ x.situacao }}</span>{% elif x.situacao == "Suspenso" or x.situacao == "Pausado" %}<span class="com-icone situacao-alerta">{% icone "circle-alert" "icone-14" %}{{ x.situacao }}</span>{% else %}{{ x.situacao }}{% endif %}</td>
+      <td data-rotulo="Situação">{% include "kits/_situacao_cupom.html" %}</td>
       <td class="cupom-acao">{% if x.usar %}<a class="botao-secundario com-icone" href="{% url 'pagina_evento' k.evento.slug %}?cupom={{ x.cupom.codigo|urlencode }}">{% icone "tag" "icone-16" %}Usar cupom</a>{% endif %}</td>
     </tr>
     {% endfor %}

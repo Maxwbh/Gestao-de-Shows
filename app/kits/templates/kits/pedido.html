@@ -12,13 +12,13 @@
   <p>Pagamento de R$ {{ pedido.total|floatformat:"2g" }} recebido. Enviamos os cupons para {{ pedido.comprador.email }}.</p>
   {% endif %}
   {% for k in kits %}
-  <h2>{{ k.kit.nome }}</h2>
+  <h2 class="com-icone">{% icone "package" %}{{ k.kit.nome }}</h2>
   <ul class="lista-simples">
-    {% for x in k.cupons %}<li><span class="cupom-codigo">{{ x.cupom.codigo }}</span> · {{ x.desconto }} · {{ x.usos }} · {{ x.situacao }}</li>{% endfor %}
+    {% for x in k.cupons %}<li><span class="cupom-codigo">{{ x.cupom.codigo }}</span> · {{ x.desconto }} · {{ x.usos }} · {% include "kits/_situacao_cupom.html" %}</li>{% endfor %}
   </ul>
   {% endfor %}
   <p class="apoio">O kit não reserva lugar: cada uso do cupom compra 1 ingresso Inteira na sessão que você escolher.</p>
-  <p><a class="botao" href="{% url 'pedidos:meus_kits' %}">Ver meus cupons</a></p>
+  <p><a class="botao com-icone" href="{% url 'pedidos:meus_kits' %}">{% icone "tag" "icone-16" %}Ver meus cupons</a></p>
 </section>
 {% elif pedido.situacao == "reservado" or pedido.situacao == "aguardando" %}
 <h1>Pagamento do kit</h1>
@@ -53,23 +53,23 @@
 {% else %}
 <section class="cartao estreito">
   {% if pedido.situacao == "expirado" %}
-  <h1>O prazo do kit terminou</h1>
+  <h1>{% icone "clock" "icone-titulo" %}O prazo do kit terminou</h1>
   <p>O prazo do pedido #{{ pedido.numero }} terminou sem a confirmação do pagamento e o kit voltou para a venda.</p>
-  {% if evento %}<p><a class="botao" href="{% url 'pagina_kits' evento.slug %}">Comprar de novo</a></p>{% endif %}
+  {% if evento %}<p><a class="botao com-icone" href="{% url 'pagina_kits' evento.slug %}">{% icone "package" "icone-16" %}Comprar de novo</a></p>{% endif %}
   {% elif pedido.situacao == "pago_apos_expirar" %}
-  <h1>Pagamento recebido após o prazo</h1>
+  <h1>{% icone "clock" "icone-titulo" %}Pagamento recebido após o prazo</h1>
   <div hx-get="{% url 'pedidos:kit_pedido' pedido.numero %}" hx-trigger="every 5s" hx-select="main" hx-target="main" hx-swap="outerHTML"></div>
   <p>O pagamento{% if pedido.meio_pagamento == "cartao" %} no cartão{% elif pedido.meio_pagamento == "pix_auto" %} da 1ª parcela do Pix Automático{% else %} Pix{% endif %} do pedido #{{ pedido.numero }} chegou depois do prazo. Estamos conferindo se ainda há kits: havendo, a compra é concluída e os cupons chegam por e-mail; se não houver, o valor é devolvido. Você recebe o resultado por e-mail.</p>
   {% elif sem_lugar %}
   <h1>Pedido #{{ pedido.numero }}</h1>
   <p>Não foi possível concluir a compra: o pagamento chegou depois do prazo e não havia mais kits.</p>
-  <p><a class="botao" href="{{ sem_lugar.voltar }}">Ver kits à venda</a></p>
+  <p><a class="botao com-icone" href="{{ sem_lugar.voltar }}">{% icone "package" "icone-16" %}Ver kits à venda</a></p>
   {% include "pedidos/_sem_lugar.html" %}
   {% else %}
   <h1>Pedido #{{ pedido.numero }}</h1>
   <p>Este pedido foi {{ pedido.get_situacao_display|lower }}.</p>
   {% endif %}
-  <p><a href="{% url 'inicio' %}">Ver eventos</a></p>
+  <p><a class="com-icone" href="{% url 'inicio' %}">{% icone "calendar" "icone-16" %}Ver eventos</a></p>
 </section>
 {% endif %}
 {% endblock %}
