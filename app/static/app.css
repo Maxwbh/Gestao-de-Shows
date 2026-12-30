@@ -173,11 +173,19 @@ details summary { cursor: pointer; min-height: 44px; display: flex; align-items:
 .resumo-lateral { position: sticky; top: 16px; display: grid; gap: 10px; }
 .botao-largo { width: 100%; justify-content: center; }
 .subtotal-grupo { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--ms-linha); }
-.alerta-dialogo { width: min(92vw, 420px); padding: 20px; border: 0; border-top: 6px solid var(--ms-erro); border-radius: 14px; color: var(--ms-texto); }
+.alerta-dialogo { position: relative; width: min(92vw, 420px); padding: 24px 20px 20px; border: 0; border-radius: 16px; color: var(--ms-texto); }
 .alerta-dialogo::backdrop { background: #09152A8C; }
-.alerta-dialogo h2 { margin: 0 0 8px; font-size: 1.15rem; }
-.alerta-dialogo form { margin-top: 16px; display: flex; justify-content: flex-end; }
-.alerta-dialogo .botao { min-width: 96px; text-align: center; justify-content: center; }
+.alerta-dialogo h2 { margin: 8px 0; font-size: 1.2rem; padding-right: 32px; }
+.alerta-dialogo p { margin: 8px 0; }
+.alerta-icone { color: #D97706; display: block; }
+.alerta-fechar { position: absolute; top: 8px; right: 8px; margin: 0; }
+.alerta-fechar .link { min-width: 44px; font-size: 1.6rem; line-height: 1; color: var(--ms-apoio); }
+.alerta-dialogo form:last-of-type:not(.alerta-fechar) { margin-top: 16px; }
+.alerta-dialogo form:not(.alerta-fechar) .botao { width: 100%; justify-content: center; text-align: center; font-weight: 650; }
+.selo-devolucao { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; font-weight: 600; }
+.selo-ponto { width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
+.selo-concluido { background: #ECFDF3; color: var(--ms-sucesso); }
+.selo-processando, .selo-banco { background: #EFF6FF; color: #1D4ED8; }
 .lista-itens, .lista-ingressos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .lista-itens li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--ms-linha); }
 .valor { text-align: right; white-space: nowrap; }

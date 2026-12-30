@@ -1,19 +1,31 @@
-{# Pix pago depois do prazo, sem lugar para refazer a compra: popup com OK. #}
+{# Pagamento depois do prazo, sem lugar para refazer a compra: popup com a ação no botão (revisão de UX). #}
 {% load static %}
 <dialog class="alerta-dialogo" open role="alertdialog" aria-labelledby="sem-lugar-titulo" aria-describedby="sem-lugar-texto">
-  <h2 id="sem-lugar-titulo">Não foi possível concluir a compra</h2>
-  <div id="sem-lugar-texto">
-    <p>O pagamento de {{ sem_lugar.valor }} chegou depois do prazo e {{ sem_lugar.motivo|lower }}</p>
-    <p>{% if sem_lugar.devolvido %}O valor já foi devolvido {{ sem_lugar.como }}.{% elif sem_lugar.no_banco %}A produtora vai devolver o valor {{ sem_lugar.como }}.{% else %}O valor está sendo devolvido {{ sem_lugar.como }}.{% endif %}</p>
-    {% if sem_lugar.kit %}<p>Veja os kits que ainda estão à venda.</p>
-    {% elif not sem_lugar.cabem %}<p>{% if sem_lugar.pedidos == 1 %}Este ingresso não tem lugar agora.{% else %}Nenhum dos {{ sem_lugar.pedidos }} ingressos tem lugar agora.{% endif %} Veja os eventos à venda.</p>
-    {% elif sem_lugar.cabem < sem_lugar.pedidos %}<p>Agora há lugar para <strong>{{ sem_lugar.cabem }} de {{ sem_lugar.pedidos }}</strong> ingressos. Os {{ sem_lugar.cabem }} voltam ao carrinho com os preços de agora.</p>
-    {% else %}<p>Os ingressos voltam ao carrinho com os preços de agora.</p>{% endif %}
-  </div>
-  {% if sem_lugar.kit or not sem_lugar.cabem %}
-  <form method="get" action="{% if sem_lugar.kit %}{{ sem_lugar.voltar }}{% else %}{% url 'inicio' %}{% endif %}"><button class="botao" autofocus>OK</button></form>
+  <form method="dialog" class="alerta-fechar"><button class="link" aria-label="Fechar">&times;</button></form>
+  <svg class="alerta-icone" aria-hidden="true" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+  {% if not sem_lugar.kit and not sem_lugar.cabem %}
+  <h2 id="sem-lugar-titulo">Ingressos indisponíveis</h2>
   {% else %}
-  <form method="post" action="{% url 'pedidos:pedido' pedido.numero %}">{% csrf_token %}<button class="botao" name="acao" value="refazer" autofocus>OK</button></form>
+  <h2 id="sem-lugar-titulo">Não foi possível concluir sua compra</h2>
+  {% endif %}
+  <div id="sem-lugar-texto">
+    {% if sem_lugar.kit or not sem_lugar.cabem %}
+    <p>O pagamento foi recebido após o término da reserva e {{ sem_lugar.motivo_curto }}.</p>
+    {% else %}
+    <p>O pagamento foi recebido após o término da reserva.</p>
+    {% endif %}
+    <p class="selo-devolucao selo-{{ sem_lugar.estado }}"><span class="selo-ponto" aria-hidden="true"></span>{{ sem_lugar.devolucao }}</p>
+    {% if not sem_lugar.kit and sem_lugar.cabem %}
+    <p>{% if sem_lugar.cabem < sem_lugar.pedidos %}Ainda estão disponíveis <strong>{{ sem_lugar.cabem }} dos {{ sem_lugar.pedidos }}</strong> ingressos solicitados.{% elif sem_lugar.pedidos == 1 %}O ingresso solicitado ainda está disponível.{% else %}Os {{ sem_lugar.pedidos }} ingressos solicitados ainda estão disponíveis.{% endif %}</p>
+    <p class="apoio">Você poderá conferir os preços atualizados antes de realizar uma nova compra.</p>
+    {% endif %}
+  </div>
+  {% if sem_lugar.kit %}
+  <form method="get" action="{{ sem_lugar.voltar }}"><button class="botao" autofocus>Ver kits disponíveis</button></form>
+  {% elif not sem_lugar.cabem %}
+  <form method="get" action="{% url 'inicio' %}"><button class="botao" autofocus>Ver outros eventos</button></form>
+  {% else %}
+  <form method="post" action="{% url 'pedidos:pedido' pedido.numero %}">{% csrf_token %}<button class="botao" name="acao" value="refazer" autofocus>Ir ao carrinho com {{ sem_lugar.cabem }} ingresso{{ sem_lugar.cabem|pluralize }}</button></form>
   {% endif %}
 </dialog>
 <script src="{% static 'alerta.js' %}" defer></script>

@@ -53,9 +53,11 @@ class PagoDepoisDoPrazo(Comprador):
         for url in (reverse("pedidos:pedido", args=[pedido.numero]), reverse("pedidos:pagamento", args=[pedido.numero])):
             tela = self.client.get(url)
             self.assertContains(tela, 'role="alertdialog"')  # popup com OK
-            self.assertContains(tela, "Não foi possível concluir a compra")
-            self.assertContains(tela, "chegou depois do prazo e os lugares da sessão acabaram.")
-            self.assertContains(tela, "devolvido no Pix que pagou o pedido")
+            self.assertContains(tela, "Ingressos indisponíveis")
+            self.assertContains(tela, "O pagamento foi recebido após o término da reserva e a sessão está esgotada.")
+            self.assertContains(tela, "devolvidos via Pix")
+            self.assertContains(tela, "Ver outros eventos</button>")
+            self.assertContains(tela, 'aria-label="Fechar"')
 
     def test_varredura_resolve_o_que_ficou_para_tras_uma_vez_so(self):
         pedido, cobranca = self.expirado_com_pix()
@@ -73,8 +75,7 @@ class PagoDepoisDoPrazo(Comprador):
         Sessao.objects.filter(pk=self.sessao.pk).update(ocupados=el.capacidade)
         self.pagar(cobranca)
         tela = self.client.get(reverse("pedidos:pedido", args=[pedido.numero]))
-        self.assertContains(tela, "Este ingresso não tem lugar agora.")
-        self.assertContains(tela, '<form method="get" action="/"><button class="botao" autofocus>OK</button></form>')
+        self.assertContains(tela, '<form method="get" action="/"><button class="botao" autofocus>Ver outros eventos</button></form>')
         self.assertNotContains(tela, 'value="refazer"')
         resposta = self.client.post(reverse("pedidos:pedido", args=[pedido.numero]), {"acao": "refazer"})
         self.assertRedirects(resposta, reverse("inicio"), fetch_redirect_response=False)
@@ -91,8 +92,9 @@ class PagoDepoisDoPrazo(Comprador):
         self.pagar(Cobranca.objects.get(pedido=pedido))
         self.assertEqual(Pedido.objects.get(pk=pedido.pk).situacao, Pedido.Situacao.REEMBOLSADO)
         tela = self.client.get(reverse("pedidos:pedido", args=[pedido.numero]))
-        self.assertContains(tela, "Agora há lugar para <strong>2 de 3</strong> ingressos.")
-        self.assertContains(tela, 'value="refazer" autofocus>OK</button>')
+        self.assertContains(tela, "Ainda estão disponíveis <strong>2 dos 3</strong> ingressos solicitados.")
+        self.assertContains(tela, "Não foi possível concluir sua compra")
+        self.assertContains(tela, 'value="refazer" autofocus>Ir ao carrinho com 2 ingressos</button>')
         resposta = self.client.post(reverse("pedidos:pedido", args=[pedido.numero]), {"acao": "refazer"}, follow=True)
         self.assertRedirects(resposta, reverse("pedidos:carrinho"))
         self.assertContains(resposta, "Subtotal deste evento")

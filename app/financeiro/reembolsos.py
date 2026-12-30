@@ -285,25 +285,43 @@ def pago_sem_lugar(pedido, motivo, agora, api=None):
     return r
 
 
+# Por que não deu para refazer a compra, no fim da frase "O pagamento foi recebido após o término da reserva e …".
+_MOTIVO_CURTO = {
+    "Os lugares da sessão acabaram.": "a sessão está esgotada",
+    "A sessão já começou.": "a sessão já começou",
+    "Este tipo de ingresso esgotou na sessão.": "este tipo de ingresso esgotou",
+    "O cupom usado no pedido não tem mais usos.": "o cupom usado não tem mais usos",
+    "Os kits esgotaram.": "o kit solicitado está indisponível",
+}
+
+
 def sem_lugar(pedido):
-    """Alerta da tela do pedido: o Pix chegou depois do prazo e não havia mais lugar (valor devolvido)."""
+    """Popup da tela do pedido: o pagamento chegou depois do prazo e não havia mais lugar (valor devolvido).
+
+    ``estado`` da devolução: concluido (verde), processando (azul) ou banco (cartão, feita pela produtora, azul).
+    Ingressos: ``cabem`` dos ``pedidos`` ainda têm lugar hoje e voltam ao carrinho no botão.
+    """
+    from django.urls import reverse
+
     r = Reembolso.objects.filter(pedido=pedido, origem=Reembolso.Origem.PAGO_APOS_EXPIRAR).order_by("-pk").first()
     if r is None:
         return None
-    devolvido = r.situacao == S.CONCLUIDO
-    como = {"pix": "no Pix que pagou o pedido", "cartao": "no cartão usado na compra"}.get(meio(pedido), "pelo mesmo meio de pagamento")
-    from django.urls import reverse
-
-    saida = {"valor": brl(r.valor), "motivo": r.motivo, "devolvido": devolvido, "como": como,
-             "no_banco": r.situacao == S.FAZER_NO_BANCO, "kit": pedido.tipo == Pedido.Tipo.KITS}
-    if not saida["kit"]:
+    via = {"pix": "via Pix", "cartao": "no cartão"}.get(meio(pedido), "pelo mesmo meio de pagamento")
+    estado = {S.CONCLUIDO: "concluido", S.FAZER_NO_BANCO: "banco"}.get(r.situacao, "processando")
+    devolucao = {"concluido": f"{brl(r.valor)} devolvidos {via}",
+                 "processando": f"{brl(r.valor)} em devolução {via}",
+                 "banco": f"{brl(r.valor)} serão devolvidos {via} pela produtora"}[estado]
+    saida = {"valor": brl(r.valor), "estado": estado, "devolucao": devolucao, "kit": pedido.tipo == Pedido.Tipo.KITS,
+             "motivo_curto": _MOTIVO_CURTO.get(r.motivo, "não há mais lugar")}
+    if saida["kit"]:
+        item = pedido.itens.filter(tipo="kit").select_related("kit__evento").first()
+        saida["voltar"] = (reverse("pagina_evento", args=[item.kit.evento.slug]) + "#kits") if item else reverse("inicio")
+        saida["motivo_curto"] = "o kit solicitado está indisponível"
+    else:
         from pedidos.compra import cabem_agora
 
         saida["pedidos"] = pedido.itens.filter(tipo="ingresso").count()
         saida["cabem"] = len(cabem_agora(pedido))
-    else:
-        item = pedido.itens.filter(tipo="kit").select_related("kit__evento").first()
-        saida["voltar"] = (reverse("pagina_evento", args=[item.kit.evento.slug]) + "#kits") if item else reverse("inicio")
     return saida
 
 
