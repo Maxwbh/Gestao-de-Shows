@@ -1441,7 +1441,7 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 /* Copiar: o botão confirma com um sinal. */
 @keyframes ms-pulso { 50% { transform: scale(.96); } }
 [data-copiar].copiado { animation: ms-pulso var(--ms-duracao-media) var(--ms-curva); }
-[data-copiar].copiado::before { content: "✓"; margin-right: 6px; }
+[data-copiar].copiado:not(.com-icone)::before { content: "✓"; margin-right: 6px; }
 
 /* Botão em processamento: não aceita outro clique e mostra um giro discreto. */
 @keyframes ms-girar { to { transform: rotate(360deg); } }
@@ -1854,3 +1854,15 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .meio-opcao strong .icone { margin: 0; color: var(--icone-navegacao); }
 .resumo-pedido .totais, .resumo-pedido .com-desconto { padding-right: 52px; }
 @media (max-width: 820px) { .resumo-pedido .totais, .resumo-pedido .com-desconto { padding-right: 56px; } }
+/* Pix com ícones (pedido do usuário, 30/12/2026): título com ícone, Copiar com copy → check, Atualizar só ícone. */
+h2.com-icone { display: flex; align-items: center; gap: 8px; }
+h2.com-icone .icone { margin: 0; width: 24px; height: 24px; color: var(--icone-navegacao); }
+.pix-botoes { flex-wrap: nowrap; align-items: center; }
+.pix-botoes [data-copiar] { flex: 1 1 auto; justify-content: center; }
+.botao.com-icone { display: inline-flex; align-items: center; gap: 6px; }
+.botao.com-icone .icone { margin: 0; }
+[data-copiar] .icone-copiado, [data-copiar].copiado-ok .icone-copiar { display: none; }
+[data-copiar].copiado-ok .icone-copiado { display: inline-block; }
+.pix-botoes .botao-icone { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.qr-pix svg { margin: 12px auto; }
+.pix-botoes .botao-secundario.botao-icone { border: 1px solid var(--ms-linha); background: #fff; border-radius: 10px; color: var(--ms-tinta); }

@@ -502,6 +502,8 @@ class PagarComPix(Comprador):
         self.assertContains(tela, "Aguardando pagamento")
         self.assertContains(tela, "QR Code do Pix")
         self.assertContains(tela, "Copiar código Pix")
+        self.assertContains(tela, "icone-copiado")  # copy vira check ao copiar (30/12/2026)
+        self.assertContains(tela, 'title="Atualizar a situação do pagamento"')
         self.assertContains(tela, cobranca.pix_copia_e_cola)
         self.assertNotContains(tela, "Simular pagamento")
 

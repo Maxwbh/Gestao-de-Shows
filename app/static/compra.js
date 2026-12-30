@@ -18,7 +18,10 @@
     campo.select();
     (navigator.clipboard ? navigator.clipboard.writeText(campo.value) : Promise.reject()).catch(function () {
       document.execCommand("copy");
-    }).finally(function () { botao.textContent = "Código copiado"; });
+    }).finally(function () {
+      (botao.querySelector("[data-rotulo]") || botao).textContent = "Código copiado";
+      botao.classList.add("copiado-ok");
+    });
   });
 })();
 

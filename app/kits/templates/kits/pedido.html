@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static icones %}
 {% block titulo %}Kit — pedido #{{ pedido.numero }}{% endblock %}
 {% block conteudo %}
 {% if pedido.situacao == "confirmado" %}
@@ -35,10 +35,10 @@
   <section class="cartao pagar" aria-labelledby="pagar-titulo">
     {% if pedido.situacao == "aguardando" and cobranca %}
       {% if cobranca.meio == "cartao" %}
-      <h2 id="pagar-titulo">Cartão de crédito</h2>
+      <h2 id="pagar-titulo" class="com-icone">{% icone "credit-card" %}Cartão de crédito</h2>
       {% include "pedidos/_cartao.html" %}
       {% else %}
-      <h2 id="pagar-titulo">{% if cobranca.meio == "pix_auto" %}Pix Automático · 1ª parcela{% else %}Pix{% endif %}</h2>
+      <h2 id="pagar-titulo" class="com-icone">{% if cobranca.meio == "pix_auto" %}{% icone "calendar-sync" %}{% else %}{% icone "qr-code" %}{% endif %}{% if cobranca.meio == "pix_auto" %}Pix Automático · 1ª parcela{% else %}Pix{% endif %}</h2>
       {% if texto_recorrencia %}<p class="apoio parcelamento">{{ texto_recorrencia }}. Ao pagar, o app do seu banco pede a autorização das próximas parcelas.</p>{% endif %}
       {% include "pedidos/_pix.html" %}
       {% endif %}

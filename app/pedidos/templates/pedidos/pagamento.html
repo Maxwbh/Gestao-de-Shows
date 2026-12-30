@@ -37,10 +37,10 @@
       </form>
     {% elif pedido.situacao == "aguardando" and cobranca %}
       {% if cobranca.meio == "cartao" %}
-      <h2 id="pagar-titulo">Cartão de crédito</h2>
+      <h2 id="pagar-titulo" class="com-icone">{% icone "credit-card" %}Cartão de crédito</h2>
       {% include "pedidos/_cartao.html" %}
       {% else %}
-      <h2 id="pagar-titulo">Pix</h2>
+      <h2 id="pagar-titulo" class="com-icone">{% icone "qr-code" %}Pix</h2>
       {% include "pedidos/_pix.html" %}
       {% endif %}
     {% else %}
