@@ -19,7 +19,7 @@
 <ul class="vitrine">
   {% for e in kits %}
   <li class="cartao cartao-kit">
-    <a href="{% url 'pagina_kits' e.slug %}">
+    <a href="{% url 'venda_kits' %}#kits-{{ e.slug }}">
       {% if e.capa %}<img src="{{ e.capa.arquivo.url }}" alt="{{ e.capa.texto_alternativo }}">{% endif %}
       <p class="vitrine-tipo">{% include "icones/gift.html" %}Kit</p>
       <h2>{{ e.nome }}</h2>

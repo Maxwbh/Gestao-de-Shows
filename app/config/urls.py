@@ -3,6 +3,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 from comum import views
 from configuracoes import views_venda
@@ -46,6 +47,8 @@ urlpatterns = [
     path("incentivo/", include("incentivo.urls_publicas")),
     path("e/<slug:slug>/", eventos.pagina, name="pagina_evento"),
     path("e/<slug:slug>/kits/", eventos.pagina_kits, name="pagina_kits"),
+    path("VendaKit/", eventos.venda_kits, name="venda_kits"),
+    path("vendakit/", RedirectView.as_view(pattern_name="venda_kits", permanent=True)),
     path("", include("pedidos.urls")),
     path("pagamentos/aviso/pix/", pagamentos.aviso_pix, name="aviso_pix"),
     path("suporte/", admin.site.urls),

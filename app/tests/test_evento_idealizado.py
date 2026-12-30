@@ -138,8 +138,8 @@ class TelasDoEventoIdealizado(ComEventoIdealizado):
         Evento.objects.filter(pk=com_data.pk).update(status=Evento.Status.PUBLICADO, publicado_em=AGORA)
         # Sem data e local, o evento não tem página: o link leva à venda dos kits (usuário, 30/12/2026).
         self.assertRedirects(self.client.get(reverse("pagina_evento", args=[self.e.slug])),
-                             reverse("pagina_kits", args=[self.e.slug]))
-        pagina = self.client.get(reverse("pagina_kits", args=[self.e.slug]))
+                             f"/VendaKit/#kits-{self.e.slug}", fetch_redirect_response=False)
+        pagina = self.client.get(reverse("venda_kits"))
         self.assertContains(pagina, "Data e local a definir")
         self.assertContains(pagina, "A data e o local serão anunciados depois da venda dos kits.")
         self.assertContains(self.client.get(reverse("eventos:lista")), "Data e local a definir")

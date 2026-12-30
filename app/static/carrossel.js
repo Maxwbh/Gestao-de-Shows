@@ -80,7 +80,7 @@
       var b = ev.target.closest("[data-ir]");
       if (b) { ir(atual + Number(b.dataset.ir), true); return; }
       var a = ev.target.closest("a[href^='#foto-']");
-      if (a) { ev.preventDefault(); ir(Number(a.getAttribute("href").slice(6)) - 1, true); }
+      if (a) { ev.preventDefault(); ir(Number(a.getAttribute("href").split("-").pop()) - 1, true); }
     });
     raiz.addEventListener("keydown", function (ev) {
       if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;

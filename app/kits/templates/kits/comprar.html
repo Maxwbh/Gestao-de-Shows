@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block titulo %}Comprar {{ c.kit.nome }} — {{ evento.nome }}{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'pagina_kits' evento.slug %}">← Kits · {{ evento.nome }}</a></p>
+<p><a href="{% url 'pagina_kits' evento.slug %}">← Venda de kits</a></p>
 <section class="cartao estreito" aria-labelledby="comprar-titulo">
   <h1 id="comprar-titulo">Comprar {{ c.kit.nome }}</h1>
   <p>{{ c.cupons }}, por kit. Cada kit gera códigos novos, só seus. <strong>Você recebe cupons, não ingressos.</strong></p>

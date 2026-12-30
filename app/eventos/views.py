@@ -1119,31 +1119,12 @@ def previa(request, pk):
 
 @exige("eventos")
 def previa_kits(request, pk):
-    """Prévia da página dos kits, só para a equipe, sem compra."""
+    """Prévia do bloco do evento na venda de kits, só para a equipe, sem compra."""
     evento = _evento(request, pk)
-    contexto = _pagina(request, evento, previa=True)
-    _so_kits(contexto)
-    contexto["link_previa"] = request.build_absolute_uri(reverse("eventos:previa_kits", args=[evento.pk]))
-    return render(request, "kits/pagina.html", contexto)
-
-
-def _publicado(slug):
-    St = Evento.Status
-    return get_object_or_404(Evento, slug=slug, publicado_em__isnull=False,
-                             status__in=[St.PUBLICADO, St.VENDAS_ENCERRADAS, St.REALIZADO, St.CANCELADO])
-
-
-def pagina_kits(request, slug):
-    """Página pública da venda de kits do evento (30/12/2026): galeria, como funciona e os kits.
-
-    O kit é uma venda e o ingresso é outra; as duas não aparecem na mesma página (usuário, 30/12/2026)."""
-    evento = _publicado(slug)
-    contexto = _pagina(request, evento, previa=False)
-    if not contexto["kits"]:
-        raise Http404("Este evento não tem kits.")
-    _so_kits(contexto)
-    if evento.status != Evento.Status.PUBLICADO:
-        contexto["situacao_evento"] = AVISO_STATUS[evento.status]
+    grupo = _grupo_kits(request, evento, previa=True)
+    contexto = {**grupo, "grupos": [grupo], "previa": True, "celular": request.GET.get("modo") == "celular",
+                "produtora": grupo["produtora"],
+                "link_previa": request.build_absolute_uri(reverse("eventos:previa_kits", args=[evento.pk]))}
     return render(request, "kits/pagina.html", contexto)
 
 
@@ -1153,6 +1134,58 @@ AVISO_STATUS = {
     Evento.Status.CANCELADO: ("Este evento foi cancelado. Quem comprou recebe o reembolso pelo mesmo meio de pagamento, "
                               "sem precisar pedir, e um e-mail com os detalhes."),
 }
+
+
+def _publicado(slug):
+    St = Evento.Status
+    return get_object_or_404(Evento, slug=slug, publicado_em__isnull=False,
+                             status__in=[St.PUBLICADO, St.VENDAS_ENCERRADAS, St.REALIZADO, St.CANCELADO])
+
+
+def _grupo_kits(request, evento, previa):
+    """Bloco de um evento na venda de kits: galeria, data, local e os kits dele."""
+    contexto = _pagina(request, evento, previa=previa)
+    _so_kits(contexto)
+    if not previa and evento.status != Evento.Status.PUBLICADO:
+        contexto["situacao_evento"] = AVISO_STATUS[evento.status]
+    return contexto
+
+
+def venda_kits(request):
+    """/VendaKit: a venda de kits num endereço só dela, independente do evento (usuário, 30/12/2026).
+
+    Uma página com todos os kits; cada evento é um bloco com as suas imagens, data e local. O kit é uma venda e
+    o ingresso é outra: as duas não aparecem na mesma página."""
+    from kits import compra as kits_compra
+
+    agora = timezone.now()
+    from django.db.models import Q
+
+    # Evento só por link (HU-148): fica fora da lista, mas entra quando o link traz ?evento=<endereço>.
+    so_link = request.GET.get("evento", "").strip()[:200]
+    eventos = Evento.objects.filter(Q(visibilidade=Evento.Visibilidade.PUBLICO) | Q(slug=so_link),
+                                    status=Evento.Status.PUBLICADO, publicado_em__isnull=False).order_by("publicado_em", "pk")
+    grupos = [_grupo_kits(request, e, previa=False) for e in eventos if kits_compra.cartoes(e, agora)]
+    from configuracoes.models import Produtora
+
+    return render(request, "kits/pagina.html", {"grupos": grupos, "produtora": Produtora.objects.first()})
+
+
+def _link_kits(evento):
+    base = reverse("venda_kits")
+    if evento.visibilidade != Evento.Visibilidade.PUBLICO:
+        base += "?" + urlencode({"evento": evento.slug})
+    return f"{base}#kits-{evento.slug}"
+
+
+def pagina_kits(request, slug):
+    """Endereço antigo da venda de kits do evento: leva ao bloco dele no /VendaKit (links já enviados)."""
+    from kits import compra as kits_compra
+
+    evento = _publicado(slug)
+    if not kits_compra.cartoes(evento, timezone.now()):
+        raise Http404("Este evento não tem kits.")
+    return redirect(_link_kits(evento))
 
 
 def pagina(request, slug):
@@ -1169,7 +1202,7 @@ def pagina(request, slug):
         from kits import compra as kits_compra
 
         if kits_compra.cartoes(evento, timezone.now()):
-            return redirect("pagina_kits", slug=evento.slug)
+            return redirect(_link_kits(evento))
         raise Http404("Evento sem sessões.")
     contexto = _pagina(request, evento, previa=False)
     _so_ingressos(contexto)
