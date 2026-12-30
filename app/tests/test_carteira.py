@@ -71,6 +71,7 @@ class Carteira(Pago):
     def test_abas_e_contagens(self):
         tela = self.client.get(reverse("pedidos:meus_ingressos") + "?aba=cancelados")
         self.assertContains(tela, "Nenhum ingresso cancelado.")
+        self.assertContains(tela, "estado-vazio")  # quadro com ícone, como o carrinho vazio (30/12/2026)
         self.assertContains(tela, 'aria-current="page">Cancelados')
         tela = self.client.get(reverse("pedidos:meus_ingressos") + "?aba=qualquer")
         self.assertContains(tela, 'aria-current="page">Próximos <span class="contagem">4</span>')

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static icones %}
 {% block titulo %}Meus ingressos — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {# Carteira de ingressos (revisão do usuário, 30/12/2026): abrir o ingresso em um toque e pouca rolagem. #}
@@ -40,10 +40,10 @@
 
 {% for g in sessoes %}{% include "pedidos/_sessao_ingressos.html" with aberta=forloop.first %}
 {% empty %}
-<section class="cartao carteira-vazia">
-  {% if aba == "proximos" %}<p>Você não tem ingressos para as próximas sessões.</p><p><a class="botao" href="{% url 'inicio' %}">Ver eventos</a></p>
-  {% elif aba == "historico" %}<p>Nenhuma sessão passada com ingresso.</p>
-  {% else %}<p>Nenhum ingresso cancelado.</p>{% endif %}
+<section class="cartao carteira-vazia estado-vazio">
+  {% if aba == "proximos" %}{% icone "ticket" "icone-40" %}<p>Você não tem ingressos para as próximas sessões.</p><p><a class="botao" href="{% url 'inicio' %}">Ver eventos</a></p>
+  {% elif aba == "historico" %}{% icone "history" "icone-40" %}<p>Nenhuma sessão passada com ingresso.</p>
+  {% else %}{% icone "circle-x" "icone-40" %}<p>Nenhum ingresso cancelado.</p>{% endif %}
 </section>
 {% endfor %}
 </div>

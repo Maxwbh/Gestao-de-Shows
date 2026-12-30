@@ -13,7 +13,7 @@
     {% elif ing.situacao == "disponivel" or ing.situacao == "usado" %}
       {% if ing.situacao == "usado" %}<span class="selo">Usado</span>{% endif %}
       {% if i.em_reembolso %}<span class="selo selo-participante-aguardando">Cancelamento em análise</span>{% endif %}
-      <a class="botao botao-compacto" href="{% url 'pedidos:ingresso' ing.codigo_curto %}">Abrir ingresso<span class="oculto"> de {{ i.participante_nome }}</span></a>
+      <a class="botao botao-compacto com-icone" href="{% url 'pedidos:ingresso' ing.codigo_curto %}">{% icone "qr-code" "icone-16" %}Abrir ingresso<span class="oculto"> de {{ i.participante_nome }}</span></a>
     {% else %}<span class="selo">Emitindo ingresso</span>{% endif %}
     {% if ing or not i.de_outro %}
     <details class="menu-acoes" data-menu data-menu-acoes>
