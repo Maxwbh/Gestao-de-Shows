@@ -1741,7 +1741,7 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .menu-topo .icone { width: 18px; height: 18px; color: var(--icone-navegacao); }
 .botao .icone, .botao-secundario .icone, .menu-acoes-itens .icone, td .icone { width: 16px; height: 16px; }
 .selo-entrada.com-icone .icone { width: 14px; height: 14px; }
-.menu-acoes > summary .icone { width: 20px; height: 20px; }
+.menu-acoes > summary:not(.botao-secundario) .icone { width: 20px; height: 20px; }
 @media (max-width: 820px) { .menu-acoes > summary { min-width: 44px; min-height: 44px; } }
 .icone.icone-60 { stroke-width: 1.5; }
 .cronometro .icone { vertical-align: -3px; margin: 0 4px 0 0; }
@@ -1751,3 +1751,10 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .leitura-titulo .icone { stroke-width: 2.25; }
 .leitura .selo-entrada { background: rgba(255, 255, 255, .92); color: #0B1533; margin-right: 6px; }
 .leitura-meia .selo-entrada { background: #FFFFFF; border: 1px solid #F3D19C; }
+.ingresso-nav .botao-secundario { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; }
+.ingresso-nav .icone { width: 20px; height: 20px; margin: 0; }
+.botao.com-icone { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.botao.com-icone .icone { margin: 0; color: currentColor; }
+.ingresso-aviso-meia { display: flex; gap: 8px; align-items: flex-start; justify-content: center; text-align: left; }
+.ingresso-aviso-meia .icone { flex: none; margin-top: 3px; color: var(--icone-pendente); }
+.seta .icone { width: 24px; height: 24px; margin: 0; }
