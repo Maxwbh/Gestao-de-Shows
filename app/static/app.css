@@ -1867,3 +1867,12 @@ h2.com-icone .icone { margin: 0; width: 24px; height: 24px; color: var(--icone-n
 .qr-pix svg { margin: 12px auto; }
 .pix-botoes .botao-secundario.botao-icone { border: 1px solid var(--ms-linha); background: #fff; border-radius: 10px; color: var(--ms-tinta); }
 .pix-botoes a.botao { flex: 1 1 auto; justify-content: center; }
+/* Pedido confirmado com ícones (pedido do usuário, 30/12/2026). */
+h1 .icone-titulo { width: 1.1em; height: 1.1em; margin: 0 10px 0 0; vertical-align: -.18em; animation: ms-surgir var(--ms-duracao-media) var(--ms-curva); }
+.icone-ok { color: var(--ms-sucesso); }
+.botao-secundario.com-icone, a.botao.com-icone, .link.com-icone, summary.com-icone { display: inline-flex; align-items: center; gap: 6px; }
+.com-icone > .icone { margin: 0; }
+details.comprovante > summary.com-icone { display: flex; }
+.lista-ingressos .pessoa-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lista-ingressos .acoes-pessoa { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; }
+.lista-ingressos .acoes-pessoa .link-corrigir { text-decoration: none; }

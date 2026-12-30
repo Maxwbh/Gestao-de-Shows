@@ -523,6 +523,8 @@ class PagarComPix(Comprador):
         # A mensagem segue a situação real: aqui os 3 ainda estão em emissão.
         self.assertContains(tela, "Os 3 ingressos estão sendo emitidos.")
         self.assertContains(tela, "Ver meus ingressos")
+        self.assertContains(tela, "icone-titulo icone-ok")  # circle-check do padrão no título (30/12/2026)
+        self.assertNotContains(tela, "sinal-ok")
         # Com parte emitida, a tela diz quantos estão prontos; com todos, que estão prontos.
         ingressos = list(Ingresso.objects.filter(item__pedido=pedido).order_by("pk"))
         Ingresso.objects.filter(pk=ingressos[0].pk).update(situacao="disponivel")

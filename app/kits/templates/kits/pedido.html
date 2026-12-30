@@ -4,7 +4,7 @@
 {% block conteudo %}
 {% if pedido.situacao == "confirmado" %}
 <section class="cartao" aria-labelledby="pedido-titulo">
-  <h1 id="pedido-titulo"><span class="sinal-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Kit pago! Pedido #{{ pedido.numero }}</h1>
+  <h1 id="pedido-titulo">{% icone "circle-check" "icone-titulo icone-ok" %}Kit pago! Pedido #{{ pedido.numero }}</h1>
   {% if parcelamento %}
   <p>1ª parcela do Pix Automático recebida. Enviamos os cupons para {{ pedido.comprador.email }}.</p>
   <p class="apoio parcelamento">{{ parcelamento.texto }}. O banco debita as próximas parcelas no vencimento; parcela não paga suspende os cupons ainda sem uso até o pagamento.</p>

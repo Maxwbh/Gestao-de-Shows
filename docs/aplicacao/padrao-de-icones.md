@@ -217,6 +217,7 @@ transparente, sem referência a limitação física. Legível de 20 a 24 px.
 | Pagamento › forma de pagamento | só texto | `qr-code` Pix, `calendar-sync` Pix Automático, `credit-card` Cartão de crédito |
 | Pix › tela do QR Code | sem ícones; "✓" de texto ao copiar; Atualizar com texto quebrando a linha | título com `qr-code` (Cartão: `credit-card`; Pix Automático do kit: `calendar-sync`); `copy` + "Copiar código Pix" vira `check` + "Código copiado"; Atualizar só com `refresh-cw` (title); QR Code centralizado |
 | Cartão › link do banco | "Ir para o pagamento no C6" e Atualizar quebrando linha; selo sem o ponto; parcela sem juros repetida embaixo da lista | `external-link` + "Pagar no C6" (na volta: "Abrir o C6 de novo"); Atualizar só com `refresh-cw`; selo "Aguardando pagamento" com o ponto, como no Pix; o detalhe da parcela só aparece com acréscimo |
+| Pedido confirmado | ✓ do título desenhado à mão (aparecia como círculo cheio); botões só com texto; tipo com o nome completo; Corrigir sublinhado e Reenviar sem | título com `circle-check` verde (também no kit pago); `ticket` Ver meus ingressos, `receipt` Comprovante, `qr-code` Abrir ingresso, `download` Baixar PDF, `send` Reenviar e `pencil` Corrigir no mesmo estilo; selo do tipo ao lado do nome |
 | Carrinho › meia-entrada | ⓘ em cada linha e "Cupom neste ingresso" | um só ⓘ no Resumo, com o documento de cada tipo |
 | Carrinho › Tenho um cupom | só texto | `tag` |
 | Carrinho vazio | só texto | `shopping-cart` a 40 px, na cor de inativo |

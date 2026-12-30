@@ -22,6 +22,7 @@ CATALOGO = [
         ("qr-code", "Apresentar ingresso; Pix (forma de pagamento)", "scan-line", ""),
         ("refresh-cw", "Atualizar a situação (Pix)", "rotate-cw", "Botão só com ícone, com title"),
         ("external-link", "Ir para o site do banco (cartão)", "arrow-right", "Link que sai do Gestão de Shows"),
+        ("receipt", "Comprovante do pagamento", "file-text", ""),
         ("credit-card", "Cartão de crédito", "wallet", ""),
         ("calendar-sync", "Pix Automático (parcelas mensais)", "repeat", ""),
         ("calendar-plus", "Adicionar à agenda", "calendar", ""),
