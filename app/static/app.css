@@ -225,6 +225,8 @@ fieldset.participante legend { font-weight: 700; color: var(--ms-tinta); padding
 .ingresso-dados dd { margin: 0; }
 .selo-cancelado { background: #FDECEC; color: var(--ms-erro); }
 .lista-ingressos .linha-botoes { margin-top: 6px; }
+.ingressos-cancelados { margin-top: 12px; border-top: 1px solid var(--borda, #E2E8F0); padding-top: 8px; }
+.ingressos-cancelados > summary { cursor: pointer; color: #475569; font-size: .9em; }
 @media (max-width: 720px) {
   .compra-grade { grid-template-columns: 1fr; }
   .resumo-lateral { position: static; }

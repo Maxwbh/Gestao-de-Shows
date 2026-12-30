@@ -79,6 +79,13 @@ class CancelarNoArrependimento(ComPedidoPago):
         tela = self.client.get(reverse("pedidos:meus_ingressos"))
         self.assertContains(tela, "Cancelado · reembolsado")
         self.assertContains(tela, "Cancelar ingresso", count=1)
+        # O cancelado vai para o fim, recolhido; a contagem fala dos que valem (teste como comprador, 30/12/2026).
+        html = tela.content.decode()
+        self.assertContains(tela, "1 ingresso · 1 cancelado")
+        self.assertContains(tela, "Ingressos cancelados (1)")
+        self.assertLess(html.index("Cancelar ingresso"), html.index("Ingressos cancelados (1)"))
+        self.assertLess(html.index("Ingressos cancelados (1)"), html.index("Cancelado · reembolsado"))
+        self.assertNotIn("· Confirmado", html)  # o selo Disponível já diz
         tela = self.client.get(reverse("pedidos:pedido", args=[self.pedido.numero]))
         self.assertContains(tela, "Parte dos ingressos deste pedido foi cancelada")
         acoes = set(RegistroAuditoria.objects.filter(objeto_tipo="reembolso").values_list("acao", flat=True))

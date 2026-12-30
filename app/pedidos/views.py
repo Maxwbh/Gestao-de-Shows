@@ -610,8 +610,16 @@ def meus_ingressos(request):
     passadas = sorted((g for g in grupos.values() if g["sessao"].inicio < agora), key=lambda g: g["sessao"].inicio, reverse=True)
     for g in futuras + passadas:
         g["itens"].sort(key=lambda i: (i.pedido.criado_em, i.pk))
+        g["ativos"] = [i for i in g["itens"] if not _cancelado(i)]
+        g["cancelados"] = [i for i in g["itens"] if _cancelado(i)]
     return render(request, "pedidos/meus_ingressos.html", {"andamento": andamento, "futuras": futuras, "passadas": passadas,
                                                           "confirmar_email": pessoas.aguardando_confirmacao(request.user)})
+
+
+def _cancelado(linha):
+    """Ingresso que não vale mais: reembolsado ou cancelado."""
+    ing = getattr(linha, "ingresso", None)
+    return linha.situacao == "reembolsado" or (ing is not None and ing.situacao == "cancelado")
 
 
 def _ingresso(request, codigo):
