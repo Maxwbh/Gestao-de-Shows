@@ -66,7 +66,7 @@ class Catalogo(SimpleTestCase):
             Template('{% load icones %}{% icone "store" %}').render(Context())
 
     def test_sem_emoji_nos_templates(self):
-        emoji = re.compile("[\U0001F000-\U0001FAFF]")  # ✓ e ✕ tipográficos das etapas ficam
+        emoji = re.compile("[\u2300-\u23FF\u2600-\u26FF\u2B00-\u2BFF\U0001F000-\U0001FAFF\uFE0F]")  # ✓ e ✕ das etapas ficam
         achados = [str(p.relative_to(RAIZ)) for p in _templates() if emoji.search(p.read_text(encoding="utf-8"))]
         self.assertEqual(achados, [])
 

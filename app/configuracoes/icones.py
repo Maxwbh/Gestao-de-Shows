@@ -81,6 +81,7 @@ CATALOGO = [
         ("circle-alert", "Atenção (documento da meia, falta algo)", "", "#B45309"),
         ("triangle-alert", "Alerta importante", "", "#B91C1C ou #B45309"),
         ("circle-x", "Cancelado", "", "#64748B"),
+        ("wifi-off", "Sem conexão (portaria)", "", "#B91C1C"),
     ]),
 ]
 

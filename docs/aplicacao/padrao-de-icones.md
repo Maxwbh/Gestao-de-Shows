@@ -148,6 +148,7 @@ As classes `icone-14`, `icone-16`, `icone-18` e `icone-40` ajustam o tamanho qua
 | `circle-alert` | Atenção (documento da meia, falta algo) | — | #B45309 |
 | `triangle-alert` | Alerta importante | — | #B91C1C ou #B45309 |
 | `circle-x` | Cancelado | — | #64748B |
+| `wifi-off` | Sem conexão (portaria) | — | #B91C1C |
 
 ## Tipo de entrada: a categoria decide
 
@@ -193,3 +194,5 @@ transparente, sem referência a limitação física. Legível de 20 a 24 px.
 | Inteira | `ticket` | sem ícone |
 | Menu ⋮ e ajuda ⓘ | desenho próprio | `ellipsis-vertical` e `circle-help` |
 | Adicionar à agenda | `calendar` | `calendar-plus` |
+| Reserva no checkout | caractere ⏱ | `clock` |
+| Portaria sem conexão | caractere ⌁ | `wifi-off` |

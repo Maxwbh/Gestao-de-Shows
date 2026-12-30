@@ -1,4 +1,4 @@
-{% extends "portaria/base.html" %}
+{% extends "portaria/base.html" %}{% load icones %}
 {% load static %}
 {% block conteudo %}
 {% include "portaria/_resultado.html" %}
@@ -27,7 +27,7 @@
   </div>
   <section class="leitura leitura-sem-conexao" data-sem-conexao hidden role="alert">
     <p class="leitura-selo">Sem conexão · nada registrado</p>
-    <p class="leitura-titulo"><span aria-hidden="true">⌁</span> Sem conexão</p>
+    <p class="leitura-titulo">{% icone "wifi-off" %} Sem conexão</p>
     <p class="leitura-detalhe">Entrada não confirmada.</p>
     <p class="leitura-orientacao">Não libere a entrada. Tente de novo; se a conexão não voltar, chame o responsável.
       Se a leitura chegou a ser enviada, <a href="{% url 'portaria:consultar' evento.pk chave %}">consulte o resultado</a> antes de ler de novo.</p>
