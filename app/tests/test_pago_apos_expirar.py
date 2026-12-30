@@ -7,7 +7,7 @@ from eventos.models import EventoLocal, Sessao
 from financeiro.models import Reembolso
 from pagamentos.models import Cobranca
 from pagamentos.servicos import expirar_pedido, processar_aviso, resolver_pendentes
-from pedidos.models import Ingresso, Pedido
+from pedidos.models import Carrinho, Ingresso, Pedido
 from tests.test_compra import Comprador
 
 
@@ -52,8 +52,8 @@ class PagoDepoisDoPrazo(Comprador):
         self.assertFalse([m for m in mail.outbox if "Não foi possível" in m.subject])
         for url in (reverse("pedidos:pedido", args=[pedido.numero]), reverse("pedidos:pagamento", args=[pedido.numero])):
             tela = self.client.get(url)
-            self.assertContains(tela, 'role="alert"')
-            self.assertContains(tela, "Não foi possível concluir a compra.")
+            self.assertContains(tela, 'role="alertdialog"')  # popup com OK
+            self.assertContains(tela, "Não foi possível concluir a compra")
             self.assertContains(tela, "chegou depois do prazo e os lugares da sessão acabaram.")
             self.assertContains(tela, "devolvido no Pix que pagou o pedido")
 
@@ -66,3 +66,37 @@ class PagoDepoisDoPrazo(Comprador):
         self.assertEqual(resolver_pendentes(), 0)
         self.assertEqual(Pedido.objects.get(pk=pedido.pk).situacao, Pedido.Situacao.CONFIRMADO)
         self.assertEqual(self.ocupados(), 1)
+
+    def test_sem_nenhum_lugar_o_ok_leva_aos_eventos(self):
+        pedido, cobranca = self.expirado_com_pix()
+        el = EventoLocal.objects.get(pk=self.sessao.evento_local_id)
+        Sessao.objects.filter(pk=self.sessao.pk).update(ocupados=el.capacidade)
+        self.pagar(cobranca)
+        tela = self.client.get(reverse("pedidos:pedido", args=[pedido.numero]))
+        self.assertContains(tela, "Este ingresso não tem lugar agora.")
+        self.assertContains(tela, '<form method="get" action="/"><button class="botao" autofocus>OK</button></form>')
+        self.assertNotContains(tela, 'value="refazer"')
+        resposta = self.client.post(reverse("pedidos:pedido", args=[pedido.numero]), {"acao": "refazer"})
+        self.assertRedirects(resposta, reverse("inicio"), fetch_redirect_response=False)
+        self.assertFalse(Carrinho.objects.filter(usuario=self.u, itens__isnull=False).exists())
+
+    def test_so_volta_ao_carrinho_o_que_tem_lugar_hoje(self):
+        """Pedido de 3 pago depois do prazo, só 2 lugares agora: o pedido é devolvido e 2 voltam ao carrinho."""
+        pedido = self.ate_pagamento(3, 0)
+        self.client.post(reverse("pedidos:pagamento", args=[pedido.numero]), {"acao": "pix"})
+        Pedido.objects.filter(pk=pedido.pk).update(pagamento_expira_em=timezone.now())
+        expirar_pedido(pedido.pk, timezone.now())
+        el = EventoLocal.objects.get(pk=self.sessao.evento_local_id)
+        Sessao.objects.filter(pk=self.sessao.pk).update(ocupados=el.capacidade - 2)
+        self.pagar(Cobranca.objects.get(pedido=pedido))
+        self.assertEqual(Pedido.objects.get(pk=pedido.pk).situacao, Pedido.Situacao.REEMBOLSADO)
+        tela = self.client.get(reverse("pedidos:pedido", args=[pedido.numero]))
+        self.assertContains(tela, "Agora há lugar para <strong>2 de 3</strong> ingressos.")
+        self.assertContains(tela, 'value="refazer" autofocus>OK</button>')
+        resposta = self.client.post(reverse("pedidos:pedido", args=[pedido.numero]), {"acao": "refazer"}, follow=True)
+        self.assertRedirects(resposta, reverse("pedidos:carrinho"))
+        self.assertContains(resposta, "Subtotal deste evento")
+        self.assertEqual(Carrinho.objects.get(usuario=self.u).itens.count(), 2)
+        self.assertContains(resposta, "2 de 3 ingressos voltaram ao carrinho")
+        self.client.post(reverse("pedidos:pedido", args=[pedido.numero]), {"acao": "refazer"})  # OK de novo não duplica
+        self.assertEqual(Carrinho.objects.get(usuario=self.u).itens.count(), 2)

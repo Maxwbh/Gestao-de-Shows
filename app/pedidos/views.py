@@ -452,7 +452,16 @@ def pedido(request, numero):
     """B07: compra confirmada, ou a situação do pedido (HU-056, HU-120)."""
     p = _pedido(request, numero)
     if request.method == "POST" and request.POST.get("acao") == "refazer":
-        if compra.refazer(p):
+        if p.situacao == Pedido.Situacao.REEMBOLSADO:
+            total, cabem = p.itens.filter(tipo="ingresso").count(), len(compra.cabem_agora(p))
+            if compra.refazer(p):
+                messages.success(request, f"{cabem} de {total} ingressos voltaram ao carrinho com os preços de agora: "
+                                          "só há esses lugares. Confira e continue." if cabem < total
+                                 else "Os ingressos voltaram ao carrinho com os preços de agora. Confira e continue.")
+            else:
+                messages.info(request, "Nenhum ingresso deste pedido tem lugar agora.")
+                return redirect("inicio")
+        elif compra.refazer(p):
             messages.success(request, "Os ingressos voltaram ao carrinho. Confira e continue.")
         return redirect("pedidos:carrinho")
     acao = request.POST.get("acao", "") if request.method == "POST" else ""

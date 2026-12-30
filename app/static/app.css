@@ -172,6 +172,12 @@ details summary { cursor: pointer; min-height: 44px; display: flex; align-items:
 .compra-grade > div { display: grid; gap: 16px; min-width: 0; }
 .resumo-lateral { position: sticky; top: 16px; display: grid; gap: 10px; }
 .botao-largo { width: 100%; justify-content: center; }
+.subtotal-grupo { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--ms-linha); }
+.alerta-dialogo { width: min(92vw, 420px); padding: 20px; border: 0; border-top: 6px solid var(--ms-erro); border-radius: 14px; color: var(--ms-texto); }
+.alerta-dialogo::backdrop { background: #09152A8C; }
+.alerta-dialogo h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.alerta-dialogo form { margin-top: 16px; display: flex; justify-content: flex-end; }
+.alerta-dialogo .botao { min-width: 96px; text-align: center; justify-content: center; }
 .lista-itens, .lista-ingressos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .lista-itens li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--ms-linha); }
 .valor { text-align: right; white-space: nowrap; }

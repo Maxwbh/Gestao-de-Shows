@@ -99,16 +99,46 @@ def continuar(usuario, carrinho, agora):
             raise NaoPodeContinuar(f"{erro}. Confira o novo total antes de continuar.") from None
 
 
-def devolver_ao_carrinho(pedido):
+def devolver_ao_carrinho(pedido, itens=None):
     """Os ingressos do pedido voltam ao carrinho da conta, com os cupons (desistência ou reserva vencida)."""
     carrinho, _ = Carrinho.objects.get_or_create(usuario=pedido.comprador)
     usos = {u.item_id: u.cupom.codigo for u in pedido.usos_cupom.select_related("cupom")}
     ItemCarrinho.objects.bulk_create([
         ItemCarrinho(carrinho=carrinho, sessao_id=i.sessao_id, tipo_ingresso_id=i.tipo_ingresso_id,
                      tipo_entrada_id=i.tipo_entrada_id, codigo_cupom=usos.get(i.pk, ""), sem_cupom=i.sem_cupom)
-        for i in pedido.itens.filter(tipo="ingresso").order_by("pk")
+        for i in (itens if itens is not None else pedido.itens.filter(tipo="ingresso").order_by("pk"))
     ])
     return carrinho
+
+
+def cabem_agora(pedido, agora=None):
+    """Ingressos do pedido que ainda têm lugar hoje (na sessão e no limite do tipo), na ordem do pedido.
+
+    Ex.: pedido de 10 pago depois do prazo e só 9 lugares livres: volta a lista com 9.
+    """
+    from eventos.models import Sessao
+    from ingressos.models import EstoqueSessao
+
+    agora = agora or timezone.now()
+    itens = list(pedido.itens.filter(tipo="ingresso").select_related("tipo_ingresso").order_by("pk"))
+    sessoes = {s.pk: s for s in Sessao.objects.filter(pk__in={i.sessao_id for i in itens}).select_related("evento_local")}
+    livres = {pk: (max(s.evento_local.capacidade - s.ocupados, 0) if s.ativa and s.inicio > agora else 0)
+              for pk, s in sessoes.items()}
+    por_tipo, cabem = {}, []
+    for i in itens:
+        chave = (i.sessao_id, i.tipo_ingresso_id)
+        if chave not in por_tipo:
+            limite = i.tipo_ingresso.quantidade_por_sessao
+            ocupados = EstoqueSessao.objects.filter(tipo_ingresso_id=i.tipo_ingresso_id, sessao_id=i.sessao_id) \
+                .values_list("ocupados", flat=True).first() or 0
+            por_tipo[chave] = None if limite is None else max(limite - ocupados, 0)
+        if livres[i.sessao_id] <= 0 or por_tipo[chave] == 0:
+            continue
+        cabem.append(i)
+        livres[i.sessao_id] -= 1
+        if por_tipo[chave] is not None:
+            por_tipo[chave] -= 1
+    return cabem
 
 
 def voltar(pedido, api=None):
@@ -128,8 +158,13 @@ def atualizar(pedido, agora, api=None):
 
 
 def refazer(pedido):
-    """Reserva vencida: os mesmos ingressos voltam ao carrinho para tentar de novo."""
-    if pedido.situacao != Pedido.Situacao.EXPIRADO or pedido.itens.filter(tipo="ingresso").count() == 0:
+    """Reserva vencida (ou paga depois do prazo e devolvida, sem lugar): os mesmos ingressos voltam
+    ao carrinho para tentar de novo, com os preços e os lugares de agora."""
+    if pedido.itens.filter(tipo="ingresso").count() == 0:
+        return None
+    if pedido.situacao != Pedido.Situacao.EXPIRADO and not (
+            pedido.situacao == Pedido.Situacao.REEMBOLSADO
+            and pedido.reembolsos.filter(origem="pago_apos_expirar").exists()):
         return None
     with transaction.atomic():
         carrinho, _ = Carrinho.objects.get_or_create(usuario=pedido.comprador)
@@ -138,6 +173,13 @@ def refazer(pedido):
         chave = ("sessao_id", "tipo_ingresso_id", "tipo_entrada_id")
         no_carrinho = Counter(carrinho.itens.values_list(*chave))
         do_pedido = Counter(pedido.itens.filter(tipo="ingresso").values_list(*chave))
+        if pedido.situacao == Pedido.Situacao.REEMBOLSADO:
+            # Pago depois do prazo e devolvido: volta só o que tem lugar hoje (10 pedidos, 9 lugares: 9).
+            itens = cabem_agora(pedido)
+            do_pedido = Counter((i.sessao_id, i.tipo_ingresso_id, i.tipo_entrada_id) for i in itens)
+            if not itens or all(no_carrinho[k] >= n for k, n in do_pedido.items()):
+                return carrinho if itens else None
+            return devolver_ao_carrinho(pedido, itens)
         if all(no_carrinho[k] >= n for k, n in do_pedido.items()):
             return carrinho
         return devolver_ao_carrinho(pedido)

@@ -292,8 +292,19 @@ def sem_lugar(pedido):
         return None
     devolvido = r.situacao == S.CONCLUIDO
     como = {"pix": "no Pix que pagou o pedido", "cartao": "no cartão usado na compra"}.get(meio(pedido), "pelo mesmo meio de pagamento")
-    return {"valor": brl(r.valor), "motivo": r.motivo, "devolvido": devolvido, "como": como,
-            "no_banco": r.situacao == S.FAZER_NO_BANCO}
+    from django.urls import reverse
+
+    saida = {"valor": brl(r.valor), "motivo": r.motivo, "devolvido": devolvido, "como": como,
+             "no_banco": r.situacao == S.FAZER_NO_BANCO, "kit": pedido.tipo == Pedido.Tipo.KITS}
+    if not saida["kit"]:
+        from pedidos.compra import cabem_agora
+
+        saida["pedidos"] = pedido.itens.filter(tipo="ingresso").count()
+        saida["cabem"] = len(cabem_agora(pedido))
+    else:
+        item = pedido.itens.filter(tipo="kit").select_related("kit__evento").first()
+        saida["voltar"] = (reverse("pagina_evento", args=[item.kit.evento.slug]) + "#kits") if item else reverse("inicio")
+    return saida
 
 
 def _travar(reembolso_id, situacoes):

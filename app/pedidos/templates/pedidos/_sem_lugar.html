@@ -1,6 +1,19 @@
-{# Pix pago depois do prazo, sem lugar para refazer a compra: alerta na tela do pedido. #}
-<div class="aviso aviso-error" role="alert">
-  <p><strong>Não foi possível concluir a compra.</strong></p>
-  <p>O pagamento de {{ sem_lugar.valor }} chegou depois do prazo e {{ sem_lugar.motivo|lower }}</p>
-  <p>{% if sem_lugar.devolvido %}O valor já foi devolvido {{ sem_lugar.como }}.{% elif sem_lugar.no_banco %}A produtora vai devolver o valor {{ sem_lugar.como }}.{% else %}O valor está sendo devolvido {{ sem_lugar.como }}.{% endif %}</p>
-</div>
+{# Pix pago depois do prazo, sem lugar para refazer a compra: popup com OK. #}
+{% load static %}
+<dialog class="alerta-dialogo" open role="alertdialog" aria-labelledby="sem-lugar-titulo" aria-describedby="sem-lugar-texto">
+  <h2 id="sem-lugar-titulo">Não foi possível concluir a compra</h2>
+  <div id="sem-lugar-texto">
+    <p>O pagamento de {{ sem_lugar.valor }} chegou depois do prazo e {{ sem_lugar.motivo|lower }}</p>
+    <p>{% if sem_lugar.devolvido %}O valor já foi devolvido {{ sem_lugar.como }}.{% elif sem_lugar.no_banco %}A produtora vai devolver o valor {{ sem_lugar.como }}.{% else %}O valor está sendo devolvido {{ sem_lugar.como }}.{% endif %}</p>
+    {% if sem_lugar.kit %}<p>Veja os kits que ainda estão à venda.</p>
+    {% elif not sem_lugar.cabem %}<p>{% if sem_lugar.pedidos == 1 %}Este ingresso não tem lugar agora.{% else %}Nenhum dos {{ sem_lugar.pedidos }} ingressos tem lugar agora.{% endif %} Veja os eventos à venda.</p>
+    {% elif sem_lugar.cabem < sem_lugar.pedidos %}<p>Agora há lugar para <strong>{{ sem_lugar.cabem }} de {{ sem_lugar.pedidos }}</strong> ingressos. Os {{ sem_lugar.cabem }} voltam ao carrinho com os preços de agora.</p>
+    {% else %}<p>Os ingressos voltam ao carrinho com os preços de agora.</p>{% endif %}
+  </div>
+  {% if sem_lugar.kit or not sem_lugar.cabem %}
+  <form method="get" action="{% if sem_lugar.kit %}{{ sem_lugar.voltar }}{% else %}{% url 'inicio' %}{% endif %}"><button class="botao" autofocus>OK</button></form>
+  {% else %}
+  <form method="post" action="{% url 'pedidos:pedido' pedido.numero %}">{% csrf_token %}<button class="botao" name="acao" value="refazer" autofocus>OK</button></form>
+  {% endif %}
+</dialog>
+<script src="{% static 'alerta.js' %}" defer></script>

@@ -15,6 +15,12 @@
   <p>O pagamento{% if pedido.meio_pagamento == "cartao" %} no cartão{% else %} Pix{% endif %} do pedido #{{ pedido.numero }} chegou depois do prazo. Estamos conferindo se ainda há lugares: havendo, a compra é concluída e os ingressos chegam por e-mail; se não houver, o valor é devolvido. Você recebe o resultado por e-mail.</p>
   {% elif sem_lugar %}
   <h1>Pedido #{{ pedido.numero }}</h1>
+  <p>Não foi possível concluir a compra: o pagamento chegou depois do prazo e não havia mais lugar.</p>
+  {% if sem_lugar.cabem %}
+  <form method="post" action="{% url 'pedidos:pedido' pedido.numero %}">{% csrf_token %}
+    <button class="botao" name="acao" value="refazer">Pôr os ingressos de novo no carrinho</button>
+  </form>
+  {% endif %}
   {% include "pedidos/_sem_lugar.html" %}
   {% else %}
   <h1>Pedido #{{ pedido.numero }}</h1>
