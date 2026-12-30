@@ -4,7 +4,7 @@
 
 **Como** comprador, **quero** ver todos os kits à venda numa vitrine própria, **para** comprar um pacote para meu grupo.
 
-> **Origem (usuário, 30/12/2026):** substitui a antiga HU-197 "Kits na página do evento", que deixou de existir: "não existe venda de kit no evento". "KIT é uma venda. Evento é outra. Os dois não existem na mesma página." "São 2 vitrines independentes: Kits e Eventos (Ingressos)." A vitrine de eventos é a [HU-040](../EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md); esta é a de kits. As telas K04 do protótipo abaixo são da versão anterior, com os kits na página do evento, e valem só como referência do cartão e da compra.
+> **Origem (usuário, 30/12/2026):** substitui a antiga HU-168 "Kits na página do evento", que deixou de existir: "não existe venda de kit no evento". "KIT é uma venda. Evento é outra. Os dois não existem na mesma página." "São 2 vitrines independentes: Kits e Eventos (Ingressos)." A vitrine de eventos é a [HU-040](../EP05-vitrine-e-descoberta/HU-040-pagina-inicial-vitrine.md); esta é a de kits. As telas K04 do protótipo abaixo são da versão anterior, com os kits na página do evento, e valem só como referência do cartão e da compra.
 
 <!-- telas -->
 **Tela no protótipo:** K04 Kits na página do evento

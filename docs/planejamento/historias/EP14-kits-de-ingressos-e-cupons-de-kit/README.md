@@ -51,7 +51,13 @@
 10. Reembolso do kit inteiro só se nenhum uso dos seus cupons foi feito; sem reembolso parcial ([HU-082](../EP09-financeiro-e-recebimentos/HU-082-gestao-de-reembolsos.md)).
 11. Não há cadastro de parceiros (usuário, 04/12/2026).
 12. **Um cupom por item, com usos** (usuário, 04/12/2026): o kit gera um cupom por item, com quantidade de usos ou ilimitado (ex.: 100% com 5 usos + 10% ilimitado). Cada uso vale 1 Inteira; os usos podem ser gastos em várias compras. Qualquer pessoa com o código usa com a própria conta até acabarem os usos. Outro comprador do mesmo kit recebe outros códigos.
-13. **Evento só idealizado na venda dos kits** (usuário, 10/12/2026): publicar a página e vender kits não exigem data, local nem capacidade. O comprador do kit vê "Data e local a definir" e aceita isso antes de pagar. O painel mostra "Usos de cupons disponíveis: N" como referência para estimar o público e escolher local e data ([HU-182](HU-182-caixa-antecipado-dos-kits.md)).
+13. **Evento só idealizado na venda dos kits** (usuário, 10/12/2026): publicar o evento e vender kits não exigem data, local nem capacidade. Sem data e local, o evento não tem página de evento e aparece só na vitrine de kits (30/12/2026). O comprador do kit vê "Data e local a definir" e aceita isso antes de pagar. O painel mostra "Usos de cupons disponíveis: N" como referência para estimar o público e escolher local e data ([HU-182](HU-182-caixa-antecipado-dos-kits.md)).
+
+**Revisão das HUs do EP14 (30/12/2026)**, depois da separação entre kit e evento:
+- A HU-168 "Kits na página do evento" deixou de existir ("não existe venda de kit no evento"); os critérios ainda válidos estão na [HU-197](HU-197-vitrine-de-kits.md) Vitrine de kits (`/VendaKit/`). HU-160, HU-163, HU-181 e este README falam da vitrine de kits, e não mais da página do evento.
+- Correções de texto: HU-160 tirou o botão "Usar modelo Expressar" (retirado em 29/12/2026) e o link de auditoria passou a apontar para a HU-113; HU-163 registra o cartão (desde 18/12/2026); HU-165 tirou a "taxa" do resumo (sem taxa desde 11/12/2026); HU-167 registra a busca de cupom (desde 19/12/2026); HU-181 alinha o e-mail da abertura da venda de ingressos com a HU-164 (códigos e link de compra com o cupom) e diz que evento sem data e local não tem página de evento.
+- **Ainda não feito na aplicação** (registrado, sem mudança de regra): lembretes ao administrador 7 e 1 dia antes da abertura da venda de ingressos com desconto a definir ([HU-162](HU-162-desconto-a-definir.md)); CSV, filtro por titular e reenvio do e-mail dos cupons no painel de kits ([HU-167](HU-167-painel-de-kits.md)). A trilha de auditoria citada nas HUs ([HU-113](../EP12-administracao-do-sistema-e-lgpd/HU-113-trilha-de-auditoria.md)) está na versão futura; a aplicação já registra as mudanças de kit e de venda.
+- As telas K04 do protótipo mostram a versão anterior (kits na página do evento) e ficam só como referência do cartão e da compra.
 
 ## HUs
 
