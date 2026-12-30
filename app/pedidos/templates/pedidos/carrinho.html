@@ -34,9 +34,9 @@
               {% if l.item.codigo_cupom %}
               <form method="post">{% csrf_token %}<button class="link" name="acao" value="tirar-do-ingresso-{{ l.item.pk }}">Remover desconto deste ingresso<span class="oculto"> ({{ l.item.tipo_ingresso.nome }} {{ l.item.tipo_entrada.nome }}, {{ forloop.counter }}º)</span></button></form>
               {% else %}
-              {% for c in resumo.cupons %}{% if c.saldo_depois is None or c.saldo_depois > 0 %}
-              <form method="post">{% csrf_token %}<input type="hidden" name="codigo-{{ l.item.pk }}" value="{{ c.codigo }}"><button class="link" name="acao" value="cupom-no-{{ l.item.pk }}">Usar {{ c.codigo }} neste ingresso</button></form>
-              {% endif %}{% endfor %}
+              {% for codigo in l.sugestoes %}
+              <form method="post">{% csrf_token %}<input type="hidden" name="codigo-{{ l.item.pk }}" value="{{ codigo }}"><button class="link" name="acao" value="cupom-no-{{ l.item.pk }}">Usar {{ codigo }} neste ingresso</button></form>
+              {% endfor %}
               <details{% if erro_no_item == l.item.pk %} open{% endif %}>
                 <summary>Cupom neste ingresso</summary>
                 <form method="post" class="linha-cupom">{% csrf_token %}

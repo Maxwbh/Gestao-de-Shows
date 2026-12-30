@@ -112,3 +112,28 @@ class CupomDeKitNaCompra(ComKitAVenda):
         self.adicionar(0, 1)
         r = self.aplicar(self.cupons[0])
         self.assertContains(r, "Cupom não disponível para esta compra: vale só na Inteira")
+
+    def test_meia_nao_recebe_sugestao_do_cupom_de_kit(self):
+        """Teste como comprador (30/12/2026): "Usar CÓDIGO neste ingresso" aparecia na Meia e era recusado ao clicar."""
+        cem = self.cupons[0]
+        self.adicionar(1, 1)
+        inteira, meia = ItemCarrinho.objects.filter(carrinho__usuario=self.maria).order_by("tipo_entrada__eh_meia_entrada", "pk")
+        self.no_ingresso(inteira, cem)
+        r = self.client.get(reverse("pedidos:carrinho"))
+        self.assertNotContains(r, f'<input type="hidden" name="codigo-{meia.pk}" value="{cem.codigo}">')
+        # No Pagamento, a mesma regra.
+        self.carrinho(acao="continuar")
+        pedido = Pedido.objects.filter(comprador=self.maria, tipo=Pedido.Tipo.INGRESSOS).get()
+        self.participantes(pedido, **{"aceite-politicas": "1"})
+        r = self.client.get(reverse("pedidos:pagamento", args=[pedido.numero]))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, f"Cupom {cem.codigo}")
+        self.assertNotContains(r, f"Usar {cem.codigo} neste ingresso")
+
+    def test_ingresso_elegivel_recebe_sugestao(self):
+        cem = self.cupons[0]
+        self.adicionar(2, 0)
+        primeira, segunda = ItemCarrinho.objects.filter(carrinho__usuario=self.maria).order_by("pk")
+        self.no_ingresso(primeira, cem)
+        r = self.client.get(reverse("pedidos:carrinho"))
+        self.assertContains(r, f'<input type="hidden" name="codigo-{segunda.pk}" value="{cem.codigo}">')

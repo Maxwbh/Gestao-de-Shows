@@ -15,7 +15,7 @@
         <form method="post">{% csrf_token %}<button class="link" name="acao" value="tirar-do-ingresso-{{ i.pk }}">Remover desconto deste ingresso<span class="oculto"> ({{ i.tipo_entrada.nome }}, {{ forloop.counter }}º)</span></button></form>
         {% else %}
         {% if i.sem_cupom %}<br><span class="apoio">Sem cupom: você tirou o desconto deste ingresso</span>{% endif %}
-        {% for codigo_aplicado, n, desconto in cupons %}
+        {% for codigo_aplicado in i.sugestoes %}
         <form method="post">{% csrf_token %}<input type="hidden" name="codigo-{{ i.pk }}" value="{{ codigo_aplicado }}"><button class="link" name="acao" value="cupom-no-{{ i.pk }}">Usar {{ codigo_aplicado }} neste ingresso<span class="oculto"> ({{ forloop.parentloop.counter }}º)</span></button></form>
         {% endfor %}
         <details>

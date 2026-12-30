@@ -403,6 +403,19 @@ def _escolhas_do_pedido(linhas):
             for n, i in enumerate(linhas, 1) if not any(u.situacao != "devolvido" for u in i.usos_cupom.all())]
 
 
+def _sugerir_cupons(pedido, linhas, cupons):
+    """"Usar CÓDIGO neste ingresso" só nos ingressos em que o cupom vale (teste como comprador, 30/12/2026:
+    o cupom de kit, só Inteira, era sugerido na Meia e recusado ao clicar)."""
+    from cupons.models import Cupom
+
+    agora = timezone.now()
+    objetos = {c.codigo: c for c in Cupom.objects.filter(codigo__in=[codigo for codigo, _, _ in cupons])}
+    for i in linhas:
+        i.sugestoes = [] if i.desconto else [
+            codigo for codigo, _, _ in cupons
+            if codigo in objetos and not cart.motivo_do_cupom(objetos[codigo], i, pedido.comprador, agora)]
+
+
 def _contexto_pagamento(pedido, erro_pix=None):
     cobranca = compra.cobranca_aberta(pedido)
     pode_cupom = compra.pode_mudar_cupom(pedido, timezone.now())
@@ -410,11 +423,13 @@ def _contexto_pagamento(pedido, erro_pix=None):
     if cobranca and cobranca.pix_copia_e_cola:
         qr = segno.make(cobranca.pix_copia_e_cola, error="m").svg_inline(scale=5, title="QR Code do Pix")
     linhas = _linhas(pedido)
+    cupons = compra.cupons_do_pedido(pedido) if pode_cupom else []
+    _sugerir_cupons(pedido, linhas, cupons)
     return compra.contexto_meios(pedido, "ingressos", compra.pix_disponivel()) | {
         "pedido": pedido, "linhas": linhas, "cobranca": cobranca, "qr": qr, "erro_pix": erro_pix,
         "meio_erro": cobranca.meio if cobranca else "", "acao_secundaria": "voltar", "rotulo_secundario": "Voltar",
         "simular": simulacao_ligada(), "passo": 3, "passos": _passos(pedido),
-        "pode_cupom": pode_cupom, "cupons": compra.cupons_do_pedido(pedido) if pode_cupom else [],
+        "pode_cupom": pode_cupom, "cupons": cupons,
         "com_desconto": sum(1 for i in linhas if i.desconto),
         "escolhas": _escolhas_do_pedido(linhas) if pode_cupom else [],
         "url_situacao": reverse("pedidos:situacao", args=[pedido.numero]),

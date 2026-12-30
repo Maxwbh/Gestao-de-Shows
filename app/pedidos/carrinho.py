@@ -305,6 +305,7 @@ class Linha:
     desconto: Decimal = Decimal("0")
     motivo_cupom: str = ""
     fora_de_venda: str = ""
+    sugestoes: list = field(default_factory=list)  # códigos do carrinho que valem neste ingresso sem cupom
 
     @property
     def valor(self):
@@ -410,6 +411,16 @@ def resumo(carrinho, usuario, agora, limpar_cupons_invalidos=False):
             r.problemas.append(f"{item.tipo_ingresso.nome} ({item.tipo_entrada.nome}): {linha.fora_de_venda}")
     r.grupos = [(linhas[0].item.sessao.evento, linhas[0].item.sessao, linhas) for linhas in grupos.values()]
     r.cupons = list(cupons.values())
+    # "Usar CÓDIGO neste ingresso" só onde o cupom vale: o teste como comprador (30/12/2026) achou a sugestão
+    # do cupom de kit (só Inteira) na linha da Meia, que ao clicar respondia "vale só na Inteira".
+    com_saldo = [c for c in r.cupons if c.saldo_depois is None or c.saldo_depois > 0]
+    if com_saldo:
+        objetos = {c.codigo: _cupom(c.codigo) for c in com_saldo}
+        for _, _, linhas in r.grupos:
+            for linha in linhas:
+                if not linha.item.codigo_cupom:
+                    linha.sugestoes = [c.codigo for c in com_saldo
+                                       if not motivo_do_cupom(objetos[c.codigo], linha.item, usuario, agora)]
     return r
 
 
