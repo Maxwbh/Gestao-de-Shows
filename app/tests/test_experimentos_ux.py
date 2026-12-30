@@ -26,7 +26,7 @@ class EscolherIngressosNoCarrinho(CupomDeKitNaCompra):
         r = self.escolher(vinte, itens[3:4])
         self.assertContains(r, f"Cupom {vinte.codigo.upper()} aplicado a 1 ingresso. "
                                "Agora 4 de 5 ingressos com desconto · total R$ 144,00.")
-        self.assertContains(r, f"Cupom <strong>{vinte.codigo}</strong> em 1 de 5 ingressos")
+        self.assertContains(r, f'<strong>{vinte.codigo}</strong> · <small class="apoio">')
         self.assertEqual(ItemCarrinho.objects.get(pk=itens[4].pk).codigo_cupom, "")
         # Tirar só um desconto recalcula e mantém os demais.
         r = self.tirar(itens[3])
@@ -68,7 +68,7 @@ class EscolherIngressosNoPagamento(ComCupons):
         self.assertContains(tela, "Escolher os ingressos")
         r = self.client.post(url, {"acao": "cupom", "codigo": "ALUNOS20", "escolher": "1", "itens": [itens[2].pk]}, follow=True)
         self.assertContains(r, "Cupom ALUNOS20 aplicado a 1 ingresso. Agora 1 de 3 ingressos com desconto · total R$ 224,00.")
-        self.assertContains(r, "Cupom <strong>ALUNOS20</strong> em 1 de 3 ingressos")
+        self.assertContains(r, "Cupom ALUNOS20 −R$")  # na linha do ingresso; o resumo não repete
         pedido.refresh_from_db()
         self.assertEqual(pedido.total, 224)
         r = self.client.post(url, {"acao": "cupom", "codigo": "ALUNOS20", "escolher": "1"}, follow=True)

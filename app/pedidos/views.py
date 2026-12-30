@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 import segno
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -61,7 +62,10 @@ def adicionar(request, slug):
     except cart.ForaDeVenda as erro:
         messages.error(request, str(erro))
         return redirect("pagina_evento", slug=slug)
-    messages.success(request, f"{n} ingresso{'s' if n > 1 else ''} no carrinho.")
+    if request.user.is_authenticated and request.session.get("codigo_cupom"):
+        request.session["adicionados"] = n  # o carrinho junta com o cupom numa mensagem só
+    else:
+        messages.success(request, f"{n} ingresso{'s' if n > 1 else ''} no carrinho.")
     return redirect("pedidos:carrinho")
 
 
@@ -125,19 +129,33 @@ def carrinho(request):
     codigo = request.session.pop("codigo_cupom", "") if request.user.is_authenticated else ""
     digitado, erro_cupom, *resto = request.session.pop("cupom_erro", ["", ""])
     erro_no_item = int(resto[0]) if resto and str(resto[0]).isdecimal() else None
+    adicionados = request.session.pop("adicionados", 0) if request.user.is_authenticated else 0
+    no_carrinho = f"{adicionados} ingresso{'s' if adicionados > 1 else ''} no carrinho" if adicionados else ""
     if codigo and c is not None and c.itens.exists():
         # Voltou da tela de acesso com o código guardado: valida e aplica já (APP-22).
         n, motivo = cart.aplicar_codigo(c, codigo, request.user, agora)
+        if motivo and no_carrinho:
+            messages.success(request, no_carrinho + ".")
         if motivo:
             messages.error(request, f"O cupom {codigo.upper()} ainda não foi aplicado: {motivo[0].lower()}{motivo[1:]}. "
                                     "Confira o código e toque em Aplicar.")
         else:
-            messages.success(request, f"Cupom {codigo.upper()} aplicado a {n} ingresso{'s' if n > 1 else ''}.")
+            aplicado = f"cupom {codigo.upper()} aplicado a {n} ingresso{'s' if n > 1 else ''}."
+            messages.success(request, f"{no_carrinho}; {aplicado}" if no_carrinho else aplicado[0].upper() + aplicado[1:])
             codigo = ""
-    elif codigo:
+    elif no_carrinho:
+        messages.success(request, no_carrinho + ".")
+    if codigo and (c is None or not c.itens.exists()):
         messages.info(request, f"Seu carrinho está vazio: a seleção expirou. Escolha os ingressos de novo e use o cupom {codigo.upper()}.")
-    abertos = Pedido.objects.filter(comprador=request.user, situacao__in=compra.ABERTOS).order_by("-criado_em") \
-        if request.user.is_authenticated else []
+    # Só os que ainda valem: a tarefa de expirar roda a cada minuto, e uma reserva vencida não se retoma
+    # (teste como comprador, 30/12/2026: o carrinho chegou a listar 18 avisos, um por pedido).
+    abertos = list(Pedido.objects.filter(
+        Q(situacao=Pedido.Situacao.RESERVADO, reserva_expira_em__gt=agora)
+        | Q(situacao=Pedido.Situacao.AGUARDANDO_PAGAMENTO, pagamento_expira_em__gt=agora),
+        comprador=request.user).order_by("-criado_em")) if request.user.is_authenticated else []
+    for p in abertos:
+        p.ate = timezone.localtime(p.reserva_expira_em if p.situacao == Pedido.Situacao.RESERVADO
+                                   else p.pagamento_expira_em).strftime("%H:%M")
     resumo = cart.resumo(c, request.user, agora)
     escolhas_cupom, saiu = _remarcar(request, "carrinho", resumo.escolhas if c is not None else [])
     return render(request, "pedidos/carrinho.html", {
@@ -307,6 +325,8 @@ def participantes(request, numero):
     return render(request, "pedidos/participantes.html", {
         "pedido": pedido, "linhas": linhas, "grupos": grupos, "politicas": politicas, "erros": erros,
         "resumo_erros": resumo_erros, "aceitou": aceitou, "passo": 2, "passos": _passos(pedido),
+        # Documentos da meia no Resumo da compra, um por tipo de meia do pedido (pedido do usuário, 30/12/2026).
+        "meias": list({i.tipo_entrada.pk: i.tipo_entrada for i in linhas if i.tipo_entrada.eh_meia_entrada}.values()),
     })
 
 

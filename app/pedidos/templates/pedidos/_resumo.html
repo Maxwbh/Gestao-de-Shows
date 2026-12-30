@@ -1,11 +1,11 @@
-<table class="tabela resumo-pedido">
+{% load carrinho_extras %}<table class="tabela resumo-pedido">
   <caption class="oculto">Resumo do pedido</caption>
   <thead><tr><th scope="col">Ingresso</th><th scope="col" class="valor">Valor</th></tr></thead>
   <tbody>
   {% for i in linhas %}
   <tr>
     <td>
-      <strong>{{ i.tipo_ingresso.nome }} · {{ i.tipo_entrada.nome }}</strong><br>
+      <strong>{% if i.sessao.evento|varios_tipos %}{{ i.tipo_ingresso.nome }} · {% endif %}{{ i.tipo_entrada.nome }}</strong><br>
       <span class="apoio">{{ i.sessao.evento.nome }} · {{ i.sessao.inicio|date:"d/m/Y H:i" }}</span>
       {% if i.participante_nome %}<br><span class="apoio">{{ i.participante_nome }}</span>{% endif %}
       {% for u in i.usos_cupom.all %}{% if u.situacao != "devolvido" %}<br><span class="apoio">Cupom {{ u.cupom.codigo }} −R$ {{ u.valor_desconto|floatformat:"2g" }}</span>{% endif %}{% endfor %}

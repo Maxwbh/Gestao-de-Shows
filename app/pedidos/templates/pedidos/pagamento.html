@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static ajuda %}
 {% block titulo %}{% if pedido.total %}Pagamento{% else %}Confirmação{% endif %} — pedido #{{ pedido.numero }}{% endblock %}
 {% block conteudo %}
 <h1>{% if pedido.total %}Pagamento{% else %}Confirmação{% endif %}</h1>
@@ -10,20 +10,14 @@
     {% include "pedidos/_resumo.html" %}
     {% if pode_cupom %}
     <section class="cupom-pagamento" aria-labelledby="cupom-titulo">
-      <h3 id="cupom-titulo">Tenho um cupom</h3>
+      <div class="rotulo-campo"><h3 id="cupom-titulo">Tenho um cupom</h3>{% ajuda "ajuda-cupom" "Cupom" %}Um cupom por ingresso. O mesmo código vale em vários ingressos, até o saldo de usos.{% if escolhas|length > 1 %} Para usar só em alguns, escolha os ingressos antes de aplicar.{% endif %}{% endajuda %}</div>
       <form method="post" class="linha-cupom">{% csrf_token %}
         <label for="codigo" class="oculto">Código do cupom</label>
         <input id="codigo" name="codigo" autocomplete="off" placeholder="Código do cupom">
         <button class="botao-secundario" name="acao" value="cupom" data-aplicar-cupom>Aplicar a todos os ingressos elegíveis</button>
         {% include "pedidos/_escolher_ingressos.html" %}
       </form>
-      <p class="apoio">Um cupom por ingresso. O mesmo código vale em vários ingressos, até o saldo de usos.{% if escolhas|length > 1 %} Para usar só em alguns, escolha os ingressos antes de aplicar.{% endif %}</p>
-      {% for codigo_aplicado, n, desconto in cupons %}
-      <form method="post" class="linha-cupom">{% csrf_token %}
-        <span>Cupom <strong>{{ codigo_aplicado }}</strong> em {{ n }} de {{ linhas|length }} ingresso{{ linhas|length|pluralize }} · −R$ {{ desconto|floatformat:"2g" }}</span>
-        <button class="link" name="acao" value="tirar-cupom-{{ codigo_aplicado }}">Remover do pedido<span class="oculto"> o cupom {{ codigo_aplicado }}</span></button>
-      </form>
-      {% endfor %}
+      {# O cupom de cada ingresso já aparece no resumo acima; aqui não se repete (pedido do usuário, 30/12/2026). #}
     </section>
     {% endif %}
   </section>

@@ -1,13 +1,24 @@
-{% extends "base.html" %}{% load carrinho_extras %}
+{% extends "base.html" %}{% load carrinho_extras ajuda %}
 {% block titulo %}Carrinho — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <h1>Carrinho</h1>
 {% include "pedidos/_etapas.html" %}
 
-{% for p in abertos %}
-<p class="aviso aviso-warning" role="status">O pedido #{{ p.numero }} está {% if p.situacao == "aguardando" %}aguardando pagamento{% else %}reservado{% endif %}.
+{# Pedidos em aberto num bloco só (teste como comprador, 30/12/2026: um aviso por pedido enchia a tela). #}
+{% if abertos|length == 1 %}{% with p=abertos.0 %}
+<p class="aviso aviso-warning pedidos-abertos" role="status">Você tem o pedido #{{ p.numero }} {% if p.situacao == "aguardando" %}aguardando pagamento{% else %}reservado{% endif %} até {{ p.ate }}.
   <a href="{% if p.situacao == 'aguardando' %}{% url 'pedidos:pagamento' p.numero %}{% else %}{% url 'pedidos:participantes' p.numero %}{% endif %}">Retomar o pedido</a></p>
-{% endfor %}
+{% endwith %}{% elif abertos %}
+<details class="aviso aviso-warning pedidos-abertos" role="status">
+  <summary>Você tem {{ abertos|length }} pedidos em aberto. Ver pedidos</summary>
+  <ul>
+    {% for p in abertos %}
+    <li>#{{ p.numero }} · {% if p.situacao == "aguardando" %}aguardando pagamento{% else %}reservado{% endif %} até {{ p.ate }} ·
+      <a href="{% if p.situacao == 'aguardando' %}{% url 'pedidos:pagamento' p.numero %}{% else %}{% url 'pedidos:participantes' p.numero %}{% endif %}">Retomar<span class="oculto"> o pedido #{{ p.numero }}</span></a></li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
 
 {% if not resumo.quantidade %}
 <section class="cartao">
@@ -25,7 +36,7 @@
         {% for l in linhas %}
         <li>
           <span>
-            <strong>{{ l.item.tipo_ingresso.nome }} · {{ l.item.tipo_entrada.nome }}</strong>
+            <strong>{% if evento|varios_tipos %}{{ l.item.tipo_ingresso.nome }} · {% endif %}{{ l.item.tipo_entrada.nome }}</strong>{% include "pedidos/_aviso_meia.html" with entrada=l.item.tipo_entrada sufixo=l.item.pk|stringformat:"s" %}
             {% if l.item.codigo_cupom %}<br><span class="apoio">Cupom {{ l.item.codigo_cupom }}{% if l.desconto %} −R$ {{ l.desconto|floatformat:"2g" }}{% elif not user.is_authenticated %} (validado ao entrar){% endif %}</span>
             {% elif l.item.sem_cupom %}<br><span class="apoio">Sem cupom: você tirou o desconto deste ingresso</span>{% endif %}
             {% if l.motivo_cupom %}<br><span class="erro">{{ l.motivo_cupom }}</span>{% endif %}
@@ -50,7 +61,6 @@
             </span>
             {% endif %}
             {% if l.fora_de_venda %}<br><span class="erro">{{ l.fora_de_venda }}</span>{% endif %}
-            {% if l.item.tipo_entrada.eh_meia_entrada %}<br><span class="apoio">Leve o documento que comprove o direito à meia no dia do evento.</span>{% endif %}
           </span>
           <span class="valor">{% if l.desconto %}<s>R$ {{ l.preco|floatformat:"2g" }}</s> {% endif %}R$ {{ l.valor|floatformat:"2g" }}</span>
           <form method="post">{% csrf_token %}<button class="link" name="acao" value="remover-{{ l.item.pk }}" aria-label="Remover {{ l.item.tipo_ingresso.nome }} {{ l.item.tipo_entrada.nome }}">Remover</button></form>
@@ -68,6 +78,7 @@
     {# Cupom junto ao resumo: o desconto aparece logo abaixo, no total (revisão de UX, lote 4). #}
     <details class="cupom-resumo" id="cupom"{% if codigo or erro_cupom or resumo.cupons %} open{% endif %}>
       <summary id="cupom-titulo">Tenho um cupom</summary>
+      <div class="cupom-regra">{% ajuda "ajuda-cupom" "Cupom" %}Um cupom por ingresso. O mesmo código vale em vários ingressos, até o saldo de usos.{% if user.is_authenticated and resumo.escolhas|length > 1 %} Para usar só em alguns, escolha os ingressos antes de aplicar.{% endif %}{% endajuda %}</div>
       <form method="post" class="linha-cupom">
         {% csrf_token %}
         <label for="codigo" class="oculto">Código do cupom</label>
@@ -76,13 +87,12 @@
         {% if user.is_authenticated %}{% include "pedidos/_escolher_ingressos.html" with escolhas=escolhas_cupom %}{% endif %}
       </form>
       {% if erro_cupom %}<p class="erro" id="cupom-erro" role="alert">{{ erro_cupom }}</p>{% endif %}
-      <p class="apoio">Um cupom por ingresso. O mesmo código vale em vários ingressos, até o saldo de usos.{% if user.is_authenticated and resumo.escolhas|length > 1 %} Para usar só em alguns, escolha os ingressos antes de aplicar.{% endif %}</p>
       {% if resumo.cupons %}
       <ul class="cupons-aplicados" aria-label="Cupons aplicados">
         {% for c in resumo.cupons %}
         <li class="linha-cupom">
-          <span>Cupom <strong>{{ c.codigo }}</strong> em {{ c.n }} de {{ resumo.quantidade }} ingresso{{ resumo.quantidade|pluralize }} · −R$ {{ c.desconto|floatformat:"2g" }}
-            <br><small class="apoio">{% if c.restantes is None %}Usos sem limite{% else %}Usa {{ c.usa }} de {{ c.restantes }} uso{{ c.restantes|pluralize }} restante{{ c.restantes|pluralize }} · saldo depois da compra: {{ c.saldo_depois }}{% endif %}</small></span>
+          {# Em quais ingressos e quanto já aparecem em cada linha; aqui fica só o saldo (pedido do usuário, 30/12/2026). #}
+          <span><strong>{{ c.codigo }}</strong> · <small class="apoio">{% if c.restantes is None %}Usos sem limite{% else %}Usa {{ c.usa }} de {{ c.restantes }} uso{{ c.restantes|pluralize }} restante{{ c.restantes|pluralize }} · saldo depois da compra: {{ c.saldo_depois }}{% endif %}</small></span>
           <form method="post">{% csrf_token %}<button class="link" name="acao" value="tirar-cupom-{{ c.codigo }}">Remover do pedido<span class="oculto"> o cupom {{ c.codigo }}</span></button></form>
         </li>
         {% endfor %}

@@ -1630,3 +1630,19 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .kits-contato { margin-top: 32px; }
 @media (max-width: 640px) { .pagina-kits .galeria-palco .carrossel-trilho img { aspect-ratio: 2 / 1; } }
 #vendas-kit td button { white-space: nowrap; }
+/* Pedidos em aberto no carrinho: um bloco só (teste como comprador, 30/12/2026). */
+.pedidos-abertos summary { cursor: pointer; }
+.pedidos-abertos ul { margin: 8px 0 0; padding-left: 18px; }
+.pedidos-abertos li { margin: 2px 0; }
+/* Selo do tipo de entrada com ícone e aviso da meia no Resumo da compra (pedido do usuário, 30/12/2026). */
+.selo-entrada.com-icone { display: inline-flex; align-items: center; gap: 4px; }
+.selo-entrada.com-icone .icone { width: 13px; height: 13px; }
+.participante legend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.participante legend .part-tipo { font-weight: 400; margin: 0; }
+.part-resumo-meias { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--ms-borda, #E3E8EF); }
+.part-resumo-meias p { display: flex; gap: 6px; align-items: flex-start; margin: 4px 0; font-size: .85rem; }
+.part-resumo-meias .icone { flex: none; width: 16px; height: 16px; margin-top: 2px; color: #B45309; }
+/* ⓘ das regras do cupom ao lado de "Tenho um cupom" (pedido do usuário, 30/12/2026). */
+.cupom-resumo { position: relative; }
+.cupom-resumo .cupom-regra { position: absolute; top: .2em; left: 8.6em; }
+.cupom-resumo:not([open]) .cupom-regra { display: none; }

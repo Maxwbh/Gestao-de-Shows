@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static carrinho_extras %}
 {% block titulo %}Participantes — pedido #{{ pedido.numero }}{% endblock %}
 {% block conteudo %}
 <h1>Quem vai ao evento?</h1>
@@ -46,8 +46,7 @@
           <h3 class="part-sessao">{{ s.sessao.inicio|date:"d/m/Y H:i" }} <small>{{ s.linhas|length }} ingresso{{ s.linhas|length|pluralize }}</small></h3>
           {% for i in s.linhas %}
           <fieldset class="cartao participante" data-sessao="{{ s.sessao.pk }}" data-item="{{ i.pk }}">
-            <legend>Ingresso {{ i.numero }} <span class="selo-entrada{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" title="{{ i.tipo_entrada.nome }}" aria-hidden="true">{{ i.tipo_entrada.selo }}</span><span class="oculto"> · {{ i.tipo_entrada.nome }}</span></legend>
-            <p class="apoio part-tipo">{{ i.tipo_ingresso.nome }}</p>
+            <legend>Ingresso {{ i.numero }} <span class="selo-entrada com-icone{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" title="{{ i.tipo_entrada.nome }}" aria-hidden="true">{% include "icones/ticket.html" %}{{ i.tipo_entrada.selo }}</span><span class="oculto"> · {{ i.tipo_entrada.nome }}</span>{% include "pedidos/_aviso_meia.html" with entrada=i.tipo_entrada sufixo=i.pk|stringformat:"s" %}{% if g.evento|varios_tipos %} <span class="apoio part-tipo">{{ i.tipo_ingresso.nome }}</span>{% endif %}</legend>
             {% if i.numero == 1 %}<p class="selo selo-info participante-conta">Dados da sua conta · altere se outra pessoa usar este ingresso</p>{% endif %}
             <button type="button" class="link part-reusar" aria-haspopup="dialog" hidden>Usar dados de outra sessão</button>
             <div class="grade-2">
@@ -64,7 +63,6 @@
                 {% if i.erro_email %}<p class="erro" id="email-{{ i.pk }}-erro">{{ i.erro_email }}</p>{% endif %}
               </div>
             </div>
-            {% if i.tipo_entrada.eh_meia_entrada %}<p class="aviso aviso-warning">{{ i.tipo_entrada.nome }}: leve o documento que comprove o direito no dia do evento{% if i.tipo_entrada.documentos_aceitos %} ({{ i.tipo_entrada.documentos_aceitos }}){% endif %}.</p>{% endif %}
           </fieldset>
           {% endfor %}
           {% endfor %}
@@ -118,13 +116,16 @@
         <p class="part-resumo-sessao">{{ s.sessao.inicio|date:"d/m/Y H:i" }}</p>
         <ul>
           {% for i in s.linhas %}
-          <li><a href="#nome-{{ i.pk }}"><span class="selo-entrada{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" aria-hidden="true">{{ i.tipo_entrada.selo }}</span>
+          <li><a href="#nome-{{ i.pk }}"><span class="selo-entrada com-icone{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" aria-hidden="true">{% include "icones/ticket.html" %}{{ i.tipo_entrada.selo }}</span>
             <span><span class="oculto">Ingresso {{ i.numero }}, {{ i.tipo_entrada.nome }}: </span><span data-resumo-item="{{ i.pk }}">{{ i.participante_nome|default:"Falta preencher" }}</span></span></a></li>
           {% endfor %}
         </ul>
         {% endfor %}
         {% endfor %}
       </div>
+      {% if meias %}<div class="part-resumo-meias">
+        {% for e in meias %}<p class="apoio">{% include "icones/circle-alert.html" %}<span><strong>{{ e.nome }}:</strong> leve o documento no dia do evento{% if e.documentos_aceitos %} ({{ e.documentos_aceitos }}){% endif %}.</span></p>{% endfor %}
+      </div>{% endif %}
       <p class="part-resumo-total"><span>{{ linhas|length }} ingresso{{ linhas|length|pluralize }}</span> <strong class="total-grande">R$ {{ pedido.total|floatformat:"2g" }}</strong></p>
       <p class="apoio">Pedido #{{ pedido.numero }}. Preencha os participantes e aceite a política para continuar.</p>
     </aside>

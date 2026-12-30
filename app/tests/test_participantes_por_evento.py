@@ -79,8 +79,9 @@ class Agrupamento(DoisEventos):
         self.assertContains(r, "2 sessões · 2 ingressos")
         self.assertContains(r, "1 sessão · 1 ingresso")
         # Selo discreto: o rótulo curto da meia; o nome completo fica para o leitor de tela.
-        self.assertContains(r, f'aria-hidden="true">{self.meia.selo}</span><span class="oculto"> · {self.meia.nome}</span>', html=False)
-        self.assertContains(r, 'selo-inteira" title="Inteira" aria-hidden="true">Inteira</span>', html=False)
+        self.assertContains(r, f'{self.meia.selo}</span><span class="oculto"> · {self.meia.nome}</span>', html=False)
+        self.assertContains(r, 'selo-entrada com-icone selo-inteira" title="Inteira" aria-hidden="true"><svg', html=False)
+        self.assertContains(r, 'Inteira</span><span class="oculto"> · Inteira</span>', html=False)
         # Resumo da compra com cada ingresso, que leva ao campo do nome.
         self.assertContains(r, f'<a href="#nome-{ordem[2]}">', html=False)
         self.assertContains(r, "Usar dados de outra sessão")
