@@ -218,7 +218,7 @@ fieldset.participante legend { font-weight: 700; color: var(--ms-tinta); padding
 .ingresso-entrada h1 { margin: 8px 0 4px; }
 .ingresso-sessao { margin: 0 0 8px; font-weight: 600; }
 .ingresso-nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin-bottom: 8px; }
-.qr-ingresso svg { width: min(100%, 300px); height: auto; display: block; margin: 8px auto; background: #fff; }
+.qr-ingresso svg { width: min(100%, 300px); height: auto; aspect-ratio: 1; display: block; margin: 8px auto; background: #fff; }
 .codigo-curto { font-family: monospace; font-size: 1.5em; letter-spacing: .12em; margin: 4px 0 12px; color: var(--ms-tinta); }
 .ingresso-dados { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; text-align: left; margin: 0 0 12px; }
 .ingresso-dados dt { font-weight: 600; }
@@ -1649,3 +1649,80 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .cupom-resumo .cupom-regra { position: absolute; top: .2em; left: 8.6em; }
 .cupom-resumo:not([open]) .cupom-regra { display: none; }
 .catalogo-icones td:first-child { width: 48px; color: var(--ms-marinho, #0F172A); }
+
+/* Meus ingressos como carteira (revisão do usuário, 30/12/2026): abas, sessões recolhíveis com o cabeçalho
+   marinho do checkout, uma linha compacta por ingresso, uma ação principal e o menu ⋮. */
+.carteira { max-width: 860px; margin: 0 auto; }
+.carteira h1 { margin-bottom: 12px; }
+.carteira-abas { display: flex; gap: 4px; border-bottom: 1px solid var(--ms-linha); margin: 0 0 16px; overflow-x: auto; }
+.carteira-abas a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; color: var(--ms-apoio);
+  text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.carteira-abas a[aria-current="page"] { color: var(--ms-marinho); border-bottom-color: var(--ms-acao); }
+.carteira-abas .contagem { font-size: .8rem; background: var(--ms-nevoa); color: var(--ms-tinta); border-radius: 999px; padding: 1px 8px; }
+.carteira-sessao { margin: 0 0 12px; border: 1px solid var(--ms-linha); border-radius: 14px; background: var(--ms-branco); }
+.carteira-sessao > summary { list-style: none; cursor: pointer; }
+.carteira-sessao > summary::-webkit-details-marker { display: none; }
+.carteira-bilhete { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 13px; color: #fff;
+  background: linear-gradient(115deg, var(--ms-marinho), #203E81); }
+.carteira-sessao[open] > .carteira-bilhete { border-radius: 13px 13px 0 0; }
+.carteira-bilhete .part-data { min-width: 64px; }
+.carteira-bilhete-texto { flex: 1; min-width: 0; }
+.carteira-bilhete h2 { color: #fff; margin: 0; font-size: 1.05rem; line-height: 1.25; }
+.carteira-bilhete p { margin: 2px 0 0; color: #D6E4FF; font-size: .875rem; }
+.carteira-bilhete .carteira-contagem { color: #A8EADA; font-weight: 600; }
+.carteira-seta { flex: none; display: grid; place-items: center; transition: transform var(--ms-duracao-media) var(--ms-curva); }
+.carteira-sessao:not([open]) .carteira-seta { transform: rotate(-90deg); }
+.carteira-bilhete:focus-visible { outline: 3px solid var(--ms-acao); outline-offset: 2px; }
+.carteira-corpo { padding: 4px 16px 8px; }
+.carteira-ferramentas { display: flex; justify-content: flex-end; padding: 8px 0 4px; }
+.menu-agenda > summary.botao-secundario { width: auto; height: auto; min-height: 40px; gap: 6px; padding: 6px 12px; font-size: .9rem; }
+.menu-agenda > summary .icone { width: 16px; height: 16px; }
+.carteira-lista { list-style: none; margin: 0; padding: 0; }
+.carteira-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 16px; padding: 10px 0;
+  border-top: 1px solid var(--ms-linha); }
+.carteira-linha:first-child { border-top: 0; }
+.carteira-quem { min-width: 0; }
+.carteira-quem strong { overflow-wrap: anywhere; }
+.carteira-id { font-family: monospace; color: var(--ms-apoio); font-size: .9em; }
+.carteira-por { display: block; font-size: .85rem; }
+.carteira-acoes { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.carteira-linha .email-falhou { grid-column: 1 / -1; margin: 4px 0 0; font-size: .9rem; }
+.botao-compacto { min-height: 40px; padding: 6px 14px; font-size: .95rem; }
+.carteira-vazia { text-align: center; }
+@media (max-width: 560px) {
+  .carteira-linha { grid-template-columns: minmax(0, 1fr) auto; }
+  .carteira-linha .selo-entrada { grid-row: 2; grid-column: 1; justify-self: start; }
+  .carteira-acoes { grid-row: 1 / span 2; grid-column: 2; }
+  .carteira-corpo { padding: 4px 12px 8px; }
+  .carteira-bilhete { padding: 12px; gap: 10px; }
+}
+.ingresso-participante { margin: 4px 0 6px; font-size: 1.25rem; font-weight: 700; color: var(--ms-marinho); }
+.ingresso-categoria { margin: 4px 0 0; }
+.ingresso-dica { margin: 0 0 10px; font-size: .85rem; }
+.ingresso-detalhes { text-align: left; margin: 8px 0 12px; }
+.ingresso-detalhes > summary { cursor: pointer; color: var(--ms-acao); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.ingresso-detalhes .ingresso-dados { margin-top: 4px; }
+.ingresso-agenda { display: flex; justify-content: center; margin: 0 0 12px; }
+.ingresso-agenda .menu-acoes-itens { left: 50%; right: auto; transform: translateX(-50%); }
+/* No celular, o ingresso ocupa a tela, como o cartão de embarque. */
+@media (max-width: 560px) {
+  .ingresso-entrada { border: 0; box-shadow: none; background: transparent; padding: 4px 0 16px; max-width: none; }
+  .qr-ingresso svg { width: min(86vw, 360px); }
+  .ingresso-entrada h1 { font-size: 1.35rem; }
+}
+@media (max-width: 820px) { .ingresso-agenda .menu-acoes-itens { transform: none; left: 12px; right: 12px; } }
+@media (max-width: 560px) {
+  .ingresso-entrada .ingresso-nav { margin-bottom: 0; }
+  .ingresso-entrada .ingresso-nav .botao-secundario { min-height: 40px; }
+  .ingresso-entrada h1 { font-size: 1.1rem; margin: 2px 0; }
+  .ingresso-entrada .ingresso-sessao { margin: 0; font-size: .9rem; }
+  .ingresso-entrada .ingresso-participante { margin: 2px 0; font-size: 1.15rem; }
+  .ingresso-entrada > .selo { margin: 2px 0; }
+  .ingresso-entrada .qr-ingresso svg { width: min(78vw, 340px); margin: 4px auto; }
+}
+.carteira-id { white-space: nowrap; }
+@media (max-width: 560px) {
+  .carteira-abas a { padding: 0 10px; font-size: .95rem; }
+  .carteira-abas { gap: 0; }
+  .carteira-acoes .botao-compacto { padding: 6px 12px; }
+}

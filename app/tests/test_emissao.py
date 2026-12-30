@@ -199,20 +199,25 @@ class IngressoParaEntrada(Pago):
         self.assertEqual(self.client.get(reverse("pedidos:ingresso_pdf", args=[self.ings[1].codigo_curto])).status_code, 404)
 
     def test_meus_ingressos_por_evento_e_sessao(self):
-        """Revisão de UX, lote 4: um cartão por sessão (evento, data e local), próximas primeiro, passadas recolhidas."""
+        """Carteira (revisão do usuário, 30/12/2026): abas Próximos, Histórico e Cancelados; um cartão por sessão,
+        só o primeiro aberto; o pedido fica no menu ⋮, sem "Confirmado" repetido."""
         tela = self.client.get(reverse("pedidos:meus_ingressos"))
         html = tela.content.decode()
-        self.assertContains(tela, "Próximas sessões")
-        self.assertContains(tela, 'class="cartao sessao-ingressos"', count=1)
-        self.assertContains(tela, "3 ingressos")
-        self.assertContains(tela, f"Pedido #{self.pedido.numero}</a></span>", count=3)  # sem "· Confirmado": o selo já diz
-        self.assertNotContains(tela, "Sessões passadas")
+        self.assertContains(tela, 'aria-current="page">Próximos <span class="contagem">3</span>')
+        self.assertContains(tela, '<details class="carteira-sessao"', count=1)
+        self.assertContains(tela, f'id="s{self.sessao.pk}" open')
+        self.assertContains(tela, "3 ingressos disponíveis")
+        self.assertContains(tela, f"Ver pedido #{self.pedido.numero}", count=3)
+        self.assertNotContains(tela, "Confirmado")
         self.assertLess(html.index("Festival Expressar 2026"), html.index("Abrir ingresso"))
         Sessao.objects.filter(pk=self.sessao.pk).update(inicio=timezone.now() - timedelta(days=1))
         tela = self.client.get(reverse("pedidos:meus_ingressos"))
-        self.assertNotContains(tela, "Próximas sessões")
-        self.assertContains(tela, '<details class="sessoes-passadas" open>')
-        self.assertContains(tela, "Sessões passadas (1)")
+        self.assertContains(tela, "Você não tem ingressos para as próximas sessões.")
+        self.assertContains(tela, 'Histórico <span class="contagem">3</span>')
+        tela = self.client.get(reverse("pedidos:meus_ingressos") + "?aba=historico")
+        self.assertContains(tela, '<details class="carteira-sessao"', count=1)
+        self.assertContains(tela, "3 ingressos<")
+        self.assertNotContains(tela, "Cancelar ingresso")
 
     def test_meus_ingressos_e_compra_confirmada_com_os_botoes(self):
         tela = self.client.get(reverse("pedidos:meus_ingressos"))

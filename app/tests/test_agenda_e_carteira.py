@@ -72,7 +72,7 @@ class Agenda(CincoPessoas):
         corpo = r.content.decode()
         self.assertIn("METHOD:PUBLISH", corpo)
         self.assertNotIn("Seu ingresso", corpo.replace("\r\n ", ""))
-        self.assertContains(self.client.get(reverse("pagina_evento", args=[self.e.slug])), "Adicionar à agenda:")
+        self.assertContains(self.client.get(reverse("pagina_evento", args=[self.e.slug])), "Adicionar à agenda")
         self.pagar()
         tela = self.client.get(reverse("pedidos:meus_ingressos"))
         self.assertContains(tela, "Google Agenda", count=1)  # uma vez por sessão

@@ -532,8 +532,8 @@ class PagarComPix(Comprador):
         self.assertEqual(Ingresso.objects.filter(item__pedido=pedido).count(), 3)
         self.assertEqual(Ingresso.objects.filter(item__pedido=pedido, eh_meia=True).count(), 1)
         meus = self.client.get(reverse("pedidos:meus_ingressos"))
-        self.assertContains(meus, f"Pedido #{pedido.numero}")
-        self.assertContains(meus, "Disponível")  # o selo diz; "Confirmado" não se repete
+        self.assertContains(meus, f"Ver pedido #{pedido.numero}")  # no menu ⋮ de cada ingresso
+        self.assertContains(meus, "3 ingressos disponíveis")
 
     def test_recusa_do_banco_mostra_tentar_de_novo(self):
         pedido = self.ate_pagamento()

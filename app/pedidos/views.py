@@ -2,6 +2,7 @@
 (B02, B03, B05 a B08, B10). Funcionam sem JavaScript; o Pix confere a situação
 sozinho com HTMX e tem o botão "Atualizar" como alternativa.
 """
+from collections import Counter
 from urllib.parse import urlencode
 
 import segno
@@ -507,6 +508,8 @@ def pedido(request, numero):
             messages.error(request, str(erro))
         else:
             messages.success(request, f"Ingresso de {ing.participante_nome} reenviado para {pessoas._mascarar(ing.participante_email)}.")
+        if request.POST.get("voltar") == "meus":  # reenvio pelo menu ⋮ de Meus ingressos
+            return redirect("pedidos:meus_ingressos")
         return redirect("pedidos:pedido", numero=numero)
     if p.situacao in compra.ABERTOS:
         return redirect("pedidos:pagamento" if p.situacao == Pedido.Situacao.AGUARDANDO_PAGAMENTO else "pedidos:participantes",
@@ -606,14 +609,42 @@ def meus_ingressos(request):
         linha = ing.item
         linha.de_outro, linha.comprado_por = True, pessoas.primeiro_nome(linha.pedido.comprador.nome)
         grupos.setdefault(linha.sessao_id, {"sessao": ing.sessao, "itens": []})["itens"].append(linha)
+    for g in grupos.values():
+        g["itens"].sort(key=lambda i: (i.pedido.criado_em, i.pk))
+        _cartao_da_sessao(g)
+        for i in g["itens"]:
+            pessoas.pessoa(i)  # i.reenviavel: o mesmo critério do detalhe do pedido
     futuras = sorted((g for g in grupos.values() if g["sessao"].inicio >= agora), key=lambda g: g["sessao"].inicio)
     passadas = sorted((g for g in grupos.values() if g["sessao"].inicio < agora), key=lambda g: g["sessao"].inicio, reverse=True)
-    for g in futuras + passadas:
-        g["itens"].sort(key=lambda i: (i.pedido.criado_em, i.pk))
-        g["ativos"] = [i for i in g["itens"] if not _cancelado(i)]
-        g["cancelados"] = [i for i in g["itens"] if _cancelado(i)]
-    return render(request, "pedidos/meus_ingressos.html", {"andamento": andamento, "futuras": futuras, "passadas": passadas,
-                                                          "confirmar_email": pessoas.aguardando_confirmacao(request.user)})
+    # Carteira (revisão do usuário, 30/12/2026): Próximos, Histórico e Cancelados em abas; só a próxima sessão aberta.
+    abas = {
+        "proximos": [g for g in futuras if g["ativos"]],
+        "historico": [g for g in passadas if g["ativos"]],
+        "cancelados": [g for g in futuras + passadas if g["cancelados"]],
+    }
+    aba = request.GET.get("aba") if request.GET.get("aba") in abas else "proximos"
+    return render(request, "pedidos/meus_ingressos.html", {
+        "andamento": andamento, "aba": aba, "sessoes": abas[aba],
+        "n_proximos": sum(len(g["ativos"]) for g in abas["proximos"]),
+        "n_historico": sum(len(g["ativos"]) for g in abas["historico"]),
+        "n_cancelados": sum(len(g["cancelados"]) for g in abas["cancelados"]),
+        "confirmar_email": pessoas.aguardando_confirmacao(request.user),
+    })
+
+
+def _cartao_da_sessao(g):
+    """Data em destaque, válidos e cancelados e um código curto quando nome e tipo se repetem na sessão."""
+    inicio = timezone.localtime(g["sessao"].inicio)
+    g["dia"], g["mes"], g["ano"] = f"{inicio.day:02d}", MESES[inicio.month - 1], inicio.year
+    g["hora"] = f"{inicio.hour}h{inicio.minute:02d}" if inicio.minute else f"{inicio.hour}h"
+    g["ativos"] = [i for i in g["itens"] if not _cancelado(i)]
+    g["cancelados"] = [i for i in g["itens"] if _cancelado(i)]
+    for lista in (g["ativos"], g["cancelados"]):
+        vezes = Counter(((i.participante_nome or "").casefold(), i.tipo_entrada_id) for i in lista)
+        for i in lista:
+            ing = getattr(i, "ingresso", None)
+            repetido = vezes[((i.participante_nome or "").casefold(), i.tipo_entrada_id)] > 1
+            i.identificador = ing.codigo_curto[-4:] if repetido and ing is not None else ""
 
 
 def _cancelado(linha):
@@ -648,10 +679,17 @@ def ingresso(request, codigo):
     ing, chave, dono = _ingresso(request, codigo)
     if ing is None:
         return redirect(f"{reverse('login')}?{urlencode({'next': request.get_full_path()})}")
-    irmaos = list(Ingresso.objects.filter(item__pedido=ing.item.pedido).order_by("item_id").values_list("codigo_curto", flat=True)) \
-        if dono else [ing.codigo_curto]
+    # Navegação entre os ingressos do comprador na mesma sessão, na ordem de Meus ingressos: a família apresenta
+    # todos na portaria passando de um para o outro (revisão do usuário, 30/12/2026). Cancelados ficam de fora.
+    irmaos = list(Ingresso.objects.filter(
+        item__pedido__comprador_id=ing.item.pedido.comprador_id, sessao=ing.sessao, item__situacao="ativo",
+        item__pedido__situacao__in=pessoas.PAGOS, item__pedido__tipo=Pedido.Tipo.INGRESSOS, item__pedido__lote_cortesia__isnull=True,
+    ).exclude(situacao=Ingresso.Situacao.CANCELADO).order_by("item__pedido__criado_em", "item_id")
+        .values_list("codigo_curto", flat=True)) if dono else []
+    if ing.codigo_curto not in irmaos:
+        irmaos = [ing.codigo_curto]
     pos = irmaos.index(ing.codigo_curto)
-    qr = segno.make(ing.qr_token, error="q").svg_inline(scale=8, border=2, title="QR Code do ingresso") \
+    qr = segno.make(ing.qr_token, error="q").svg_inline(scale=8, border=2, title="QR Code do ingresso", omitsize=True) \
         if emissao.mostra_qr(ing) else None
     from incentivo.servicos import divulgacao
 

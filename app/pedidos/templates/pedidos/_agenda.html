@@ -1,5 +1,11 @@
 {% load agenda_e_carteira %}{% agenda_links sessao as ag %}
-<p class="agenda-links"><span class="apoio">Adicionar à agenda:</span>
-  <a href="{{ ag.google }}" target="_blank" rel="noopener">Google Agenda<span class="oculto"> (abre em nova aba)</span></a>
-  <a href="{{ ag.outlook }}" target="_blank" rel="noopener">Outlook<span class="oculto"> (abre em nova aba)</span></a>
-  <a href="{{ ag.ics }}" download>Arquivo .ics<span class="oculto"> para Apple Calendário e outras agendas</span></a></p>
+{# Um botão com menu no lugar de três links (revisão do usuário, 30/12/2026). Sem JavaScript, o details abre igual. #}
+<details class="menu-acoes menu-agenda" data-menu data-menu-acoes>
+  <summary class="botao-secundario">{% include "icones/calendar.html" %}Adicionar à agenda</summary>
+  <div class="menu-acoes-itens">
+    <a href="{{ ag.google }}" target="_blank" rel="noopener">Google Agenda<span class="oculto"> (abre em nova aba)</span></a>
+    <a href="{{ ag.outlook }}" target="_blank" rel="noopener">Outlook<span class="oculto"> (abre em nova aba)</span></a>
+    <a href="{{ ag.ics }}" download>Apple Calendário e outras (.ics)</a>
+    <button type="button" class="fechar-menu" data-fechar-menu>Fechar</button>
+  </div>
+</details>

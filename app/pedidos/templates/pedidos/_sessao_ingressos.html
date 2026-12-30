@@ -1,18 +1,21 @@
+{# Sessão em Meus ingressos: cabeçalho marinho com a data à esquerda (padrão do checkout); só a primeira vem aberta. #}
 {% with s=g.sessao %}
-<section class="cartao sessao-ingressos" aria-labelledby="s{{ s.pk }}">
-  <h2 id="s{{ s.pk }}">{{ s.evento.nome }}</h2>
-  <p class="sessao-ingressos-quando"><strong>{{ s.inicio|date:"d/m/Y H:i" }}</strong> · {{ s.local.nome }}{% if s.local.cidade %} · {{ s.local.cidade }}/{{ s.local.uf }}{% endif %}</p>
-  <p class="apoio">{% if g.ativos %}{{ g.ativos|length }} ingresso{{ g.ativos|length|pluralize }}{% else %}Nenhum ingresso válido{% endif %}{% if g.cancelados %} · {{ g.cancelados|length }} cancelado{{ g.cancelados|length|pluralize }}{% endif %}</p>
-  {% if not passada %}{% include "pedidos/_agenda.html" with sessao=s %}{% endif %}
-  <ul class="lista-ingressos">
-    {% for i in g.ativos %}{% include "pedidos/_linha_ingresso.html" %}{% endfor %}
-  </ul>
-  {% if g.cancelados %}
-  {# Cancelados vão para o fim, recolhidos, para não esconder os ingressos que valem (teste como comprador, 30/12/2026). #}
-  <details class="ingressos-cancelados"{% if not g.ativos %} open{% endif %}>
-    <summary>Ingressos cancelados ({{ g.cancelados|length }})</summary>
-    <ul class="lista-ingressos">{% for i in g.cancelados %}{% include "pedidos/_linha_ingresso.html" %}{% endfor %}</ul>
-  </details>
-  {% endif %}
-</section>
+<details class="carteira-sessao" id="s{{ s.pk }}"{% if aberta %} open{% endif %}>
+  <summary class="carteira-bilhete">
+    <p class="part-data" aria-hidden="true"><b>{{ g.dia }}</b>{{ g.mes }} {{ g.ano }}<br>{{ g.hora }}</p>
+    <div class="carteira-bilhete-texto">
+      <h2>{{ s.evento.nome }}<span class="oculto">, {{ s.inicio|date:"d/m/Y H:i" }}</span></h2>
+      <p>{{ s.local.nome }}{% if s.local.cidade %} · {{ s.local.cidade }}/{{ s.local.uf }}{% endif %}</p>
+      <p class="carteira-contagem">{% if aba == "cancelados" %}{{ g.cancelados|length }} cancelado{{ g.cancelados|length|pluralize }}{% else %}{{ g.ativos|length }} ingresso{{ g.ativos|length|pluralize }}{% if aba == "proximos" %} disponíve{{ g.ativos|length|pluralize:"l,is" }}{% endif %}{% endif %}</p>
+    </div>
+    <span class="carteira-seta" aria-hidden="true">{% include "icones/chevron-down.html" %}</span>
+  </summary>
+  <div class="carteira-corpo">
+    {% if aba == "proximos" %}<div class="carteira-ferramentas">{% include "pedidos/_agenda.html" with sessao=s %}</div>{% endif %}
+    <ul class="carteira-lista">
+      {% if aba == "cancelados" %}{% for i in g.cancelados %}{% include "pedidos/_linha_ingresso.html" %}{% endfor %}
+      {% else %}{% for i in g.ativos %}{% include "pedidos/_linha_ingresso.html" %}{% endfor %}{% endif %}
+    </ul>
+  </div>
+</details>
 {% endwith %}
