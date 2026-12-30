@@ -130,6 +130,19 @@ class CupomDeKitNaCompra(ComKitAVenda):
         self.assertContains(r, f"Cupom {cem.codigo}")
         self.assertNotContains(r, f"Usar {cem.codigo} neste ingresso")
 
+    def test_linha_do_carrinho_com_cupom_e_meia(self):
+        """Carrinho (pedido do usuário, 30/12/2026): cupom numa linha com ⓧ, lixeira só com ícone, ⓘ da meia no Resumo
+        e, na meia, sem o campo "Cupom neste ingresso" (o cupom do Resumo continua valendo)."""
+        self.adicionar(1, 1)
+        inteira, meia = ItemCarrinho.objects.filter(carrinho__usuario=self.maria).order_by("tipo_entrada__eh_meia_entrada", "pk")
+        self.no_ingresso(inteira, self.cupons[0])
+        r = self.client.get(reverse("pedidos:carrinho"))
+        self.assertContains(r, f'value="tirar-do-ingresso-{inteira.pk}" title="Remover o cupom deste ingresso"')
+        self.assertContains(r, f'value="remover-{meia.pk}" class="botao-icone perigo-suave"')
+        self.assertNotContains(r, f'for="codigo-{meia.pk}"')
+        self.assertContains(r, 'class="meia-resumo"', count=1)
+        self.assertNotContains(r, f'ajuda-meia-{meia.pk}')
+
     def test_ingresso_elegivel_recebe_sugestao(self):
         cem = self.cupons[0]
         self.adicionar(2, 0)

@@ -104,6 +104,15 @@ class IconeDoTipoDeEntrada(TestCase):
         self.assertEqual(self.tipo("meia", rotulo_curto="Doador").selo, "Doador")
         self.assertEqual(self.tipo("idoso", rotulo_curto="Doador").selo, "60+")
 
+    def test_nome_ao_lado_do_selo_nao_repete_o_selo(self):
+        """Carrinho (pedido do usuário, 30/12/2026): "60+ Meia-entrada idoso (60+)" repetia o selo; vale para todos."""
+        casos = {("idoso", "Meia-entrada idoso (60+)"): "Meia-entrada idoso", ("estudante", "Meia-entrada estudante"): "Meia-entrada",
+                 ("professor", "Professor rede pública"): "Rede pública", ("crianca", "Criança até 5 anos"): "Até 5 anos",
+                 ("inteira", "Inteira"): "", ("estudante", "Promoção da escola"): "Promoção da escola"}
+        for (categoria, nome), esperado in casos.items():
+            with self.subTest(nome=nome):
+                self.assertEqual(self.tipo(categoria, nome=nome).nome_complemento, esperado)
+
     def test_tipos_da_instalacao_ficam_classificados(self):
         por_nome = dict(TipoEntrada.objects.values_list("nome_normalizado", "categoria"))
         self.assertEqual(por_nome.get("inteira"), "inteira")

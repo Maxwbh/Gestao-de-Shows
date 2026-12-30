@@ -1,4 +1,6 @@
 """Cadastros da administração — EP03 e EP15 (HU-020, 171, 172, 177, 179)."""
+import re
+
 from django.db import models
 from django.db.models import Q
 
@@ -87,6 +89,19 @@ class TipoEntrada(CadastroBase):
         if self.categoria == self.Categoria.MEIA:
             return self.rotulo_curto or "Meia"
         return self.get_categoria_display()
+
+    @property
+    def nome_complemento(self):
+        """Nome ao lado do selo sem repetir o selo (pedido do usuário, 30/12/2026): com o selo 60+,
+        "Meia-entrada idoso (60+)" vira "Meia-entrada idoso"; com Estudante, "Meia-entrada estudante" vira "Meia-entrada"."""
+        selo = self.selo
+        padrao = re.escape(selo)
+        nome = re.sub(r"\(\s*" + padrao + r"\s*\)", " ", self.nome, flags=re.IGNORECASE)
+        nome = re.sub(r"(?<!\w)" + padrao + r"(?!\w)", " ", nome, flags=re.IGNORECASE)
+        nome = re.sub(r"\s+", " ", nome).strip(" -–·,")
+        if not nome or nome.casefold() == selo.casefold():
+            return ""
+        return nome[0].upper() + nome[1:]
 
     @property
     def icone(self):

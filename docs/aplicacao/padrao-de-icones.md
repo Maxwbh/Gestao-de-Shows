@@ -28,6 +28,7 @@ Revisado e aprovado pelo usuário com ajustes em 30/12/2026.
 - Ícone ao lado de texto é decorativo (`aria-hidden="true"`, já no arquivo). Ação só com ícone leva
   `aria-label` e `title` (tooltip), com foco visível; no celular, área de toque de 44 × 44 px.
 - Sem ícone decorativo em todo campo de formulário.
+- O nome ao lado de um selo não repete o selo: "Meia-entrada idoso (60+)" com o selo 60+ aparece como "Meia-entrada idoso" (`TipoEntrada.nome_complemento`).
 - Ações secundárias ficam no menu ⋮ (`ellipsis-vertical`); a principal fica visível. Cada item do menu leva o ícone da ação, a 16 px, na cor de navegação; o item destrutivo, separado, em vermelho; "Fechar" (celular) fica só com texto (aprovado pelo usuário, 30/12/2026).
 - Cores fortes só para ação relevante e situação; o resto usa a cor de navegação.
 - Situação sempre com texto ao lado (o ícone não é a única pista).
@@ -208,6 +209,8 @@ transparente, sem referência a limitação física. Legível de 20 a 24 px.
 | Meus ingressos › Cancelados | "Cancelado · reembolsado" em vermelho | `circle-x` e "Reembolsado" ou "Cancelado" na cor de inativo |
 | Menu ⋮ do ingresso | só texto | `download`, `clipboard-list`, `send`, `wallet` e `circle-x` (Cancelar) |
 | Menu ⋮ dos usuários | só texto | `pencil`, `shield-check`, `calendar`, `key-round`, `user-check`, `history` e `user-x` (Desativar) |
-| Carrinho › linha do ingresso | só o nome | selo da categoria (o mesmo de participantes e portaria) e `trash-2` em Remover |
+| Carrinho › linha do ingresso | só o nome; "Remover" em texto | selo da categoria e o nome sem repetir o selo; valor alinhado à direita (o preço cheio riscado embaixo); `trash-2` só com ícone no canto superior direito |
+| Carrinho › cupom do ingresso | "Remover desconto deste ingresso" em texto | uma linha: `tag`, código, desconto alinhado ao valor e `circle-x` na coluna da lixeira |
+| Carrinho › meia-entrada | ⓘ em cada linha e "Cupom neste ingresso" | um só ⓘ no Resumo, com o documento de cada tipo; sem o campo de cupom por ingresso na meia (o cupom do Resumo continua valendo) |
 | Carrinho › Tenho um cupom | só texto | `tag` |
 | Carrinho vazio | só texto | `shopping-cart` a 40 px, na cor de inativo |
