@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static ajuda %}
+{% load icones static ajuda %}
 {% block titulo %}{% if pedido.total %}Pagamento{% else %}Confirmação{% endif %} — pedido #{{ pedido.numero }}{% endblock %}
 {% block conteudo %}
 <h1>{% if pedido.total %}Pagamento{% else %}Confirmação{% endif %}</h1>
@@ -14,7 +14,7 @@
       <form method="post" class="linha-cupom">{% csrf_token %}
         <label for="codigo" class="oculto">Código do cupom</label>
         <input id="codigo" name="codigo" autocomplete="off" placeholder="Código do cupom">
-        <button class="botao-secundario" name="acao" value="cupom" data-aplicar-cupom>Aplicar a todos os ingressos elegíveis</button>
+        <button class="botao-secundario com-icone" name="acao" value="cupom" data-aplicar-cupom aria-label="Aplicar a todos os ingressos elegíveis">{% icone "check" "icone-16" %}<span data-rotulo>Aplicar</span></button>
         {% include "pedidos/_escolher_ingressos.html" %}
       </form>
       {# O cupom de cada ingresso já aparece no resumo acima; aqui não se repete (pedido do usuário, 30/12/2026). #}

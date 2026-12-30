@@ -160,3 +160,15 @@ class PrecoDoTipoGratuito(SimpleTestCase):
         self.assertEqual(preco(ingresso, gratuito), Decimal("0.00"))
         self.assertEqual(preco(ingresso, inteira), Decimal("50.00"))
         self.assertEqual(preco(ingresso, meia), Decimal("25.00"))
+
+
+class ComentarioDeTemplate(SimpleTestCase):
+    """{# #} vale numa linha só; em duas, o Django mostra o texto na tela (carrinho, 30/12/2026)."""
+
+    def test_nenhum_comentario_curto_em_mais_de_uma_linha(self):
+        quebrados = []
+        for arq in Path(settings.BASE_DIR).rglob("templates/**/*.html"):
+            for n, linha in enumerate(arq.read_text(encoding="utf-8").splitlines(), 1):
+                if linha.count("{#") > linha.count("#}"):
+                    quebrados.append(f"{arq.relative_to(settings.BASE_DIR)}:{n}")
+        self.assertEqual(quebrados, [], "Use {% comment %} para comentário em várias linhas")

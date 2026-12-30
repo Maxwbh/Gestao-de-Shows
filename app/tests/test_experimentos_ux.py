@@ -26,7 +26,7 @@ class EscolherIngressosNoCarrinho(CupomDeKitNaCompra):
         r = self.escolher(vinte, itens[3:4])
         self.assertContains(r, f"Cupom {vinte.codigo.upper()} aplicado a 1 ingresso. "
                                "Agora 4 de 5 ingressos com desconto · total R$ 144,00.")
-        self.assertContains(r, f'<strong>{vinte.codigo}</strong> · <small class="apoio">')
+        self.assertContains(r, f'<strong>{vinte.codigo}</strong><small class="apoio">')
         self.assertEqual(ItemCarrinho.objects.get(pk=itens[4].pk).codigo_cupom, "")
         # Tirar só um desconto recalcula e mantém os demais.
         r = self.tirar(itens[3])

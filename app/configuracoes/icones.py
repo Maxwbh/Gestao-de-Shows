@@ -80,6 +80,7 @@ CATALOGO = [
     ]),
     ("Situação (sempre com texto ao lado)", [
         ("circle-check", "Confirmado, disponível", "", "#047857"),
+        ("check", "Aplicar (cupom)", "circle-check", "No botão, com o texto Aplicar"),
         ("clock", "Pendente", "", "#B45309"),
         ("circle-alert", "Atenção (documento da meia, falta algo)", "", "#B45309"),
         ("triangle-alert", "Alerta importante", "", "#B91C1C ou #B45309"),

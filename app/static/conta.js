@@ -23,12 +23,14 @@
     // 5ª revisão de UX: o botão diz sempre em quantos ingressos o cupom vai entrar.
     function atualizar() {
       var n = marcas.filter(function (m) { return m.checked; }).length;
-      botao.textContent = n === 0 ? "Selecione um ingresso"
+      // Botão curto ao lado do campo (pedido do usuário, 30/12/2026); o alcance fica no nome acessível e na linha de baixo.
+      (botao.querySelector("[data-rotulo]") || botao).textContent = n === 0 ? "Selecione" : "Aplicar";
+      botao.setAttribute("aria-label", n === 0 ? "Selecione um ingresso"
         : n === 1 ? "Aplicar a 1 ingresso"
         : n === marcas.length ? "Aplicar aos " + n + " ingressos"
-        : "Aplicar a " + n + " ingressos";
+        : "Aplicar a " + n + " ingressos");
       botao.disabled = n === 0;
-      cobertura.textContent = "(" + n + " de " + marcas.length + " marcado" + (marcas.length > 1 ? "s" : "") + ")";
+      cobertura.textContent = "Vale em " + n + " de " + marcas.length;
     }
     marcas.forEach(function (m) { m.addEventListener("change", atualizar); });
     atualizar();

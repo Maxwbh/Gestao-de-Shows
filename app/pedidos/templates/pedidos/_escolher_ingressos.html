@@ -2,7 +2,7 @@
 {# 5ª revisão (HU-165): depois de um código errado, a escolha volta marcada e aberta; os que saíram são avisados. #}
 {% if escolhas|length > 1 %}
 <details class="escolher-ingressos" data-escolher-ingressos{% if escolha_saiu %} open{% endif %}>
-  <summary>Escolher os ingressos <span class="apoio" data-cobertura>({{ escolhas|length }} sem cupom)</span></summary>
+  <summary><span class="apoio" data-cobertura>Vale em {{ escolhas|length }} sem cupom</span> · <span class="escolher-rotulo">Escolher os ingressos</span></summary>
   {% if escolha_saiu %}<p class="apoio" role="status">{{ escolha_saiu }}</p>{% endif %}
   <fieldset>
     <legend class="oculto">Ingressos que recebem o cupom</legend>

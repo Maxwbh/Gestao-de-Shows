@@ -209,8 +209,10 @@ transparente, sem referência a limitação física. Legível de 20 a 24 px.
 | Meus ingressos › Cancelados | "Cancelado · reembolsado" em vermelho | `circle-x` e "Reembolsado" ou "Cancelado" na cor de inativo |
 | Menu ⋮ do ingresso | só texto | `download`, `clipboard-list`, `send`, `wallet` e `circle-x` (Cancelar) |
 | Menu ⋮ dos usuários | só texto | `pencil`, `shield-check`, `calendar`, `key-round`, `user-check`, `history` e `user-x` (Desativar) |
-| Carrinho › linha do ingresso | só o nome; "Remover" em texto | selo da categoria e o nome sem repetir o selo; valor alinhado à direita (o preço cheio riscado embaixo); `trash-2` só com ícone no canto superior direito |
+| Carrinho › linha do ingresso | só o nome; "Remover" em texto | só o selo da categoria (o nome completo no title e para leitor de tela); valor alinhado à direita (o preço cheio riscado embaixo); `trash-2` só com ícone no canto superior direito |
 | Carrinho › cupom do ingresso | "Remover desconto deste ingresso" em texto | uma linha: `tag`, código, desconto alinhado ao valor e `circle-x` na coluna da lixeira |
+| Carrinho › cupom em um ingresso | "Cupom neste ingresso" | discreto `plus` + "Cupom"; abre o campo e `check` + "Aplicar" na mesma linha |
+| Carrinho e Pagamento › Aplicar cupom | "Aplicar a todos os ingressos elegíveis" | `check` + "Aplicar"; o alcance ("Vale em 4 de 4 · Escolher os ingressos") embaixo; cupom aplicado em linha com `tag` e `circle-x` |
 | Carrinho › meia-entrada | ⓘ em cada linha e "Cupom neste ingresso" | um só ⓘ no Resumo, com o documento de cada tipo; sem o campo de cupom por ingresso na meia (o cupom do Resumo continua valendo) |
 | Carrinho › Tenho um cupom | só texto | `tag` |
 | Carrinho vazio | só texto | `shopping-cart` a 40 px, na cor de inativo |
