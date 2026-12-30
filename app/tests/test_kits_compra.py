@@ -264,7 +264,9 @@ class Pagar(ComKitAVenda):
 
     def test_meus_kits_vazio_e_kit_emitido(self):
         self.client.force_login(self.maria)
-        self.assertContains(self.client.get(reverse("pedidos:meus_kits")), "Você ainda não tem kits.")
+        vazio = self.client.get(reverse("pedidos:meus_kits"))
+        self.assertContains(vazio, "Você ainda não tem kits.")
+        self.assertContains(vazio, f'href="{reverse("venda_kits")}">Ver kits à venda')  # não mais "Kits e pacotes" do evento
         from kits import servicos as sv
         sv.emitir_sem_cobranca(self.kit, self.maria, self.adm, timezone.now())
         self.assertContains(self.client.get(reverse("pedidos:meus_kits")), "Emitido sem cobrança")

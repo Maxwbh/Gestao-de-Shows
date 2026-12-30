@@ -1885,3 +1885,9 @@ details.comprovante > summary.com-icone { display: flex; }
 .kit-qtd .botao-secundario .icone { margin: 0; }
 .situacao-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--ms-sucesso); }
 .situacao-ok .icone { margin: 0; }
+.situacao-fim, .situacao-alerta { display: inline-flex; align-items: center; gap: 4px; }
+.situacao-fim { color: var(--ms-texto-apoio, #64748B); }
+.situacao-alerta { color: #B45309; }
+.situacao-fim .icone, .situacao-alerta .icone { margin: 0; }
+.kit-cartao-topo .selo.com-icone, .cancelar-link a.com-icone { display: inline-flex; align-items: center; gap: 4px; }
+.cancelar-link a.com-icone .icone, .kit-cartao-topo .selo .icone { margin: 0; }
