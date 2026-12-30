@@ -9,6 +9,7 @@
 """
 from dataclasses import dataclass
 from datetime import timedelta
+from decimal import Decimal
 
 from django.db import IntegrityError, transaction
 from django.db.models import Count, F
@@ -85,7 +86,7 @@ def cartao(kit, agora, inteira):
         "kit": kit, "preco": sv.brl(kit.preco), "cupons": texto_cupons(kit), "a_venda": venda, "motivo": motivo,
         "pendente": pendente, "restam": disponiveis(kit), "n_cupons": len(itens),
         "usos": None if None in usos else sum(usos), "gratis": gratis,
-        "economia": sv.desconto_maximo([(i.tipo_desconto, i.valor_desconto, i.usos) for i in itens], inteira),
+        "economia": economia_publica(itens, inteira),
         "abertura": abertura_ingressos(kit.evento),
     }
 
@@ -95,6 +96,17 @@ def cartoes(evento, agora):
     kits = Kit.objects.filter(evento=evento, ativo=True, pausado=False).prefetch_related("itens").order_by("pk")
     inteira = sv.preco_inteira(evento)
     return [cartao(k, agora, inteira) for k in kits]
+
+
+def economia_publica(itens, inteira):
+    """"Economize até R$ X" do cartão público: só um valor maior que zero.
+
+    Teste como comprador (30/12/2026): o cartão mostrava "Economize até R$ 0,00" em evento de entrada
+    gratuita e "Economize até Sem limite: Cupom 1 é ilimitado" (texto do painel) em kit com cupom ilimitado."""
+    if not inteira:
+        return None
+    texto = sv.desconto_maximo([(i.tipo_desconto, i.valor_desconto, i.usos) for i in itens], inteira)
+    return texto if texto and texto.startswith("R$") and texto != sv.brl(Decimal("0")) else None
 
 
 def pix_disponivel():

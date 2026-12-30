@@ -1,8 +1,11 @@
 """Pendências do EP14 implementadas em 30/12/2026: lembrete do desconto a definir (HU-162) e, nas vendas do kit,
 filtro por titular, CSV e reenvio do e-mail dos cupons (HU-167)."""
 from datetime import timedelta
+from decimal import Decimal
+from types import SimpleNamespace
 
 from django.core import mail
+from django.test import SimpleTestCase
 from django.utils import timezone
 
 from comunicacao import lembretes
@@ -91,3 +94,21 @@ class LembreteDescontoPendente(ComKits):
         JanelaVenda.objects.filter(evento=self.e, tipo=JanelaVenda.Tipo.INGRESSOS).update(modo=JanelaVenda.Modo.MANUAL)
         self.assertEqual(lembretes.lembrar_desconto_pendente(self.abertura - timedelta(days=6)), 0)
         self.assertEqual(mail.outbox, [])
+
+
+class EconomiaNoCartaoPublico(SimpleTestCase):
+    """Teste como comprador (30/12/2026): o cartão só mostra "Economize até" com um valor maior que zero."""
+
+    def item(self, tipo, valor, usos):
+        return SimpleNamespace(tipo_desconto=tipo, valor_desconto=valor, usos=usos)
+
+    def test_valor_positivo_aparece(self):
+        from kits.compra import economia_publica
+        self.assertEqual(economia_publica([self.item("percentual", Decimal("30"), 6)], Decimal("50")), "R$ 90,00")
+
+    def test_entrada_gratuita_ilimitado_ou_a_definir_nao_aparecem(self):
+        from kits.compra import economia_publica
+        self.assertIsNone(economia_publica([self.item("percentual", Decimal("40"), 4)], Decimal("0")))
+        self.assertIsNone(economia_publica([self.item("percentual", Decimal("10"), None)], Decimal("50")))
+        self.assertIsNone(economia_publica([self.item("a_definir", None, 5)], Decimal("50")))
+        self.assertIsNone(economia_publica([self.item("percentual", Decimal("10"), 2)], None))

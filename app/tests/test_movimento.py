@@ -22,7 +22,7 @@ class CssDeMovimento(SimpleTestCase):
         raiz = Path(settings.BASE_DIR)
         for arquivo, texto in [("pedidos/templates/pedidos/_meios.html", 'data-processando="Processando…"'),
                                ("cupons/templates/cupons/lote_novo.html", 'data-processando="Gerando códigos…"'),
-                               ("kits/templates/kits/comprar.html", 'data-processando="Gerando Pix…"'),
+                               ("kits/templates/kits/comprar.html", 'data-processando="Separando o kit…"'),
                                ("kits/templates/kits/parcela.html", 'data-processando="Gerando Pix…"')]:
             self.assertIn(texto, (raiz / arquivo).read_text(), arquivo)
 

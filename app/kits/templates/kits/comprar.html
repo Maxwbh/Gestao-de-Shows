@@ -21,7 +21,7 @@
       <p class="apoio">Você recebe {{ c.n_cupons }} cupo{{ c.n_cupons|pluralize:"m,ns" }} por kit · {{ quantidade }} kit{{ quantidade|pluralize }} = {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }} · restam {{ c.restam }} kit{{ c.restam|pluralize }}</p>
     </div>
     <p class="kit-total"><span>Total ({{ quantidade }} × {{ c.preco }})</span> <span>{{ resumo.total }}</span></p>
-    <p class="apoio">Pagamento por Pix, sem taxa: o QR Code vale 15 minutos. Os cupons são gerados quando o pagamento é confirmado.</p>
+    <p class="apoio">Na próxima tela você escolhe a forma de pagamento entre as aceitas pela organização. Os cupons são gerados quando o pagamento é confirmado.</p>
     <div class="kit-aceite">
       <label><input type="checkbox" name="aceite" value="1" {% if aceite %}checked{% endif %}>
         <span><strong>Li e aceito as regras do kit:</strong> cada uso vale 1 Inteira, em qualquer sessão; uso dos cupons {{ uso }}
@@ -29,7 +29,7 @@
     </div>
     <p class="apoio"><strong>Dados da sua conta (titular dos cupons):</strong> {{ conta }}</p>
     <div class="linha-botoes">
-      <button class="botao" name="acao" value="continuar" data-processando="Gerando Pix…">Continuar para o Pix de {{ resumo.total }}</button>
+      <button class="botao" name="acao" value="continuar" data-processando="Separando o kit…">Continuar para o pagamento de {{ resumo.total }}</button>
       <a class="botao-secundario" href="{% url 'pagina_kits' evento.slug %}">Cancelar</a>
     </div>
   </form>
