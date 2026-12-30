@@ -284,3 +284,43 @@ class GerarEmMassa(ComCupons):
         self.gerar()
         self.client.force_login(membro("fin@expressar.test", Perfil.FINANCEIRO))
         self.assertEqual(self.client.get(reverse("cupons:lote", args=[LoteCupons.objects.get().pk])).status_code, 403)
+
+
+class FormulariosPadronizados(ComCupons):
+    """Revisão dos cupons (30/12/2026): listas suspensas, valor com R$ ou %, switch Ativo, explicações em ⓘ."""
+
+    def test_cupom_avulso_usa_listas_suspensas_e_switch(self):
+        tela = self.client.get(reverse("cupons:novo"))
+        self.assertContains(tela, '<select id="tipo_desconto" name="tipo_desconto">')
+        self.assertContains(tela, '<select id="vale_para" name="vale_para"')
+        self.assertContains(tela, 'data-mascara-valor')
+        self.assertContains(tela, 'role="switch" name="ativo"')
+        self.assertContains(tela, "Eventos permitidos")
+        self.assertContains(tela, "Tipos de ingresso permitidos")
+        self.assertNotContains(tela, 'type="radio" name="tipo_desconto"')
+
+    def test_switch_desligado_salva_pausado_e_religado_retoma(self):
+        self.novo(ativo_no_form="1")  # switch desligado: sem "ativo"
+        c = Cupom.objects.get(codigo="MOSTRA10")
+        self.assertEqual(c.situacao, Cupom.Situacao.PAUSADO)
+        dados = {"eventos": [self.e.pk], "codigo": "MOSTRA10", "tipo_desconto": "percentual", "valor": "10",
+                 "vale_para": "inteira_e_meia", "acao": "salvar", "ativo_no_form": "1", "ativo": "1"}
+        self.client.post(reverse("cupons:editar", args=[c.pk]), dados)
+        c.refresh_from_db()
+        self.assertEqual(c.situacao, Cupom.Situacao.ATIVO)
+
+    def test_post_sem_o_switch_nao_muda_a_situacao(self):
+        self.novo()
+        self.assertEqual(Cupom.objects.get(codigo="MOSTRA10").situacao, Cupom.Situacao.ATIVO)
+
+    def test_lote_com_switch_desligado_gera_codigos_pausados(self):
+        from cupons.models import LoteCupons
+        tela = self.client.get(reverse("cupons:novo_lote"))
+        self.assertContains(tela, '<select id="tipo_desconto" name="tipo_desconto">')
+        self.assertContains(tela, 'role="switch" name="ativo"')
+        r = self.client.post(reverse("cupons:novo_lote"), {
+            "eventos": [self.e.pk], "prefixo": "pausa", "quantidade": "3", "tipo_desconto": "percentual", "valor": "50",
+            "vale_para": "so_inteira", "acao": "gerar", "ativo_no_form": "1"}, follow=True)
+        lote = LoteCupons.objects.get()
+        self.assertEqual(set(lote.cupons.values_list("situacao", flat=True)), {Cupom.Situacao.PAUSADO})
+        self.assertContains(r, "Os códigos estão pausados")

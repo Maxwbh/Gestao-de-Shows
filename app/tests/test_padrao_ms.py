@@ -168,7 +168,7 @@ class CupomCompacto(Base):
 
     def test_valor_se_adapta_ao_tipo_e_faixas_recolhidas(self):
         html = self.client.get(reverse("cupons:novo")).content.decode()
-        self.assertIn('data-rotulo-valor_pedido="Desconto (R$ por pedido)"', html)
+        self.assertIn('data-rotulo-valor_pedido="R$"', html)  # a unidade acompanha o tipo (revisão dos cupons)
         self.assertIn('data-mostrar-se="!tipo_desconto=gratuito"', html)
         self.assertIn('<details class="secao-faixas">', html)
         self.assertNotIn("Vazio = já vale", html)

@@ -47,8 +47,10 @@ class Cadastro(ComKits):
     def test_revisar_e_salvar_kit_com_dois_cupons(self):
         r = self.client.post(self.url("kit_novo"), {**FORM, "acao": "revisar"})
         self.assertContains(r, "Revisão antes de salvar")
-        self.assertContains(r, "Gera 2 cupons por kit")
-        self.assertContains(r, "100% (ingresso gratuito) × 5 usos + 20% × 10 usos")
+        self.assertContains(r, "Cupons · 2 por kit vendido")  # uma linha por cupom (revisão dos kits)
+        linha = '<tr><th scope="row">Cupom {}</th><td>{}</td><td>{}</td><td>Inteira R$ 80,00 → paga {}</td></tr>'
+        self.assertContains(r, linha.format(1, "5 usos", "Ingresso gratuito (100%)", "R$ 0,00"), html=True)
+        self.assertContains(r, linha.format(2, "10 usos", "20% de desconto", "R$ 64,00"), html=True)
         self.assertContains(r, "FAM26-XXXXX")
         self.assertContains(r, "Inteira R$ 80,00 → paga R$ 64,00 por uso")
         # 5 × 80 + 10 × 16 = 560

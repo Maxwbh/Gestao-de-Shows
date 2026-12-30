@@ -198,7 +198,8 @@ def formulario(cupom=None, evento=None):
         return {"eventos": [str(evento.pk)] if evento else [], "codigo": gerar_codigo(evento, 10),
                 "tipo_desconto": TipoDesconto.PERCENTUAL, "valor": "10", "vale_para": Cupom.ValePara.INTEIRA_E_MEIA,
                 "valido_de": "", "valido_ate": "", "limite_usos": "", "usos_por_cpf": "", "min_ingressos_pedido": "",
-                "max_ingressos_pedido": "", "tipos_ingresso": [], "faixas": [_faixa_vazia() for _ in range(MAX_FAIXAS)]}
+                "max_ingressos_pedido": "", "tipos_ingresso": [], "faixas": [_faixa_vazia() for _ in range(MAX_FAIXAS)],
+                "ativo": True}
     faixas = [{"quantidade": str(f.quantidade), "tipo_desconto": f.tipo_desconto,
                "valor": _valor_txt(f.tipo_desconto, f.valor_desconto)} for f in cupom.faixas.order_by("ordem")]
     faixas += [_faixa_vazia() for _ in range(MAX_FAIXAS - len(faixas))]
@@ -211,6 +212,7 @@ def formulario(cupom=None, evento=None):
         "min_ingressos_pedido": str(cupom.min_ingressos_pedido or ""),
         "max_ingressos_pedido": str(cupom.max_ingressos_pedido or ""),
         "tipos_ingresso": [str(t.pk) for t in cupom.tipos_ingresso.all()], "faixas": faixas,
+        "ativo": cupom.situacao != Cupom.Situacao.PAUSADO,
     }
 
 
@@ -228,7 +230,13 @@ def ler_post(post):
                     "tipo_desconto": post.get(f"faixa_tipo_{i}") or TipoDesconto.PERCENTUAL,
                     "valor": (post.get(f"faixa_valor_{i}") or "").strip()} for i in range(MAX_FAIXAS)]
     f["confirmar"] = bool(post.get("confirmar_desconto"))
+    f["ativo"] = ler_ativo(post)
     return f
+
+
+def ler_ativo(post):
+    """Switch Ativo: True/False quando o formulário o trouxe; None (não mexe na situação) quando não trouxe."""
+    return post.get("ativo") == "1" if post.get("ativo_no_form") else None
 
 
 @dataclass

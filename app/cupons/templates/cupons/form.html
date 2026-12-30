@@ -27,8 +27,6 @@
   <p class="apoio">Usos: {{ existente.usos_feitos }}{% if existente.limite_usos is not None %} de {{ existente.limite_usos }}{% else %} · sem limite{% endif %}.</p>
   <form method="post" action="{% url 'cupons:acao' existente.pk %}" class="linha-botoes">{% csrf_token %}
     <input type="hidden" name="voltar" value="{{ request.path }}">
-    {% if existente.situacao == "pausado" %}<button class="botao-secundario" name="acao" value="retomar">Retomar</button>
-    {% elif existente.situacao == "ativo" %}<button class="botao-secundario" name="acao" value="pausar">Pausar</button>{% endif %}
     <button class="botao-secundario" name="acao" value="duplicar">Duplicar</button>
   </form>
 </section>
@@ -39,7 +37,7 @@
   <button class="oculto" name="acao" value="atualizar" tabindex="-1" aria-hidden="true">Atualizar resumo</button>
   <div class="cartao">
     <fieldset class="grupo" {% if erros.eventos %}aria-describedby="eventos-erro"{% endif %}>
-      <legend class="rotulo-campo">Evento * {% ajuda "ajuda-eventos" "Evento" %}Marque mais de um para o cupom valer em vários eventos da produtora.{% endajuda %}</legend>
+      <legend class="rotulo-campo">Eventos permitidos * {% ajuda "ajuda-eventos" "Eventos permitidos" %}Marque mais de um para o cupom valer em vários eventos da produtora.{% endajuda %}</legend>
       {% for e in eventos %}<label class="pilula"><input type="checkbox" name="eventos" value="{{ e.pk }}" {% if e.pk|stringformat:"s" in form.eventos %}checked{% endif %}> {{ e.nome }}</label>{% endfor %}
       {% if erros.eventos %}<p class="erro" id="eventos-erro">{{ erros.eventos }}</p>{% endif %}
     </fieldset>
@@ -51,19 +49,8 @@
       </div>
       {% if erros.codigo %}<p class="erro" id="codigo-erro">{{ erros.codigo }}</p>{% endif %}
     </div>
-    <fieldset class="grupo">
-      <legend>Desconto *</legend>
-      {% for chave, rotulo in tipos %}<label class="pilula"><input type="radio" name="tipo_desconto" value="{{ chave }}" {% if form.tipo_desconto == chave %}checked{% endif %}> {{ rotulo }}</label>{% endfor %}
-      <div class="campo campo-valor" data-mostrar-se="!tipo_desconto=gratuito"{% if form.tipo_desconto == "gratuito" and not erros.valor %} hidden{% endif %}>
-        <div class="rotulo-campo"><label for="valor" data-rotulo-por="tipo_desconto" data-rotulo-percentual="Desconto (%)" data-rotulo-valor_ingresso="Desconto (R$ por ingresso)" data-rotulo-valor_pedido="Desconto (R$ por pedido)">{% if form.tipo_desconto == "valor_ingresso" %}Desconto (R$ por ingresso){% elif form.tipo_desconto == "valor_pedido" %}Desconto (R$ por pedido){% else %}Desconto (%){% endif %}</label>{% ajuda "valor-ajuda" "Desconto" %}R$ por pedido: um uso por pedido, e o valor se divide entre os ingressos do pedido com o cupom. O preço nunca fica negativo.{% endajuda %}</div>
-        <input id="valor" name="valor" value="{{ form.valor }}" inputmode="decimal" aria-describedby="valor-ajuda{% if erros.valor %} valor-erro{% endif %}" {% if erros.valor %}aria-invalid="true"{% endif %}>
-        {% if erros.valor %}<p class="erro" id="valor-erro">{{ erros.valor }}</p>{% endif %}
-      </div>
-    </fieldset>
-    <fieldset class="grupo">
-      <legend>Aplicar a</legend>
-      {% for chave, rotulo in vale_para %}<label class="pilula"><input type="radio" name="vale_para" value="{{ chave }}" {% if form.vale_para == chave %}checked{% endif %}> {{ rotulo }}</label>{% endfor %}
-    </fieldset>
+    {% include "cupons/_desconto_linha.html" with ajuda_valor="Percentual em %, os outros em R$. R$ por pedido: um uso por pedido, e o valor se divide entre os ingressos do pedido com o cupom. O preço nunca fica negativo." %}
+    {% if ativo_editavel %}{% include "cupons/_ativo.html" with ajuda_ativo="Pausado: novos usos ficam bloqueados; pedidos já feitos seguem." %}{% endif %}
     <details class="mais-opcoes" {% if mais_opcoes %}open{% endif %}>
       <summary>Mais opções: validade, limites, ingressos e faixas</summary>
       <fieldset class="grupo">
@@ -107,7 +94,7 @@
       </div>
       </fieldset>
       <fieldset class="grupo">
-        <legend class="rotulo-campo">Só para estes ingressos (opcional) {% ajuda "ajuda-ingressos" "Só para estes ingressos" %}Nenhum marcado: o cupom vale para todos os ingressos do evento.{% endajuda %}</legend>
+        <legend class="rotulo-campo">Tipos de ingresso permitidos (opcional) {% ajuda "ajuda-ingressos" "Tipos de ingresso permitidos" %}Nenhum marcado: o cupom vale para todos os ingressos do evento.{% endajuda %}</legend>
         {% for ev, tipos_ev in tipos_por_evento %}
           {% for t in tipos_ev %}<label class="pilula"><input type="checkbox" name="tipos_ingresso" value="{{ t.pk }}" {% if t.pk|stringformat:"s" in form.tipos_ingresso %}checked{% endif %}> {{ t.nome }}{% if tipos_por_evento|length > 1 %} · {{ ev.nome }}{% endif %}</label>{% empty %}<p class="apoio">{{ ev.nome }}: nenhum ingresso cadastrado.</p>{% endfor %}
         {% empty %}<p class="apoio">Escolha o evento e clique em Atualizar resumo para ver os ingressos.</p>{% endfor %}

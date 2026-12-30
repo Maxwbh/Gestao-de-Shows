@@ -25,16 +25,19 @@
       {% if revisao %}
       <section class="cartao-secao kit-revisao" aria-labelledby="titulo-revisao">
         <h2 id="titulo-revisao">Revisão antes de salvar</h2>
-        {# Revisão em três grupos; as regras ficam recolhidas (revisão de UX, 4ª rodada). #}
+        {# Revisão em largura total: preço e períodos lado a lado, cupons numa tabela com uma linha por cupom (revisão dos kits, 30/12/2026). #}
         <div class="kit-revisao-grupos">
           <section><h3>Preço e quantidade</h3>
             <dl class="leitura-linhas">
               <div><dt>Evento</dt><dd>{{ evento.nome }}</dd></div>
               <div><dt>Preço</dt><dd>{{ resumo.preco }} · {{ resumo.quantidade }} kits</dd></div>
             </dl></section>
-          <section><h3>Cupons</h3>
+          <section class="kit-revisao-cupons"><h3>Cupons · {{ resumo.cupons }} por kit vendido</h3>
+            <div class="tabela-rolagem"><table class="tabela kit-tabela-cupons">
+              <thead><tr><th scope="col">Cupom</th><th scope="col">Quantidade</th><th scope="col">Desconto</th>{% if resumo.inteira %}<th scope="col">Inteira fica</th>{% endif %}</tr></thead>
+              <tbody>{% for l in resumo.linhas %}<tr><th scope="row">Cupom {{ l.n }}</th><td>{{ l.quantidade }}</td><td>{{ l.desconto }}</td>{% if resumo.inteira %}<td>{{ l.paga|default:"—" }}</td>{% endif %}</tr>{% endfor %}</tbody>
+            </table></div>
             <dl class="leitura-linhas">
-              <div><dt>Cupons</dt><dd>Gera {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }} por kit: {{ resumo.composicao }}</dd></div>
               <div><dt>Códigos</dt><dd><code>{{ resumo.codigo }}</code>, 1 por cupom e kit vendido</dd></div>
               {% if resumo.maximo %}<div><dt>Desconto máx.</dt><dd>{{ resumo.maximo }}</dd></div>{% endif %}
             </dl></section>

@@ -67,7 +67,12 @@ def cupom(request, pk=None):
             if leitura.ok:
                 salvo, erros = gestao.salvar(leitura, request.user, existente)
                 if salvo:
-                    messages.success(request, f"Cupom {salvo.codigo} salvo: {gestao.descricao(salvo)}.")
+                    pausado = ""
+                    if form.get("ativo") is not None:  # switch Ativo: mesma regra de Pausar/Retomar
+                        gestao.pausar(salvo, not form["ativo"], request.user)
+                        salvo.refresh_from_db(fields=["situacao"])
+                        pausado = " Ele está pausado: novos usos ficam bloqueados." if salvo.situacao == Cupom.Situacao.PAUSADO else ""
+                    messages.success(request, f"Cupom {salvo.codigo} salvo: {gestao.descricao(salvo)}.{pausado}")
                     return redirect("cupons:editar", pk=salvo.pk)
     else:
         leitura = gestao.validar(form | {"confirmar": True}, eventos, existente)
@@ -81,6 +86,7 @@ def cupom(request, pk=None):
         "pede_confirmacao": "confirmar_desconto" in erros, "faixas_travadas": bool(existente and existente.usos_feitos),
         "situacao": gestao.ROTULOS[gestao.situacao(existente)] if existente else "",
         "situacao_chave": gestao.situacao(existente) if existente else "", "links": links,
+        "ativo_editavel": existente is None or existente.situacao in (Cupom.Situacao.ATIVO, Cupom.Situacao.PAUSADO),
         "faixas_abertas": any(f["quantidade"] for f in form["faixas"]) or any(k.startswith("faixa") for k in erros),
         "mais_opcoes": any(form.get(c) for c in ("valido_de", "valido_ate", "limite_usos", "usos_por_cpf",
                                                   "min_ingressos_pedido", "max_ingressos_pedido", "tipos_ingresso"))
@@ -125,7 +131,9 @@ def novo_lote(request):
             if leitura.ok:
                 lote, erros = lotes.gerar(leitura, request.user)
                 if lote:
-                    messages.success(request, f"{lote.quantidade} códigos gerados no lote {lote.prefixo}. Baixe o CSV para distribuir.")
+                    pausado = " Os códigos estão pausados: retome o lote para liberar." if form.get("ativo") is False else ""
+                    messages.success(request, f"{lote.quantidade} códigos gerados no lote {lote.prefixo}.{pausado} "
+                                              "Baixe o CSV para distribuir.")
                     return redirect("cupons:lote", pk=lote.pk)
     else:
         leitura = lotes.validar(form, eventos)

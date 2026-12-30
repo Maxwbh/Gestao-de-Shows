@@ -110,6 +110,18 @@ def texto_item(tipo, valor, usos, inteira=None):
     return f"{desc} × {f'{usos} uso' + ('s' if usos != 1 else '') if usos else 'usos ilimitados'}"
 
 
+def linha_revisao(n, tipo, valor, usos, inteira=None):
+    """Uma linha da tabela de cupons da revisão do kit: cupom, quantidade, desconto e quanto paga a Inteira."""
+    if tipo == "percentual":
+        desc = "Ingresso gratuito (100%)" if valor == 100 else f"{_pct(valor)} de desconto"
+    elif tipo == "valor_ingresso":
+        desc = f"{brl(valor)} de desconto"
+    else:
+        desc = "A definir"
+    return {"n": n, "quantidade": f"{usos} uso{'s' if usos != 1 else ''}" if usos else "Ilimitado",
+            "desconto": desc, "paga": previa_item(tipo, valor, inteira).replace(" por uso", "")}
+
+
 def previa_item(tipo, valor, inteira):
     """'Inteira R$ 80,00 → paga R$ 64,00 por uso' (só com ingresso cadastrado e desconto conhecido)."""
     if inteira is None or tipo == "a_definir" or valor is None:
@@ -414,6 +426,8 @@ def resumo_formulario(evento, f, agora):
     janela = publicacao.janela(evento, JanelaVenda.Tipo.INGRESSOS)
     return {
         "cupons": n, "composicao": " + ".join(textos) or "—",
+        "linhas": [linha_revisao(n, t, v, u, inteira) for n, (t, v, u) in enumerate(itens, 1)
+                   if n not in ruins and (t == "a_definir" or v is not None)],
         "codigo": f"{f.prefixo or 'PREFIXO'}-XXXXX",
         "preco": brl(preco) if preco is not None else "—",
         "potencial": brl(preco * quantidade) if preco is not None and quantidade else "",

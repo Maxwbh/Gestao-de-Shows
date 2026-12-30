@@ -634,7 +634,13 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .mais-acoes-lista button { font: inherit; text-align: left; padding: 10px 14px; border: 0; background: none; color: var(--ms-tinta); cursor: pointer; }
 .mais-acoes-lista button:hover { background: var(--ms-nevoa); }
 @media (max-width: 720px) { .kit-fatos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.kit-colunas-revisao { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+.kit-colunas-revisao { grid-template-columns: minmax(0, 1fr); }
+/* Revisão do kit em largura total: preço e períodos lado a lado, cupons embaixo, uma linha por cupom. */
+.kit-revisao-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kit-revisao-grupos .kit-revisao-cupons { grid-column: 1 / -1; order: 3; }
+.kit-tabela-cupons { width: 100%; margin-bottom: 8px; }
+.kit-tabela-cupons th[scope="row"] { font-weight: 600; white-space: nowrap; }
+@media (max-width: 720px) { .kit-revisao-grupos { grid-template-columns: minmax(0, 1fr); } }
 
 /* Etapa Ingresso (lote 3): ingresso salvo primeiro, ações secundárias agrupadas, limites distintos no resumo. */
 .item-ingresso .mais-acoes { display: inline-block; }
@@ -1406,3 +1412,14 @@ fieldset.participante.part-completo legend::after { content: "✓"; color: var(-
   .cupons-tabela .cupom-acao:empty { display: none; }
   .cupons-tabela .cupom-acao .botao-secundario { display: flex; justify-content: center; align-items: center; width: 100%; box-sizing: border-box; }
 }
+
+/* Cupom avulso e lote (revisão dos cupons, 30/12/2026): tipo, valor e "Aplicar a" na mesma linha; valor com R$ ou %. */
+.cupom-desconto-linha > .campo { flex: 1 1 200px; }
+.entrada-unidade { display: flex; align-items: stretch; }
+.entrada-unidade .unidade { display: flex; align-items: center; padding: 0 12px; border: 1px solid var(--ms-linha); border-right: 0;
+  border-radius: 8px 0 0 8px; background: var(--ms-nevoa); color: var(--ms-apoio); font-weight: 600; }
+.entrada-unidade input { flex: 1; min-width: 0; border-radius: 0 8px 8px 0; }
+.entrada-unidade.unidade-depois { flex-direction: row-reverse; }
+.entrada-unidade.unidade-depois .unidade { border: 1px solid var(--ms-linha); border-left: 0; border-radius: 0 8px 8px 0; }
+.entrada-unidade.unidade-depois input { border-radius: 8px 0 0 8px; text-align: right; }
+.form-cupom .campo-situacao { margin: 8px 0 16px; }

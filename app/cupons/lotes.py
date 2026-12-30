@@ -35,7 +35,8 @@ ROTULOS_CSV = {"ativo": "Disponível", "agendado": "Agendado", "pausado": "Pausa
 def formulario(evento=None):
     return {"eventos": [str(evento.pk)] if evento else [], "prefixo": "", "quantidade": "100",
             "tipo_desconto": TipoDesconto.PERCENTUAL, "valor": "10", "vale_para": Cupom.ValePara.INTEIRA_E_MEIA,
-            "valido_de": "", "valido_ate": "", "min_ingressos_pedido": "", "max_ingressos_pedido": "", "tipos_ingresso": []}
+            "valido_de": "", "valido_ate": "", "min_ingressos_pedido": "", "max_ingressos_pedido": "", "tipos_ingresso": [],
+            "ativo": True}
 
 
 def ler_post(post):
@@ -44,6 +45,7 @@ def ler_post(post):
         "min_ingressos_pedido", "max_ingressos_pedido")}
     f["eventos"] = post.getlist("eventos")
     f["tipos_ingresso"] = post.getlist("tipos_ingresso")
+    f["ativo"] = gestao.ler_ativo(post)
     return f
 
 
@@ -85,6 +87,7 @@ def validar(form, eventos_permitidos):
         erros["max_ingressos_pedido"] = "O máximo precisa ser maior ou igual ao mínimo"
     tipos_ids = [int(x) for x in form["tipos_ingresso"] if x.isdecimal()]
     tipos = list(TipoIngresso.objects.filter(pk__in=tipos_ids, evento__in=eventos).order_by("evento__nome", "ordem"))
+    d["ativo"] = form.get("ativo")
     return gestao.Leitura(erros, d, eventos, tipos)
 
 
@@ -130,6 +133,8 @@ def gerar(leitura, usuario):
         return None, {"prefixo": f"Já existe um lote com o prefixo {d['prefixo']}. Escolha outro."}
     regras = {c: d[c] for c in ("tipo_desconto", "valor_desconto", "vale_para", "valido_de", "valido_ate",
                                 "min_ingressos_pedido", "max_ingressos_pedido")}
+    if d.get("ativo") is False:  # switch desligado: códigos nascem pausados (o lote retoma depois)
+        regras["situacao"] = Cupom.Situacao.PAUSADO
     cupons = [Cupom(codigo=c, codigo_normalizado=c, origem=Cupom.Origem.PROMOCIONAL, limite_usos=1, lote=lote,
                     criado_por=usuario, **regras) for c in _codigos(d["prefixo"], d["quantidade"])]
     Cupom.objects.bulk_create(cupons, batch_size=LOTE_BULK)

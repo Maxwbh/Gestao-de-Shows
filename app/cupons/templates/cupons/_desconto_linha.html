@@ -1,0 +1,25 @@
+{% load ajuda static %}
+{# Tipo, valor e "Aplicar a" na mesma linha no computador; empilhados no celular (revisão dos cupons, 30/12/2026). #}
+<div class="linha-campos cupom-desconto-linha">
+  <div class="campo">
+    <label for="tipo_desconto">Tipo de desconto *</label>
+    <select id="tipo_desconto" name="tipo_desconto">
+      {% for chave, rotulo in tipos %}<option value="{{ chave }}"{% if form.tipo_desconto == chave %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo campo-valor" data-mostrar-se="!tipo_desconto=gratuito"{% if form.tipo_desconto == "gratuito" and not erros.valor %} hidden{% endif %}>
+    <div class="rotulo-campo"><label for="valor">Valor do desconto *</label>{% ajuda "valor-ajuda" "Valor do desconto" %}{{ ajuda_valor }}{% endajuda %}</div>
+    <div class="entrada-unidade{% if form.tipo_desconto == "percentual" %} unidade-depois{% endif %}" data-unidade-por="tipo_desconto">
+      <span class="unidade" aria-hidden="true" data-rotulo-por="tipo_desconto" data-rotulo-percentual="%" data-rotulo-valor_ingresso="R$" data-rotulo-valor_pedido="R$">{% if form.tipo_desconto == "percentual" %}%{% else %}R${% endif %}</span>
+      <input id="valor" name="valor" value="{{ form.valor }}" inputmode="decimal" data-mascara-valor autocomplete="off" aria-describedby="valor-ajuda{% if erros.valor %} valor-erro{% endif %}" {% if erros.valor %}aria-invalid="true"{% endif %}>
+    </div>
+    {% if erros.valor %}<p class="erro" id="valor-erro">{{ erros.valor }}</p>{% endif %}
+  </div>
+  <div class="campo">
+    <div class="rotulo-campo"><label for="vale_para">Aplicar a</label>{% ajuda "vale-para-ajuda" "Aplicar a" %}Em quais entradas o desconto vale: Inteira, Meia ou as duas.{% endajuda %}</div>
+    <select id="vale_para" name="vale_para" aria-describedby="vale-para-ajuda">
+      {% for chave, rotulo in vale_para %}<option value="{{ chave }}"{% if form.vale_para == chave %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+</div>
+<script src="{% static 'valor_desconto.js' %}" defer></script>
