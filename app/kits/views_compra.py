@@ -1,4 +1,4 @@
-"""Telas do comprador para o kit — K04 e Meus kits (HU-163, HU-164, HU-168).
+"""Telas do comprador para o kit — K04 e Meus kits (HU-163, HU-164, HU-197).
 
 Funcionam sem JavaScript; o Pix confere a situação sozinho com HTMX e tem "Atualizar".
 """
@@ -32,7 +32,7 @@ def _conta(usuario):
 
 
 def comprar(request, slug, kit):
-    """K04: quantidade, resumo e aceite das regras antes de pagar (HU-168)."""
+    """K04: quantidade, resumo e aceite das regras antes de pagar (HU-197)."""
     evento = get_object_or_404(Evento, slug=slug, status=Evento.Status.PUBLICADO)
     kit = get_object_or_404(Kit.objects.prefetch_related("itens"), pk=kit, evento=evento, ativo=True)
     if not request.user.is_authenticated:

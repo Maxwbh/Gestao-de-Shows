@@ -1,4 +1,4 @@
-"""Venda do kit na página do evento e Meus kits — K04 (HU-163, HU-164, HU-168)."""
+"""Vitrine de kits, compra e Meus kits — K04 (HU-163, HU-164, HU-197)."""
 from datetime import timedelta
 from decimal import Decimal
 
@@ -80,14 +80,18 @@ class PaginaDosKits(ComKitAVenda):
         self.assertNotContains(r, self.comprar_url())
         self.assertNotContains(r, "Kits à venda")
         self.assertNotContains(r, reverse("pagina_kits", args=[self.e.slug]))
-        self.assertNotContains(r, "/VendaKit/")
+        self.assertNotContains(r, "/VendaKit/#kits-")
 
-    def test_vitrine_com_cartoes_separados(self):
+    def test_duas_vitrines_independentes(self):
+        """Usuário, 30/12/2026: "São 2 vitrines independentes: Kits e Eventos (Ingressos)"."""
         vitrine = self.client.get("/").content.decode()
-        self.assertIn(f'href="/VendaKit/#kits-{self.e.slug}"', vitrine)
         self.assertIn(f'href="{reverse("pagina_evento", args=[self.e.slug])}"', vitrine)
-        self.assertIn("Ver kits", vitrine)
-        self.assertNotIn("Ver evento e kits", vitrine)
+        self.assertNotIn("#kits-", vitrine)
+        self.assertNotIn("Ver kits", vitrine)
+        self.assertIn('href="/VendaKit/">', vitrine)  # o topo leva à vitrine de kits
+        kits = self.client.get("/VendaKit/").content.decode()
+        self.assertIn(f'id="kits-{self.e.slug}"', kits)
+        self.assertIn('aria-current="page" href="/VendaKit/"', kits)
 
     def test_esgotado_e_pausado(self):
         Kit.objects.filter(pk=self.kit.pk).update(ocupados=40)

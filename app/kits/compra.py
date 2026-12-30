@@ -1,4 +1,4 @@
-"""Compra do kit pelo comprador — K04 (HU-163, HU-164, HU-168).
+"""Compra do kit pelo comprador — K04 (HU-163, HU-164, HU-197).
 
 - Página do evento: seção "Kits e pacotes" com o preço, os cupons e os usos, a janela
   de uso e a situação (à venda, esgotado, fora do período) em texto.
@@ -75,7 +75,7 @@ def limite(kit):
 
 
 def cartao(kit, agora, inteira):
-    """Dados do cartão do kit na página do evento (HU-168)."""
+    """Dados do cartão do kit na vitrine de kits (HU-197)."""
     itens = list(kit.itens.all())
     venda, motivo = sv.a_venda(kit, agora)
     pendente = any(i.tipo_desconto == "a_definir" for i in itens)

@@ -126,7 +126,7 @@ class Pedido(ModeloBase):
     total = Dinheiro(default=0)
     meio_pagamento = models.CharField(max_length=10, blank=True)
     # Aceite das políticas: uma por evento do pedido, em AceitePolitica (HU-019, HU-172).
-    # Aceite das regras do kit (HU-168).
+    # Aceite das regras do kit (HU-197).
     regras_kit_aceitas_em = models.DateTimeField(null=True, blank=True)
     confirmado_em = models.DateTimeField(null=True, blank=True)
     cancelado_em = models.DateTimeField(null=True, blank=True)

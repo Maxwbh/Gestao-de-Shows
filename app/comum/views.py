@@ -4,8 +4,8 @@ from django.shortcuts import render
 
 
 def inicio(request):
-    """B01: vitrine (HU-040). Só publicados e públicos. O kit é uma venda e o ingresso é outra (usuário, 30/12/2026):
-    cartões de kits (com ou sem data e local) e cartões de eventos com sessão futura, em listas separadas.
+    """B01: vitrine de eventos (HU-040). Só publicados e públicos, com sessão futura. São duas vitrines
+    independentes (usuário, 30/12/2026): esta, de eventos e ingressos, e a de kits em /VendaKit.
     Busca por evento, local ou cidade (revisão de UX, lote 4)."""
     from django.db.models import Min, Q
     from django.utils import timezone
@@ -22,30 +22,13 @@ def inicio(request):
         publicos.filter(locais__sessoes__inicio__gt=agora, locais__sessoes__ativa=True)
         .annotate(proxima=Min("locais__sessoes__inicio")).order_by("proxima")
     )
-    from eventos.publicacao import _sessoes
-    from kits import compra as kits_compra
-
-    kits = []
-    for e in publicos.order_by("publicado_em", "pk"):
-        cartoes = kits_compra.cartoes(e, agora)
-        if cartoes:
-            e.kits_cartoes = cartoes
-            kits.append(e)
-    capas = {i.evento_id: i for i in ImagemEvento.objects.filter(evento__in=eventos + kits, ordem=0)}
+    capas = {i.evento_id: i for i in ImagemEvento.objects.filter(evento__in=eventos, ordem=0)}
     locais = {}
     for el in EventoLocal.objects.filter(evento__in=eventos).select_related("local").order_by("pk"):
         locais.setdefault(el.evento_id, el.local)
     from eventos.publicacao import situacao_vendas
     from pedidos.carrinho import brl, opcoes_de_compra
 
-    for e in kits:
-        e.capa = capas.get(e.pk)
-        e.kits_a_venda = [c for c in e.kits_cartoes if c["a_venda"]]
-        menor = min((c["kit"].preco for c in e.kits_a_venda), default=None)
-        e.kits_preco = f"A partir de {brl(menor)}" if menor is not None else ""
-        e.kits_situacao = "Kits à venda" if e.kits_a_venda else e.kits_cartoes[0]["motivo"] or "Fora de venda"
-        sessoes = _sessoes(e)
-        e.kits_quando = sessoes[0].inicio if sessoes else None
     for e in eventos:
         e.capa = capas.get(e.pk)
         e.local_vitrine = locais.get(e.pk)
@@ -64,7 +47,7 @@ def inicio(request):
                 e.vitrine_lugares = "Esgotado"
             elif any(s.situacao == "Últimos ingressos" for s in sessoes):
                 e.vitrine_lugares = "Últimos ingressos"
-    return render(request, "comum/inicio.html", {"eventos": eventos, "kits": kits, "q": q})
+    return render(request, "comum/inicio.html", {"eventos": eventos, "q": q})
 
 
 def saude(request):

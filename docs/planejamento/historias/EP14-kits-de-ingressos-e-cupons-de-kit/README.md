@@ -65,7 +65,7 @@
 | [HU-164](HU-164-cupons-do-kit.md) | Cupons do kit | M | NV |
 | [HU-165](HU-165-aplicar-cupons-de-kit-na-compra.md) | Aplicar cupons de kit na compra de ingressos | M | NV |
 | [HU-167](HU-167-painel-de-kits.md) | Painel de kits | M | NV |
-| [HU-168](HU-168-kits-na-pagina-do-evento.md) | Venda de kits (/VendaKit) | M | NV |
+| [HU-197](HU-197-vitrine-de-kits.md) | Vitrine de kits (/VendaKit) | M | NV |
 | [HU-181](HU-181-abrir-e-fechar-a-venda-de-kits.md) | Abrir e fechar a venda de kits e de ingressos | M | NV |
 | [HU-182](HU-182-caixa-antecipado-dos-kits.md) | Caixa antecipado dos kits | M | NV |
 | [HU-183](HU-183-regerar-cupom-de-kit-vazado.md) | Regerar cupom de kit vazado | M | NV |

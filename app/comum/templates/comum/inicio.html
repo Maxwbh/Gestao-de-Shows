@@ -10,30 +10,9 @@
   </span>
 </form>
 {% if q %}
-<p class="filtro-resumo" role="status">{{ eventos|length }} evento{{ eventos|length|pluralize }}{% if kits %} e {{ kits|length }} venda{{ kits|length|pluralize }} de kits{% endif %} para “{{ q }}” · <a href="{% url 'inicio' %}">Limpar busca</a></p>
-{% endif %}
-{% if kits %}
-{# O kit é uma venda e o ingresso é outra (usuário, 30/12/2026): cada um tem o seu cartão e a sua página. #}
-<section aria-labelledby="vitrine-kits">
-<h2 id="vitrine-kits" class="vitrine-titulo">Kits</h2>
-<ul class="vitrine">
-  {% for e in kits %}
-  <li class="cartao cartao-kit">
-    <a href="{% url 'venda_kits' %}#kits-{{ e.slug }}">
-      {% if e.capa %}<img src="{{ e.capa.arquivo.url }}" alt="{{ e.capa.texto_alternativo }}">{% endif %}
-      <p class="vitrine-tipo">{% include "icones/gift.html" %}Kit</p>
-      <h2>{{ e.nome }}</h2>
-      <p class="apoio">{% if e.kits_quando %}{{ e.kits_quando|date:"d/m/Y" }}{% else %}Data e local a definir{% endif %} · {{ e.kits_cartoes|length }} kit{{ e.kits_cartoes|length|pluralize }} com cupons para os ingressos</p>
-      <p class="vitrine-venda">{% if e.kits_preco %}<strong>{{ e.kits_preco }}</strong> · {% endif %}<span class="{% if e.kits_a_venda %}apoio{% else %}selo{% endif %}">{{ e.kits_situacao }}</span></p>
-      <span class="botao vitrine-acao">Ver kits</span>
-    </a>
-  </li>
-  {% endfor %}
-</ul>
-</section>
+<p class="filtro-resumo" role="status">{{ eventos|length }} evento{{ eventos|length|pluralize }} para “{{ q }}” · <a href="{% url 'inicio' %}">Limpar busca</a></p>
 {% endif %}
 {% if eventos %}
-{% if kits %}<h2 class="vitrine-titulo">Ingressos</h2>{% endif %}
 <ul class="vitrine">
   {% for e in eventos %}
   <li class="cartao">
@@ -47,9 +26,9 @@
   </li>
   {% endfor %}
 </ul>
-{% elif q and not kits %}
+{% elif q %}
 <p>Nenhum evento encontrado. Confira a grafia ou busque pela cidade.</p>
-{% elif not kits %}
+{% else %}
 <p>Nenhum evento à venda agora. Volte em breve.</p>
 {% endif %}
 {% endblock %}

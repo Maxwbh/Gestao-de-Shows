@@ -80,7 +80,7 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 |  | [HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) Cupons do kit | K05 |
 |  | [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) Comprar ingresso com cupom de kit | K06 |
 |  | [HU-167](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-167-painel-de-kits.md) Painel de kits | K01 · E01 |
-|  | [HU-168](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md) Venda de kits (/VendaKit) | K04 |
+|  | [HU-197](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-197-vitrine-de-kits.md) Vitrine de kits (/VendaKit) | K04 |
 |  | [HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md) Abrir e fechar a venda de kits e de ingressos | E01 |
 |  | [HU-182](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-182-caixa-antecipado-dos-kits.md) Caixa antecipado dos kits | F01 · E01 |
 | EP15 | [HU-171](historias/EP15-cadastros-da-administracao/HU-171-tipos-de-entrada-e-regras-de-meia-entrada.md) Tipos de entrada e regras de meia-entrada | A02 |
@@ -96,7 +96,7 @@ Códigos de tela do [protótipo](../../prototipo/README.md); **W** = só wirefra
 
 Lado do comprador, nesta ordem:
 1. Cadastro de comprador e login ([HU-001](historias/EP01-contas-e-permissoes/HU-001-cadastro-de-comprador.md), [HU-002](historias/EP01-contas-e-permissoes/HU-002-login-e-recuperacao-de-senha.md)).
-2. Página do evento completa: descrição, local, sessões e kits juntos ([HU-042](historias/EP05-vitrine-e-descoberta/HU-042-pagina-do-evento.md), [HU-168](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md)).
+2. Página do evento completa: descrição, local, sessões e kits juntos ([HU-042](historias/EP05-vitrine-e-descoberta/HU-042-pagina-do-evento.md), [HU-197](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-197-vitrine-de-kits.md)).
 3. Checkout pago sem cupom: Pix e cartão para ingresso avulso ([HU-050](historias/EP06-carrinho-checkout-e-pagamento/HU-050-reserva-temporaria-no-carrinho.md) a [HU-054](historias/EP06-carrinho-checkout-e-pagamento/HU-054-pagamento-com-cartao-de-credito.md)).
 4. Cancelamento e reembolso pelo comprador ([HU-063](historias/EP07-area-do-participante/HU-063-solicitar-cancelamento-reembolso.md)).
 

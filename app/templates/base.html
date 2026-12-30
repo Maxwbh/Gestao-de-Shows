@@ -21,7 +21,8 @@
   <header class="topo">
     {% include "_marca.html" with destino="inicio" %}
     <nav aria-label="Comprador" class="menu-topo">
-      <a href="{% url 'inicio' %}" class="menu-topo-eventos">{% include "icones/calendar.html" %}Eventos</a>
+      <a {% if request.resolver_match.url_name == "inicio" %}aria-current="page" {% endif %}href="{% url 'inicio' %}" class="menu-topo-eventos">{% include "icones/calendar.html" %}Eventos</a>
+      <a {% if request.resolver_match.url_name == "venda_kits" %}aria-current="page" {% endif %}href="{% url 'venda_kits' %}">{% include "icones/gift.html" %}Kits</a>
       {% if user.is_authenticated %}<a href="{% url 'pedidos:meus_ingressos' %}">{% include "icones/ticket.html" %}Meus ingressos</a>{% endif %}
       <a href="{% url 'pedidos:carrinho' %}">{% include "icones/shopping-cart.html" %}Carrinho{% if no_carrinho %} <span class="contador" aria-label="{{ no_carrinho }} ingressos">{{ no_carrinho }}</span>{% endif %}</a>
       {% if user.is_authenticated %}

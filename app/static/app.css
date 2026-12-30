@@ -408,7 +408,7 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .kit-ilimitado { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
 .kit-ilimitado input { width: auto; min-height: 0; margin: 0; }
 
-/* Kits na página do evento e Meus kits (K04, HU-164, HU-168) */
+/* Kits na página do evento e Meus kits (K04, HU-164, HU-197) */
 .kits-pagina { margin-top: 24px; }
 .kit-passos { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
 .kit-passos li { border: 1px solid var(--ms-linha); border-radius: 10px; padding: 10px 12px; background: #fff; }
@@ -1628,3 +1628,4 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .kit-meta { font-size: .875rem; }
 .kit-detalhes ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: .9rem; color: var(--ms-texto); }
 .kits-contato { margin-top: 32px; }
+@media (max-width: 640px) { .pagina-kits .galeria-palco .carrossel-trilho img { aspect-ratio: 2 / 1; } }
