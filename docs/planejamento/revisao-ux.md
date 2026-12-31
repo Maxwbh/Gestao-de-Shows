@@ -254,7 +254,7 @@ A exibição condicional virou componente (`condicional.js`, atributo `data-most
 
 | Divergência ou não aplicado | Por quê |
 |---|---|
-| Perfil e segurança | Não havia página nem história para isso. Feita no mínimo (nome e senha). O e-mail não muda aqui, porque é o login e o vínculo com pedidos; quem muda é o Administrador. A autenticação em dois fatores (HU-006) segue na versão futura. |
+| Perfil e segurança | Não havia página nem história para isso. Feita no mínimo (nome e senha). O e-mail não muda aqui, porque é o login e o vínculo com pedidos; quem muda é o Administrador. A autenticação em dois fatores ([HU-006](historias/EP01-contas-e-permissoes/HU-006-autenticacao-em-dois-fatores.md)) segue na versão futura. |
 | Evento do cupom em combobox com pesquisa e seleção múltipla | Mantidas as caixas de marcar: a produtora tem poucos eventos e todos ficam à vista. Rever se passar de uns dez eventos ativos. |
 | Código do cupom com geração automática | Já existia (`Gerar código`). |
 | Favoritos, busca no menu e atalhos de teclado | Não existem no sistema; criar seria funcionalidade nova. Ficam para quando houver a mesma regra no outro sistema. |

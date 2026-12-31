@@ -14,4 +14,7 @@
 | [HU-084](HU-084-chargeback.md) | Chargeback | S | NV |
 | [HU-085](HU-085-vendas-presenciais.md) | Vendas presenciais (bilheteria) | S | NV |
 | [HU-086](HU-086-emissao-de-documentos-fiscais.md) | Emissão de documentos fiscais | C | NV |
+| [HU-198](HU-198-custos-do-evento.md) | Custos do evento | S | NV |
+| [HU-199](HU-199-resultado-do-evento.md) | Resultado do evento por fonte | S | NV |
+| [HU-200](HU-200-simulador-de-preco.md) | Simulador de preço do ingresso e do kit | S | NV |
 <!-- indice:fim -->

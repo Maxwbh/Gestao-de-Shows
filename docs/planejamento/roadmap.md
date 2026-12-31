@@ -44,6 +44,8 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 
 ## Release 2 — Operação profissional
 
+**Custos, resultado e preço** (usuário, 31/12/2026): [HU-198](historias/EP09-financeiro-e-recebimentos/HU-198-custos-do-evento.md) custos do evento por fonte (kit, ingressos, patrocínio), [HU-199](historias/EP09-financeiro-e-recebimentos/HU-199-resultado-do-evento.md) resultado do evento por fonte e [HU-200](historias/EP09-financeiro-e-recebimentos/HU-200-simulador-de-preco.md) simulador de preço do ingresso e do kit. Só administração; nada vai para telas públicas.
+
 [HU-133](historias/EP10-marketing-e-comunicacao/HU-133-geracao-de-cupons-em-massa.md), [HU-137](historias/EP10-marketing-e-comunicacao/HU-137-desempenho-do-cupom.md), [HU-013](historias/EP02-gestao-de-eventos/HU-013-modelos-de-evento.md), [HU-014](historias/EP02-gestao-de-eventos/HU-014-duplicar-evento.md), [HU-034](historias/EP04-ingressos/HU-034-ingresso-oculto-com-codigo.md), [HU-061](historias/EP07-area-do-participante/HU-061-editar-dados-do-participante.md), [HU-075](historias/EP08-check-in-e-credenciamento/HU-075-painel-de-entrada-em-tempo-real.md) (portões e painel completo), [HU-077](historias/EP08-check-in-e-credenciamento/HU-077-desfazer-check-in.md), [HU-083](historias/EP09-financeiro-e-recebimentos/HU-083-conciliacao-com-gateway.md), [HU-084](historias/EP09-financeiro-e-recebimentos/HU-084-chargeback.md), [HU-085](historias/EP09-financeiro-e-recebimentos/HU-085-vendas-presenciais.md), [HU-103](historias/EP11-relatorios-e-paineis/HU-103-relatorio-de-check-in.md)
 
 ## Release 3 — Mapa e diferenciais
@@ -83,7 +85,7 @@ Como está: trilho com `scroll-snap` em CSS, uma imagem por vez em 2:1, setas e 
 | Ponto da imagem atual | Não marcado: todos os pontos têm a mesma cor |
 | Teclado (← →) | Só pelo Tab nas setas |
 | Carregamento | Todas as imagens carregam de uma vez, mesmo as que não aparecem |
-| Troca automática (opcional na HU-145) | Não existe |
+| Troca automática (opcional na [HU-145](historias/EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md)) | Não existe |
 
 | Opção | Avaliação |
 |---|---|

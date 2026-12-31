@@ -56,7 +56,7 @@ Ninguém da equipe de desenvolvimento participa como usuário. Uma pessoa conduz
 
 ## 4. Tarefas por perfil
 
-Os números do tipo HU-004 levam às histórias. "Observar" é o que o observador anota além de concluir ou não.
+Os números do tipo [HU-004](historias/EP01-contas-e-permissoes/HU-004-equipe-convite-e-usuarios.md) levam às histórias. "Observar" é o que o observador anota além de concluir ou não.
 
 ### Administrador
 
