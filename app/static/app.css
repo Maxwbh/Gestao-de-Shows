@@ -2143,3 +2143,14 @@ details.comprovante > summary.com-icone { display: flex; }
 .topo-portaria .marca { flex: none; }
 .topo-portaria > nav { min-width: 0; }
 @media (max-width: 400px) { .topo-portaria .menu-conta-nome { max-width: 9ch; } }
+
+/* Novo evento: seção de imagens recolhida, com miniatura da capa no resumo. */
+.caixa-imagens > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; cursor: pointer; min-height: 40px; }
+.caixa-imagens-titulo { font-weight: 700; font-size: 1.1rem; color: var(--ms-tinta); }
+.caixa-imagens-mini { border-radius: 4px; object-fit: cover; }
+.caixa-imagens[open] > summary { margin-bottom: 8px; }
+.caixa-imagens > summary { list-style: none; }
+.caixa-imagens > summary::-webkit-details-marker { display: none; }
+.caixa-imagens > summary::after { content: "Ver e editar"; margin-left: auto; color: var(--ms-acao); font-weight: 600; }
+.caixa-imagens[open] > summary::after { content: "Recolher"; }
+.caixa-imagens-vazia:not([open]) > summary::after { content: "Adicionar"; }

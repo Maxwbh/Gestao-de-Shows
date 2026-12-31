@@ -100,10 +100,13 @@ DATABASES = {
 # Homologação no Render + Supabase: uma DATABASE_URL (postgresql://usuario:senha@host:porta/banco) substitui
 # as variáveis PG*. No pooler do Supabase em modo transação (porta 6543) não há cursor no servidor nem
 # conexão reaproveitada; no modo sessão (5432) vale o mesmo CONN_MAX_AGE da VPS.
+# Supabase compartilhado com outros sistemas: tudo no schema DB_SCHEMA (padrão gestao_shows), nada no public.
+DB_SCHEMA = "public"
 if os.environ.get("DATABASE_URL"):
-    from comum.banco import config_da_url
+    from comum.banco import config_da_url, schema_do_ambiente
 
-    DATABASES["default"].update(config_da_url(os.environ["DATABASE_URL"]))
+    DB_SCHEMA = schema_do_ambiente(env("DB_SCHEMA", ""))
+    DATABASES["default"].update(config_da_url(os.environ["DATABASE_URL"], DB_SCHEMA))
 
 AUTH_USER_MODEL = "contas.Usuario"
 LOGIN_URL = "login"

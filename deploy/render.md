@@ -1,12 +1,12 @@
 # Homologação no Render (plano grátis) com o Supabase
 
-Decisão do usuário de 22/12/2026: a homologação roda no **Render grátis**, com o banco e os arquivos num **projeto próprio do Supabase** (separado de outros sistemas) e os e-mails pela **API da Brevo**. A produção continua na VPS ([README](README.md)). Use só dados fictícios.
+Decisão do usuário de 22/12/2026: a homologação roda no **Render grátis**, com o banco e os arquivos no **Supabase** e os e-mails pela **API da Brevo**. Ajuste de 31/12/2026: a conta tem um só projeto do Supabase, que outros sistemas também usam. Por isso, como esses sistemas, este fica num **schema próprio** (`gestao_shows`) e num **bucket próprio** (`gestao-shows`), sem tocar no `public` nem nos schemas dos outros. A produção continua na VPS ([README](README.md)). Use só dados fictícios.
 
 | Peça | Onde | O que faz |
 |---|---|---|
 | Serviço web `gestao-shows-hml` | Render, Free, Docker | gunicorn, e o worker e o beat do Celery no mesmo contêiner ([`app/config/render.sh`](../app/config/render.sh)) |
 | Key Value `gestao-shows-hml-fila` | Render, Free | Fila do Celery |
-| Banco | Supabase (Postgres) | Pelo pooler em modo sessão (porta 5432) |
+| Banco | Supabase (Postgres), schema **`gestao_shows`** | Pelo pooler em modo sessão (porta 5432); RLS ligado em todas as tabelas |
 | Arquivos | Supabase Storage, bucket **privado** `gestao-shows` | Imagens, ingressos, comprovantes e exportações; só o servidor acessa |
 | E-mail | Brevo (API HTTPS) | O Render grátis bloqueia SMTP |
 | [`render.yaml`](../render.yaml) | Repositório | Blueprint com os dois serviços e as variáveis |
@@ -25,11 +25,21 @@ Conferidos na documentação do Render em 22/12/2026 ([free](https://render.com/
 | SMTP bloqueado (portas 25, 465 e 587) | O e-mail comum não sai | API da Brevo (`BREVO_API_KEY`) |
 | Key Value grátis sem persistência | Tarefas na fila se perdem num reinício | As tarefas que importam se refazem sozinhas (`retomar_emissoes`, `retomar_devolucoes_pix`) |
 
-## 1. Supabase (projeto só da homologação)
+## 1. Supabase (projeto compartilhado, schema próprio)
 
-1. Em [supabase.com](https://supabase.com/), crie um projeto novo (ex.: `gestao-shows-hml`), na região **East US (Ohio)**, a mesma do Render. Guarde a senha do banco num cofre.
-2. **Project Settings › Database › Connection string**: copie a de **Session pooler** (porta **5432**). Ela tem o formato `postgresql://postgres.PROJETO:SENHA@aws-0-us-east-2.pooler.supabase.com:5432/postgres`. A conexão direta usa IPv6, que o Render não alcança. Evite a de *Transaction pooler* (porta 6543): ela funciona, mas sem reaproveitar conexões.
-3. **Project Settings › API**: copie a **Project URL** (`SUPABASE_URL`) e a chave **secret** (ou `service_role`) (`SUPABASE_SERVICE_ROLE_KEY`). Essa chave abre todo o projeto: só vai para o painel do Render, nunca para o código ou o chat.
+O projeto do Supabase já existe e é usado por outros sistemas, cada um no seu schema. Este sistema segue o mesmo tratamento:
+
+| Peça | Este sistema | Como é garantido |
+|---|---|---|
+| Tabelas | Schema `gestao_shows` (variável `DB_SCHEMA`) | `search_path=gestao_shows,extensions` no início de cada conexão e repetido logo depois de abri-la |
+| Criação do schema | Antes do `migrate` | `python manage.py preparar_banco` (idempotente); recusa subir se a conexão não estiver no schema |
+| API pública do Supabase | Fechada para as tabelas deste sistema | `preparar_banco --rls`, depois do `migrate`: RLS em todas as tabelas e sem acesso para `anon` e `authenticated` |
+| Busca sem acento | Extensão `unaccent` no schema `extensions` | `preparar_banco` cria se faltar; se ela estiver no `public`, para e mostra o comando para movê-la |
+| Arquivos | Bucket privado `gestao-shows` | `preparar_storage` |
+
+1. Use a mesma região do projeto existente para o serviço do Render (troque `region` no `render.yaml` se não for Ohio). Guarde a senha do banco num cofre.
+2. **Project Settings › Database › Connection string**: copie a de **Session pooler** (porta **5432**). Ela tem o formato `postgresql://postgres.PROJETO:SENHA@aws-0-us-east-2.pooler.supabase.com:5432/postgres`. Não acrescente `?options=`: o schema vem de `DB_SCHEMA`. A conexão direta usa IPv6, que o Render não alcança. O *Transaction pooler* (porta 6543) é **recusado** com schema isolado: nele cada comando pode ir para outra conexão, sem o `search_path`, e as tabelas cairiam no schema de outro sistema.
+3. **Project Settings › API**: copie a **Project URL** (`SUPABASE_URL`) e a chave **secret** (ou `service_role`) (`SUPABASE_SERVICE_ROLE_KEY`). Essa chave abre todo o projeto, inclusive os dados e arquivos dos outros sistemas: só vai para o painel do Render, nunca para o código ou o chat. O código só a usa no bucket `gestao-shows`.
 4. O bucket privado `gestao-shows` é criado na primeira subida (`preparar_storage`). Nada fica público no bucket: as imagens públicas saem pelo próprio site, em `/media/eventos/`, `/media/locais/`, `/media/produtora/` e `/media/incentivo/`. Ingressos, LGPD, reembolsos e prestação de contas nunca saem por `/media/`.
 
 ## 2. Brevo (e-mail)
@@ -53,7 +63,7 @@ Conferidos na documentação do Render em 22/12/2026 ([free](https://render.com/
    | `COBRANCA_API_URL`, `COBRANCA_TENANT_ID`, `COBRANCA_CHAVE_PIX`, `COBRANCA_AVISO_SEGREDO` | Gateway no sandbox ([homologação, seção 2](../docs/planejamento/homologacao.md#2-montar-o-ambiente)) |
    | `SENTRY_DSN` | Opcional; os erros saem com ambiente `homologacao` |
 
-3. A cada deploy, o início do contêiner roda `migrate`, `preparar_storage` e `revisar_equipe` (só relatório) e sobe o Celery e o gunicorn. Veja em **Logs**. O `/saude/` responde 200 quando o banco responde.
+3. A cada deploy, o início do contêiner roda `preparar_banco`, `migrate`, `preparar_banco --rls`, `preparar_storage` e `revisar_equipe` (só relatório) e sobe o Celery e o gunicorn. Veja em **Logs**. O `/saude/` responde 200 quando o banco responde.
 4. No gateway da Cobranca-API, cadastre `https://ENDERECO/pagamentos/aviso/pix/` com o mesmo `COBRANCA_AVISO_SEGREDO`. Se o serviço estiver dormindo, o primeiro aviso espera o serviço acordar (~1 min); faça os testes de pagamento no horário do workflow.
 
 ## 4. Base de teste
@@ -77,5 +87,7 @@ Em **Settings › Secrets and variables › Actions › Variables** do repositó
 ## Cuidados
 
 - **Sem backup** no plano grátis do Render; o do Supabase depende do plano. A homologação não guarda nada que não possa ser recriado com `base_homologacao`.
-- O Supabase pode **pausar** um projeto grátis parado por muitos dias; se o `/saude/` falhar com erro de banco, confira o projeto no painel e retome.
+- O Supabase pode **pausar** um projeto grátis parado por muitos dias; se o `/saude/` falhar com erro de banco, confira o projeto no painel e retome. A pausa vale para todos os sistemas do projeto.
+- Para recomeçar a homologação do zero, apague só o schema deste sistema no SQL Editor (`DROP SCHEMA gestao_shows CASCADE;`) e faça um novo deploy. **Nunca** apague o `public` nem outro schema: são de outros sistemas.
+- Projeto do Supabase só deste sistema (no futuro): defina `DB_SCHEMA=public` para voltar ao schema padrão.
 - Na VPS de produção nada disso é usado: sem `DATABASE_URL`, `SUPABASE_*`, `MIDIA_PELO_DJANGO` e `BREVO_API_KEY`, o sistema volta ao Postgres local, ao disco, ao Caddy e ao SMTP.

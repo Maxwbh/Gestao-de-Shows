@@ -13,7 +13,7 @@ Dependem das [decisões em aberto](roadmap.md#decisões-em-aberto), que são con
 | Cobranca-API hospedada e com o tenant da Expressar | TI | Em aberto |
 | Acesso ao sandbox do C6 (convênio, certificado `.crt` + `.key` ou `.pfx`) | Expressar com o banco | Em aberto |
 | Domínio do remetente com SPF, DKIM e DMARC (remetente confirmado na Brevo) | TI | Em aberto |
-| Contas grátis no Render, no Supabase (projeto só da homologação) e na Brevo ([guia](../../deploy/render.md)) | TI | Em aberto |
+| Contas grátis no Render, no Supabase (projeto compartilhado, schema `gestao_shows`) e na Brevo ([guia](../../deploy/render.md)) | TI | Em aberto |
 | Projeto no Sentry | TI | Em aberto |
 | Celular Android e iPhone para a portaria e para o comprador | Expressar | — |
 
@@ -21,7 +21,7 @@ Use **só dados fictícios** e e-mails da equipe. O comando `dados_demo` não ro
 
 ## 2. Montar o ambiente
 
-Decisão do usuário de 22/12/2026: a homologação roda no **Render grátis**, com banco e arquivos num projeto próprio do **Supabase** e e-mails pela **API da Brevo**. O passo a passo, os limites do plano grátis e como lidamos com eles estão em [deploy/render.md](../../deploy/render.md). Em resumo:
+Decisão do usuário de 22/12/2026: a homologação roda no **Render grátis**, com banco e arquivos no **Supabase** e e-mails pela **API da Brevo**. O passo a passo, os limites do plano grátis e como lidamos com eles estão em [deploy/render.md](../../deploy/render.md). O projeto do Supabase é compartilhado com outros sistemas (ajuste de 31/12/2026): este fica isolado no schema `gestao_shows` e no bucket `gestao-shows`, como os demais. Em resumo:
 
 - o [`render.yaml`](../../render.yaml) cria o serviço web (com o Celery no mesmo contêiner) e a fila no Key Value;
 - `AMBIENTE=homologacao` libera o comando da base de teste, e o Sentry usa o mesmo nome;

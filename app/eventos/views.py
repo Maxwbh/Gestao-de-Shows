@@ -31,6 +31,8 @@ from .models import Evento, ImagemEvento, JanelaVenda
 ETAPAS = ["Básico", "Data e local", "Ingresso", "Revisar e publicar"]
 
 
+IMAGENS_ABERTAS = "evento_imagens_abertas"
+
 def _evento(request, pk):
     return get_object_or_404(eventos_visiveis(request.user, Evento.objects.all()), pk=pk)
 
@@ -163,6 +165,8 @@ def basico(request, pk=None):
                 enviadas, recusadas = imagens.enviar(evento, arquivos)
                 if enviadas:
                     messages.success(request, f"{len(enviadas)} imagem(ns) enviada(s).")
+            if arquivos or (acao in ("capa", "subir", "descer", "excluir") and alvo) or acao == "enviar-imagens":
+                request.session[IMAGENS_ABERTAS] = True  # volta com a seção de imagens aberta
             if acao in ("capa", "subir", "descer", "excluir") and alvo:
                 imagem = get_object_or_404(ImagemEvento, evento=evento, pk=alvo)
                 if acao == "capa":
@@ -184,13 +188,15 @@ def basico(request, pk=None):
                     return _ir("basico", evento, revisao)
                 return _ir("data_e_local", evento)
     lista_imagens = list(ImagemEvento.objects.filter(evento=evento)) if evento else []
+    # Seção de imagens recolhida (2ª revisão de UX); abre com erro, imagem recusada ou logo após mexer nas imagens.
+    abrir_imagens = bool(erros.get("imagens") or recusadas or request.session.pop(IMAGENS_ABERTAS, False))
     for im in lista_imagens:
         im.texto_digitado = request.POST.get(f"alt-{im.pk}", im.texto_alternativo) if request.method == "POST" else im.texto_alternativo
     return render(
         request,
         "eventos/assistente_basico.html",
         {"evento": evento, "dados": dados, "erros": erros, "classificacoes": Evento.Classificacao.choices,
-         "imagens": lista_imagens, "recusadas": recusadas, "maximo": imagens.MAXIMO, "revisao": revisao,
+         "imagens": lista_imagens, "recusadas": recusadas, "abrir_imagens": abrir_imagens, "maximo": imagens.MAXIMO, "revisao": revisao,
          # Evento novo: uma chave por formulário, para o reenvio não criar outro evento (C1).
          "rascunho_chave": servicos.chave_rascunho(request.POST.get("rascunho_chave")) or uuid4().hex,
          **_passos(1, evento)},

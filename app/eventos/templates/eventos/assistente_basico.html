@@ -16,10 +16,14 @@
              {% if erros.nome %}aria-invalid="true" aria-describedby="nome-erro"{% endif %}>
       {% if erros.nome %}<p class="erro" id="nome-erro">{{ erros.nome }}</p>{% endif %}
     </div>
-    <section class="caixa{% if erros.imagens %} caixa-erro{% endif %}" aria-labelledby="imagens-titulo">
-      <div class="caixa-topo">
-        <h2 id="imagens-titulo">{% if imagens|length > 1 %}Imagens do carrossel ({{ imagens|length }} de {{ maximo }}){% else %}Capa do evento{% endif %}</h2>
-      </div>
+    {# Recolhida para encurtar o 1º passo (2ª revisão de UX). O resumo diz se já há capa, que é obrigatória para publicar. #}
+    <details class="caixa caixa-imagens{% if not imagens %} caixa-imagens-vazia{% endif %}{% if erros.imagens %} caixa-erro{% endif %}" id="imagens-secao"{% if abrir_imagens %} open{% endif %}>
+      <summary>
+        <span class="caixa-imagens-titulo" id="imagens-titulo">{% if imagens|length > 1 %}Imagens do carrossel{% else %}Capa do evento{% endif %}</span>
+        {% if imagens %}<img src="{{ imagens.0.arquivo.url }}" alt="" width="64" height="32" class="caixa-imagens-mini">
+        <span class="apoio">{{ imagens|length }} de {{ maximo }} imagen{{ imagens|length|pluralize:"m,s" }}</span>
+        {% else %}<span class="apoio">Nenhuma imagem · obrigatória para publicar</span>{% endif %}
+      </summary>
       <p class="apoio">{% if imagens|length > 1 %}A 1ª é a capa: aparece na vitrine e no compartilhamento; na página, as imagens formam um carrossel.{% else %}A capa aparece na vitrine, no topo da página e no compartilhamento. Com mais de uma imagem, a página mostra um carrossel.{% endif %} JPG, PNG ou WebP, até 5 MB cada, mínimo 1200×600; as imagens são reduzidas e comprimidas para a web.</p>
       {% if erros.imagens %}<p class="erro" id="imagens-erro">{{ erros.imagens }}</p>{% endif %}
 
@@ -59,7 +63,7 @@
         <button class="botao-secundario" name="acao" value="enviar-imagens">Enviar imagens</button>
       </div>
       {% endif %}
-    </section>
+    </details>
     <div class="campo">
       <label for="descricao">Descrição</label>
       <textarea id="descricao" name="descricao" rows="5">{{ dados.descricao }}</textarea>
