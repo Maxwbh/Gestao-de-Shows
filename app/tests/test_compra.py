@@ -466,6 +466,20 @@ class ReservaEParticipantes(Comprador):
         self.assertEqual(self.ocupados(), 0)
         self.assertEqual(expirar_vencidos(), 0)
 
+    @override_settings(COBRANCA_API="on", COBRANCA_API_URL="https://cobranca.invalid", COBRANCA_API_TOKEN="",
+                       COBRANCA_CHAVE_PIX="")
+    def test_sem_conta_de_recebimento_a_reserva_vence_sem_erro(self):
+        """Produção sem token nem chave Pix: a tarefa de 1 em 1 min e as telas do comprador não quebram."""
+        _, pedido = self.continuar()
+        self.assertEqual(self.client.get(reverse("pedidos:meus_ingressos")).status_code, 200)
+        resp = self.client.post(reverse("pedidos:pagamento", args=[pedido.numero]), {"acao": "pix"})
+        self.assertEqual(resp.status_code, 302)
+        self.assertFalse(Cobranca.objects.filter(pedido=pedido).exists())
+        Pedido.objects.filter(pk=pedido.pk).update(reserva_expira_em=timezone.now() - timedelta(seconds=1))
+        with self.assertLogs("pagamentos.cobranca_api", "WARNING"):
+            self.assertEqual(expirar_vencidos(), 1)
+        self.assertEqual(self.ocupados(), 0)
+
     def test_pedido_de_outra_pessoa_nao_abre(self):
         _, pedido = self.continuar()
         self.client.force_login(self.comprador("outra@exemplo.test", cpf="11144477735"))
@@ -541,7 +555,7 @@ class PagarComPix(Comprador):
 
     def test_recusa_do_banco_mostra_tentar_de_novo(self):
         pedido = self.ate_pagamento()
-        with mock.patch("pedidos.views.obter_api", ApiQueRecusa):
+        with mock.patch("pedidos.views.obter_api_opcional", ApiQueRecusa):
             r = self.client.post(reverse("pedidos:pagamento", args=[pedido.numero]), {"acao": "pix"})
         self.assertContains(r, "Não foi possível gerar o Pix.")
         self.assertContains(r, "Tentar de novo")
@@ -552,7 +566,7 @@ class PagarComPix(Comprador):
     def test_banco_sem_resposta_repete_o_mesmo_txid(self):
         pedido = self.ate_pagamento()
         url = reverse("pedidos:pagamento", args=[pedido.numero])
-        with mock.patch("pedidos.views.obter_api", ApiQueDemora):
+        with mock.patch("pedidos.views.obter_api_opcional", ApiQueDemora):
             r = self.client.post(url, {"acao": "pix"})
         self.assertContains(r, "Gerando o Pix…")
         txid = Cobranca.objects.get(pedido=pedido).id_externo

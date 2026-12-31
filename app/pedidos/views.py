@@ -20,7 +20,7 @@ from comunicacao.models import EnvioEmail
 from eventos.models import Evento, Sessao
 from financeiro import reembolsos
 from ingressos.models import TipoIngresso
-from pagamentos.cobranca_api import obter_api, simulacao_ligada
+from pagamentos.cobranca_api import obter_api_opcional, simulacao_ligada
 
 from . import agenda, carteira, compra, correcao, emissao
 from . import carrinho as cart
@@ -221,7 +221,7 @@ def _cobertura(codigo, n, com_desconto, quantidade, total):
 
 def _pedido(request, numero):
     pedido = get_object_or_404(Pedido, numero=numero, comprador=request.user, tipo=Pedido.Tipo.INGRESSOS)
-    return compra.atualizar(pedido, timezone.now(), obter_api())
+    return compra.atualizar(pedido, timezone.now(), obter_api_opcional())
 
 
 def _linhas(pedido):
@@ -304,7 +304,7 @@ def participantes(request, numero):
     erros = {}
     if request.method == "POST":
         if request.POST.get("acao") == "voltar":
-            compra.voltar(pedido, obter_api())
+            compra.voltar(pedido, obter_api_opcional())
             messages.success(request, "Reserva desfeita. Seus ingressos voltaram ao carrinho.")
             return redirect("pedidos:carrinho")
         valores, erros = compra.ler_participantes(pedido, request.POST)
@@ -420,7 +420,8 @@ def pagamento(request, numero):
             return redirect("pedidos:pagamento", numero=numero)
         if acao in ("pix", "pagar"):
             retorno = request.build_absolute_uri(reverse("pedidos:pagamento", args=[numero]) + "?retorno=1")
-            cobranca, erro_pix, meio = compra.pagar(pedido, request.POST, "ingressos", compra.pix_disponivel(), obter_api(), agora, retorno)
+            cobranca, erro_pix, meio = compra.pagar(pedido, request.POST, "ingressos", compra.pix_disponivel(),
+                                                    obter_api_opcional(), agora, retorno)
             if erro_pix in ("indisponivel", "parcelas"):
                 messages.error(request, "Pagamento indisponível no momento. Tente mais tarde." if erro_pix == "indisponivel"
                                else "Escolha o número de parcelas.")
@@ -610,7 +611,7 @@ def meus_ingressos(request):
     """B08: ingressos do comprador por evento e sessão (HU-060). Pedidos ainda em andamento ficam no
     alto; as sessões futuras vêm primeiro, da mais próxima, e as passadas ficam recolhidas (revisão de UX, lote 4)."""
     agora = timezone.now()
-    api = obter_api()
+    api = obter_api_opcional()
     andamento, grupos = [], {}
     # Lotes de cortesia das entidades (HU-193) ficam no painel, não nos ingressos de quem emitiu.
     for p in Pedido.objects.filter(comprador=request.user, tipo=Pedido.Tipo.INGRESSOS, lote_cortesia__isnull=True).exclude(

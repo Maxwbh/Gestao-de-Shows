@@ -61,7 +61,7 @@ class CartaoNoPagamento(Comprador):
         self.api = ApiQueGuarda()
 
     def pagar(self, pedido, **dados):
-        with mock.patch("pedidos.views.obter_api", lambda: self.api):
+        with mock.patch("pedidos.views.obter_api_opcional", lambda: self.api):
             return self.client.post(reverse("pedidos:pagamento", args=[pedido.numero]), {"acao": "pagar"} | dados)
 
     def test_so_aparece_com_o_cartao_ativo_para_ingressos(self):
@@ -163,7 +163,7 @@ class CartaoNoKit(ComKitAVenda):
         self.assertContains(tela, "Cartão de crédito")
         self.assertContains(tela, "Cancelar compra")
         api = ApiQueGuarda()
-        with mock.patch("kits.views_compra.obter_api", lambda: api):
+        with mock.patch("kits.views_compra.obter_api_opcional", lambda: api):
             r = self.client.post(url, {"acao": "pagar", "meio": "cartao", "parcelas": "1"})
         self.assertTrue(r["Location"].startswith(f"http://testserver{url}?retorno=1"))
         cobranca = Cobranca.objects.get(pedido=pedido)

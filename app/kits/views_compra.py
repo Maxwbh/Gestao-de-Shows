@@ -15,7 +15,7 @@ from django.utils import timezone
 from eventos import publicacao
 from eventos.models import Evento
 from pagamentos import pix_automatico
-from pagamentos.cobranca_api import chave_simulada, obter_api, simulacao_ligada
+from pagamentos.cobranca_api import chave_simulada, obter_api, obter_api_opcional, simulacao_ligada
 from pagamentos.models import ParcelaPix
 from pagamentos.servicos import FalhaTemporaria, RecusaDaApi
 from pedidos import compra as pc
@@ -61,7 +61,7 @@ def comprar(request, slug, kit):
 
 def _pedido(request, numero):
     pedido = get_object_or_404(Pedido, numero=numero, comprador=request.user, tipo=Pedido.Tipo.KITS)
-    return pc.atualizar(pedido, timezone.now(), obter_api())
+    return pc.atualizar(pedido, timezone.now(), obter_api_opcional())
 
 
 def _contexto(pedido, erro_pix=None):
@@ -92,12 +92,12 @@ def pedido(request, numero):
         acao = request.POST.get("acao")
         if acao == "cancelar":
             evento = compra.evento_do_pedido(p)
-            if pc.pagamentos.desistir(p.pk, obter_api()):
+            if pc.pagamentos.desistir(p.pk, obter_api_opcional()):
                 messages.success(request, "Compra do kit cancelada. Nenhum valor foi cobrado.")
             return redirect(reverse("pagina_kits", args=[evento.slug]) if evento else "inicio")
         if acao in ("pix", "pagar"):
             retorno = request.build_absolute_uri(reverse("pedidos:kit_pedido", args=[numero]) + "?retorno=1")
-            cobranca, erro_pix, meio = pc.pagar(p, request.POST, "kits", compra.pix_disponivel(), obter_api(), agora, retorno)
+            cobranca, erro_pix, meio = pc.pagar(p, request.POST, "kits", compra.pix_disponivel(), obter_api_opcional(), agora, retorno)
             if erro_pix in ("indisponivel", "parcelas"):
                 messages.error(request, "Pagamento indisponível no momento. Tente mais tarde." if erro_pix == "indisponivel"
                                else "Escolha o número de parcelas.")
@@ -140,7 +140,7 @@ def situacao(request, numero):
 def meus_kits(request):
     """Meus kits: os cupons de cada kit, os usos e o atalho para usar (HU-164)."""
     agora = timezone.now()
-    api = obter_api()
+    api = obter_api_opcional()
     for p in compra.pendentes(request.user):
         pc.atualizar(p, agora, api)
     return render(request, "kits/meus_kits.html", {
