@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}{% load icones %}
+{% extends "painel/base.html" %}{% load confirmar %}{% load icones %}
 {% block titulo %}Lote de {{ lote.entidade.nome }} — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="incentivo" %}
@@ -6,11 +6,16 @@
 <p><a class="com-icone link-voltar" href="{% url 'incentivo:lotes' evento.pk %}">{% icone "chevron-left" "icone-16" %}Cortesias para entidades</a></p>
 
 {% if confirmar %}
-<form method="post" class="aviso aviso-warning confirmar-cancelamento" role="alertdialog" aria-labelledby="titulo-confirmar">
-  {% csrf_token %}<input type="hidden" name="confirmar" value="1">
-  <p id="titulo-confirmar"><strong>{% if confirmar == "cancelar" %}Cancelar o lote de {{ lote.entidade.nome }}?{% else %}Liberar os ingressos sem uso?{% endif %}</strong> Os ingressos sem check-in deixam de valer, os lugares voltam para a sessão e a quantidade fica liberada para redistribuir na mesma cota. A mudança fica na auditoria.</p>
-  <div class="linha-botoes"><a class="botao-secundario" href="{% url 'incentivo:lote' lote.pk %}">Voltar</a><button class="botao botao-perigo" name="acao" value="{{ confirmar }}">{% if confirmar == "cancelar" %}Cancelar lote{% else %}Liberar sem uso{% endif %}</button></div>
-</form>
+{% url 'incentivo:lote' lote.pk as url_lote %}
+{% if confirmar == "cancelar" %}
+{% confirmar_acao "Cancelar o lote de "|add:lote.entidade.nome|add:"?" acao="cancelar" texto="Cancelar lote" cancelar=url_lote texto_cancelar="Voltar" variante="perigo" %}
+  <p>Os ingressos sem check-in deixam de valer, os lugares voltam para a sessão e a quantidade fica liberada para redistribuir na mesma cota. A mudança fica na auditoria.</p>
+{% endconfirmar_acao %}
+{% else %}
+{% confirmar_acao "Liberar os ingressos sem uso?" acao=confirmar texto="Liberar sem uso" cancelar=url_lote texto_cancelar="Voltar" variante="perigo" %}
+  <p>Os ingressos sem check-in deixam de valer, os lugares voltam para a sessão e a quantidade fica liberada para redistribuir na mesma cota. A mudança fica na auditoria.</p>
+{% endconfirmar_acao %}
+{% endif %}
 {% endif %}
 
 <section class="cartao-secao">

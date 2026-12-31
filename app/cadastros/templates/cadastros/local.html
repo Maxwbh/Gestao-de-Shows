@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}{% load icones %}
+{% extends "painel/base.html" %}{% load confirmar %}{% load icones %}
 {% load static ajuda %}
 {% block titulo %}{% if local %}{{ local.nome }}{% else %}Novo local{% endif %} — Gestão de Shows{% endblock %}
 {% block conteudo %}
@@ -93,23 +93,21 @@
   {% else %}
     <p class="apoio">Nenhum evento usa este local.</p>
   {% endif %}
+  {% if confirmar %}
+    {% url 'cadastros:situacao_local' local.pk as url_situacao %}{% url 'cadastros:local' local.pk as url_local %}
+    {% if confirmar == "inativar" %}
+    {% confirmar_acao "Inativar “"|add:local.nome|add:"”?" acao="inativar" texto="Confirmar inativação" cancelar=url_local action=url_situacao %}
+      <p>Ele deixa de aparecer para novos eventos.{% if vinculos %} Os eventos que já o usam continuam com ele.{% endif %}</p>
+    {% endconfirmar_acao %}
+    {% else %}
+    {% confirmar_acao "Excluir “"|add:local.nome|add:"”?" acao="excluir" texto="Confirmar exclusão" cancelar=url_local action=url_situacao variante="perigo" %}
+      <p>O cadastro sai da lista; o registro fica na auditoria.</p>
+    {% endconfirmar_acao %}
+    {% endif %}
+  {% endif %}
   <form method="post" action="{% url 'cadastros:situacao_local' local.pk %}">
     {% csrf_token %}
-    {% if confirmar %}
-      <div class="aviso aviso-warning" role="alert">
-        {% if confirmar == "inativar" %}
-          <p><strong>Inativar “{{ local.nome }}”?</strong> Ele deixa de aparecer para novos eventos.{% if vinculos %} Os eventos que já o usam continuam com ele.{% endif %}</p>
-        {% else %}
-          <p><strong>Excluir “{{ local.nome }}”?</strong> O cadastro sai da lista; o registro fica na auditoria.</p>
-        {% endif %}
-        <input type="hidden" name="confirmar" value="1">
-        <div class="linha-botoes">
-          <a class="botao-secundario" href="{% url 'cadastros:local' local.pk %}">Cancelar</a>
-          {% if confirmar == "inativar" %}<button class="botao" name="acao" value="inativar">Confirmar inativação</button>
-          {% else %}<button class="botao-secundario perigo" name="acao" value="excluir">Confirmar exclusão</button>{% endif %}
-        </div>
-      </div>
-    {% else %}
+    {% if not confirmar %}
       <div class="linha-botoes">
         {% if local.ativo %}
           <button class="botao-secundario" name="acao" value="inativar">Inativar local</button>

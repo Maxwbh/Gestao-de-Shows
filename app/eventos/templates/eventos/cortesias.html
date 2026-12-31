@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load confirmar %}
 {% block titulo %}Cortesias — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="cortesias" %}
@@ -33,15 +33,12 @@
 {% endif %}
 
 {% if confirmar %}
-<form method="post" class="aviso aviso-warning confirmar-cancelamento" role="alertdialog" aria-labelledby="titulo-confirmar">
-  {% csrf_token %}
-  <p id="titulo-confirmar"><strong>Cancelar a cortesia {{ confirmar.codigo }} de {{ confirmar.destinatario_nome }}?</strong> O cupom deixa de valer e o convidado não consegue mais usá-lo.</p>
-  <input type="hidden" name="confirmar" value="1">
-  <p class="linha-botoes">
-    <button class="botao" name="acao" value="cancelar-{{ confirmar.pk }}">Confirmar cancelamento</button>
-    <a class="botao-secundario" href="{% url 'eventos:cortesias' evento.pk %}">Voltar</a>
-  </p>
-</form>
+{% url 'eventos:cortesias' evento.pk as url_cortesias %}
+{% with pk_txt=confirmar.pk|stringformat:"s" %}{% with acao_cancelar="cancelar-"|add:pk_txt %}
+{% confirmar_acao "Cancelar a cortesia "|add:confirmar.codigo|add:" de "|add:confirmar.destinatario_nome|add:"?" acao=acao_cancelar texto="Confirmar cancelamento" cancelar=url_cortesias texto_cancelar="Voltar" variante="perigo" %}
+  <p>O cupom deixa de valer e o convidado não consegue mais usá-lo.</p>
+{% endconfirmar_acao %}
+{% endwith %}{% endwith %}
 {% endif %}
 
 <h2>Cortesias do evento</h2>

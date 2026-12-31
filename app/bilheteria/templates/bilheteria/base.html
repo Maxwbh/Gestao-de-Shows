@@ -10,7 +10,7 @@
 {% endblock %}
 {% block corpo %}
 <div class="portaria bilheteria">
-  {% for m in messages %}<p class="aviso aviso-{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+  {% include "_avisos.html" %}
   {% block conteudo %}{% endblock %}
 </div>
 {% endblock %}

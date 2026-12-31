@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}{% load icones %}
+{% extends "painel/base.html" %}{% load confirmar %}{% load icones %}
 {% block titulo %}Definir desconto — {{ kit.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <p><a class="com-icone link-voltar" href="{% url 'eventos:kits' evento.pk %}">{% icone "chevron-left" "icone-16" %}Kits do evento</a></p>
@@ -9,16 +9,11 @@
   <p>Muda: {{ op.cupons }} cupo{{ op.cupons|pluralize:"m,ns" }} já gerado{{ op.cupons|pluralize }}{% if not op.ilimitado %} ({{ op.usos }} usos){% endif %} e os próximos kits vendidos. Não muda: {% for o in outros %}o cupom {{ o.ordem|add:1 }}, {% endfor %}outros kits e a Meia (cupom de kit vale só na Inteira).</p>
 
   {% if valor %}
-  <form method="post" class="aviso aviso-success" role="alertdialog" aria-labelledby="titulo-confirmar">
-    {% csrf_token %}
+  {% url 'eventos:kit_definir' evento.pk kit.pk item.pk as url_definir %}
+  {% confirmar_acao "Definir "|add:texto_valor|add:" em cada uso?" acao="definir" texto="Confirmar "|add:texto_valor cancelar=url_definir texto_cancelar="Escolher outro" %}
+    <p>{% if previa %}{{ previa }}. {% endif %}Os titulares recebem um e-mail. Depois que um cupom for usado, o desconto não muda mais.</p>
     <input type="hidden" name="valor" value="{{ escolha }}">
-    <input type="hidden" name="confirmar" value="1">
-    <p id="titulo-confirmar"><strong>Definir {{ texto_valor }} em cada uso?</strong>{% if previa %} {{ previa }}.{% endif %} Os titulares recebem um e-mail. Depois que um cupom for usado, o desconto não muda mais.</p>
-    <p class="linha-botoes">
-      <button class="botao">Confirmar {{ texto_valor }}</button>
-      <a class="botao-secundario" href="{% url 'eventos:kit_definir' evento.pk kit.pk item.pk %}">Escolher outro</a>
-    </p>
-  </form>
+  {% endconfirmar_acao %}
   {% else %}
   <form method="post">
     {% csrf_token %}

@@ -28,7 +28,7 @@
     <a href="{% url 'portaria:teste' evento.pk %}"{% if aba == "teste" %} aria-current="page"{% endif %}>Testar leitor</a>
   </nav>
   {% endif %}
-  {% for m in messages %}<p class="aviso aviso-{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+  {% include "_avisos.html" %}
   {% block conteudo %}{% endblock %}
 </div>
 {% endblock %}

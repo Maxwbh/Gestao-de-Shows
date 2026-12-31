@@ -62,6 +62,14 @@ Sem JavaScript, os blocos condicionais aparecem. Um bloco com erro (`aria-invali
 - Formulário longo em seções: com erro, abrem só as seções com erro; uma seção que não se aplica (cartão desligado) não aparece.
 - O menu da conta (o nome no topo) é igual em todas as áreas: Minhas funções, Trocar área, Perfil e segurança e Sair.
 
+## Confirmação e avisos
+
+Mesmo modelo do gestao-contrato (janela de confirmação e `showToast`).
+
+- **Confirmação** de ação que muda dados ou avisa alguém: sempre `{% load confirmar %}{% confirmar_acao "Título?" acao="..." texto="..." cancelar=url %}corpo e campos{% endconfirmar_acao %}` (`comum/templatetags/confirmar.py`). A janela tem título, × no canto, a mensagem, **Cancelar** (×) e o botão da ação (✓). `variante="perigo"` deixa o botão vermelho e põe o foco em Cancelar: use em excluir, cancelar, fechar venda, liberar e regerar. Esc e o × fazem o mesmo que Cancelar. Um `cancelar="#ancora"` só fecha a janela e mantém o que foi digitado. Sem JavaScript, a janela aparece no alto da página. Nenhuma tela monta caixa própria de confirmação, e `confirm()` e `alert()` do navegador não são usados.
+- **Avisos** (`messages` do Django): `{% include "_avisos.html" %}` mostra avisos flutuantes no canto superior direito, logo abaixo do cabeçalho, cada um com × para fechar. Sucesso e informação somem em 6 s, com pausa enquanto o mouse está em cima ou o foco está dentro; erro e atenção (`role="alert"`) ficam até a pessoa fechar. Pelo JavaScript, use `window.avisar("Texto", "success" | "info" | "warning" | "error")`.
+- O aviso "sem lugar" do pedido (`pedidos/_sem_lugar.html`) é um alerta com OK, não uma confirmação.
+
 ## Verificação
 
 Toda tela nova ou revista passa no axe (WCAG 2.1 AA) a 360 e 1.280 px, sem rolagem lateral, e é usada pelo teclado. Uma área que rola tem `role="region"`, nome e `tabindex="0"`.

@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load confirmar %}
 {% block titulo %}Kits — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="kits" %}
@@ -74,9 +74,8 @@
     {% else %}<p class="apoio">Nenhum uso ainda.</p>{% endif %}
     {% if pode_gerir and achado.pode_regerar %}
     {% if confirmar %}
-    <form method="post" class="regerar-confirmar">
-      {% csrf_token %}
-      <h4>Regerar {{ c.codigo }}?</h4>
+    {% with "?cupom="|add:c.codigo|add:"#busca-cupom" as url_volta %}{% with pk_txt=c.pk|stringformat:"s" %}{% with acao_regerar="regerar-"|add:pk_txt %}
+    {% confirmar_acao "Regerar "|add:c.codigo|add:"?" acao=acao_regerar texto="Regerar cupom" cancelar=url_volta texto_cancelar="Voltar" variante="perigo" %}
       <ul>
         <li>{{ c.codigo }} fica <strong>Finalizado</strong> e não aceita novos usos.</li>
         <li>Os usos já feitos e os ingressos emitidos continuam valendo. Uso em pedido aguardando pagamento vale se o pedido for pago; se expirar, o uso passa para o código novo.</li>
@@ -84,11 +83,8 @@
       </ul>
       <label for="motivo">Motivo <span class="apoio">(obrigatório, fica na auditoria)</span></label>
       <textarea id="motivo" name="motivo" rows="2" required maxlength="500" placeholder="Ex.: código divulgado em grupo de WhatsApp"></textarea>
-      <div class="acoes-formulario">
-        <button class="botao botao-perigo" name="acao" value="regerar-{{ c.pk }}">Regerar cupom</button>
-        <a class="botao-secundario" href="?cupom={{ c.codigo|urlencode }}#busca-cupom">Voltar</a>
-      </div>
-    </form>
+    {% endconfirmar_acao %}
+    {% endwith %}{% endwith %}{% endwith %}
     {% else %}
     <p><a class="botao-secundario" href="?cupom={{ c.codigo|urlencode }}&amp;regerar=1#busca-cupom">Regerar<span class="oculto"> o cupom {{ c.codigo }}</span></a> <span class="apoio">Use quando o código vazar: o titular recebe um código novo com os usos que faltam.</span></p>
     {% endif %}

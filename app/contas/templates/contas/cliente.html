@@ -1,19 +1,15 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load confirmar %}
 {% block titulo %}{{ cliente.nome }} — Clientes e pedidos — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <p class="trilha"><a href="{% url 'cadastros:clientes' %}{{ volta }}">Clientes e pedidos{% if volta %} (sua pesquisa){% endif %}</a> ›</p>
 <h1>{{ cliente.nome|default:"(sem nome)" }}</h1>
 {% if confirmar %}
-<section class="aviso aviso-warning confirmacao" role="alert" tabindex="-1" autofocus aria-labelledby="confirmar-titulo">
-  <h2 id="confirmar-titulo">{{ confirmar.titulo }}</h2>
+{% url 'cadastros:cliente' cliente.pk as url_cliente %}
+{% confirmar_acao confirmar.titulo acao=confirmar.acao texto="Reenviar agora" cancelar=url_cliente texto_cancelar="Não reenviar" %}
   <ul class="lista-simples">{% for l in confirmar.linhas %}<li>{{ l }}</li>{% endfor %}</ul>
   <p class="apoio">O e-mail sai agora e o reenvio fica na auditoria.</p>
-  <form method="post" class="linha-botoes">{% csrf_token %}
-    <input type="hidden" name="confirmar" value="1"><input type="hidden" name="alvo" value="{{ confirmar.alvo }}">
-    <button class="botao" name="acao" value="{{ confirmar.acao }}">Reenviar agora</button>
-    <a class="botao-secundario" href="{% url 'cadastros:cliente' cliente.pk %}">Não reenviar</a>
-  </form>
-</section>
+  <input type="hidden" name="alvo" value="{{ confirmar.alvo }}">
+{% endconfirmar_acao %}
 {% endif %}
 
 <div class="painel-cartoes-2">

@@ -8,7 +8,7 @@
 todos os kits; cada evento é um bloco com as suas imagens, data e local. O kit é uma venda e o ingresso é outra:
 as duas não aparecem na mesma página (usuário).{% endcomment %}
 {% block corpo %}
-{% for m in messages %}<p class="aviso aviso-{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+{% include "_avisos.html" %}
 {# Página enxuta (usuário, 30/12/2026: "poluída de informações"): o essencial à vista, o resto em "Detalhes". #}
 <div class="pagina-evento pagina-kits{% if celular %} moldura-celular{% endif %}">
   <header class="kits-topo">

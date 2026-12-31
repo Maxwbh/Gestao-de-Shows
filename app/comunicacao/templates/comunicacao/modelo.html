@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load confirmar %}
 {% block titulo %}{{ modelo.nome }} — Modelos de e-mail — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <p class="trilha"><a href="{% url 'cadastros:emails' %}">Modelos de e-mail</a> ›</p>
@@ -14,19 +14,15 @@
 {% endif %}
 
 {% if confirmar %}
-<section class="aviso aviso-warning confirmacao" role="alert" tabindex="-1" autofocus aria-labelledby="confirmar-titulo">
-  <h2 id="confirmar-titulo">{% if confirmar == "restaurar" %}Restaurar o texto padrão de “{{ modelo.nome }}”?{% else %}Excluir o modelo “{{ modelo.nome }}”?{% endif %}</h2>
-  {% if confirmar == "restaurar" %}
+{% if confirmar == "restaurar" %}
+{% confirmar_acao "Restaurar o texto padrão de “"|add:modelo.nome|add:"”?" acao="restaurar" texto="Restaurar texto padrão" cancelar="#assunto" texto_cancelar="Continuar editando" %}
   <p>O assunto e o texto salvos deste modelo voltam ao padrão do sistema. A versão atual deixa de valer nos próximos envios{% if em_uso %}, inclusive em {{ em_uso|length }} e-mail{{ em_uso|length|pluralize }} automático{{ em_uso|length|pluralize }} de eventos{% endif %}. O que você digitou abaixo e não salvou continua na tela até confirmar.</p>
-  {% else %}
+{% endconfirmar_acao %}
+{% else %}
+{% confirmar_acao "Excluir o modelo “"|add:modelo.nome|add:"”?" acao="excluir" texto="Excluir modelo" cancelar="#assunto" texto_cancelar="Continuar editando" variante="perigo" %}
   <p>O modelo some da lista e não pode mais ser escolhido. Os envios já feitos continuam no log.</p>
-  {% endif %}
-  <form method="post" class="linha-botoes">{% csrf_token %}
-    <input type="hidden" name="confirmar" value="1">
-    <button class="botao {% if confirmar == 'excluir' %}botao-perigo{% endif %}" name="acao" value="{{ confirmar }}">{% if confirmar == "restaurar" %}Restaurar texto padrão{% else %}Excluir modelo{% endif %}</button>
-    <a class="botao-secundario" href="#assunto">Continuar editando</a>
-  </form>
-</section>
+{% endconfirmar_acao %}
+{% endif %}
 {% endif %}
 
 <div class="editor-email">
