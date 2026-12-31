@@ -132,6 +132,7 @@
   </div>
   {# Celular: total e ação sempre à vista (só com JS); o resumo abre por cima. #}
   <div class="part-barra" hidden>
+    <p class="part-barra-info"><span data-barra-prog>{{ linhas|length }} ingresso{{ linhas|length|pluralize }}</span> · Reserva até <strong>{{ pedido.reserva_expira_em|time:"H:i" }}</strong></p>
     <button type="button" class="part-barra-total" data-abrir-resumo aria-haspopup="dialog"><small>Ver resumo</small> <strong>R$ {{ pedido.total|floatformat:"2g" }}</strong></button>
     <button class="botao" name="acao" value="pagar" data-principal>{% if pedido.total %}Ir para pagamento{% else %}Ir para confirmação{% endif %}</button>
   </div>

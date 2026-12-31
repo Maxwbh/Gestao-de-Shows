@@ -12,7 +12,10 @@ Avaliação externa feita na branch `planejamento` (commit `f5d18e8`): 50 contas
 | 4 | Convite, um perfil por pessoa, abrangência | **Já atendido** pela regra de 22/12/2026: cadastro direto, perfis somados, Administrador, Produtor e Financeiro no sistema todo, Portaria e Bilheteria por espetáculo. |
 | 5a | Compra do kit: "2 cupons por kit · 1 kit = 2 cupons" | **Corrigido:** "Você recebe 2 cupons · restam N kits"; com mais de um kit, "Você recebe 6 cupons (2 por kit)". |
 | 5b | Aceite do kit: "uso dos cupons a venda de ingressos já está aberta" | **Corrigido:** "uso dos cupons até o fim das vendas (a venda de ingressos já está aberta)". As regras de uso e de reembolso não mudaram. |
-| 5c | Participantes com 6 ingressos, Meus ingressos, carrinho longos | Aberto: precisa de redesenho (resumo dos preenchidos, progresso, agrupamento por sessão). |
+| 5c | Participantes com 6 ingressos | **Corrigido.** O ingresso preenchido recolhe numa linha "Nome · e-mail · Editar" quando o foco sai dele; com erro do servidor, fica aberto e com os dados mantidos. A barra fixa do celular mostra "2 de 6 preenchidos · Reserva até HH:MM", com o total e a ação. A 375 px, de 3.089 para 2.146 px com todos preenchidos. |
+| 5d | Carrinho com 6 ingressos | **Corrigido.** No celular, barra fixa com quantidade, total e Continuar (só CSS); o botão do resumo some para não repetir. O carrinho já media 1.869 px, e não 2.759 px. |
+| 5e | Meus ingressos | **Já atendido:** abas Próximos, Histórico e Cancelados, sessões agrupadas com só a primeira aberta, agenda uma vez por sessão e PDF e cancelamento no ingresso. |
+| 5f | "Comprar kit" junto de "Escolher ingressos" na página do evento | **Divergência, não aplicada:** por decisão anterior do usuário, o kit tem venda própria em `/VendaKit`, separada do evento (link Kits no topo). |
 | 6 | Telas longas da administração | Aberto. Alturas medidas a 360 px na branch do PR: Kits do evento 4.705, Recebimentos 4.892, Produtora 2.847 (Salvar a 2.612), Novo kit 3.256, Lote de cupons 2.385, Cupom avulso 2.040 e Usuários 3.034. A avaliação tinha medido 5.957 em Usuários. |
 
 Limites da avaliação, segundo o próprio relatório: roteiros simulados, sem pessoas reais. Ela não mede compreensão, abandono nem tempo de uso.

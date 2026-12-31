@@ -125,11 +125,18 @@
       <form method="post" action="{% url 'reenviar_confirmacao' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'pedidos:carrinho' %}"><button class="link">Reenviar o link</button></form>
     </div>
     {% endif %}
-    <form method="post">{% csrf_token %}
+    <form method="post" class="carrinho-continuar">{% csrf_token %}
       <button class="botao botao-largo" name="acao" value="continuar">Continuar com {{ resumo.quantidade }} ingresso{{ resumo.quantidade|pluralize }}</button>
     </form>
     <p class="apoio">Os lugares só ficam reservados ao continuar, por 5 min.</p>
   </aside>
 </div>
+{% if not confirmar_email %}
+{# Celular: total e Continuar sempre à vista, como nos participantes (avaliação com 100 contas, 30/12/2026). Só CSS. #}
+<form method="post" class="carrinho-barra">{% csrf_token %}
+  <p><small>{{ resumo.quantidade }} ingresso{{ resumo.quantidade|pluralize }}{% if resumo.desconto %} · com desconto{% endif %}</small> <strong>R$ {{ resumo.total|floatformat:"2g" }}</strong></p>
+  <button class="botao" name="acao" value="continuar">Continuar</button>
+</form>
+{% endif %}
 {% endif %}
 {% endblock %}

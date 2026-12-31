@@ -77,6 +77,8 @@
     });
     var progresso = form.querySelector(".part-progresso");
     if (progresso) progresso.textContent = feitos + "/" + fichas.length + " preenchidos";
+    var barraProg = form.querySelector("[data-barra-prog]");
+    if (barraProg) barraProg.textContent = feitos + " de " + fichas.length + " preenchido" + (fichas.length > 1 ? "s" : "");
     var p = pendente(), texto;
     if (!p) texto = form.dataset.textoFinal;
     else if (carrossel && secaoDe(p) !== atual) texto = "Ir ao próximo evento";
@@ -88,6 +90,38 @@
     var c = campos(f), alvo = letras(c.nome.value) >= 2 ? c.email : c.nome;
     alvo.focus();
   }
+
+  // Ingresso preenchido vira uma linha "Nome · e-mail · Editar" quando o foco sai dele; com erro do servidor fica aberto
+  // (avaliação com 100 contas, 30/12/2026: 6 ingressos ocupavam 3.000 px no celular).
+  function rotulo(f) { return f.querySelector("legend").firstChild.textContent.trim(); }
+  function abrirFicha(f) { f.classList.remove("part-recolhido"); f.querySelector(".part-linha").hidden = true; }
+  function recolher(f) {
+    var c = campos(f), pode = completo(f) && !f.querySelector("[aria-invalid=true]") && !f.contains(document.activeElement);
+    var linha = f.querySelector(".part-linha");
+    f.classList.toggle("part-recolhido", pode);
+    linha.hidden = !pode;
+    if (!pode) return;
+    linha.querySelector(".part-linha-nome").textContent = c.nome.value.trim();
+    linha.querySelector(".part-linha-email").textContent = c.email.value.trim();
+    linha.setAttribute("aria-label", "Editar " + rotulo(f).toLowerCase() + ": " + c.nome.value.trim() + ", " + c.email.value.trim());
+  }
+  fichas.forEach(function (f) {
+    var linha = document.createElement("button");
+    linha.type = "button";
+    linha.className = "part-linha";
+    linha.hidden = true;
+    linha.innerHTML = "<span class='part-linha-dados'><strong class='part-linha-nome'></strong> <small class='part-linha-email'></small></span><span class='part-linha-editar'>Editar</span>";
+    f.querySelector("legend").after(linha);
+    linha.addEventListener("click", function () { abrirFicha(f); campos(f).nome.focus(); });
+    f.addEventListener("focusout", function () { setTimeout(function () { if (!f.contains(document.activeElement)) recolher(f); }, 0); });
+    recolher(f);
+  });
+  // Links para um campo (resumo de erros e da compra) abrem o ingresso antes de rolar.
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest('a[href^="#nome-"], a[href^="#email-"]');
+    var alvo = a && document.getElementById(a.getAttribute("href").slice(1));
+    if (alvo && alvo.closest("fieldset.participante")) abrirFicha(alvo.closest("fieldset.participante"));
+  }, true);
 
   form.dataset.textoFinal = form.querySelector("[data-principal]").textContent.trim();
   form.addEventListener("input", atualizar);
@@ -157,6 +191,7 @@
     ev.preventDefault();
     dResumo.close();
     var alvo = document.getElementById(a.getAttribute("href").slice(1));
+    abrirFicha(alvo.closest("fieldset"));
     if (carrossel) mostrar(secaoDe(alvo));
     alvo.closest("fieldset").scrollIntoView({ block: "center" });
     alvo.focus({ preventScroll: true });
@@ -178,6 +213,7 @@
         b.append(nome, email);
         b.addEventListener("click", function () {
           var c = campos(destino);
+          abrirFicha(destino);
           c.nome.value = pessoa.nome;
           c.email.value = pessoa.email;
           dReusar.close();

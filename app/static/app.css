@@ -1368,6 +1368,17 @@ fieldset.participante legend { display: flex; align-items: center; gap: 8px; }
 .part-reusar { display: block; min-height: 36px; padding: 0; margin: 0 0 6px; font-size: .9rem; font-weight: 600; }
 .part-reusar[hidden] { display: none; }
 fieldset.participante.part-completo legend::after { content: "✓"; color: var(--ms-sucesso); font-weight: 700; }
+/* Ingresso preenchido recolhido numa linha (avaliação com 100 contas). */
+fieldset.participante.part-recolhido { padding-top: 6px; padding-bottom: 6px; }
+fieldset.participante.part-recolhido > :not(legend):not(.part-linha) { display: none; }
+.part-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 4px 0; border: 0; background: none;
+  font: inherit; text-align: left; color: var(--ms-texto); cursor: pointer; }
+.part-linha[hidden] { display: none; }
+.part-linha-dados { min-width: 0; overflow-wrap: anywhere; }
+.part-linha-nome { color: var(--ms-tinta); }
+.part-linha-email { display: block; color: var(--ms-apoio); }
+.part-linha-editar { flex: none; color: var(--ms-acao); font-weight: 600; text-decoration: underline; }
+.part-linha:hover .part-linha-editar { text-decoration-thickness: 2px; }
 /* Resumo da compra: na lateral (computador) e no diálogo (celular). */
 .part-resumo h2 { margin: 0; font-size: 1.1rem; }
 .part-resumo-lista { display: grid; gap: 2px; }
@@ -1396,6 +1407,11 @@ fieldset.participante.part-completo legend::after { content: "✓"; color: var(-
   .part-barra-total small { display: block; color: var(--ms-acao); font-weight: 600; }
   .part-barra-total strong { font-size: 1.2rem; white-space: nowrap; }
   .part-barra .botao { flex: 1; }
+  .form-participantes.js .part-barra:not([hidden]) { flex-wrap: wrap; row-gap: 4px; padding-top: 6px; }
+  .part-barra-info { flex-basis: 100%; margin: 0; font-size: .85rem; color: var(--ms-apoio); }
+  .part-barra-info strong { color: var(--ms-tinta); }
+  .form-participantes.js { padding-bottom: 108px; }
+  html:has(.form-participantes.js) { scroll-padding-bottom: 120px; }
   .form-participantes.js .acao-final .botao { display: none; }
   .part-bilhete { padding: 12px; gap: 10px; }
   .part-data { padding-right: 10px; }
@@ -1951,3 +1967,17 @@ details.comprovante > summary.com-icone { display: flex; }
 .aviso-fechar[hidden] { display: none; }
 @media (max-width: 640px) { .avisos-flutuantes { top: 8px; right: 8px; width: calc(100vw - 16px); } }
 @media (prefers-reduced-motion: reduce) { .aviso-flutuante { animation: none; transition: none; } }
+
+/* Carrinho no celular: barra fixa com total e Continuar; o botão do resumo some para não repetir (avaliação com 100 contas). */
+.carrinho-barra { display: none; }
+@media (max-width: 720px) {
+  main:has(.carrinho-barra) { padding-bottom: 96px; }
+  .carrinho-barra { display: flex; align-items: center; gap: 16px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--ms-branco); border-top: 1px solid var(--ms-linha); box-shadow: 0 -5px 20px #14234010; }
+  .carrinho-barra p { margin: 0; color: var(--ms-tinta); }
+  .carrinho-barra small { display: block; color: var(--ms-apoio); }
+  .carrinho-barra strong { font-size: 1.2rem; white-space: nowrap; }
+  .carrinho-barra .botao { flex: 1; }
+  .resumo-lateral:has(~ .carrinho-barra) .carrinho-continuar, main:has(.carrinho-barra) .carrinho-continuar { display: none; }
+}
+@media (max-width: 720px) and (max-height: 450px) { .carrinho-barra { position: static; } main:has(.carrinho-barra) { padding-bottom: 0; } }
