@@ -15,6 +15,7 @@
   - **Kits:** kits vendidos ou previstos, e os cupons de cada kit com os usos e o desconto (ex.: 100% × 5 usos e 20% × 10 usos).
   - **Uso previsto dos cupons parciais:** quantos desses usos a escola espera (0% a 100%).
   - **Proporção de meia-entrada:** percentual digitado pela escola. O simulador não fixa regra legal.
+  - **Taxa estimada** (opcional; decisão do usuário, 31/12/2026: "Pode entrar"): taxa média (%) digitada pela escola, usada só na simulação para descontar da receita esperada. Não entra no caixa, em Recebimentos nem no resultado; as taxas reais do banco continuam fora do produto (decisão de 04/12/2026).
   - **Ocupação dos lugares restantes:** um ou mais cenários (ex.: 60%, 80% e 100%).
 - **Resultados:**
   - **Preço mínimo da Inteira** para cobrir o custo dos ingressos, em cada cenário de ocupação, arredondado para cima no centavo.
@@ -25,7 +26,7 @@
 - **Simulações salvas:** a escola pode salvar uma simulação com nome e data e comparar até 3. Salvar não altera preço nem custo.
 - **Evento idealizado:** a simulação funciona antes de haver sessão, com lugares e sessões digitados à mão.
 
-**Esquema do Cenário: preço mínimo da Inteira** (valores fictícios)
+**Esquema do Cenário: preço mínimo da Inteira** (valores fictícios, sem taxa estimada)
 
 - **Dado** custo a cobrir pelos ingressos de R$ 40.000,00, 2 sessões de 500 lugares, 80 kits com cupom de 100% × 5 usos, uso previsto dos cupons parciais de 0% e 40% de meia-entrada
 - **Quando** a ocupação dos lugares restantes é `<ocupação>`
@@ -38,10 +39,14 @@
 
 Conta: 1.000 lugares − 400 dos cupons de 100% = 600 lugares; 60% Inteira e 40% Meia equivalem a 0,8 Inteira por lugar.
 
+**Cenário: taxa estimada** (valores fictícios)
+- **Dado** o mesmo cenário de 100% de ocupação e taxa estimada de 5%
+- **Então** o preço mínimo da Inteira é R$ 87,72 (R$ 40.000,00 ÷ 480 ÷ 0,95, arredondado para cima)
+- **E** nenhum valor de Recebimentos ou do resultado muda
+
 **Cenário: preço mínimo do kit** (valores fictícios)
 - **Dado** custo a cobrir pelo kit de R$ 24.000,00 e 80 kits previstos
 - **Então** o preço mínimo do kit é R$ 300,00
 
 **Decisões em aberto**
-- **Taxa estimada:** proposta de um campo opcional de taxa média (%), usado só na simulação, sem entrar no caixa. Hoje as taxas do banco ficam fora do produto (decisão do usuário, 04/12/2026). Aguarda confirmação do usuário.
 - **Meia-entrada:** a proporção é só um parâmetro digitado. Nenhuma regra legal entra no cálculo sem confirmação do usuário.
