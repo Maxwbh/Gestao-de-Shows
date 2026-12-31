@@ -19,9 +19,9 @@ A rodada também classificou 1.485 itens de três referências de interface (Tas
 
 Um achado extra apareceu nesta revisão. Um comentário `{# … #}` de várias linhas aparecia como texto na tela do Pix. Ele foi corrigido, e um teste passou a barrar esse erro em todos os modelos.
 
-## Melhorias recomendadas que dependem de decisão
+## Melhorias recomendadas
 
-Estas mudanças vão além de corrigir defeitos e mudam regra ou fluxo. Ficaram para decisão:
+Estas mudanças vão além de corrigir defeitos e mudam regra ou fluxo. O usuário aprovou as seis (31/12/2026), com os critérios na seção "Decisões e andamento" abaixo.
 
 1. **Carrinho: escolher quais ingressos recebem o desconto.** A tela de pagamento já permite marcar os ingressos antes de aplicar um código. A proposta de "Remover deste ingresso" e "Escolher ingressos com desconto" no carrinho mexe na regra de aplicação do cupom.
 2. **Participantes: cartões com anterior e próximo** por evento e sessão, com "Faltam 2 nesta sessão".
@@ -29,6 +29,17 @@ Estas mudanças vão além de corrigir defeitos e mudam regra ou fluxo. Ficaram 
 4. **Sessão:** área de toque de 44 px no "+" e categoria (Meia, PCD, 60+) sempre por texto.
 5. **Ingressos:** acesso rápido ao QR, com PDF, agenda e reenvio agrupados como ações secundárias.
 6. **Movimento:** transições de 120 a 180 ms, desligadas quando o sistema pede movimento reduzido.
+
+### Decisões e andamento
+
+| Melhoria | Decisão do usuário | Situação |
+|---|---|---|
+| 1. Carrinho | Aplicação automática, permitindo alterar individualmente os ingressos beneficiados: desmarcar e passar o benefício a outro ingresso elegível, total e saldo atualizados na hora, códigos diferentes no mesmo pedido, nunca dois descontos no mesmo ingresso, escolha mantida no pagamento. | Atendida pelo fluxo atual ("Aplicar" vale para todos os elegíveis; ⓧ por ingresso; "Usar CÓDIGO neste ingresso" nos demais). O exemplo do usuário (6 Inteiras de R$ 80,00 e 5 gratuidades → total R$ 80,00) virou teste: `MelhoriaDoCarrinho31`. |
+| 2. Participantes | Carrossel manual por evento e sessão, com progresso; sem carrossel com uma sessão; sem avanço automático. | Feito: uma página por evento e sessão, abas com data, evento e progresso ("0/1" ou ✓), "Sessão 2 de 3" e "Falta 1 nesta sessão". Com uma sessão só, os ingressos ficam numa lista. Preencher não muda de página; só setas, abas, teclado, deslizar ou o botão "Ir à próxima sessão". |
+| 3. Meus kits | Priorizar o saldo disponível e manter o histórico recolhido. | Feito: "4 usos disponíveis" em destaque e "2 de 6 usados" em texto secundário. |
+| 4. Sessão | Área de toque mínima de 44 × 44 px; identificação discreta com texto e ícone (Meia, 60+ sem ícone, ♿ PCD). | Feito: "+" e "−" com 44 × 44 px; etiqueta do cadastro (texto e, quando há, ícone) acima do nome. |
+| 5. Ingressos | Priorizar o QR Code e agrupar ações secundárias. | Pendente. |
+| 6. Movimento | Transições de 120 a 180 ms, respeitando o movimento reduzido. | Pendente. |
 
 A recomendação do revisor de manter o Django com HTML, CSS e JS próprios segue a arquitetura atual.
 

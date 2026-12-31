@@ -67,7 +67,8 @@ class Agrupamento(DoisEventos):
         r = self.tela(pedido)
         html = r.content.decode()
         self.assertIn("data-carrossel", html)
-        self.assertEqual(html.count('class="part-evento"'), 2)
+        # Uma página por evento e sessão (melhoria 2 da 3.1ª revisão): Festival, Mostra 1ª e Mostra 2ª sessão.
+        self.assertEqual(html.count('class="part-evento"'), 3)
         # Festival (60 dias) antes da Mostra; na Mostra, a sessão de 61 dias antes da de 62.
         self.assertLess(html.index("Festival Expressar 2026</h2>"), html.index("Mostra Expressar</h2>"))
         itens = {i.sessao_id: i for i in pedido.itens.all()}
@@ -76,8 +77,8 @@ class Agrupamento(DoisEventos):
         self.assertEqual(posicoes, sorted(posicoes))
         for n in (1, 2, 3):
             self.assertIn(f"Ingresso {n} <span", html)
-        self.assertContains(r, "2 sessões · 2 ingressos")
-        self.assertContains(r, "1 sessão · 1 ingresso")
+        self.assertEqual(html.count(" · 1 ingresso</p>"), 3)
+        self.assertEqual(html.count('class="apoio part-faltam"'), 3)
         # Selo discreto: o rótulo curto da meia; o nome completo fica para o leitor de tela.
         self.assertContains(r, f'{self.meia.selo}</span><span class="oculto"> · {self.meia.nome}</span>', html=False)
         self.assertContains(r, 'selo-entrada com-icone selo-inteira" title="Inteira" aria-hidden="true">Inteira</span>', html=False)
@@ -85,9 +86,12 @@ class Agrupamento(DoisEventos):
         # Resumo da compra com cada ingresso, que leva ao campo do nome.
         self.assertContains(r, f'<a href="#nome-{ordem[2]}">', html=False)
         self.assertContains(r, "Usar dados de outra sessão")
-        # Abas com o nome do evento e o progresso no lugar dos pontos (avaliação dos carrosséis).
-        self.assertContains(r, '<span class="part-aba-nome">Festival Expressar 2026</span>', html=False)
-        self.assertContains(r, '<small class="part-aba-prog" data-prog="1">0/2</small>', html=False)
+        # Abas com evento, sessão e o progresso no lugar dos pontos.
+        from django.utils import timezone
+        quando = timezone.localtime(self.sessao.inicio).strftime("%d/%m/%Y %H:%M")
+        self.assertContains(r, f'<span class="part-aba-nome">{quando} · Festival Expressar 2026</span>', html=False)
+        self.assertContains(r, '<small class="part-aba-prog" data-prog="2">0/1</small>', html=False)
+        self.assertContains(r, 'aria-label="Próxima sessão"')
         self.assertNotContains(r, "part-ponto")
 
     def test_um_evento_so_nao_tem_carrossel(self):
@@ -96,6 +100,15 @@ class Agrupamento(DoisEventos):
         self.assertNotContains(r, "data-carrossel")
         self.assertNotContains(r, 'class="part-nav"')
         self.assertEqual(r.content.decode().count('class="part-evento"'), 1)
+
+    def test_um_evento_com_duas_sessoes_tem_carrossel_por_sessao(self):
+        """Melhoria 2 da 3.1ª revisão: carrossel manual por evento e sessão; o nome do evento não se repete na aba."""
+        self.na_mostra(self.s1, self.inteira)
+        self.na_mostra(self.s2, self.inteira)
+        html = self.tela(self.pedido()).content.decode()
+        self.assertIn("data-carrossel", html)
+        self.assertEqual(html.count('class="part-evento"'), 2)
+        self.assertNotIn(' · Mostra Expressar</span>', html)
 
     def test_rotulo_curto_dos_tipos_iniciais(self):
         selos = {t.nome: t.selo for t in TipoEntrada.objects.all()}  # o selo vem da categoria (padrão de ícones)

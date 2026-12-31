@@ -171,3 +171,35 @@ class CupomDeKitNaCompra(ComKitAVenda):
         self.no_ingresso(primeira, cem)
         r = self.client.get(reverse("pedidos:carrinho"))
         self.assertContains(r, f'<input type="hidden" name="codigo-{segunda.pk}" value="{cem.codigo}">')
+
+
+class MelhoriaDoCarrinho31(CupomDeKitNaCompra):
+    """Melhoria 1 da 3.1ª revisão (aprovada pelo usuário): aplicação automática, com troca do ingresso beneficiado.
+
+    Exemplo do usuário: 6 Inteiras de R$ 80,00 e 5 gratuidades → Ingressos 1–5 a R$ 0,00, o 6º a R$ 80,00, total R$ 80,00."""
+
+    def test_exemplo_do_usuario_e_troca_do_beneficio(self):
+        cem = self.cupons[0]
+        self.adicionar(6, 0)
+        itens = list(ItemCarrinho.objects.filter(carrinho__usuario=self.maria).order_by("pk"))
+        r = self.aplicar(cem)
+        self.assertContains(r, f"Cupom {cem.codigo.upper()} aplicado a 5 ingressos.")
+        self.assertContains(r, "5 de 6 ingressos com desconto")
+        self.assertContains(r, "R$ 80,00")
+        self.assertEqual([i.codigo_cupom for i in ItemCarrinho.objects.filter(pk__in=[x.pk for x in itens]).order_by("pk")],
+                         [cem.codigo] * 5 + [""])
+        # Desmarcar o 2º libera um uso, que o 6º pode receber; o total volta a R$ 80,00 sem dois descontos num ingresso.
+        r = self.tirar(itens[1])
+        self.assertContains(r, "R$ 160,00")
+        self.assertContains(r, f'<input type="hidden" name="codigo-{itens[5].pk}" value="{cem.codigo}">')
+        r = self.no_ingresso(itens[5], cem)
+        self.assertContains(r, "5 de 6 ingressos com desconto")
+        self.assertContains(r, "R$ 80,00")
+        r = self.no_ingresso(itens[5], self.cupons[1])
+        self.assertContains(r, "5 de 6 ingressos com desconto")  # o 6º já tem cupom: o segundo não soma
+        # A escolha segue para o Pagamento.
+        self.carrinho(acao="continuar")
+        pedido = Pedido.objects.filter(comprador=self.maria, tipo=Pedido.Tipo.INGRESSOS).get()
+        com_desconto = [bool(UsoCupom.objects.filter(item=i).exclude(situacao="devolvido").exists())
+                        for i in pedido.itens.filter(tipo="ingresso").order_by("pk")]
+        self.assertEqual(com_desconto, [True, False, True, True, True, True])

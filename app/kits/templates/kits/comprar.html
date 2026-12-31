@@ -29,7 +29,7 @@
     </div>
     <p class="apoio"><strong>Dados da sua conta (titular dos cupons):</strong> {{ conta }}</p>
     {# No celular, a barra fica presa embaixo da tela (3.1ª revisão de UX: o botão começava em 1.078 px). #}
-    <div class="linha-botoes kit-barra">
+    <div class="linha-botoes kit-compra-barra">
       <button class="botao" name="acao" value="continuar" data-processando="Separando o kit…">Continuar para o pagamento de {{ resumo.total }}</button>
       <a class="botao-secundario" href="{% url 'pagina_kits' evento.slug %}">Cancelar</a>
     </div>

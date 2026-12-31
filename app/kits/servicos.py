@@ -142,8 +142,6 @@ def desconto_maximo(itens, inteira, problemas=()):
 
     Soma, em cada cupom, o desconto de um uso × a quantidade. Com um cupom a definir ou ilimitado, o máximo
     não existe: o texto diz qual cupom impede a conta, em vez de um valor parcial (pedido do usuário, 29/12/2026)."""
-    if inteira is None:
-        return None
     if problemas:  # cupom com quantidade ou desconto inválido: não calcula com um valor que a revisão recusaria
         return "Não dá para calcular: confira " + "; ".join(f"{o} do Cupom {n}" for n, o in problemas)
     total, a_definir, ilimitados = Decimal("0"), [], []
@@ -152,12 +150,15 @@ def desconto_maximo(itens, inteira, problemas=()):
             a_definir.append(n)
         elif not usos:
             ilimitados.append(n)
-        else:
+        elif inteira is not None:
             total += min(inteira, inteira * valor / 100 if tipo == "percentual" else valor) * usos
+    # O motivo concreto vem antes da falta do preço da Inteira (3.2ª revisão): "a definir" e "ilimitado" independem dele.
     if a_definir:
-        return f"Não dá para calcular: {_numeros(a_definir)} sem desconto definido"
+        return f"Desconto a definir: {_numeros(a_definir)} sem desconto definido"
     if ilimitados:
-        return f"Sem limite: {_numeros(ilimitados)} {'é ilimitado' if len(ilimitados) == 1 else 'são ilimitados'}"
+        return f"Usos ilimitados: {_numeros(ilimitados)} {'é ilimitado' if len(ilimitados) == 1 else 'são ilimitados'}"
+    if inteira is None:
+        return None
     return brl(total.quantize(Decimal("0.01")))
 
 
@@ -248,6 +249,7 @@ class ItemForm:
     valor: str = ""
     erro: str = ""
     previa: str = ""
+    campo_erro: str = ""  # "usos" ou "valor": o campo marcado com aria-invalid e alvo do link do resumo de erros
 
 
 @dataclass
@@ -259,6 +261,8 @@ class Formulario:
     descricao: str = ""
     venda_inicio: str = ""
     venda_fim: str = ""
+    # "evento" (segue a venda de kits do evento) ou "datas" (próprias): a escolha fica mesmo sem data (3.2ª revisão).
+    venda: str = "evento"
     uso: str = "sem_prazo"
     uso_de: str = ""
     uso_ate: str = ""
@@ -276,6 +280,7 @@ def formulario_do_kit(kit):
                             f"{i.valor_desconto.normalize():f}" if i.tipo_desconto == "percentual" else dinheiro(i.valor_desconto)))
                for i in kit.itens.all()],
     )
+    f.venda = "datas" if (kit.venda_inicio or kit.venda_fim) else "evento"
     if primeiro and primeiro.validade != ItemKit.Validade.SEM_PRAZO:
         f.uso, f.uso_de, f.uso_ate = "entre", publicacao._local(primeiro.valido_de, ev), publicacao._local(primeiro.valido_ate, ev)
     return f
@@ -288,8 +293,10 @@ def formulario_do_post(post):
                       ilimitado=post.get(f"ilimitado-{i}") == "1" or _sem_limite(post.get(f"usos-{i}", "")),
                       tipo=post.get(f"tipo-{i}", "percentual"), valor=post.get(f"valor-{i}", "").strip()) for i in range(n)]
     # "Segue a venda do evento" descarta as datas que ficaram escondidas no formulário (MS-UX11).
-    datas_proprias = post.get("venda") != "evento"
+    escolha = post.get("venda")
+    datas_proprias = escolha == "datas" or (escolha is None and bool(post.get("venda_inicio") or post.get("venda_fim")))
     return Formulario(
+        venda="datas" if datas_proprias else "evento",
         nome=post.get("nome", "").strip()[:120], prefixo=post.get("prefixo", "").strip().upper()[:8],
         preco=post.get("preco", "").strip(), quantidade=post.get("quantidade", "").strip(),
         descricao=post.get("descricao", "").strip()[:2000], venda_inicio=post.get("venda_inicio", "") if datas_proprias else "",
@@ -317,6 +324,14 @@ class Valido:
     itens: list  # (tipo, valor Decimal|None, usos int|None)
 
 
+def _inicio_venda_kits(evento):
+    """Início da venda de kits do evento, quando agendado; None se manual ou sem data (não se exige o desconhecido)."""
+    from eventos.models import JanelaVenda
+
+    return (JanelaVenda.objects.filter(evento=evento, tipo=JanelaVenda.Tipo.KITS, modo=JanelaVenda.Modo.POR_DATA)
+            .exclude(inicio=None).values_list("inicio", flat=True).first())
+
+
 def validar(evento, f, agora, kit=None):
     """Devolve (Valido|None, erros dict). Marca o erro e a prévia em cada item do formulário."""
     erros = {}
@@ -337,7 +352,9 @@ def validar(evento, f, agora, kit=None):
     if quantidade < 1:
         erros["quantidade"] = "Informe quantos kits estão à venda (1 ou mais)."
     ini, fim = publicacao._ler_data_hora(f.venda_inicio, evento), publicacao._ler_data_hora(f.venda_fim, evento)
-    if (f.venda_inicio and not ini) or (f.venda_fim and not fim) or (ini and fim and fim <= ini):
+    if f.venda == "datas" and not (f.venda_inicio or f.venda_fim):
+        erros["venda"] = "Informe o início, o fim ou os dois, ou escolha seguir a venda de kits do evento."
+    elif (f.venda_inicio and not ini) or (f.venda_fim and not fim) or (ini and fim and fim <= ini):
         erros["venda"] = "O fim da venda do kit precisa ser depois do início."
     ultima = max(((s.termino or s.inicio) for s in publicacao._sessoes(evento)), default=None)
     # Decisão do usuário (29/12/2026): a venda do kit não passa da última sessão. Evento sem data não tem limite;
@@ -354,29 +371,34 @@ def validar(evento, f, agora, kit=None):
             erros["uso"] = "O fim do uso precisa ser depois do início."
         elif ate and ultima and ate > ultima:
             erros["uso"] = f"O uso não pode terminar depois da última sessão ({publicacao._dmh(ultima, evento)})."
+        elif ate and "venda" not in erros and (inicio_venda := ini or _inicio_venda_kits(evento)) and ate <= inicio_venda:
+            # 3.2ª revisão: uso até 16/02 com a venda do kit abrindo em 01/03 passava. Só compara com data conhecida.
+            erros["uso"] = (f"O uso dos cupons termina antes de a venda do kit começar ({publicacao._dmh(inicio_venda, evento)}). "
+                            "Escolha um fim de uso depois do início da venda.")
     itens = []
     aberta = venda_ingressos_aberta(evento, agora)
     for item in f.itens:
-        item.erro = item.previa = ""
+        item.erro = item.previa = item.campo_erro = ""
         usos = None
         if not item.ilimitado:
             usos = int(item.usos) if item.usos.isdecimal() else 0
             if usos < 1:
-                item.erro = "Informe a quantidade em números (0 ou vazio = ilimitado)."
+                item.erro, item.campo_erro = "Informe os usos em números (0 ou vazio = ilimitado).", "usos"
         valor = None
         if item.tipo == "a_definir":
             if aberta:
-                item.erro = "Desconto a definir: a venda de ingressos deste evento já está aberta; informe o %."
+                item.erro, item.campo_erro = ("Desconto a definir: a venda de ingressos deste evento já está aberta; "
+                                              "informe o %."), "tipo"
         elif item.tipo == "percentual":
             valor = ler_dinheiro(item.valor)
             if valor is None or not (0 < valor <= 100):
-                item.erro, valor = "Informe um percentual de 1 a 100.", None
+                item.erro, item.campo_erro, valor = "Informe um percentual maior que 0 e até 100.", "valor", None
         elif item.tipo == "valor_ingresso":
             valor = ler_dinheiro(item.valor)
             if valor is None or valor <= 0:
-                item.erro, valor = "Informe o valor em R$ por ingresso.", None
+                item.erro, item.campo_erro, valor = "Informe o valor em R$ por ingresso.", "valor", None
         else:
-            item.erro = "Escolha o tipo de desconto."
+            item.erro, item.campo_erro = "Escolha o tipo de desconto.", "tipo"
         item.previa = previa_item(item.tipo, valor, inteira)
         itens.append((item.tipo, valor, usos))
     if not f.itens:

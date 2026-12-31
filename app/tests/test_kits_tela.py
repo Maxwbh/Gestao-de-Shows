@@ -74,8 +74,8 @@ class Cadastro(ComKits):
                                                     "venda_inicio": "2027-01-10T10:00", "venda_fim": "2027-01-01T10:00",
                                                     "uso": "entre", "uso_ate": "2099-01-01T10:00"})
         for texto in ("Já existe um kit com este nome neste evento.", "Use de 3 a 8 letras ou números",
-                      "Informe o preço do kit", "Informe quantos kits", "Informe a quantidade em números (0 ou vazio = ilimitado).",
-                      "Informe um percentual de 1 a 100.", "O fim da venda do kit precisa ser depois do início.",
+                      "Informe o preço do kit", "Informe quantos kits", "Informe os usos em números (0 ou vazio = ilimitado).",
+                      "Informe um percentual maior que 0 e até 100.", "O fim da venda do kit precisa ser depois do início.",
                       "O uso não pode terminar depois da última sessão", "Para salvar, corrija:"):
             self.assertContains(r, texto)
         self.assertEqual(Kit.objects.count(), 1)
@@ -101,11 +101,11 @@ class Cadastro(ComKits):
         cem = ("percentual", Decimal("100"), 5)
         # Sem desconto definido ou ilimitado, não há máximo: diz o cupom, sem valor parcial.
         itens = [cem, ("a_definir", None, 10)]
-        self.assertEqual(sv.desconto_maximo(itens, inteira), "Não dá para calcular: Cupom 2 sem desconto definido")
+        self.assertEqual(sv.desconto_maximo(itens, inteira), "Desconto a definir: Cupom 2 sem desconto definido")
         self.assertEqual(sv.conta_maximo(itens, inteira), ["Cupom 1: 100% de R$ 50,00 × 5 = R$ 250,00",
                                                            "Cupom 2: desconto a definir × 10"])
         itens = [cem, ("percentual", Decimal("20"), None), ("valor_ingresso", Decimal("5"), None)]
-        self.assertEqual(sv.desconto_maximo(itens, inteira), "Sem limite: Cupons 2 e 3 são ilimitados")
+        self.assertEqual(sv.desconto_maximo(itens, inteira), "Usos ilimitados: Cupons 2 e 3 são ilimitados")
         self.assertIn("Cupom 2: 20% de R$ 50,00 × ilimitado", sv.conta_maximo(itens, inteira))
         itens = [cem, ("valor_ingresso", Decimal("20"), 4)]
         self.assertEqual(sv.desconto_maximo(itens, inteira), "R$ 330,00")

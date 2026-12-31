@@ -1208,8 +1208,8 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
   .kit-barra-resumo .apoio { font-size: .8rem; }
   .kit-barra > .botao, .kit-barra > button { flex-shrink: 0; white-space: nowrap; }  /* o preço quebra, o botão não (R5) */
   .kit-barra-resumo { min-width: 0; }
-  /* Com o teclado aberto num campo, a barra sai do caminho. */
-  .kit-form:has(input:focus, textarea:focus, select:focus) .kit-barra { position: static; box-shadow: none; margin: 0 -16px; }
+  /* A barra não muda de posição quando um campo perde o foco: mudava no meio do toque em "Revisar kit" e o toque
+     caía num link (3.2ª revisão, P1). O fim da página reserva o espaço dela e o campo em foco rola acima dela. */
 }
 
 /* Borda dos campos separada dos divisores (UX-020): #7D8BA5 dá 3,4:1 no branco e 3,2:1 na névoa; a linha #DDE5F2 segue nos divisores e cartões. */
@@ -2170,9 +2170,30 @@ details.comprovante > summary.com-icone { display: flex; }
 /* Comprar kit (3.1ª revisão de UX): no celular, valor e "Continuar" sempre à vista; sem aceite, leva às regras. */
 .kit-aceite-falta { border-color: var(--ms-erro); }
 @media (max-width: 720px) {
-  .kit-barra { position: sticky; bottom: 0; z-index: 5; background: var(--ms-branco); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ms-linha); box-shadow: 0 -8px 12px -8px rgba(15, 23, 42, .12); }
-  .kit-barra .botao { flex: 1 1 100%; justify-content: center; white-space: normal; text-align: center; }
-  .kit-barra .botao-secundario { display: none; }
+  .kit-compra-barra { position: sticky; bottom: 0; z-index: 5; background: var(--ms-branco); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ms-linha); box-shadow: 0 -8px 12px -8px rgba(15, 23, 42, .12); }
+  .kit-compra-barra .botao { flex: 1 1 100%; justify-content: center; white-space: normal; text-align: center; }
+  .kit-compra-barra .botao-secundario { display: none; }
 }
 /* Escolha da sessão (3.1ª revisão de UX): etiqueta compacta sempre na linha de cima do nome. */
 .quadro-compra .linha-qtd label .selo-entrada { display: flex; width: fit-content; margin-bottom: 2px; }
+/* Cadastro de kit (3.2ª revisão de UX). */
+@media (max-width: 720px) {
+  .kit-form:has(.kit-barra) { padding-bottom: 88px; }
+  .kit-form input, .kit-form select, .kit-form textarea { scroll-margin-bottom: 96px; }
+}
+.kit-remover { min-width: 44px; min-height: 44px; }
+.kit-descricao > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.kit-descricao[open] > summary { margin-bottom: 8px; }
+.kit-revisao-descricao { margin: 4px 0 8px; }
+.kit-desfazer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kit-item { scroll-margin-top: 16px; }
+/* Cupom do kit (3.2ª revisão): a grade de duas colunas vale pela largura do cupom, não da tela. Em 1024 px a coluna
+   do formulário é estreita e os três campos ocupavam três linhas; em 320 px o rótulo de duas linhas desalinhava os campos. */
+.kit-item { container-type: inline-size; }
+@container (max-width: 460px) {
+  .kit-item-campos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: end; }
+  .kit-item-campos > .campo { min-width: 0; }
+  .kit-item-campos select { width: 100%; }
+  .kit-item-campos > .campo-tipo-desconto { order: -1; grid-column: 1 / -1; }
+  .kit-item-campos > .kit-remover { grid-column: 1 / -1; justify-self: end; }
+}

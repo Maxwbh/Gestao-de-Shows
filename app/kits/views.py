@@ -107,6 +107,7 @@ def editar(request, pk, kit=None):
             messages.error(request, f"Não foi possível reenviar o e-mail do pedido #{venda['pedido'].numero}. "
                                     "Tente de novo em alguns minutos.")
         return redirect(reverse("eventos:kit_editar", args=[evento.pk, kit.pk]) + "#vendas-kit")
+    foco = removido = None
     if request.method == "POST":
         acao, alvo = _acao_com_alvo(request.POST.get("acao", ""))
         f = sv.formulario_do_post(request.POST)
@@ -121,8 +122,22 @@ def editar(request, pk, kit=None):
                     return redirect("eventos:kits", pk=evento.pk)
         elif acao == "adicionar":
             f.itens.append(sv.ItemForm())
+            foco = len(f.itens) - 1  # 3.2ª revisão: o foco vai ao cupom novo, sem voltar ao topo
         elif acao == "remover" and alvo is not None and len(f.itens) > 1:
-            f.itens.pop(min(alvo, len(f.itens) - 1))
+            pos = min(alvo, len(f.itens) - 1)
+            item = f.itens.pop(pos)
+            # Desfazer: o cupom removido segue em campos ocultos até o próximo envio.
+            removido = {"pos": pos, "n": pos + 1, "usos": "" if item.ilimitado else item.usos, "tipo": item.tipo,
+                        "valor": item.valor}
+            foco = min(pos, len(f.itens) - 1)
+        elif acao == "desfazer" and len(f.itens) < 10:
+            pos = request.POST.get("desfazer-pos", "")
+            pos = min(int(pos), len(f.itens)) if pos.isdecimal() else len(f.itens)
+            usos = request.POST.get("desfazer-usos", "").strip()
+            f.itens.insert(pos, sv.ItemForm(usos=usos, ilimitado=sv._sem_limite(usos),
+                                            tipo=request.POST.get("desfazer-tipo", "percentual"),
+                                            valor=request.POST.get("desfazer-valor", "").strip()))
+            foco = pos
         elif acao in ("revisar", "salvar"):
             valido, erros = sv.validar(evento, f, agora, kit)
             if valido and acao == "salvar":
@@ -149,7 +164,7 @@ def editar(request, pk, kit=None):
     return render(request, "kits/form.html", {
         **topo, "kit": kit, "f": f, "erros": erros, "revisao": revisao, "resumo": resumo, "com_vendas": com_vendas,
         "tipos": sv.TIPOS,
-        "vendas": sv.vendas(kit, titular) if kit else [], "titular": titular,
+        "vendas": sv.vendas(kit, titular) if kit else [], "titular": titular, "foco": foco, "removido": removido,
         "total_vendas": len(sv.vendas(kit)) if kit and titular else None, "sessoes_evento": topo["ocupacao_todas"],
     })
 
