@@ -143,7 +143,7 @@ class Revisao31(SimpleTestCase):
 
     def test_kit_com_barra_e_aceite(self):
         html = self.ler("kits", "templates", "kits", "comprar.html")
-        self.assertIn('<div class="linha-botoes kit-barra">', html)
+        self.assertIn('<div class="linha-botoes kit-compra-barra">', html)
         self.assertIn("kit_compra.js", html)
         self.assertIn("Marque o aceite das regras do kit para continuar.", self.ler("static", "kit_compra.js"))
 

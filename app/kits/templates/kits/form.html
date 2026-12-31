@@ -19,22 +19,27 @@
       hx-post="{{ request.path }}" hx-trigger="input delay:400ms, change, kit:resumo" hx-vals='{"acao": "resumo"}'
       hx-target="#kit-resumo-dados" hx-swap="outerHTML" hx-sync="this:queue last" hx-request='{"timeout": 8000}'{% endif %}>
   {% csrf_token %}
+  {# Enter num campo envia o 1º botão do formulário: sem este, era "Remover cupom" ou "Adicionar" (3.2ª revisão, P0). #}
+  {% if not revisao %}<button class="oculto" name="acao" value="{% if com_vendas %}salvar{% else %}revisar{% endif %}" tabindex="-1" aria-hidden="true"></button>{% endif %}
   <input type="hidden" name="n_itens" value="{{ f.itens|length }}">
+  {% if removido %}{% for k, v in removido.items %}{% if k != "n" %}<input type="hidden" name="desfazer-{{ k }}" value="{{ v }}">{% endif %}{% endfor %}{% endif %}
   <div class="kit-colunas{% if revisao %} kit-colunas-revisao{% endif %}">
     <div>
       {% if revisao %}
       <section class="cartao-secao kit-revisao" aria-labelledby="titulo-revisao">
-        <h2 id="titulo-revisao">Revisão antes de salvar</h2>
+        <h2 id="titulo-revisao">Revisão antes de salvar · {{ f.nome }}</h2>
+        {% if f.descricao %}<p class="kit-revisao-descricao"><span class="selo selo-publico">Público</span> {{ f.descricao }}</p>{% endif %}
         {# Revisão em largura total: preço e períodos lado a lado, cupons numa tabela com uma linha por cupom (revisão dos kits, 30/12/2026). #}
         <div class="kit-revisao-grupos">
           <section><h3>Preço e quantidade</h3>
             <dl class="leitura-linhas">
+              <div><dt>Kit</dt><dd>{{ f.nome }}</dd></div>
               <div><dt>Evento</dt><dd>{{ evento.nome }}</dd></div>
               <div><dt>Preço</dt><dd>{{ resumo.preco }} · {{ resumo.quantidade }} kits</dd></div>
             </dl></section>
           <section class="kit-revisao-cupons"><h3>Cupons · {{ resumo.cupons }} por kit vendido</h3>
             <div class="tabela-rolagem"><table class="tabela kit-tabela-cupons">
-              <thead><tr><th scope="col">Cupom</th><th scope="col">Quantidade</th><th scope="col">Desconto</th>{% if resumo.inteira %}<th scope="col">Inteira fica</th>{% endif %}</tr></thead>
+              <thead><tr><th scope="col">Cupom</th><th scope="col">Usos por cupom</th><th scope="col">Desconto</th>{% if resumo.inteira %}<th scope="col">Inteira fica</th>{% endif %}</tr></thead>
               <tbody>{% for l in resumo.linhas %}<tr><th scope="row">Cupom {{ l.n }}</th><td>{{ l.quantidade }}</td><td>{{ l.desconto }}</td>{% if resumo.inteira %}<td class="kit-cupom-paga">{{ l.paga|default:"—" }}</td>{% endif %}</tr>{% endfor %}</tbody>
             </table></div>
             <dl class="leitura-linhas">
@@ -62,8 +67,9 @@
       </section>
       {% endif %}
       {% if erros %}
-      <div class="aviso aviso-error" role="alert"><p><strong>Para salvar, corrija:</strong></p>
-        <ul>{% for k, e in erros.items %}<li>{{ e }}</li>{% endfor %}</ul></div>
+      {# 3.2ª revisão: cada erro leva ao campo; o dos cupons diz qual cupom. O JS põe o foco aqui ao abrir. #}
+      <div class="aviso aviso-error" role="alert" tabindex="-1" data-erros-kit><p><strong>Para salvar, corrija:</strong></p>
+        <ul>{% for k, e in erros.items %}{% if k == "itens" %}{% for item in f.itens %}{% if item.erro %}<li><a href="#{{ item.campo_erro|default:'valor' }}-{{ forloop.counter0 }}">Cupom {{ forloop.counter }} · {{ item.erro }}</a></li>{% endif %}{% endfor %}{% else %}<li><a href="#{% if k == 'venda' %}venda_inicio{% elif k == 'uso' %}uso_de{% else %}{{ k }}{% endif %}">{{ e }}</a></li>{% endif %}{% endfor %}</ul></div>
       {% endif %}
 
       {# Na revisão, o formulário fica oculto (os valores seguem no envio) e a revisão é o único resumo (lote 3). #}
@@ -97,10 +103,12 @@
             {% if erros.quantidade %}<p class="erro">{{ erros.quantidade }}</p>{% endif %}
           </div>
         </div>
-        <div class="campo">
+        {# Opcional: recolhida enquanto vazia (3.2ª revisão); o campo segue no envio mesmo fechado. #}
+        <details class="campo kit-descricao"{% if f.descricao %} open{% endif %}>
+          <summary>Descrição pública <span class="apoio">(opcional)</span></summary>
           <div class="rotulo-campo"><label for="descricao">Descrição</label><span class="selo selo-publico" id="descricao-publico">Público</span></div>
           <textarea id="descricao" name="descricao" rows="2" placeholder="Ex.: 5 ingressos gratuitos e 20% em mais 10" aria-describedby="descricao-publico">{{ f.descricao }}</textarea>
-        </div>
+        </details>
         {% endif %}
       </section>
 
@@ -109,18 +117,18 @@
       <section class="cartao-secao">
         <h2 class="rotulo-campo">2. Cupons {% ajuda "ajuda-cupons" "Cupons" %}Cada cupom é gerado uma vez por kit vendido, com os usos indicados. Cada uso vale 1 ingresso Inteira, em qualquer sessão. Pedido não pago devolve o uso.{% endajuda %}</h2>
         {% for item in f.itens %}
-        <fieldset class="kit-item">
+        <fieldset class="kit-item" id="cupom-{{ forloop.counter0 }}">
           <legend>Cupom {{ forloop.counter }}</legend>
           <div class="kit-item-campos">
             <div class="campo campo-qtd">
               {# Quantidade 0 ou vazia = ilimitado, sem caixa de marcar (pedido do usuário, 29/12/2026). #}
-              <div class="rotulo-campo"><label for="usos-{{ forloop.counter0 }}">Quantidade</label>{% with n=forloop.counter0|stringformat:"s" %}{% ajuda "ajuda-usos-"|add:n "Quantidade" %}Quantos ingressos o cupom pode descontar. 0 ou vazio: ilimitado.{% endajuda %}{% endwith %}</div>
-              <input id="usos-{{ forloop.counter0 }}" name="usos-{{ forloop.counter0 }}" value="{% if not item.ilimitado %}{{ item.usos }}{% endif %}" inputmode="numeric" size="4" placeholder="Ilimitado">
+              <div class="rotulo-campo"><label for="usos-{{ forloop.counter0 }}">Usos por cupom</label>{% with n=forloop.counter0|stringformat:"s" %}{% ajuda "ajuda-usos-"|add:n "Usos por cupom" %}Quantos ingressos o cupom pode descontar. 0 ou vazio: ilimitado.{% endajuda %}{% endwith %}</div>
+              <input id="usos-{{ forloop.counter0 }}" name="usos-{{ forloop.counter0 }}" value="{% if not item.ilimitado %}{{ item.usos }}{% endif %}" inputmode="numeric" size="4" placeholder="Ilimitado"{% if foco == forloop.counter0 %} autofocus{% endif %}{% if item.campo_erro == "usos" %} aria-invalid="true" aria-describedby="erro-item-{{ forloop.counter0 }}"{% endif %}>
             </div>
             {# Lista suspensa no lugar das pílulas (pedido do usuário, 29/12/2026): cabe na linha de usos e desconto. #}
             <div class="campo campo-tipo-desconto">
               <label for="tipo-{{ forloop.counter0 }}">Tipo de desconto</label>
-              <select id="tipo-{{ forloop.counter0 }}" name="tipo-{{ forloop.counter0 }}">
+              <select id="tipo-{{ forloop.counter0 }}" name="tipo-{{ forloop.counter0 }}"{% if item.campo_erro == "tipo" %} aria-invalid="true" aria-describedby="erro-item-{{ forloop.counter0 }}"{% endif %}>
                 <option value="percentual"{% if item.tipo == "percentual" %} selected{% endif %}>Percentual (%)</option>
                 <option value="valor_ingresso"{% if item.tipo == "valor_ingresso" %} selected{% endif %}>Valor (R$)</option>
                 <option value="a_definir"{% if item.tipo == "a_definir" %} selected{% endif %}>A definir</option>
@@ -128,17 +136,18 @@
             </div>
             <div class="campo campo-dinheiro" data-mostrar-se="tipo-{{ forloop.counter0 }}=percentual,valor_ingresso"{% if item.tipo == "a_definir" %} hidden{% endif %}>
               <label for="valor-{{ forloop.counter0 }}" data-rotulo-por="tipo-{{ forloop.counter0 }}" data-rotulo-percentual="Desconto (%)" data-rotulo-valor_ingresso="Desconto (R$)">{% if item.tipo == "valor_ingresso" %}Desconto (R$){% else %}Desconto (%){% endif %}</label>
-              <input id="valor-{{ forloop.counter0 }}" name="valor-{{ forloop.counter0 }}" value="{{ item.valor }}" inputmode="decimal" size="8">
+              <input id="valor-{{ forloop.counter0 }}" name="valor-{{ forloop.counter0 }}" value="{{ item.valor }}" inputmode="decimal" size="8"{% if item.campo_erro == "valor" %} aria-invalid="true" aria-describedby="erro-item-{{ forloop.counter0 }}"{% endif %}>
             </div>
             {% if f.itens|length > 1 and not com_vendas %}
             <button class="kit-remover" name="acao" value="remover-{{ forloop.counter0 }}" formnovalidate aria-label="Remover o cupom {{ forloop.counter }}" title="Remover o cupom {{ forloop.counter }}">{% icone "trash-2" %}</button>
             {% endif %}
           </div>
-          {% if item.erro %}<p class="erro">{{ item.erro }}</p>{% endif %}
+          {% if item.erro %}<p class="erro" id="erro-item-{{ forloop.counter0 }}" data-erro-item>{{ item.erro }}</p>{% endif %}
           {% include "kits/_previa.html" with i=forloop.counter0 previa=item.previa erro=item.erro %}
           <p class="dica" data-mostrar-se="tipo-{{ forloop.counter0 }}=a_definir"{% if item.tipo != "a_definir" %} hidden{% endif %}>Defina o desconto depois em Kits: a venda de ingressos só abre com ele definido.</p>
         </fieldset>
         {% endfor %}
+        {% if removido %}<p class="aviso aviso-info kit-desfazer" role="status">Cupom {{ removido.n }} removido. <button class="link" name="acao" value="desfazer" formnovalidate>Desfazer</button></p>{% endif %}
         {% if not com_vendas and f.itens|length < 10 %}<p><button class="botao-secundario" name="acao" value="adicionar" formnovalidate>+ Adicionar cupom</button></p>{% endif %}
       </section>
 
@@ -147,9 +156,9 @@
         <div class="grade-periodos">
           <fieldset class="kit-periodo">
             <legend>Venda do kit</legend>
-            <label class="pilula"><input type="radio" name="venda" value="evento"{% if not f.venda_inicio and not f.venda_fim %} checked{% endif %}> Segue a venda de kits do evento</label>
-            <label class="pilula"><input type="radio" name="venda" value="datas"{% if f.venda_inicio or f.venda_fim %} checked{% endif %}> Datas próprias</label>
-            <div class="linha-campos" data-mostrar-se="venda=datas"{% if not f.venda_inicio and not f.venda_fim and not erros.venda %} hidden{% endif %}>
+            <label class="pilula"><input type="radio" name="venda" value="evento"{% if f.venda != "datas" %} checked{% endif %}> Segue a venda de kits do evento</label>
+            <label class="pilula"><input type="radio" name="venda" value="datas"{% if f.venda == "datas" %} checked{% endif %}> Datas próprias</label>
+            <div class="linha-campos" data-mostrar-se="venda=datas"{% if f.venda != "datas" %} hidden{% endif %}>
             <div class="campo campo-datahora"><label for="venda_inicio">Início</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="venda_inicio" name="venda_inicio" value="{{ f.venda_inicio }}"></div>
             <div class="campo campo-datahora"><label for="venda_fim">Fim</label><input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off" id="venda_fim" name="venda_fim" value="{{ f.venda_fim }}"></div>
             </div>

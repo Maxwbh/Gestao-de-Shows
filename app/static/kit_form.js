@@ -61,3 +61,32 @@
     barra.classList.toggle("kit-barra-oculta", es[0].isIntersecting);
   }, { rootMargin: "0px 0px -80px 0px" }).observe(resumo);
 })();
+
+// 3.2ª revisão de UX: o resumo de erros recebe o foco ao abrir; cada link leva ao campo (com foco), e o erro de um
+// cupom some quando o campo dele muda (a revisão valida de novo no servidor).
+(function () {
+  var erros = document.querySelector("[data-erros-kit]");
+  if (erros) {
+    erros.focus();
+    erros.addEventListener("click", function (ev) {
+      var a = ev.target.closest("a[href^='#']");
+      if (!a) return;
+      var alvo = document.getElementById(a.getAttribute("href").slice(1));
+      if (!alvo) return;
+      ev.preventDefault();
+      var fechado = alvo.closest("details:not([open])");
+      if (fechado) fechado.open = true;
+      alvo.focus();
+      alvo.scrollIntoView({ block: "center" });
+    });
+  }
+  document.querySelectorAll("fieldset.kit-item").forEach(function (item) {
+    item.addEventListener("input", function () {
+      var erro = item.querySelector("[data-erro-item]");
+      if (erro) erro.remove();
+      item.querySelectorAll("[aria-invalid]").forEach(function (c) { c.removeAttribute("aria-invalid"); c.removeAttribute("aria-describedby"); });
+    });
+  });
+  var foco = document.querySelector(".kit-item [autofocus]");
+  if (foco) foco.closest(".kit-item").scrollIntoView({ block: "start" });
+})();
