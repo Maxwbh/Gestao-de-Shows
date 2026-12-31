@@ -222,6 +222,12 @@ class Blueprint(SimpleTestCase):
         self.assertEqual(chaves - lidas, set())
         self.assertNotRegex(yaml, r"(sb_secret_[A-Za-z0-9]|xkeysib-[a-f0-9]|eyJ[A-Za-z0-9])")  # nenhum segredo no arquivo
 
+    def test_gunicorn_sem_socket_de_controle(self):
+        """O usuário app não tem pasta pessoal: o socket do gunicornc em $HOME/.gunicorn dava "Permission denied"."""
+        config = {}
+        exec((RAIZ / "app/config/gunicorn.py").read_text(), config)
+        self.assertIs(config["control_socket_disable"], True)
+
     def test_inicio_sobe_migracao_celery_e_gunicorn(self):
         script = (RAIZ / "app/config/render.sh").read_text()
         for trecho in ("migrate --noinput", "preparar_storage", "celery -A config worker -B -l info --pool solo", "exec gunicorn"):
