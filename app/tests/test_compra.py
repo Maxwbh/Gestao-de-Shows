@@ -362,6 +362,18 @@ class CupomNoCarrinho(Comprador):
         self.cupom.refresh_from_db()
         self.assertEqual(self.cupom.usos_feitos, 2)
 
+    def test_codigo_do_link_aplicado_a_mao_nao_repete_aviso(self):
+        """3.1ª revisão de UX: o link de Meus kits guarda o código; aplicar à mão antes de abrir o carrinho
+        dava "aplicado" e "não aplicado" juntos."""
+        sessao = self.client.session
+        sessao["codigo_cupom"] = "EXPR10"
+        sessao.save()
+        r = self.carrinho(acao="cupom", codigo="expr10")
+        self.assertNotIn("codigo_cupom", self.client.session)
+        tela = self.client.get(r.url)
+        self.assertContains(tela, "Cupom EXPR10 aplicado a 2 ingressos.")
+        self.assertNotContains(tela, "ainda não foi aplicado")
+
     def test_codigo_inexistente(self):
         r = self.carrinho(acao="cupom", codigo="NADA")
         tela = self.client.get(r.url)
@@ -585,6 +597,16 @@ class PagarComPix(Comprador):
     def conta_off():
         from configuracoes.models import ContaRecebimento
         ContaRecebimento.objects.update(situacao=ContaRecebimento.Situacao.NAO_CONFIGURADA)
+
+    def test_pix_na_tela_sem_comentario_e_com_copiar_antes_do_qr(self):
+        pedido = self.ate_pagamento()
+        url = reverse("pedidos:pagamento", args=[pedido.numero])
+        self.client.post(url, {"acao": "pix"})
+        tela = self.client.get(url).content.decode()
+        self.assertNotIn("comment", tela)
+        self.assertNotIn("HX-Redirect", tela)
+        self.assertLess(tela.index("data-copiar"), tela.index('class="qr-pix"'))
+        self.assertIn("compra-grade pagar-primeiro", tela)
 
     def test_pix_vencido_expira_e_devolve(self):
         pedido = self.ate_pagamento()

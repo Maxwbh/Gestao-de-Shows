@@ -105,3 +105,56 @@ class NovoKitNoCelular(SimpleTestCase):
         self.assertIn(".kit-item-campos > .campo-tipo-desconto { order: -1; grid-column: 1 / -1; }", css)
         self.assertIn(".kit-barra { position: fixed; left: 0; right: 0; bottom: 0;", css)
         self.assertIn(".kit-tabela-cupons thead { display: none; }", css)
+
+
+class Revisao31(SimpleTestCase):
+    """3.1ª revisão de UX: cópia do Pix honesta, Pix antes do resumo, rascunho com permissão e barra do kit."""
+
+    def ler(self, *partes):
+        return (RAIZ.joinpath(*partes)).read_text(encoding="utf-8")
+
+    def test_copia_so_confirma_o_que_deu_certo(self):
+        js = self.ler("static", "compra.js")
+        self.assertNotIn(".finally(", js)  # antes, "Código copiado" saía mesmo com a cópia recusada
+        self.assertIn('return document.execCommand("copy")', js)
+        self.assertIn("Não foi possível copiar. Toque e segure ", js)
+        self.assertIn('aviso.setAttribute("role", "status")', js)
+
+    def test_pix_copiar_antes_do_qr_e_sem_redesenhar(self):
+        pix = self.ler("pedidos", "templates", "pedidos", "_pix.html")
+        self.assertLess(pix.index("data-copiar"), pix.index('class="qr-pix"'))
+        self.assertIn('hx-swap="none"', pix)
+        # {# … #} de várias linhas não é comentário no Django: aparecia na tela do Pix.
+        self.assertFalse([linha for linha in pix.splitlines() if "{#" in linha and "#}" not in linha])
+        css = self.ler("static", "app.css")
+        self.assertIn(".compra-grade.pagar-primeiro > .pagar { order: -1; }", css)
+        for p in (("pedidos", "templates", "pedidos", "pagamento.html"), ("kits", "templates", "kits", "pedido.html")):
+            self.assertIn("pagar-primeiro", self.ler(*p))
+
+    def test_rascunho_preso_a_conta_e_aos_ingressos_e_so_com_permissao(self):
+        js = self.ler("static", "participantes.js")
+        self.assertIn("guardado.conta === reserva.dataset.conta", js)
+        self.assertIn("p.chave === assinatura(fichas[k])", js)
+        self.assertIn("Usar participantes anteriores", js)
+        self.assertIn("var VALIDADE_RASCUNHO = 30 * 60 * 1000;", js)
+        html = self.ler("pedidos", "templates", "pedidos", "participantes.html")
+        self.assertIn('data-entrada="{{ i.tipo_entrada_id }}" data-tipo="{{ i.tipo_ingresso_id }}"', html)
+        self.assertIn('data-conta="{{ request.user.pk }}"', html)
+
+    def test_kit_com_barra_e_aceite(self):
+        html = self.ler("kits", "templates", "kits", "comprar.html")
+        self.assertIn('<div class="linha-botoes kit-barra">', html)
+        self.assertIn("kit_compra.js", html)
+        self.assertIn("Marque o aceite das regras do kit para continuar.", self.ler("static", "kit_compra.js"))
+
+    def test_nenhum_template_com_comentario_de_varias_linhas(self):
+        """{# … #} só vale numa linha; quebrado em várias, o texto aparece na página (achado no Pix, 3.1ª revisão)."""
+        quebrados = []
+        for arquivo in RAIZ.glob("**/templates/**/*.html"):
+            for n, linha in enumerate(arquivo.read_text(encoding="utf-8").splitlines(), 1):
+                if "{#" in linha and "#}" not in linha.split("{#", 1)[1]:
+                    quebrados.append(f"{arquivo.relative_to(RAIZ)}:{n}")
+        self.assertEqual(quebrados, [])
+
+    def test_mais_e_menos_da_quantidade_com_44_px(self):
+        self.assertIn(".quadro-compra .passo { width: 44px; height: 44px;", self.ler("static", "app.css"))

@@ -22,7 +22,7 @@
 </section>
 {% elif pedido.situacao == "reservado" or pedido.situacao == "aguardando" %}
 <h1>Pagamento do kit</h1>
-<div class="compra-grade">
+<div class="compra-grade{% if pedido.situacao == 'aguardando' and cobranca %} pagar-primeiro{% endif %}">
   <section class="cartao" aria-labelledby="resumo-titulo">
     <h2 id="resumo-titulo">Resumo · pedido #{{ pedido.numero }}</h2>
     <ul class="lista-simples">

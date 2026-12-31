@@ -50,7 +50,7 @@
     <aside class="caixa quadro-ingressos" aria-labelledby="ingressos-titulo">
       <h2 id="ingressos-titulo">Ingressos</h2>
       <p class="situacao-vendas">{{ vendas.linhas|join:" · " }}</p>
-      {% if cupom_do_link %}<p class="aviso">Cupom <strong>{{ cupom_do_link }}</strong>: fica preenchido no carrinho; aplique para ver o desconto.</p>{% endif %}
+      {% if cupom_do_link %}<p class="aviso">Cupom <strong>{{ cupom_do_link }}</strong>: escolha os ingressos. Vamos verificar seu cupom no carrinho.</p>{% endif %}
       {% if acesso_ok %}<p class="aviso" role="status">{{ acesso_ok }}</p>{% endif %}
       {% if tem_ocultos and vendas.ingressos_abertos %}
       <details class="codigo-acesso" {% if acesso_erro %}open{% endif %}>
@@ -77,7 +77,8 @@
           <legend class="rotulo">2. Quantidade</legend>
           {% for l in venda_linhas %}
           <div class="linha-qtd">
-            <label for="{{ l.campo }}">{% if l.com_nome %}{{ l.ingresso.nome }} · {% endif %}{{ l.entrada.nome }}{% if l.exclusivo %} <span class="selo">Exclusivo</span>{% endif %}<br><strong>{% if l.preco %}{{ l.preco_brl }}{% else %}Gratuito{% endif %}</strong></label>
+            {# Etiqueta compacta do cadastro (texto, e ícone quando a categoria tem), ao lado do nome completo: 3.1ª revisão de UX. #}
+            <label for="{{ l.campo }}">{% if l.entrada.selo != l.entrada.nome %}<span class="selo-entrada com-icone{% if not l.entrada.eh_meia_entrada %} selo-inteira{% endif %}" aria-hidden="true">{% if l.entrada.icone %}{% icone l.entrada.icone "icone-14" %}{% endif %}{{ l.entrada.selo }}</span> {% endif %}{% if l.com_nome %}{{ l.ingresso.nome }} · {% endif %}{{ l.entrada.nome }}{% if l.exclusivo %} <span class="selo">Exclusivo</span>{% endif %}<br><strong>{% if l.preco %}{{ l.preco_brl }}{% else %}Gratuito{% endif %}</strong></label>
             <input type="number" id="{{ l.campo }}" name="{{ l.campo }}" min="0" max="{{ l.limite }}" value="0" inputmode="numeric"
                    data-preco="{{ l.preco|stringformat:'s' }}" data-tipo="{{ l.ingresso.pk }}" data-nome="{{ l.entrada.nome }}">
           </div>

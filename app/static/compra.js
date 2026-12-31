@@ -11,16 +11,42 @@
   }
   setInterval(atualizar, 1000);
   atualizar();
+  // Só confirma a cópia que deu certo (3.1ª revisão de UX): navigator.clipboard ou, sem ele, execCommand.
+  // Na falha, o código fica selecionado e o aviso ensina a copiar à mão.
+  function copiarAntigo(campo) {
+    try { campo.focus(); campo.select(); return document.execCommand("copy"); } catch (e) { return false; }
+  }
+  function anunciar(botao, ok) {
+    var rotulo = botao.querySelector("[data-rotulo]") || botao;
+    if (!botao.dataset.rotuloOriginal) botao.dataset.rotuloOriginal = rotulo.textContent;
+    var ancora = botao.closest(".linha-botoes") || botao;
+    var aviso = ancora.parentNode.querySelector("[data-copiar-aviso]");
+    if (!aviso) {
+      aviso = document.createElement("p");
+      aviso.setAttribute("role", "status");
+      aviso.setAttribute("data-copiar-aviso", "");
+      aviso.className = "apoio copiar-aviso";
+      ancora.insertAdjacentElement("afterend", aviso);
+    }
+    botao.classList.toggle("copiado-ok", ok);
+    aviso.classList.toggle("copiar-falhou", !ok);
+    var pix = /pix|código/i.test(botao.dataset.rotuloOriginal);
+    rotulo.textContent = ok ? (pix ? "Código copiado" : "Link copiado") : botao.dataset.rotuloOriginal;
+    // O leitor de tela ouve o resultado nos dois casos; o "copiado" já aparece no botão, então o aviso some da vista.
+    aviso.classList.toggle("oculto", ok);
+    aviso.textContent = ok ? rotulo.textContent + "." : "Não foi possível copiar. Toque e segure " + (pix ? "o código" : "o link") + " para copiar.";
+  }
   document.addEventListener("click", function (ev) {
     var botao = ev.target.closest("[data-copiar]");
     if (!botao) return;
     var campo = document.querySelector(botao.dataset.copiar);
-    campo.select();
-    (navigator.clipboard ? navigator.clipboard.writeText(campo.value) : Promise.reject()).catch(function () {
-      document.execCommand("copy");
-    }).finally(function () {
-      (botao.querySelector("[data-rotulo]") || botao).textContent = "Código copiado";
-      botao.classList.add("copiado-ok");
+    if (!campo) return;
+    var tentativa = navigator.clipboard && window.isSecureContext
+      ? navigator.clipboard.writeText(campo.value).then(function () { return true; }, function () { return copiarAntigo(campo); })
+      : Promise.resolve(copiarAntigo(campo));
+    tentativa.then(function (ok) {
+      if (!ok) { campo.focus(); campo.select(); }
+      anunciar(botao, !!ok);
     });
   });
 })();

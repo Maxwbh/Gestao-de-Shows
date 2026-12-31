@@ -283,7 +283,7 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 /* Página do evento: quantidade com − e +, total, formas de pagamento e seções (B02) */
 .quadro-compra .passos { display: inline-flex; align-items: center; gap: 6px; }
 .quadro-compra .passos input { width: 52px; }
-.quadro-compra .passo { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--ms-linha); background: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.quadro-compra .passo { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--ms-linha); background: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer; }
 .quadro-compra .passo:not(:disabled) { border-color: var(--ms-azul, #1d4ed8); color: var(--ms-azul, #1d4ed8); }
 .quadro-compra .passo:disabled { opacity: .45; cursor: default; }
 .total-compra { margin: 12px 0 8px; font-size: 1.05rem; }
@@ -2157,3 +2157,22 @@ details.comprovante > summary.com-icone { display: flex; }
 
 /* Reserva vencida na tela de participantes (3ª revisão de UX). */
 .cronometro-vencido { color: var(--ms-erro); font-weight: 600; }
+/* Cópia que falhou (3.1ª revisão de UX): o aviso diz como copiar à mão. */
+.copiar-aviso:empty { display: none; }
+.copiar-aviso.copiar-falhou { color: var(--ms-erro); font-weight: 600; }
+/* Pix (3.1ª revisão de UX): copiar antes do QR; no celular, a seção de pagamento vem antes do resumo. */
+.pix-grade { display: grid; gap: 12px; }
+.pix-copia { display: grid; gap: 8px; }
+.pix-copia .pix-botoes { margin: 0; }
+.pix-copia textarea { font-size: .85em; }
+@media (min-width: 1000px) { .pix-grade { grid-template-columns: minmax(0, 1fr) auto; align-items: start; } .pix-grade .qr-pix svg { margin: 0; } }
+@media (max-width: 720px) { .compra-grade.pagar-primeiro > .pagar { order: -1; } }
+/* Comprar kit (3.1ª revisão de UX): no celular, valor e "Continuar" sempre à vista; sem aceite, leva às regras. */
+.kit-aceite-falta { border-color: var(--ms-erro); }
+@media (max-width: 720px) {
+  .kit-barra { position: sticky; bottom: 0; z-index: 5; background: var(--ms-branco); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ms-linha); box-shadow: 0 -8px 12px -8px rgba(15, 23, 42, .12); }
+  .kit-barra .botao { flex: 1 1 100%; justify-content: center; white-space: normal; text-align: center; }
+  .kit-barra .botao-secundario { display: none; }
+}
+/* Escolha da sessão (3.1ª revisão de UX): etiqueta compacta sempre na linha de cima do nome. */
+.quadro-compra .linha-qtd label .selo-entrada { display: flex; width: fit-content; margin-bottom: 2px; }

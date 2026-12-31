@@ -4,7 +4,7 @@
 {% block conteudo %}
 <h1>{% if pedido.total %}Pagamento{% else %}Confirmação{% endif %}</h1>
 {% include "pedidos/_etapas.html" %}
-<div class="compra-grade">
+<div class="compra-grade{% if pedido.situacao == 'aguardando' and cobranca %} pagar-primeiro{% endif %}">
   <section class="cartao" aria-labelledby="resumo-titulo">
     <h2 id="resumo-titulo">Resumo · pedido #{{ pedido.numero }}</h2>
     {% include "pedidos/_resumo.html" %}
