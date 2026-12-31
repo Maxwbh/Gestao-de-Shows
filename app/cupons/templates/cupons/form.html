@@ -1,8 +1,8 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% load ajuda %}
 {% block titulo %}{% if existente %}Cupom {{ existente.codigo }}{% else %}Novo cupom{% endif %} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'cupons:lista' %}">← Cupons</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'cupons:lista' %}">{% icone "chevron-left" "icone-16" %}Cupons</a></p>
 <div class="cabecalho">
   <h1>{% if existente %}Cupom {{ existente.codigo }}{% else %}Novo cupom{% endif %}</h1>
   {% if existente %}<span class="selo selo-cupom-{{ situacao_chave }}">{{ situacao }}</span>{% endif %}

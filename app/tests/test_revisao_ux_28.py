@@ -121,7 +121,8 @@ class MenuConta(ComEquipe):
     def test_assistente_volta_a_eventos(self):
         """UX-007: o link do assistente volta à lista; Sair fica no menu da conta."""
         tela = self.client.get(reverse("eventos:basico", args=[self.e.pk])).content.decode()
-        self.assertIn("‹ Voltar a eventos", tela)
+        self.assertIn("Voltar a eventos</a>", tela)
+        self.assertNotIn("‹", tela)  # chevron-left no lugar da seta de texto (30/12/2026)
         self.assertNotIn("Sair para Meus eventos", tela)
         self.assertIn("data-menu-conta", tela)
 

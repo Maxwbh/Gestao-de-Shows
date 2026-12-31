@@ -2,7 +2,7 @@
 {% load ajuda static %}
 {% block titulo %}{% if kit %}{{ kit.nome }}{% else %}Novo kit{% endif %} — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'eventos:kits' evento.pk %}">← Kits do evento</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'eventos:kits' evento.pk %}">{% icone "chevron-left" "icone-16" %}Kits do evento</a></p>
 <header class="cartao-secao">
   <h1>{% if kit %}{{ kit.nome }}{% else %}Novo kit{% endif %}</h1>
   <p><strong>{{ evento.nome }}</strong> ·
@@ -202,8 +202,8 @@
     <label for="titular">Titular (nome ou e-mail)</label>
     <span class="busca-linha">
       <input type="search" id="titular" name="titular" value="{{ titular }}" autocomplete="off">
-      <button class="botao-secundario">Filtrar</button>
-      <a class="botao-secundario" href="?formato=csv{% if titular %}&amp;titular={{ titular|urlencode }}{% endif %}">Baixar CSV</a>
+      <button class="botao-secundario com-icone">{% icone "list-filter" "icone-16" %}Filtrar</button>
+      <a class="botao-secundario com-icone" href="?formato=csv{% if titular %}&amp;titular={{ titular|urlencode }}{% endif %}">{% icone "download" "icone-16" %}Baixar CSV</a>
     </span>
   </form>
   {% if titular %}<p class="filtro-resumo" role="status">{{ vendas|length }} de {{ total_vendas }} venda{{ total_vendas|pluralize }} para “{{ titular }}” · <a href="{% url 'eventos:kit_editar' evento.pk kit.pk %}#vendas-kit">Limpar filtro</a></p>{% endif %}

@@ -1,7 +1,7 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Modelos de evento — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'eventos:lista' %}">← Meus eventos</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'eventos:lista' %}">{% icone "chevron-left" "icone-16" %}Meus eventos</a></p>
 <div class="cabecalho"><h1>Modelos de evento</h1></div>
 <p class="apoio">Configurações prontas para eventos recorrentes: ingressos, locais e capacidade, e-mails automáticos, política e imagens. Para criar um modelo, abra o evento e use Mais ações › Salvar como modelo.</p>
 {% if modelos %}

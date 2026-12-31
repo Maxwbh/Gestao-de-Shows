@@ -1,7 +1,7 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}{% if entidade %}{{ entidade.nome }}{% else %}Nova entidade{% endif %} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'incentivo:entidades' %}">← Entidades</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'incentivo:entidades' %}">{% icone "chevron-left" "icone-16" %}Entidades</a></p>
 <h1>{% if entidade %}{{ entidade.nome }}{% else %}Nova entidade{% endif %}</h1>
 <form method="post" novalidate>
   {% csrf_token %}

@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Relatório de democratização — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="incentivo" %}
@@ -11,8 +11,8 @@
       <p class="apoio">{{ r.inc.regra_copia.nome }} · Projeto {{ r.inc.numero_projeto|default:"sem número" }}. Para anexar ao relatório de execução do objeto: o sistema não envia nada ao Salic, você faz o upload.</p>
     </div>
     <div class="bordero-acoes">
-      <a class="botao" href="?exportar=pdf">Baixar PDF</a>
-      <a class="botao-secundario" href="?exportar=csv">Baixar CSV</a>
+      <a class="botao com-icone" href="?exportar=pdf">{% icone "download" "icone-16" %}Baixar PDF</a>
+      <a class="botao-secundario com-icone" href="?exportar=csv">{% icone "download" "icone-16" %}Baixar CSV</a>
     </div>
   </div>
   {% if r.prazo %}

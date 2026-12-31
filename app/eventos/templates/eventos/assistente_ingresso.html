@@ -1,4 +1,4 @@
-{% extends "painel/assistente.html" %}
+{% extends "painel/assistente.html" %}{% load icones %}
 {% load static ajuda %}
 {% block conteudo %}
 <form method="post" novalidate{% if form and evento.status == "rascunho" %} data-autosalvar{% endif %}>
@@ -42,8 +42,8 @@
           <span class="apoio">{% if li.tipo.preco_inteira %}Inteira R$ {{ li.preco }}{% else %}Gratuito{% endif %}{% if li.meia %} · Meia R$ {{ li.meia }} ({{ li.n_meias }} tipo{{ li.n_meias|pluralize }}){% endif %} · {{ li.tipo.quantidade_por_sessao }} por sessão · até {{ li.tipo.limite_por_pedido }} por pedido</span>
         </div>
         <div class="linha-botoes">
-          {% if not forloop.first %}<button class="botao-secundario" name="acao" value="subir-{{ li.tipo.pk }}" aria-label="Subir {{ li.tipo.nome }}">↑</button>{% endif %}
-          {% if not forloop.last %}<button class="botao-secundario" name="acao" value="descer-{{ li.tipo.pk }}" aria-label="Descer {{ li.tipo.nome }}">↓</button>{% endif %}
+          {% if not forloop.first %}<button class="botao-secundario" name="acao" value="subir-{{ li.tipo.pk }}" aria-label="Subir {{ li.tipo.nome }}" title="Subir">{% icone "arrow-up" "icone-16" %}</button>{% endif %}
+          {% if not forloop.last %}<button class="botao-secundario" name="acao" value="descer-{{ li.tipo.pk }}" aria-label="Descer {{ li.tipo.nome }}" title="Descer">{% icone "arrow-down" "icone-16" %}</button>{% endif %}
           <button class="botao-secundario" name="acao" value="editar-{{ li.tipo.pk }}">Editar<span class="oculto"> {{ li.tipo.nome }}</span></button>
           <details class="mais-acoes" data-menu>
             <summary class="botao-secundario">Mais ações<span class="oculto"> de {{ li.tipo.nome }}</span></summary>
@@ -214,12 +214,12 @@
     {% endif %}
   </div>
   <div class="acoes acoes-fixas">
-    <span><a class="botao-secundario" href="{% url 'eventos:data_e_local' evento.pk %}">← Voltar</a>
+    <span><a class="botao-secundario com-icone" href="{% url 'eventos:data_e_local' evento.pk %}">{% icone "chevron-left" "icone-16" %}Voltar</a>
       {% if form and evento.status == "rascunho" %}{% include "eventos/_estado_salvamento.html" %}{% endif %}</span>
     <span>
       <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
       {% if inicio %}{% elif form %}<button class="botao" name="acao" value="{% if revisao %}revisao{% else %}proximo{% endif %}">Salvar ingresso e continuar</button>
-      {% elif revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao" name="acao" value="proximo">Salvar e continuar →</button>{% endif %}
+      {% elif revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao com-icone" name="acao" value="proximo">Salvar e continuar{% icone "chevron-right" "icone-16" %}</button>{% endif %}
     </span>
   </div>
 </form>

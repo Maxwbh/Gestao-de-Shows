@@ -1,8 +1,8 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% load ajuda %}
 {% block titulo %}Gerar cupons em massa — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'cupons:lista' %}">← Cupons</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'cupons:lista' %}">{% icone "chevron-left" "icone-16" %}Cupons</a></p>
 <div class="cabecalho"><h1>Gerar cupons em massa</h1></div>
 <p class="apoio">Para sorteios, ações e listas de clientes: cada código vale 1 uso, todos com as mesmas regras. Depois de gerar, baixe o CSV com os códigos.</p>
 <form method="post" novalidate class="form-cupom">

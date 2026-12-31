@@ -1,10 +1,10 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Desempenho dos cupons — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'cupons:lista' %}{% if evento %}?evento={{ evento }}{% endif %}">← Cupons</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'cupons:lista' %}{% if evento %}?evento={{ evento }}{% endif %}">{% icone "chevron-left" "icone-16" %}Cupons</a></p>
 <div class="cabecalho">
   <h1>Desempenho dos cupons</h1>
-  <div class="linha-botoes"><a class="botao-secundario" href="?{{ exportar }}">Baixar CSV</a></div>
+  <div class="linha-botoes"><a class="botao-secundario com-icone" href="?{{ exportar }}">{% icone "download" "icone-16" %}Baixar CSV</a></div>
 </div>
 <p class="apoio">Só o que foi pago: ingressos ativos com o cupom. Pedidos aguardando pagamento aparecem à parte; reembolsos e pedidos expirados não entram. Os códigos de um lote somam numa linha. Atualizado às {{ agora|date:"H:i" }}.</p>
 <form method="get" class="filtros-participantes">
@@ -27,7 +27,7 @@
       {% for valor, rotulo in ordens %}<option value="{{ valor }}" {% if valor == ordem %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
     </select>
   </div>
-  <div class="campo-botoes"><button class="botao-secundario">Filtrar</button></div>
+  <div class="campo-botoes"><button class="botao-secundario com-icone">{% icone "list-filter" "icone-16" %}Filtrar</button></div>
 </form>
 {% if linhas %}
 <dl class="numeros-checkin">

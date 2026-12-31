@@ -1,8 +1,8 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% load static ajuda %}
 {% block titulo %}{% if local %}{{ local.nome }}{% else %}Novo local{% endif %} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'cadastros:locais' %}">← Locais</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'cadastros:locais' %}">{% icone "chevron-left" "icone-16" %}Locais</a></p>
 <h1>{% if local %}Editar local{% else %}Novo local{% endif %}</h1>
 {% if local and not local.cep %}<p class="aviso aviso-warning">Cadastro rápido: faltam o CEP e o endereço completo. Complete antes de publicar um evento aqui; a página do evento mostra o endereço ao comprador.</p>{% endif %}
 {% if afetadas %}

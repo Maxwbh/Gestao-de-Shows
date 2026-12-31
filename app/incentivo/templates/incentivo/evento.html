@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Incentivo — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="incentivo" %}
@@ -83,8 +83,8 @@
       <p class="apoio">{{ plano.capacidade }} ingressos no plano (capacidade das sessões) · {{ plano.vendidos }} vendidos. Os avisos não bloqueiam a venda.</p>
     </div>
     <div class="bordero-acoes">
-      <a class="botao-secundario" href="?exportar=pdf">Baixar PDF</a>
-      <a class="botao-secundario" href="?exportar=csv">Baixar CSV</a>
+      <a class="botao-secundario com-icone" href="?exportar=pdf">{% icone "download" "icone-16" %}Baixar PDF</a>
+      <a class="botao-secundario com-icone" href="?exportar=csv">{% icone "download" "icone-16" %}Baixar CSV</a>
     </div>
   </div>
   {% if avisos %}<div class="aviso aviso-warning" role="status"><ul class="lista-avisos">{% for a in avisos %}<li>{{ a }}</li>{% endfor %}</ul></div>{% endif %}

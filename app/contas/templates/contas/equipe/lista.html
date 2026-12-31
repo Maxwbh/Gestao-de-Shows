@@ -27,7 +27,7 @@
     </select>
   </div>
   <div class="campo-botoes">
-    <button class="botao-secundario">Filtrar</button>
+    <button class="botao-secundario com-icone">{% icone "list-filter" "icone-16" %}Filtrar</button>
     {% if filtrado %}<a href="{% url 'configuracoes:equipe' %}">Limpar filtros</a>{% endif %}
   </div>
 </form>

@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Relatório de check-in — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="portaria" %}
@@ -9,7 +9,7 @@
     <p class="apoio">Presença por sessão, horário de pico e recusas. Recusas não somam na presença; o modo de teste não aparece. Atualizado às {{ agora|time:"H:i" }}.</p>
   </div>
   <div class="bordero-acoes">
-    <a class="botao-secundario" href="?{% if escolhida %}sessao={{ escolhida.pk }}&amp;{% endif %}exportar=csv">Baixar CSV</a>
+    <a class="botao-secundario com-icone" href="?{% if escolhida %}sessao={{ escolhida.pk }}&amp;{% endif %}exportar=csv">{% icone "download" "icone-16" %}Baixar CSV</a>
     <a class="botao-secundario" href="{% url 'eventos:portaria' evento.pk %}">Voltar à portaria</a>
   </div>
 </div>

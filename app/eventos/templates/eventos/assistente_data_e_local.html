@@ -1,4 +1,4 @@
-{% extends "painel/assistente.html" %}
+{% extends "painel/assistente.html" %}{% load icones %}
 {% load static %}
 {% block conteudo %}
 <form method="post" novalidate{% if evento.status == "rascunho" %} data-autosalvar{% if request.method == "POST" %} data-pendente{% endif %}{% endif %}>
@@ -122,11 +122,11 @@
     <p class="aviso"><strong>1 ingresso do espetáculo, em qualquer lugar.</strong> Cada sessão vende até o limite de venda deste evento no seu local. Não há lugar marcado.</p>
   </div>
   <div class="acoes acoes-fixas">
-    <span><a class="botao-secundario" href="{% url 'eventos:basico' evento.pk %}">← Voltar</a>
+    <span><a class="botao-secundario com-icone" href="{% url 'eventos:basico' evento.pk %}">{% icone "chevron-left" "icone-16" %}Voltar</a>
       {% if evento.status == "rascunho" %}{% include "eventos/_estado_salvamento.html" %}{% endif %}</span>
     <span>
       <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
-      {% if revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao" name="acao" value="proximo">Salvar e continuar →</button>{% endif %}
+      {% if revisao %}<button class="botao" name="acao" value="revisao">Salvar e voltar à revisão</button>{% else %}<button class="botao com-icone" name="acao" value="proximo">Salvar e continuar{% icone "chevron-right" "icone-16" %}</button>{% endif %}
     </span>
   </div>
 </form>

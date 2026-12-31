@@ -127,10 +127,10 @@
         dialogo = document.createElement("dialog");
         dialogo.className = "galeria-tela-cheia";
         dialogo.setAttribute("aria-label", "Imagens do evento em tela cheia");
-        dialogo.innerHTML = '<button type="button" class="galeria-fechar" aria-label="Fechar tela cheia">×</button>' +
+        dialogo.innerHTML = '<button type="button" class="galeria-fechar" aria-label="Fechar tela cheia">'+"<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false' class='icone'><path d='M18 6 6 18' /><path d='m6 6 12 12' /></svg>"+'</button>' +
           '<figure><img alt=""><figcaption aria-live="polite"></figcaption></figure>' +
-          '<button type="button" class="galeria-seta galeria-ant" aria-label="Imagem anterior">‹</button>' +
-          '<button type="button" class="galeria-seta galeria-prox" aria-label="Próxima imagem">›</button>';
+          '<button type="button" class="galeria-seta galeria-ant" aria-label="Imagem anterior">'+"<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false' class='icone'><path d='m15 18-6-6 6-6'/></svg>"+'</button>' +
+          '<button type="button" class="galeria-seta galeria-prox" aria-label="Próxima imagem">'+"<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false' class='icone'><path d='m9 18 6-6-6-6'/></svg>"+'</button>';
         document.body.appendChild(dialogo);
         dialogo.querySelector(".galeria-fechar").addEventListener("click", function () { dialogo.close(); });
         dialogo.querySelector(".galeria-ant").addEventListener("click", function () { mostrarTela(atual - 1); });

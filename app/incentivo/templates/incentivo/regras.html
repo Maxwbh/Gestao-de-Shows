@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Regras de incentivo — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <div class="cabecalho">
@@ -12,7 +12,7 @@
   <select id="situacao" name="situacao">
     {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if valor == situacao %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
   </select>
-  <button class="botao-secundario">Filtrar</button>
+  <button class="botao-secundario com-icone">{% icone "list-filter" "icone-16" %}Filtrar</button>
 </form>
 {% if regras %}
 <div class="tabela-rolagem">

@@ -1,7 +1,7 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Definir desconto — {{ kit.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'eventos:kits' evento.pk %}">← Kits do evento</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'eventos:kits' evento.pk %}">{% icone "chevron-left" "icone-16" %}Kits do evento</a></p>
 <section class="cartao-secao kit-definir">
   <h1>Definir desconto</h1>
   <p><strong>{{ kit.nome }}</strong> · cupom {{ item.ordem|add:1 }} · {% if op.ilimitado %}usos ilimitados{% else %}{{ item.usos }} usos por kit{% endif %}</p>

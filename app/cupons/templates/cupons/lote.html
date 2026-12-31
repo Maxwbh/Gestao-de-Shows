@@ -1,7 +1,7 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Lote {{ lote.prefixo }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'cupons:lista' %}">← Cupons</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'cupons:lista' %}">{% icone "chevron-left" "icone-16" %}Cupons</a></p>
 <div class="cabecalho">
   <h1>Lote {{ lote.prefixo }}</h1>
   <span class="selo selo-cupom-{{ li.situacao }}">{% if li.situacao == "esgotado" %}Todos usados{% else %}{{ rotulo }}{% endif %}</span>
@@ -19,7 +19,7 @@
   </div>
   {% endfor %}
   <form method="post" class="linha-botoes">{% csrf_token %}
-    <a class="botao" href="?exportar=csv">Baixar CSV</a>
+    <a class="botao com-icone" href="?exportar=csv">{% icone "download" "icone-16" %}Baixar CSV</a>
     {% if li.disponiveis %}<button class="botao-secundario" name="acao" value="pausar">Pausar lote</button>{% endif %}
     {% if li.pausados %}<button class="botao-secundario" name="acao" value="retomar">Retomar lote</button>{% endif %}
   </form>
@@ -41,7 +41,7 @@
     </select>
   </div>
   <div class="campo-botoes">
-    <button class="botao-secundario">Filtrar</button>
+    <button class="botao-secundario com-icone">{% icone "list-filter" "icone-16" %}Filtrar</button>
     {% if q or status %}<a href="{% url 'cupons:lote' lote.pk %}">Limpar filtros</a>{% endif %}
   </div>
 </form>

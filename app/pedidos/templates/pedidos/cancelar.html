@@ -1,8 +1,8 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load icones %}
 {% block titulo %}Cancelar {% if eh_kit %}kit{% else %}ingressos{% endif %} — pedido #{{ pedido.numero }}{% endblock %}
 {% block conteudo %}
 <section class="cartao estreito cancelar-pedido">
-  <p class="apoio"><a href="{% url volta %}">← {% if eh_kit %}Meus kits{% else %}Meus ingressos{% endif %}</a></p>
+  <p class="apoio"><a class="com-icone link-voltar" href="{% url volta %}">{% icone "chevron-left" "icone-16" %}{% if eh_kit %}Meus kits{% else %}Meus ingressos{% endif %}</a></p>
   <h1>Cancelar {% if eh_kit %}o kit{% else %}ingressos{% endif %}</h1>
   <p class="apoio">Pedido #{{ pedido.numero }} · comprado em {{ pedido.confirmado_em|date:"d/m/Y H:i" }}</p>
   <p class="aviso">Até {{ regras.prazo_arrependimento_dias }} dias depois da compra e até {{ regras.cancelamento_ate_horas_antes }} horas antes da sessão, o cancelamento é feito na hora, com devolução do valor pago. Fora desse prazo, o pedido vai para a análise da produtora.{% if eh_kit %} O kit é cancelado inteiro e só se nenhum cupom tiver sido usado.{% endif %}</p>

@@ -62,14 +62,15 @@
       var alvo = form.querySelector('[data-resumo-item="' + f.dataset.item + '"]');
       if (alvo) alvo.textContent = c.nome.value.trim() || "Falta preencher";
     });
-    // Abas: "2/3" por evento, ✓ quando o evento está completo.
+      var ICONE_OK = "<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false' class='icone'><path d='M20 6 9 17l-5-5' /></svg>";
+    // Abas: "2/3" por evento; ícone check quando o evento está completo.
     secoes.forEach(function (s, k) {
       var el = form.querySelector('[data-prog="' + k + '"]');
       if (!el) return;
       var dele = fichas.filter(function (f) { return secaoDe(f) === k; });
       var ok = dele.filter(completo).length;
       var tudo = ok === dele.length;
-      el.textContent = tudo ? "✓" : ok + "/" + dele.length;
+      if (tudo) el.innerHTML = ICONE_OK; else el.textContent = ok + "/" + dele.length;
       el.closest(".part-aba").classList.toggle("part-aba-completa", tudo);
       el.closest(".part-aba").setAttribute("aria-label", s.querySelector("h2").textContent.trim() + ": " +
         (tudo ? "todos preenchidos" : ok + " de " + dele.length + " preenchidos"));

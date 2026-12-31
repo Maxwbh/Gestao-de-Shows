@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Borderô — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="bordero" %}
@@ -10,8 +10,8 @@
   </div>
   <div class="bordero-acoes">
     {% with q=escolhida.pk|stringformat:"s" %}
-    <a class="botao" href="?{% if escolhida %}sessao={{ q }}&amp;{% endif %}formato=pdf">Baixar PDF para assinar</a>
-    <a class="botao-secundario" href="?{% if escolhida %}sessao={{ q }}&amp;{% endif %}formato=csv">Baixar CSV</a>
+    <a class="botao com-icone" href="?{% if escolhida %}sessao={{ q }}&amp;{% endif %}formato=pdf">{% icone "download" "icone-16" %}Baixar PDF para assinar</a>
+    <a class="botao-secundario com-icone" href="?{% if escolhida %}sessao={{ q }}&amp;{% endif %}formato=csv">{% icone "download" "icone-16" %}Baixar CSV</a>
     {% endwith %}
   </div>
 </div>

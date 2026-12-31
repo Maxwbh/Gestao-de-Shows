@@ -1,7 +1,7 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Registrar chargeback — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p class="apoio"><a href="{% url 'financeiro:chargebacks' %}">← Chargebacks</a></p>
+<p class="apoio"><a class="com-icone link-voltar" href="{% url 'financeiro:chargebacks' %}">{% icone "chevron-left" "icone-16" %}Chargebacks</a></p>
 <h1>Registrar chargeback</h1>
 <p class="apoio">Use quando o banco avisar a contestação de um pagamento com cartão. O pedido sai do caixa, os ingressos sem entrada passam a ser recusados na portaria e os cupons do kit são cancelados. Se a contestação for ganha, tudo volta.</p>
 {% if erro %}<p class="aviso aviso-error" role="alert">{{ erro }}</p>{% endif %}

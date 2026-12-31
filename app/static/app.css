@@ -459,7 +459,6 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .mais-acoes { position: relative; }
 .mais-acoes > summary { list-style: none; cursor: pointer; }
 .mais-acoes > summary::-webkit-details-marker { display: none; }
-.mais-acoes > summary::after { content: " ▾"; }
 .mais-acoes-lista { position: absolute; right: 0; top: calc(100% + 4px); z-index: 6; min-width: 240px; display: grid; background: var(--ms-branco); border: 1px solid var(--ms-linha); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); padding: 4px 0; }
 .mais-acoes-lista a { padding: 10px 14px; text-decoration: none; color: var(--ms-tinta); }
 .mais-acoes-lista a:hover { background: var(--ms-nevoa); }
@@ -498,7 +497,9 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .filtro-sessao label { display: inline; margin: 0; color: var(--ms-apoio); }
 .filtro-sessao select { width: auto; flex: 0 1 auto; }
 .filtro-sessao-ver[hidden] { display: none; }
-.mais-acoes > summary::after { content: "▾"; margin-left: 6px; }
+/* Seta do menu: chevron-down do padrão (máscara na cor do texto), no lugar do ▾ de texto; gira quando abre. */
+.mais-acoes > summary::after { content: ""; display: inline-block; width: 14px; height: 14px; margin-left: 6px; vertical-align: -2px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform var(--ms-duracao-curta, .15s); }
+.mais-acoes[open] > summary::after { transform: rotate(180deg); }
 /* Clientes e pedidos: acesso direto no menu lateral, alinhado aos títulos dos grupos (R4). */
 .menu-lateral > a.menu-direto { margin: 12px 0 4px; position: relative; }
 .menu-lateral > a.menu-direto::before { content: ""; position: absolute; left: 14px; right: 14px; top: -7px; border-top: 1px solid var(--ms-linha); }
@@ -1892,3 +1893,18 @@ details.comprovante > summary.com-icone { display: flex; }
 .kit-cartao-topo .selo.com-icone, .cancelar-link a.com-icone { display: inline-flex; align-items: center; gap: 4px; }
 .cancelar-link a.com-icone .icone, .kit-cartao-topo .selo .icone { margin: 0; }
 .icone-alerta { color: #B45309; }
+/* Revisão geral dos ícones (pedido do usuário, 30/12/2026): ícones no lugar de ✓ ‹ › × ← → ↑ ↓ de texto. */
+.passo-n .icone, .checklist li > span:first-child .icone { width: 14px; height: 14px; margin: 0; }
+.part-aba-prog .icone { width: 14px; height: 14px; margin: 0; vertical-align: -2px; }
+.galeria-fechar, .galeria-tela-cheia .galeria-seta { display: grid; place-items: center; }
+.galeria-fechar .icone { width: 22px; height: 22px; }
+.alerta-fechar .botao-fechar { display: inline-grid; place-items: center; min-height: 44px; }
+.alerta-fechar .botao-fechar .icone { width: 22px; height: 22px; margin: 0; }
+.botao-secundario .icone:only-child { margin: 0; }
+.salvo .com-icone .icone { width: 14px; height: 14px; }
+
+/* Revisão geral (30/12/2026): a coluna da seção não cresce com a tabela; no celular a busca quebra de linha. */
+.cartao-secao { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 640px) { .busca-linha { flex-wrap: wrap; } .busca-linha input { flex-basis: 100%; } }
+.combobox-tirar { display: inline-grid; place-items: center; }
+.combobox-tirar .icone { width: 14px; height: 14px; margin: 0; }

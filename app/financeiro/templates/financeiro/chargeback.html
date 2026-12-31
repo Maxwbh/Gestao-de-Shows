@@ -1,7 +1,7 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Chargeback do pedido #{{ cb.pedido.numero }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p class="apoio"><a href="{% url 'financeiro:chargebacks' %}">← Chargebacks</a></p>
+<p class="apoio"><a class="com-icone link-voltar" href="{% url 'financeiro:chargebacks' %}">{% icone "chevron-left" "icone-16" %}Chargebacks</a></p>
 <h1>Chargeback do pedido #{{ cb.pedido.numero }} <span class="selo{% if cb.situacao == 'aberto' %} selo-cancelado{% endif %}">{{ cb.get_situacao_display }}</span></h1>
 <section class="cartao-secao">
   <dl class="lista-valores">

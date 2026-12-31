@@ -1,7 +1,7 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}{% if regra %}{{ regra.nome }}{% else %}Nova regra de incentivo{% endif %} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'incentivo:regras' %}">← Regras de incentivo</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'incentivo:regras' %}">{% icone "chevron-left" "icone-16" %}Regras de incentivo</a></p>
 <h1>{% if regra %}{{ regra.nome }}{% else %}Nova regra de incentivo{% endif %}</h1>
 {% if regra %}<p class="apoio"><span class="selo {% if regra.ativo %}selo-publicado{% endif %}">Versão {{ regra.versao }} publicada</span>{% if regra.publicada_em %} em {{ regra.publicada_em|date:"d/m/Y H:i" }}{% endif %}{% if regra.rascunho %} · <span class="selo selo-alerta">Rascunho em edição</span>{% endif %}</p>{% endif %}
 {% if regra.rascunho %}

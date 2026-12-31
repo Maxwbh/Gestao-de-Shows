@@ -85,7 +85,7 @@
         tirar.type = "button";
         tirar.className = "combobox-tirar";
         tirar.setAttribute("aria-label", `Remover ${o.textContent.trim()}`);
-        tirar.textContent = "×";
+        tirar.innerHTML = "<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false' class='icone'><circle cx='12' cy='12' r='10' /><path d='m15 9-6 6' /><path d='m9 9 6 6' /></svg>";  // circle-x do padrão: remover
         tirar.disabled = select.disabled;
         tirar.addEventListener("click", () => {
           o.selected = false;

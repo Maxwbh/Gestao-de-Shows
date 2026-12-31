@@ -70,6 +70,15 @@ class Catalogo(SimpleTestCase):
         achados = [str(p.relative_to(RAIZ)) for p in _templates() if emoji.search(p.read_text(encoding="utf-8"))]
         self.assertEqual(achados, [])
 
+    def test_sem_setas_e_simbolos_de_texto_nos_templates(self):
+        """Revisão geral (30/12/2026): voltar, avançar, ordenar, fechar e "feito" usam ícone, não ← ‹ ↑ ↓ ✓ ×.
+        Ficam › nas trilhas e em caminhos de menu, e → entre preço antigo e novo (tipografia, não botão)."""
+        glifos = re.compile("[←↑↓✓✔✕✗‹]|&times;|>×<")
+        achados = [str(p.relative_to(RAIZ)) for p in _templates() if glifos.search(p.read_text(encoding="utf-8"))]
+        self.assertEqual(achados, [])
+        for js in ("rascunho.js", "participantes.js", "carrossel.js"):
+            self.assertIsNone(re.search("[✓‹×]", (RAIZ / "static" / js).read_text(encoding="utf-8")), js)
+
     def test_selo_60_mais_e_proprio_e_usa_a_cor_do_texto(self):
         svg = (RAIZ / "templates" / "icones" / "age-60-plus.html").read_text(encoding="utf-8")
         self.assertIn(">60+</text>", svg)

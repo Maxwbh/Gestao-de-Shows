@@ -1,7 +1,7 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Reembolso do pedido #{{ r.pedido.numero }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p class="apoio"><a href="{% url 'financeiro:reembolsos' %}">← Reembolsos</a></p>
+<p class="apoio"><a class="com-icone link-voltar" href="{% url 'financeiro:reembolsos' %}">{% icone "chevron-left" "icone-16" %}Reembolsos</a></p>
 <div class="cabecalho">
   <h1>Reembolso · pedido #{{ r.pedido.numero }}</h1>
   {% include "financeiro/_selo.html" %}

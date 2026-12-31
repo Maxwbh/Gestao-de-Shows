@@ -1,7 +1,7 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Emitir sem cobrança — {{ kit.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'eventos:kits' evento.pk %}">← Kits do evento</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'eventos:kits' evento.pk %}">{% icone "chevron-left" "icone-16" %}Kits do evento</a></p>
 <section class="cartao-secao">
   <h1>Emitir kit sem cobrança</h1>
   <p><strong>{{ kit.nome }}</strong> · {{ composicao }}</p>

@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Reembolsos — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <div class="cabecalho">
@@ -31,7 +31,7 @@
     </select>
   </div>
   <div class="campo-botoes">
-    <button class="botao-secundario">Filtrar</button>
+    <button class="botao-secundario com-icone">{% icone "list-filter" "icone-16" %}Filtrar</button>
     {% if filtrado %}<a href="?f={{ filtro }}">Limpar filtros</a>{% endif %}
   </div>
 </form>

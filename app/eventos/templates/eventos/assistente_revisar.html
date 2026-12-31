@@ -1,4 +1,4 @@
-{% extends "painel/assistente.html" %}
+{% extends "painel/assistente.html" %}{% load icones %}
 {% load static %}
 {% block conteudo %}
 <form method="post" novalidate>
@@ -61,7 +61,7 @@
         <ul>
           {% for i in check.publicar %}
           <li class="{% if i.ok %}ok{% else %}pendente{% endif %}">
-            <span aria-hidden="true">{% if i.ok %}✓{% else %}!{% endif %}</span>
+            <span aria-hidden="true">{% if i.ok %}{% icone "check" "icone-14" %}{% else %}{% icone "circle-alert" "icone-14" %}{% endif %}</span>
             <span><span class="oculto">{% if i.ok %}Feito:{% else %}Pendente:{% endif %}</span> {{ i.texto }}
             {% if not i.ok %}<br><small>{{ i.falta }}</small>{% if i.etapa %} <a href="{% url 'eventos:'|add:i.etapa evento.pk %}?revisao=1">{{ i.corrigir }}</a>{% elif i.link and pode_configuracoes %} <a href="{% url i.link %}">{{ i.corrigir }}</a>{% endif %}{% endif %}</span>
           </li>
@@ -71,7 +71,7 @@
         <ul>
           {% for i in check.kits %}
           <li class="{% if i.ok %}ok{% else %}atencao{% endif %}">
-            <span aria-hidden="true">{% if i.ok %}✓{% else %}!{% endif %}</span>
+            <span aria-hidden="true">{% if i.ok %}{% icone "check" "icone-14" %}{% else %}{% icone "circle-alert" "icone-14" %}{% endif %}</span>
             <span><span class="oculto">{% if i.ok %}Feito:{% else %}Falta:{% endif %}</span> {{ i.texto }}
             {% if not i.ok %}<br><small>{{ i.falta }}</small>{% if i.etapa %} <a href="{% url 'eventos:'|add:i.etapa evento.pk %}?revisao=1">{{ i.corrigir }}</a>{% elif i.link and pode_configuracoes %} <a href="{% url i.link %}">{{ i.corrigir }}</a>{% endif %}{% endif %}</span>
           </li>
@@ -81,7 +81,7 @@
         <ul>
           {% for i in check.ingressos %}
           <li class="{% if i.ok %}ok{% else %}atencao{% endif %}">
-            <span aria-hidden="true">{% if i.ok %}✓{% else %}!{% endif %}</span>
+            <span aria-hidden="true">{% if i.ok %}{% icone "check" "icone-14" %}{% else %}{% icone "circle-alert" "icone-14" %}{% endif %}</span>
             <span><span class="oculto">{% if i.ok %}Feito:{% else %}Falta:{% endif %}</span> {{ i.texto }}
             {% if not i.ok %}<br><small>{{ i.falta }}</small>{% if i.etapa %} <a href="{% url 'eventos:'|add:i.etapa evento.pk %}?revisao=1">{{ i.corrigir }}</a>{% elif i.link and pode_configuracoes %} <a href="{% url i.link %}">{{ i.corrigir }}</a>{% endif %}{% endif %}</span>
           </li>
@@ -91,7 +91,7 @@
         <ul>
           {% for i in check.recomendados %}
           <li class="{% if i.ok %}ok{% else %}atencao{% endif %}">
-            <span aria-hidden="true">{% if i.ok %}✓{% else %}!{% endif %}</span>
+            <span aria-hidden="true">{% if i.ok %}{% icone "check" "icone-14" %}{% else %}{% icone "circle-alert" "icone-14" %}{% endif %}</span>
             <span>{% if i.ok %}{{ i.texto }}{% else %}{{ i.falta }} {% if i.url %}<a href="{{ i.url }}">{{ i.corrigir }}</a>{% else %}<a href="{% url 'eventos:'|add:i.etapa evento.pk %}?revisao=1">{{ i.corrigir }}</a>{% endif %}{% endif %}</span>
           </li>
           {% endfor %}
@@ -130,7 +130,7 @@
 
   <div class="efeito" id="efeito" aria-live="polite">{% include "eventos/_efeito.html" %}</div>
   <div class="acoes">
-    <a class="botao-secundario" href="{% url 'eventos:ingresso' evento.pk %}">← Voltar</a>
+    <a class="botao-secundario com-icone" href="{% url 'eventos:ingresso' evento.pk %}">{% icone "chevron-left" "icone-16" %}Voltar</a>
     <span>
       <a class="botao-secundario" href="{% url 'eventos:previa' evento.pk %}" target="_blank" rel="noopener">Pré-visualizar</a>
       <button class="botao-secundario" name="acao" value="sair">Salvar e sair</button>
