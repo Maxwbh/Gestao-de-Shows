@@ -4,7 +4,7 @@ Ver: Administrador, Produtor e Financeiro. CSV com CPF completo: quem pode expor
 """
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import render
 
 from comum import datas
@@ -27,13 +27,23 @@ def _periodo(request, evento):
     erros = {}
     d_de, d_ate = datas.ler_data(de) if de else None, datas.ler_data(ate) if ate else None
     if de and not d_de:
-        erros["de"] = "Use dd/mm/aaaa."
+        erros["de"] = "Data inválida. Use dd/mm/aaaa."
     if ate and not d_ate:
-        erros["ate"] = "Use dd/mm/aaaa."
+        erros["ate"] = "Data inválida. Use dd/mm/aaaa."
     if d_de and d_ate and d_ate < d_de:
-        erros["ate"] = "A data final vem depois da inicial."
-        d_ate = None
+        erros["ate"] = "A data final deve ser igual ou posterior à inicial."
+    # Com erro, nada de totais, lista ou CSV: antes o servidor caía em "desde a abertura" e exportava tudo,
+    # e o aviso da tela se perdia quando a planilha circulava (3.4ª revisão de UX, F02).
     return pn.Periodo(d_de, d_ate, evento.fuso_horario), {"de": de, "ate": ate}, erros
+
+
+def _nome_arquivo(prefixo, evento, periodo):
+    """Evento e período no nome do CSV (F02): recebimentos-festival-2026-12-01-a-2026-12-31.csv."""
+    if periodo.de or periodo.ate:
+        de = periodo.de.isoformat() if periodo.de else "inicio"
+        ate = periodo.ate.isoformat() if periodo.ate else "hoje"
+        return f"{prefixo}-{evento.slug}-{de}-a-{ate}"
+    return f"{prefixo}-{evento.slug}-desde-a-abertura"
 
 
 def _csv(texto, nome):
@@ -45,8 +55,12 @@ def _csv(texto, nome):
 @exige("participantes")
 def recebimentos(request):
     eventos = list(_eventos(request.user))
-    pedido = request.GET.get("evento", "") or str(request.session.get(ULTIMO, ""))
+    explicito = request.GET.get("evento", "").strip()
+    pedido = explicito or str(request.session.get(ULTIMO, ""))
     evento = next((e for e in eventos if str(e.pk) == pedido), None)
+    if explicito and evento is None:
+        # F01: um evento pedido e inexistente (ou sem acesso) não vira outro evento em silêncio.
+        raise Http404("Evento não encontrado.")
     if evento is None and eventos:
         evento = pn.ultimo_pago(eventos) or eventos[0]
     if evento is not None:
@@ -63,26 +77,36 @@ def recebimentos(request):
     consulta = request.GET.copy()
     for chave in ("pagina", "exportar"):
         consulta.pop(chave, None)
+    # F01: o evento efetivo vai sempre na URL da exportação e da paginação, mesmo quando veio da sessão. Antes,
+    # trocar de evento em outra aba fazia o link "?&exportar=pedidos" baixar o outro evento.
+    consulta["evento"] = str(evento.pk)
+    consulta["aba"] = aba
     exportar = request.GET.get("exportar")
     if exportar in ("pedidos", "kits"):
         if not contexto["pode_exportar"]:
             raise PermissionDenied
+        if erros:
+            return HttpResponse("Período inválido: " + " ".join(erros.values()) + " Corrija em Recebimentos e exporte de novo.",
+                                status=400, content_type="text/plain; charset=utf-8")
         if exportar == "pedidos":
             linhas = pn.pedidos(evento, periodo, situacao)
             auditar(request.user, "financeiro.exportar_recebimentos", evento,
                     {"linhas": len(linhas), "periodo": periodo.texto, "situacao": situacao or "todas"})
-            return _csv(pn.csv_pedidos(linhas), f"recebimentos-{evento.slug}")
+            return _csv(pn.csv_pedidos(linhas), _nome_arquivo("recebimentos", evento, periodo))
         linhas = pn.kits_por_data(evento, periodo)
         auditar(request.user, "financeiro.exportar_kits", evento, {"linhas": len(linhas), "periodo": periodo.texto})
-        return _csv(pn.csv_kits(linhas), f"kits-por-data-{evento.slug}")
+        return _csv(pn.csv_kits(linhas), _nome_arquivo("kits-por-data", evento, periodo))
     contexto.update({"form": form, "erros": erros, "periodo": periodo, "consulta": consulta.urlencode(),
-                     "situacoes": pn.SITUACOES_FILTRO})
+                     "situacoes": pn.SITUACOES_FILTRO, "foco": next(iter(erros), "")})
+    if erros:
+        return render(request, "financeiro/recebimentos.html", contexto)
     if aba == "kits":
         contexto.update({"dias": pn.kits_por_data(evento, periodo), "publico": pn.publico_esperado(evento),
                          "r": pn.resultado(evento, periodo)})
     else:
-        pagina = Paginator(pn.pedidos(evento, periodo, situacao), 25).get_page(request.GET.get("pagina"))
-        contexto.update({"r": pn.resultado(evento, periodo), "pagina": pagina})
+        linhas = pn.pedidos(evento, periodo, situacao)
+        pagina = Paginator(linhas, 25).get_page(request.GET.get("pagina"))
+        contexto.update({"r": pn.resultado(evento, periodo), "pagina": pagina, "filtrados": pn.somar(linhas)})
         if len(eventos) > 1:
             contexto["todos"], contexto["todos_total"] = pn.consolidado(eventos, periodo.de, periodo.ate)
     return render(request, "financeiro/recebimentos.html", contexto)

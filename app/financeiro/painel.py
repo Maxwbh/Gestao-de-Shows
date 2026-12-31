@@ -109,13 +109,46 @@ def meio_texto(pedido):
     return "Pix"
 
 
+def rateio(total, pesos):
+    """Divide `total` pelos pesos [(chave, peso)] sem perder centavo: cada parte arredonda para baixo e os
+    centavos que sobram vão para os maiores restos; no empate, a menor chave (3.4ª revisão de UX, F03:
+    3 × R$ 64,00 com R$ 10,00 de acréscimo davam 3 × R$ 3,33 = R$ 9,99). Ex.: 10,00 em 3 partes iguais → 3,34 + 3,33 + 3,33."""
+    soma = sum((peso for _, peso in pesos), ZERO)
+    if not total or soma <= 0:
+        return {chave: ZERO for chave, _ in pesos}
+    centavos = int((total / CENTAVO).to_integral_value(ROUND_HALF_UP))
+    partes, restos = {}, []
+    for chave, peso in pesos:
+        exato = Decimal(centavos) * peso / soma
+        inteiro = int(exato)  # peso >= 0: int() arredonda para baixo
+        partes[chave] = inteiro
+        restos.append((-(exato - inteiro), chave))
+    for _, chave in sorted(restos)[:centavos - sum(partes.values())]:
+        partes[chave] += 1
+    return {chave: Decimal(n) * CENTAVO for chave, n in partes.items()}
+
+
+def _rateio_do_pedido(pedido, cobranca):
+    """Acréscimo de cada item do pedido (todos os eventos), calculado uma vez por cobrança e guardado no objeto."""
+    chave = (cobranca.pk, cobranca.acrescimo)
+    guardado = getattr(pedido, "_rateio_acrescimo", None)
+    if guardado and guardado[0] == chave:
+        return guardado[1]
+    pesos = [(pk, max(v, ZERO)) for pk, v in ItemPedido.objects.filter(pedido_id=pedido.pk).order_by("pk")
+             .values_list("pk", "valor_final")]
+    partes = rateio(cobranca.acrescimo, pesos)
+    pedido._rateio_acrescimo = (chave, partes)
+    return partes
+
+
 def acrescimo(item):
-    """Parte do acréscimo do cartão que cabe a este item, pelo valor do item no pedido."""
+    """Parte do acréscimo do cartão que cabe a este item, pelo valor do item no pedido. O rateio é da cobrança
+    inteira, antes de separar os eventos, e a soma das partes é o acréscimo cobrado (F03 da 3.4ª revisão)."""
     pedido = item.pedido
     c = _cobranca(pedido)
     if not c or not c.acrescimo or pedido.total <= 0:
         return ZERO
-    return (c.acrescimo * item.valor_final / pedido.total).quantize(CENTAVO, ROUND_HALF_UP)
+    return _rateio_do_pedido(pedido, c).get(item.pk, ZERO)
 
 
 def categoria(item):
@@ -175,6 +208,9 @@ class Resultado:
     kits: int = 0
     por_meio: list = field(default_factory=list)
     por_tipo: list = field(default_factory=list)
+    contestacoes: Decimal = ZERO
+    contestacoes_n: int = 0
+    contestacao: object = None  # a única contestação, para o link ir direto a ela
 
     @property
     def valor_pago(self):
@@ -219,6 +255,17 @@ def resultado(evento, periodo):
     abertos = _reembolsos(evento, Periodo(fuso=periodo.fuso), ABERTOS)
     r.pendentes = sum((devolvido(ir) for ir in abertos), ZERO)
     r.pendentes_n = abertos.values("reembolso").distinct().count()
+    # Contestações (HU-084) ficam fora do resultado: o pedido sai inteiro do caixa. Aqui só se mostra quanto
+    # foi contestado, separado dos reembolsos, sem descontar de novo (3.4ª revisão de UX, nível 5).
+    from .models import Chargeback
+
+    contestados = (Chargeback.objects.filter(situacao__in=[Chargeback.Situacao.ABERTO, Chargeback.Situacao.PERDIDO],
+                                             pedido__in=Pedido.objects.filter(do_evento(evento, "itens__")).distinct())
+                   .filter(periodo.filtro("pedido__confirmado_em")).order_by("pk"))
+    lista = list(contestados)
+    r.contestacoes_n = len(lista)
+    r.contestacoes = sum((c.valor for c in lista), ZERO)
+    r.contestacao = lista[0] if len(lista) == 1 else None
     r.por_meio = [{**m, "pedidos": len(m["pedidos"])} for m in meios.values() if m["pedidos"]]
     r.por_tipo = sorted(tipos.values(), key=lambda t: (t["kit"], -t["n"]))
     return r
@@ -248,6 +295,19 @@ def pedidos(evento, periodo, situacao=""):
                                  "pago_em": (c.pago_em if c and c.pago_em else p.confirmado_em), "valor": ZERO,
                                  "situacao": SITUACAO_PEDIDO.get(p.situacao, p.get_situacao_display())}
         li["valor"] += item.valor_final + acrescimo(item)
+    # Devolvido e saldo por pedido (3.4ª revisão de UX): o "Valor pago" do painel é recebido − devolvido, e a
+    # lista e o CSV passam a ter as mesmas três colunas, com a data da devolução para conferir por movimento.
+    for li in linhas.values():
+        li["devolvido"], li["devolvido_em"] = ZERO, None
+    concluidos = (ItemReembolso.objects.filter(do_evento(evento, "item__"), item__pedido_id__in=linhas.keys(),
+                                                reembolso__situacao=Reembolso.Situacao.CONCLUIDO)
+                  .exclude(item__pedido__situacao=Pedido.Situacao.CHARGEBACK).select_related("reembolso", "item"))
+    for ir in concluidos:
+        li = linhas[ir.item.pedido_id]
+        li["devolvido"] += devolvido(ir)
+        quando = ir.reembolso.concluido_em
+        if quando and (li["devolvido_em"] is None or quando > li["devolvido_em"]):
+            li["devolvido_em"] = quando
     abertos = set(Reembolso.objects.filter(pedido_id__in=linhas.keys(), situacao__in=ABERTOS).values_list("pedido_id", flat=True))
     for pk in abertos:
         linhas[pk]["situacao"] = "Reembolso pendente"
@@ -257,6 +317,8 @@ def pedidos(evento, periodo, situacao=""):
         li["pago_em_txt"] = datas.exibir(li["pago_em"], evento.fuso_horario) if pago else "—"
         li["pago_em_data"] = datas.exibir_data(li["pago_em"], evento.fuso_horario) if pago else "—"
         li["selo"] = SELOS.get(li["situacao"], "reembolsado")
+        li["saldo"] = li["valor"] - li["devolvido"]
+        li["devolvido_em_data"] = datas.exibir_data(li["devolvido_em"], evento.fuso_horario) if li["devolvido_em"] else ""
     if situacao in SITUACOES_FILTRO:
         saida = [li for li in saida if li["situacao"] == situacao]
     return saida
@@ -265,10 +327,20 @@ def pedidos(evento, periodo, situacao=""):
 def csv_pedidos(linhas):
     saida = io.StringIO()
     w = planilha.escritor(saida)
-    w.writerow(["Pedido", "Comprador", "CPF", "Meio", "Data do pagamento", "Valor pago", "Situação"])
+    # Recebido − Devolvido = Saldo (valor pago), o mesmo "Valor pago" do painel; nenhuma coluna repete o nome
+    # do cartão com outro valor (3.4ª revisão de UX).
+    w.writerow(["Pedido", "Comprador", "CPF", "Meio", "Data do pagamento", "Recebido", "Devolvido", "Saldo (valor pago)",
+                "Data da devolução", "Situação"])
     for li in linhas:
-        w.writerow([li["numero"], li["comprador"], li["cpf"], li["meio"], li["pago_em_txt"], _num(li["valor"]), li["situacao"]])
+        w.writerow([li["numero"], li["comprador"], li["cpf"], li["meio"], li["pago_em_txt"], _num(li["valor"]),
+                    _num(li["devolvido"]), _num(li["saldo"]), li["devolvido_em_data"], li["situacao"]])
     return "\ufeff" + saida.getvalue()
+
+
+def somar(linhas):
+    """Totais das linhas filtradas (recebido, devolvido, saldo), para o rótulo "N pedidos filtrados"."""
+    return {"n": len(linhas), "recebido": sum((li["valor"] for li in linhas), ZERO),
+            "devolvido": sum((li["devolvido"] for li in linhas), ZERO), "saldo": sum((li["saldo"] for li in linhas), ZERO)}
 
 
 def _num(valor):

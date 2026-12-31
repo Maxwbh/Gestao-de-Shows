@@ -95,9 +95,9 @@ class Resultado(ComVendas):
         r = self.ver(exportar="pedidos")
         self.assertEqual(r["Content-Type"], "text/csv; charset=utf-8")
         texto = r.content.decode()
-        self.assertIn("Pedido;Comprador;CPF;Meio;Data do pagamento;Valor pago;Situação", texto)
+        self.assertIn("Pedido;Comprador;CPF;Meio;Data do pagamento;Recebido;Devolvido;Saldo (valor pago);Data da devolução;Situação", texto)
         self.assertIn(f"{self.pedido.numero};Maria Souza;529.982.247-25;Pix;", texto)
-        self.assertIn(";160,00;Pago", texto)
+        self.assertIn(";160,00;0,00;160,00;;Pago", texto)
         self.assertTrue(RegistroAuditoria.objects.filter(acao="financeiro.exportar_recebimentos").exists())
 
     def test_perfis(self):
@@ -125,9 +125,9 @@ class AberturaDaTela(ComVendas):
     def test_abre_no_evento_com_vendas_mostra_o_nome_e_lembra_a_escolha(self):
         r = self.client.get(URL)
         self.assertEqual(r.context["evento"], self.e)
-        self.assertContains(r, f"Totais de <strong>{self.e.nome}</strong>", html=False)
+        self.assertContains(r, f'<h2 id="resumo-financeiro-titulo"><span>{self.e.nome}</span>', html=False)
         self.assertContains(r, "Todos os eventos:")
-        self.assertContains(self.client.get(URL, {"evento": self.novo.pk}), "Totais de <strong>Evento sem vendas</strong>", html=False)
+        self.assertContains(self.client.get(URL, {"evento": self.novo.pk}), "<span>Evento sem vendas</span>", html=False)
         # Volta ao último evento escolhido.
         self.assertEqual(self.client.get(URL).context["evento"], self.novo)
 

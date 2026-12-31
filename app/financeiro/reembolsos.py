@@ -196,6 +196,16 @@ def _teto(pedido, valor):
     return valor if pago is None else min(valor, pago)
 
 
+def previa(pedido, ids, agora):
+    """Prévia do reembolso manual (3.4ª revisão de UX): itens escolhidos, quanto volta e quanto resta no pedido.
+    Mesmas regras do registro (levanta ReembolsoRecusado); nada é gravado."""
+    itens = _selecionar(pedido, ids, agora)
+    soma = sum((i.valor_final for i in itens), Decimal("0"))
+    ativos = sum(pedido.itens.filter(situacao=ItemPedido.Situacao.ATIVO).values_list("valor_final", flat=True), Decimal("0"))
+    return {"itens": itens, "valor": _teto(pedido, soma), "restam": ativos - soma, "n": len(itens),
+            "kit": pedido.tipo == Pedido.Tipo.KITS}
+
+
 def _criar(pedido, itens, origem, usuario, motivo, dentro):
     ativos = pedido.itens.filter(situacao=ItemPedido.Situacao.ATIVO).count()
     reembolso = Reembolso.objects.create(

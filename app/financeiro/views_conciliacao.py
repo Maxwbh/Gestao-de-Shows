@@ -39,9 +39,15 @@ def conciliacao(request):
             except cc.PeriodoInvalido as e:
                 erro = str(e)
             else:
-                texto = (f"Conferidas {conc.conferidas} cobrança(s) e {conc.recebidos} Pix recebido(s): "
-                         f"{conc.novas} divergência(s) nova(s).")
-                (messages.warning if conc.erro else messages.success)(request, texto + (f" {conc.erro}" if conc.erro else ""))
+                # 3.4ª revisão de UX: o resultado diz o que confere, o que difere, o que ficou sem resposta e o que segue
+                # aberto ("0 novas" sozinho parecia "nada pendente").
+                texto = (f"{de:%d/%m/%Y} a {ate:%d/%m/%Y}: {conc.resumo} · {conc.recebidos} Pix recebido"
+                         f"{'s' if conc.recebidos != 1 else ''} · {conc.abertas} aberta{'s' if conc.abertas != 1 else ''} · "
+                         f"{conc.novas} nova{'s' if conc.novas != 1 else ''}.")
+                if conc.sem_resposta:
+                    texto += " O banco não respondeu sobre algumas cobranças: use Consultar de novo."
+                pendente = conc.erro or conc.diferencas or conc.sem_resposta
+                (messages.warning if pendente else messages.success)(request, texto + (f" {conc.erro}" if conc.erro else ""))
                 return redirect("financeiro:conciliacao")
     qs = _visiveis(request.user).select_related("pedido__comprador", "resolvida_por", "cobranca", "conciliacao__executada_por")
     qs = qs.filter(resolvida_em__isnull=False).order_by("-resolvida_em") if aba == "resolvidas" else qs.filter(
