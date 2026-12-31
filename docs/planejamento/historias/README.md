@@ -81,7 +81,7 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 ## Todas as HUs por épico
 
 <!-- indice:inicio -->
-121 HUs ativas.
+124 HUs ativas.
 
 ### [EP01 — Contas e Permissões](EP01-contas-e-permissoes/README.md)
 
@@ -196,6 +196,9 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-084](EP09-financeiro-e-recebimentos/HU-084-chargeback.md) | Chargeback | S | NV |
 | [HU-085](EP09-financeiro-e-recebimentos/HU-085-vendas-presenciais.md) | Vendas presenciais (bilheteria) | S | NV |
 | [HU-086](EP09-financeiro-e-recebimentos/HU-086-emissao-de-documentos-fiscais.md) | Emissão de documentos fiscais | C | NV |
+| [HU-198](EP09-financeiro-e-recebimentos/HU-198-custos-do-evento.md) | Custos do evento | S | NV |
+| [HU-199](EP09-financeiro-e-recebimentos/HU-199-resultado-do-evento.md) | Resultado do evento por fonte | S | NV |
+| [HU-200](EP09-financeiro-e-recebimentos/HU-200-simulador-de-preco.md) | Simulador de preço do ingresso e do kit | S | NV |
 
 ### [EP10 — Marketing e Comunicação](EP10-marketing-e-comunicacao/README.md)
 
@@ -253,11 +256,11 @@ Regras que valem para todos os cadastros estão na [HU-177](EP15-cadastros-da-ad
 | [HU-164](EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md) | Cupons do kit | M | NV |
 | [HU-165](EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md) | Aplicar cupons de kit na compra de ingressos | M | NV |
 | [HU-167](EP14-kits-de-ingressos-e-cupons-de-kit/HU-167-painel-de-kits.md) | Painel de kits | M | NV |
-| [HU-197](EP14-kits-de-ingressos-e-cupons-de-kit/HU-197-vitrine-de-kits.md) | Vitrine de kits (/VendaKit) | M | NV |
 | [HU-181](EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md) | Abrir e fechar a venda de kits e de ingressos | M | NV |
 | [HU-182](EP14-kits-de-ingressos-e-cupons-de-kit/HU-182-caixa-antecipado-dos-kits.md) | Caixa antecipado dos kits | M | NV |
 | [HU-183](EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md) | Regerar cupom de kit vazado | M | NV |
 | [HU-184](EP14-kits-de-ingressos-e-cupons-de-kit/HU-184-pix-automatico-do-kit.md) | Pix Automático do kit | G | NV |
+| [HU-197](EP14-kits-de-ingressos-e-cupons-de-kit/HU-197-vitrine-de-kits.md) | Vitrine de kits (/VendaKit) | M | NV |
 
 ### [EP15 — Cadastros da administração](EP15-cadastros-da-administracao/README.md)
 
