@@ -69,7 +69,7 @@
       {% if erros %}
       {# 3.2ª revisão: cada erro leva ao campo; o dos cupons diz qual cupom. O JS põe o foco aqui ao abrir. #}
       <div class="aviso aviso-error" role="alert" tabindex="-1" data-erros-kit><p><strong>Para salvar, corrija:</strong></p>
-        <ul>{% for k, e in erros.items %}{% if k == "itens" %}{% for item in f.itens %}{% if item.erro %}<li><a href="#{{ item.campo_erro|default:'valor' }}-{{ forloop.counter0 }}">Cupom {{ forloop.counter }} · {{ item.erro }}</a></li>{% endif %}{% endfor %}{% else %}<li><a href="#{% if k == 'venda' %}venda_inicio{% elif k == 'uso' %}uso_de{% else %}{{ k }}{% endif %}">{{ e }}</a></li>{% endif %}{% endfor %}</ul></div>
+        <ul>{% for k, e in erros.items %}{% if k == "itens" %}{% for item in f.itens %}{% if item.erro %}<li data-erro-cupom="{{ forloop.counter0 }}" data-erro-tipo="{{ item.campo_erro|default:'valor' }}"><a href="#{{ item.campo_erro|default:'valor' }}-{{ forloop.counter0 }}">Cupom {{ forloop.counter }} · <span data-erro-texto>{{ item.erro }}</span></a></li>{% endif %}{% endfor %}{% else %}<li data-erro-campo><a href="#{% if k == 'venda' %}venda_inicio{% elif k == 'uso' %}uso_de{% else %}{{ k }}{% endif %}"><span data-erro-texto>{{ e }}</span></a></li>{% endif %}{% endfor %}</ul></div>
       {% endif %}
 
       {# Na revisão, o formulário fica oculto (os valores seguem no envio) e a revisão é o único resumo (lote 3). #}

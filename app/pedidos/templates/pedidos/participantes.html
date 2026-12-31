@@ -20,13 +20,15 @@
       <details class="part-cpf"><summary>Qual CPF aparece no ingresso?</summary><p>O CPF da sua conta, a de quem faz a compra.</p></details>
 
       {% comment %}Carrossel manual por evento e sessão, com o progresso de cada uma (melhoria 2 da 3.1ª revisão, aprovada
-         pelo usuário): só com JS e 2 ou mais sessões; sem avanço automático. Sem JS, as sessões ficam uma abaixo da outra.{% endcomment %}
+         pelo usuário): só com JS e 2 ou mais sessões; sem avanço automático. Sem JS, as sessões ficam uma abaixo da outra. Na aba, data, hora e progresso em linhas
+         curtas (3.3ª revisão: no celular a data aparecia cortada); o nome completo do evento fica no title, no nome
+         acessível e no cartão.{% endcomment %}
       <div class="part-eventos"{% if partes|length > 1 %} data-carrossel{% endif %}>
         {% if partes|length > 1 %}
         <div class="part-nav" hidden>
           <div class="part-nav-grupo">
             <button type="button" class="part-seta" data-ir="-1" aria-label="Sessão anterior">{% icone "chevron-left" %}</button>
-            <div class="part-abas">{% for p in partes %}<button type="button" class="part-aba" data-ponto="{{ forloop.counter0 }}" title="{{ p.evento.nome }} · {{ p.sessao.inicio|date:"d/m/Y H:i" }}"><span class="part-aba-nome">{{ p.sessao.inicio|date:"d/m/Y H:i" }}{% if grupos|length > 1 %} · {{ p.evento.nome }}{% endif %}</span> <small class="part-aba-prog" data-prog="{{ forloop.counter0 }}">0/{{ p.n }}</small></button>{% endfor %}</div>
+            <div class="part-abas">{% for p in partes %}<button type="button" class="part-aba" data-ponto="{{ forloop.counter0 }}" title="{{ p.evento.nome }} · {{ p.sessao.inicio|date:"d/m/Y H:i" }}"><span class="part-aba-data">{{ p.sessao.inicio|date:"d/m/Y" }}</span><span class="part-aba-linha"><span class="part-aba-hora">{{ p.sessao.inicio|date:"H:i" }}</span> <small class="part-aba-prog" data-prog="{{ forloop.counter0 }}">0/{{ p.n }}</small></span>{% if grupos|length > 1 %}<span class="part-aba-evento">{{ p.evento.nome }}</span>{% endif %}</button>{% endfor %}</div>
             <button type="button" class="part-seta" data-ir="1" aria-label="Próxima sessão">{% icone "chevron-right" %}</button>
           </div>
           <small class="part-posicao" aria-live="polite"></small>

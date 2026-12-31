@@ -53,7 +53,7 @@ class CadastroDeKit(ComKits):
 
     def test_erro_do_cupom_diz_qual_e_leva_ao_campo(self):
         html = self.tela(acao="revisar", **{"valor-1": "101"})
-        self.assertIn('<a href="#valor-1">Cupom 2 · Informe um percentual maior que 0 e até 100.</a>', html)
+        self.assertIn('<a href="#valor-1">Cupom 2 · <span data-erro-texto>Informe um percentual maior que 0 e até 100.</span></a>', html)
         self.assertRegex(html, r'id="valor-1"[^>]*aria-invalid="true" aria-describedby="erro-item-1"')
         self.assertIn('id="erro-item-1"', html)
         self.assertNotIn("Corrija os cupons marcados", html)

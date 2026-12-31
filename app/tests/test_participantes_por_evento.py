@@ -88,8 +88,12 @@ class Agrupamento(DoisEventos):
         self.assertContains(r, "Usar dados de outra sessão")
         # Abas com evento, sessão e o progresso no lugar dos pontos.
         from django.utils import timezone
-        quando = timezone.localtime(self.sessao.inicio).strftime("%d/%m/%Y %H:%M")
-        self.assertContains(r, f'<span class="part-aba-nome">{quando} · Festival Expressar 2026</span>', html=False)
+        local = timezone.localtime(self.sessao.inicio)
+        # 3.3ª revisão: data, hora e progresso em linhas curtas; o nome completo fica no title e numa linha própria.
+        self.assertContains(r, f'<span class="part-aba-data">{local:%d/%m/%Y}</span><span class="part-aba-linha">'
+                               f'<span class="part-aba-hora">{local:%H:%M}</span>', html=False)
+        self.assertContains(r, f'title="Festival Expressar 2026 · {local:%d/%m/%Y %H:%M}"', html=False)
+        self.assertContains(r, '<span class="part-aba-evento">Festival Expressar 2026</span>', html=False)
         self.assertContains(r, '<small class="part-aba-prog" data-prog="2">0/1</small>', html=False)
         self.assertContains(r, 'aria-label="Próxima sessão"')
         self.assertNotContains(r, "part-ponto")
@@ -109,6 +113,7 @@ class Agrupamento(DoisEventos):
         self.assertIn("data-carrossel", html)
         self.assertEqual(html.count('class="part-evento"'), 2)
         self.assertNotIn(' · Mostra Expressar</span>', html)
+        self.assertNotIn('part-aba-evento', html)  # um evento só: a aba fica com data, hora e progresso
 
     def test_rotulo_curto_dos_tipos_iniciais(self):
         selos = {t.nome: t.selo for t in TipoEntrada.objects.all()}  # o selo vem da categoria (padrão de ícones)

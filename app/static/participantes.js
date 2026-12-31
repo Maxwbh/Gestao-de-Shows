@@ -214,6 +214,14 @@
   if (carrossel) {
     nav.hidden = false;
     nav.querySelector(".part-posicao").tabIndex = -1;
+    // Abas que passam da largura: a borda esmaece do lado em que ainda há sessões (3.3ª revisão de UX).
+    var abas = nav.querySelector(".part-abas");
+    var bordas = function () {
+      abas.classList.toggle("mais-esq", abas.scrollLeft > 2);
+      abas.classList.toggle("mais-dir", abas.scrollLeft + abas.clientWidth < abas.scrollWidth - 2);
+    };
+    abas.addEventListener("scroll", bordas, { passive: true });
+    window.addEventListener("resize", bordas);
     nav.querySelectorAll("[data-ir]").forEach(function (b) { b.addEventListener("click", function () { mostrar(atual + Number(b.dataset.ir)); }); });
     nav.querySelectorAll("[data-ponto]").forEach(function (b) { b.addEventListener("click", function () { mostrar(Number(b.dataset.ponto)); }); });
     nav.addEventListener("keydown", function (ev) {
@@ -235,6 +243,7 @@
     }, true);
     var erro = form.querySelector(".part-evento [aria-invalid=true]");
     mostrar(erro ? secaoDe(erro) : 0);
+    bordas();
   } else {
     atualizar();
   }
