@@ -129,8 +129,12 @@ def recriar_banco():
     """Apaga o schema inteiro e roda as migrações de novo: volta também o que elas criam (categoria, modelos, Rouanet)."""
     from django.db import connection
 
+    # Só o schema deste sistema: num Supabase compartilhado, o public e os outros schemas são de outros sistemas.
+    schema = settings.DB_SCHEMA
     with connection.cursor() as c:
-        c.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public; CREATE EXTENSION IF NOT EXISTS unaccent")
+        c.execute(f'DROP SCHEMA "{schema}" CASCADE; CREATE SCHEMA "{schema}"')
+        if schema == "public":
+            c.execute("CREATE EXTENSION IF NOT EXISTS unaccent")
     call_command("migrate", verbosity=0)
 
 

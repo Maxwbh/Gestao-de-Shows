@@ -1,4 +1,5 @@
-# Homologação no Render (plano grátis) com o Postgres e o Storage de um projeto próprio no Supabase.
+# Homologação no Render (plano grátis) com o Postgres e o Storage do Supabase: projeto compartilhado com
+# outros sistemas; este fica no schema gestao_shows e no bucket gestao-shows (deploy/render.md, passo 1).
 # Guia: deploy/render.md. Produção continua na VPS (deploy/README.md).
 #
 # Só vale ligado a um Blueprint no Render (New > Blueprint, apontando para este repositório).
@@ -37,10 +38,13 @@ services:
       - key: SITE_URL
         sync: false
 
-      # Supabase (projeto só da homologação): pooler em modo sessão, porta 5432 (IPv4).
+      # Supabase compartilhado: pooler em modo sessão, porta 5432 (IPv4), sem ?options= (o 6543 é recusado).
       # Ex.: postgresql://postgres.PROJETO:SENHA@aws-0-us-east-2.pooler.supabase.com:5432/postgres
       - key: DATABASE_URL
         sync: false
+      # Schema próprio deste sistema no banco compartilhado (os outros usam gestao_contrato, lista_presentes...).
+      - key: DB_SCHEMA
+        value: gestao_shows
       - key: SUPABASE_URL
         sync: false
       # Chave de serviço (service_role ou sb_secret_...): só o servidor usa; nunca vai para o navegador.

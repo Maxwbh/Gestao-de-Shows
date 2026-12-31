@@ -2,7 +2,7 @@
 import base64
 import json
 import re
-from io import BytesIO
+from io import BytesIO, StringIO
 from pathlib import Path
 from unittest import mock
 
@@ -10,8 +10,11 @@ from django.core.exceptions import SuspiciousFileOperation
 from django.core.files.base import ContentFile
 from django.core.files.storage import FileSystemStorage
 from django.core.mail import EmailMessage
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.db import connection
 from django.http import Http404
-from django.test import RequestFactory, SimpleTestCase, override_settings
+from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 
 from comum import views
 from comum.armazenamento import SupabaseStorage
@@ -37,6 +40,38 @@ class BancoPorUrl(SimpleTestCase):
     def test_url_que_nao_e_postgres(self):
         with self.assertRaises(ValueError):
             config_da_url("mysql://u:p@host/db")
+
+
+class SchemaIsolado(SimpleTestCase):
+    """Supabase compartilhado com outros sistemas: tudo no schema gestao_shows, nada no public."""
+
+    URL = "postgresql://postgres.abc:x@aws-0-us-east-2.pooler.supabase.com:5432/postgres"
+
+    def test_search_path_no_inicio_da_conexao(self):
+        from comum.banco import schema_do_ambiente
+
+        c = config_da_url(self.URL, schema_do_ambiente(""))
+        self.assertEqual(c["OPTIONS"]["options"], "-c search_path=gestao_shows,extensions")
+        self.assertEqual(schema_do_ambiente("lista_teste"), "lista_teste")
+
+    def test_public_desliga_o_isolamento(self):
+        self.assertNotIn("options", config_da_url(self.URL, "public")["OPTIONS"])
+
+    def test_recusa_pooler_de_transacao_options_na_url_e_nome_invalido(self):
+        from comum.banco import schema_do_ambiente
+
+        with self.assertRaisesMessage(ValueError, "modo sessão (porta 5432)"):
+            config_da_url(self.URL.replace(":5432", ":6543"), "gestao_shows")
+        with self.assertRaisesMessage(ValueError, "Tire o parâmetro options"):
+            config_da_url(self.URL + "?options=-c%20search_path%3Dpublic", "gestao_shows")
+        for nome in ("Gestao", "x;drop", "1abc", "a-b"):
+            with self.assertRaises(ValueError):
+                schema_do_ambiente(nome)
+
+    def test_render_prepara_o_schema_antes_e_protege_depois_do_migrate(self):
+        script = (RAIZ / "app" / "config" / "render.sh").read_text(encoding="utf-8")
+        self.assertLess(script.index("preparar_banco\n"), script.index("migrate --noinput"))
+        self.assertLess(script.index("migrate --noinput"), script.index("preparar_banco --rls"))
 
 
 class Resposta:
@@ -196,3 +231,34 @@ class Blueprint(SimpleTestCase):
         caddy = (RAIZ / "deploy/Caddyfile").read_text()
         no_caddy = set(re.findall(r"/media/([a-z]+)/\*", caddy))
         self.assertEqual(no_caddy, set(views.PASTAS_PUBLICAS))
+
+
+class PrepararBanco(TestCase):
+    """Comando que cria o schema isolado (antes do migrate) e liga o RLS (depois)."""
+
+    def test_sem_schema_isolado_nao_faz_nada(self):
+        saida = StringIO()
+        call_command("preparar_banco", stdout=saida)
+        self.assertIn("nada a fazer", saida.getvalue())
+
+    @override_settings(DB_SCHEMA="teste_isolado")
+    def test_cria_o_schema_e_recusa_unaccent_fora_do_alcance(self):
+        with connection.cursor() as c:
+            c.execute("SET search_path TO teste_isolado, extensions")
+        # No banco de teste a unaccent está no public, que este sistema não enxerga quando isolado.
+        with self.assertRaisesMessage(CommandError, "ALTER EXTENSION unaccent SET SCHEMA extensions"):
+            call_command("preparar_banco", stdout=StringIO())
+        with connection.cursor() as c:
+            c.execute("SELECT 1 FROM pg_namespace WHERE nspname = 'teste_isolado'")
+            self.assertIsNotNone(c.fetchone())
+
+    @override_settings(DB_SCHEMA="teste_isolado")
+    def test_rls_em_todas_as_tabelas_do_schema(self):
+        with connection.cursor() as c:
+            c.execute("CREATE SCHEMA teste_isolado; CREATE TABLE teste_isolado.a (id int); CREATE TABLE teste_isolado.b (id int)")
+        saida = StringIO()
+        call_command("preparar_banco", "--rls", stdout=saida)
+        self.assertIn("RLS ligado em 2 tabela(s)", saida.getvalue())
+        with connection.cursor() as c:
+            c.execute("SELECT count(*) FROM pg_tables WHERE schemaname = 'teste_isolado' AND rowsecurity")
+            self.assertEqual(c.fetchone()[0], 2)
