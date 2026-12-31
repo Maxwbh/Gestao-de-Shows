@@ -10,11 +10,24 @@
   var carrossel = form.querySelector("[data-carrossel]");
   var nav = form.querySelector(".part-nav");
   var atual = 0;
+  form.querySelectorAll("fieldset.participante input[aria-invalid=true]").forEach(function (i) { i.dataset.erroValor = i.value; });
 
   function campos(f) { return { nome: f.querySelector("input[id^=nome-]"), email: f.querySelector("input[id^=email-]") }; }
   function letras(t) { return (t.match(/\p{L}/gu) || []).length; }
-  // Pendente = nome ou e-mail vazio; o formato do e-mail o servidor confere e explica.
+  // Pendente = nome ou e-mail vazio. Com erro = e-mail fora do formato ou campo que o servidor recusou e ainda não
+  // mudou. Só o válido conta no progresso (2ª revisão de UX: com e-mail recusado, mostrava 3/3 e "Ir para pagamento").
+  // A validação definitiva continua no servidor.
+  var FORMATO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   function completo(f) { var c = campos(f); return letras(c.nome.value) >= 2 && c.email.value.trim() !== ""; }
+  function recusado(i) { return i.dataset.erroValor !== undefined && i.value === i.dataset.erroValor; }
+  function campoComErro(f) {
+    var c = campos(f), e = c.email.value.trim();
+    if (recusado(c.nome)) return c.nome;
+    if (recusado(c.email) || (e && !FORMATO.test(e))) return c.email;
+    return null;
+  }
+  function valido(f) { return completo(f) && !campoComErro(f); }
+  function comErro() { return fichas.filter(function (f) { return campoComErro(f); })[0]; }
   function secaoDe(el) { return secoes.indexOf(el.closest(".part-evento")); }
 
   function mostrar(k) {
@@ -43,7 +56,7 @@
     // Pessoas já preenchidas em outras sessões (sem repetir), para copiar nome e e-mail.
     var vistas = {}, lista = [];
     fichas.forEach(function (o) {
-      if (o.dataset.sessao === f.dataset.sessao || !completo(o)) return;
+      if (o.dataset.sessao === f.dataset.sessao || !valido(o)) return;
       var c = campos(o), chave = c.nome.value.trim().toLowerCase() + "|" + c.email.value.trim().toLowerCase();
       if (vistas[chave]) return;
       vistas[chave] = true;
@@ -53,11 +66,25 @@
   }
 
   function atualizar() {
-    var feitos = 0;
+    var feitos = 0, ruim = comErro();
     fichas.forEach(function (f) {
-      var c = campos(f), ok = completo(f);
+      var c = campos(f), ok = valido(f), errado = campoComErro(f);
       if (ok) feitos++;
       f.classList.toggle("part-completo", ok);
+      // Erro do servidor some quando o campo muda; o de formato aparece quando o e-mail perde o foco.
+      [c.nome, c.email].forEach(function (i) {
+        if (i.dataset.erroValor !== undefined && !recusado(i)) {
+          i.removeAttribute("aria-invalid");
+          var p = document.getElementById(i.id + "-erro");
+          if (p) p.hidden = true;
+        } else if (recusado(i)) {
+          i.setAttribute("aria-invalid", "true");
+          var q = document.getElementById(i.id + "-erro");
+          if (q) q.hidden = false;
+        }
+      });
+      if (errado === c.email && !recusado(c.email) && c.email.dataset.saiu) c.email.setAttribute("aria-invalid", "true");
+      else if (!recusado(c.email) && c.email.getAttribute("aria-invalid") === "true" && !errado) c.email.removeAttribute("aria-invalid");
       f.querySelector(".part-reusar").hidden = !!(c.nome.value.trim() || c.email.value.trim()) || !outros(f).length;
       var alvo = form.querySelector('[data-resumo-item="' + f.dataset.item + '"]');
       if (alvo) alvo.textContent = c.nome.value.trim() || "Falta preencher";
@@ -68,19 +95,21 @@
       var el = form.querySelector('[data-prog="' + k + '"]');
       if (!el) return;
       var dele = fichas.filter(function (f) { return secaoDe(f) === k; });
-      var ok = dele.filter(completo).length;
+      var ok = dele.filter(valido).length;
       var tudo = ok === dele.length;
       if (tudo) el.innerHTML = ICONE_OK; else el.textContent = ok + "/" + dele.length;
       el.closest(".part-aba").classList.toggle("part-aba-completa", tudo);
       el.closest(".part-aba").setAttribute("aria-label", s.querySelector("h2").textContent.trim() + ": " +
-        (tudo ? "todos preenchidos" : ok + " de " + dele.length + " preenchidos"));
+        (tudo ? "todos preenchidos" : ok + " de " + dele.length + " válidos"));
     });
+    var palavra = ruim ? " válido" : " preenchido", plural = fichas.length > 1 ? "s" : "";
     var progresso = form.querySelector(".part-progresso");
-    if (progresso) progresso.textContent = feitos + "/" + fichas.length + " preenchidos";
+    if (progresso) progresso.textContent = feitos + "/" + fichas.length + palavra + plural;
     var barraProg = form.querySelector("[data-barra-prog]");
-    if (barraProg) barraProg.textContent = feitos + " de " + fichas.length + " preenchido" + (fichas.length > 1 ? "s" : "");
+    if (barraProg) barraProg.textContent = feitos + " de " + fichas.length + palavra + plural;
     var p = pendente(), texto;
-    if (!p) texto = form.dataset.textoFinal;
+    if (ruim) texto = "Corrigir " + rotulo(ruim).toLowerCase();
+    else if (!p) texto = form.dataset.textoFinal;
     else if (carrossel && secaoDe(p) !== atual) texto = "Ir ao próximo evento";
     else texto = "Preencher " + p.querySelector("legend").firstChild.textContent.trim().toLowerCase();
     form.querySelectorAll("[data-principal]").forEach(function (b) { b.textContent = texto; });
@@ -96,7 +125,7 @@
   function rotulo(f) { return f.querySelector("legend").firstChild.textContent.trim(); }
   function abrirFicha(f) { f.classList.remove("part-recolhido"); f.querySelector(".part-linha").hidden = true; }
   function recolher(f) {
-    var c = campos(f), pode = completo(f) && !f.querySelector("[aria-invalid=true]") && !f.contains(document.activeElement);
+    var c = campos(f), pode = valido(f) && !f.querySelector("[aria-invalid=true]") && !f.contains(document.activeElement);
     var linha = f.querySelector(".part-linha");
     f.classList.toggle("part-recolhido", pode);
     linha.hidden = !pode;
@@ -124,12 +153,34 @@
   }, true);
 
   form.dataset.textoFinal = form.querySelector("[data-principal]").textContent.trim();
+  // Com JS, o próprio botão principal vira "Corrigir ingresso N"; o atalho do servidor (para quem está sem JS) sai.
+  var atalho = form.querySelector("[data-corrigir-servidor]");
+  if (atalho) {
+    atalho.hidden = true;
+    form.querySelectorAll(".acao-final [data-principal]").forEach(function (b) { b.className = "botao"; });
+  }
+  // Formato do e-mail: marca o erro quando o campo perde o foco, não a cada letra.
+  fichas.forEach(function (f) {
+    campos(f).email.addEventListener("blur", function (ev) { ev.target.dataset.saiu = "1"; atualizar(); });
+  });
   form.addEventListener("input", atualizar);
   form.querySelector(".part-barra").hidden = false;
 
   // Botão principal: enquanto faltar alguém, leva ao ingresso vazio; depois, envia.
   form.querySelectorAll("[data-principal]").forEach(function (b) {
     b.addEventListener("click", function (ev) {
+      var ruim = comErro();
+      if (ruim) {
+        ev.preventDefault();
+        if (carrossel && secaoDe(ruim) !== atual) mostrar(secaoDe(ruim));
+        abrirFicha(ruim);
+        var alvo = campoComErro(ruim);
+        alvo.dataset.saiu = "1";
+        atualizar();
+        alvo.scrollIntoView({ block: "center" });
+        alvo.focus();
+        return;
+      }
       var p = pendente();
       if (!p) return;
       ev.preventDefault();

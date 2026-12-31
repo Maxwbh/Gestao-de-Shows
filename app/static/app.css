@@ -2099,3 +2099,47 @@ details.comprovante > summary.com-icone { display: flex; }
   .kit-tabela-cupons td.kit-cupom-paga::before { content: none; }
   .kit-revisao .linha-botoes { position: sticky; bottom: 0; background: var(--ms-branco); margin: 0 -14px -14px; padding: 10px 14px; border-top: 1px solid var(--ms-linha); }
 }
+.acao-final-corrigir { margin: 0; }
+.acao-final-corrigir .botao { width: 100%; text-align: center; }
+/* /VendaKit: a galeria fica no cartão do evento (sem margem negativa). Com -16px ela passava a largura da tela de
+   320 a 330 px (2ª revisão de UX); fica depois da regra da galeria para valer. */
+@media (max-width: 640px) { .pagina-kits .galeria-palco { margin-inline: 0; border-radius: 12px; } }
+
+.totais-de { margin: 16px 0 8px; color: var(--ms-apoio); }
+.totais-de strong { color: var(--ms-tinta); }
+.todos-eventos summary { cursor: pointer; color: var(--ms-acao); font-weight: 600; }
+.todos-eventos summary strong { color: var(--ms-tinta); }
+.todos-eventos a[aria-current] { font-weight: 700; }
+
+/* Bilheteria (2ª revisão de UX): produto uma vez, − 0 + por categoria e total com Registrar fixos no rodapé. */
+.bilheteria-produto-titulo { caption-side: top; text-align: left; font-weight: 700; padding: 0 0 8px; color: var(--ms-tinta); }
+.bilheteria-produto th { background: none; font-weight: 700; padding-top: 14px; }
+.bilheteria-qtd { display: inline-flex; align-items: center; gap: 4px; }
+.bilheteria-itens .bilheteria-qtd input { width: 3rem; text-align: center; }
+.bilheteria-passo { width: 40px; height: 40px; padding: 0; border: 1px solid var(--ms-linha); border-radius: 8px; background: var(--ms-branco);
+  font-size: 1.25rem; line-height: 1; color: var(--ms-acao); cursor: pointer; }
+.bilheteria-passo:hover { background: var(--ms-nevoa); }
+.bilheteria-itens td { vertical-align: middle; }
+.bilheteria-barra { display: grid; gap: 8px; }
+.bilheteria-barra .bilheteria-total { margin: 0; }
+@media (max-width: 720px) {
+  .bilheteria-barra { position: sticky; bottom: 0; z-index: 5; margin: 0 -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--ms-branco); border-top: 1px solid var(--ms-linha); box-shadow: 0 -4px 12px rgba(15, 23, 42, .08); }
+  .bilheteria-itens th, .bilheteria-itens td { padding: 6px 4px; }
+  .bilheteria-qtd { gap: 2px; }
+  .bilheteria-passo { width: 34px; height: 38px; }
+  .bilheteria-itens .bilheteria-qtd input { width: 2.25rem; padding-inline: 2px; }
+  .bilheteria-barra .bilheteria-total { font-size: 1rem; }
+}
+.bilheteria-preco-mini { display: none; }
+@media (max-width: 359px) {
+  .bilheteria-itens .bilheteria-preco { display: none; }
+  .bilheteria-preco-mini { display: block; font-size: .9rem; }
+  .bilheteria-passo { width: 30px; }
+  .bilheteria-itens .bilheteria-qtd input { width: 2rem; }
+}
+/* Portaria e Bilheteria em 320 px: a marca e o menu da conta se sobrepunham (2ª revisão de UX). */
+.topo-portaria { gap: 8px; }
+.topo-portaria .marca { flex: none; }
+.topo-portaria > nav { min-width: 0; }
+@media (max-width: 400px) { .topo-portaria .menu-conta-nome { max-width: 9ch; } }

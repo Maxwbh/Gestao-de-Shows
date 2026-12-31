@@ -173,16 +173,24 @@ def buscar(request, pk):
     if resposta:
         return resposta
     termo = request.GET.get("q", "").strip()
-    achados = ck.buscar(contexto["sessao"], termo) if termo else []
+    # "Ver mais" aumenta a lista de 20 em 20 (até 200), mantendo o termo; a volta do detalhe cai no mesmo nome.
+    try:
+        quantos = min(max(int(request.GET.get("n", ck.BUSCA_PAGINA)), ck.BUSCA_PAGINA), ck.BUSCA_MAXIMO)
+    except ValueError:
+        quantos = ck.BUSCA_PAGINA
+    achados, tem_mais = ck.buscar_com_mais(contexto["sessao"], termo, quantos) if termo else ([], False)
     escolhido = None
     if request.GET.get("ingresso", "").isdecimal():
         ingresso = get_object_or_404(Ingresso.objects.select_related("item__tipo_entrada", "item__pedido__comprador"),
                                      pk=int(request.GET["ingresso"]), sessao=contexto["sessao"])
         escolhido = {"ingresso": ingresso, "situacao": ck.situacao_curta(ingresso),
+                     "email": ck.mascarar_email(ingresso.participante_email), "cpf": ck.mascarar(ingresso.item.pedido.comprador.cpf or ""),
                      "apto": ingresso.situacao == Ingresso.Situacao.DISPONIVEL and not hasattr(ingresso, "entrada")}
     leitor, novo = _leitor(request, contexto["evento"])
     return _com_cookie(render(request, "portaria/buscar.html", {
         **contexto, "leitor": leitor, "termo": termo, "achados": achados, "escolhido": escolhido,
+        "tem_mais": tem_mais, "quantos": quantos, "proximo": quantos + ck.BUSCA_PAGINA,
+        "ultimo": achados[-1]["ingresso"].pk if achados else None,
         "curto": 0 < len(termo) < 2, "chave": ck.novo_identificador(), "aba": "buscar",
     }), novo)
 

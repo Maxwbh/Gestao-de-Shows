@@ -244,3 +244,43 @@ class LeituraSimultanea(TransactionTestCase):
         self.assertTrue(r["segundo_esperou"])
         self.assertEqual((r["primeiro"], r["segundo"]), ("Entrada liberada", "Já utilizado"))
         self.assertEqual(Entrada.objects.filter(ingresso=ingresso).count(), 1)
+
+
+class BuscaComMuitos(ComIngressos):
+    """2ª revisão de UX: 50 correspondências e só 20 na tela, sem aviso. Agora avisa, mostra mais e volta ao lugar."""
+
+    def setUp(self):
+        super().setUp()
+        for n in range(25):
+            item = ItemPedido.objects.get(pk=self.inteira1.item_id)
+            item.pk = None
+            item.save()
+            Ingresso.objects.create(item=item, sessao=self.sessao, codigo_curto=f"MUI{n:02d}X", qr_token=token_qr(f"MUI{n:02d}X"),
+                                    participante_nome=f"Comprador {n:02d}", participante_email=f"c{n}@exemplo.test",
+                                    situacao=Ingresso.Situacao.DISPONIVEL)
+
+    def test_avisa_o_corte_e_mostra_mais(self):
+        achados, mais = ck.buscar_com_mais(self.sessao, "comprador")
+        self.assertEqual((len(achados), mais), (20, True))
+        self.assertEqual(ck.buscar_com_mais(self.sessao, "comprador", 40)[1], False)
+        self.entrar()
+        url = reverse("portaria:buscar", args=[self.e.pk])
+        r = self.client.get(url, {"q": "comprador"})
+        self.assertContains(r, "Mostrando os primeiros 20. Refine a busca ou veja mais.")
+        self.assertContains(r, "Comprador 19")
+        self.assertNotContains(r, "Comprador 20")
+        self.assertContains(r, "&amp;n=40#a-")
+        r = self.client.get(url, {"q": "comprador", "n": "40"})
+        self.assertContains(r, "Comprador 24")
+        self.assertContains(r, "25 encontrados nesta sessão.")
+        self.assertNotContains(r, "Ver mais resultados")
+        # Lista curta: sem e-mail nem pedido; no detalhe, e-mail mascarado e volta ao mesmo item.
+        self.assertNotContains(r, "c0@exemplo.test")
+        self.assertNotContains(r, "pedido #")
+        ing = Ingresso.objects.get(codigo_curto="MUI22X")
+        r = self.client.get(url, {"q": "comprador", "n": "40", "ingresso": ing.pk})
+        self.assertContains(r, "c***@exemplo.test")
+        self.assertContains(r, f"?q=comprador&amp;n=40#a-{ing.pk}")
+        # Valores fora da faixa caem no padrão ou no máximo.
+        self.assertEqual(self.client.get(url, {"q": "comprador", "n": "abc"}).status_code, 200)
+        self.assertContains(self.client.get(url, {"q": "comprador", "n": "9999"}), "Comprador 24")

@@ -52,7 +52,8 @@ class PaginaDosKits(ComKitAVenda):
         self.assertContains(r, "2 cupons: 100% para 5 ingressos + 20% para 10 ingressos")
         self.assertContains(r, "O kit não reserva lugar:")
         self.assertContains(r, "Restam 40 kits")
-        self.assertContains(r, "Economia de até R$ 560,00")
+        self.assertContains(r, "Até R$ 560,00 em descontos nos ingressos")
+        self.assertNotContains(r, "Economize")
         self.assertContains(r, self.comprar_url())
         self.assertContains(r, "data-carrossel-imagens", count=0)  # cenário com 1 imagem: sem controles
         self.assertNotContains(r, "ingressos-titulo")  # sem sessões nem quadro de ingressos

@@ -53,6 +53,7 @@
   <a href="{% url 'eventos:bordero' evento.pk %}">Borderô</a> <span class="apoio">(por sessão)</span></p>
 
 {% if aba == "resultado" %}
+<p class="totais-de">Totais de <strong>{{ evento.nome }}</strong></p>
 <div class="indicadores indicadores-financeiro">
   <section class="indicador"><h3>Receita bruta</h3><p class="indicador-valor">{{ r.bruta|brl }}</p><p class="apoio">{{ r.ingressos }} ingresso{{ r.ingressos|pluralize }} e {{ r.kits }} kit{{ r.kits|pluralize }} pelo preço de tabela</p></section>
   <section class="indicador"><h3>Descontos</h3><p class="indicador-valor">− {{ r.descontos|brl }}</p><p class="apoio">cupons comuns, de kit e cortesias</p></section>
@@ -60,6 +61,17 @@
   <section class="indicador"><h3>Reembolsos</h3><p class="indicador-valor">− {{ r.reembolsos|brl }}</p><p class="apoio">{{ r.reembolsos_n }} concluído{{ r.reembolsos_n|pluralize }}{% if r.pendentes_n %} · {{ r.pendentes_n }} pendente{{ r.pendentes_n|pluralize }} ({{ r.pendentes|brl }}){% endif %}</p></section>
   <section class="indicador indicador-destaque"><h3>Valor pago</h3><p class="indicador-valor">{{ r.valor_pago|brl }}</p><p class="apoio">pagos − reembolsos · taxas do banco: ver extrato</p></section>
 </div>
+
+{% if todos %}
+{# Visão de todos os eventos no mesmo período; cada linha abre o evento (2ª revisão de UX). #}
+<details class="cartao-secao todos-eventos">
+  <summary>Todos os eventos: <strong>{{ todos_total|brl }}</strong> de valor pago</summary>
+  <dl class="lista-valores">
+    {% for li in todos %}<div><dt><a href="?evento={{ li.evento.pk }}&amp;aba={{ aba }}{% if form.de %}&amp;de={{ form.de|urlencode }}{% endif %}{% if form.ate %}&amp;ate={{ form.ate|urlencode }}{% endif %}"{% if li.evento == evento %} aria-current="true"{% endif %}>{{ li.evento.nome }}</a></dt>
+      <dd><strong>{{ li.valor_pago|brl }}</strong> · {{ li.pedidos }} pedido{{ li.pedidos|pluralize }}{% if li.reembolsos %} · reembolsos {{ li.reembolsos|brl }}{% endif %}</dd></div>{% endfor %}
+  </dl>
+</details>
+{% endif %}
 
 <div class="painel-cartoes painel-cartoes-2">
   <section class="cartao-secao">

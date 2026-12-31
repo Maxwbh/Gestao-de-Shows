@@ -128,6 +128,15 @@ class CenarioDeAceite(CincoPessoas):
         self.assertContains(tela, f'href="/ingresso/{self.ings[4].codigo_curto}/"')
         self.assertNotContains(tela, self.ings[1].codigo_curto)
 
+    def test_erro_mostra_o_atalho_para_o_ingresso_a_corrigir(self):
+        """2ª revisão de UX: "3/3 preenchidos" com um e-mail inválido. Agora o atalho leva ao campo com erro."""
+        pessoas = list(PESSOAS)
+        pessoas[2] = ("mario", "mario-sem-arroba")
+        r = self.enviar_participantes(pessoas)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, f'<a class="botao" href="#email-{self.itens[2].pk}">Corrigir ingresso 3</a>', html=False)
+        self.assertNotContains(self.enviar_participantes(), "Corrigir ingresso", status_code=302)
+
     def test_portaria_acha_maria_e_maria_joao_e_ignora_acento(self):
         self.pagar()
         achados = checkin.buscar(self.sessao, "maria")
