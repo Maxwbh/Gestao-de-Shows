@@ -395,6 +395,9 @@ def pagar(pedido, post, venda, pix_ok, api, agora, retorno):
     ``erro``: "recusa" ou "falha" da API, "indisponivel" (meio desligado) ou "parcelas" (número inválido).
     """
     meio = "pix" if post.get("acao") == "pix" else post.get("meio") or ("pix" if pix_ok else "cartao")
+    if api is None:
+        # Conta de recebimento sem token ou chave Pix (obter_api_opcional): avisa, sem erro 500.
+        return None, "indisponivel", meio
     if meio == "pix_auto":
         if venda != "kits":
             return None, "indisponivel", meio

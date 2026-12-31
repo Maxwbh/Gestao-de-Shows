@@ -400,6 +400,18 @@ def registrar_credenciais(banco, credenciais):
     raise RuntimeError(f"Cobranca-API não configurada: {settings.COBRANCA_API}")
 
 
+def obter_api_opcional():
+    """Para expirar, desistir e atualizar: sem conta de recebimento configurada, devolve None em vez de falhar.
+
+    Nesses caminhos a API só cancela no banco o Pix ou o link já criados; sem credencial nenhum foi criado
+    por esta configuração, e a reserva ainda precisa vencer e devolver os lugares (tarefa de 1 em 1 min)."""
+    try:
+        return obter_api()
+    except RuntimeError as e:
+        log.warning("cobranca_api_indisponivel %s", e)
+        return None
+
+
 def obter_api():
     if settings.COBRANCA_API == "simulada":
         return ApiSimulada()

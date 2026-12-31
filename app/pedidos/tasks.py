@@ -3,7 +3,7 @@ from celery import shared_task
 from django.db.models import Q
 from django.utils import timezone
 
-from pagamentos.cobranca_api import obter_api
+from pagamentos.cobranca_api import obter_api_opcional
 from pagamentos.servicos import expirar_pedido
 
 from .models import Pedido
@@ -17,7 +17,7 @@ def expirar_vencidos():
         Q(situacao=Pedido.Situacao.RESERVADO, reserva_expira_em__lte=agora)
         | Q(situacao=Pedido.Situacao.AGUARDANDO_PAGAMENTO, pagamento_expira_em__lte=agora)
     ).values_list("pk", flat=True)[:500]
-    api = obter_api()
+    api = obter_api_opcional()
     return sum(expirar_pedido(pk, agora, api) for pk in vencidos)
 
 
