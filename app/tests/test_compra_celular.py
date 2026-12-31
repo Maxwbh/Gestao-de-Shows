@@ -155,3 +155,6 @@ class Revisao31(SimpleTestCase):
                 if "{#" in linha and "#}" not in linha.split("{#", 1)[1]:
                     quebrados.append(f"{arquivo.relative_to(RAIZ)}:{n}")
         self.assertEqual(quebrados, [])
+
+    def test_mais_e_menos_da_quantidade_com_44_px(self):
+        self.assertIn(".quadro-compra .passo { width: 44px; height: 44px;", self.ler("static", "app.css"))

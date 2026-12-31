@@ -228,15 +228,20 @@ def meus_kits(usuario, agora):
             cupons = []
             for c in Cupom.objects.filter(kit_vendido=item).select_related("substituido_por").order_by("pk"):
                 situacao = situacao_cupom(c)
+                # 3.1ª revisão de UX: primeiro o que ainda dá para usar; o histórico vem em segundo plano.
+                usados = f"{c.usos_feitos} usado{'s' if c.usos_feitos != 1 else ''}"
                 if c.substituido_por_id:
                     situacao = f"Substituído por {c.substituido_por.codigo}"
-                    usos = f"{c.usos_feitos} usado{'s' if c.usos_feitos != 1 else ''}"
+                    usos, historico = usados, ""
                 elif c.limite_usos is not None:
-                    usos = f"{c.usos_feitos} de {c.limite_usos} usados"
+                    livres = max(c.limite_usos - c.usos_feitos, 0)
+                    usos = (f"{livres} uso{'s' if livres != 1 else ''} disponíve{'is' if livres != 1 else 'l'}"
+                            if livres else "Nenhum uso disponível")
+                    historico = f"{c.usos_feitos} de {c.limite_usos} usados"
                 else:
-                    usos = f"{c.usos_feitos} usados · ilimitado"
+                    usos, historico = "Usos ilimitados", usados
                 cupons.append({
-                    "cupom": c, "desconto": desconto_cupom(c), "situacao": situacao, "usos": usos,
+                    "cupom": c, "desconto": desconto_cupom(c), "situacao": situacao, "usos": usos, "historico": historico,
                     "restam": None if c.limite_usos is None else max(c.limite_usos - c.usos_feitos, 0),
                     "usar": aberta and situacao == "Disponível",
                 })

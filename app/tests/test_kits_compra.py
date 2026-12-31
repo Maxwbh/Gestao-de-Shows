@@ -203,7 +203,8 @@ class Pagar(ComKitAVenda):
         self.assertContains(meus, "Kit Família", count=2)
         for c in cupons:
             self.assertContains(meus, c.codigo)
-        self.assertContains(meus, "0 de 5 usados")
+        # 3.1ª revisão de UX: o que resta usar em destaque; o histórico em segundo plano.
+        self.assertContains(meus, "<strong>5 usos disponíveis</strong><br><small class=\"apoio\">0 de 5 usados</small>")
         self.assertNotContains(meus, "Usar cupom")  # venda de ingressos fechada
         JanelaVenda.objects.filter(evento=self.e, tipo=JanelaVenda.Tipo.INGRESSOS).update(estado_manual=JanelaVenda.Manual.ABERTA)
         meus = self.client.get(reverse("pedidos:meus_kits"))
