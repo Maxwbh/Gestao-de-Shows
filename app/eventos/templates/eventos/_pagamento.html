@@ -1,0 +1,5 @@
+{% if pagamento and pagamento.meios %}
+<p class="formas-pagamento"><span class="rotulo">Formas de pagamento</span><br>
+  {% for m in pagamento.meios %}{{ m }}{% if m == "Cartão de crédito" and pagamento.parcelamento %} {{ pagamento.parcelamento }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
+</p>
+{% endif %}

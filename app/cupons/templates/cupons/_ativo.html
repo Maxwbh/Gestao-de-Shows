@@ -1,0 +1,8 @@
+{# Switch Ativo: desligado, o cupom fica pausado (sem novos usos; pedidos feitos seguem). #}
+<div class="campo campo-situacao">
+  <input type="hidden" name="ativo_no_form" value="1">
+  <span class="rotulo" id="cupom-ativo">Situação</span>
+  <label class="switch"><input type="checkbox" role="switch" name="ativo" value="1" aria-labelledby="cupom-ativo cupom-ativo-texto" aria-describedby="cupom-ativo-ajuda" {% if form.ativo is not False %}checked{% endif %} data-switch>
+    <span class="switch-trilho" aria-hidden="true"></span><span id="cupom-ativo-texto" data-switch-texto data-ligado="Ativo" data-desligado="Pausado">{% if form.ativo is not False %}Ativo{% else %}Pausado{% endif %}</span></label>
+  <p class="apoio" id="cupom-ativo-ajuda">{{ ajuda_ativo }}</p>
+</div>

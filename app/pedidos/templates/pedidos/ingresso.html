@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% load icones %}
+{% load static %}
+{% block titulo %}Ingresso {{ d.codigo }} — {{ d.evento }}{% endblock %}
+{% block conteudo %}
+{# Ingresso para a portaria (revisão do usuário, 30/12/2026): no celular ocupa a tela; QR grande e "1 de N" da sessão, deslizando. #}
+<article class="ingresso-entrada cartao" aria-labelledby="ing-titulo" data-ingresso-deslizar>
+  {% if total > 1 %}
+  <nav class="ingresso-nav" aria-label="Ingressos desta sessão">
+    {% if anterior %}<a class="botao-secundario" href="{% url 'pedidos:ingresso' anterior %}" aria-label="Ingresso anterior" title="Ingresso anterior" data-anterior>{% icone "chevron-left" %}</a>{% else %}<span></span>{% endif %}
+    <strong>{{ posicao }} de {{ total }}</strong>
+    {% if proximo %}<a class="botao-secundario" href="{% url 'pedidos:ingresso' proximo %}" aria-label="Próximo ingresso" title="Próximo ingresso" data-proximo>{% icone "chevron-right" %}</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+  <h1 id="ing-titulo">{{ d.evento }}</h1>
+  <p class="ingresso-sessao">{{ d.sessao }}</p>
+  <p class="ingresso-participante">{{ d.participante }}</p>
+  <p class="selo {% if ing.situacao == 'disponivel' %}selo-publicado{% elif ing.situacao == 'cancelado' %}selo-cancelado{% endif %} com-icone" role="status">{% if ing.situacao == "disponivel" %}{% icone "circle-check" "icone-14" %}{% elif ing.situacao == "cancelado" %}{% icone "circle-x" "icone-14" %}{% endif %}{{ situacao }}</p>
+  {% if qr %}
+  <div class="qr-ingresso">{{ qr|safe }}</div>
+  {% elif ing.situacao == "cancelado" %}
+  <p class="aviso aviso-error">Este ingresso foi cancelado e não dá entrada.</p>
+  {% else %}
+  <p class="aviso">Pagamento confirmado. O ingresso está sendo gerado; você não precisa fazer nada.</p>
+  {% endif %}
+  <p class="ingresso-categoria"><span class="selo-entrada com-icone{% if not ing.item.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}">{% if ing.item.tipo_entrada.icone %}{% icone ing.item.tipo_entrada.icone "icone-14" %}{% endif %}{{ ing.item.tipo_entrada.selo }}</span><span class="oculto"> · {{ d.tipo }}</span></p>
+  <p class="codigo-curto" aria-label="Código do ingresso">{{ d.codigo }}</p>
+  {% if total > 1 %}<p class="apoio ingresso-dica">Deslize para o lado para ver o próximo ingresso.</p>{% endif %}
+  {% if d.meia %}<p class="aviso aviso-warning ingresso-aviso-meia">{% icone "circle-alert" "icone-16" %}Leve o documento que comprova a meia-entrada.</p>{% endif %}
+  {% if comprado_por %}<p class="apoio ingresso-comprado-por">Comprado por {{ comprado_por }}. Para cancelar ou trocar, fale com quem comprou.</p>{% endif %}
+  {% if qr %}
+  <p><a class="botao botao-largo com-icone" href="{% url 'pedidos:ingresso_pdf' d.codigo %}{% if chave %}?a={{ chave|urlencode }}{% endif %}">{% icone "download" %}Baixar PDF</a></p>
+  <p class="apoio">Baixe o PDF para abrir sem internet. A primeira leitura do QR Code na portaria vale; não compartilhe.</p>
+  {% include "pedidos/_carteira.html" with ingresso=ing chave=chave %}
+  {% endif %}
+  <details class="ingresso-detalhes">
+    <summary class="com-icone">{% icone "map-pin" "icone-16" %}Local, horário e pedido</summary>
+    <dl class="ingresso-dados">
+      <dt>Abertura dos portões</dt><dd>{{ d.abertura }}</dd>
+      <dt>Local</dt><dd>{{ d.local }}</dd>
+      {% if dono %}<dt>Pedido</dt><dd><a href="{% url 'pedidos:pedido' d.pedido %}">#{{ d.pedido }}</a></dd>{% endif %}
+    </dl>
+  </details>
+  {% if ing.situacao == "disponivel" %}<div class="ingresso-agenda">{% include "pedidos/_agenda.html" with sessao=ing.sessao %}</div>{% endif %}
+  {% if incentivo %}{% include "incentivo/_divulgacao.html" with d=incentivo %}{% endif %}
+  {% if na_conta %}<p><a class="com-icone link-voltar" href="{% url 'pedidos:meus_ingressos' %}">{% icone "chevron-left" "icone-16" %}Voltar para Meus ingressos</a></p>{% endif %}
+</article>
+<script src="{% static 'carteira.js' %}" defer></script>
+{% endblock %}

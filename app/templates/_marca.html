@@ -1,0 +1,4 @@
+{% load static %}{# Hierarquia da marca (revisão de UX, 4ª rodada): o produto no cabeçalho; a M&S fica no rodapé. #}
+<a href="{% if destino_url %}{{ destino_url }}{% else %}{% url destino %}{% endif %}" class="marca marca-produto">
+  <strong class="marca-nome">Gestão de Shows</strong>{% if area %}<span class="topo-area">{{ area }}</span>{% elif nome_produtora %}<span class="topo-area">{{ nome_produtora }}</span>{% endif %}
+</a>

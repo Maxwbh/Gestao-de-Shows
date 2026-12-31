@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load icones static ajuda %}
+{% block titulo %}{% if pedido.total %}Pagamento{% else %}Confirmação{% endif %} — pedido #{{ pedido.numero }}{% endblock %}
+{% block conteudo %}
+<h1>{% if pedido.total %}Pagamento{% else %}Confirmação{% endif %}</h1>
+{% include "pedidos/_etapas.html" %}
+<div class="compra-grade">
+  <section class="cartao" aria-labelledby="resumo-titulo">
+    <h2 id="resumo-titulo">Resumo · pedido #{{ pedido.numero }}</h2>
+    {% include "pedidos/_resumo.html" %}
+    {% if pode_cupom %}
+    <section class="cupom-pagamento" aria-labelledby="cupom-titulo">
+      <div class="rotulo-campo"><h3 id="cupom-titulo">{% icone "tag" "icone-16" %}Tenho um cupom</h3>{% ajuda "ajuda-cupom" "Cupom" %}Um cupom por ingresso. O mesmo código vale em vários ingressos, até o saldo de usos.{% if escolhas|length > 1 %} Para usar só em alguns, escolha os ingressos antes de aplicar.{% endif %}{% endajuda %}</div>
+      <form method="post" class="cupom-form">{% csrf_token %}
+        <div class="cupom-campo">
+        <label for="codigo" class="oculto">Código do cupom</label>
+        <input id="codigo" name="codigo" autocomplete="off" placeholder="Código">
+        <button class="botao-secundario com-icone" name="acao" value="cupom" data-aplicar-cupom aria-label="Aplicar a todos os ingressos elegíveis">{% icone "check" "icone-16" %}<span data-rotulo>Aplicar</span></button>
+        </div>
+        {% include "pedidos/_escolher_ingressos.html" %}
+      </form>
+      {# O cupom de cada ingresso já aparece no resumo acima; aqui não se repete (pedido do usuário, 30/12/2026). #}
+    </section>
+    {% endif %}
+  </section>
+
+  <section class="cartao pagar" aria-labelledby="pagar-titulo">
+    {% if pedido.total == 0 %}
+      <h2 id="pagar-titulo">Confirmar ingresso</h2>
+      {% include "pedidos/_cronometro.html" with fim=pedido.reserva_expira_em texto="Reservado" %}
+      <p>Total de R$ 0,00: não é preciso pagar. Ao confirmar, cada ingresso é emitido e enviado para o e-mail do participante.</p>
+      <form method="post">{% csrf_token %}
+        <div class="linha-botoes">
+          <button class="botao" name="acao" value="confirmar">Confirmar ingresso{{ linhas|length|pluralize }}</button>
+          <button class="botao-secundario" name="acao" value="voltar">Voltar</button>
+        </div>
+      </form>
+    {% elif pedido.situacao == "aguardando" and cobranca %}
+      {% if cobranca.meio == "cartao" %}
+      <h2 id="pagar-titulo" class="com-icone">{% icone "credit-card" %}Cartão de crédito</h2>
+      {% include "pedidos/_cartao.html" %}
+      {% else %}
+      <h2 id="pagar-titulo" class="com-icone">{% icone "qr-code" %}Pix</h2>
+      {% include "pedidos/_pix.html" %}
+      {% endif %}
+    {% else %}
+      <h2 id="pagar-titulo">Forma de pagamento</h2>
+      {% include "pedidos/_cronometro.html" with fim=pedido.reserva_expira_em texto="Reservado" %}
+      {% include "pedidos/_meios.html" %}
+    {% endif %}
+  </section>
+</div>
+<script src="{% static 'compra.js' %}" defer></script>
+{% endblock %}

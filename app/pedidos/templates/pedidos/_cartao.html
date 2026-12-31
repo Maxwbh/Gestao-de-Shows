@@ -1,0 +1,20 @@
+{% load icones %}<div id="pix" hx-get="{{ url_situacao }}" hx-trigger="every 5s" hx-swap="outerHTML">
+  <p class="selo selo-agendada" role="status"><span class="ponto-vivo" aria-hidden="true"></span>Aguardando pagamento<span class="oculto"> no cartão</span></p>
+  <p class="total-grande">R$ {{ cobranca.valor_cobrado|floatformat:"2g" }}</p>
+  <p>{{ cobranca.parcelas }}× no cartão de crédito{% if cobranca.acrescimo %} · acréscimo de R$ {{ cobranca.acrescimo|floatformat:"2g" }} sobre R$ {{ cobranca.valor|floatformat:"2g" }}{% else %} sem juros{% endif %}</p>
+  {% include "pedidos/_cronometro.html" with fim=pedido.pagamento_expira_em texto="Pague" %}
+  {% if retorno %}
+  <div class="aviso aviso-info" role="status"><p><strong>Você voltou do banco.</strong> Assim que o C6 confirmar o pagamento, esta tela muda sozinha.</p></div>
+  {% endif %}
+  <div class="linha-botoes pix-botoes">
+    <a class="botao com-icone" href="{{ cobranca.link_pagamento }}" rel="noopener">{% icone "external-link" "icone-16" %}{% if retorno %}Abrir o C6 de novo{% else %}Pagar no C6{% endif %}</a>
+    <a class="botao-secundario botao-icone" href="{{ url_pagamento }}" title="Atualizar a situação do pagamento">{% icone "refresh-cw" "icone-16" %}<span class="oculto">Atualizar</span></a>
+  </div>
+  <p class="apoio">O cartão é digitado no site do banco; os dados dele não passam pelo Gestão de Shows. {{ texto_reservado|default:"Os ingressos continuam reservados até o horário acima." }} Depois disso, o link é cancelado.</p>
+  {% if simular %}
+  <form method="post" action="{{ url_pagamento }}" class="simulacao">{% csrf_token %}
+    <p class="apoio">Ambiente de desenvolvimento: o banco é simulado.</p>
+    <button class="botao-secundario" name="acao" value="simular">Simular pagamento</button>
+  </form>
+  {% endif %}
+</div>

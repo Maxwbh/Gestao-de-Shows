@@ -1,0 +1,38 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Locais — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Locais</h1>
+  <a class="botao" href="{% url 'cadastros:novo_local' %}">Novo local</a>
+</div>
+<p class="apoio">Endereço, fuso e capacidade máxima ficam aqui. No evento, você só escolhe o local e informa o limite de venda por sessão.</p>
+{% include "painel/_busca_cadastro.html" with rotulo="Buscar local" dica="Nome ou cidade" destino="cadastros:locais" padrao="ativos" %}
+{% if locais %}
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Local</th><th>Cidade/UF</th><th>Capacidade máxima</th><th>Eventos</th><th>Situação</th><th>Ações</th></tr></thead>
+  <tbody>
+  {% for lc in locais %}
+    <tr>
+      <td>{{ lc.nome }}<br><small class="apoio">{{ lc.logradouro }}{% if lc.numero %}, {{ lc.numero }}{% endif %}{% if lc.bairro %} · {{ lc.bairro }}{% endif %}</small>
+        {% if not lc.cep %}<br><small class="apoio">Cadastro rápido: complete o CEP</small>{% endif %}</td>
+      <td>{{ lc.cidade }}/{{ lc.uf }}</td>
+      <td>{{ lc.capacidade_maxima }} lugares</td>
+      <td>{{ lc.n_eventos }}</td>
+      <td><span class="selo {% if lc.ativo %}selo-publicado{% endif %}">{% if lc.ativo %}Ativo{% else %}Inativo{% endif %}</span></td>
+      <td><a class="botao-secundario" href="{% url 'cadastros:local' lc.pk %}">Editar<span class="oculto"> {{ lc.nome }}</span></a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% elif q %}
+<p>Nenhum local encontrado para “{{ q }}”. Confira a busca e a situação selecionada.</p>
+{% elif situacao == "inativos" %}
+<p>Nenhum local inativo.</p>
+{% elif situacao == "ativos" %}
+<p>Nenhum local ativo. <a href="?situacao=todos">Ver todos antes de cadastrar</a></p>
+{% else %}
+<p>Nenhum local cadastrado. Use <strong>Novo local</strong> para começar.</p>
+{% endif %}
+{% endblock %}

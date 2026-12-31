@@ -1,0 +1,11 @@
+{% load icones %}{# + Cupom de um ingresso numa janela (popover), no carrinho e no Pagamento. Recebe: pk, entrada. #}
+<button type="button" class="link cupom-do-item" popovertarget="cupom-item-{{ pk }}">{% icone "plus" "icone-14" %}Cupom<span class="oculto"> neste ingresso</span></button>
+<div class="janela-cupom" id="cupom-item-{{ pk }}" popover role="dialog" aria-labelledby="cupom-item-{{ pk }}-titulo">
+  <p class="janela-cupom-titulo" id="cupom-item-{{ pk }}-titulo">{% icone "tag" "icone-16" %}Cupom para {{ entrada.selo }}</p>
+  <form method="post" class="cupom-campo">{% csrf_token %}
+    <label for="codigo-{{ pk }}" class="oculto">Código do cupom para este ingresso</label>
+    <input id="codigo-{{ pk }}" name="codigo-{{ pk }}" autocomplete="off" placeholder="Código" autofocus>
+    <button class="botao-secundario com-icone" name="acao" value="cupom-no-{{ pk }}" aria-label="Aplicar neste ingresso">{% icone "check" "icone-16" %}Aplicar</button>
+  </form>
+  <button type="button" class="botao-icone janela-cupom-fechar" popovertarget="cupom-item-{{ pk }}" popovertargetaction="hide" title="Fechar">{% icone "x" "icone-16" %}<span class="oculto">Fechar</span></button>
+</div>

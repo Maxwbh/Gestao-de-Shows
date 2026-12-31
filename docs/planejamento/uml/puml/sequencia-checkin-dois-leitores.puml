@@ -1,0 +1,33 @@
+@startuml sequencia-checkin-dois-leitores
+!include estilo.iuml
+title Sequência — Check-in do mesmo QR em dois leitores ao mesmo tempo (HU-070)
+autonumber
+
+actor "Operador A" as A
+actor "Operador B" as B
+participant "Leitor A" as LA
+participant "Leitor B" as LB
+participant "Portaria" as Port
+database "PostgreSQL" as DB
+
+A -> LA : lê o QR
+B -> LB : lê o mesmo QR
+par
+  LA -> Port : registrar(token, sessão, chave_leitura A)
+  Port -> DB : INSERT Entrada(ingresso) \n(OneToOne: 1 entrada por ingresso)
+  DB --> Port : ok
+  Port -> DB : Ingresso(usado)
+  Port --> LA : VERDE "Entrada liberada"\n(+ alerta se Meia, HU-074)
+else
+  LB -> Port : registrar(token, sessão, chave_leitura B)
+  Port -> DB : INSERT Entrada(ingresso)
+  DB --> Port : violação de unicidade
+  Port -> DB : Ocorrencia(ja_utilizado)
+  Port --> LB : VERMELHO "Já utilizado às 16:02,\nLeitor A"
+end
+
+note over LA, Port
+  Repetir a mesma leitura (mesma chave_leitura)
+  devolve a mesma resposta, sem duplicar.
+end note
+@enduml

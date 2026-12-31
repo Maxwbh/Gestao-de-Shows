@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static icones %}
+{% block titulo %}Meus ingressos — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{# Carteira de ingressos (revisão do usuário, 30/12/2026): abrir o ingresso em um toque e pouca rolagem. #}
+<div class="carteira">
+<h1>Meus ingressos</h1>
+{% if confirmar_email %}
+<div class="aviso aviso-warning confirmar-para-ver" role="status">
+  <p>Há ingressos em seu nome comprados por outra pessoa. Confirme seu e-mail para ver os ingressos em seu nome.</p>
+  <form method="post" action="{% url 'reenviar_confirmacao' %}">{% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'pedidos:meus_ingressos' %}">
+    <button class="botao-secundario">Reenviar o link de confirmação</button>
+  </form>
+</div>
+{% endif %}
+
+<nav class="carteira-abas" aria-label="Ingressos">
+  <a href="{% url 'pedidos:meus_ingressos' %}"{% if aba == "proximos" %} aria-current="page"{% endif %}>Próximos <span class="contagem">{{ n_proximos }}</span></a>
+  <a href="{% url 'pedidos:meus_ingressos' %}?aba=historico"{% if aba == "historico" %} aria-current="page"{% endif %}>Histórico{% if n_historico %} <span class="contagem">{{ n_historico }}</span>{% endif %}</a>
+  <a href="{% url 'pedidos:meus_ingressos' %}?aba=cancelados"{% if aba == "cancelados" %} aria-current="page"{% endif %}>Cancelados{% if n_cancelados %} <span class="contagem">{{ n_cancelados }}</span>{% endif %}</a>
+</nav>
+
+{% if aba == "proximos" %}
+{% for p, linhas in andamento %}
+<section class="cartao pedido-andamento" aria-labelledby="p{{ p.numero }}">
+  <div class="linha-titulo">
+    <h2 id="p{{ p.numero }}">Pedido #{{ p.numero }}</h2>
+    <span class="selo">{% if p.situacao == "aguardando" %}Aguardando pagamento{% else %}Reservado{% endif %}</span>
+  </div>
+  <p class="apoio">{% for i in linhas %}{% ifchanged i.sessao_id %}{% if not forloop.first %} · {% endif %}{{ i.sessao.evento.nome }}, {{ i.sessao.inicio|date:"d/m/Y H:i" }}{% endifchanged %}{% endfor %} · {{ linhas|length }} ingresso{{ linhas|length|pluralize }}</p>
+  {% if p.situacao == "aguardando" %}
+    {% if p.meio_pagamento == "cartao" %}<p>Pague no cartão até {{ p.pagamento_expira_em|time:"H:i" }}. <a class="botao" href="{% url 'pedidos:pagamento' p.numero %}">Ver o pagamento</a></p>{% else %}<p>Pague o Pix até {{ p.pagamento_expira_em|time:"H:i" }}. <a class="botao" href="{% url 'pedidos:pagamento' p.numero %}">Ver o Pix</a></p>{% endif %}
+  {% else %}
+    <p>Finalize até {{ p.reserva_expira_em|time:"H:i" }}. <a class="botao" href="{% url 'pedidos:participantes' p.numero %}">Continuar o pedido</a></p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endif %}
+
+{% for g in sessoes %}{% include "pedidos/_sessao_ingressos.html" with aberta=forloop.first %}
+{% empty %}
+<section class="cartao carteira-vazia estado-vazio">
+  {% if aba == "proximos" %}{% icone "ticket" "icone-40" %}<p>Você não tem ingressos para as próximas sessões.</p><p><a class="botao" href="{% url 'inicio' %}">Ver eventos</a></p>
+  {% elif aba == "historico" %}{% icone "history" "icone-40" %}<p>Nenhuma sessão passada com ingresso.</p>
+  {% else %}{% icone "circle-x" "icone-40" %}<p>Nenhum ingresso cancelado.</p>{% endif %}
+</section>
+{% endfor %}
+</div>
+<script src="{% static 'carteira.js' %}" defer></script>
+{% endblock %}

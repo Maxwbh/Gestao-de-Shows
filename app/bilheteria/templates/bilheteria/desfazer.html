@@ -1,0 +1,12 @@
+{% extends "bilheteria/base.html" %}
+{% block conteudo %}
+<h1>Desfazer a venda #{{ pedido.numero }}</h1>
+<p>{{ total_txt }}. Os ingressos são cancelados, as entradas desfeitas e os lugares voltam à venda. Devolva o valor à pessoa fora do sistema, se ela já pagou.</p>
+{% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+<form method="post">
+  {% csrf_token %}
+  <div class="campo"><label for="motivo">Motivo *</label><input id="motivo" name="motivo" value="{{ motivo }}" maxlength="300" required></div>
+  <button class="botao botao-perigo">Desfazer venda</button>
+  <a href="{% url 'bilheteria:vender' sessao_id %}">Voltar</a>
+</form>
+{% endblock %}

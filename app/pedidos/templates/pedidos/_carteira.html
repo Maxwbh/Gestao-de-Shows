@@ -1,0 +1,5 @@
+{% load agenda_e_carteira %}{% carteira_botoes ingresso chave as cart %}
+{% if cart.google or cart.apple %}<span class="carteira-botoes">
+  {% if cart.google %}<a class="botao-carteira botao-carteira-google" href="{{ cart.google }}" target="_blank" rel="noopener">Adicionar à Carteira do Google<span class="oculto"> (abre em nova aba)</span></a>{% endif %}
+  {% if cart.apple %}<a class="botao-carteira botao-carteira-apple" href="{{ cart.apple }}">Adicionar à Apple Wallet</a>{% endif %}
+</span>{% endif %}

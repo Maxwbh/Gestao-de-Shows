@@ -1,0 +1,18 @@
+@startuml estados-conta-recebimento
+!include estilo.iuml
+title Estados — Conta de recebimento (HU-007)
+hide empty description
+
+state "Não configurada" as nao_configurada
+state "Configurada, não testada" as nao_testada
+state "Conectada" as conectada
+state "Com erro" as com_erro
+
+[*] --> nao_configurada
+nao_configurada --> nao_testada : salvar banco e token
+nao_testada --> conectada : testar conexão: ok
+nao_testada --> com_erro : testar conexão: falha
+com_erro --> nao_testada : corrigir dados
+conectada --> nao_testada : trocar token ou ambiente
+conectada --> com_erro : falha de credencial\nou certificado vencido
+@enduml

@@ -1,0 +1,196 @@
+{% extends "painel/base.html" %}
+{% load ajuda static %}
+{% block titulo %}Conta de recebimento — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="titulo-com-selo">
+  <h1 class="rotulo-campo">Conta de recebimento {% ajuda "ajuda-conta" "Conta de recebimento" %}Um único banco recebe Pix e cartão. O dinheiro cai direto na conta da produtora, sem repasse.{% endajuda %}</h1>
+  <span class="selo selo-conta-{{ conta.situacao|default:'nao_configurada' }}">{% if conta %}{{ conta.get_situacao_display }}{% else %}Não configurada{% endif %}</span>
+</div>
+
+{# Situação da conexão: sempre visível (MS-UX03). #}
+{% if conta %}
+{# A situação está no selo ao lado do título (R4: sem repetir no resumo). #}
+<dl class="resumo-conta" aria-label="Resumo da conta salva">
+  <div><dt>Ambiente</dt><dd><span class="selo selo-ambiente-{{ conta.ambiente }}">{{ conta.get_ambiente_display }}</span>{% if conta.ambiente == "sandbox" %}<br><small class="apoio">Teste: não recebe dinheiro de verdade</small>{% endif %}</dd></div>
+  <div><dt>Banco</dt><dd>{{ conta.get_banco_display }}</dd></div>
+  <div><dt>Certificado</dt><dd>{% if linha_certificado %}{{ linha_certificado }}{% else %}Validade não informada{% endif %}</dd></div>
+  <div><dt>Último teste</dt><dd>{% if conta.testado_em %}{{ conta.testado_em|date:"d/m/Y H:i" }}{% else %}Nunca testada{% endif %}</dd></div>
+</dl>
+{% endif %}
+{% if orientacao %}<p class="apoio"><strong>Próximo passo:</strong> {{ orientacao }}</p>{% endif %}
+
+{% if not conta or conta.situacao == "nao_configurada" %}
+<p class="aviso aviso-warning">Preencha a conta e as credenciais e salve. Sem a conta conectada, a venda de kits e a de ingressos pagos não abrem.</p>
+{% elif conta.situacao == "nao_testada" %}
+<p class="aviso aviso-warning">Dados salvos, mas a conexão ainda não foi testada. A venda de kits e a de ingressos pagos só abrem depois do teste.</p>
+{% elif conta.situacao == "com_erro" %}
+<p class="aviso aviso-error">Com erro{% if conta.testado_em %} no teste de {{ conta.testado_em|date:"d/m/Y H:i" }}{% endif %}: {{ conta.ultimo_erro }}</p>
+{% endif %}{# Conectada: o selo e o resumo acima já dizem a situação (MS-UX02). #}
+{% if certificado_atencao %}<p class="aviso aviso-warning">{{ linha_certificado }}. Peça um certificado novo ao banco e envie aqui com as credenciais.</p>{% endif %}
+
+{# Teste de conexão: logo abaixo do resumo, sem cartão próprio (R4: página mais curta). #}
+{% if conta.token_cobranca_api %}
+<form method="post" class="teste-conexao" data-avisa-pendente="#form-conta" aria-label="Testar conexão">{% csrf_token %}
+  <p class="aviso aviso-warning" role="alert" hidden data-aviso-pendente>Há alterações não salvas no formulário abaixo. O teste usa os dados salvos: clique em Salvar antes, ou em Testar conexão de novo para testar sem as mudanças.</p>
+  <button class="botao" name="acao" value="testar">Testar conexão</button>
+  {% ajuda "ajuda-teste" "Testar conexão" %}O teste usa os dados <strong>salvos</strong>: cria e cancela um Pix de R$ 0,01 no ambiente {{ conta.get_ambiente_display }}. Repita depois de mudar banco, conta, credenciais ou ambiente, e antes de abrir uma venda se o último teste for antigo.{% endajuda %}
+</form>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" novalidate id="form-conta">
+  {% csrf_token %}
+  <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
+
+  <details class="secao-recolhivel" {% if abrir.banco %}open{% endif %}>
+    <summary><span class="secao-titulo">Dados bancários</span>{% if not abrir.banco %}<span class="apoio">{{ resumos.banco }}</span>{% endif %}</summary>
+    <div class="secao-corpo">
+    <div class="campo">
+      <div class="rotulo-campo"><label for="banco">Banco *</label>{% ajuda "ajuda-banco" "Banco" %}Só bancos com conexão online com o sistema. O mesmo banco e a mesma credencial servem para Pix e cartão.{% endajuda %}</div>
+      <select id="banco" name="banco" data-combobox data-placeholder="Pesquisar banco" aria-describedby="ajuda-banco{% if erros.banco %} banco-erro{% endif %}" {% if erros.banco %}aria-invalid="true"{% endif %}>
+        {% for valor, rotulo in bancos %}<option value="{{ valor }}" {% if dados.banco == valor %}selected{% endif %}{% if valor == "c6" %} data-descricao="Pix e cartão"{% else %} data-descricao="Só Pix"{% endif %}>{{ rotulo }}</option>{% endfor %}
+      </select>
+      {% if erros.banco %}<p class="erro" id="banco-erro">{{ erros.banco }}</p>{% endif %}
+    </div>
+    {% if dados.banco != "c6" %}<p class="aviso">Cartão só disponível no C6: com este banco, o cartão fica desligado.</p>{% endif %}
+    <div class="linha-campos">
+      <div class="campo campo-qtd"><label for="agencia">Agência *</label>
+        <input id="agencia" name="agencia" value="{{ dados.agencia }}" maxlength="10" inputmode="numeric" placeholder="0001" {% if erros.agencia %}aria-invalid="true"{% endif %}>
+        {% if erros.agencia %}<p class="erro">{{ erros.agencia }}</p>{% endif %}</div>
+      <div class="campo campo-curto-texto"><label for="conta">Conta com dígito *</label>
+        <input id="conta" name="conta" value="{{ dados.conta }}" maxlength="20" placeholder="12345-6" {% if erros.conta %}aria-invalid="true"{% endif %}>
+        {% if erros.conta %}<p class="erro">{{ erros.conta }}</p>{% endif %}</div>
+      <div class="campo campo-curto-texto"><div class="rotulo-campo"><label for="convenio">Convênio *</label>{% ajuda "ajuda-convenio" "Convênio" %}Código de cobrança que o banco informa no contrato.{% endajuda %}</div>
+        <input id="convenio" name="convenio" value="{{ dados.convenio }}" maxlength="30" aria-describedby="ajuda-convenio" {% if erros.convenio %}aria-invalid="true"{% endif %}>
+        {% if erros.convenio %}<p class="erro">{{ erros.convenio }}</p>{% endif %}</div>
+    </div>
+    <div class="campo"><div class="rotulo-campo"><label for="chave_pix">Chave Pix *</label>{% ajuda "ajuda-pix" "Chave Pix" %}Do recebedor, com a produtora como titular (ex.: o CNPJ).{% endajuda %}</div>
+      <input id="chave_pix" name="chave_pix" value="{{ dados.chave_pix }}" maxlength="77" spellcheck="false" aria-describedby="ajuda-pix" {% if erros.chave_pix %}aria-invalid="true"{% endif %}>
+      {% if erros.chave_pix %}<p class="erro">{{ erros.chave_pix }}</p>{% endif %}</div>
+    </div>
+  </details>
+
+  <details class="secao-recolhivel" {% if abrir.credenciais %}open{% endif %}>
+    <summary><span class="secao-titulo">Credenciais</span>{% if conta.token_cobranca_api %}<span class="apoio">{{ resumos.credenciais }}{% if conta.certificado_cn %} · certificado {{ conta.certificado_cn }}{% endif %}</span>{% endif %}</summary>
+    <div class="secao-corpo">
+    {% if conta.token_cobranca_api %}
+    <p class="apoio">Deixe em branco para manter as credenciais guardadas; preencha só para trocar (ex.: certificado novo).</p>
+    {% endif %}
+    <div class="grade-2">
+      <div class="campo"><div class="rotulo-campo"><label for="client_id">Client ID{% if not conta.token_cobranca_api %} *{% endif %}</label>{% ajuda "ajuda-credenciais" "Credenciais" %}O banco fornece o client ID, o client secret e o certificado. Eles são enviados uma única vez e trocados por um token: o secret, a chave e o certificado não ficam guardados no Gestão de Shows.{% endajuda %}</div>
+        <input id="client_id" name="client_id" value="{{ dados.client_id }}" autocomplete="off" spellcheck="false" aria-describedby="ajuda-credenciais" {% if erros.client_id %}aria-invalid="true"{% endif %}>
+        {% if erros.client_id %}<p class="erro">{{ erros.client_id }}</p>{% endif %}</div>
+      <div class="campo"><label for="client_secret">Client secret{% if not conta.token_cobranca_api %} *{% endif %}</label>
+        <input id="client_secret" name="client_secret" type="password" autocomplete="new-password" {% if erros.client_secret %}aria-invalid="true"{% endif %}>
+        {% if erros.client_secret %}<p class="erro">{{ erros.client_secret }}</p>{% endif %}</div>
+    </div>
+    <fieldset class="opcoes"><legend class="rotulo-campo">Certificado da aplicação{% if not conta.token_cobranca_api %} *{% endif %} {% ajuda "ajuda-certificado" "Certificado" %}Envie o par .crt + .key ou o arquivo .pfx com a senha, como o banco entregou.{% endajuda %}</legend>
+      <label class="pilula"><input type="radio" name="certificado_tipo" value="pem" {% if dados.certificado_tipo != "pfx" %}checked{% endif %}> Arquivo .crt + .key</label>
+      <label class="pilula"><input type="radio" name="certificado_tipo" value="pfx" {% if dados.certificado_tipo == "pfx" %}checked{% endif %}> Arquivo .pfx + senha</label>
+    </fieldset>
+    <div class="grade-2">
+      <div class="campo" data-certificado="pem"><label for="crt">Arquivo .crt</label><input id="crt" name="crt" type="file" accept=".crt,.pem,.cer"></div>
+      <div class="campo" data-certificado="pem"><label for="key">Arquivo .key</label><input id="key" name="key" type="file" accept=".key,.pem"></div>
+      <div class="campo" data-certificado="pfx"><label for="pfx">Arquivo .pfx</label><input id="pfx" name="pfx" type="file" accept=".pfx,.p12"></div>
+      <div class="campo" data-certificado="pfx"><label for="pfx_senha">Senha do .pfx</label><input id="pfx_senha" name="pfx_senha" type="password" autocomplete="new-password"></div>
+    </div>
+    {% if erros.certificado %}<p class="erro">{{ erros.certificado }}</p>{% endif %}
+    <fieldset class="opcoes"><legend>Ambiente</legend>
+      {% for valor, rotulo in ambientes %}<label class="pilula"><input type="radio" name="ambiente" value="{{ valor }}" {% if dados.ambiente == valor %}checked{% endif %}> {{ rotulo }}</label>{% endfor %}
+    </fieldset>
+    <p class="aviso aviso-warning" data-ambiente-producao {% if dados.ambiente != "producao" %}hidden{% endif %}>Produção: os pagamentos são reais e o dinheiro cai na conta.</p>
+    </div>
+  </details>
+
+  <details class="secao-recolhivel" {% if abrir.meios %}open{% endif %}>
+    <summary><span class="secao-titulo">Meios de pagamento</span>{% if not abrir.meios %}<span class="apoio">{{ resumos.meios }}</span>{% endif %}</summary>
+    <div class="secao-corpo">
+    <div class="grade-2">
+      <fieldset class="opcoes"><legend class="rotulo-campo">Venda de kits {% ajuda "ajuda-meios" "Meios de pagamento" %}Ao menos 1 meio em cada venda. O banco e as parcelas do cartão são os mesmos nas duas.{% endajuda %}</legend>
+        <label class="pilula"><input type="checkbox" name="kits_pix" {% if dados.kits_pix %}checked{% endif %}> Pix</label>
+        <label class="pilula"><input type="checkbox" name="kits_cartao" {% if dados.kits_cartao %}checked{% endif %}> Cartão de crédito</label>
+        <label class="pilula"><input type="checkbox" name="kits_pix_automatico" {% if dados.kits_pix_automatico %}checked{% endif %}> Pix Automático</label>
+        <label class="pilula" aria-disabled="true"><input type="checkbox" disabled> Boleto (em breve)</label>
+        <div class="campo campo-qtd-largo"><div class="rotulo-campo"><label for="pix_automatico_parcelas_max">Pix Automático · parcelas mensais</label>{% ajuda "ajuda-pix-automatico" "Pix Automático" %}Só no C6. A 1ª parcela é paga no QR, que autoriza as próximas no banco do comprador; a última vence pelo menos 7 dias antes da 1ª sessão.{% endajuda %}</div>
+          <select id="pix_automatico_parcelas_max" name="pix_automatico_parcelas_max" aria-describedby="ajuda-pix-automatico" {% if erros.pix_automatico_parcelas_max %}aria-invalid="true"{% endif %}>
+            {% for n in parcelas_pix_automatico %}<option value="{{ n }}" {% if dados.pix_automatico_parcelas_max == n|stringformat:"d" %}selected{% endif %}>até {{ n }}x</option>{% endfor %}</select>
+          {% if erros.pix_automatico_parcelas_max %}<p class="erro">{{ erros.pix_automatico_parcelas_max }}</p>{% endif %}
+          {% if erros.pix_automatico %}<p class="erro">{{ erros.pix_automatico }}</p>{% endif %}</div>
+        {% if erros.meios_kits %}<p class="erro">{{ erros.meios_kits }}</p>{% endif %}
+      </fieldset>
+      <fieldset class="opcoes"><legend>Venda de ingressos</legend>
+        <label class="pilula"><input type="checkbox" name="ingressos_pix" {% if dados.ingressos_pix %}checked{% endif %}> Pix</label>
+        <label class="pilula"><input type="checkbox" name="ingressos_cartao" {% if dados.ingressos_cartao %}checked{% endif %}> Cartão de crédito</label>
+        <label class="pilula" aria-disabled="true"><input type="checkbox" disabled> Boleto (em breve)</label>
+        {% if erros.meios_ingressos %}<p class="erro">{{ erros.meios_ingressos }}</p>{% endif %}
+      </fieldset>
+    </div>
+    {% if erros.meios %}<p class="erro">{{ erros.meios }}</p>{% endif %}
+    </div>
+  </details>
+
+  {# Parcelas e taxas só quando o cartão está ligado em alguma venda (5ª revisão de UX). #}
+  <details class="secao-recolhivel" {% if abrir.cartao %}open{% endif %} data-mostrar-se="kits_cartao=on|ingressos_cartao=on">
+    <summary><span class="secao-titulo">Cartão de crédito</span>{% if not abrir.cartao %}<span class="apoio">{{ resumos.cartao }}</span>{% endif %}</summary>
+    <div class="secao-corpo">
+    <div class="linha-campos">
+      <div class="campo campo-qtd-largo"><div class="rotulo-campo"><label for="cartao_parcelas_max">Parcelas no máximo</label>{% ajuda "ajuda-cartao" "Cartão de crédito" %}O comprador paga num link de pagamento do C6. O cartão não passa pelo Gestão de Shows.{% endajuda %}</div>
+        <select id="cartao_parcelas_max" name="cartao_parcelas_max" aria-describedby="ajuda-cartao" {% if erros.cartao_parcelas_max %}aria-invalid="true"{% endif %}>
+          {% for n in parcelas %}<option value="{{ n }}" {% if dados.cartao_parcelas_max == n|stringformat:"d" %}selected{% endif %}>{{ n }}x</option>{% endfor %}</select>
+        {% if erros.cartao_parcelas_max %}<p class="erro">{{ erros.cartao_parcelas_max }}</p>{% endif %}</div>
+      <div class="campo campo-qtd-largo"><label for="cartao_sem_juros_ate">Sem juros até</label>
+        <select id="cartao_sem_juros_ate" name="cartao_sem_juros_ate" {% if erros.cartao_sem_juros_ate %}aria-invalid="true"{% endif %}>
+          <option value="0" {% if dados.cartao_sem_juros_ate == "0" %}selected{% endif %}>0 · todas com acréscimo</option>
+          {% for n in parcelas %}<option value="{{ n }}" {% if dados.cartao_sem_juros_ate == n|stringformat:"d" %}selected{% endif %}>{{ n }}x</option>{% endfor %}</select>
+        {% if erros.cartao_sem_juros_ate %}<p class="erro">{{ erros.cartao_sem_juros_ate }}</p>{% endif %}</div>
+    </div>
+    {% if situacoes %}<ul class="grade-parcelas" aria-label="Parcelas de 1x a 12x">
+      {% for n, s in situacoes %}<li class="parcela-{% if s == 'sem juros' %}sem-juros{% elif s == '—' %}fora{% else %}com-acrescimo{% endif %}"><strong>{{ n }}x</strong> {{ s }}</li>{% endfor %}
+    </ul>{% endif %}
+    <h3 class="rotulo-campo">Taxas do contrato com o C6 {% ajuda "ajuda-taxas" "Taxas do contrato" %}Copie os valores do seu contrato; os padrões são os "a partir de" publicados pelo banco. Servem só para calcular o acréscimo que o comprador paga nas parcelas com juros.{% endajuda %}</h3>
+    <div class="linha-campos">
+      <div class="campo campo-pct"><label for="cartao_taxa_base">Taxa base (%)</label>
+        <input id="cartao_taxa_base" name="cartao_taxa_base" value="{{ dados.cartao_taxa_base }}" inputmode="decimal" {% if erros.cartao_taxa_base %}aria-invalid="true"{% endif %}>
+        {% if erros.cartao_taxa_base %}<p class="erro">{{ erros.cartao_taxa_base }}</p>{% endif %}</div>
+      <div class="campo campo-pct"><label for="cartao_adicional_por_parcela">Por parcela (%)</label>
+        <input id="cartao_adicional_por_parcela" name="cartao_adicional_por_parcela" value="{{ dados.cartao_adicional_por_parcela }}" inputmode="decimal" {% if erros.cartao_adicional_por_parcela %}aria-invalid="true"{% endif %}>
+        {% if erros.cartao_adicional_por_parcela %}<p class="erro">{{ erros.cartao_adicional_por_parcela }}</p>{% endif %}</div>
+      <div class="campo campo-dinheiro"><label for="cartao_tarifa_por_venda">Tarifa por venda (R$)</label>
+        <input id="cartao_tarifa_por_venda" name="cartao_tarifa_por_venda" value="{{ dados.cartao_tarifa_por_venda }}" inputmode="decimal" {% if erros.cartao_tarifa_por_venda %}aria-invalid="true"{% endif %}>
+        {% if erros.cartao_tarifa_por_venda %}<p class="erro">{{ erros.cartao_tarifa_por_venda }}</p>{% endif %}</div>
+    </div>
+    <label class="pilula"><input type="checkbox" name="cartao_repassar_tarifa" {% if dados.cartao_repassar_tarifa %}checked{% endif %}> Repassar a tarifa ao comprador</label>
+    {% if linhas %}
+    <details class="detalhe-exemplo">
+      <summary>Ver exemplo: ingresso Inteira de R$ {{ exemplo|floatformat:2 }}</summary>
+      <p class="apoio">"Total" é o valor pago pelo comprador. <button class="botao-secundario" name="acao" value="calcular">Recalcular</button></p>
+      <div class="tabela-rolagem" role="region" aria-label="Exemplo de parcelas" tabindex="0"><table class="tabela">
+        <thead><tr><th>Parcelas</th><th>Taxa</th><th>Total</th><th>Parcela</th></tr></thead>
+        <tbody>{% for l in linhas %}<tr><td><strong>{{ l.n }}x</strong></td><td>{{ l.taxa|floatformat:2 }}%</td>
+          <td>R$ {{ l.total|floatformat:2 }} (+{{ l.acrescimo|floatformat:2 }}%)</td>
+          <td>R$ {{ l.parcela|floatformat:2 }}{% if l.ultima != l.parcela %} (última R$ {{ l.ultima|floatformat:2 }}){% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </details>
+    {% elif situacoes %}<p class="apoio">Todas as parcelas sem juros: a produtora absorve a taxa do C6.</p>{% endif %}
+    </div>
+  </details>
+
+  <details class="secao-recolhivel">
+    <summary><span class="secao-titulo">Configurações avançadas</span></summary>
+    <div class="secao-corpo">
+    <div class="campo campo-curto-texto"><div class="rotulo-campo"><label for="carteira">Carteira</label>{% ajuda "ajuda-carteira" "Carteira" %}Usada só no boleto, que ainda não está disponível. Pode ficar em branco.{% endajuda %}</div>
+      <input id="carteira" name="carteira" value="{{ dados.carteira }}" maxlength="10" aria-describedby="ajuda-carteira"></div>
+    </div>
+  </details>
+
+  <section class="cartao-secao">
+    <div class="campo campo-curto-texto"><div class="rotulo-campo"><label for="senha_atual">Sua senha *</label>{% ajuda "ajuda-senha" "Sua senha" %}Cada alteração da conta pede a sua senha de novo e entra na auditoria.{% endajuda %}</div>
+      <input id="senha_atual" name="senha_atual" type="password" autocomplete="current-password" aria-describedby="ajuda-senha" {% if erros.senha_atual %}aria-invalid="true" autofocus{% endif %}>
+      {% if erros.senha_atual %}<p class="erro">{{ erros.senha_atual }}</p>{% endif %}</div>
+  </section>
+  <div class="acoes">
+    <span></span>
+    <button class="botao" name="acao" value="salvar">Salvar</button>
+  </div>
+</form>
+<script src="{% static 'conta_recebimento.js' %}" defer></script>
+{% endblock %}

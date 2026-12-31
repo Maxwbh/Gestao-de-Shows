@@ -1,0 +1,48 @@
+{% extends base %}
+{% load ajuda %}
+{% block titulo %}Perfil e segurança — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="estreito">
+<h1>Perfil e segurança</h1>
+
+<section class="cartao-secao" aria-labelledby="dados-titulo">
+  <h2 id="dados-titulo">Seus dados</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="campo">
+      <label for="nome">Nome *</label>
+      <input id="nome" name="nome" value="{{ nome }}" maxlength="150" autocomplete="name" required {% if erro_nome %}aria-invalid="true" aria-describedby="nome-erro"{% endif %}>
+      {% if erro_nome %}<p class="erro" id="nome-erro">{{ erro_nome }}</p>{% endif %}
+    </div>
+    <dl class="leitura-linhas">
+      <div><dt class="rotulo-campo">E-mail {% ajuda "ajuda-email" "E-mail" %}É o seu login. Para trocar, fale com o administrador da produtora.{% endajuda %}</dt><dd>{{ user.email }}</dd></div>
+      {% if minhas_funcoes %}<div><dt>Funções</dt><dd>{{ minhas_funcoes }}</dd></div>{% endif %}
+    </dl>
+    <div class="acoes"><button class="botao" name="acao" value="dados">Salvar dados</button></div>
+  </form>
+</section>
+
+<section class="cartao-secao" aria-labelledby="senha-titulo">
+  <h2 id="senha-titulo">Senha</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="campo">
+      <label for="id_old_password">Senha atual *</label>
+      <input type="password" name="old_password" id="id_old_password" autocomplete="current-password" required {% if senha.old_password.errors %}aria-invalid="true" aria-describedby="erro-atual"{% endif %}>
+      {% for e in senha.old_password.errors %}<p class="erro" id="erro-atual">{{ e }}</p>{% endfor %}
+    </div>
+    <div class="campo">
+      <div class="rotulo-campo"><label for="id_new_password1">Nova senha *</label>{% ajuda "ajuda-senha" "Nova senha" %}Mínimo de 8 caracteres, diferente do seu nome e do e-mail. Ao trocar, as outras sessões abertas são encerradas.{% endajuda %}</div>
+      <input type="password" name="new_password1" id="id_new_password1" autocomplete="new-password" required aria-describedby="ajuda-senha{% if senha.new_password1.errors %} erro-nova{% endif %}" {% if senha.new_password1.errors %}aria-invalid="true"{% endif %}>
+      {% for e in senha.new_password1.errors %}<p class="erro" id="erro-nova">{{ e }}</p>{% endfor %}
+    </div>
+    <div class="campo">
+      <label for="id_new_password2">Repita a nova senha *</label>
+      <input type="password" name="new_password2" id="id_new_password2" autocomplete="new-password" required {% if senha.new_password2.errors %}aria-invalid="true" aria-describedby="erro-repetir"{% endif %}>
+      {% for e in senha.new_password2.errors %}<p class="erro" id="erro-repetir">{{ e }}</p>{% endfor %}
+    </div>
+    <div class="acoes"><button class="botao" name="acao" value="senha">Alterar senha</button></div>
+  </form>
+</section>
+</div>
+{% endblock %}

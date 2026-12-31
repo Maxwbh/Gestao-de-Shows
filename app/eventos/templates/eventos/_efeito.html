@@ -1,0 +1,5 @@
+<p class="efeito-titulo">{{ efeito.titulo }}:</p>
+<ul class="lista-simples">
+  {% for linha in efeito.linhas %}<li>{{ linha }}</li>{% endfor %}
+</ul>
+<p class="efeito-final"><strong>{{ efeito.final }}</strong></p>

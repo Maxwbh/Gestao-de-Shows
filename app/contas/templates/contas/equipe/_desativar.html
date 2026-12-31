@@ -1,0 +1,10 @@
+<form method="post" action="{% url 'configuracoes:equipe_desativar' membro.pk %}" data-envio-unico>
+  {% csrf_token %}<input type="hidden" name="origem" value="lista">
+  <h2 id="liberar-titulo">Desativar {{ membro.usuario.nome }}?</h2>
+  <p>Acesso hoje: <strong>{{ funcoes }}</strong>.</p>
+  <p class="apoio">O acesso é cortado no próximo clique da pessoa. Perfis, espetáculos e histórico ficam guardados; dá para reativar depois.</p>
+  <div class="acoes">
+    <a class="botao-secundario" href="{{ volta }}" data-fechar-janela>Cancelar</a>
+    <button class="botao botao-perigo">Desativar usuário</button>
+  </div>
+</form>

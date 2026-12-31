@@ -1,0 +1,160 @@
+{% extends "base.html" %}{% load icones %}
+{% load static %}
+{% block titulo %}{% if previa %}Prévia: {% endif %}{{ evento.nome }}{% endblock %}
+{% block topo %}
+{% if previa %}
+{% include "eventos/_faixa_previa.html" %}
+{% else %}{{ block.super }}{% endif %}
+{% endblock %}
+{% block corpo %}
+{% include "_avisos.html" %}
+<div class="pagina-evento{% if celular %} moldura-celular{% endif %}">
+  {% if situacao_evento %}<p class="aviso {% if evento.status == 'cancelado' %}aviso-erro{% else %}aviso-warning{% endif %} aviso-situacao" role="status"><strong>{{ evento.get_status_display }}.</strong> {{ situacao_evento }}</p>{% endif %}
+  {% include "eventos/_galeria.html" %}
+
+  {# Ordem no celular (revisão de UX, 4ª rodada): título e local, depois sessões e preços, depois o resto. #}
+  <div class="pagina-grade">
+    <div class="pagina-cabeca">
+      <p class="evento-sobretitulo">{% if evento.categoria and evento.categoria.nome != "Base" %}{{ evento.categoria.nome }} · {% endif %}{% if sessoes %}{{ sessoes|length }} sess{{ sessoes|length|pluralize:"ão,ões" }}{% else %}Em breve{% endif %}</p>
+      <h1>{{ evento.nome }}</h1>
+      {% if sessoes or locais %}
+      <ul class="evento-pilulas">
+        {% if periodo %}<li>{% icone "calendar" %}{{ periodo }}</li>{% endif %}
+        {% for el in locais %}<li><a href="#local-titulo">{% icone "map-pin" %}{{ el.local.nome }} · {{ el.local.cidade }}/{{ el.local.uf }}<span class="oculto"> — endereço e mapa</span></a></li>{% endfor %}
+      </ul>
+      {% endif %}
+      {# Celular: a ação de compra logo abaixo do título, antes de rolar a página (revisão de UX, lote 4). #}
+      {% if venda_linhas and venda_sessoes %}
+      <p class="atalho-ingressos"><a class="botao" href="#ingressos-titulo">Escolher ingressos</a>
+        <span class="apoio">{% if a_partir == "Gratuito" %}Gratuito{% else %}a partir de {{ a_partir }}{% endif %}</span></p>
+      {% endif %}
+      {% if sessoes %}
+      <ul class="sessoes-linhas">
+        {% for s in sessoes %}<li><span class="sessao-selo" aria-hidden="true"><b>{{ s.selo_dia }}</b>{{ s.selo_mes }}</span>
+          <span class="sessao-texto"><span class="sessao-quando">{{ s.inicio|date:"d/m/Y H:i" }}{% if locais|length > 1 %} · {{ s.evento_local.local.nome }}{% endif %}</span>
+          <span class="sessao-dia apoio">{{ s.dia_semana }}</span>
+          {% if not previa and evento.status != "cancelado" and evento.status != "realizado" %}{% include "pedidos/_agenda.html" with sessao=s %}{% endif %}</span></li>{% endfor %}
+      </ul>
+      {% else %}
+      <p><strong>Data e local a definir</strong><br><span class="apoio">A data e o local serão anunciados em breve.</span></p>
+      {% endif %}
+    </div>
+    <div class="pagina-detalhes">
+      {% if incentivo.classificacao_destaque %}<p><span class="classificacao-destaque">Classificação indicativa: {{ evento.get_classificacao_display }}</span></p>{% else %}<p class="apoio">Classificação: {{ evento.get_classificacao_display }}</p>{% endif %}
+      {% if evento.descricao %}<div class="descricao">{{ evento.descricao|linebreaks }}</div>{% endif %}
+      <p class="apoio">Crianças até 2 anos não pagam: entram no colo do responsável, sem ingresso.</p>
+
+
+    </div>
+
+    <aside class="caixa quadro-ingressos" aria-labelledby="ingressos-titulo">
+      <h2 id="ingressos-titulo">Ingressos</h2>
+      <p class="situacao-vendas">{{ vendas.linhas|join:" · " }}</p>
+      {% if cupom_do_link %}<p class="aviso">Cupom <strong>{{ cupom_do_link }}</strong>: fica preenchido no carrinho; aplique para ver o desconto.</p>{% endif %}
+      {% if acesso_ok %}<p class="aviso" role="status">{{ acesso_ok }}</p>{% endif %}
+      {% if tem_ocultos and vendas.ingressos_abertos %}
+      <details class="codigo-acesso" {% if acesso_erro %}open{% endif %}>
+        <summary>Tenho um código de acesso</summary>
+        <form method="get" class="linha-busca">
+          <label for="acesso" class="oculto">Código de acesso</label>
+          <input type="text" id="acesso" name="acesso" value="{{ acesso_digitado }}" maxlength="40" autocomplete="off" placeholder="Código de pré-venda ou fã-clube" {% if acesso_erro %}aria-invalid="true" aria-describedby="acesso-erro"{% endif %}>
+          <button class="botao-secundario">Liberar</button>
+        </form>
+        {% if acesso_erro %}<p class="erro" id="acesso-erro">{{ acesso_erro }}</p>{% endif %}
+      </details>
+      {% endif %}
+      {% if venda_linhas and venda_sessoes %}
+      <form method="post" action="{% url 'pedidos:adicionar' evento.slug %}" class="quadro-compra">
+        {% csrf_token %}
+        <fieldset class="meios">
+          <legend class="rotulo">1. Sessão</legend>
+          {% for s in venda_sessoes %}
+          <label class="opcao"><input type="radio" name="sessao" value="{{ s.pk }}" {% if forloop.first and s.disponiveis %}checked{% endif %} {% if not s.disponiveis %}disabled{% endif %}>
+            {{ s.inicio|date:"d/m/Y H:i" }}{% if venda_varios_locais %} · {{ s.evento_local.local.nome }}, {{ s.evento_local.local.cidade }}{% endif %} <span class="apoio">· {{ s.situacao }}{% if s.vendas_ate %} · Vendas até {{ s.vendas_ate }}{% endif %}</span></label>
+          {% endfor %}
+        </fieldset>
+        <fieldset class="meios">
+          <legend class="rotulo">2. Quantidade</legend>
+          {% for l in venda_linhas %}
+          <div class="linha-qtd">
+            <label for="{{ l.campo }}">{% if l.com_nome %}{{ l.ingresso.nome }} · {% endif %}{{ l.entrada.nome }}{% if l.exclusivo %} <span class="selo">Exclusivo</span>{% endif %}<br><strong>{% if l.preco %}{{ l.preco_brl }}{% else %}Gratuito{% endif %}</strong></label>
+            <input type="number" id="{{ l.campo }}" name="{{ l.campo }}" min="0" max="{{ l.limite }}" value="0" inputmode="numeric"
+                   data-preco="{{ l.preco|stringformat:'s' }}" data-tipo="{{ l.ingresso.pk }}" data-nome="{{ l.entrada.nome }}">
+          </div>
+          {% endfor %}
+        </fieldset>
+        <p class="apoio">Até {{ venda_linhas.0.limite }} ingressos por pedido. Os lugares só ficam reservados ao continuar, no carrinho.</p>
+        {% if cupom %}<p class="apoio">Cupom de lançamento: {{ cupom.codigo }} — aplique no carrinho.</p>{% endif %}
+        <p class="total-compra" id="total-compra" hidden aria-live="polite" data-parcelas="{{ pagamento.parcelamento }}">
+          Total <strong class="valor">R$ 0,00</strong> <span class="apoio parcelas"></span></p>
+        <button class="botao botao-largo">Adicionar ao carrinho</button>
+      </form>
+      {% include "eventos/_pagamento.html" %}
+      {% else %}
+      <p class="rotulo">1. Sessão</p>
+      <ul class="lista-simples">
+        {% for s in sessoes %}<li>{{ s.inicio|date:"d/m/Y H:i" }}<span class="apoio"> · {% if s.disponiveis %}{{ s.disponiveis }} lugares{% else %}Esgotado{% endif %}{% if s.vendas_ate %} · Vendas até {{ s.vendas_ate }}{% endif %}</span></li>{% empty %}<li class="apoio">Data e local a definir</li>{% endfor %}
+      </ul>
+      <p class="rotulo">2. Inteira ou Meia</p>
+      {% if precos %}
+      <ul class="lista-simples">
+        {% for p in precos %}<li>{{ p.rotulo }} {% if p.com_cupom %}<s>{{ p.preco }}</s> → <strong>{{ p.com_cupom }}</strong>{% else %}{{ p.preco }}{% endif %}</li>{% endfor %}
+      </ul>
+      {% if cupom %}<p class="apoio">Com o cupom {{ cupom.codigo }}</p>{% endif %}
+      {% else %}<p class="apoio">Ingressos em breve.</p>{% endif %}
+      <button class="botao" disabled>Escolher ingressos</button>
+      {% include "eventos/_pagamento.html" %}
+      <p class="apoio">{% if previa %}A prévia não permite compra.{% else %}A compra abre quando as vendas de ingressos começarem.{% endif %}</p>
+      {% endif %}
+    </aside>
+
+    <div class="pagina-mais">
+      {% if politica %}
+      <details class="secao-evento politica-evento" id="politica">
+        <summary>Ver política de cancelamento</summary>
+        <div class="descricao">{{ politica.texto|linebreaks }}</div>
+        <p class="apoio">O aceite desta política é pedido na compra, antes do pagamento.</p>
+      </details>
+      {% endif %}
+
+      {% if locais %}
+      <section class="secao-evento" aria-labelledby="local-titulo">
+        <h2 id="local-titulo">Local</h2>
+        {% for el in locais %}
+        <p><strong>{{ el.local.nome }}</strong><br>{{ el.endereco }}</p>
+        <p><a class="botao-secundario" href="{{ el.mapa }}" target="_blank" rel="noopener">Ver no mapa<span class="oculto"> (abre em nova aba)</span></a></p>
+        {# Informações para o público do cadastro do local, só as preenchidas (HU-020). #}
+        {% if el.local.tem_rampa or el.local.tem_banheiro_adaptado or el.local.estacionamento or el.local.observacoes %}
+        <dl class="local-info">
+          {% if el.local.tem_rampa or el.local.tem_banheiro_adaptado %}<dt>Acessibilidade</dt><dd>{% if el.local.tem_rampa %}Rampa de acesso{% endif %}{% if el.local.tem_rampa and el.local.tem_banheiro_adaptado %} · {% endif %}{% if el.local.tem_banheiro_adaptado %}Banheiro adaptado{% endif %}</dd>{% endif %}
+          {% if el.local.estacionamento %}<dt>Estacionamento</dt><dd>{{ el.local.estacionamento }}</dd>{% endif %}
+          {% if el.local.observacoes %}<dt>Observações</dt><dd>{{ el.local.observacoes|linebreaksbr }}</dd>{% endif %}
+        </dl>
+        {% endif %}
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      {% if produtora %}
+      <section class="secao-evento" aria-labelledby="produtor-titulo">
+        <h2 id="produtor-titulo">Sobre o produtor</h2>
+        <p><strong>{{ produtora.nome_fantasia }}</strong>{% if produtora.cidade %}<br><span class="apoio">{{ produtora.cidade }}/{{ produtora.uf }}</span>{% endif %}</p>
+        <p>Contato: <a href="mailto:{{ produtora.email_contato }}">{{ produtora.email_contato }}</a>{% if produtora.telefone %} · {{ produtora.telefone }}{% endif %}{% if produtora.site %} · <a href="{{ produtora.site }}" target="_blank" rel="noopener">site<span class="oculto"> (abre em nova aba)</span></a>{% endif %}</p>
+        {% if whatsapp %}<p><a class="botao-secundario botao-whatsapp" href="{{ whatsapp }}" target="_blank" rel="noopener">Fale com a produtora pelo WhatsApp<span class="oculto"> (abre o WhatsApp em nova aba)</span></a></p>
+        <p class="apoio">Dúvidas sobre o evento. Para o seu pedido, tenha o número dele em mãos.</p>{% endif %}
+      </section>
+      {% endif %}
+
+      {% if incentivo %}{% include "incentivo/_divulgacao.html" with d=incentivo %}{% endif %}
+    </div>
+  </div>
+</div>
+{% if venda_linhas and venda_sessoes and not previa %}
+<div class="barra-compra" data-barra-compra hidden>
+  <span><small class="apoio">{% if a_partir == "Gratuito" %}Ingressos{% else %}a partir de{% endif %}</small><strong>{{ a_partir }}</strong></span>
+  <a class="botao" href="#ingressos-titulo">Escolher ingressos</a>
+</div>
+{% endif %}
+<script src="{% static 'pagina.js' %}" defer></script>
+<script src="{% static 'carrossel.js' %}" defer></script>
+{% endblock %}

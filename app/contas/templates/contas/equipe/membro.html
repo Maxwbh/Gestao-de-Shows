@@ -1,0 +1,58 @@
+{% extends "painel/base.html" %}
+{% block titulo %}{{ membro.usuario.nome }} — Usuários — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<nav class="trilha" aria-label="Você está em"><a href="{{ volta }}">Usuários</a> › {{ membro.usuario.nome }}</nav>
+<div class="cabecalho">
+  <h1>{{ membro.usuario.nome }}{% if eu %} <small class="apoio">(você)</small>{% endif %}</h1>
+  <span class="selo selo-equipe-{{ membro.situacao }}">{% if membro.situacao == "ativo" %}Ativo{% else %}Inativo{% endif %}</span>
+</div>
+<p class="apoio">Acesso salvo: {{ resumo_salvo }}</p>
+{% if ultimo_admin %}<p class="aviso aviso-warning">É o único Administrador ativo: o perfil Administrador e a situação não podem mudar até haver outro Administrador.</p>{% endif %}
+{% if sem_vinculo %}<p class="aviso aviso-warning">Sem espetáculo válido na {{ sem_vinculo|join:" e na " }}: a pessoa não atua nesse perfil até você marcar pelo menos um espetáculo e clicar em Salvar alterações.</p>{% endif %}
+{% include "painel/_resumo_erros.html" %}
+<form method="post" novalidate data-form-acesso data-envio-unico>
+  {% csrf_token %}
+  <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
+  <div class="bloco-formulario">
+    <h2 class="titulo-grupo">Dados pessoais</h2>
+    <div class="linha-campos">
+      <div class="campo campo-largo">
+        <span class="rotulo">Nome completo</span>
+        <p class="valor-fixo">{{ membro.usuario.nome }}</p>
+      </div>
+      <div class="campo campo-largo">
+        <span class="rotulo">E-mail</span>
+        <p class="valor-fixo">{{ membro.usuario.email }}</p>
+      </div>
+    </div>
+    <div class="linha-campos">
+      {% include "contas/equipe/_telefone.html" %}
+      {% include "contas/equipe/_situacao.html" %}
+    </div>
+    {% include "contas/equipe/_acesso.html" %}
+  </div>
+  <div class="acoes">
+    <a class="botao-secundario" href="{{ volta }}">Cancelar</a>
+    <button class="botao" name="acao" value="salvar">Salvar alterações</button>
+  </div>
+</form>
+<section class="cartao-secao" id="historico" tabindex="-1" aria-labelledby="historico-titulo">
+  <h2 id="historico-titulo">Histórico</h2>
+  <p class="apoio">Na equipe desde {{ membro.criado_em|date:"d/m/Y" }} · Último acesso {% if membro.ultimo_acesso_em %}{{ membro.ultimo_acesso_em|date:"d/m/Y H:i" }}{% else %}ainda sem acesso{% endif %}{% if membro.suspenso_em %} · Inativo desde {{ membro.suspenso_em|date:"d/m/Y H:i" }}{% endif %}</p>
+  {% if historico %}
+  <ul class="lista-historico">
+    {% for r, rotulo in historico %}
+    <li><strong>{{ rotulo }}</strong> <span class="apoio">{{ r.em|date:"d/m/Y H:i" }}{% if r.usuario %} · {{ r.usuario.nome }}{% endif %}</span>
+      {% if r.depois.concedidas %}<br><small>Concedido: {% for p, e in r.depois.concedidas %}{{ e }} ({{ p|capfirst }}){% if not forloop.last %}, {% endif %}{% endfor %}</small>{% endif %}
+      {% if r.depois.revogadas %}<br><small>Revogado: {% for p, e in r.depois.revogadas %}{{ e }} ({{ p|capfirst }}){% if not forloop.last %}, {% endif %}{% endfor %}</small>{% endif %}
+      {% if r.depois.evento %}<br><small>{{ r.depois.evento }} ({{ r.depois.perfil|capfirst }})</small>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post">{% csrf_token %}
+    <p class="apoio">{% if nunca_entrou %}A pessoa ainda não entrou. Você pode mandar de novo o link para criar a senha (vale 7 dias).{% else %}Manda um link para a pessoa criar uma senha nova.{% endif %}</p>
+    <button class="botao-secundario" name="acao" value="redefinir_senha">{% if nunca_entrou %}Enviar link de primeiro acesso{% else %}Redefinir senha{% endif %}</button>
+  </form>
+</section>
+{% endblock %}

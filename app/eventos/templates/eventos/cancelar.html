@@ -1,0 +1,32 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Cancelar evento — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="situacao" %}
+
+<form method="post" class="formulario cartao-secao formulario-estreito confirmacao-perigo" novalidate>
+  {% csrf_token %}
+  <h2>Cancelar evento</h2>
+  <p>Ao cancelar:</p>
+  <ul class="lista-cancelamento">
+    <li>Vendas de ingressos, kits e cupons ficam bloqueadas na hora{% if previa.reservas %}; {{ previa.reservas }} reserva{{ previa.reservas|pluralize }} em aberto {{ previa.reservas|pluralize:"é,são" }} cancelada{{ previa.reservas|pluralize }}{% endif %}.</li>
+    <li><strong>{{ previa.pedidos }} pedido{{ previa.pedidos|pluralize }} pago{{ previa.pedidos|pluralize }}</strong> {{ previa.pedidos|pluralize:"é,são" }} reembolsado{{ previa.pedidos|pluralize }} (R$ {{ previa.valor|floatformat:"2g" }}): {{ previa.pix }} por Pix automático, {{ previa.cartao }} de cartão pela fila "Fazer no banco"{% if previa.gratuitos %}, {{ previa.gratuitos }} sem valor{% endif %}.</li>
+    <li>Kits: só os sem uso de cupom são reembolsados ({{ previa.kits_sem_uso }}){% if previa.kits_com_uso %}; {{ previa.kits_com_uso }} kit{{ previa.kits_com_uso|pluralize }} com uso fica{{ previa.kits_com_uso|pluralize:",m" }} sem reembolso automático{% endif %}.</li>
+    <li>{{ previa.contagem.participantes }} participante{{ previa.contagem.participantes|pluralize }} e {{ previa.contagem.titulares }} titular{{ previa.contagem.titulares|pluralize:"es" }} de kit recebem o e-mail "Evento cancelado".</li>
+    <li>Cupons e cortesias só deste evento são cancelados.</li>
+    <li><strong>Não dá para desfazer.</strong></li>
+  </ul>
+  {% if erro %}<p class="aviso aviso-erro" role="alert">{{ erro }}</p>{% endif %}
+  <div class="campo">
+    <label for="motivo">Motivo (vai no e-mail, opcional)</label>
+    <textarea id="motivo" name="motivo" rows="2" maxlength="1000">{{ motivo }}</textarea>
+  </div>
+  <div class="campo">
+    <label for="nome">Para confirmar, digite o nome do evento</label>
+    <input type="text" id="nome" name="nome" value="{{ nome }}" autocomplete="off" placeholder="{{ evento.nome }}" {% if erro %}aria-invalid="true"{% endif %}>
+  </div>
+  <p class="linha-botoes">
+    <button class="botao botao-perigo">Cancelar evento e reembolsar</button>
+    <a class="botao-secundario" href="{% url 'eventos:situacao' evento.pk %}">Voltar</a>
+  </p>
+</form>
+{% endblock %}

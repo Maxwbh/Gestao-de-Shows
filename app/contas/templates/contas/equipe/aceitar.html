@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Link de convite — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="estreito cartao acesso">
+<h1>Link de convite</h1>
+<p class="aviso aviso-error" role="alert">{{ erro }}</p>
+<p class="acoes"><a class="botao" href="{% url 'login' %}">Entrar</a> <a class="botao-secundario" href="{% url 'password_reset' %}">Esqueci minha senha</a></p>
+</div>
+{% endblock %}

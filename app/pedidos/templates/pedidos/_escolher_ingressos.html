@@ -1,0 +1,15 @@
+{# UX-017: a escolha de onde usar o cupom fica junto de Aplicar. Sem tocar, vale o mesmo que "Aplicar a todos". #}
+{# 5ª revisão (HU-165): depois de um código errado, a escolha volta marcada e aberta; os que saíram são avisados. #}
+{% if escolhas|length > 1 %}
+<details class="escolher-ingressos" data-escolher-ingressos{% if escolha_saiu %} open{% endif %}>
+  <summary><span class="apoio" data-cobertura>Vale em {{ escolhas|length }} sem cupom</span> · <span class="escolher-rotulo">Escolher os ingressos</span></summary>
+  {% if escolha_saiu %}<p class="apoio" role="status">{{ escolha_saiu }}</p>{% endif %}
+  <fieldset>
+    <legend class="oculto">Ingressos que recebem o cupom</legend>
+    <input type="hidden" name="escolher" value="1">
+    {% for e in escolhas %}
+    <label class="opcao-ingresso"><input type="checkbox" name="itens" value="{{ e.pk }}"{% if e.marcado %} checked{% endif %}> {{ e.rotulo }}</label>
+    {% endfor %}
+  </fieldset>
+</details>
+{% endif %}

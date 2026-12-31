@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Entrar — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<div class="estreito cartao acesso">
+<h1>{% if da_compra %}Entre para continuar a compra{% else %}Entrar{% endif %}</h1>
+{% include "contas/_compra.html" %}
+{% if motivo == "kit" %}<p class="aviso" role="status">Entre ou crie sua conta de comprador para comprar o kit. Depois de entrar, você volta para o mesmo kit.</p>{% endif %}
+<form method="post" class="formulario">
+  {% csrf_token %}
+  {% for erro in form.non_field_errors %}<p class="aviso aviso-error" role="alert">{{ erro }}</p>{% endfor %}
+  <label for="id_username">E-mail</label>
+  <input type="email" name="username" id="id_username" autocomplete="email" required value="{{ form.username.value|default:'' }}">
+  <label for="id_password">Senha</label>
+  <div class="campo-senha">
+    <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+    {% include "contas/_mostrar_senha.html" with alvo="id_password" %}
+  </div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="botao">{% if da_compra %}Entrar e voltar à compra{% else %}Entrar{% endif %}</button>
+  <a href="{% url 'password_reset' %}{% if next %}?{% if motivo %}motivo={{ motivo|urlencode }}&amp;{% endif %}next={{ next|urlencode }}{% endif %}">Esqueci minha senha</a>
+</form>
+<p class="acesso-rodape">Ainda não tem conta? <a href="{% url 'criar_conta' %}{% if next %}?{% if motivo %}motivo={{ motivo|urlencode }}&amp;{% endif %}next={{ next|urlencode }}{% endif %}">Criar conta</a></p>
+</div>
+<script src="{% static 'senha.js' %}" defer></script>
+{% endblock %}

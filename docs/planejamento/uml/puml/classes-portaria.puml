@@ -1,0 +1,74 @@
+@startuml classes-portaria
+!include estilo.iuml
+title Diagrama de classes — Portaria
+hide empty members
+package "portaria" {
+  class AcessoPortaria {
+    {static} id : Long
+    portao : String
+    valido_ate : DataHora
+    revogado_em : DataHora[0..1]
+    --
+    + revogar()
+    + valido(agora): Boolean
+  }
+  class Leitor {
+    {static} id : Long
+    nome : String
+    identificador_aparelho : String
+  }
+  class Entrada {
+    {static} id : Long
+    origem : EntradaOrigem
+    documento_conferido : Boolean
+    registrada_em : DataHora
+    chave_leitura : String {unique}
+    --
+    + registrar(ingresso, leitor, operador, origem)
+  }
+  enum EntradaOrigem {
+    qr
+    busca
+  }
+  Entrada ..> EntradaOrigem
+  class Ocorrencia {
+    {static} id : Long
+    codigo_lido : String
+    motivo : OcorrenciaMotivo
+    detalhe : String
+    origem : OcorrenciaOrigem
+    ocorrida_em : DataHora
+  }
+  enum OcorrenciaMotivo {
+    outra_sessao
+    outro_evento
+    ja_utilizado
+    cancelado
+    invalido
+    meia_recusada
+    falha_conexao
+  }
+  Ocorrencia ..> OcorrenciaMotivo
+  enum OcorrenciaOrigem {
+    qr
+    busca
+  }
+  Ocorrencia ..> OcorrenciaOrigem
+}
+class Usuario <<contas>> #F4F7FC
+class Evento <<eventos>> #F4F7FC
+class Sessao <<eventos>> #F4F7FC
+class Ingresso <<pedidos>> #F4F7FC
+Evento "1" *-- "*" AcessoPortaria : evento
+AcessoPortaria "*" --> "1" Usuario : usuario
+AcessoPortaria "*" --> "0..1" Usuario : revogado_por
+Evento "1" *-- "*" Leitor : evento
+Entrada "0..1" --> "1" Ingresso : ingresso
+Entrada "*" --> "1" Sessao : sessao
+Entrada "*" --> "1" Leitor : leitor
+Entrada "*" --> "1" Usuario : operador
+Ocorrencia "*" --> "1" Sessao : sessao
+Ocorrencia "*" --> "0..1" Ingresso : ingresso
+Ocorrencia "*" --> "0..1" Leitor : leitor
+Ocorrencia "*" --> "1" Usuario : operador
+@enduml

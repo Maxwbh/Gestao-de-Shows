@@ -1,0 +1,11 @@
+{# Marcas e crédito obrigatórios do evento incentivado (HU-191). #}
+<section class="secao-evento" aria-labelledby="incentivo-titulo">
+  <h2 id="incentivo-titulo">Apoio cultural</h2>
+  {% if d.marcas %}
+  <div class="marcas-incentivo">
+    {% for m in d.marcas %}{% if m.url %}<img src="{{ m.url }}" alt="{{ m.nome }}">{% else %}<strong>{{ m.nome }}</strong>{% endif %}{% endfor %}
+  </div>
+  {% endif %}
+  {% if d.texto %}<p class="credito-incentivo">{{ d.texto }}</p>{% endif %}
+  {% if d.projeto %}<p class="credito-incentivo">Projeto {{ d.projeto }}{% if d.proponente %} · Proponente: {{ d.proponente }}{% endif %}</p>{% endif %}
+</section>

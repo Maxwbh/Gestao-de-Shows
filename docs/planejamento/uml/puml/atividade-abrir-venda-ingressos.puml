@@ -1,0 +1,36 @@
+@startuml atividade-abrir-venda-ingressos
+!include estilo.iuml
+title Atividade — Abrir a venda de ingressos (HU-015, HU-162, HU-181)
+
+start
+if (Modo da janela?) then (manual)
+  :Administrador clica em "Abrir venda";
+else (por data)
+  :Agendador chega ao início da janela;
+endif
+repeat
+  :Conferir os requisitos;
+  note right
+    1. Data e local definidos: ao menos 1 sessão
+       com local e capacidade do evento no local
+       (o evento pode ter sido publicado sem sessão
+       na fase de kits, HU-015)
+    2. Ao menos 1 imagem do evento
+    3. Ao menos 1 ingresso ativo
+    4. Nenhum kit do evento com desconto a definir
+    5. Se houver ingresso pago: conta de recebimento conectada
+  end note
+  backward:Corrigir o requisito\n(cadastrar sessões, adicionar imagem,\ndefinir desconto, testar conta, criar ingresso);
+repeat while (Todos os requisitos ok?) is (não) not (sim)
+:Janela aberta;
+:Registrar primeira abertura e auditoria;
+stop
+
+floating note left
+  Enquanto falta requisito: o cartão mostra
+  "Não pode abrir: ..." com link para corrigir
+  e o botão de abrir fica desativado. No modo
+  por data, o painel avisa o administrador e a
+  venda abre quando o requisito for resolvido.
+end note
+@enduml

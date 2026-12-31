@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Bilheteria{% if evento %} — {{ evento.nome }}{% endif %} — Gestão de Shows{% endblock %}
+{% block topo %}
+<header class="topo topo-portaria">
+  {% include "_marca.html" with destino="bilheteria:lista" area="Bilheteria" %}
+  <nav aria-label="Bilheteria">
+    {% include "_conta.html" with area_atual="bilheteria" %}
+  </nav>
+</header>
+{% endblock %}
+{% block corpo %}
+<div class="portaria bilheteria">
+  {% include "_avisos.html" %}
+  {% block conteudo %}{% endblock %}
+</div>
+{% endblock %}

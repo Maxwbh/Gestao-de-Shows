@@ -1,0 +1,12 @@
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th scope="col">Cota</th><th scope="col">Regra</th><th scope="col" class="num">Meta</th><th scope="col" class="num">Realizado</th><th scope="col">Situação</th></tr></thead>
+  <tbody>
+  {% for x in p.cotas %}
+    <tr><td>{{ x.nome }}</td><td>{{ x.regra_txt }}</td><td class="num">{% if x.limite == "minimo" %}≥ {% else %}≤ {% endif %}{{ x.meta }}</td><td class="num">{{ x.realizado }}</td>
+      <td>{% if x.ok %}<span class="selo selo-publicado">Ok</span>{% else %}<span class="selo selo-alerta">Fora da regra</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5">A regra não tem cotas.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

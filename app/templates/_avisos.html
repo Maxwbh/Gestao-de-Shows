@@ -1,0 +1,6 @@
+{% load icones %}{% comment %}Mensagens do sistema (messages) como avisos flutuantes: modelo do gestao-contrato. Comportamento em static/avisos.js.{% endcomment %}{% if messages %}
+<div class="avisos-flutuantes">
+  {% for m in messages %}<div class="aviso aviso-{{ m.tags }} aviso-flutuante" role="{% if m.level >= 30 %}alert{% else %}status{% endif %}"><p>{{ m }}</p><button type="button" class="aviso-fechar" data-fechar-aviso aria-label="Fechar aviso" title="Fechar" hidden>{% icone "x" %}</button></div>
+  {% endfor %}
+</div>
+{% endif %}

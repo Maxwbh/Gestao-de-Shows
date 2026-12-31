@@ -1,0 +1,23 @@
+<form method="get" class="filtros-participantes" role="search">
+  <div class="campo campo-busca">
+    <label for="q">{{ rotulo }}</label>
+    <small id="busca-ajuda" class="apoio">{{ dica }}</small>
+    <input type="search" id="q" name="q" value="{{ q }}" aria-describedby="busca-ajuda"{% if foco_busca %} autofocus{% endif %}>
+  </div>
+  {% if situacoes %}
+  <div class="campo">
+    <label for="situacao">Situação</label>
+    <select id="situacao" name="situacao">
+      {% for valor, nome in situacoes %}
+      <option value="{{ valor }}" {% if valor == situacao %}selected{% endif %}>{{ nome }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <div class="campo-botoes">
+    <button class="botao-secundario">Buscar</button>
+    {% if q or situacoes and situacao != padrao %}
+    <a href="{% url destino %}">Limpar filtros</a>
+    {% endif %}
+  </div>
+</form>

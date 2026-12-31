@@ -1,0 +1,17 @@
+{% extends "bilheteria/base.html" %}
+{% block conteudo %}
+<h1>Bilheteria</h1>
+{% if sessoes %}
+<p class="apoio">Escolha a sessão para vender. O ingresso vendido aqui já sai com a entrada feita.</p>
+<ul class="portaria-lista">
+  {% for s in sessoes %}
+  <li><a class="botao-secundario bilheteria-sessao" href="{% url 'bilheteria:vender' s.pk %}">
+    <strong>{{ s.evento_local.evento.nome }}</strong>
+    <span>{{ s.inicio|date:"d/m/Y H:i" }} · {{ s.evento_local.local.nome }} · {{ s.livres }} lugar{{ s.livres|pluralize:"es" }} livre{{ s.livres|pluralize }}</span>
+  </a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="aviso aviso-warning">Nenhuma sessão à venda agora. Fale com o responsável.</p>
+{% endif %}
+{% endblock %}

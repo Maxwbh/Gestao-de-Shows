@@ -1,0 +1,50 @@
+{% extends "painel/base.html" %}
+{% block titulo %}Adiar evento — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% block conteudo %}
+{% include "eventos/_painel_topo.html" with aba="situacao" %}
+
+<form method="post" class="formulario cartao-secao formulario-estreito" novalidate>
+  {% csrf_token %}
+  <h2>Adiar evento</h2>
+  <p class="apoio">Ingressos e cupons de kit continuam valendo para a nova data. Ninguém é remanejado nem reembolsado automaticamente.</p>
+  {% if erros.geral %}<p class="aviso aviso-erro" role="alert">{{ erros.geral }}</p>{% endif %}
+
+  {% for li in linhas %}
+  <div class="campo">
+    <label for="{{ li.campo }}">Nova data e hora · {{ li.sessao.local.nome }}</label>
+    <input type="text" inputmode="numeric" data-mascara="data-hora" placeholder="dd/mm/aaaa hh:mm" maxlength="16" autocomplete="off"
+           id="{{ li.campo }}" name="{{ li.campo }}" value="{{ li.valor }}" {% if li.erro %}aria-invalid="true" aria-describedby="{{ li.campo }}-erro"{% endif %}>
+    {% if li.erro %}<p class="erro" id="{{ li.campo }}-erro">{{ li.erro }}</p>{% else %}<p class="apoio">Data atual: {{ li.sessao.inicio|date:"d/m/Y H:i" }}</p>{% endif %}
+  </div>
+  {% endfor %}
+
+  <div class="campo">
+    <label for="motivo">Motivo (vai no e-mail)</label>
+    <textarea id="motivo" name="motivo" rows="3" maxlength="1000" {% if erros.motivo %}aria-invalid="true" aria-describedby="motivo-erro"{% endif %}>{{ leitura.motivo }}</textarea>
+    {% if erros.motivo %}<p class="erro" id="motivo-erro">{{ erros.motivo }}</p>{% endif %}
+  </div>
+  <div class="campo">
+    <label for="prazo">Prazo para pedir reembolso</label>
+    <select id="prazo" name="prazo">
+      {% for p in prazos %}<option value="{{ p }}" {% if p == leitura.prazo %}selected{% endif %}>{{ p }} dias</option>{% endfor %}
+    </select>
+    {% if valido %}<p class="apoio">Até {{ valido.reembolso_ate|date:"d/m/Y" }}. Até lá, o reembolso integral é feito na hora.</p>{% endif %}
+  </div>
+  <label class="opcao"><input type="checkbox" name="estender" value="1" {% if leitura.estender %}checked{% endif %}> Estender validades de cupons e kits que vencem antes da nova data</label>
+
+  <div class="aviso aviso-warning" role="status">
+    <p><strong>{{ contagem.participantes }} participante{{ contagem.participantes|pluralize }}</strong> em {{ contagem.pedidos }} pedido{{ contagem.pedidos|pluralize }} e <strong>{{ contagem.titulares }} titular{{ contagem.titulares|pluralize:"es" }} de kit</strong> recebem o e-mail "Evento adiado" com a nova data e o link do reembolso ({{ contagem.emails }} e-mail{{ contagem.emails|pluralize }}).</p>
+    {% if mudancas %}<ul>{% for m in mudancas %}<li>{{ m.sessao.local.nome }}: {{ m.antes }} → <strong>{{ m.depois }}</strong></li>{% endfor %}</ul>{% endif %}
+  </div>
+
+  <p class="linha-botoes">
+    {% if valido %}
+    <button class="botao" name="confirmar" value="1">Adiar e avisar</button>
+    <button class="botao-secundario" name="revisar" value="1">Revisar de novo</button>
+    {% else %}
+    <button class="botao" name="revisar" value="1">Revisar quem será avisado</button>
+    {% endif %}
+    <a class="botao-secundario" href="{% url 'eventos:situacao' evento.pk %}">Voltar</a>
+  </p>
+</form>
+{% endblock %}

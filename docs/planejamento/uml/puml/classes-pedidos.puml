@@ -1,0 +1,253 @@
+@startuml classes-pedidos
+!include estilo.iuml
+title Diagrama de classes — Pedidos, pagamentos e reembolsos
+hide empty members
+package "pedidos" {
+  class Carrinho {
+    {static} id : Long
+    chave_sessao : String
+    --
+    + adicionar(sessao, tipo, entrada)
+    + aplicarCupom(item, codigo)
+    + conferirDisponibilidade()
+  }
+  class ItemCarrinho {
+    {static} id : Long
+    codigo_cupom : String
+  }
+  class Pedido {
+    {static} id : Long
+    numero : Long {unique}
+    tipo : PedidoTipo
+    origem : PedidoOrigem
+    situacao : PedidoSituacao
+    reserva_expira_em : DataHora
+    pagamento_expira_em : DataHora[0..1]
+    subtotal : Dinheiro
+    desconto : Dinheiro
+    total : Dinheiro
+    meio_pagamento : String
+    regras_kit_aceitas_em : DataHora[0..1]
+    confirmado_em : DataHora[0..1]
+    cancelado_em : DataHora[0..1]
+    chave_idempotencia : String[0..1] {unique}
+    --
+    + iniciarPagamento(expiraEm): Boolean
+    + confirmarPagamento(): Boolean
+    + confirmarGratuito(): Boolean
+    + expirar(agora): Boolean
+    + registrarPagoAposExpirar(): Boolean
+    + solicitarReembolso(itens)
+  }
+  enum PedidoTipo {
+    ingressos
+    kits
+  }
+  Pedido ..> PedidoTipo
+  enum PedidoOrigem {
+    online
+    sem_cobranca
+  }
+  Pedido ..> PedidoOrigem
+  enum PedidoSituacao {
+    reservado
+    aguardando
+    confirmado
+    expirado
+    cancelado
+    reembolsado
+    parcial
+    pago_apos_expirar
+  }
+  Pedido ..> PedidoSituacao
+  class AceitePolitica {
+    {static} id : Long
+    aceito_em : DataHora
+    ip : IP[0..1]
+  }
+  class ItemPedido {
+    {static} id : Long
+    tipo : ItemPedidoTipo
+    situacao : ItemPedidoSituacao
+    conta_no_maximo_meias : Boolean
+    participante_nome : String
+    participante_email : Email
+    preco_unitario : Dinheiro
+    desconto : Dinheiro
+    valor_final : Dinheiro
+    --
+    + cancelar()
+  }
+  enum ItemPedidoTipo {
+    ingresso
+    kit
+  }
+  ItemPedido ..> ItemPedidoTipo
+  enum ItemPedidoSituacao {
+    ativo
+    cancelado
+    reembolsado
+  }
+  ItemPedido ..> ItemPedidoSituacao
+  class Ingresso {
+    {static} id : Long
+    codigo_curto : String {unique}
+    qr_token : String {unique}
+    participante_nome : String
+    participante_email : Email
+    eh_meia : Boolean
+    situacao : IngressoSituacao
+    emitido_em : DataHora[0..1]
+    pdf : Arquivo
+    tentativas_emissao : Integer
+    erro_emissao : Texto
+    cancelado_em : DataHora[0..1]
+    --
+    + emitir()
+    + reprocessar()
+    + validarQr(token): Boolean
+  }
+  enum IngressoSituacao {
+    emitindo
+    disponivel
+    usado
+    cancelado
+    falha
+  }
+  Ingresso ..> IngressoSituacao
+}
+package "pagamentos" {
+  class Cobranca {
+    {static} id : Long
+    meio : CobrancaMeio
+    valor : Dinheiro
+    parcelas : Integer
+    acrescimo : Dinheiro
+    valor_cobrado : Dinheiro
+    id_externo : String {unique}
+    pix_copia_e_cola : Texto
+    link_pagamento : URL
+    linha_digitavel : String
+    expira_em : DataHora
+    situacao : CobrancaSituacao
+    tentativas : Integer
+    erro : Texto
+    pago_em : DataHora[0..1]
+    valor_pago : Dinheiro[0..1]
+    --
+    + gerarPix(pedido): Cobranca
+    + criarNaCobrancaApi(txid)
+    + cancelar()
+  }
+  enum CobrancaMeio {
+    pix
+    cartao
+    boleto
+  }
+  Cobranca ..> CobrancaMeio
+  enum CobrancaSituacao {
+    criando
+    criada
+    paga
+    expirada
+    cancelada
+    falhou
+  }
+  Cobranca ..> CobrancaSituacao
+  class AvisoPagamento {
+    {static} id : Long
+    chave_evento : String {unique}
+    tipo : String
+    payload : JSON
+    assinatura_valida : Boolean
+    recebido_em : DataHora
+    processado_em : DataHora[0..1]
+    resultado : AvisoPagamentoResultado
+    detalhe : Texto
+    --
+    + processar(chaveEvento, txid, valor): Resultado
+  }
+  enum AvisoPagamentoResultado {
+    pendente
+    processado
+    duplicado
+    divergente
+    apos_expirar
+    assinatura_invalida
+  }
+  AvisoPagamento ..> AvisoPagamentoResultado
+}
+package "financeiro" {
+  class Reembolso {
+    {static} id : Long
+    origem : ReembolsoOrigem
+    situacao : ReembolsoSituacao
+    total : Boolean
+    valor : Dinheiro
+    dentro_do_arrependimento : Boolean
+    decidido_em : DataHora[0..1]
+    motivo_recusa : Texto
+    id_externo : String
+    comprovante : Arquivo
+    concluido_em : DataHora[0..1]
+    erro : Texto
+    --
+    + aprovar()
+    + recusar(motivo)
+    + processar()
+    + concluirNoBanco(comprovante)
+  }
+  enum ReembolsoOrigem {
+    comprador
+    adiamento
+    cancelamento
+    manual
+    pago_apos_expirar
+  }
+  Reembolso ..> ReembolsoOrigem
+  enum ReembolsoSituacao {
+    solicitado
+    aprovado
+    processando
+    fazer_no_banco
+    concluido
+    recusado
+    falhou
+  }
+  Reembolso ..> ReembolsoSituacao
+  class ItemReembolso {
+    {static} id : Long
+    valor : Dinheiro
+    uso_cupom_devolvido : Boolean
+  }
+}
+class TipoEntrada <<cadastros>> #F4F7FC
+class VersaoTextoLegal <<cadastros>> #F4F7FC
+class Usuario <<contas>> #F4F7FC
+class Sessao <<eventos>> #F4F7FC
+class TipoIngresso <<ingressos>> #F4F7FC
+class Kit <<kits>> #F4F7FC
+Usuario "0..1" *-- "*" Carrinho : usuario
+Carrinho "1" *-- "*" ItemCarrinho : carrinho
+Sessao "1" *-- "*" ItemCarrinho : sessao
+TipoIngresso "1" *-- "*" ItemCarrinho : tipo_ingresso
+ItemCarrinho "*" --> "1" TipoEntrada : tipo_entrada
+Pedido "*" --> "1" Usuario : comprador
+Pedido "*" --> "0..1" Usuario : emitido_por
+Pedido "1" *-- "*" AceitePolitica : pedido
+AceitePolitica "*" --> "1" VersaoTextoLegal : versao
+Pedido "1" *-- "*" ItemPedido : pedido
+ItemPedido "*" --> "0..1" Sessao : sessao
+ItemPedido "*" --> "0..1" TipoIngresso : tipo_ingresso
+ItemPedido "*" --> "0..1" TipoEntrada : tipo_entrada
+ItemPedido "*" --> "0..1" Kit : kit
+Ingresso "0..1" --> "1" ItemPedido : item
+Ingresso "*" --> "1" Sessao : sessao
+Cobranca "*" --> "1" Pedido : pedido
+AvisoPagamento "*" --> "0..1" Cobranca : cobranca
+Reembolso "*" --> "1" Pedido : pedido
+Reembolso "*" --> "0..1" Usuario : solicitado_por
+Reembolso "*" --> "0..1" Usuario : decidido_por
+Reembolso "1" *-- "*" ItemReembolso : reembolso
+ItemReembolso "*" --> "1" ItemPedido : item
+@enduml

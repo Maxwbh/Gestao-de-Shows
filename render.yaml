@@ -1,0 +1,96 @@
+# Homologação no Render (plano grátis) com o Postgres e o Storage de um projeto próprio no Supabase.
+# Guia: deploy/render.md. Produção continua na VPS (deploy/README.md).
+#
+# Só vale ligado a um Blueprint no Render (New > Blueprint, apontando para este repositório).
+# Variáveis com "sync: false" são preenchidas no painel do Render; nenhum segredo fica neste arquivo.
+
+services:
+  - type: web
+    name: gestao-shows-hml
+    runtime: docker
+    plan: free
+    # Mesma região do projeto Supabase (ex.: Ohio para us-east-2), para o banco responder rápido.
+    region: ohio
+    # Branch que vai para a homologação.
+    branch: planejamento
+    dockerContext: ./app
+    dockerfilePath: ./app/Dockerfile
+    # Migra, confere o bucket e sobe o Celery (worker + beat) ao lado do gunicorn: o plano grátis não tem worker.
+    dockerCommand: ./config/render.sh
+    healthCheckPath: /saude/
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: AMBIENTE
+        value: homologacao
+      - key: SENTRY_AMBIENTE
+        value: homologacao
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      # Fernet (32 bytes em base64 urlsafe): gere como em deploy/README.md; nunca a mesma da produção.
+      - key: DJANGO_CHAVES_CIFRA
+        sync: false
+      # Ex.: gestao-shows-hml.onrender.com (o endereço que o Render mostrar)
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      # Ex.: https://gestao-shows-hml.onrender.com
+      - key: SITE_URL
+        sync: false
+
+      # Supabase (projeto só da homologação): pooler em modo sessão, porta 5432 (IPv4).
+      # Ex.: postgresql://postgres.PROJETO:SENHA@aws-0-us-east-2.pooler.supabase.com:5432/postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      # Chave de serviço (service_role ou sb_secret_...): só o servidor usa; nunca vai para o navegador.
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: gestao-shows
+      # Sem Caddy na frente: o Django serve só as pastas públicas de /media/.
+      - key: MIDIA_PELO_DJANGO
+        value: "1"
+
+      # Fila do Celery no Key Value grátis (sem persistência: tarefas na fila se perdem num reinício).
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: gestao-shows-hml-fila
+          property: connectionString
+
+      # E-mail pela API da Brevo (o plano grátis bloqueia SMTP).
+      - key: BREVO_API_KEY
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+
+      # Cobranca-API no sandbox do banco (homologacao.md, seção 2).
+      - key: COBRANCA_API
+        value: "on"
+      - key: COBRANCA_API_URL
+        sync: false
+      - key: COBRANCA_TENANT_ID
+        sync: false
+      - key: COBRANCA_CHAVE_PIX
+        sync: false
+      - key: COBRANCA_AVISO_SEGREDO
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+
+      # 512 MB de memória no plano grátis: 1 processo web com threads e o Celery num processo só (pool solo).
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: WEB_THREADS
+        value: "4"
+      - key: WEB_TIMEOUT
+        value: "120"
+
+  - type: keyvalue
+    name: gestao-shows-hml-fila
+    plan: free
+    region: ohio
+    # Só a rede interna do Render acessa.
+    ipAllowList: []
+    maxmemoryPolicy: noeviction

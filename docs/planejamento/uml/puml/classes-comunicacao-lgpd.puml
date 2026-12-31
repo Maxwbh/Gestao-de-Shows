@@ -1,0 +1,157 @@
+@startuml classes-comunicacao-lgpd
+!include estilo.iuml
+title Diagrama de classes — Comunicação, auditoria e LGPD
+hide empty members
+package "comunicacao" {
+  class ModeloEmail {
+    {static} id : Long
+    codigo : ModeloEmailCodigo
+    nome : String
+    assunto : String
+    corpo : Texto
+    corpo_padrao : Texto
+    sistema : Boolean
+    ativo : Boolean
+    --
+    + renderizar(variaveis)
+    + restaurarPadrao()
+    + enviarTeste(usuario)
+  }
+  enum ModeloEmailCodigo {
+    confirmacao_pedido
+    aguardando_pagamento
+    pix_expirado
+    boleto_emitido
+    lembrete_evento
+    evento_adiado
+    evento_cancelado
+    reembolso_concluido
+    cupons_kit
+    desconto_kit_definido
+    data_local_definidos
+    venda_ingressos_aberta
+    lembrete_usos_kit
+    cortesia
+    convite_equipe
+    personalizado
+  }
+  ModeloEmail ..> ModeloEmailCodigo
+  class ComunicacaoAgendada {
+    {static} id : Long
+    gatilho : ComunicacaoAgendadaGatilho
+    deslocamento : Integer
+    ativa : Boolean
+  }
+  enum ComunicacaoAgendadaGatilho {
+    apos_compra
+    dias_antes
+    horas_antes
+    apos_evento
+  }
+  ComunicacaoAgendada ..> ComunicacaoAgendadaGatilho
+  class EnvioEmail {
+    {static} id : Long
+    destinatario_email : Email
+    assunto : String
+    situacao : EnvioEmailSituacao
+    tentativas : Integer
+    erro : Texto
+    enviado_em : DataHora[0..1]
+    chave_idempotencia : String {unique}
+    --
+    + reenviar()
+  }
+  enum EnvioEmailSituacao {
+    pendente
+    enviado
+    falhou
+  }
+  EnvioEmail ..> EnvioEmailSituacao
+}
+package "privacidade" {
+  class RegistroAuditoria {
+    {static} id : Long
+    em : DataHora
+    acao : String
+    objeto_tipo : String
+    objeto_id : String
+    antes : JSON[0..1]
+    depois : JSON[0..1]
+    motivo : Texto
+    ip : IP[0..1]
+  }
+  class Consentimento {
+    {static} id : Long
+    tipo : ConsentimentoTipo
+    concedido : Boolean
+    em : DataHora
+    ip : IP[0..1]
+  }
+  enum ConsentimentoTipo {
+    termos
+    privacidade
+    marketing_email
+  }
+  Consentimento ..> ConsentimentoTipo
+  class SolicitacaoPrivacidade {
+    {static} id : Long
+    protocolo : String {unique}
+    tipo : SolicitacaoPrivacidadeTipo
+    solicitante_nome : String
+    solicitante_email : Email
+    situacao : SolicitacaoPrivacidadeSituacao
+    identidade_confirmada_em : DataHora[0..1]
+    executar_apos : DataHora[0..1]
+    arquivo_exportacao : Arquivo
+    link_expira_em : DataHora[0..1]
+    resultado : Texto
+    retencao : Texto
+    encerrada_em : DataHora[0..1]
+    --
+    + confirmarIdentidade()
+    + gerarExportacao()
+    + encerrar(resultado)
+  }
+  enum SolicitacaoPrivacidadeTipo {
+    exportacao
+    exclusao
+    correcao
+    acesso
+  }
+  SolicitacaoPrivacidade ..> SolicitacaoPrivacidadeTipo
+  enum SolicitacaoPrivacidadeSituacao {
+    aberta
+    identidade_ok
+    aguardando_evento
+    concluida
+    recusada
+  }
+  SolicitacaoPrivacidade ..> SolicitacaoPrivacidadeSituacao
+  class HistoricoSolicitacao {
+    {static} id : Long
+    acao : String
+    em : DataHora
+    detalhe : Texto
+  }
+}
+class VersaoTextoLegal <<cadastros>> #F4F7FC
+class Usuario <<contas>> #F4F7FC
+class Evento <<eventos>> #F4F7FC
+class Ingresso <<pedidos>> #F4F7FC
+class Pedido <<pedidos>> #F4F7FC
+Evento "1" *-- "*" ComunicacaoAgendada : evento
+ComunicacaoAgendada "*" --> "1" ModeloEmail : modelo
+EnvioEmail "*" --> "1" ModeloEmail : modelo
+EnvioEmail "*" --> "0..1" Usuario : usuario
+EnvioEmail "*" --> "0..1" Evento : evento
+EnvioEmail "*" --> "0..1" Pedido : pedido
+EnvioEmail "*" --> "0..1" Ingresso : ingresso
+RegistroAuditoria "*" --> "0..1" Usuario : usuario
+RegistroAuditoria "*" --> "0..1" Evento : evento
+Usuario "1" *-- "*" Consentimento : usuario
+Consentimento "*" --> "0..1" VersaoTextoLegal : versao
+SolicitacaoPrivacidade "*" --> "0..1" Usuario : titular
+SolicitacaoPrivacidade "*" --> "0..1" Usuario : responsavel
+SolicitacaoPrivacidade "1" *-- "*" HistoricoSolicitacao : solicitacao
+HistoricoSolicitacao "*" --> "0..1" Usuario : usuario
+@enduml

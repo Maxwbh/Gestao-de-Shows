@@ -1,0 +1,37 @@
+{% load icones %}{# Um ingresso em Meus ingressos: participante, categoria, uma ação principal e o menu ⋮ (revisão do usuário, 30/12/2026). Recebe i e aba. #}
+{% load agenda_e_carteira %}{% with ing=i.ingresso %}
+<li class="carteira-linha">
+  <div class="carteira-quem">
+    <strong>{{ i.participante_nome|default:"Participante a informar" }}</strong>{% if i.identificador %} <span class="carteira-id" title="Código do ingresso">· {{ i.identificador }}</span>{% endif %}
+    {% if i.de_outro %}<span class="apoio carteira-por">Comprado por {{ i.comprado_por }}</span>{% endif %}
+  </div>
+  <span class="selo-entrada com-icone{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" title="{{ i.tipo_entrada.nome }}">{% if i.tipo_entrada.icone %}{% icone i.tipo_entrada.icone "icone-14" %}{% endif %}{{ i.tipo_entrada.selo }}</span>
+  <div class="carteira-acoes">
+    {# Na aba Cancelados a situação já está no contexto: só o que muda, em cor de inativo (padrão de ícones). #}
+    {% if i.situacao == "reembolsado" %}<span class="selo selo-inativo com-icone">{% icone "circle-x" "icone-14" %}Reembolsado</span>
+    {% elif ing.situacao == "cancelado" %}<span class="selo selo-inativo com-icone">{% icone "circle-x" "icone-14" %}Cancelado</span>
+    {% elif ing.situacao == "disponivel" or ing.situacao == "usado" %}
+      {% if ing.situacao == "usado" %}<span class="selo">Usado</span>{% endif %}
+      {% if i.em_reembolso %}<span class="selo selo-participante-aguardando">Cancelamento em análise</span>{% endif %}
+      <a class="botao botao-compacto com-icone" href="{% url 'pedidos:ingresso' ing.codigo_curto %}">{% icone "qr-code" "icone-16" %}Abrir ingresso<span class="oculto"> de {{ i.participante_nome }}</span></a>
+    {% else %}<span class="selo">Emitindo ingresso</span>{% endif %}
+    {% if ing or not i.de_outro %}
+    <details class="menu-acoes" data-menu data-menu-acoes>
+      <summary aria-label="Mais ações do ingresso de {{ i.participante_nome|default:'participante' }}" title="Mais ações">{% icone "ellipsis-vertical" %}</summary>
+      <div class="menu-acoes-itens">
+        {% if ing.situacao == "disponivel" or ing.situacao == "usado" %}<a href="{% url 'pedidos:ingresso_pdf' ing.codigo_curto %}">{% icone "download" %}Baixar PDF</a>{% endif %}
+        {% if not i.de_outro %}<a href="{% url 'pedidos:pedido' i.pedido.numero %}">{% icone "clipboard-list" %}Ver pedido #{{ i.pedido.numero }}</a>{% endif %}
+        {% if i.reenviavel and not i.de_outro and aba == "proximos" %}
+        <form method="post" action="{% url 'pedidos:pedido' i.pedido.numero %}">{% csrf_token %}<input type="hidden" name="voltar" value="meus">
+          <button name="acao" value="reenviar-{{ ing.pk }}">{% icone "send" %}Reenviar por e-mail</button></form>
+        {% endif %}
+        {% if ing.situacao == "disponivel" and aba == "proximos" %}{% carteira_botoes ing "" as cart %}{% if cart.google %}<a href="{{ cart.google }}" target="_blank" rel="noopener">{% icone "wallet" %}Adicionar à Carteira do Google<span class="oculto"> (abre em nova aba)</span></a>{% endif %}{% if cart.apple %}<a href="{{ cart.apple }}">{% icone "wallet" %}Adicionar à Apple Wallet</a>{% endif %}{% endif %}
+        {% if i.cancelavel and not i.em_reembolso and not i.de_outro and aba == "proximos" %}<a class="perigo separada" href="{% url 'pedidos:cancelar' i.pedido.numero %}?item={{ i.pk }}">{% icone "circle-x" %}Cancelar ingresso<span class="oculto"> de {{ i.participante_nome }}</span></a>{% endif %}
+        <button type="button" class="fechar-menu" data-fechar-menu>Fechar</button>
+      </div>
+    </details>
+    {% endif %}
+  </div>
+  {% if i.email_falhou %}<p class="aviso aviso-warning email-falhou">Não conseguimos enviar o e-mail para {{ i.participante_email }}. {% if i.email_tentaremos %}Tentaremos enviar novamente em alguns minutos, sem você precisar fazer nada.{% else %}Não vamos tentar de novo: abra o ingresso aqui ou baixe o PDF e envie você mesmo.{% endif %}</p>{% endif %}
+</li>
+{% endwith %}

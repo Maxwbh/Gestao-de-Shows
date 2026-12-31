@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}{{ nome }}{% endblock %}
+{% block conteudo %}
+<article class="estreito cartao texto-publico">
+  <h1>{% if versao %}{{ versao.titulo }}{% else %}{{ nome }}{% endif %}</h1>
+  {% if versao %}
+  <p class="apoio">Versão {{ versao.versao }}, em vigor desde {{ versao.publicada_em|date:"d/m/Y H:i" }}.</p>
+  <div class="texto-legal">{{ versao.texto|linebreaks }}</div>
+  {% else %}
+  <p>Este texto ainda não foi publicado pela produtora.</p>
+  {% endif %}
+</article>
+{% endblock %}

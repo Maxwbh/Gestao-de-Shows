@@ -1,0 +1,3 @@
+{% load icones %}<p class="cronometro" role="timer" data-fim="{{ fim|date:'c' }}">
+  {% icone "clock" "icone-16" %}{{ texto }} até <strong>{{ fim|time:"H:i" }}</strong><span class="restante"></span>
+</p>

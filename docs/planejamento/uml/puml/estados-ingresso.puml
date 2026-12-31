@@ -1,0 +1,21 @@
+@startuml estados-ingresso
+!include estilo.iuml
+title Estados — Ingresso (HU-056, HU-060, HU-070, HU-122)
+hide empty description
+
+state "Emitindo" as emitindo
+state "Disponível" as disponivel
+state "Usado" as usado
+state "Cancelado" as cancelado
+state "Falha na emissão" as falha
+
+[*] --> emitindo : pedido confirmado
+emitindo --> disponivel : QR e código gerados
+emitindo --> falha : erro na emissão
+falha --> emitindo : reprocessar (HU-122)
+disponivel --> usado : check-in (HU-070, HU-071)
+usado --> disponivel : desfazer check-in\n(responsável, HU-077, Release 2)
+disponivel --> cancelado : reembolso ou evento cancelado
+cancelado --> [*]
+usado --> [*]
+@enduml
