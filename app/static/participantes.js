@@ -297,14 +297,23 @@
   var reserva = document.querySelector("[data-reserva-url]");
   var cron = document.querySelector(".cronometro[data-fim]");
   var RASCUNHO = "gs-participantes-rascunho", expirada = false, consultando = false, ultima = 0;
+  // Rascunho preso à conta e aos ingressos da reserva vencida (3.1ª revisão de UX): só é oferecido numa reserva
+  // da mesma conta com os mesmos ingressos (sessão, entrada e tipo, na mesma ordem), em até 30 min, e só preenche
+  // depois de a pessoa pedir. Some ao usar, ao descartar, ao enviar a página ou se não servir.
+  var VALIDADE_RASCUNHO = 30 * 60 * 1000;
+  function assinatura(f) { return [f.dataset.sessao, f.dataset.entrada, f.dataset.tipo].join(":"); }
   function guardarFichas() {
     try {
       sessionStorage.setItem(RASCUNHO, JSON.stringify({
-        pedido: reserva.dataset.pedido, em: Date.now(),
-        pessoas: fichas.map(function (f) { var c = campos(f); return { nome: c.nome.value.trim(), email: c.email.value.trim() }; }),
+        conta: reserva.dataset.conta, origem: reserva.dataset.pedido, em: Date.now(),
+        itens: fichas.map(function (f) {
+          var c = campos(f);
+          return { chave: assinatura(f), nome: c.nome.value.trim(), email: c.email.value.trim() };
+        }),
       }));
     } catch (erro) { /* armazenamento indisponível: segue sem guardar */ }
   }
+  function apagarRascunho() { try { sessionStorage.removeItem(RASCUNHO); } catch (erro) { /* nada a apagar */ } }
   function marcarExpirada() {
     if (expirada) return;
     expirada = true;
@@ -351,29 +360,49 @@
       if (expirada) { ev.preventDefault(); window.location.href = reserva.dataset.verificarUrl; }
     });
   }
-  // Fichas de uma reserva que venceu nesta aba voltam na reserva seguinte, na mesma ordem, se nada foi editado.
+  // Fichas de uma reserva que venceu nesta aba: oferecidas na reserva seguinte, nunca preenchidas sem pedir.
   try {
     var guardado = JSON.parse(sessionStorage.getItem(RASCUNHO) || "null");
-    // Só se nada foi editado nesta página (a 1ª ficha pode vir com os dados da conta).
-    var vazias = fichas.every(function (f) {
-      var c = campos(f);
-      return c.nome.value === c.nome.defaultValue && c.email.value === c.email.defaultValue && !c.nome.dataset.erroValor;
-    });
-    if (guardado && reserva && guardado.pedido !== reserva.dataset.pedido && Date.now() - guardado.em < 2 * 3600 * 1000 && vazias) {
-      fichas.forEach(function (f, i) {
-        var p = guardado.pessoas[i];
-        if (!p || !(p.nome || p.email)) return;
-        var c = campos(f);
-        c.nome.value = p.nome;
-        c.email.value = p.email;
+    var serve = guardado && reserva && Array.isArray(guardado.itens)
+      && guardado.conta === reserva.dataset.conta && guardado.origem !== reserva.dataset.pedido
+      && Date.now() - guardado.em < VALIDADE_RASCUNHO
+      && guardado.itens.length === fichas.length
+      && guardado.itens.every(function (p, k) { return p.chave === assinatura(fichas[k]); })
+      && guardado.itens.some(function (p) { return p.nome || p.email; });
+    if (guardado && reserva && guardado.origem !== reserva.dataset.pedido && !serve) apagarRascunho();
+    if (serve) {
+      var oferta = document.createElement("div");
+      oferta.className = "aviso aviso-info part-rascunho";
+      oferta.setAttribute("role", "status");
+      var texto = document.createElement("p");
+      texto.textContent = "Sua reserva anterior venceu com os mesmos ingressos. Quer usar os participantes que você tinha preenchido?";
+      var botoes = document.createElement("div");
+      botoes.className = "linha-botoes";
+      var usar = document.createElement("button");
+      usar.type = "button"; usar.className = "botao-secundario"; usar.textContent = "Usar participantes anteriores";
+      var descartar = document.createElement("button");
+      descartar.type = "button"; descartar.className = "link"; descartar.textContent = "Descartar";
+      botoes.append(usar, descartar);
+      oferta.append(texto, botoes);
+      form.before(oferta);
+      descartar.addEventListener("click", function () { apagarRascunho(); oferta.remove(); });
+      usar.addEventListener("click", function () {
+        var preenchidas = 0, mantidas = 0;
+        fichas.forEach(function (f, k) {
+          var p = guardado.itens[k], c = campos(f);
+          if (!p || !(p.nome || p.email)) return;
+          // Ficha já editada nesta página fica como está (a 1ª pode vir com os dados da conta: essa pode ser trocada).
+          var editada = c.nome.value !== c.nome.defaultValue || c.email.value !== c.email.defaultValue;
+          if (editada) { mantidas++; return; }
+          c.nome.value = p.nome; c.email.value = p.email; preenchidas++;
+        });
+        apagarRascunho();
+        texto.textContent = preenchidas + (preenchidas === 1 ? " ficha preenchida" : " fichas preenchidas")
+          + (mantidas ? "; " + mantidas + " que você já tinha mudado ficaram como estavam" : "") + ". Confira antes de continuar.";
+        botoes.remove();
+        atualizar();
       });
-      sessionStorage.removeItem(RASCUNHO);
-      var aviso = document.createElement("p");
-      aviso.className = "aviso aviso-info";
-      aviso.setAttribute("role", "status");
-      aviso.textContent = "Preenchemos com os participantes da reserva anterior. Confira antes de continuar.";
-      form.before(aviso);
-      atualizar();
     }
-  } catch (erro) { /* rascunho ilegível: ignora */ }
+  } catch (erro) { apagarRascunho(); }
+  form.addEventListener("submit", function () { if (!expirada) apagarRascunho(); });
 })();

@@ -2157,3 +2157,20 @@ details.comprovante > summary.com-icone { display: flex; }
 
 /* Reserva vencida na tela de participantes (3ª revisão de UX). */
 .cronometro-vencido { color: var(--ms-erro); font-weight: 600; }
+/* Cópia que falhou (3.1ª revisão de UX): o aviso diz como copiar à mão. */
+.copiar-aviso:empty { display: none; }
+.copiar-aviso.copiar-falhou { color: var(--ms-erro); font-weight: 600; }
+/* Pix (3.1ª revisão de UX): copiar antes do QR; no celular, a seção de pagamento vem antes do resumo. */
+.pix-grade { display: grid; gap: 12px; }
+.pix-copia { display: grid; gap: 8px; }
+.pix-copia .pix-botoes { margin: 0; }
+.pix-copia textarea { font-size: .85em; }
+@media (min-width: 1000px) { .pix-grade { grid-template-columns: minmax(0, 1fr) auto; align-items: start; } .pix-grade .qr-pix svg { margin: 0; } }
+@media (max-width: 720px) { .compra-grade.pagar-primeiro > .pagar { order: -1; } }
+/* Comprar kit (3.1ª revisão de UX): no celular, valor e "Continuar" sempre à vista; sem aceite, leva às regras. */
+.kit-aceite-falta { border-color: var(--ms-erro); }
+@media (max-width: 720px) {
+  .kit-barra { position: sticky; bottom: 0; z-index: 5; background: var(--ms-branco); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ms-linha); box-shadow: 0 -8px 12px -8px rgba(15, 23, 42, .12); }
+  .kit-barra .botao { flex: 1 1 100%; justify-content: center; white-space: normal; text-align: center; }
+  .kit-barra .botao-secundario { display: none; }
+}

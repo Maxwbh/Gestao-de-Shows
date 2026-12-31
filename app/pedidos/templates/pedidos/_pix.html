@@ -1,13 +1,20 @@
-{% load icones %}<div id="pix" hx-get="{{ url_situacao }}" hx-trigger="every 5s" hx-swap="outerHTML">
+{% load icones %}{% comment %}A consulta de 5 em 5 s só redireciona (HX-Redirect) quando o pedido muda; não redesenha o bloco, que perderia
+o "Código copiado" e a seleção do código para copiar à mão (3.1ª revisão de UX).{% endcomment %}
+<div id="pix" hx-get="{{ url_situacao }}" hx-trigger="every 5s" hx-swap="none">
   <p class="selo selo-agendada" role="status"><span class="ponto-vivo" aria-hidden="true"></span>Aguardando pagamento</p>
   <p class="total-grande">R$ {{ cobranca.valor_cobrado|floatformat:"2g" }}</p>
   {% include "pedidos/_cronometro.html" with fim=pedido.pagamento_expira_em texto="Pague" %}
-  <div class="qr-pix">{{ qr|safe }}</div>
-  <label for="pix-codigo">Pix copia e cola</label>
-  <textarea id="pix-codigo" rows="3" readonly>{{ cobranca.pix_copia_e_cola }}</textarea>
-  <div class="linha-botoes pix-botoes">
-    <button type="button" class="botao com-icone" data-copiar="#pix-codigo">{% icone "copy" "icone-16 icone-copiar" %}{% icone "check" "icone-16 icone-copiado" %}<span data-rotulo>Copiar código Pix</span></button>
-    <a class="botao-secundario botao-icone" href="{{ url_pagamento }}" title="Atualizar a situação do pagamento">{% icone "refresh-cw" "icone-16" %}<span class="oculto">Atualizar</span></a>
+  {# No celular: valor, prazo, copiar e depois o QR; no computador, código e QR lado a lado. #}
+  <div class="pix-grade">
+    <div class="pix-copia">
+      <div class="linha-botoes pix-botoes">
+        <button type="button" class="botao com-icone" data-copiar="#pix-codigo">{% icone "copy" "icone-16 icone-copiar" %}{% icone "check" "icone-16 icone-copiado" %}<span data-rotulo>Copiar código Pix</span></button>
+        <a class="botao-secundario botao-icone" href="{{ url_pagamento }}" title="Atualizar a situação do pagamento">{% icone "refresh-cw" "icone-16" %}<span class="oculto">Atualizar</span></a>
+      </div>
+      <label for="pix-codigo">Pix copia e cola</label>
+      <textarea id="pix-codigo" rows="3" readonly>{{ cobranca.pix_copia_e_cola }}</textarea>
+    </div>
+    <div class="qr-pix">{{ qr|safe }}</div>
   </div>
   <p class="apoio">A tela muda sozinha quando o banco confirmar. {{ texto_reservado|default:"Os ingressos continuam reservados até o horário acima." }}</p>
   {% if simular %}

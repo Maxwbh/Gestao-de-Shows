@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load icones %}
+{% extends "base.html" %}{% load icones static %}
 {% block titulo %}Comprar {{ c.kit.nome }} — {{ evento.nome }}{% endblock %}
 {% block conteudo %}
 <p><a class="com-icone link-voltar" href="{% url 'pagina_kits' evento.slug %}">{% icone "chevron-left" "icone-16" %}Venda de kits</a></p>
@@ -10,7 +10,7 @@
     <p class="aviso aviso-warning" role="status">{{ c.kit.nome }}: {{ c.motivo|default:"fora de venda" }}.</p>
     <p><a class="botao-secundario" href="{% url 'pagina_kits' evento.slug %}">Voltar aos kits</a></p>
   {% else %}
-  <form method="post">{% csrf_token %}
+  <form method="post" data-kit-compra>{% csrf_token %}
     <div class="campo">
       <label for="quantidade">Quantidade de kits</label>
       <div class="kit-qtd">
@@ -22,17 +22,19 @@
     </div>
     <p class="kit-total"><span>Total ({{ quantidade }} × {{ c.preco }})</span> <span>{{ resumo.total }}</span></p>
     <p class="apoio">Na próxima tela você escolhe a forma de pagamento entre as aceitas pela organização. Os cupons são gerados quando o pagamento é confirmado.</p>
-    <div class="kit-aceite">
+    <div class="kit-aceite" id="kit-aceite">
       <label><input type="checkbox" name="aceite" value="1" {% if aceite %}checked{% endif %}>
         <span><strong>Li e aceito as regras do kit:</strong> cada uso vale 1 Inteira, em qualquer sessão; uso dos cupons {{ uso }}
         Usos não gastos expiram no fim das vendas; reembolso do kit só sem nenhum uso.{% if sem_data %} <strong>Data e local ainda não definidos</strong>; se o evento for cancelado, vale a política de cancelamento do evento.{% endif %}</span></label>
     </div>
     <p class="apoio"><strong>Dados da sua conta (titular dos cupons):</strong> {{ conta }}</p>
-    <div class="linha-botoes">
+    {# No celular, a barra fica presa embaixo da tela (3.1ª revisão de UX: o botão começava em 1.078 px). #}
+    <div class="linha-botoes kit-barra">
       <button class="botao" name="acao" value="continuar" data-processando="Separando o kit…">Continuar para o pagamento de {{ resumo.total }}</button>
       <a class="botao-secundario" href="{% url 'pagina_kits' evento.slug %}">Cancelar</a>
     </div>
   </form>
   {% endif %}
 </section>
+<script src="{% static 'kit_compra.js' %}" defer></script>
 {% endblock %}

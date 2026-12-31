@@ -195,7 +195,7 @@ class AvisoVendaDeIngressosAberta(ComEventoIdealizado):
 
     def test_link_do_email_preenche_o_cupom_no_carrinho(self):
         r = self.client.get(reverse("pagina_evento", args=[self.e.slug]) + f"?cupom={self.bia.codigo}")
-        self.assertContains(r, f"Cupom <strong>{self.bia.codigo}</strong>: fica preenchido no carrinho")
+        self.assertContains(r, f"Cupom <strong>{self.bia.codigo}</strong>: escolha os ingressos. Vamos verificar seu cupom no carrinho.")
         self.assertEqual(self.client.session["codigo_cupom"], self.bia.codigo)
 
 

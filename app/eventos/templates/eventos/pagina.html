@@ -50,7 +50,7 @@
     <aside class="caixa quadro-ingressos" aria-labelledby="ingressos-titulo">
       <h2 id="ingressos-titulo">Ingressos</h2>
       <p class="situacao-vendas">{{ vendas.linhas|join:" · " }}</p>
-      {% if cupom_do_link %}<p class="aviso">Cupom <strong>{{ cupom_do_link }}</strong>: fica preenchido no carrinho; aplique para ver o desconto.</p>{% endif %}
+      {% if cupom_do_link %}<p class="aviso">Cupom <strong>{{ cupom_do_link }}</strong>: escolha os ingressos. Vamos verificar seu cupom no carrinho.</p>{% endif %}
       {% if acesso_ok %}<p class="aviso" role="status">{{ acesso_ok }}</p>{% endif %}
       {% if tem_ocultos and vendas.ingressos_abertos %}
       <details class="codigo-acesso" {% if acesso_erro %}open{% endif %}>

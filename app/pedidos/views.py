@@ -95,6 +95,10 @@ def carrinho(request):
             if not request.user.is_authenticated:
                 request.session["codigo_cupom"] = codigo
                 return _login(request, "cupom", reverse("pedidos:carrinho"))
+            # Aplicou à mão o código que veio do link: a aplicação automática da próxima abertura não repete
+            # (3.1ª revisão de UX: saíam "aplicado" e "não aplicado" juntos para o mesmo código).
+            if request.session.get("codigo_cupom", "").upper() == codigo.upper():
+                request.session.pop("codigo_cupom")
             # O erro do cupom aparece junto do campo, no resumo, com o código digitado (revisão de UX, lote 4).
             padrao = [str(i.pk) for i in c.itens.filter(codigo_cupom="", sem_cupom=False)]
             escolhidos = None if item_pk else _escolhidos(request, padrao)

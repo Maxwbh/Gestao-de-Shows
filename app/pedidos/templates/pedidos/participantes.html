@@ -45,7 +45,7 @@
           {% for s in g.sessoes %}
           <h3 class="part-sessao">{{ s.sessao.inicio|date:"d/m/Y H:i" }} <small>{{ s.linhas|length }} ingresso{{ s.linhas|length|pluralize }}</small></h3>
           {% for i in s.linhas %}
-          <fieldset class="cartao participante" data-sessao="{{ s.sessao.pk }}" data-item="{{ i.pk }}">
+          <fieldset class="cartao participante" data-sessao="{{ s.sessao.pk }}" data-item="{{ i.pk }}" data-entrada="{{ i.tipo_entrada_id }}" data-tipo="{{ i.tipo_ingresso_id }}">
             <legend>Ingresso {{ i.numero }} <span class="selo-entrada com-icone{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" title="{{ i.tipo_entrada.nome }}" aria-hidden="true">{% if i.tipo_entrada.icone %}{% icone i.tipo_entrada.icone "icone-14" %}{% endif %}{{ i.tipo_entrada.selo }}</span><span class="oculto"> · {{ i.tipo_entrada.nome }}</span>{% include "pedidos/_aviso_meia.html" with entrada=i.tipo_entrada sufixo=i.pk|stringformat:"s" %}{% if g.evento|varios_tipos %} <span class="apoio part-tipo">{{ i.tipo_ingresso.nome }}</span>{% endif %}</legend>
             {% if i.numero == 1 %}<p class="selo selo-info participante-conta">Dados da sua conta · altere se outra pessoa usar este ingresso</p>{% endif %}
             <button type="button" class="link part-reusar" aria-haspopup="dialog" hidden>Usar dados de outra sessão</button>
@@ -148,7 +148,7 @@
   <ul class="part-pessoas"></ul>
 </dialog>
 {# Vencimento conferido no servidor: topo, barra e botões mudam juntos (3ª revisão de UX). #}
-<div data-reserva-url="{% url 'pedidos:reserva' pedido.numero %}" data-verificar-url="{% url 'pedidos:participantes' pedido.numero %}" data-pedido="{{ pedido.numero }}" hidden></div>
+<div data-reserva-url="{% url 'pedidos:reserva' pedido.numero %}" data-verificar-url="{% url 'pedidos:participantes' pedido.numero %}" data-pedido="{{ pedido.numero }}" data-conta="{{ request.user.pk }}" hidden></div>
 <script src="{% static 'compra.js' %}" defer></script>
 <script src="{% static 'participantes.js' %}" defer></script>
 {% endblock %}
