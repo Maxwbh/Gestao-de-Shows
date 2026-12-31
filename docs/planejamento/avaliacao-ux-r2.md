@@ -15,7 +15,7 @@ Todos os dados de teste são fictícios.
 ## Orientações menores
 
 - **Novo kit (recolher validade personalizada):** já atendido. As datas próprias só aparecem ao escolher "Datas próprias" ou "Definir início e/ou fim".
-- **Novo evento (recolher a seção de capa, ganho estimado de 5%):** não feito. A capa é obrigatória para publicar e fica no primeiro passo de propósito. Recolher a seção esconderia um requisito de publicação para um ganho pequeno. Fica registrado para decisão do produto.
+- **Novo evento (recolher a seção de capa):** feito por decisão do usuário (31/12/2026). A seção de imagens começa recolhida, e o resumo mostra o estado: "Nenhuma imagem · obrigatória para publicar" com "Adicionar", ou a miniatura da capa e "N de 10 imagens" com "Ver e editar". Ela abre sozinha quando há erro de imagem (também ao vir da revisão), imagem recusada ou logo após enviar, reordenar, excluir ou trocar a capa.
 - **Participantes (prazo repetido no topo e na barra):** não alterado nesta rodada. A barra fica fixa no celular e é o único lugar visível ao rolar; o topo é a primeira leitura. Fica registrado para decisão do produto.
 
 ## Verificação

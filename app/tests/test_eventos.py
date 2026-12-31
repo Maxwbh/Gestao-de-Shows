@@ -366,6 +366,17 @@ class RevisaoUxBasicoEDataELocal(Base):
         self.assertLess(tela.index('id="descricao"'), tela.index("Mais opções · classificação etária: Livre"))
         self.assertIn("Escolher a capa", tela)
         self.assertNotIn("Imagens do carrossel", tela)
+        # 2ª revisão de UX: a seção de imagens começa recolhida e diz que a capa é obrigatória para publicar.
+        self.assertIn('<details class="caixa caixa-imagens caixa-imagens-vazia" id="imagens-secao">', tela)
+        self.assertIn("Nenhuma imagem · obrigatória para publicar", tela)
+
+    def test_secao_de_imagens_abre_depois_de_mexer_nas_imagens(self):
+        e = self.evento()
+        url = reverse("eventos:basico", args=[e.pk])
+        self.assertNotIn('id="imagens-secao" open', self.client.get(url).content.decode())
+        self.client.post(url, {"nome": e.nome, "acao": "enviar-imagens"})
+        self.assertIn('id="imagens-secao" open', self.client.get(url).content.decode())
+        self.assertNotIn('id="imagens-secao" open', self.client.get(url).content.decode())
 
     def test_classificacao_diferente_de_livre_abre_mais_opcoes(self):
         e = self.evento()
