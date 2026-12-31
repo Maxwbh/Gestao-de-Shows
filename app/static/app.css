@@ -498,7 +498,7 @@ details.mais-opcoes > summary { cursor: pointer; font-weight: 600; min-height: 4
 .filtro-sessao select { width: auto; flex: 0 1 auto; }
 .filtro-sessao-ver[hidden] { display: none; }
 /* Seta do menu: chevron-down do padrão (máscara na cor do texto), no lugar do ▾ de texto; gira quando abre. */
-.mais-acoes > summary::after { content: ""; display: inline-block; width: 14px; height: 14px; margin-left: 6px; vertical-align: -2px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform var(--ms-duracao-curta, .15s); }
+.mais-acoes > summary::after { content: ""; display: inline-block; width: 14px; height: 14px; margin-left: 6px; vertical-align: -2px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform var(--ms-duracao-rapida); }
 .mais-acoes[open] > summary::after { transform: rotate(180deg); }
 /* Clientes e pedidos: acesso direto no menu lateral, alinhado aos títulos dos grupos (R4). */
 .menu-lateral > a.menu-direto { margin: 12px 0 4px; position: relative; }
@@ -1450,7 +1450,8 @@ fieldset.participante.part-recolhido > :not(legend):not(.part-linha) { display: 
 
 /* Movimento (avaliação de referências de UI, 30/12/2026): durações padronizadas, só transform e opacity,
    e nada de movimento para quem pede "reduzir movimento". Nenhum conteúdo depende da animação para aparecer. */
-:root { --ms-duracao-rapida: 150ms; --ms-duracao-media: 250ms; --ms-curva: cubic-bezier(.2, .8, .2, 1); }
+/* Melhoria 6 da 3.1ª revisão (aprovada pelo usuário): transições entre 120 e 180 ms; movimento reduzido desliga todas (abaixo). */
+:root { --ms-duracao-rapida: 120ms; --ms-duracao-media: 180ms; --ms-curva: cubic-bezier(.2, .8, .2, 1); }
 
 /* Popup de alerta: entra com leve aproximação. */
 @keyframes ms-entrar-popup { from { opacity: 0; transform: translateY(8px) scale(.97); } }
@@ -1478,11 +1479,11 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 @keyframes ms-surgir { from { opacity: 0; transform: scale(.6); } }
 .sinal-ok { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: 8px; vertical-align: -.2em;
   border-radius: 50%; background: var(--ms-sucesso); color: var(--ms-branco); animation: ms-surgir var(--ms-duracao-media) var(--ms-curva); }
-.sinal-ok svg { width: .8em; height: .8em; stroke-dasharray: 24; animation: ms-tracar 400ms 150ms var(--ms-curva) backwards; }
+.sinal-ok svg { width: .8em; height: .8em; stroke-dasharray: 24; animation: ms-tracar var(--ms-duracao-media) var(--ms-duracao-rapida) var(--ms-curva) backwards; }
 
 /* Contador do carrinho: destaca quando o número muda. */
 @keyframes ms-pop { 40% { transform: scale(1.3); } }
-.contador.mudou { animation: ms-pop 300ms var(--ms-curva); }
+.contador.mudou { animation: ms-pop var(--ms-duracao-media) var(--ms-curva); }
 
 /* Item removido do carrinho: sai suave enquanto a página recarrega. */
 .lista-itens > li { transition: opacity var(--ms-duracao-media) var(--ms-curva), transform var(--ms-duracao-media) var(--ms-curva); }
@@ -1530,7 +1531,7 @@ main > .aviso { animation: ms-entrar-aviso var(--ms-duracao-media) var(--ms-curv
 .galeria-palco .carrossel-trilho { border-radius: 0; }
 .galeria-palco .carrossel-trilho img { aspect-ratio: 2 / 1; max-height: min(480px, 60vh); }
 .galeria.js .galeria-palco { touch-action: pan-y; cursor: zoom-in; user-select: none; }
-.galeria.js .carrossel-trilho { overflow: visible; scroll-snap-type: none; transition: transform 400ms var(--ms-curva-galeria); will-change: transform; }
+.galeria.js .carrossel-trilho { overflow: visible; scroll-snap-type: none; transition: transform var(--ms-duracao-media) var(--ms-curva-galeria); will-change: transform; }
 .galeria.js.galeria-arrastando .carrossel-trilho { transition: none; cursor: grabbing; }
 .galeria.js figure .seta { display: none; }
 /* Degradê no rodapé para os controles ficarem legíveis sobre qualquer imagem. */
@@ -1958,7 +1959,7 @@ details.comprovante > summary.com-icone { display: flex; }
 /* Avisos flutuantes: canto superior direito; no celular, faixa no alto da tela. */
 .avisos-flutuantes { position: fixed; top: 16px; right: 16px; z-index: 50; display: grid; gap: 8px; width: min(420px, calc(100vw - 32px)); pointer-events: none; }
 .aviso-flutuante { pointer-events: auto; display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 8px 12px 14px; border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, .18); animation: ms-surgir var(--ms-duracao-media, .2s) var(--ms-curva, ease-out); transition: opacity .3s, transform .3s; }
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .18); animation: ms-surgir var(--ms-duracao-media) var(--ms-curva, ease-out); transition: opacity var(--ms-duracao-media), transform var(--ms-duracao-media); }
 .aviso-flutuante p { margin: 4px 0; flex: 1; }
 .aviso-flutuante.aviso-saindo { opacity: 0; transform: translateX(16px); }
 .aviso-fechar { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--ms-apoio); cursor: pointer; }
@@ -2197,3 +2198,11 @@ details.comprovante > summary.com-icone { display: flex; }
   .kit-item-campos > .campo-tipo-desconto { order: -1; grid-column: 1 / -1; }
   .kit-item-campos > .kit-remover { grid-column: 1 / -1; justify-self: end; }
 }
+
+/* Página do ingresso (melhoria 5 da 3.1ª revisão): QR primeiro; PDF, agenda e carteira juntos como ações secundárias. */
+.ingresso-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 12px; }
+.ingresso-acoes > .botao-secundario, .ingresso-acoes .menu-agenda > summary { min-height: 44px; }
+.ingresso-acoes .carteira-botoes { flex-basis: 100%; justify-content: center; margin: 0; }
+.ingresso-acoes .menu-acoes-itens { left: 50%; right: auto; transform: translateX(-50%); }
+@media (max-width: 820px) { .ingresso-acoes .menu-acoes-itens { transform: none; left: 12px; right: 12px; } }
+.ingresso-uso { margin: 0 0 8px; text-align: center; font-size: .85rem; }

@@ -27,10 +27,14 @@
   {% if total > 1 %}<p class="apoio ingresso-dica">Deslize para o lado para ver o próximo ingresso.</p>{% endif %}
   {% if d.meia %}<p class="aviso aviso-warning ingresso-aviso-meia">{% icone "circle-alert" "icone-16" %}Leve o documento que comprova a meia-entrada.</p>{% endif %}
   {% if comprado_por %}<p class="apoio ingresso-comprado-por">Comprado por {{ comprado_por }}. Para cancelar ou trocar, fale com quem comprou.</p>{% endif %}
-  {% if qr %}
-  <p><a class="botao botao-largo com-icone" href="{% url 'pedidos:ingresso_pdf' d.codigo %}{% if chave %}?a={{ chave|urlencode }}{% endif %}">{% icone "download" %}Baixar PDF</a></p>
-  <p class="apoio">Baixe o PDF para abrir sem internet. A primeira leitura do QR Code na portaria vale; não compartilhe.</p>
-  {% include "pedidos/_carteira.html" with ingresso=ing chave=chave %}
+  {% if qr %}<p class="apoio ingresso-uso">Baixe o PDF para abrir sem internet. A primeira leitura do QR Code na portaria vale; não compartilhe.</p>{% endif %}
+  {# Melhoria 5 da 3.1ª revisão (aprovada pelo usuário): o QR Code em primeiro lugar; PDF, agenda e carteira juntos, como ações secundárias. #}
+  {% if qr or ing.situacao == "disponivel" %}
+  <div class="ingresso-acoes" role="group" aria-label="Outras ações do ingresso">
+    {% if qr %}<a class="botao-secundario com-icone" href="{% url 'pedidos:ingresso_pdf' d.codigo %}{% if chave %}?a={{ chave|urlencode }}{% endif %}" title="Para abrir sem internet">{% icone "download" %}Baixar PDF</a>{% endif %}
+    {% if ing.situacao == "disponivel" %}{% include "pedidos/_agenda.html" with sessao=ing.sessao %}{% endif %}
+    {% if qr %}{% include "pedidos/_carteira.html" with ingresso=ing chave=chave %}{% endif %}
+  </div>
   {% endif %}
   <details class="ingresso-detalhes">
     <summary class="com-icone">{% icone "map-pin" "icone-16" %}Local, horário e pedido</summary>
@@ -40,7 +44,6 @@
       {% if dono %}<dt>Pedido</dt><dd><a href="{% url 'pedidos:pedido' d.pedido %}">#{{ d.pedido }}</a></dd>{% endif %}
     </dl>
   </details>
-  {% if ing.situacao == "disponivel" %}<div class="ingresso-agenda">{% include "pedidos/_agenda.html" with sessao=ing.sessao %}</div>{% endif %}
   {% if incentivo %}{% include "incentivo/_divulgacao.html" with d=incentivo %}{% endif %}
   {% if na_conta %}<p><a class="com-icone link-voltar" href="{% url 'pedidos:meus_ingressos' %}">{% icone "chevron-left" "icone-16" %}Voltar para Meus ingressos</a></p>{% endif %}
 </article>

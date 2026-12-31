@@ -224,3 +224,40 @@ class IngressoParaEntrada(Pago):
         self.assertContains(tela, "Abrir ingresso", count=3)
         self.assertContains(tela, "Baixar PDF", count=3)
         self.assertContains(self.client.get(reverse("pedidos:pedido", args=[self.pedido.numero])), "Abrir ingresso", count=3)
+
+
+class QrPrimeiro31(Pago):
+    """Melhorias 5 e 6 da 3.1ª revisão (aprovadas): QR em primeiro lugar, ações secundárias juntas, movimento curto."""
+
+    def setUp(self):
+        super().setUp()
+        self.pedido = self.pagar()
+        self.ings = self.ingressos(self.pedido)
+
+    def test_qr_antes_das_acoes_secundarias_agrupadas(self):
+        html = self.client.get(reverse("pedidos:ingresso", args=[self.ings[0].codigo_curto])).content.decode()
+        grupo = html.index('class="ingresso-acoes"')
+        self.assertLess(html.index('class="qr-ingresso"'), grupo)
+        trecho = html[grupo:html.index('<details class="ingresso-detalhes">')]
+        for acao in ("Baixar PDF", "Adicionar à agenda"):
+            self.assertIn(acao, trecho)
+        self.assertNotIn("botao botao-largo", html)  # nenhuma ação compete com o QR
+
+    def test_lista_com_abrir_ingresso_antes_da_agenda(self):
+        html = self.client.get(reverse("pedidos:meus_ingressos")).content.decode()
+        self.assertLess(html.index("Abrir ingresso"), html.index('class="carteira-ferramentas"'))
+
+    def test_transicoes_entre_120_e_180_ms_e_movimento_reduzido(self):
+        import re
+        from pathlib import Path
+
+        from django.conf import settings
+        css = (Path(settings.BASE_DIR) / "static" / "app.css").read_text()
+        self.assertIn(":root { --ms-duracao-rapida: 120ms; --ms-duracao-media: 180ms;", css)
+        for regra in re.findall(r"(?:transition|animation):[^;}]*", css):
+            for tempo in re.findall(r"(?<![\w.-])(\d*\.?\d+)(ms|s)\b", regra):
+                ms = float(tempo[0]) * (1000 if tempo[1] == "s" else 1)
+                # Fora: indicadores contínuos (girar, respirar) e o cronômetro da galeria, que não são transições.
+                if "infinite" not in regra and "galeria-intervalo" not in regra:
+                    self.assertLessEqual(ms, 180, regra)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", css)
