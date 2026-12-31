@@ -40,3 +40,21 @@ class Recolher(SimpleTestCase):
         self.assertIn('completo(f) && !f.querySelector("[aria-invalid=true]") && !f.contains(document.activeElement)', js)
         self.assertIn('"Editar " + rotulo(f).toLowerCase()', js)
         self.assertIn("[data-barra-prog]", js)
+
+
+class Administracao(SimpleTestCase):
+    """Telas longas da administração no celular (mesma avaliação)."""
+
+    def test_salvar_fixo_e_aviso_de_alteracoes_na_produtora_e_regras(self):
+        for nome in ("produtora.html", "regras_venda.html"):
+            html = (RAIZ / "configuracoes" / "templates" / "configuracoes" / nome).read_text(encoding="utf-8")
+            self.assertIn("data-alteracoes>", html, nome)
+            barra = '<div class="acoes acoes-fixas"><span class="pendente" data-pendente hidden>Alterações não salvas</span>'
+            self.assertIn(barra, html, nome)
+        js = (RAIZ / "static" / "painel.js").read_text(encoding="utf-8")
+        self.assertIn('document.querySelectorAll("form[data-alteracoes]")', js)
+        self.assertIn('window.addEventListener("beforeunload"', js)
+
+    def test_topo_do_evento_nao_fica_fixo_no_celular(self):
+        css = (RAIZ / "static" / "app.css").read_text(encoding="utf-8")
+        self.assertIn("@media (max-width: 720px) {\n  .evento-topo { position: static; }", css)

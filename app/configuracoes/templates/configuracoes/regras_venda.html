@@ -6,7 +6,7 @@
 {# 5ª revisão de UX: links fora da dica (o papel tooltip não leva links); uma orientação curta no ⓘ. #}
 <p class="apoio relacionadas">Configurações relacionadas: <a href="{% url 'configuracoes:conta_recebimento' %}">meios de pagamento e parcelas</a> · <a href="{% url 'configuracoes:texto' 'politica' %}">texto que o comprador aceita</a></p>
 <p class="aviso">Estas configurações valem para os pedidos novos.</p>
-<form method="post" novalidate>
+<form method="post" novalidate data-alteracoes>
   {% csrf_token %}
   <h2>Carrinho e pagamento</h2>
   <div class="linha-campos">
@@ -40,6 +40,6 @@
       <input id="correcao_ate_horas_antes" name="correcao_ate_horas_antes" value="{{ dados.correcao_ate_horas_antes }}" inputmode="numeric" maxlength="3" aria-describedby="ajuda-correcao_ate_horas_antes" {% if erros.correcao_ate_horas_antes %}aria-invalid="true"{% endif %}>
       {% if erros.correcao_ate_horas_antes %}<p class="erro">{{ erros.correcao_ate_horas_antes }}</p>{% endif %}</div>
   </div>
-  <div class="acoes"><span></span><button class="botao">Salvar</button></div>
+  <div class="acoes acoes-fixas"><span class="pendente" data-pendente hidden>Alterações não salvas</span><span></span><button class="botao">Salvar</button></div>
 </form>
 {% endblock %}

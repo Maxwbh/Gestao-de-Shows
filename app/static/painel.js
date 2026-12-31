@@ -157,3 +157,23 @@
     });
   });
 })();
+
+// Formulário longo com Salvar fixo no rodapé (avaliação com 100 contas, 30/12/2026): mostra "Alterações não salvas"
+// quando algo muda e pergunta antes de sair da página sem salvar.
+(function () {
+  document.querySelectorAll("form[data-alteracoes]").forEach(function (form) {
+    var aviso = form.querySelector("[data-pendente]");
+    var inicial = new URLSearchParams(new FormData(form)).toString();
+    var enviando = false;
+    function mudou() { return new URLSearchParams(new FormData(form)).toString() !== inicial; }
+    function marcar() { if (aviso) aviso.hidden = !mudou(); }
+    form.addEventListener("input", marcar);
+    form.addEventListener("change", marcar);
+    form.addEventListener("submit", function () { enviando = true; });
+    window.addEventListener("beforeunload", function (ev) {
+      if (enviando || !mudou()) return;
+      ev.preventDefault();
+      ev.returnValue = "";
+    });
+  });
+})();

@@ -1981,3 +1981,39 @@ details.comprovante > summary.com-icone { display: flex; }
   .resumo-lateral:has(~ .carrinho-barra) .carrinho-continuar, main:has(.carrinho-barra) .carrinho-continuar { display: none; }
 }
 @media (max-width: 720px) and (max-height: 450px) { .carrinho-barra { position: static; } main:has(.carrinho-barra) { padding-bottom: 0; } }
+
+/* Telas longas da administração no celular (avaliação com 100 contas, 30/12/2026). */
+.acoes-fixas .pendente { align-self: center; color: var(--ms-alerta); font-weight: 600; font-size: .9rem; }
+.acoes-fixas .pendente[hidden] { display: none; }
+.filtros-participantes .campo:has(> input[data-mascara="data"]) { flex: 1 1 130px; }
+.filtros-participantes .campo:has(> input[data-mascara="data"]) input { width: 100%; }
+@media (max-width: 640px) {
+  .indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .indicadores .indicador { padding: 10px 12px; }
+  .indicadores .indicador-valor { font-size: 1.1rem; }
+  .indicadores .indicador-destaque { grid-column: 1 / -1; }
+  .acoes-fixas { margin-inline: -16px; padding-inline: 16px; }
+}
+/* Usuários em cartão compacto: nome e ⋮ na 1ª linha, perfis · espetáculos na 2ª, situação e último acesso na 3ª. */
+@media (max-width: 960px) {
+  .tabela-equipe tr { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 2px; }
+  .tabela-equipe td:nth-child(1) { order: 1; flex: 1 1 calc(100% - 64px); }
+  .tabela-equipe td.celula-menu { width: 56px; margin-bottom: -20px; }
+  .tabela-equipe td.celula-menu { order: 2; flex: none; align-self: flex-start; }
+  .tabela-equipe td:nth-child(2) { order: 3; }
+  .tabela-equipe td:nth-child(3) { order: 4; }
+  .tabela-equipe td:nth-child(3)::before { content: "·"; margin-right: 6px; color: var(--ms-apoio); }
+  .tabela-equipe td:nth-child(3) details { display: inline-block; vertical-align: baseline; }
+  .tabela-equipe td:nth-child(4) { order: 5; flex-basis: 100%; }
+  .tabela-equipe td:nth-child(4) br { display: none; }
+  .tabela-equipe td:nth-child(4) small { margin-left: 6px; }
+}
+/* Topo do evento no painel: fixo só no computador. No celular ocupava ~450 de 740 px e cobria o conteúdo ao rolar
+   (avaliação com 100 contas); lá ele rola com a página e os botões ficam mais compactos. */
+@media (max-width: 720px) {
+  .evento-topo { position: static; }
+  .evento-topo-acoes { gap: 6px; }
+  .evento-topo-acoes > a, .evento-topo-acoes summary { min-height: 40px; padding: 6px 12px; font-size: .95rem; }
+}
+@media (max-height: 560px) { .evento-topo { position: static; } }
+.busca-cupom-form input { min-width: 0; width: 100%; }

@@ -12,7 +12,7 @@
   </div>
 </section>
 {% endif %}
-<form method="post" novalidate>
+<form method="post" novalidate data-alteracoes>
   {% csrf_token %}
   {# Enter em qualquer campo salva; as buscas só pelos botões. #}
   <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
@@ -74,7 +74,7 @@
       {% if erros.cor_destaque %}<p class="erro">{{ erros.cor_destaque }}</p>{% endif %}</div>
   </div>
   </fieldset>
-  <div class="acoes"><span></span><button class="botao">Salvar</button></div>
+  <div class="acoes acoes-fixas"><span class="pendente" data-pendente hidden>Alterações não salvas</span><span></span><button class="botao">Salvar</button></div>
 </form>
 <script src="{% static 'cep.js' %}" defer></script>
 {% endblock %}
