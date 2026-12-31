@@ -2016,7 +2016,6 @@ details.comprovante > summary.com-icone { display: flex; }
   .evento-topo-acoes > a, .evento-topo-acoes summary { min-height: 40px; padding: 6px 12px; font-size: .95rem; }
 }
 @media (max-height: 560px) { .evento-topo { position: static; } }
-.busca-cupom-form input { min-width: 0; width: 100%; }
 
 /* Recebimentos no celular (revisão de 31/12/2026): a tabela de 7 colunas media 811 px numa caixa de 278 e escondia o valor
    e a situação. Vira um cartão por pedido: número e valor, comprador e situação, depois meio · data · CPF. */
@@ -2042,4 +2041,24 @@ details.comprovante > summary.com-icone { display: flex; }
   /* Por meio e por tipo: o valor embaixo do nome, alinhado à esquerda (à direita quebrava em linhas tortas). */
   .lista-valores > div { display: block; }
   .lista-valores dd { text-align: left; }
+}
+
+/* Kits do evento no celular (revisão de 31/12/2026). */
+.titulo-com-selo + .indicadores { margin-top: 16px; }
+.busca-cupom-form { flex-wrap: nowrap; }
+.busca-cupom-form input { flex: 1 1 auto; min-width: 0; }
+.kit-fatos .selo { white-space: nowrap; font-size: .8rem; }
+@media (max-width: 720px) {
+  /* Indicadores em lista: rótulo e valor na mesma linha, o apoio embaixo. Em 2 colunas cada um tinha ~170 px de altura. */
+  .indicadores.indicadores-kits { grid-template-columns: 1fr; gap: 0; border: 1px solid var(--ms-linha); border-radius: 12px; padding: 4px 14px; }
+  .indicadores-kits .indicador { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px;
+    border: 0; border-bottom: 1px solid var(--ms-linha); border-radius: 0; padding: 8px 0; }
+  .indicadores-kits .indicador:last-child { border-bottom: 0; }
+  .indicadores-kits .indicador h3 { margin: 0; }
+  .indicadores-kits .indicador-valor { margin: 0; font-size: 1.1rem; text-align: right; }
+  .indicadores-kits .indicador .apoio { grid-column: 1 / -1; margin: 0; font-size: .85rem; }
+  /* Filtros de situação numa linha que rola de lado, em vez de 3 linhas de pílulas. */
+  .chips-rolam { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; margin: 16px -24px 0; padding: 0 24px 6px; scrollbar-width: thin; }
+  .chips-rolam .pilula { flex: none; white-space: nowrap; }
+  .kit-linha-topo .botao-secundario { min-height: 40px; padding: 6px 12px; }
 }

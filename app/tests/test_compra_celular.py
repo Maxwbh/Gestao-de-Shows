@@ -71,3 +71,16 @@ class RecebimentosNoCelular(SimpleTestCase):
         css = (RAIZ / "static" / "app.css").read_text(encoding="utf-8")
         self.assertIn('grid-template-areas: "pedido valor" "comprador situacao" "meio data" "cpf cpf";', css)
         self.assertIn(".indicadores-financeiro .indicador-destaque { order: -1; }", css)
+
+
+class KitsNoCelular(SimpleTestCase):
+    """Kits do evento a 360 px: indicadores em lista, filtros numa linha e busca com o botão ao lado."""
+
+    def test_classes_e_css(self):
+        html = (RAIZ / "kits" / "templates" / "kits" / "lista.html").read_text(encoding="utf-8")
+        self.assertIn('<div class="indicadores indicadores-kits">', html)
+        self.assertIn('<nav class="chips-sessao chips-rolam"', html)
+        css = (RAIZ / "static" / "app.css").read_text(encoding="utf-8")
+        self.assertIn(".indicadores.indicadores-kits { grid-template-columns: 1fr;", css)
+        self.assertIn(".chips-rolam { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto;", css)
+        self.assertIn(".busca-cupom-form { flex-wrap: nowrap; }", css)

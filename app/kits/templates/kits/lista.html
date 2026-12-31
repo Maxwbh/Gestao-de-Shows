@@ -6,13 +6,13 @@
 <div class="titulo-com-selo">
   <div>
     <h2>Kits do evento</h2>
-    <p class="apoio">Pacotes de cupons vendidos na página do evento. Cada kit comprado gera 1 cupom por item, com os usos do item; cada uso vale 1 Inteira, em qualquer sessão, na compra do ingresso.{% if inteira %} Inteira: {{ inteira }}.{% else %} Ingresso ainda não cadastrado.{% endif %}</p>
+    <p class="apoio">Pacotes de cupons vendidos na página do evento. Cada uso de cupom vale 1 Inteira, em qualquer sessão.{% if inteira %} Inteira: {{ inteira }}.{% else %} Ingresso ainda não cadastrado.{% endif %}</p>
   </div>
   {% if pode_gerir %}<a class="botao" href="{% url 'eventos:kit_novo' evento.pk %}">+ Novo kit</a>{% endif %}
 </div>
 
 {% if total %}
-<div class="indicadores">
+<div class="indicadores indicadores-kits">
   <section class="indicador">
     <h3>Kits vendidos</h3>
     <p class="indicador-valor">{{ resumo.vendidos }} / {{ resumo.disponiveis }}</p>
@@ -35,7 +35,7 @@
   </section>
 </div>
 
-<nav class="chips-sessao" aria-label="Situação dos kits">
+<nav class="chips-sessao chips-rolam" aria-label="Situação dos kits">
   <a class="pilula" href="?"{% if not filtro %} aria-pressed="true"{% endif %}>Todas · {{ contagem.todas }}</a>
   <a class="pilula" href="?situacao=a_venda"{% if filtro == "a_venda" %} aria-pressed="true"{% endif %}>À venda · {{ contagem.a_venda }}</a>
   <a class="pilula" href="?situacao=fechada"{% if filtro == "fechada" %} aria-pressed="true"{% endif %}>Venda fechada · {{ contagem.fechada }}</a>
