@@ -1,7 +1,7 @@
 """Corrigir os dados do participante (HU-061).
 
 O comprador corrige o nome e o e-mail de um participante, para erro de digitação da mesma
-pessoa, até o limite e o prazo de Regras de venda. O ingresso, o código e o QR Code não mudam.
+pessoa, até o limite e o prazo de Regras de venda vigentes na compra (B7). O ingresso, o código e o QR Code não mudam.
 Com o e-mail novo, o ingresso vai para o novo endereço, o link enviado antes deixa de abrir
 (``emissao.link_acesso`` depende do e-mail) e o ingresso passa para a conta do e-mail novo
 (HU-067). Cada correção fica no histórico do pedido, com quem, quando e os valores anteriores.
@@ -14,7 +14,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from comum import datas
-from configuracoes.regras import atual as regras_atuais
+from comunicacao.models import EnvioEmail
+from configuracoes.regras import do_pedido as regras_do
 
 from .models import CorrecaoParticipante, Ingresso, ItemPedido, Pedido
 from .participantes import _mascarar, letras
@@ -97,7 +98,7 @@ def corrigir(pedido, ingresso_pk, usuario, dados, agora=None):
     from . import emissao
 
     agora = agora or timezone.now()
-    regras = regras_atuais()
+    regras = regras_do(pedido)
     with transaction.atomic():
         ingresso = (Ingresso.objects.select_for_update().select_related("item__pedido", "sessao__evento_local__evento")
                     .filter(pk=ingresso_pk, item__pedido=pedido).first())
@@ -114,5 +115,9 @@ def corrigir(pedido, ingresso_pk, usuario, dados, agora=None):
             email_antes=ingresso.participante_email, email_depois=dados["email"])
         Ingresso.objects.filter(pk=ingresso.pk).update(participante_nome=dados["nome"], participante_email=dados["email"])
         ItemPedido.objects.filter(pk=ingresso.item_id).update(participante_nome=dados["nome"], participante_email=dados["email"])
+        # Tentativas que falharam para outro endereço não são mais retomadas (o histórico fica).
+        EnvioEmail.objects.filter(ingresso=ingresso, situacao__in=[EnvioEmail.Situacao.FALHOU, EnvioEmail.Situacao.PENDENTE]).exclude(
+            destinatario_email__iexact=dados["email"]).update(situacao=EnvioEmail.Situacao.CANCELADO,
+                                                              erro="Destinatário corrigido depois desta tentativa.")
         transaction.on_commit(lambda: emissao.enviar(ingresso.pk, chave=f"correcao:{c.pk}"))
     return c, {}

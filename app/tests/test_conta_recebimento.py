@@ -142,6 +142,26 @@ class Tela(Base):
         self.assertEqual(c.situacao, ContaRecebimento.Situacao.COM_ERRO)
         self.assertIn("credencial inválida", c.ultimo_erro)
 
+    def test_resumo_proximo_passo_e_teste_em_formulario_proprio(self):
+        """Plano de UX, B6: ambiente, banco, situação, certificado e teste em evidência; o teste usa os dados salvos."""
+        self.salvar()
+        tela = self.client.get(URL)
+        for texto in ("Resumo da conta salva", "Sandbox", "Teste: não recebe dinheiro de verdade", "Nunca testada",
+                      "Próximo passo:</strong> Dados novos ou alterados: clique em Testar conexão.", "O teste usa os dados",
+                      "data-avisa-pendente", "Há alterações não salvas"):
+            self.assertContains(tela, texto, html=False)
+        with mock.patch("pagamentos.cobranca_api.ApiSimulada.criar_pix", side_effect=RecusaDaApi("credencial inválida")):
+            self.client.post(URL, {"acao": "testar"})
+        self.assertContains(self.client.get(URL), "Confira client ID, client secret, certificado e ambiente")
+        self.client.post(URL, {"acao": "testar"})
+        c = ContaRecebimento.objects.get()
+        self.assertEqual(conta.orientacao(c), "")
+        antigo = timezone.localdate() + timedelta(days=conta.REPETIR_TESTE_DIAS + 1)
+        self.assertIn("repita antes de abrir uma venda", conta.orientacao(c, hoje=antigo))
+        ContaRecebimento.objects.update(certificado_valido_ate=timezone.localdate() - timedelta(days=1),
+                                        situacao=ContaRecebimento.Situacao.COM_ERRO, ultimo_erro="Certificado vencido em x")
+        self.assertIn("Envie o certificado novo", conta.orientacao(ContaRecebimento.objects.get()))
+
     def test_certificado_vencido(self):
         self.salvar()
         ontem = timezone.localdate() - timedelta(days=1)

@@ -10,11 +10,11 @@ Falha de envio é tentada de novo nas próximas varreduras, até ``MAX_TENTATIVA
 import logging
 from datetime import timedelta
 
-from django.core.mail import EmailMessage
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from comum import email_html
 from contas.equipe import auditar
 
 from .models import ComunicacaoAgendada, EnvioEmail, ModeloEmail
@@ -157,7 +157,7 @@ def _enviar(c, ingresso):
             return None
         envio.tentativas += 1
         try:
-            EmailMessage(assunto, preencher(c.modelo.corpo, valores), to=[envio.destinatario_email]).send()
+            email_html.mensagem(assunto, preencher(c.modelo.corpo, valores), to=[envio.destinatario_email]).send()
         except Exception as erro:  # noqa: BLE001 — fica no log e a próxima varredura tenta de novo
             log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)
             envio.situacao, envio.erro = EnvioEmail.Situacao.FALHOU, f"{type(erro).__name__}: {erro}"[:2000]

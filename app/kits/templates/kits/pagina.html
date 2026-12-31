@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static icones %}
+{% block titulo %}{% if previa %}Prévia: {% endif %}Venda de kits{% endblock %}
+{% block topo %}
+{% if previa %}{% include "eventos/_faixa_previa.html" with pagina_kits=True %}{% else %}{{ block.super }}{% endif %}
+{% endblock %}
+{% comment %}/VendaKit (30/12/2026): a venda de kits num endereço só dela, independente do evento. Uma página com
+todos os kits; cada evento é um bloco com as suas imagens, data e local. O kit é uma venda e o ingresso é outra:
+as duas não aparecem na mesma página (usuário).{% endcomment %}
+{% block corpo %}
+{% include "_avisos.html" %}
+{# Página enxuta (usuário, 30/12/2026: "poluída de informações"): o essencial à vista, o resto em "Detalhes". #}
+<div class="pagina-evento pagina-kits{% if celular %} moldura-celular{% endif %}">
+  <header class="kits-topo">
+    <h1>Kits</h1>
+    <p class="apoio">Compre o kit e use os cupons na compra dos ingressos.</p>
+    <details class="kits-como">
+      <summary>Como funciona?</summary>
+      <ol class="kit-passos">
+        <li><strong>Compre o kit</strong> Você recebe cupons de desconto com usos, não ingressos.</li>
+        <li><strong>Use os cupons na compra</strong> Na venda de ingressos, cada uso vale 1 ingresso Inteira na sessão que você escolher, em uma ou várias compras.</li>
+        <li><strong>Receba o ingresso</strong> Com a compra confirmada, o Ingresso para entrada (QR Code) aparece em Meus ingressos.</li>
+      </ol>
+      <p class="apoio">Para comprar é preciso entrar com a sua conta de comprador.</p>
+    </details>
+  </header>
+  {% for g in grupos %}
+  <section class="kits-evento" id="kits-{{ g.evento.slug }}" aria-labelledby="kits-titulo-{{ g.evento.pk }}">
+    {% if g.situacao_evento %}<p class="aviso aviso-warning aviso-situacao" role="status"><strong>{{ g.evento.get_status_display }}.</strong> {{ g.situacao_evento }}</p>{% endif %}
+    {% include "eventos/_galeria.html" with imagens=g.imagens prefixo=g.evento.pk|stringformat:"s"|add:"-" %}
+    <div class="kits-evento-cabeca">
+      <h2 class="kits-evento-nome" id="kits-titulo-{{ g.evento.pk }}">{{ g.evento.nome }}</h2>
+      <p class="apoio">{% if g.periodo %}{{ g.periodo }}{% for el in g.locais %} · {{ el.local.nome }}{% endfor %}{% else %}Data e local a definir{% endif %}</p>
+    </div>
+    <div class="kits-cartoes">
+      {% for c in g.kits %}
+      <article class="cartao kit-cartao" aria-labelledby="kit-{{ c.kit.pk }}">
+        <div class="kit-cartao-topo">
+          <h3 id="kit-{{ c.kit.pk }}">{{ c.kit.nome }}</h3>
+          {% if c.a_venda %}<span class="selo selo-aberta">À venda{% if c.pendente %} · desconto a definir{% endif %}</span>
+          {% else %}<span class="selo">{{ c.motivo }}</span>{% endif %}
+        </div>
+        <p class="kit-preco"><span class="total-grande">{{ c.preco }}</span>{% if c.economia %} <span class="kit-economia">Economize até {{ c.economia }}</span>{% endif %}</p>
+        <p class="kit-cupons">{{ c.cupons }}</p>
+        <p class="apoio kit-meta">O kit não reserva lugar · {% if c.restam %}Restam {{ c.restam }} kit{{ c.restam|pluralize }}{% else %}Esgotado{% endif %}</p>
+        {% if c.a_venda and not previa %}
+        <a class="botao botao-largo com-icone" href="{% url 'pedidos:kit_comprar' g.evento.slug c.kit.pk %}">{% icone "package" "icone-16" %}Comprar kit</a>
+        {% else %}
+        <button class="botao botao-largo" disabled>Comprar kit</button>
+        {% if previa %}<p class="apoio">A prévia não permite compra.</p>{% endif %}
+        {% endif %}
+        <details class="kit-detalhes">
+          <summary>Detalhes</summary>
+          {% if c.kit.descricao %}<p>{{ c.kit.descricao }}</p>{% endif %}
+          <ul>
+            <li>Preço total do kit, sem taxa.</li>
+            <li>{{ c.n_cupons }} cupo{{ c.n_cupons|pluralize:"m,ns" }} por kit{% if c.usos %} ({{ c.usos }} usos){% endif %}.</li>
+            {% if c.economia %}<li>Economia de até {{ c.economia }} em relação à Inteira avulsa.</li>{% endif %}
+            <li><strong>Uso dos cupons:</strong> {% if c.abertura %}de {{ c.abertura }} (abertura da venda de ingressos){% else %}da abertura da venda de ingressos{% endif %} até o fim das vendas. Desconto calculado sobre o preço do ingresso no momento da compra.</li>
+            <li><strong>O kit não reserva lugar:</strong> cada uso do cupom compra 1 ingresso Inteira na sessão que você escolher.</li>
+            {% if c.pendente %}<li>O % do cupom a definir é informado antes da abertura da venda de ingressos{% if c.abertura %} ({{ c.abertura }}){% endif %}; avisamos você por e-mail.</li>{% endif %}
+            {% if not g.sessoes %}<li>A data e o local serão anunciados depois da venda dos kits. Você recebe um e-mail quando forem definidos.</li>{% endif %}
+          </ul>
+        </details>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% empty %}
+  <p class="aviso" role="status">Nenhum kit à venda agora. Volte em breve.</p>
+  {% endfor %}
+  {% if produtora %}
+  <p class="apoio kits-contato">Dúvidas: {{ produtora.nome_fantasia }} · <a href="mailto:{{ produtora.email_contato }}">{{ produtora.email_contato }}</a>{% if produtora.telefone %} · {{ produtora.telefone }}{% endif %}</p>
+  {% endif %}
+</div>
+<script src="{% static 'carrossel.js' %}" defer></script>
+{% endblock %}

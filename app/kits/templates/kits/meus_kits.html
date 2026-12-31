@@ -1,24 +1,24 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load icones %}
 {% block titulo %}Meus kits — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <h1>Meus kits</h1>
 <p class="apoio">Os cupons dos seus kits. Cada uso vale 1 ingresso Inteira na sessão que você escolher; o ingresso com QR Code aparece em Meus ingressos depois da compra.</p>
 {% for p in pendentes %}
 <p class="aviso aviso-warning" role="status">Pedido de kit #{{ p.numero }} {% if p.situacao == "aguardando" %}aguardando pagamento{% else %}reservado{% endif %}.
-  <a href="{% url 'pedidos:kit_pedido' p.numero %}">{% if p.situacao == "aguardando" %}{% if p.meio_pagamento == "cartao" %}Ver o pagamento{% else %}Ver o Pix{% endif %}{% else %}Continuar o pagamento{% endif %}</a></p>
+  <a class="com-icone" href="{% url 'pedidos:kit_pedido' p.numero %}">{% if p.situacao == "aguardando" %}{% if p.meio_pagamento == "cartao" %}{% icone "credit-card" "icone-16" %}Ver o pagamento{% else %}{% icone "qr-code" "icone-16" %}Ver o Pix{% endif %}{% else %}{% icone "chevron-right" "icone-16" %}Continuar o pagamento{% endif %}</a></p>
 {% endfor %}
 {% for k in kits %}
 <section class="cartao kit-cartao" aria-labelledby="mk-{{ k.item.pk }}">
   <div class="kit-cartao-topo">
     <h2 id="mk-{{ k.item.pk }}">{{ k.kit.nome }}</h2>
-    <span class="selo">{% if k.sem_cobranca %}Emitido sem cobrança{% else %}Pago{% endif %} · pedido #{{ k.pedido.numero }}</span>
+    <span class="selo selo-publicado com-icone">{% icone "circle-check" "icone-14" %}{% if k.sem_cobranca %}Emitido sem cobrança{% else %}Pago{% endif %} · pedido #{{ k.pedido.numero }}</span>
   </div>
   <p class="apoio">{{ k.evento.nome }} · {% if k.aberta %}venda de ingressos aberta{% elif k.abertura %}os cupons valem a partir de {{ k.abertura }}{% else %}os cupons valem quando a venda de ingressos abrir{% endif %}</p>
   {% if k.parcelamento %}
   <p class="apoio parcelamento">{{ k.parcelamento.texto }}</p>
   {% for a in k.parcelamento.atrasadas %}
   <div class="aviso aviso-error" role="alert"><p><strong>Parcela {{ a.numero }}/{{ k.parcelamento.rec.parcelas }} em atraso.</strong> Venceu em {{ a.vencimento|date:"d/m/Y" }} e não foi paga: os cupons ainda sem uso estão suspensos até o pagamento.</p>
-    <p><a class="botao" href="{% url 'pedidos:kit_parcela' a.pk %}">Pagar parcela com Pix</a></p></div>
+    <p><a class="botao com-icone" href="{% url 'pedidos:kit_parcela' a.pk %}">{% icone "qr-code" "icone-16" %}Pagar parcela com Pix</a></p></div>
   {% endfor %}
   {% endif %}
   <table class="cupons-tabela">
@@ -26,19 +26,23 @@
     <tbody>
     {% for x in k.cupons %}
     <tr>
-      <td class="cupom-codigo">{{ x.cupom.codigo }}</td>
-      <td>{{ x.desconto }}</td>
-      <td>{{ x.usos }}</td>
-      <td>{{ x.situacao }}</td>
-      <td>{% if x.usar %}<a class="botao-secundario" href="{% url 'pagina_evento' k.evento.slug %}?cupom={{ x.cupom.codigo|urlencode }}">Usar cupom</a>{% endif %}</td>
+      <td class="cupom-codigo" data-rotulo="Cupom">{{ x.cupom.codigo }}</td>
+      <td data-rotulo="Desconto">{{ x.desconto }}</td>
+      <td data-rotulo="Usos">{{ x.usos }}</td>
+      <td data-rotulo="Situação">{% include "kits/_situacao_cupom.html" %}</td>
+      <td class="cupom-acao">{% if x.usar %}<a class="botao-secundario com-icone" href="{% url 'pagina_evento' k.evento.slug %}?cupom={{ x.cupom.codigo|urlencode }}">{% icone "tag" "icone-16" %}Usar cupom</a>{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>
   </table>
   {% if k.em_reembolso %}<p class="apoio"><span class="selo selo-participante-aguardando">Cancelamento em análise</span> A produtora responde por e-mail.</p>
-  {% elif k.cancelavel %}<p class="cancelar-link"><a href="{% url 'pedidos:cancelar' k.pedido.numero %}">Cancelar o kit<span class="oculto"> do pedido #{{ k.pedido.numero }}</span></a> <span class="apoio">· só enquanto nenhum cupom for usado</span></p>{% endif %}
+  {% elif k.cancelavel %}<p class="cancelar-link"><a class="com-icone" href="{% url 'pedidos:cancelar' k.pedido.numero %}">{% icone "circle-x" "icone-16" %}Cancelar o kit<span class="oculto"> do pedido #{{ k.pedido.numero }}</span></a> <span class="apoio">· só enquanto nenhum cupom for usado</span></p>{% endif %}
 </section>
 {% empty %}
-<p class="cartao">Você ainda não tem kits. Os kits à venda aparecem na página de cada evento, em "Kits e pacotes".</p>
+<section class="cartao estado-vazio">
+  {% icone "package" "icone-40" %}
+  <p>Você ainda não tem kits.</p>
+  <p><a class="botao" href="{% url 'venda_kits' %}">Ver kits à venda</a></p>
+</section>
 {% endfor %}
 {% endblock %}

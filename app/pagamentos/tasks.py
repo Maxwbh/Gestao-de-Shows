@@ -1,5 +1,13 @@
-"""Tarefas periódicas do Pix Automático (Celery beat, HU-184)."""
+"""Tarefas periódicas de pagamento (Celery beat): Pix pago depois do prazo e Pix Automático (HU-184)."""
 from celery import shared_task
+
+
+@shared_task
+def resolver_pagos_apos_expirar():
+    """Pix pago depois do prazo ainda não resolvido: refaz a reserva ou devolve o valor."""
+    from .servicos import resolver_pendentes
+
+    return resolver_pendentes()
 
 
 @shared_task

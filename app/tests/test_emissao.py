@@ -60,14 +60,22 @@ class Emissao(Pago):
         self.assertEqual({i.situacao for i in ingressos}, {"disponivel"})
         self.assertTrue(all(i.emitido_em for i in ingressos))
         self.assertEqual([i.codigo_curto for i in ingressos], [emissao.verificar_qr(i.qr_token) for i in ingressos])
-        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["p1@exemplo.test", "p2@exemplo.test", "p3@exemplo.test"])
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["maria@exemplo.test", "p1@exemplo.test", "p2@exemplo.test",
+                                                                 "p3@exemplo.test"])  # 3 ingressos + o resumo do comprador
         meia = next(m for m in mail.outbox if m.to == ["p3@exemplo.test"])
-        self.assertIn("Seu ingresso: Festival Expressar 2026", meia.subject)
-        self.assertIn("Leve o documento que comprova a meia-entrada.", meia.body)
+        # Assunto curto: nome abreviado, data e hora da sessão e o pedido (2ª revisão dos e-mails).
+        self.assertRegex(meia.subject, r"^Ingresso de Participante 3 · \d\d/\d\d às \d\dh(\d\d)? · #\d+$")
+        self.assertEqual(len({m.subject for m in mail.outbox}), 4, [m.subject for m in mail.outbox])
+        resumo = next(m for m in mail.outbox if m.to == ["maria@exemplo.test"])
+        self.assertIn("Festival Expressar 2026\n- ", resumo.body)
+        self.assertIn(" · 3 ingressos", resumo.body)
+        self.assertIn("Dúvidas? Entre em contato com a produtora", meia.body)
+        self.assertNotIn("Responda este e-mail", meia.body)
+        self.assertIn("Leve o documento para a conferência na entrada (Meia-entrada estudante):", meia.body)
         nome, conteudo, tipo = meia.attachments[0]
         self.assertEqual((nome, tipo), (f"ingresso-{ingressos[2].codigo_curto}.pdf", "application/pdf"))
         self.assertTrue(conteudo.startswith(b"%PDF"))
-        self.assertEqual(EnvioEmail.objects.filter(pedido=pedido, situacao="enviado").count(), 3)
+        self.assertEqual(EnvioEmail.objects.filter(pedido=pedido, situacao="enviado").count(), 4)  # 3 ingressos + o resumo
 
     def test_repetir_nao_manda_de_novo_nem_muda_o_qr(self):
         pedido = self.pagar(1, 0)
@@ -76,10 +84,10 @@ class Emissao(Pago):
         retomar_emissoes()
         depois = self.ingressos(pedido)[0]
         self.assertEqual((depois.codigo_curto, depois.qr_token), (antes.codigo_curto, antes.qr_token))
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 2)  # o ingresso e o resumo, uma vez cada
 
     def test_falha_no_email_fica_registrada_e_a_varredura_reenvia(self):
-        with mock.patch("pedidos.emissao.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
             pedido = self.pagar(1, 0)
         ing = self.ingressos(pedido)[0]
         self.assertEqual(ing.situacao, "disponivel")
@@ -131,7 +139,8 @@ class Emissao(Pago):
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(reverse("pedidos:pagamento", args=[pedido.numero]), {"acao": "confirmar"})
         self.assertEqual(self.ingressos(pedido)[0].situacao, "disponivel")
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertIn("Total do pedido: sem custo", mail.outbox[1].body)  # gratuito não vira pagamento recebido
         self.assertEqual(pedido.total if pedido.total else Decimal("0"), Decimal("0"))
 
 
@@ -190,20 +199,25 @@ class IngressoParaEntrada(Pago):
         self.assertEqual(self.client.get(reverse("pedidos:ingresso_pdf", args=[self.ings[1].codigo_curto])).status_code, 404)
 
     def test_meus_ingressos_por_evento_e_sessao(self):
-        """Revisão de UX, lote 4: um cartão por sessão (evento, data e local), próximas primeiro, passadas recolhidas."""
+        """Carteira (revisão do usuário, 30/12/2026): abas Próximos, Histórico e Cancelados; um cartão por sessão,
+        só o primeiro aberto; o pedido fica no menu ⋮, sem "Confirmado" repetido."""
         tela = self.client.get(reverse("pedidos:meus_ingressos"))
         html = tela.content.decode()
-        self.assertContains(tela, "Próximas sessões")
-        self.assertContains(tela, 'class="cartao sessao-ingressos"', count=1)
-        self.assertContains(tela, "3 ingressos")
-        self.assertContains(tela, f"Pedido #{self.pedido.numero}</a> · Confirmado", count=3)
-        self.assertNotContains(tela, "Sessões passadas")
+        self.assertContains(tela, 'aria-current="page">Próximos <span class="contagem">3</span>')
+        self.assertContains(tela, '<details class="carteira-sessao"', count=1)
+        self.assertContains(tela, f'id="s{self.sessao.pk}" open')
+        self.assertContains(tela, "3 ingressos disponíveis")
+        self.assertContains(tela, f"Ver pedido #{self.pedido.numero}", count=3)
+        self.assertNotContains(tela, "Confirmado")
         self.assertLess(html.index("Festival Expressar 2026"), html.index("Abrir ingresso"))
         Sessao.objects.filter(pk=self.sessao.pk).update(inicio=timezone.now() - timedelta(days=1))
         tela = self.client.get(reverse("pedidos:meus_ingressos"))
-        self.assertNotContains(tela, "Próximas sessões")
-        self.assertContains(tela, '<details class="sessoes-passadas" open>')
-        self.assertContains(tela, "Sessões passadas (1)")
+        self.assertContains(tela, "Você não tem ingressos para as próximas sessões.")
+        self.assertContains(tela, 'Histórico <span class="contagem">3</span>')
+        tela = self.client.get(reverse("pedidos:meus_ingressos") + "?aba=historico")
+        self.assertContains(tela, '<details class="carteira-sessao"', count=1)
+        self.assertContains(tela, "3 ingressos<")
+        self.assertNotContains(tela, "Cancelar ingresso")
 
     def test_meus_ingressos_e_compra_confirmada_com_os_botoes(self):
         tela = self.client.get(reverse("pedidos:meus_ingressos"))

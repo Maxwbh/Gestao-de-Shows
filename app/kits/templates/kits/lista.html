@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load confirmar %}
 {% block titulo %}Kits — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="kits" %}
@@ -6,13 +6,13 @@
 <div class="titulo-com-selo">
   <div>
     <h2>Kits do evento</h2>
-    <p class="apoio">Pacotes de cupons vendidos na página do evento. Cada kit comprado gera 1 cupom por item, com os usos do item; cada uso vale 1 Inteira, em qualquer sessão, na compra do ingresso.{% if inteira %} Inteira: {{ inteira }}.{% else %} Ingresso ainda não cadastrado.{% endif %}</p>
+    <p class="apoio">Pacotes de cupons vendidos na página do evento. Cada uso de cupom vale 1 Inteira, em qualquer sessão.{% if inteira %} Inteira: {{ inteira }}.{% else %} Ingresso ainda não cadastrado.{% endif %}</p>
   </div>
   {% if pode_gerir %}<a class="botao" href="{% url 'eventos:kit_novo' evento.pk %}">+ Novo kit</a>{% endif %}
 </div>
 
 {% if total %}
-<div class="indicadores">
+<div class="indicadores indicadores-kits">
   <section class="indicador">
     <h3>Kits vendidos</h3>
     <p class="indicador-valor">{{ resumo.vendidos }} / {{ resumo.disponiveis }}</p>
@@ -35,7 +35,7 @@
   </section>
 </div>
 
-<nav class="chips-sessao" aria-label="Situação dos kits">
+<nav class="chips-sessao chips-rolam" aria-label="Situação dos kits">
   <a class="pilula" href="?"{% if not filtro %} aria-pressed="true"{% endif %}>Todas · {{ contagem.todas }}</a>
   <a class="pilula" href="?situacao=a_venda"{% if filtro == "a_venda" %} aria-pressed="true"{% endif %}>À venda · {{ contagem.a_venda }}</a>
   <a class="pilula" href="?situacao=fechada"{% if filtro == "fechada" %} aria-pressed="true"{% endif %}>Venda fechada · {{ contagem.fechada }}</a>
@@ -74,9 +74,8 @@
     {% else %}<p class="apoio">Nenhum uso ainda.</p>{% endif %}
     {% if pode_gerir and achado.pode_regerar %}
     {% if confirmar %}
-    <form method="post" class="regerar-confirmar">
-      {% csrf_token %}
-      <h4>Regerar {{ c.codigo }}?</h4>
+    {% with "?cupom="|add:c.codigo|add:"#busca-cupom" as url_volta %}{% with pk_txt=c.pk|stringformat:"s" %}{% with acao_regerar="regerar-"|add:pk_txt %}
+    {% confirmar_acao "Regerar "|add:c.codigo|add:"?" acao=acao_regerar texto="Regerar cupom" cancelar=url_volta texto_cancelar="Voltar" variante="perigo" %}
       <ul>
         <li>{{ c.codigo }} fica <strong>Finalizado</strong> e não aceita novos usos.</li>
         <li>Os usos já feitos e os ingressos emitidos continuam valendo. Uso em pedido aguardando pagamento vale se o pedido for pago; se expirar, o uso passa para o código novo.</li>
@@ -84,11 +83,8 @@
       </ul>
       <label for="motivo">Motivo <span class="apoio">(obrigatório, fica na auditoria)</span></label>
       <textarea id="motivo" name="motivo" rows="2" required maxlength="500" placeholder="Ex.: código divulgado em grupo de WhatsApp"></textarea>
-      <div class="acoes-formulario">
-        <button class="botao botao-perigo" name="acao" value="regerar-{{ c.pk }}">Regerar cupom</button>
-        <a class="botao-secundario" href="?cupom={{ c.codigo|urlencode }}#busca-cupom">Voltar</a>
-      </div>
-    </form>
+    {% endconfirmar_acao %}
+    {% endwith %}{% endwith %}{% endwith %}
     {% else %}
     <p><a class="botao-secundario" href="?cupom={{ c.codigo|urlencode }}&amp;regerar=1#busca-cupom">Regerar<span class="oculto"> o cupom {{ c.codigo }}</span></a> <span class="apoio">Use quando o código vazar: o titular recebe um código novo com os usos que faltam.</span></p>
     {% endif %}
@@ -130,7 +126,7 @@
   {% if pode_gerir %}
   <form method="post" class="kit-mais">
     {% csrf_token %}
-    <details class="mais-acoes">
+    <details class="mais-acoes" data-menu>
       <summary class="botao-secundario">Mais ações<span class="oculto"> de {{ li.kit.nome }}</span></summary>
       <div class="mais-acoes-lista">
         {% if li.kit.pausado %}<button name="acao" value="retomar-{{ li.kit.pk }}">Retomar venda</button>

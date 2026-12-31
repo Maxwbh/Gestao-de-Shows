@@ -1,11 +1,11 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load icones %}
 {% block titulo %}Cortesias de {{ lote.entidade.nome }} — {{ lote.evento.nome }}{% endblock %}
 {% block conteudo %}
 <article class="cartao-secao">
   <h1>{{ lote.evento.nome }}</h1>
   <p><strong>Cortesias para {{ lote.entidade.nome }}</strong><br>Sessão de {{ sessao }} · {{ lote.sessao.evento_local.local.nome }}</p>
   <p class="apoio">Cada ingresso vale para uma pessoa e tem QR Code para a entrada. Baixe o PDF para imprimir ou abra cada ingresso pelo link. Se quiser, preencha o nome de cada beneficiário: ele aparece no ingresso.</p>
-  <p><a class="botao botao-largo" href="?pdf=1">Baixar o PDF com todos os ingressos</a></p>
+  <p><a class="botao botao-largo com-icone" href="?pdf=1">{% icone "download" "icone-16" %}Baixar o PDF com todos os ingressos</a></p>
   {% if linhas %}
   <form method="post">
     {% csrf_token %}

@@ -1,4 +1,5 @@
 {% extends "bilheteria/base.html" %}
+{% load static %}
 {% block conteudo %}
 <section class="portaria-cabecalho" aria-label="Sessão">
   <p class="portaria-evento"><strong>{{ evento.nome }}</strong></p>
@@ -8,13 +9,14 @@
 
 <h1>Nova venda</h1>
 {% if d.erros.itens %}<p class="erro" role="alert">{{ d.erros.itens }}</p>{% endif %}
-<form method="post" novalidate class="bilheteria-form">
+<form method="post" novalidate class="bilheteria-form" data-bilheteria>
   {% csrf_token %}
+  <input type="hidden" name="chave" value="{{ chave }}">
   <table class="tabela bilheteria-itens">
     <thead><tr><th scope="col">Ingresso</th><th scope="col" class="num">Preço</th><th scope="col" class="num">Qtd.</th></tr></thead>
     <tbody>
       {% for l in linhas %}
-      <tr>
+      <tr data-preco="{{ l.preco|stringformat:'s' }}" data-meia="{% if l.entrada.eh_meia_entrada %}1{% endif %}">
         <td><label for="{{ l.campo }}">{% if linhas|length > 2 %}{{ l.ingresso.nome }} · {% endif %}{{ l.entrada.nome }}</label></td>
         <td class="num">{{ l.preco_brl }}</td>
         <td class="num"><input id="{{ l.campo }}" name="{{ l.campo }}" inputmode="numeric" size="3" maxlength="2"
@@ -27,7 +29,7 @@
       {% endfor %}
     </tbody>
   </table>
-  {% if total_txt %}<p class="bilheteria-total">Total: <strong>{{ total_txt }}</strong></p>{% endif %}
+  <p class="bilheteria-total" aria-live="polite" data-total {% if not total_txt %}hidden{% endif %}>Total a receber: <strong data-total-valor>{{ total_txt }}</strong> <span class="apoio" data-total-qtd></span></p>
 
   <fieldset class="campo">
     <legend>Como pagou *</legend>
@@ -35,6 +37,11 @@
     <label class="opcao"><input type="radio" name="meio" value="{{ chave }}"{% if d.meio == chave %} checked{% endif %}> {{ rotulo }}</label>
     {% endfor %}
     <p class="apoio">Venda gratuita não precisa. O dinheiro não passa pelo sistema: só fica registrado.</p>
+    <div class="campo troco" data-troco hidden>
+      <label for="recebido">Valor recebido em dinheiro (opcional, só para calcular o troco)</label>
+      <input id="recebido" inputmode="decimal" autocomplete="off" placeholder="Ex.: 100,00">
+      <p class="apoio" aria-live="polite" data-troco-texto></p>
+    </div>
     {% if d.erros.meio %}<p class="erro">{{ d.erros.meio }}</p>{% endif %}
   </fieldset>
 
@@ -49,10 +56,13 @@
       <input id="email" name="email" type="email" value="{{ d.email }}" autocomplete="off"{% if d.erros.email %} aria-invalid="true"{% endif %}>
       {% if d.erros.email %}<p class="erro">{{ d.erros.email }}</p>{% endif %}</div>
   </details>
-  <button class="botao botao-largo">Registrar venda e liberar entrada</button>
+  <p class="apoio">Registrar a venda libera a entrada na hora: os ingressos já saem como usados nesta sessão.</p>
+  <button class="botao botao-largo" data-registrar>Registrar venda e liberar entrada</button>
 </form>
+<script src="{% static 'bilheteria.js' %}" defer></script>
 
 <h2>Vendas desta sessão</h2>
+{% if vendas.meus.vendas %}<p class="apoio"><strong>Suas vendas aqui:</strong> {{ vendas.meus.vendas }} venda{{ vendas.meus.vendas|pluralize }} · {{ vendas.meus.ingressos }} ingresso{{ vendas.meus.ingressos|pluralize }} · {{ vendas.meus.total }}</p>{% endif %}
 {% if vendas.lista %}
 <dl class="numeros-checkin">
   <div><dt>Ingressos</dt><dd>{{ vendas.ingressos }}</dd></div>

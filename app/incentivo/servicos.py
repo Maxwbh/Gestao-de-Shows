@@ -39,7 +39,7 @@ def _dec(v):
 def copia(regra):
     """Valores da regra guardados no evento na hora da marcação."""
     return {
-        "id": regra.pk, "nome": regra.nome, "orgao": regra.orgao, "norma": regra.norma,
+        "id": regra.pk, "versao": regra.versao, "nome": regra.nome, "orgao": regra.orgao, "norma": regra.norma,
         "preco_medio_inteiro_max": _dec(regra.preco_medio_inteiro_max), "valor_por_pessoa_max": _dec(regra.valor_por_pessoa_max),
         "meia_estudante_min": _dec(regra.meia_estudante_min), "tipo_meia_estudante_id": regra.tipo_meia_estudante_id,
         "tipo_meia_estudante": regra.tipo_meia_estudante.nome if regra.tipo_meia_estudante_id else "",

@@ -138,3 +138,56 @@ class FaleComAProdutora(Comprador):
         self.assertEqual(link_whatsapp("+55 (31) 3771-0000"), "https://wa.me/553137710000")
         self.assertEqual(link_whatsapp("031 98765-4321"), "https://wa.me/5531987654321")
         self.assertEqual(link_whatsapp("3771-0000"), "")
+
+
+class CarrosselDeImagens(Comprador):
+    """Galeria de divulgação (30/12/2026): destaque, miniaturas de todas as imagens, troca automática com pausa
+    e tela cheia. Sem JS, trilho que desliza e links #foto-N; controles de JS começam escondidos."""
+
+    def imagens(self, n):
+        from eventos.models import ImagemEvento
+        ImagemEvento.objects.filter(evento=self.e).delete()
+        for k in range(n):
+            ImagemEvento.objects.create(evento=self.e, arquivo=f"eventos/foto{k}.webp", ordem=k, texto_alternativo=f"Foto {k}")
+        return self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+
+    def test_varias_imagens_com_miniaturas_de_todas(self):
+        r = self.imagens(3)
+        self.assertContains(r, 'data-carrossel-imagens data-intervalo="5000"', html=False)
+        self.assertContains(r, "/static/carrossel.js")
+        html = r.content.decode()
+        mini = html[html.index('class="galeria-miniaturas"'):]
+        mini = mini[:mini.index("</nav>")]
+        self.assertEqual(mini.count("<img "), 3)  # todas as imagens à vista
+        self.assertIn('href="#foto-1" aria-label="Imagem 1" aria-current="true"', mini)
+        # A capa carrega na hora; as outras (e as miniaturas) sob demanda.
+        self.assertIn('alt="Foto 0" draggable="false">', html)
+        self.assertEqual(html.count('loading="lazy"'), 2 + 3)
+        # Pausa, contador, setas e tela cheia só aparecem com JS.
+        for trecho in ('class="galeria-controles" hidden', 'data-pausa aria-pressed="false"',
+                       'data-ampliar aria-label="Ver imagens em tela cheia" hidden',
+                       'class="galeria-seta galeria-prox" data-ir="1" aria-label="Próxima imagem" hidden'):
+            self.assertIn(trecho, html)
+        self.assertIn('<span class="galeria-contador" aria-hidden="true"><b>1</b> / 3</span>', html)
+
+    def test_uma_imagem_sem_controles(self):
+        r = self.imagens(1)
+        self.assertNotContains(r, "data-carrossel-imagens")
+        self.assertNotContains(r, 'class="galeria-miniaturas"')
+        self.assertNotContains(r, "data-pausa")
+
+
+class CabecalhoModerno(Comprador):
+    """Sobretítulo, pílulas de data e local, sessões em cartões e barra de compra no celular (30/12/2026)."""
+
+    def test_pilulas_sessoes_e_barra(self):
+        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        html = r.content.decode()
+        self.assertIn('class="evento-sobretitulo"', html)
+        self.assertNotIn("CategoriaEvento object", html)
+        self.assertNotIn(">Base ·", html)  # a categoria padrão não aparece para o público
+        self.assertIn('class="evento-pilulas"', html)
+        self.assertIn('href="#local-titulo"', html)
+        self.assertIn('class="sessao-selo"', html)
+        self.assertIn("data-barra-compra hidden", html)
+        self.assertNotIn("{#", html)

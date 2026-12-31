@@ -149,13 +149,16 @@ def basico(request, pk=None):
         acao, alvo = _acao_com_alvo(request.POST.get("acao", "proximo"))
         erros = servicos.validar_basico(dados["nome"])
         if not erros:
+            retomado = False
             if evento:
                 servicos.atualizar_basico(evento, **dados)
             else:
-                evento = servicos.criar_evento(request.user, **dados)
-            textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdecimal()}
-            imagens.salvar_textos(evento, textos)
-            arquivos = request.FILES.getlist("imagens")
+                evento, retomado = servicos.criar_ou_retomar(request.user, request.POST.get("rascunho_chave"), **dados)
+            if not retomado or evento.status == Evento.Status.RASCUNHO:
+                textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdecimal()}
+                imagens.salvar_textos(evento, textos)
+            # Reenvio do mesmo formulário (duplo clique, queda de conexão): as imagens já entraram no 1º envio (C1).
+            arquivos = [] if retomado else request.FILES.getlist("imagens")
             if arquivos:
                 enviadas, recusadas = imagens.enviar(evento, arquivos)
                 if enviadas:
@@ -188,6 +191,8 @@ def basico(request, pk=None):
         "eventos/assistente_basico.html",
         {"evento": evento, "dados": dados, "erros": erros, "classificacoes": Evento.Classificacao.choices,
          "imagens": lista_imagens, "recusadas": recusadas, "maximo": imagens.MAXIMO, "revisao": revisao,
+         # Evento novo: uma chave por formulário, para o reenvio não criar outro evento (C1).
+         "rascunho_chave": servicos.chave_rascunho(request.POST.get("rascunho_chave")) or uuid4().hex,
          **_passos(1, evento)},
     )
 
@@ -215,7 +220,9 @@ def _autosalvar_basico(request, evento, dados):
     if evento:
         servicos.atualizar_basico(evento, **dados)
     else:
-        evento = servicos.criar_evento(request.user, **dados)
+        evento, retomado = servicos.criar_ou_retomar(request.user, request.POST.get("rascunho_chave"), **dados)
+        if retomado and evento.status != Evento.Status.RASCUNHO:
+            return _nao_salvo(PUBLICADO_NAO_AUTOSALVA, 409)  # formulário antigo de um evento que já saiu do rascunho
     textos = {int(k[4:]): v for k, v in request.POST.items() if k.startswith("alt-") and k[4:].isdecimal()}
     imagens.salvar_textos(evento, textos)
     return JsonResponse({"ok": True, "hora": timezone.localtime().strftime("%H:%M"),
@@ -823,7 +830,8 @@ def participantes(request, pk):
         **topo, "filtros": filtros, "pagina": pagina, "linhas": [pt.linha(i) for i in pagina],
         "situacoes": pt.SITUACOES.items(), "origens": pt.ORIGENS.items(),
         "entradas": TipoEntrada.objects.filter(pk__in=pt.consulta(sessoes).values("tipo_entrada")).order_by("nome"),
-        "consulta": consulta.urlencode(), "exportar": exportar.urlencode(),
+        "consulta": consulta.urlencode(), "exportar": exportar.urlencode(), "total_filtrado": pagina.paginator.count,
+        "com_filtro": any(filtros.values()),
         "pode_exportar": pode(request.user, "exportar_dados"),
     })
 
@@ -1007,8 +1015,10 @@ def _topo_painel(request, evento, agora):
     return {
         "evento": evento, "menu": "eventos", "agora": agora, "escolhida": escolhida, "varias": len(todas) > 1,
         "sessoes": [escolhida] if escolhida else todas, "ocupacao_todas": ocupacao,
-        "chips": [{"sessao": li["sessao"], "texto": f"{li['vendidos']}/{li['capacidade']}"} for li in ocupacao],
-        "lugares": {"vendidos": sum(li["vendidos"] for li in ocupacao), "capacidade": sum(li["capacidade"] for li in ocupacao)},
+        "chips": [{"sessao": li["sessao"], "texto": f"{li['vendidos']}/{li['capacidade']}",
+                   "reservados": li["reservados"]} for li in ocupacao],
+        "lugares": {"vendidos": sum(li["vendidos"] for li in ocupacao), "capacidade": sum(li["capacidade"] for li in ocupacao),
+                    "reservados": sum(li["reservados"] for li in ocupacao)},
         "pode_editar": pode(request.user, "eventos"),
         "link": request.build_absolute_uri(reverse("pagina_evento", args=[evento.slug])),
     }
@@ -1032,6 +1042,24 @@ def _endereco(local):
     return " — ".join(p for p in partes if p)
 
 
+SEMANA = "segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado domingo".split()
+
+
+def _datas_da_pagina(contexto):
+    """Selo da data e dia da semana de cada sessão e o período do evento, já em texto (30/12/2026).
+
+    Os templates só formatam datas como dd/mm/aaaa e hh:mm; o resto vem pronto daqui."""
+    from pedidos.views import MESES
+
+    sessoes = contexto["sessoes"]
+    for s in sessoes:
+        local = timezone.localtime(s.inicio)
+        s.selo_dia, s.selo_mes, s.dia_semana = f"{local.day:02d}", MESES[local.month - 1], SEMANA[local.weekday()].capitalize()
+    if sessoes:
+        p, u = timezone.localtime(sessoes[0].inicio).date(), timezone.localtime(sessoes[-1].inicio).date()
+        contexto["periodo"] = p.strftime("%d/%m/%Y") if p == u else f"{p:%d/%m/%Y} a {u:%d/%m/%Y}"
+
+
 def _pagina(request, evento, previa):
     """Contexto comum da página pública e da prévia: política, local com mapa, produtora e meios de pagamento."""
     from configuracoes import conta
@@ -1051,6 +1079,7 @@ def _pagina(request, evento, previa):
     from pedidos.carrinho import marcar_vendas_ate
 
     marcar_vendas_ate(evento, contexto["sessoes"])
+    _datas_da_pagina(contexto)
     from incentivo.servicos import divulgacao
 
     contexto["incentivo"] = divulgacao(evento, "pagina")
@@ -1066,13 +1095,37 @@ def _pagina(request, evento, previa):
     return contexto
 
 
+def _so_ingressos(contexto):
+    """Página do evento: só a venda de ingressos. O kit é outra venda, com página própria (usuário, 30/12/2026)."""
+    linhas = [li for li in contexto["vendas"]["linhas"] if not li.startswith("Kits")]
+    contexto["vendas"] = {**contexto["vendas"], "linhas": linhas or ["Vendas em breve"]}
+
+
+def _so_kits(contexto):
+    """Página dos kits: só a venda de kits; sessões e ingressos ficam na página do evento."""
+    linhas = [li for li in contexto["vendas"]["linhas"] if li.startswith("Kits")]
+    contexto["vendas"] = {**contexto["vendas"], "linhas": linhas or ["Kits em breve"]}
+
+
 @exige("eventos")
 def previa(request, pk):
     """T06: prévia só para a equipe, sem compra (HU-142)."""
     evento = _evento(request, pk)
     contexto = _pagina(request, evento, previa=True)
+    _so_ingressos(contexto)
     contexto["link_previa"] = request.build_absolute_uri(reverse("eventos:previa", args=[evento.pk]))
     return render(request, "eventos/pagina.html", contexto)
+
+
+@exige("eventos")
+def previa_kits(request, pk):
+    """Prévia do bloco do evento na venda de kits, só para a equipe, sem compra."""
+    evento = _evento(request, pk)
+    grupo = _grupo_kits(request, evento, previa=True)
+    contexto = {**grupo, "grupos": [grupo], "previa": True, "celular": request.GET.get("modo") == "celular",
+                "produtora": grupo["produtora"],
+                "link_previa": request.build_absolute_uri(reverse("eventos:previa_kits", args=[evento.pk]))}
+    return render(request, "kits/pagina.html", contexto)
 
 
 AVISO_STATUS = {
@@ -1083,6 +1136,58 @@ AVISO_STATUS = {
 }
 
 
+def _publicado(slug):
+    St = Evento.Status
+    return get_object_or_404(Evento, slug=slug, publicado_em__isnull=False,
+                             status__in=[St.PUBLICADO, St.VENDAS_ENCERRADAS, St.REALIZADO, St.CANCELADO])
+
+
+def _grupo_kits(request, evento, previa):
+    """Bloco de um evento na venda de kits: galeria, data, local e os kits dele."""
+    contexto = _pagina(request, evento, previa=previa)
+    _so_kits(contexto)
+    if not previa and evento.status != Evento.Status.PUBLICADO:
+        contexto["situacao_evento"] = AVISO_STATUS[evento.status]
+    return contexto
+
+
+def venda_kits(request):
+    """/VendaKit: a venda de kits num endereço só dela, independente do evento (usuário, 30/12/2026).
+
+    Uma página com todos os kits; cada evento é um bloco com as suas imagens, data e local. O kit é uma venda e
+    o ingresso é outra: as duas não aparecem na mesma página."""
+    from kits import compra as kits_compra
+
+    agora = timezone.now()
+    from django.db.models import Q
+
+    # Evento só por link (HU-148): fica fora da lista, mas entra quando o link traz ?evento=<endereço>.
+    so_link = request.GET.get("evento", "").strip()[:200]
+    eventos = Evento.objects.filter(Q(visibilidade=Evento.Visibilidade.PUBLICO) | Q(slug=so_link),
+                                    status=Evento.Status.PUBLICADO, publicado_em__isnull=False).order_by("publicado_em", "pk")
+    grupos = [_grupo_kits(request, e, previa=False) for e in eventos if kits_compra.cartoes(e, agora)]
+    from configuracoes.models import Produtora
+
+    return render(request, "kits/pagina.html", {"grupos": grupos, "produtora": Produtora.objects.first()})
+
+
+def _link_kits(evento):
+    base = reverse("venda_kits")
+    if evento.visibilidade != Evento.Visibilidade.PUBLICO:
+        base += "?" + urlencode({"evento": evento.slug})
+    return f"{base}#kits-{evento.slug}"
+
+
+def pagina_kits(request, slug):
+    """Endereço antigo da venda de kits do evento: leva ao bloco dele no /VendaKit (links já enviados)."""
+    from kits import compra as kits_compra
+
+    evento = _publicado(slug)
+    if not kits_compra.cartoes(evento, timezone.now()):
+        raise Http404("Este evento não tem kits.")
+    return redirect(_link_kits(evento))
+
+
 def pagina(request, slug):
     """Página pública do evento publicado, com a escolha de sessão e quantidades (HU-042, B02/B03).
 
@@ -1091,9 +1196,16 @@ def pagina(request, slug):
     from pedidos import carrinho
 
     St = Evento.Status
-    evento = get_object_or_404(Evento, slug=slug, publicado_em__isnull=False,
-                               status__in=[St.PUBLICADO, St.VENDAS_ENCERRADAS, St.REALIZADO, St.CANCELADO])
+    evento = _publicado(slug)
+    if not publicacao._sessoes(evento):
+        # Sem data e local, o evento ainda não tem página: só a venda de kits (usuário, 30/12/2026).
+        from kits import compra as kits_compra
+
+        if kits_compra.cartoes(evento, timezone.now()):
+            return redirect(_link_kits(evento))
+        raise Http404("Evento sem sessões.")
     contexto = _pagina(request, evento, previa=False)
+    _so_ingressos(contexto)
     if evento.status != St.PUBLICADO:
         # HU-011/HU-018: a página continua no ar para quem tem o link, com o aviso e sem compra.
         contexto["situacao_evento"] = AVISO_STATUS[evento.status]
@@ -1119,6 +1231,7 @@ def pagina(request, slug):
     if contexto["vendas"]["ingressos_abertos"]:
         contexto["venda_sessoes"], contexto["venda_linhas"] = carrinho.opcoes_de_compra(
             evento, timezone.now(), carrinho.codigos_liberados(request, evento))
+        contexto["venda_varios_locais"] = len({s.evento_local.local_id for s in contexto["venda_sessoes"]}) > 1
         if contexto["venda_linhas"]:
             menor = min(linha["preco"] for linha in contexto["venda_linhas"])
             contexto["a_partir"] = carrinho.brl(menor) if menor else "Gratuito"

@@ -2,8 +2,9 @@
 
 Um convite por sessão, com identificador fixo (``sessao-<pk>@<site>``): o .ics do adiamento
 troca a data e o do cancelamento apaga o compromisso. O convite leva nome do evento, início e
-fim, local com endereço e, se houver, o link para abrir o ingresso. Nunca leva QR Code, CPF ou
-valor. Alarmes: 1 dia e 2 horas antes.
+fim, local com endereço e a página pública do evento. Nunca leva o link pessoal do ingresso, o código,
+QR Code, CPF ou valor: a agenda pode ser compartilhada ou repassada ao serviço de calendário.
+Alarmes: 1 dia e 2 horas antes.
 """
 from datetime import UTC, datetime, timedelta
 from urllib.parse import urlencode, urlsplit
@@ -31,12 +32,10 @@ def endereco(sessao):
     return " — ".join(p for p in (lo.nome, rua, f"{lo.cidade}/{lo.uf}" if lo.cidade else "") if p)
 
 
-def _descricao(sessao, link_ingresso=""):
+def _descricao(sessao, link_ingresso=""):  # noqa: ARG001 — o link pessoal nunca entra na agenda
     fuso = ZoneInfo(sessao.evento.fuso_horario)
     linhas = [f"Abertura dos portões: {sessao.abertura_portoes.astimezone(fuso).strftime('%H:%M')}"] \
         if sessao.abertura_portoes else []
-    if link_ingresso:
-        linhas.append(f"Seu ingresso: {link_ingresso}")
     linhas.append(f"Página do evento: {settings.SITE_URL}{reverse('pagina_evento', args=[sessao.evento.slug])}")
     return "\n".join(linhas)
 
@@ -108,7 +107,6 @@ def links(sessao, link_ingresso=""):
     return {"google": google(sessao, link_ingresso), "outlook": outlook(sessao, link_ingresso), "ics": arquivo(sessao)}
 
 
-def texto_email(sessao, link_ingresso=""):
-    """Trecho do e-mail do ingresso (texto puro): os links da agenda."""
-    return (f"\nAdicione à sua agenda (o convite .ics vai anexo):\nGoogle Agenda: {google(sessao, link_ingresso)}\n"
-            f"Outlook: {outlook(sessao, link_ingresso)}\n")
+def texto_email(sessao, link_ingresso=""):  # noqa: ARG001
+    """Trecho do e-mail do ingresso: a agenda vai só pelo .ics anexo (sem links longos nem o link pessoal)."""
+    return "\nPara adicionar a sessão ao calendário, abra o arquivo agenda.ics anexo.\n"

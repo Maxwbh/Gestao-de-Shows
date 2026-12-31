@@ -1,4 +1,4 @@
-"""Telas do comprador para o kit — K04 e Meus kits (HU-163, HU-164, HU-168).
+"""Telas do comprador para o kit — K04 e Meus kits (HU-163, HU-164, HU-197).
 
 Funcionam sem JavaScript; o Pix confere a situação sozinho com HTMX e tem "Atualizar".
 """
@@ -32,7 +32,7 @@ def _conta(usuario):
 
 
 def comprar(request, slug, kit):
-    """K04: quantidade, resumo e aceite das regras antes de pagar (HU-168)."""
+    """K04: quantidade, resumo e aceite das regras antes de pagar (HU-197)."""
     evento = get_object_or_404(Evento, slug=slug, status=Evento.Status.PUBLICADO)
     kit = get_object_or_404(Kit.objects.prefetch_related("itens"), pk=kit, evento=evento, ativo=True)
     if not request.user.is_authenticated:
@@ -94,7 +94,7 @@ def pedido(request, numero):
             evento = compra.evento_do_pedido(p)
             if pc.pagamentos.desistir(p.pk, obter_api()):
                 messages.success(request, "Compra do kit cancelada. Nenhum valor foi cobrado.")
-            return redirect(reverse("pagina_evento", args=[evento.slug]) + "#kits" if evento else "inicio")
+            return redirect(reverse("pagina_kits", args=[evento.slug]) if evento else "inicio")
         if acao in ("pix", "pagar"):
             retorno = request.build_absolute_uri(reverse("pedidos:kit_pedido", args=[numero]) + "?retorno=1")
             cobranca, erro_pix, meio = pc.pagar(p, request.POST, "kits", compra.pix_disponivel(), obter_api(), agora, retorno)
@@ -113,6 +113,10 @@ def pedido(request, numero):
             return redirect("pedidos:kit_pedido", numero=numero)
     contexto = _contexto(p, erro_pix) | escolha
     contexto["retorno"] = bool(request.GET.get("retorno"))
+    if p.situacao == Pedido.Situacao.REEMBOLSADO:
+        from financeiro.reembolsos import sem_lugar
+
+        contexto["sem_lugar"] = sem_lugar(p)
     if p.situacao == Pedido.Situacao.CONFIRMADO:
         contexto["kits"] = [k for k in compra.meus_kits(request.user, agora) if k["pedido"].pk == p.pk]
         contexto["parcelamento"] = pix_automatico.resumo(p)

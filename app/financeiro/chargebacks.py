@@ -160,7 +160,7 @@ def perdido(cb, usuario, nota, agora):
 
 def destinatarios():
     ids = MembroEquipe.objects.filter(situacao=MembroEquipe.Situacao.ATIVO, usuario__is_active=True,
-                                      perfil__in=[Perfil.ADMINISTRADOR, Perfil.FINANCEIRO]).values("usuario")
+                                      perfis__overlap=[Perfil.ADMINISTRADOR, Perfil.FINANCEIRO]).values("usuario")
     return sorted(set(Usuario.objects.filter(pk__in=ids).values_list("email", flat=True))
                   | set(Usuario.objects.filter(is_superuser=True, is_active=True).values_list("email", flat=True)))
 

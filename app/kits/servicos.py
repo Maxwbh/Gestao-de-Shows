@@ -15,12 +15,12 @@ from decimal import Decimal
 from urllib.parse import quote
 
 from django.conf import settings
-from django.core.mail import EmailMessage
 from django.db import IntegrityError, transaction
 from django.db.models import Count, F, Q, Sum
 from django.urls import reverse
 from django.utils import timezone
 
+from comum import email_html
 from comum.models import normalizar
 from comunicacao.models import EnvioEmail, ModeloEmail
 from contas.models import Usuario
@@ -38,18 +38,12 @@ log = logging.getLogger(__name__)
 
 TIPOS = {"percentual": "%", "valor_ingresso": "R$", "a_definir": "A definir"}
 PAGOS = [Pedido.Situacao.CONFIRMADO, Pedido.Situacao.PARCIALMENTE_REEMBOLSADO]
-EXEMPLOS = {
-    "expressar": ("Usar o modelo Expressar (100% × 5 usos + X% × 10 usos)", [("5", "percentual", "100"), ("10", "a_definir", "")]),
-    "extra": ("100% × 5 + 10% ilimitado", [("5", "percentual", "100"), ("", "percentual", "10")]),
-    "valor": ("R$ 20 × 4 usos", [("4", "valor_ingresso", "20,00")]),
-    "dois": ("100% × 2 usos", [("2", "percentual", "100")]),
-}
 MODELO_CUPONS = {
     "nome": "Cupons do kit",
-    "assunto": "{evento}: seus cupons do {kit}",
-    "corpo": ("Olá, {nome}.\n\nSeus cupons do {kit} ({evento}):\n{cupons}\n\nCada uso vale 1 ingresso Inteira, em qualquer "
-              "sessão, na compra do ingresso. Você pode usar em uma ou várias compras e passar o código para outras "
-              "pessoas, que usam com a própria conta. {abertura}\n\nComprar com o cupom: {link}\n"),
+    "assunto": "Kit confirmado · {seus_cupons} · #{pedido}",
+    "corpo": ("Olá, {nome}. {pagamento}\n\n{abertura}\n\n{cupons}\n\nCada uso vale 1 ingresso Inteira, em qualquer "
+              "sessão; você pode dividir os usos entre compras. Para compartilhar, envie apenas o código: a outra pessoa "
+              "usa com a própria conta.\n\nVer saldo em Meus kits: {meus_kits}\n\n{contato}\n"),
 }
 MODELO_DEFINIDO = {
     "nome": "Desconto de kit definido",
@@ -116,6 +110,18 @@ def texto_item(tipo, valor, usos, inteira=None):
     return f"{desc} × {f'{usos} uso' + ('s' if usos != 1 else '') if usos else 'usos ilimitados'}"
 
 
+def linha_revisao(n, tipo, valor, usos, inteira=None):
+    """Uma linha da tabela de cupons da revisão do kit: cupom, quantidade, desconto e quanto paga a Inteira."""
+    if tipo == "percentual":
+        desc = "Ingresso gratuito (100%)" if valor == 100 else f"{_pct(valor)} de desconto"
+    elif tipo == "valor_ingresso":
+        desc = f"{brl(valor)} de desconto"
+    else:
+        desc = "A definir"
+    return {"n": n, "quantidade": f"{usos} uso{'s' if usos != 1 else ''}" if usos else "Ilimitado",
+            "desconto": desc, "paga": previa_item(tipo, valor, inteira).replace(" por uso", "")}
+
+
 def previa_item(tipo, valor, inteira):
     """'Inteira R$ 80,00 → paga R$ 64,00 por uso' (só com ingresso cadastrado e desconto conhecido)."""
     if inteira is None or tipo == "a_definir" or valor is None:
@@ -124,26 +130,70 @@ def previa_item(tipo, valor, inteira):
     return f"Inteira {brl(inteira)} → paga {brl(inteira - desconto)} por uso"
 
 
-def desconto_maximo(itens, inteira):
-    """Desconto máximo por kit com a Inteira do evento; None se não dá para calcular."""
+def _numeros(ns):
+    """[2] -> 'Cupom 2'; [2, 3] -> 'Cupons 2 e 3'."""
+    if len(ns) == 1:
+        return f"Cupom {ns[0]}"
+    return "Cupons " + ", ".join(str(n) for n in ns[:-1]) + f" e {ns[-1]}"
+
+
+def desconto_maximo(itens, inteira, problemas=()):
+    """Desconto máximo por kit com a Inteira do evento; None se não há Inteira.
+
+    Soma, em cada cupom, o desconto de um uso × a quantidade. Com um cupom a definir ou ilimitado, o máximo
+    não existe: o texto diz qual cupom impede a conta, em vez de um valor parcial (pedido do usuário, 29/12/2026)."""
     if inteira is None:
         return None
-    total, pendente, ilimitado = Decimal("0"), False, False
-    for tipo, valor, usos in itens:
+    if problemas:  # cupom com quantidade ou desconto inválido: não calcula com um valor que a revisão recusaria
+        return "Não dá para calcular: confira " + "; ".join(f"{o} do Cupom {n}" for n, o in problemas)
+    total, a_definir, ilimitados = Decimal("0"), [], []
+    for n, (tipo, valor, usos) in enumerate(itens, 1):
         if tipo == "a_definir" or valor is None:
-            pendente = True
-            continue
-        if not usos:
-            ilimitado = True
+            a_definir.append(n)
+        elif not usos:
+            ilimitados.append(n)
+        else:
+            total += min(inteira, inteira * valor / 100 if tipo == "percentual" else valor) * usos
+    if a_definir:
+        return f"Não dá para calcular: {_numeros(a_definir)} sem desconto definido"
+    if ilimitados:
+        return f"Sem limite: {_numeros(ilimitados)} {'é ilimitado' if len(ilimitados) == 1 else 'são ilimitados'}"
+    return brl(total.quantize(Decimal("0.01")))
+
+
+def problemas_resumo(f):
+    """[(n, 'a quantidade'|'o desconto')] dos cupons que a revisão recusaria, com as regras de validar().
+    Rodada de teste do resumo (29/12/2026): com 150% ou quantidade 'abc', o resumo calculava como se valesse."""
+    problemas = []
+    for n, i in enumerate(f.itens, 1):
+        if not i.ilimitado and not (i.usos.isdecimal() and int(i.usos) >= 1):
+            problemas.append((n, "a quantidade"))
+        if i.tipo in ("percentual", "valor_ingresso"):
+            v = ler_dinheiro(i.valor)
+            if v is None or v <= 0 or (i.tipo == "percentual" and v > 100):
+                problemas.append((n, "o desconto"))
+    return problemas
+
+
+def conta_maximo(itens, inteira):
+    """A conta do desconto, cupom a cupom: ['Cupom 1: 100% de R$ 50,00 × 5 = R$ 250,00',
+    'Cupom 2: desconto a definir × 10']. Vazia com um cupom só e valor calculado (a conta repetiria o total)."""
+    if inteira is None:
+        return []
+    linhas, calculados = [], 0
+    for n, (tipo, valor, usos) in enumerate(itens, 1):
+        qtd = str(usos) if usos else "ilimitado"
+        if tipo == "a_definir" or valor is None:
+            linhas.append(f"Cupom {n}: desconto a definir × {qtd}")
             continue
         por_uso = min(inteira, inteira * valor / 100 if tipo == "percentual" else valor)
-        total += por_uso * usos
-    texto = brl(total.quantize(Decimal("0.01")))
-    if pendente:
-        texto += " + o item a definir"
-    if ilimitado:
-        texto += " + o item ilimitado"
-    return texto
+        desc = f"{valor.normalize():f}% de {brl(inteira)}" if tipo == "percentual" else brl(por_uso)
+        if usos:
+            calculados += 1
+            linhas.append(f"Cupom {n}: {desc} × {usos} = {brl((por_uso * usos).quantize(Decimal('0.01')))}")
+        else:
+            linhas.append(f"Cupom {n}: {desc} × ilimitado")
+    return [] if len(linhas) == 1 and calculados == 1 else linhas
 
 
 def composicao(kit):
@@ -233,25 +283,24 @@ def formulario_do_kit(kit):
 
 def formulario_do_post(post):
     n = min(int(post.get("n_itens", "1")) if post.get("n_itens", "1").isdecimal() else 1, 10)
-    itens = [ItemForm(usos=post.get(f"usos-{i}", "").strip(), ilimitado=post.get(f"ilimitado-{i}") == "1",
+    # Quantidade 0 ou vazia = ilimitado (pedido do usuário, 29/12/2026); "ilimitado-N" segue aceito.
+    itens = [ItemForm(usos=post.get(f"usos-{i}", "").strip(),
+                      ilimitado=post.get(f"ilimitado-{i}") == "1" or _sem_limite(post.get(f"usos-{i}", "")),
                       tipo=post.get(f"tipo-{i}", "percentual"), valor=post.get(f"valor-{i}", "").strip()) for i in range(n)]
+    # "Segue a venda do evento" descarta as datas que ficaram escondidas no formulário (MS-UX11).
+    datas_proprias = post.get("venda") != "evento"
     return Formulario(
         nome=post.get("nome", "").strip()[:120], prefixo=post.get("prefixo", "").strip().upper()[:8],
         preco=post.get("preco", "").strip(), quantidade=post.get("quantidade", "").strip(),
-        descricao=post.get("descricao", "").strip()[:2000], venda_inicio=post.get("venda_inicio", ""),
-        venda_fim=post.get("venda_fim", ""), uso=post.get("uso", "sem_prazo"),
+        descricao=post.get("descricao", "").strip()[:2000], venda_inicio=post.get("venda_inicio", "") if datas_proprias else "",
+        venda_fim=post.get("venda_fim", "") if datas_proprias else "", uso=post.get("uso", "sem_prazo"),
         uso_de=post.get("uso_de", ""), uso_ate=post.get("uso_ate", ""), itens=itens,
     )
 
 
-def usar_exemplo(f, chave, evento, agora):
-    _, itens = EXEMPLOS[chave]
-    aberta = venda_ingressos_aberta(evento, agora)
-    f.itens = [ItemForm(usos=u, ilimitado=not u, tipo="percentual" if (t == "a_definir" and aberta) else t, valor=v)
-               for u, t, v in itens]
-    if chave == "expressar" and not f.nome:
-        f.nome, f.prefixo = f"Kit {evento.nome}"[:120], (normalizar(evento.nome).replace(" ", "")[:6] or "KIT").upper()
-    return f
+def _sem_limite(texto):
+    texto = texto.strip()
+    return texto == "" or (texto.isdecimal() and int(texto) == 0)
 
 
 @dataclass
@@ -290,11 +339,15 @@ def validar(evento, f, agora, kit=None):
     ini, fim = publicacao._ler_data_hora(f.venda_inicio, evento), publicacao._ler_data_hora(f.venda_fim, evento)
     if (f.venda_inicio and not ini) or (f.venda_fim and not fim) or (ini and fim and fim <= ini):
         erros["venda"] = "O fim da venda do kit precisa ser depois do início."
+    ultima = max(((s.termino or s.inicio) for s in publicacao._sessoes(evento)), default=None)
+    # Decisão do usuário (29/12/2026): a venda do kit não passa da última sessão. Evento sem data não tem limite;
+    # kit já vendido só muda o nome, então não é barrado por datas gravadas antes da regra.
+    if "venda" not in erros and ultima and not (kit is not None and tem_vendas(kit)) and (
+            (fim and fim > ultima) or (ini and ini >= ultima)):
+        erros["venda"] = f"A venda do kit não pode passar da última sessão ({publicacao._dmh(ultima, evento)})."
     de = ate = None
     if f.uso == "entre":
         de, ate = publicacao._ler_data_hora(f.uso_de, evento), publicacao._ler_data_hora(f.uso_ate, evento)
-        sessoes = publicacao._sessoes(evento)
-        ultima = max(((s.termino or s.inicio) for s in sessoes), default=None)
         if not (de or ate) or (f.uso_de and not de) or (f.uso_ate and not ate):
             erros["uso"] = "Informe o início, o fim ou os dois."
         elif de and ate and ate <= de:
@@ -309,7 +362,7 @@ def validar(evento, f, agora, kit=None):
         if not item.ilimitado:
             usos = int(item.usos) if item.usos.isdecimal() else 0
             if usos < 1:
-                item.erro = "Informe os usos (1 ou mais) ou marque Ilimitado."
+                item.erro = "Informe a quantidade em números (0 ou vazio = ilimitado)."
         valor = None
         if item.tipo == "a_definir":
             if aberta:
@@ -335,6 +388,26 @@ def validar(evento, f, agora, kit=None):
     return Valido(f.nome, f.prefixo, preco, quantidade, f.descricao, ini, fim, de, ate, itens), erros
 
 
+def texto_venda(f):
+    """Período de venda do kit como o produtor escolheu: datas próprias (uma ou as duas) ou a venda do evento."""
+    if f.venda_inicio and f.venda_fim:
+        return f"{f.venda_inicio} a {f.venda_fim}"
+    if f.venda_inicio:
+        return f"A partir de {f.venda_inicio}"
+    if f.venda_fim:
+        return f"Até {f.venda_fim}"
+    return "Segue a venda de kits do evento"
+
+
+def texto_uso(f):
+    """Período de uso dos cupons, no mesmo padrão da venda: 'X a Y', 'A partir de X', 'Até Y'."""
+    if f.uso != "entre" or not (f.uso_de or f.uso_ate):
+        return "Até o fim da venda de ingressos"
+    if f.uso_de and f.uso_ate:
+        return f"{f.uso_de} a {f.uso_ate}"
+    return f"A partir de {f.uso_de}, até o fim da venda de ingressos" if f.uso_de else f"Até {f.uso_ate}"
+
+
 def resumo_formulario(evento, f, agora):
     """Coluna Resumo do kit (K02), recalculada a cada envio, mesmo com erros."""
     inteira = preco_inteira(evento)
@@ -344,21 +417,26 @@ def resumo_formulario(evento, f, agora):
         valor = ler_dinheiro(i.valor) if i.tipo != "a_definir" else None
         itens.append((i.tipo, valor, usos))
     n = len(f.itens)
-    textos = [texto_item(t, v, u) for t, v, u in itens if t == "a_definir" or v is not None]
+    problemas = problemas_resumo(f)
+    ruins = {n for n, _ in problemas}
+    textos = [texto_item(t, v, u) for n, (t, v, u) in enumerate(itens, 1)
+              if n not in ruins and (t == "a_definir" or v is not None)]
     quantidade = int(f.quantidade) if f.quantidade.isdecimal() else None
     preco = ler_dinheiro(f.preco)
     janela = publicacao.janela(evento, JanelaVenda.Tipo.INGRESSOS)
     return {
         "cupons": n, "composicao": " + ".join(textos) or "—",
+        "linhas": [linha_revisao(n, t, v, u, inteira) for n, (t, v, u) in enumerate(itens, 1)
+                   if n not in ruins and (t == "a_definir" or v is not None)],
         "codigo": f"{f.prefixo or 'PREFIXO'}-XXXXX",
         "preco": brl(preco) if preco is not None else "—",
         "potencial": brl(preco * quantidade) if preco is not None and quantidade else "",
         "quantidade": quantidade,
-        "maximo": desconto_maximo(itens, inteira), "inteira": brl(inteira) if inteira is not None else None,
-        "venda": (f"{f.venda_inicio} a {f.venda_fim}"
-                  if f.venda_inicio and f.venda_fim else "Segue a venda de kits do evento"),
-        "uso": "Até o fim da venda de ingressos" if f.uso != "entre" else
-               f"{f.uso_de or 'desde já'} a {f.uso_ate or 'o fim das vendas'}",
+        "maximo": desconto_maximo(itens, inteira, problemas), "conta": [] if problemas else conta_maximo(itens, inteira),
+        "cupons_com_problema": ruins,
+        "inteira": brl(inteira) if inteira is not None else None,
+        "venda": texto_venda(f),
+        "uso": texto_uso(f),
         "ingressos_abertos": venda_ingressos_aberta(evento, agora),
         "ingressos_em": publicacao._dmh(janela.inicio, evento) if janela and janela.inicio and not janela.estado_manual else "",
         "a_definir": any(t == "a_definir" for t, _, _ in itens),
@@ -464,7 +542,7 @@ def gerar_cupons(item_pedido, criado_por=None):
 
 
 def _modelo(codigo, padrao):
-    modelo, _ = ModeloEmail.objects.get_or_create(codigo=codigo, defaults={**padrao, "sistema": True})
+    modelo, _ = ModeloEmail.objects.get_or_create(codigo=codigo, defaults={**padrao, "corpo_padrao": padrao["corpo"], "sistema": True})
     return modelo
 
 
@@ -475,27 +553,33 @@ def _preencher(texto, valores):
 
 
 def _enviar(modelo, chave, para, valores, evento, pedido=None, usuario=None, anexos=()):
+    """Um envio por chave, com a linha travada: dois workers não mandam o mesmo e-mail."""
     assunto = _preencher(modelo.assunto, valores)[:200]
     envio, _ = EnvioEmail.objects.get_or_create(
         chave_idempotencia=chave[:120],
         defaults={"modelo": modelo, "destinatario_email": para, "evento": evento, "pedido": pedido, "usuario": usuario,
                   "assunto": assunto},
     )
-    if envio.situacao == EnvioEmail.Situacao.ENVIADO:
-        return True
-    envio.tentativas += 1
-    try:
-        mensagem = EmailMessage(assunto, _preencher(modelo.corpo, valores), to=[para])
-        for anexo in anexos:  # (nome, conteúdo, tipo): o .ics do adiamento e do cancelamento (HU-045)
-            mensagem.attach(*anexo)
-        mensagem.send()
-    except Exception as erro:  # noqa: BLE001 — fica registrado; o worker de e-mails tenta de novo
-        log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)
-        envio.situacao, envio.erro = EnvioEmail.Situacao.FALHOU, f"{type(erro).__name__}: {erro}"[:2000]
-        envio.save(update_fields=["situacao", "erro", "tentativas"])
-        return False
-    envio.situacao, envio.erro, envio.enviado_em = EnvioEmail.Situacao.ENVIADO, "", timezone.now()
-    envio.save(update_fields=["situacao", "erro", "enviado_em", "tentativas"])
+    with transaction.atomic():
+        envio = EnvioEmail.objects.select_for_update().get(pk=envio.pk)
+        if envio.situacao == EnvioEmail.Situacao.ENVIADO:
+            return True
+        if envio.situacao == EnvioEmail.Situacao.CANCELADO:
+            return False
+        envio.tentativas += 1
+        try:
+            mensagem = email_html.mensagem(assunto, _preencher(modelo.corpo, valores), to=[envio.destinatario_email])
+            for anexo in anexos:  # (nome, conteúdo, tipo): o .ics do adiamento e do cancelamento (HU-045)
+                mensagem.attach(*anexo)
+            if not mensagem.send():
+                raise RuntimeError("o transporte não aceitou a mensagem")
+        except Exception as erro:  # noqa: BLE001 — fica registrado; a varredura tenta de novo
+            log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)
+            envio.situacao, envio.erro = EnvioEmail.Situacao.FALHOU, f"{type(erro).__name__}: {erro}"[:2000]
+            envio.save(update_fields=["situacao", "erro", "tentativas"])
+            return False
+        envio.situacao, envio.erro, envio.enviado_em = EnvioEmail.Situacao.ENVIADO, "", timezone.now()
+        envio.save(update_fields=["situacao", "erro", "enviado_em", "tentativas"])
     return True
 
 
@@ -504,12 +588,44 @@ def _link(evento, codigo=""):
     return f"{pagina}?cupom={quote(codigo)}" if codigo else pagina
 
 
+def _contato():
+    from pedidos.emissao import contato
+
+    return contato()
+
+
+def _usos(n):
+    return f"{n} uso{'s' if n != 1 else ''}"
+
+
 def _texto_cupom(c):
-    usos = f"{c.limite_usos} usos" if c.limite_usos else "usos ilimitados"
+    """Linha do cupom no e-mail: desconto e o saldo (não o limite original), no singular quando é 1."""
+    if c.limite_usos is None:
+        usos = "usos ilimitados"
+    else:
+        restam = max(c.limite_usos - c.usos_feitos, 0)
+        usos = f"{_usos(restam)} disponíve{'is' if restam != 1 else 'l'}" if restam != c.limite_usos else _usos(c.limite_usos)
     if c.situacao == Cupom.Situacao.DESCONTO_A_DEFINIR:
         return f"- {c.codigo}: desconto a definir · {usos}"
-    desconto = _pct(c.valor_desconto) if c.tipo_desconto == "percentual" else f"{brl(c.valor_desconto)} por ingresso"
+    if c.tipo_desconto == "percentual":
+        desconto = f"{_pct(c.valor_desconto)} de desconto na Inteira" + (" (gratuito)" if c.valor_desconto >= 100 else "")
+    else:
+        desconto = f"{brl(c.valor_desconto)} de desconto na Inteira"
     return f"- {c.codigo}: {desconto} · {usos}"
+
+
+def _linha_cupom(c, evento, aberta):
+    """O cupom e o que fazer com ele agora: só o cupom usável na venda aberta leva o link de compra."""
+    from .compra import situacao_cupom
+
+    situacao = situacao_cupom(c)
+    if situacao == "Disponível" and aberta:
+        return f"{_texto_cupom(c)}\n  Usar cupom {c.codigo}: {_link(evento, c.codigo)}", True
+    if situacao == "Desconto a definir":
+        return f"{_texto_cupom(c)}\n  O desconto deste cupom ainda será informado por e-mail.", False
+    if situacao != "Disponível":
+        return f"{_texto_cupom(c)}\n  Situação: {situacao.lower()}.", False
+    return _texto_cupom(c), False
 
 
 def enviar_cupons(pedido_id, reenvio=""):
@@ -521,12 +637,31 @@ def enviar_cupons(pedido_id, reenvio=""):
         cupons = list(Cupom.objects.filter(kit_vendido=item).exclude(situacao=Cupom.Situacao.FINALIZADO).order_by("pk"))
         if not cupons:
             continue
-        agora = timezone.now()
-        abertura = ("A venda de ingressos já está aberta." if venda_ingressos_aberta(evento, agora)
-                    else "Os cupons valem quando a venda de ingressos abrir; avisaremos por e-mail.")
+        from .compra import abertura_ingressos
+
+        aberta = venda_ingressos_aberta(evento, timezone.now())
+        if aberta:
+            abertura = "A venda de ingressos está aberta: escolha um cupom para comprar."
+        else:
+            data = abertura_ingressos(evento)
+            abertura = (f"A venda de ingressos abre em {data}." if data else "A venda de ingressos ainda não abriu.") + \
+                " Avisaremos por e-mail quando você puder usar os cupons."
+        if pedido.origem == Pedido.Origem.SEM_COBRANCA:
+            pagamento = f"Seu {item.kit.nome} ({evento.nome}) foi emitido sem cobrança."
+        elif not item.valor_final:
+            pagamento = f"Seu {item.kit.nome} ({evento.nome}) está confirmado, sem custo."
+        else:
+            pagamento = f"Recebemos {brl(item.valor_final)} pelo {item.kit.nome} ({evento.nome})."
+        # Cada cupom com o próprio estado; o link de compra só no cupom que já pode ser usado.
+        linhas = [_linha_cupom(c, evento, aberta) for c in cupons]
+        usavel = next((c for c, (_, ok) in zip(cupons, linhas, strict=True) if ok), None)
+        meus = settings.SITE_URL + reverse("pedidos:meus_kits")
         valores = {"nome": pedido.comprador.nome, "kit": item.kit.nome, "evento": evento.nome,
-                   "cupons": "\n".join(_texto_cupom(c) for c in cupons), "abertura": abertura,
-                   "link": _link(evento, cupons[0].codigo)}
+                   "cupons": "\n".join(t for t, _ in linhas), "abertura": abertura, "pagamento": pagamento,
+                   "meus_kits": meus, "pedido": pedido.numero, "contato": _contato(),
+                   "seus_cupons": "Seu cupom" if len(cupons) == 1 else f"Seus {len(cupons)} cupons",
+                   # Modelos antigos usam {link}: o 1º cupom usável, ou Meus kits (nunca um código que não vale).
+                   "link": _link(evento, usavel.codigo) if usavel else meus}
         chave = f"kit:{item.pk}:cupons" + (f":reenvio:{reenvio}" if reenvio else "")
         ok &= _enviar(_modelo(ModeloEmail.Codigo.CUPONS_DO_KIT, MODELO_CUPONS), chave, pedido.comprador.email, valores, evento,
                       pedido=pedido, usuario=pedido.comprador)
@@ -607,11 +742,13 @@ def definir_desconto(item, valor, usuario):
     return len(cupons)
 
 
-def vendas(kit):
-    """Pedidos do kit (HU-167): titular, data, situação e usos dos cupons."""
+def vendas(kit, titular=""):
+    """Pedidos do kit (HU-167): titular, data, situação e usos dos cupons. ``titular`` filtra por nome ou e-mail."""
     itens = (ItemPedido.objects.filter(kit=kit).select_related("pedido__comprador")
              .exclude(pedido__situacao__in=[Pedido.Situacao.RESERVADO, Pedido.Situacao.EXPIRADO])
              .order_by("-pedido__criado_em"))
+    if titular:
+        itens = itens.filter(Q(pedido__comprador__nome__icontains=titular) | Q(pedido__comprador__email__icontains=titular))
     linhas = []
     for i in itens:
         p = i.pedido
@@ -623,6 +760,38 @@ def vendas(kit):
             situacao = "Aguardando pagamento"
         else:
             situacao = p.get_situacao_display()
-        linhas.append({"pedido": p, "titular": p.comprador, "situacao": situacao,
-                       "cupons": list(Cupom.objects.filter(kit_vendido=i).order_by("pk"))})
+        cupons = list(Cupom.objects.filter(kit_vendido=i).order_by("pk"))
+        linhas.append({"pedido": p, "titular": p.comprador, "situacao": situacao, "cupons": cupons,
+                       # Reenviar o e-mail dos cupons (HU-167, HU-175): só pedido confirmado e com código válido.
+                       "reenviar": situacao in ("Pago", "Sem cobrança")
+                       and any(c.situacao != Cupom.Situacao.FINALIZADO for c in cupons)})
     return linhas
+
+
+def csv_vendas(kit, linhas, fuso):
+    """CSV das vendas do kit (HU-167), na mesma ordem e com o mesmo filtro da tela."""
+    import io
+
+    from comum import datas, planilha
+
+    saida = io.StringIO()
+    w = planilha.escritor(saida)
+    w.writerow(["Pedido", "Titular", "E-mail", "Data", "Situação", "Cupom", "Desconto", "Usos feitos", "Limite de usos",
+                "Situação do cupom"])
+    for v in linhas:
+        base = [f"#{v['pedido'].numero}", v["titular"].nome, v["titular"].email,
+                datas.exibir(v["pedido"].criado_em, fuso), v["situacao"]]
+        if not v["cupons"]:
+            w.writerow([*base, "", "", "", "", ""])
+        for c in v["cupons"]:
+            w.writerow([*base, c.codigo, _desconto_cupom(c), c.usos_feitos,
+                        "ilimitado" if c.limite_usos is None else c.limite_usos, c.get_situacao_display()])
+    return "\ufeff" + saida.getvalue()
+
+
+def _desconto_cupom(c):
+    from cupons.gestao import texto_desconto
+
+    if c.situacao == Cupom.Situacao.DESCONTO_A_DEFINIR or c.valor_desconto is None and c.tipo_desconto != "gratuito":
+        return "Desconto a definir"
+    return texto_desconto(c.tipo_desconto, c.valor_desconto)

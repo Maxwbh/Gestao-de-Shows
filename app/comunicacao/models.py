@@ -10,6 +10,7 @@ class ModeloEmail(ModeloBase):
 
     class Codigo(models.TextChoices):
         CONFIRMACAO_PEDIDO = "confirmacao_pedido", "Confirmação do pedido com ingresso"
+        RESUMO_PEDIDO = "resumo_pedido", "Resumo do pedido confirmado (comprador)"
         AGUARDANDO_PAGAMENTO = "aguardando_pagamento", "Aguardando pagamento"
         PIX_EXPIRADO = "pix_expirado", "Pix expirado"
         BOLETO_EMITIDO = "boleto_emitido", "Boleto emitido (Release 2)"
@@ -25,9 +26,10 @@ class ModeloEmail(ModeloBase):
         DATA_LOCAL_DEFINIDOS = "data_local_definidos", "Data e local definidos (titulares de kit)"
         VENDA_INGRESSOS_ABERTA = "venda_ingressos_aberta", "Venda de ingressos aberta (titulares de kit)"
         LEMBRETE_USOS_KIT = "lembrete_usos_kit", "Lembrete de usos restantes do kit"
+        DESCONTO_PENDENTE = "desconto_pendente", "Lembrete de desconto de kit a definir (produtora)"
         PARCELA_EM_ATRASO = "parcela_atraso", "Parcela do Pix Automático em atraso"
         CORTESIA = "cortesia", "Cortesia"
-        CONVITE_EQUIPE = "convite_equipe", "Convite da equipe"
+        CONVITE_EQUIPE = "convite_equipe", "Acesso à equipe"
         PRAZO_PRESTACAO = "prazo_prestacao", "Prazo da prestação de contas (incentivo)"
         PERSONALIZADO = "personalizado", "Personalizado"
 
@@ -69,6 +71,8 @@ class EnvioEmail(models.Model):
         PENDENTE = "pendente", "Pendente"
         ENVIADO = "enviado", "Enviado"
         FALHOU = "falhou", "Falhou"
+        # O destinatário foi corrigido depois da falha: a tentativa antiga não vai mais (nem ao endereço antigo).
+        CANCELADO = "cancelado", "Cancelado (destinatário corrigido)"
 
     modelo = models.ForeignKey(ModeloEmail, on_delete=models.PROTECT, related_name="envios")
     destinatario_email = models.EmailField()

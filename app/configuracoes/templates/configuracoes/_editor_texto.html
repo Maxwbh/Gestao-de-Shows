@@ -1,4 +1,4 @@
-{% comment %}Editor de versões de um texto legal (HU-172) ou da política do evento (HU-019).
+{% load confirmar %}{% comment %}Editor de versões de um texto legal (HU-172) ou da política do evento (HU-019).
 Contexto: vigente, rascunho, historico, vista, erros, previa, confirmar, volta, pode_criar.{% endcomment %}
 {% if vista %}
 <section class="cartao-secao texto-vista" id="vista">
@@ -29,16 +29,12 @@ Contexto: vigente, rascunho, historico, vista, erros, previa, confirmar, volta, 
 <section class="cartao-secao" id="editor">
   <h2>Rascunho · versão {{ rascunho.versao }}</h2>
   {% if confirmar %}
-  <form method="post" class="confirmacao" role="alertdialog" aria-labelledby="confirmar-titulo">
-    {% csrf_token %}<input type="hidden" name="confirmar" value="1">
-    <input type="hidden" name="titulo" value="{{ rascunho.titulo }}"><input type="hidden" name="texto" value="{{ rascunho.texto }}">
-    <h3 id="confirmar-titulo">Publicar a versão {{ rascunho.versao }}?</h3>
+  {% with volta|add:"#editor" as url_volta %}{% with versao_txt=rascunho.versao|stringformat:"s" %}
+  {% confirmar_acao "Publicar a versão "|add:versao_txt|add:"?" acao="publicar" texto="Sim, substituir a versão vigente" cancelar=url_volta texto_cancelar="Voltar ao rascunho" %}
     <p>Ela substitui {% if vigente %}a versão {{ vigente.versao }}, que fica no histórico{% else %}o texto atual{% endif %}. Os pedidos e contas novos passam a aceitar esta versão; os antigos guardam a que aceitaram.</p>
-    <p class="linha-botoes">
-      <button class="botao" name="acao" value="publicar">Sim, substituir a versão vigente</button>
-      <a class="botao-secundario" href="{{ volta }}#editor">Voltar ao rascunho</a>
-    </p>
-  </form>
+    <input type="hidden" name="titulo" value="{{ rascunho.titulo }}"><input type="hidden" name="texto" value="{{ rascunho.texto }}">
+  {% endconfirmar_acao %}
+  {% endwith %}{% endwith %}
   {% endif %}
   {% if previa %}
   <div class="previa-texto" aria-labelledby="previa-titulo">

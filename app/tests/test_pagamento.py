@@ -186,9 +186,10 @@ class Concorrencia(Cenario, TransactionTestCase):
         self.assertTrue(r["primeiro"])
         self.assertTrue(r["segundo_esperou"])
         self.assertEqual(r["segundo"], "apos_expirar")
-        self.assertEqual(self.situacao(), "pago_apos_expirar")
-        self.assertEqual(self.ocupados(), 0)  # lugar devolvido uma vez só
-        self.assertFalse(Ingresso.objects.filter(item__pedido=self.pedido_).exists())
+        # Pago depois do prazo e ainda com lugar: a reserva é refeita e a venda concluída (sem lugar dobrado).
+        self.assertEqual(self.situacao(), "confirmado")
+        self.assertEqual(self.ocupados(), 1)
+        self.assertEqual(Ingresso.objects.filter(item__pedido=self.pedido_).count(), 1)
 
     def test_mesmo_aviso_ao_mesmo_tempo_processa_uma_vez(self):
         cobranca = self.aguardando(self.agora + timedelta(minutes=10))

@@ -68,7 +68,13 @@ class CenarioDeAceite(CincoPessoas):
     def test_cada_um_recebe_so_o_proprio_ingresso(self):
         mail.outbox.clear()
         self.pagar()
-        self.assertEqual(sorted(m.to[0] for m in mail.outbox), sorted(e.lower() for _, e in PESSOAS))
+        ingressos = [m for m in mail.outbox if not m.subject.startswith("Compra confirmada")]
+        self.assertEqual(sorted(m.to[0] for m in ingressos), sorted(e.lower() for _, e in PESSOAS))
+        resumo = [m for m in mail.outbox if m.subject.startswith("Compra confirmada")]  # um resumo ao comprador, sem os ingressos
+        self.assertEqual(len(resumo), 1)
+        self.assertEqual(resumo[0].attachments, [])
+        for ing in self.ings:
+            self.assertNotIn(ing.codigo_curto, resumo[0].body)
         self.assertEqual(self.ings[4].participante_email, "maria.joao@email.com")
         for ing in self.ings:
             corpo = self.email_de(ing.participante_email).body
@@ -153,6 +159,21 @@ class RegrasDeNomeEEmail(CincoPessoas):
         r = self.enviar_participantes(pessoas)
         self.assertContains(r, "Informe pelo menos 2 letras no nome.")
 
+    def test_erro_no_segundo_participante_aponta_e_mantem_os_outros(self):
+        """Plano de UX, D4: o erro do 2º ingresso vai para o resumo com link e os outros dados ficam."""
+        pessoas = [PESSOAS[0], ("Pedro", "pedro-sem-arroba"), *PESSOAS[2:]]
+        r = self.enviar_participantes(pessoas)
+        self.assertEqual(r.status_code, 200)
+        segundo = self.itens[1].pk
+        self.assertContains(r, f'<a href="#email-{segundo}">', html=False)
+        self.assertContains(r, f'aria-describedby="email-{segundo}-erro"', html=False)
+        for nome, email in (PESSOAS[0], PESSOAS[2], PESSOAS[4]):
+            self.assertContains(r, f'value="{email.lower()}"', html=False)  # e-mail guardado em minúsculas
+            self.assertContains(r, f'value="{nome}"', html=False)
+        self.assertContains(r, 'value="pedro-sem-arroba"', html=False)
+        self.pedido.refresh_from_db()
+        self.assertEqual(self.pedido.situacao, Pedido.Situacao.RESERVADO)
+
     def test_mesmo_nome_e_email_pede_confirmacao(self):
         pessoas = [PESSOAS[0], PESSOAS[1], PESSOAS[2], ("Maria", "MARIA@email.com.br"), PESSOAS[4]]
         r = self.enviar_participantes(pessoas)
@@ -176,6 +197,10 @@ class PedidoPorPessoa(CincoPessoas):
         tela = self.client.get(url)
         self.assertContains(tela, "m***@email.com.br · E-mail: Enviado em ")
         self.assertContains(tela, "Ainda não abriu", count=5)
+        # Plano de UX, D6: comprovante com total, meio e data do pagamento.
+        self.assertContains(tela, "Comprovante do pagamento")
+        self.assertContains(tela, "<dt>Total do pedido</dt><dd>R$ 400,00</dd>", html=True)
+        self.assertContains(tela, "<dt>Pago em</dt>", html=False)
 
         # O comprador abrir o ingresso de outra pessoa não conta como abertura.
         self.client.get(reverse("pedidos:ingresso", args=[self.ings[1].codigo_curto]))

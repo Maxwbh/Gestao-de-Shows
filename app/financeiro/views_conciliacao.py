@@ -43,7 +43,7 @@ def conciliacao(request):
                          f"{conc.novas} divergência(s) nova(s).")
                 (messages.warning if conc.erro else messages.success)(request, texto + (f" {conc.erro}" if conc.erro else ""))
                 return redirect("financeiro:conciliacao")
-    qs = _visiveis(request.user).select_related("pedido__comprador", "resolvida_por", "cobranca")
+    qs = _visiveis(request.user).select_related("pedido__comprador", "resolvida_por", "cobranca", "conciliacao__executada_por")
     qs = qs.filter(resolvida_em__isnull=False).order_by("-resolvida_em") if aba == "resolvidas" else qs.filter(
         resolvida_em__isnull=True).order_by("-criado_em")
     return render(request, "financeiro/conciliacao.html", {

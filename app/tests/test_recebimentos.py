@@ -31,7 +31,7 @@ class ComVendas(Pago):
 
     def membro(self, perfil, email):
         u = Usuario.objects.create_user(email, SENHA, nome=f"Equipe {perfil}")
-        MembroEquipe.objects.create(usuario=u, perfil=perfil)
+        MembroEquipe.objects.create(usuario=u, perfis=[perfil])
         return u
 
 
@@ -73,6 +73,15 @@ class Resultado(ComVendas):
         self.assertContains(r, "Aguardando pagamento")
         self.assertContains(r, "111.444.777-35")
         self.assertEqual(pn.resultado(self.e, pn.Periodo(fuso=self.e.fuso_horario)).pedidos, 1)
+        # Plano de UX, E1: a situação filtra a lista e o CSV no mesmo recorte.
+        so_pagos = self.ver(situacao="Pago")
+        self.assertNotContains(so_pagos, "111.444.777-35")
+        self.assertContains(so_pagos, "Exportar CSV (1 pedido)")
+        self.assertContains(so_pagos, "Situação: Pago.")
+        csv = self.ver(situacao="Aguardando pagamento", exportar="pedidos").content.decode()
+        self.assertIn("111.444.777-35", csv)
+        self.assertNotIn(";Pago", csv)
+        self.assertContains(self.ver(situacao="inventada"), "Exportar CSV (2 pedidos)")
 
     def test_periodo(self):
         amanha = timezone.localdate() + timedelta(days=2)

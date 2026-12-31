@@ -18,7 +18,10 @@
     campo.select();
     (navigator.clipboard ? navigator.clipboard.writeText(campo.value) : Promise.reject()).catch(function () {
       document.execCommand("copy");
-    }).finally(function () { botao.textContent = "Código copiado"; });
+    }).finally(function () {
+      (botao.querySelector("[data-rotulo]") || botao).textContent = "Código copiado";
+      botao.classList.add("copiado-ok");
+    });
   });
 })();
 
@@ -38,14 +41,15 @@
       if (parcelasPa) parcelasPa.hidden = !auto;
       if (soPix) soPix.hidden = cartao || auto;
       if (auto) {
-        var pa = form.querySelector("input[name=parcelas_pa]:checked");
+        // Parcelas em lista suspensa: a opção é curta; o texto completo vai na linha de detalhe.
+        var pa = form.querySelector("select[name=parcelas_pa] option:checked");
         if (!pa) return;
         if (detalhePa) detalhePa.textContent = pa.dataset.texto;
         botao.textContent = "Gerar Pix da 1ª parcela de R$ " + pa.dataset.primeira;
       } else if (cartao) {
-        var p = form.querySelector("input[name=parcelas]:checked");
+        var p = form.querySelector("select[name=parcelas] option:checked");
         if (!p) return;
-        if (detalhe) detalhe.textContent = p.dataset.texto;
+        if (detalhe) { detalhe.textContent = p.dataset.texto; detalhe.hidden = !p.dataset.texto; }
         botao.textContent = "Pagar R$ " + p.dataset.total + (p.value === "1" ? " no cartão" : " em " + p.value + "x");
       } else {
         botao.textContent = "Gerar Pix de R$ " + form.dataset.total;

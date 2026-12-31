@@ -25,7 +25,7 @@ def regras_venda(request):
         valores, erros = regras.validar(dados)
         if not erros:
             mudou = regras.salvar(valores, request.user)
-            messages.success(request, "Regras de venda salvas. Valem para os pedidos novos." if mudou else "Nada mudou.")
+            messages.success(request, "Regras de venda salvas." if mudou else "Nada mudou.")
             return redirect("configuracoes:regras_venda")
     return render(request, "configuracoes/regras_venda.html", {
         "dados": dados, "erros": erros, "reservas": regras.RESERVAS, "prazos": regras.PRAZOS_PAGAR, "menu": "regras",

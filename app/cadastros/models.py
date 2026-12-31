@@ -1,4 +1,6 @@
 """Cadastros da administração — EP03 e EP15 (HU-020, 171, 172, 177, 179)."""
+import re
+
 from django.db import models
 from django.db.models import Q
 
@@ -34,7 +36,26 @@ class TipoEntrada(CadastroBase):
         VALOR_FIXO = "valor_fixo", "Valor fixo"
         GRATUITO = "gratuito", "Gratuito"
 
+    class Categoria(models.TextChoices):
+        """Define o ícone e o texto do selo (padrão de ícones, 30/12/2026); não muda preço nem direito."""
+        INTEIRA = "inteira", "Inteira"
+        ESTUDANTE = "estudante", "Estudante"
+        ID_JOVEM = "id_jovem", "ID Jovem"
+        IDOSO = "idoso", "60+"
+        PCD = "pcd", "PCD"
+        ACOMPANHANTE = "acompanhante", "Acompanhante"
+        PROFESSOR = "professor", "Professor"
+        CRIANCA = "crianca", "Criança"
+        MEIA = "meia", "Meia"
+        CORTESIA = "cortesia", "Cortesia"
+
+    # Inteira sem ícone e 60+ como selo tipográfico (sem ícone): o texto já identifica.
+    ICONES = {"estudante": "graduation-cap", "id_jovem": "id-card", "pcd": "accessibility", "acompanhante": "users-round",
+              "professor": "book-open", "crianca": "baby", "meia": "ticket-percent", "cortesia": "gift"}
+
     regra_preco = models.CharField(max_length=12, choices=RegraPreco.choices)
+    categoria = models.CharField(max_length=12, choices=Categoria.choices, default=Categoria.MEIA,
+                                 help_text="Ícone e selo na compra, na carteira e na portaria")
     percentual_inteira = Percentual(null=True, blank=True, help_text="100 = Inteira, 50 = Meia")
     valor_fixo = Dinheiro(null=True, blank=True)
     eh_meia_entrada = models.BooleanField(default=False)
@@ -43,6 +64,9 @@ class TipoEntrada(CadastroBase):
     conta_na_cota_meia = models.BooleanField(default=False, help_text="Cota de 40% (Lei 12.933/2013): só alerta")
     conta_no_maximo_meias = models.BooleanField(default=True, help_text="Idoso (60+) vem desmarcado (HU-032)")
     exige_conferencia_portaria = models.BooleanField(default=False, help_text="Alerta de meia (HU-074)")
+    rotulo_curto = models.CharField(
+        max_length=12, blank=True, help_text="Selo das outras meias (categoria Meia). Vazio: Meia"
+    )
 
     class Meta:
         verbose_name = "tipo de entrada"
@@ -57,6 +81,32 @@ class TipoEntrada(CadastroBase):
                 condition=~Q(regra_preco="valor_fixo") | Q(valor_fixo__gte=0), name="tipo_entrada_valor_fixo_valido"
             ),
         ]
+
+
+    @property
+    def selo(self):
+        """Texto curto do selo (compra, carteira, portaria): o da categoria; nas outras meias, o rótulo curto."""
+        if self.categoria == self.Categoria.MEIA:
+            return self.rotulo_curto or "Meia"
+        return self.get_categoria_display()
+
+    @property
+    def nome_complemento(self):
+        """Nome ao lado do selo sem repetir o selo (pedido do usuário, 30/12/2026): com o selo 60+,
+        "Meia-entrada idoso (60+)" vira "Meia-entrada idoso"; com Estudante, "Meia-entrada estudante" vira "Meia-entrada"."""
+        selo = self.selo
+        padrao = re.escape(selo)
+        nome = re.sub(r"\(\s*" + padrao + r"\s*\)", " ", self.nome, flags=re.IGNORECASE)
+        nome = re.sub(r"(?<!\w)" + padrao + r"(?!\w)", " ", nome, flags=re.IGNORECASE)
+        nome = re.sub(r"\s+", " ", nome).strip(" -–·,")
+        if not nome or nome.casefold() == selo.casefold():
+            return ""
+        return nome[0].upper() + nome[1:]
+
+    @property
+    def icone(self):
+        """Ícone do selo pela categoria (configuracoes/icones.py); vazio na Inteira e no 60+."""
+        return self.ICONES.get(self.categoria, "")
 
 
 class CategoriaEvento(CadastroBase):

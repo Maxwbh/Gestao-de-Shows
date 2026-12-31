@@ -44,7 +44,8 @@ def resumo(cfg):
     return {
         "google": {"pronta": cfg.google_pronta, "emissor": cfg.google_emissor_id, "conta": cfg.google_conta_servico},
         "apple": {"pronta": cfg.apple_pronta, "pass_type_id": cfg.apple_pass_type_id, "team_id": cfg.apple_team_id,
-                  "validade": cert.not_valid_after_utc if cert else None},
+                  "validade": cert.not_valid_after_utc if cert else None,
+                  "vencida": cfg.apple_vencida, "completa": cfg.apple_pronta or cfg.apple_vencida},
     }
 
 

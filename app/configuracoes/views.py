@@ -6,7 +6,7 @@ from cadastros.servicos import UFS
 from contas.permissoes import exige
 from pagamentos.servicos import FalhaTemporaria, RecusaDaApi
 
-from . import conta, servicos
+from . import conta, icones, servicos
 
 
 @exige("configuracoes")
@@ -64,7 +64,7 @@ def conta_recebimento(request):
                 try:
                     salvo = conta.salvar(dados, request.user)
                 except (RecusaDaApi, FalhaTemporaria, RuntimeError) as e:
-                    erros["certificado"] = f"A Cobranca-API não aceitou as credenciais: {e}"
+                    erros["certificado"] = f"O banco não aceitou as credenciais: {e}"
                 else:
                     if salvo.situacao == salvo.Situacao.NAO_TESTADA:
                         messages.success(request, "Conta salva. Agora use Testar conexão.")
@@ -78,4 +78,52 @@ def conta_recebimento(request):
         "situacoes": situacoes, "linhas": linhas, "exemplo": conta.EXEMPLO, "parcelas": range(1, 13),
         "parcelas_pix_automatico": range(2, 7),
         "linha_certificado": linha_certificado, "certificado_atencao": certificado_atencao, "menu": "conta",
+        "orientacao": conta.orientacao(atual),
+        # MS-UX03: conta conectada abre só com o resumo; cada seção abre sob demanda.
+        "recolher": bool(atual and atual.situacao == atual.Situacao.CONECTADA and not erros),
+        "abrir": _secoes_abertas(atual, erros),
+        "resumos": conta.resumos(atual),
     })
+
+
+SECOES_DA_CONTA = {
+    "banco": ("banco", "agencia", "conta", "convenio", "chave_pix"),
+    "credenciais": ("client_id", "client_secret", "certificado", "ambiente"),
+    "meios": ("meios", "meios_kits", "meios_ingressos", "pix_automatico", "pix_automatico_parcelas_max"),
+    "cartao": ("cartao_parcelas_max", "cartao_sem_juros_ate", "cartao_taxa_base", "cartao_adicional_por_parcela",
+               "cartao_tarifa_por_venda"),
+}
+
+
+def _secoes_abertas(atual, erros):
+    """Quais seções da conta abrem (5ª revisão de UX).
+
+    Conta ainda sem credenciais: tudo aberto para preencher. Formulário com erro: abrem só as seções com erro,
+    para a pessoa ir direto ao que corrigir. Sem erro no formulário, tudo recolhido com o resumo, porque o
+    próximo passo é testar a conexão; se o último teste falhou, as Credenciais abrem."""
+    salva = bool(atual and atual.token_cobranca_api)
+    teste_falhou = bool(atual and atual.situacao == atual.Situacao.COM_ERRO)
+    abertas = {}
+    for secao, campos in SECOES_DA_CONTA.items():
+        if not salva:
+            abertas[secao] = True
+        elif erros:
+            abertas[secao] = any(c in erros for c in campos)
+        else:
+            abertas[secao] = secao == "credenciais" and teste_falhou
+    return abertas
+
+
+CORES_CATALOGO = [("--ms-marinho", "Marinho · topo"), ("--ms-acao", "Ação · botão principal e links"),
+                  ("--ms-tinta", "Tinta · títulos"), ("--ms-texto", "Texto"), ("--ms-apoio", "Apoio · dicas"),
+                  ("--ms-linha", "Linha · divisores"), ("--ms-borda-campo", "Borda de campo"),
+                  ("--ms-nevoa", "Névoa · fundos"), ("--ms-informacao", "Informação"), ("--ms-sucesso", "Sucesso"),
+                  ("--ms-alerta", "Alerta"), ("--ms-erro", "Erro")]
+
+
+@exige("configuracoes")
+def componentes(request):
+    """Catálogo de componentes (MS-UX14): referência viva do padrão M&S, feita com as classes reais da aplicação."""
+    return render(request, "configuracoes/componentes.html", {"menu": "componentes", "cores": CORES_CATALOGO,
+                                                           "icones": icones.CATALOGO,
+                                                           "tamanhos": icones.TAMANHOS, "cores_icones": icones.CORES})

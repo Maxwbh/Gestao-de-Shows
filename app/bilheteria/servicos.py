@@ -44,7 +44,7 @@ def fim_da_venda(sessao):
 
 def sessoes(usuario, agora):
     """Sessões dos eventos que o usuário pode ver, ainda não encerradas, com os lugares livres."""
-    eventos = eventos_visiveis(usuario, Evento.objects.filter(status__in=ABERTOS))
+    eventos = eventos_visiveis(usuario, Evento.objects.filter(status__in=ABERTOS), "bilheteria")
     lista = [s for s in Sessao.objects.filter(evento_local__evento__in=eventos, ativa=True)
              .select_related("evento_local__evento", "evento_local__local").order_by("inicio") if fim_da_venda(s) > agora]
     for s in lista:
@@ -128,8 +128,27 @@ def _leitor(evento):
     return leitor
 
 
-def vender(sessao, leitura, operador, agora=None):
-    """Registra a venda: pedido confirmado, ingressos com a entrada feita. Levanta VendaRecusada."""
+def chave_valida(texto):
+    """Chave de envio do formulário (uuid em hex). Inválida = venda sem proteção contra repetição."""
+    texto = (texto or "").strip().lower()
+    return texto if len(texto) == 32 and all(c in "0123456789abcdef" for c in texto) else ""
+
+
+def _ja_registrada(chave):
+    """Pedido de uma venda já gravada com esta chave (duplo clique, reenvio depois de queda)."""
+    from portaria.models import Entrada
+
+    if not chave:
+        return None
+    entrada = Entrada.objects.filter(chave_leitura=f"bilh:{chave}:0").select_related("ingresso__item__pedido").first()
+    return entrada.ingresso.item.pedido if entrada else None
+
+
+def vender(sessao, leitura, operador, agora=None, chave=""):
+    """Registra a venda: pedido confirmado, ingressos com a entrada feita. Levanta VendaRecusada.
+
+    Com a chave do formulário, repetir o envio devolve a mesma venda (pedido.repetida = True):
+    a chave entra na leitura da entrada, que é única no banco."""
     from eventos import publicacao
     from pedidos import servicos as ps
     from pedidos.compra import _novo_numero
@@ -144,7 +163,12 @@ def vender(sessao, leitura, operador, agora=None):
     itens = [ps.ItemCompra(sessao=sessao, tipo_ingresso=linha["ingresso"], tipo_entrada=linha["entrada"], preco=linha["preco"],
                            participante_nome=nome, participante_email=email)
              for linha, n in leitura.itens for _ in range(n)]
+    chave = chave_valida(chave)
     for tentativa in range(3):
+        anterior = _ja_registrada(chave)
+        if anterior is not None:
+            anterior.repetida = True
+            return anterior
         try:
             with transaction.atomic():
                 pedido = ps.reservar_pedido(operador, itens, _novo_numero(), agora)
@@ -152,14 +176,14 @@ def vender(sessao, leitura, operador, agora=None):
                     origem=Pedido.Origem.BILHETERIA, situacao=Pedido.Situacao.CONFIRMADO, confirmado_em=agora,
                     reserva_expira_em=agora, emitido_por=operador, meio_pagamento=leitura.meio if leitura.total > 0 else "")
                 leitor = _leitor(evento)
-                for item in pedido.itens.select_related("tipo_entrada"):
+                for i, item in enumerate(pedido.itens.select_related("tipo_entrada").order_by("pk")):
                     ingresso = Ingresso.objects.create(
                         item=item, sessao=sessao, participante_nome=nome, participante_email=email,
                         eh_meia=item.tipo_entrada.eh_meia_entrada, situacao=Ingresso.Situacao.USADO, emitido_em=agora,
                         **dados_novo_ingresso())
                     Entrada.objects.create(ingresso=ingresso, sessao=sessao, leitor=leitor, operador=operador,
                                            origem=Origem.BILHETERIA, documento_conferido=ingresso.eh_meia,
-                                           chave_leitura=novo_identificador())
+                                           chave_leitura=f"bilh:{chave}:{i}" if chave else novo_identificador())
                 publicacao.auditar(operador, "bilheteria.venda", evento, {
                     "pedido": pedido.numero, "sessao": sessao.pk, "ingressos": len(itens), "total": str(leitura.total),
                     "meio": leitura.meio if leitura.total > 0 else "", "email_informado": bool(leitura.email)})
@@ -177,7 +201,9 @@ def vender(sessao, leitura, operador, agora=None):
             raise VendaRecusada(f"{erro}. Divida em mais de uma venda.") from None
     if leitura.email:
         transaction.on_commit(lambda: _enviar(pedido.pk))
-    return Pedido.objects.get(pk=pedido.pk)
+    pedido = Pedido.objects.get(pk=pedido.pk)
+    pedido.repetida = False
+    return pedido
 
 
 def _enviar(pedido_id):
@@ -198,8 +224,8 @@ def enviar(pedido_id):
                if emissao.enviar(pk, chave="bilheteria", aceitar_usado=True) == "enviado")
 
 
-def vendas(sessao):
-    """Vendas da sessão, mais recentes primeiro, e o total por meio (sem controle de caixa)."""
+def vendas(sessao, operador=None):
+    """Vendas da sessão, mais recentes primeiro, o total por meio e o de quem está vendendo (sem controle de caixa)."""
     pedidos = list(Pedido.objects.filter(origem=Pedido.Origem.BILHETERIA, itens__sessao=sessao).distinct()
                    .select_related("emitido_por").order_by("-confirmado_em", "-pk"))
     validos = [p for p in pedidos if p.situacao == Pedido.Situacao.CONFIRMADO]
@@ -213,18 +239,20 @@ def vendas(sessao):
         p.ingressos_n = n[p.pk]
         p.meio_txt = MEIOS.get(p.meio_pagamento, "Sem valor")
         p.total_txt = brl(p.total)
+    meus = [p for p in validos if operador is not None and p.emitido_por_id == operador.pk]
     return {"lista": pedidos, "por_meio": por_meio, "ingressos": sum(n[p.pk] for p in validos),
-            "total": brl(sum((p.total for p in validos), ZERO))}
+            "total": brl(sum((p.total for p in validos), ZERO)),
+            "meus": {"vendas": len(meus), "ingressos": sum(n[p.pk] for p in meus), "total": brl(sum((p.total for p in meus), ZERO))}}
 
 
 def pode_desfazer(pedido, usuario, agora):
     """Corrigir erro de registro: Administrador e Produtor até o fim da venda; quem vendeu, por 15 minutos."""
     from contas.models import Perfil
-    from contas.permissoes import perfil_de
+    from contas.permissoes import perfis_de
 
     if pedido.origem != Pedido.Origem.BILHETERIA or pedido.situacao != Pedido.Situacao.CONFIRMADO:
         return False
-    if perfil_de(usuario) in (Perfil.ADMINISTRADOR, Perfil.PRODUTOR):
+    if perfis_de(usuario) & {Perfil.ADMINISTRADOR, Perfil.PRODUTOR}:
         return True
     return pedido.emitido_por_id == usuario.pk and agora - pedido.confirmado_em <= DESFAZER_EM
 

@@ -1,0 +1,34 @@
+{% load icones %}  {% if imagens %}
+  {% comment %}Galeria de divulgação (30/12/2026): destaque grande, miniaturas de todas as imagens, troca automática
+  com pausa e tela cheia. Referência de movimento: Carousel do transitions.dev, reescrito aqui. Sem JS: trilho que
+  desliza e miniaturas como links #foto-N.{% endcomment %}
+  <section class="carrossel galeria" aria-roledescription="carrossel" aria-label="Imagens do evento"{% if imagens|length > 1 %} data-carrossel-imagens data-intervalo="5000"{% endif %}>
+    <div class="galeria-palco">
+      <div class="carrossel-trilho">
+        {% for im in imagens %}
+        <figure id="foto-{{ prefixo }}{{ forloop.counter }}" aria-roledescription="slide" aria-label="{{ forloop.counter }} de {{ imagens|length }}{% if forloop.first %} (capa){% endif %}">
+          <img src="{{ im.arquivo.url }}" alt="{{ im.texto_alternativo }}"{% if not forloop.first %} loading="lazy"{% endif %} draggable="false">
+          {% if imagens|length > 1 %}
+          <a class="seta seta-ant" href="#foto-{{ prefixo }}{% if forloop.first %}{{ imagens|length }}{% else %}{{ forloop.counter|add:-1 }}{% endif %}" aria-label="Imagem anterior" title="Imagem anterior">{% icone "chevron-left" %}</a>
+          <a class="seta seta-prox" href="#foto-{{ prefixo }}{% if forloop.last %}1{% else %}{{ forloop.counter|add:1 }}{% endif %}" aria-label="Próxima imagem" title="Próxima imagem">{% icone "chevron-right" %}</a>
+          {% endif %}
+        </figure>
+        {% endfor %}
+      </div>
+      {% if imagens|length > 1 %}
+      <button type="button" class="galeria-seta galeria-ant" data-ir="-1" aria-label="Imagem anterior" hidden>{% icone "chevron-left" %}</button>
+      <button type="button" class="galeria-seta galeria-prox" data-ir="1" aria-label="Próxima imagem" hidden>{% icone "chevron-right" %}</button>
+      <div class="galeria-controles" hidden>
+        <button type="button" class="galeria-pausa" data-pausa aria-pressed="false"><span class="galeria-pausa-icone" aria-hidden="true"></span><span class="galeria-pausa-texto">Pausar</span></button>
+        <span class="galeria-contador" aria-hidden="true"><b>1</b> / {{ imagens|length }}</span>
+      </div>
+      {% endif %}
+      <button type="button" class="galeria-ampliar" data-ampliar aria-label="Ver imagens em tela cheia" hidden>{% icone "eye" %}<span>Tela cheia</span></button>
+    </div>
+    {% if imagens|length > 1 %}
+    <nav class="galeria-miniaturas" aria-label="Escolher imagem">
+      {% for im in imagens %}<a href="#foto-{{ prefixo }}{{ forloop.counter }}" aria-label="Imagem {{ forloop.counter }}"{% if forloop.first %} aria-current="true"{% endif %}><img src="{{ im.arquivo.url }}" alt="" loading="lazy" draggable="false"></a>{% endfor %}
+    </nav>
+    {% endif %}
+  </section>
+  {% endif %}

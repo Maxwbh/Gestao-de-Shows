@@ -4,14 +4,13 @@
 <header class="topo topo-portaria">
   {% include "_marca.html" with destino="bilheteria:lista" area="Bilheteria" %}
   <nav aria-label="Bilheteria">
-    <span class="apoio">{{ user.nome }}</span>
-    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sair</button></form>
+    {% include "_conta.html" with area_atual="bilheteria" %}
   </nav>
 </header>
 {% endblock %}
 {% block corpo %}
 <div class="portaria bilheteria">
-  {% for m in messages %}<p class="aviso aviso-{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+  {% include "_avisos.html" %}
   {% block conteudo %}{% endblock %}
 </div>
 {% endblock %}

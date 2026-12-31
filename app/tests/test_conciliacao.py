@@ -120,6 +120,7 @@ class Tela(Base):
         r = self.client.get(reverse("financeiro:conciliacao"))
         self.assertContains(r, "Abertas (1)")
         self.assertContains(r, f"#{d.pedido.numero}")
+        self.assertContains(r, "Origem: conciliação de")  # plano de UX, E2
         url = reverse("financeiro:resolver_divergencia", args=[d.pk])
         self.client.post(url, {"nota": "ok"})
         d.refresh_from_db()

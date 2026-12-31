@@ -17,8 +17,8 @@ A Portaria confere os ingressos na entrada, pelo celular. Você só vê os event
 
 ## 1. Antes do evento
 
-1. Aceite o convite que chegou por e-mail e crie a sua senha.
-2. Peça ao Produtor para incluir você na **Portaria** do evento.
+1. O Administrador cadastra você e marca os espetáculos em que você trabalha. Abra o e-mail e crie a sua senha pelo link.
+2. Com isso você já entra na **Portaria** desses eventos. O Produtor também pode incluir você na aba Equipe e entradas do evento.
 3. No dia, use o celular com a bateria carregada e o navegador aberto em `/portaria/` (o Produtor tem o QR da tela de check-in).
 
 ## 2. Fluxo da entrada
@@ -43,7 +43,7 @@ flowchart TD
 
 ## 3. Começar o turno
 
-Entre em `/entrar/` com o seu e-mail e senha: você cai direto no check-in. Se tiver mais de um evento, escolha o evento. Depois, **confirme a sessão** em que está trabalhando (data e hora). O topo mostra a sessão e quantos já entraram; `Trocar sessão` muda.
+Entre em `/entrar/` com o seu e-mail e senha: você cai direto no check-in. Se tiver mais de um evento, escolha o evento. Depois, **confirme a sessão** em que está trabalhando (data e hora). O topo mostra a sessão e quantos já entraram; `Trocar sessão` muda. O seu nome, no topo, abre **Minhas funções** e, se você também for de outra área (como Financeiro ou Bilheteria), **Trocar área**. **Perfil e segurança** troca o seu nome e a sua senha.
 
 <img src="../imagens/aplicacao/APP-47-checkin-sessao.png" alt="Confirmar a sessão de trabalho" width="300">
 
@@ -51,11 +51,13 @@ Cada celular vira um leitor ("Leitor 1", "Leitor 2"), para saber por onde a pess
 
 ## 4. Ler o ingresso
 
-- Toque em `Usar a câmera` e aponte para o QR do ingresso (no celular da pessoa ou no PDF impresso).
-- Com leitor Bluetooth, basta ler: o código entra no campo.
-- Sem QR legível, digite o **código curto** que aparece embaixo do QR.
+No celular com câmera, escolha no topo como ler. O aparelho lembra a escolha:
 
-Depois de cada resultado, toque em `Ler próximo QR Code`.
+- **Câmera:** aponte para o QR do ingresso (no celular da pessoa ou no PDF impresso). O campo de digitar fica escondido, para o teclado não cobrir a câmera. Para digitar um código, toque em `Digitar o código`.
+- **Leitor ou digitar:** com leitor Bluetooth, basta ler: o código entra no campo, que já fica pronto. Sem QR legível, digite o **código curto** que aparece embaixo do QR e toque em `Validar`.
+- Câmera negada ou sem câmera: a tela avisa "Câmera indisponível" e volta para o campo, sem perder a sessão.
+
+Depois de cada resultado, toque em `Ler próximo QR Code`; no modo Câmera, a câmera abre de novo.
 
 ## 5. O que cada cor quer dizer
 

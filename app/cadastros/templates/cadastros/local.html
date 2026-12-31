@@ -1,9 +1,18 @@
-{% extends "painel/base.html" %}
-{% load static %}
+{% extends "painel/base.html" %}{% load confirmar %}{% load icones %}
+{% load static ajuda %}
 {% block titulo %}{% if local %}{{ local.nome }}{% else %}Novo local{% endif %} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p><a href="{% url 'cadastros:locais' %}">← Locais</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'cadastros:locais' %}">{% icone "chevron-left" "icone-16" %}Locais</a></p>
 <h1>{% if local %}Editar local{% else %}Novo local{% endif %}</h1>
+{% if local and not local.cep %}<p class="aviso aviso-warning">Cadastro rápido: faltam o CEP e o endereço completo. Complete antes de publicar um evento aqui; a página do evento mostra o endereço ao comprador.</p>{% endif %}
+{% if afetadas %}
+<section class="aviso aviso-warning confirmacao" role="alert" tabindex="-1" autofocus aria-labelledby="afetadas-titulo">
+  <h2 id="afetadas-titulo">Esta mudança vale para {{ afetadas|length }} sessão{{ afetadas|length|pluralize:"ões" }} já marcada{{ afetadas|length|pluralize }}</h2>
+  <p>Você mudou: {{ mudou|join:", " }}. A página do evento e os ingressos passam a mostrar o novo endereço.{% if fuso_mudou %} <strong>Com o fuso novo, o horário mostrado das sessões muda</strong>: confira cada uma depois de salvar.{% endif %} Os compradores não recebem aviso automático.</p>
+  <ul class="lista-simples">{% for s in afetadas %}<li>{{ s.evento_local.evento.nome }} · {{ s.inicio|date:"d/m/Y H:i" }}</li>{% endfor %}</ul>
+  <p class="apoio">Para confirmar, clique em <strong>Salvar mesmo assim</strong> no fim do formulário. Para desistir, clique em Cancelar.</p>
+</section>
+{% endif %}
 {% if local and not local.ativo %}<p class="aviso aviso-warning">Local inativo: não aparece para novos eventos; os eventos que já o usam continuam com ele.</p>{% endif %}
 <form method="post" novalidate id="form-local">
   {% csrf_token %}
@@ -19,28 +28,29 @@
   </fieldset>
 
   <fieldset class="grupo-local" aria-labelledby="g-endereco"><legend id="g-endereco">Endereço</legend>
-    <div class="campo campo-cep"><label for="cep">CEP *</label>
+    <div class="linha-campos">
+    <div class="campo campo-cep-busca"><div class="rotulo-campo"><label for="cep">CEP *</label>{% ajuda "ajuda-cep" "CEP" %}Preenche endereço, bairro, cidade, UF e fuso. Sem o CEP na base, preencha à mão.{% endajuda %}</div>
       <span class="cep-busca"><input id="cep" name="cep" value="{{ dados.cep }}" inputmode="numeric" maxlength="9" placeholder="35701-242" autocomplete="postal-code" aria-describedby="cep-retorno" {% if erros.cep %}aria-invalid="true"{% endif %} {% if foco == "cep" %}autofocus{% endif %}>
         <button class="botao-secundario" name="acao" value="buscar-cep" id="buscar-cep">Buscar endereço</button></span>
       <div id="cep-retorno" role="status">
         {% if erros.cep %}<p class="erro">{{ erros.cep }}. <a href="#logradouro">Preencher o endereço à mão</a></p>
         {% elif cep_aviso and cep_ok %}<p class="cep-ok">{{ cep_aviso }}</p>
-        {% elif cep_aviso %}<p class="cep-falha">{{ cep_aviso }} <a href="#logradouro">Ir para o endereço</a></p>
-        {% else %}<small class="apoio">Preenche endereço, bairro, cidade, UF e fuso. Sem o CEP na base, preencha à mão.</small>{% endif %}
+        {% elif cep_aviso %}<p class="cep-falha">{{ cep_aviso }} <a href="#logradouro">Ir para o endereço</a></p>{% endif %}
       </div></div>
-    <div class="campo"><label for="logradouro">Endereço *</label>
+    <div class="campo campo-largo"><label for="logradouro">Endereço *</label>
       <input id="logradouro" name="logradouro" value="{{ dados.logradouro }}" maxlength="160" autocomplete="address-line1" {% if erros.logradouro %}aria-invalid="true" aria-describedby="logradouro-erro"{% endif %} {% if foco == "logradouro" %}autofocus{% endif %}>
       {% if erros.logradouro %}<p class="erro" id="logradouro-erro">{{ erros.logradouro }}</p>{% endif %}</div>
-    <div class="grade-3">
-      <div class="campo"><label for="numero">Número</label><input id="numero" name="numero" value="{{ dados.numero }}" maxlength="20" {% if foco == "numero" %}autofocus{% endif %}></div>
-      <div class="campo"><label for="complemento">Complemento</label><input id="complemento" name="complemento" value="{{ dados.complemento }}" maxlength="80"></div>
+    </div>
+    <div class="linha-campos">
+      <div class="campo campo-numero"><label for="numero">Número</label><input id="numero" name="numero" value="{{ dados.numero }}" maxlength="20" {% if foco == "numero" %}autofocus{% endif %}></div>
+      <div class="campo campo-complemento"><label for="complemento">Complemento</label><input id="complemento" name="complemento" value="{{ dados.complemento }}" maxlength="80"></div>
       <div class="campo"><label for="bairro">Bairro</label><input id="bairro" name="bairro" value="{{ dados.bairro }}" maxlength="80"></div>
     </div>
-    <div class="grade-cidade">
+    <div class="linha-campos">
       <div class="campo"><label for="cidade">Cidade *</label>
         <input id="cidade" name="cidade" value="{{ dados.cidade }}" maxlength="80" {% if erros.cidade %}aria-invalid="true" aria-describedby="cidade-erro"{% endif %}>
         {% if erros.cidade %}<p class="erro" id="cidade-erro">{{ erros.cidade }}</p>{% endif %}</div>
-      <div class="campo"><label for="uf">UF *</label>
+      <div class="campo campo-uf"><label for="uf">UF *</label>
         <select id="uf" name="uf" {% if erros.uf %}aria-invalid="true" aria-describedby="uf-erro"{% endif %}><option value="">—</option>
           {% for uf in ufs %}<option {% if uf == dados.uf %}selected{% endif %}>{{ uf }}</option>{% endfor %}</select>
         {% if erros.uf %}<p class="erro" id="uf-erro">{{ erros.uf }}</p>{% endif %}</div>
@@ -49,20 +59,17 @@
 
   <fieldset class="grupo-local" aria-labelledby="g-capacidade"><legend id="g-capacidade">Capacidade e fuso horário</legend>
     <div class="grade-2">
-      <div class="campo"><label for="capacidade_maxima">Capacidade máxima (lugares) *</label>
+      <div class="campo campo-qtd-largo"><div class="rotulo-campo"><label for="capacidade_maxima">Capacidade máxima (lugares) *</label>{% ajuda "capacidade-apoio" "Capacidade máxima" %}A do alvará. Cada evento usa até esta capacidade.{% endajuda %}</div>
         <input id="capacidade_maxima" name="capacidade_maxima" value="{{ dados.capacidade_maxima }}" inputmode="numeric" aria-describedby="capacidade-apoio{% if erros.capacidade_maxima %} capacidade-erro{% endif %}" {% if erros.capacidade_maxima %}aria-invalid="true"{% endif %}>
-        {% if erros.capacidade_maxima %}<p class="erro" id="capacidade-erro">{{ erros.capacidade_maxima }}</p>{% endif %}
-        <small class="apoio" id="capacidade-apoio">A do alvará. Cada evento usa até esta capacidade.</small></div>
-      <div class="campo"><label for="fuso_horario">Fuso horário *</label>
+        {% if erros.capacidade_maxima %}<p class="erro" id="capacidade-erro">{{ erros.capacidade_maxima }}</p>{% endif %}</div>
+      <div class="campo"><div class="rotulo-campo"><label for="fuso_horario">Fuso horário *</label>{% ajuda "fuso-apoio" "Fuso horário" %}Horários das sessões neste local seguem este fuso. O CEP já sugere.{% endajuda %}</div>
         <select id="fuso_horario" name="fuso_horario" aria-describedby="fuso-apoio" {% if erros.fuso_horario %}aria-invalid="true"{% endif %}>
           {% for valor, rotulo in fusos %}<option value="{{ valor }}" {% if valor == dados.fuso_horario %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select>
-        {% if erros.fuso_horario %}<p class="erro">{{ erros.fuso_horario }}</p>{% endif %}
-        <small class="apoio" id="fuso-apoio">Horários das sessões neste local seguem este fuso. O CEP já sugere.</small></div>
+        {% if erros.fuso_horario %}<p class="erro">{{ erros.fuso_horario }}</p>{% endif %}</div>
     </div>
   </fieldset>
 
-  <fieldset class="grupo-local" aria-labelledby="g-publico"><legend id="g-publico">Informações para o público</legend>
-    <p class="apoio">Aparecem na página do evento, no bloco Local, só as preenchidas.</p>
+  <fieldset class="grupo-local" aria-labelledby="g-publico"><legend id="g-publico" class="rotulo-campo">Informações para o público {% ajuda "ajuda-publico" "Informações para o público" %}Aparecem na página do evento, no bloco Local, só as preenchidas.{% endajuda %}</legend>
     <fieldset class="opcoes"><legend>Acessibilidade</legend>
       <label class="opcao"><input type="checkbox" name="tem_rampa" {% if dados.tem_rampa %}checked{% endif %}> Rampa de acesso</label>
       <label class="opcao"><input type="checkbox" name="tem_banheiro_adaptado" {% if dados.tem_banheiro_adaptado %}checked{% endif %}> Banheiro adaptado</label>
@@ -71,9 +78,11 @@
     <div class="campo"><label for="observacoes">Observações para o comprador</label><textarea id="observacoes" name="observacoes" rows="3">{{ dados.observacoes }}</textarea></div>
   </fieldset>
 
+  {% if proximas %}<p class="apoio">Este local tem {{ proximas|length }} sessão{{ proximas|length|pluralize:"ões" }} futura{{ proximas|length|pluralize }}. Mudar endereço ou fuso vale para elas.</p>{% endif %}
   <div class="acoes">
     <a class="botao-secundario" href="{% url 'cadastros:locais' %}">Cancelar</a>
-    <button class="botao">Salvar local</button>
+    {% if afetadas %}<input type="hidden" name="confirmar_sessoes" value="1"><button class="botao" name="acao" value="salvar">Salvar mesmo assim</button>
+    {% else %}<button class="botao">Salvar local</button>{% endif %}
   </div>
 </form>
 {% if local %}
@@ -84,23 +93,21 @@
   {% else %}
     <p class="apoio">Nenhum evento usa este local.</p>
   {% endif %}
+  {% if confirmar %}
+    {% url 'cadastros:situacao_local' local.pk as url_situacao %}{% url 'cadastros:local' local.pk as url_local %}
+    {% if confirmar == "inativar" %}
+    {% confirmar_acao "Inativar “"|add:local.nome|add:"”?" acao="inativar" texto="Confirmar inativação" cancelar=url_local action=url_situacao %}
+      <p>Ele deixa de aparecer para novos eventos.{% if vinculos %} Os eventos que já o usam continuam com ele.{% endif %}</p>
+    {% endconfirmar_acao %}
+    {% else %}
+    {% confirmar_acao "Excluir “"|add:local.nome|add:"”?" acao="excluir" texto="Confirmar exclusão" cancelar=url_local action=url_situacao variante="perigo" %}
+      <p>O cadastro sai da lista; o registro fica na auditoria.</p>
+    {% endconfirmar_acao %}
+    {% endif %}
+  {% endif %}
   <form method="post" action="{% url 'cadastros:situacao_local' local.pk %}">
     {% csrf_token %}
-    {% if confirmar %}
-      <div class="aviso aviso-warning" role="alert">
-        {% if confirmar == "inativar" %}
-          <p><strong>Inativar “{{ local.nome }}”?</strong> Ele deixa de aparecer para novos eventos.{% if vinculos %} Os eventos que já o usam continuam com ele.{% endif %}</p>
-        {% else %}
-          <p><strong>Excluir “{{ local.nome }}”?</strong> O cadastro sai da lista; o registro fica na auditoria.</p>
-        {% endif %}
-        <input type="hidden" name="confirmar" value="1">
-        <div class="linha-botoes">
-          <a class="botao-secundario" href="{% url 'cadastros:local' local.pk %}">Cancelar</a>
-          {% if confirmar == "inativar" %}<button class="botao" name="acao" value="inativar">Confirmar inativação</button>
-          {% else %}<button class="botao-secundario perigo" name="acao" value="excluir">Confirmar exclusão</button>{% endif %}
-        </div>
-      </div>
-    {% else %}
+    {% if not confirmar %}
       <div class="linha-botoes">
         {% if local.ativo %}
           <button class="botao-secundario" name="acao" value="inativar">Inativar local</button>

@@ -1,7 +1,7 @@
 """K01 Kits do evento (aba do painel), K02 Novo/Editar kit, K03 Definir desconto e emitir sem cobrança."""
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -89,6 +89,24 @@ def editar(request, pk, kit=None):
     com_vendas = kit is not None and sv.tem_vendas(kit)
     f = sv.formulario_do_kit(kit) if kit else sv.Formulario()
     erros, revisao = {}, None
+    titular = request.GET.get("titular", "").strip()[:80]
+    if kit and request.GET.get("formato") == "csv":  # vendas do kit em CSV, com o filtro da tela (HU-167)
+        conteudo = sv.csv_vendas(kit, sv.vendas(kit, titular), evento.fuso_horario)
+        resposta = HttpResponse(conteudo, content_type="text/csv; charset=utf-8")
+        resposta["Content-Disposition"] = f'attachment; filename="vendas-kit-{kit.pk}.csv"'
+        return resposta
+    if request.method == "POST" and kit and request.POST.get("acao", "").startswith("reenviar-"):
+        # Reenviar o e-mail dos cupons ao titular (HU-167, HU-175): chave nova, o histórico fica no log de e-mails.
+        _, alvo = _acao_com_alvo(request.POST["acao"])
+        venda = next((v for v in sv.vendas(kit) if v["pedido"].pk == alvo and v["reenviar"]), None)
+        if venda is None:
+            raise Http404
+        if sv.enviar_cupons(venda["pedido"].pk, reenvio=timezone.now().strftime("%Y%m%d%H%M%S")):
+            messages.success(request, f"E-mail dos cupons do pedido #{venda['pedido'].numero} reenviado ao titular.")
+        else:
+            messages.error(request, f"Não foi possível reenviar o e-mail do pedido #{venda['pedido'].numero}. "
+                                    "Tente de novo em alguns minutos.")
+        return redirect(reverse("eventos:kit_editar", args=[evento.pk, kit.pk]) + "#vendas-kit")
     if request.method == "POST":
         acao, alvo = _acao_com_alvo(request.POST.get("acao", ""))
         f = sv.formulario_do_post(request.POST)
@@ -105,28 +123,34 @@ def editar(request, pk, kit=None):
             f.itens.append(sv.ItemForm())
         elif acao == "remover" and alvo is not None and len(f.itens) > 1:
             f.itens.pop(min(alvo, len(f.itens) - 1))
-        elif acao.startswith("exemplo:") and acao[8:] in sv.EXEMPLOS:
-            sv.usar_exemplo(f, acao[8:], evento, agora)
         elif acao in ("revisar", "salvar"):
             valido, erros = sv.validar(evento, f, agora, kit)
             if valido and acao == "salvar":
                 novo = sv.salvar(evento, valido, request.user, kit)
-                messages.success(request, f"{novo.nome} salvo. A venda segue a venda de kits do evento"
+                # A mensagem diz o período escolhido; antes dizia sempre "segue a venda do evento" (ensaio piloto).
+                messages.success(request, f"{novo.nome} salvo. Venda do kit: {sv.texto_venda(f).lower()}"
                                           f"{' (pausado)' if novo.pausado else ''}.")
                 return redirect("eventos:kits", pk=evento.pk)
             if valido:
                 revisao = valido
     resumo = sv.resumo_formulario(evento, f, agora)
-    if not erros:  # prévias por item mesmo sem revisar
-        for item in f.itens:
+    if not erros:  # prévias por item mesmo sem revisar; nada de prévia com valor que a revisão recusaria
+        for n, item in enumerate(f.itens, 1):
+            if n in resumo["cupons_com_problema"]:
+                item.previa = ""
+                continue
             valor = ler_dinheiro(item.valor) if item.tipo != "a_definir" else None
             item.previa = item.previa or sv.previa_item(item.tipo, valor, sv.preco_inteira(evento))
+    if request.method == "POST" and request.headers.get("HX-Request") and acao == "resumo":
+        # Ao digitar: só a coluna do resumo e a prévia de cada cupom, com a mesma conta da página; nada é gravado.
+        return render(request, "kits/_resumo.html", {"resumo": resumo, "oob": True, "itens": f.itens})
     topo = _topo_painel(request, evento, agora)
     topo.pop("sessoes")
     return render(request, "kits/form.html", {
         **topo, "kit": kit, "f": f, "erros": erros, "revisao": revisao, "resumo": resumo, "com_vendas": com_vendas,
-        "exemplos": [(k, v[0]) for k, v in sv.EXEMPLOS.items()], "tipos": sv.TIPOS,
-        "vendas": sv.vendas(kit) if kit else [], "sessoes_evento": topo["ocupacao_todas"],
+        "tipos": sv.TIPOS,
+        "vendas": sv.vendas(kit, titular) if kit else [], "titular": titular,
+        "total_vendas": len(sv.vendas(kit)) if kit and titular else None, "sessoes_evento": topo["ocupacao_todas"],
     })
 
 

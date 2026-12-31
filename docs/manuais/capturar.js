@@ -2,10 +2,22 @@
 // Pré-requisito: servidor com CELERY_EAGER=1 sobre um banco recém-criado com `python manage.py dados_demo`.
 // Uso: node docs/manuais/capturar.js http://localhost:8000 <pasta de saída>
 // Depois: python3 prototipo/capturas/otimizar.py <pasta de saída> docs/imagens/manuais
-// O Administrador, a Portaria, a Bilheteria e o Cliente usam os prints de docs/aplicacao/capturar.js (mesmo menu).
+// Administrador: só os prints de Usuários (ADM-74 a 76). Os demais do Administrador, a Portaria, a Bilheteria e o Cliente
+// usam os prints de docs/aplicacao/capturar.js (mesmo menu).
 const { chromium } = require('playwright');
 
 const [base, saida] = process.argv.slice(2);
+
+// Combobox (static/combobox.js): escolhe pela opção do select original e redesenha o campo de pesquisa.
+async function escolher(pagina, seletor, rotulo) {
+  await pagina.$eval(seletor, (s, r) => {
+    const o = [...s.options].find(x => x.textContent.trim() === r);
+    if (!o) throw new Error('opção não encontrada: ' + r);
+    s.value = o.value;
+    s.dispatchEvent(new Event('change', { bubbles: true }));
+    if (window.Combobox) window.Combobox.atualizar(s);
+  }, rotulo);
+}
 const SENHA = 'senha-demo-123';
 
 (async () => {
@@ -23,6 +35,21 @@ const SENHA = 'senha-demo-123';
     await p.addStyleTag({ content: '.acoes-fixas { position: static !important; }' });
     await p.screenshot({ path: `${saida}/${prefixo}-${nome}.png`, fullPage: true });
   };
+
+  // Telas iniciais (MAN-01 a 03): Financeiro em Recebimentos, Produtor em Meus eventos e o site com o menu da conta aberto.
+  {
+    const fin = await entrar('fabiana@expressar.test');
+    await fin.goto(base + '/painel/financeiro/');
+    await foto(fin, 'MAN')('01-financeiro-inicio');
+    await fin.context().close();
+    const prod = await entrar('paulo@expressar.test');
+    await prod.goto(base + '/painel/eventos/');
+    await prod.screenshot({ path: `${saida}/MAN-02-produtor-inicio.png` });
+    await prod.goto(base + '/');
+    await prod.click('header [data-menu-conta] summary');
+    await prod.screenshot({ path: `${saida}/MAN-03-site-com-link-do-painel.png` });
+    await prod.context().close();
+  }
 
   // Produtor: o menu sem Configurações.
   const p = await entrar('paulo@expressar.test');
@@ -42,7 +69,7 @@ const SENHA = 'senha-demo-123';
   await p.click('button[value=adicionar]');
   await p.fill('#s2-data', '19/12/2026');
   await p.fill('#s2-inicio', '16:30');
-  await p.selectOption('#s2-local', { label: 'Sede da Expressar — Sala de espetáculos · Sete Lagoas/MG · capacidade 120' });
+  await escolher(p, '#s2-local', 'Sede da Expressar — Sala de espetáculos · Sete Lagoas/MG · capacidade 120');
   await p.fill('input[name^=capacidade-]', '650');
   await p.press('input[name^=capacidade-]', 'Enter');
   await p.waitForLoadState();
@@ -80,7 +107,7 @@ const SENHA = 'senha-demo-123';
   await Promise.all([p.waitForNavigation(), p.locator('button[value^=pausar-]').first().click()]);
   await f('45-cortesias');
   await p.goto(`${base}/painel/eventos/${mostra}/painel/portaria/`);
-  await p.selectOption('#usuario', { label: 'Eva Martins · eva@expressar.test' });
+  await escolher(p, '#usuario', 'Eva Martins · eva@expressar.test');
   await Promise.all([p.waitForNavigation(), p.click('button[value=adicionar]')]);
   await f('46-portaria');
 
@@ -90,10 +117,16 @@ const SENHA = 'senha-demo-123';
   await f('67-confirmar-fechar-venda');
   await Promise.all([p.waitForNavigation(), p.click('.confirmacao button[value=fechar-ingressos]')]);
   await p.goto(`${base}/painel/eventos/${mostra}/painel/kits/novo/`);
-  await p.click('button[value="exemplo:expressar"]');
+  // Sem modelo pronto: os dois cupons do Kit Expressar preenchidos à mão (5 × 100% + 10 × a definir).
+  await p.fill('#nome', 'Kit Mostra de Dança Contemporânea Expressar');
+  await p.fill('#prefixo', 'MOSTRA');
+  await p.click('button[value=adicionar]'); await p.waitForLoadState();
+  await p.fill('#usos-0', '5'); await p.selectOption('#tipo-0', 'percentual'); await p.fill('#valor-0', '100');
+  await p.fill('#usos-1', '10'); await p.selectOption('#tipo-1', 'a_definir');
   await p.fill('#preco', '150,00');
   await p.fill('#quantidade', '30');
   await p.fill('#descricao', '5 ingressos gratuitos e mais 10 com desconto');
+  await p.waitForTimeout(600); await p.waitForSelector('[data-resumo-estado]', { state: 'hidden' });  // resumo já atualizado
   await f('53-kit-formulario');
   await p.click('button[value=revisar]');
   await p.waitForSelector('text=Revisão antes de salvar');
@@ -114,6 +147,7 @@ const SENHA = 'senha-demo-123';
   await p.click('.mais-opcoes > summary');
   await p.fill('#limite_usos', '50');
   await p.fill('#usos_por_cpf', '1');
+  await p.click('.secao-faixas > summary');
   await p.fill('#faixa_quantidade_0', '10');
   await p.selectOption('#faixa_tipo_0', 'percentual');
   await p.fill('#faixa_valor_0', '30');
@@ -179,6 +213,33 @@ const SENHA = 'senha-demo-123';
   await g('145-chargeback-aberto');
   await fin.goto(`${base}/painel/eventos/${mostra}/painel/bordero/`);
   await g('107-bordero');
+
+  // Administrador: Usuários (plano de UX A1/A2), com o formulário no padrão de formulários.
+  const adm = await entrar('ana@expressar.test');
+  const fa = foto(adm, 'ADM');
+  await adm.goto(base + '/painel/configuracoes/equipe/novo/');
+  await adm.fill('#nome', 'Lia Rocha');
+  await adm.fill('#email', 'lia.rocha@exemplo.test');
+  await adm.fill('#telefone', '31988887777');
+  // Perfis somados (combobox múltiplo) e permissões por espetáculo (Adicionar + colunas).
+  for (const perfil of ['Financeiro', 'Bilheteria']) {
+    await adm.click('#perfis-busca');
+    await adm.click(`#perfis-lista [role=option]:has-text("${perfil}")`);
+  }
+  await adm.click('h1');
+  await adm.click('#novo_evento-busca');
+  await adm.locator('#novo_evento-lista [role=option]:visible').first().click();
+  await adm.click('[data-adicionar-espetaculo]');
+  await adm.locator('tr[data-linha] input[name=bilheteria]').first().check();
+  await adm.keyboard.press('Escape');
+  await fa('74-novo-usuario');
+  await adm.goto(base + '/painel/configuracoes/equipe/?q=caio');
+  await adm.click('tr:has-text("Caio") [data-menu-acoes] summary');
+  await adm.click('tr:has-text("Caio") a:has-text("Editar usuário")');
+  await fa('75-membro-equipe');
+  await adm.setViewportSize({ width: 360, height: 800 });
+  await adm.goto(base + '/painel/configuracoes/equipe/');
+  await fa('76-equipe-celular');
 
   await navegador.close();
 })();

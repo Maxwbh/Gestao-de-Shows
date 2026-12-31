@@ -5,7 +5,7 @@ from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
-from contas.models import MembroEquipe, Perfil, Usuario
+from contas.models import AcessoEspetaculo, MembroEquipe, Perfil, Usuario
 from eventos.models import Sessao
 from financeiro import painel
 from pedidos.models import Ingresso, Pedido
@@ -18,7 +18,8 @@ class Base(Comprador):
     def setUp(self):
         super().setUp()
         self.caixa = Usuario.objects.create_user("caixa@exemplo.test", SENHA, nome="Caio Caixa")
-        MembroEquipe.objects.create(usuario=self.caixa, perfil=Perfil.BILHETERIA)
+        AcessoEspetaculo.objects.create(membro=MembroEquipe.objects.create(usuario=self.caixa, perfis=[Perfil.BILHETERIA]),
+                                        evento=self.e, perfil=Perfil.BILHETERIA)
         self.client.force_login(self.caixa)
         self.url = reverse("bilheteria:vender", args=[self.sessao.pk])
 
@@ -108,3 +109,33 @@ class Venda(Base):
         self.assertEqual(meios, {"dinheiro": 80, "cartao_pos": 80})
         linhas = painel.pedidos(self.e, painel.Periodo())
         self.assertEqual({li["meio"] for li in linhas}, {"Bilheteria: dinheiro", "Bilheteria: cartão na maquininha"})
+
+
+class PlanoUxBilheteria(Base):
+    """Plano de UX, E4: um envio, uma venda; total antes de registrar; vendas de quem está no caixa."""
+
+    def test_repetir_o_envio_nao_registra_outra_venda(self):
+        tela = self.client.get(self.url).content.decode()
+        chave = tela.split('name="chave" value="')[1][:32]
+        antes = Sessao.objects.get(pk=self.sessao.pk).ocupados
+        self.assertRedirects(self.vender(2, meio="dinheiro", chave=chave), self.url)
+        r = self.client.post(self.url, {f"q-{self.tipo.pk}-{self.inteira.pk}": 2, "meio": "dinheiro", "chave": chave}, follow=True)
+        self.assertContains(r, "já estava registrada: o segundo envio não criou outra venda")
+        self.assertEqual(Pedido.objects.filter(origem=Pedido.Origem.BILHETERIA).count(), 1)
+        self.assertEqual(Sessao.objects.get(pk=self.sessao.pk).ocupados, antes + 2)
+        self.assertEqual(RegistroAuditoria.objects.filter(acao="bilheteria.venda").count(), 1)
+        self.assertNotIn(chave, self.client.get(self.url).content.decode())  # o formulário seguinte tem outra chave
+
+    def test_sem_chave_ou_chave_invalida_continua_vendendo(self):
+        self.vender(1, meio="dinheiro")
+        self.vender(1, meio="dinheiro", chave="nao-e-uuid")
+        self.assertEqual(Pedido.objects.filter(origem=Pedido.Origem.BILHETERIA).count(), 2)
+
+    def test_total_efeito_e_vendas_de_quem_esta_no_caixa(self):
+        tela = self.client.get(self.url)
+        self.assertContains(tela, "Registrar a venda libera a entrada na hora")
+        self.assertContains(tela, 'data-preco="80.00"')
+        self.assertContains(tela, "Valor recebido em dinheiro")
+        self.assertContains(self.vender(1), "Total a receber: <strong data-total-valor>R$ 80,00</strong>", html=False)
+        self.vender(2, meio="pix_pos")
+        self.assertContains(self.client.get(self.url), "Suas vendas aqui:</strong> 1 venda · 2 ingressos · R$ 160,00", html=False)

@@ -136,14 +136,19 @@ class TelasDoEventoIdealizado(ComEventoIdealizado):
         com_data = self.evento("Recital de inverno")
         self.sessoes(com_data)
         Evento.objects.filter(pk=com_data.pk).update(status=Evento.Status.PUBLICADO, publicado_em=AGORA)
-        pagina = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        # Sem data e local, o evento não tem página: o link leva à venda dos kits (usuário, 30/12/2026).
+        self.assertRedirects(self.client.get(reverse("pagina_evento", args=[self.e.slug])),
+                             f"/VendaKit/#kits-{self.e.slug}", fetch_redirect_response=False)
+        pagina = self.client.get(reverse("venda_kits"))
         self.assertContains(pagina, "Data e local a definir")
         self.assertContains(pagina, "A data e o local serão anunciados depois da venda dos kits.")
         self.assertContains(self.client.get(reverse("eventos:lista")), "Data e local a definir")
         self.assertContains(self.client.get(reverse("eventos:revisar", args=[self.e.pk])), "Data e local a definir")
+        # Duas vitrines independentes (usuário, 30/12/2026): o idealizado só está na de kits.
         vitrine = self.client.get("/").content.decode()
-        self.assertLess(vitrine.index("Recital de inverno"), vitrine.index("Festival Expressar 2027"))
-        self.assertIn("Data e local a definir", vitrine)
+        self.assertIn("Recital de inverno", vitrine)
+        self.assertNotIn("Festival Expressar 2027", vitrine)
+        self.assertContains(pagina, "Festival Expressar 2027")
 
 
 class AvisoVendaDeIngressosAberta(ComEventoIdealizado):
@@ -204,7 +209,7 @@ class RetomadaDosAvisos(ComEventoIdealizado):
         self.e.refresh_from_db()
 
     def test_falha_e_retomada(self):
-        with mock.patch("comunicacao.avisos.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
             with self.captureOnCommitCallbacks(execute=True):
                 self.sessoes()
         envio = EnvioEmail.objects.get()
@@ -216,7 +221,7 @@ class RetomadaDosAvisos(ComEventoIdealizado):
         self.assertEqual(avisos.retomar(), 0)
 
     def test_para_depois_de_5_tentativas(self):
-        with mock.patch("comunicacao.avisos.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("SMTP fora do ar")):
             with self.captureOnCommitCallbacks(execute=True):
                 self.sessoes()
             for _ in range(6):

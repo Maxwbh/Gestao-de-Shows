@@ -1,21 +1,25 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load confirmar %}
 {% block titulo %}Sessões e ingressos — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="vendas" %}
 
 <h2>Vendas</h2>
 {% if confirmacao %}
-<form method="post" class="confirmacao" role="alertdialog" aria-labelledby="confirmacao-titulo" aria-describedby="confirmacao-efeito">
-  {% csrf_token %}
+{% url 'eventos:vendas' evento.pk as url_vendas %}
+{% with sessao_txt=escolhida.pk|default:""|stringformat:"s" rotulo=confirmacao.rotulo|lower %}
+{% with url_volta=url_vendas|add:"?sessao="|add:sessao_txt %}
+{% if confirmacao.acao == "abrir" %}
+{% confirmar_acao confirmacao.titulo acao="abrir-"|add:confirmacao.tipo texto="Sim, abrir "|add:rotulo cancelar=url_volta %}
+  <p>{{ confirmacao.efeito }}</p>
   {% if escolhida %}<input type="hidden" name="sessao" value="{{ escolhida.pk }}">{% endif %}
-  <input type="hidden" name="confirmar" value="1">
-  <h3 id="confirmacao-titulo">{{ confirmacao.titulo }}</h3>
-  <p id="confirmacao-efeito">{{ confirmacao.efeito }}</p>
-  <p class="linha-botoes">
-    <button class="botao{% if confirmacao.acao == 'fechar' %} botao-perigo{% endif %}" name="acao" value="{{ confirmacao.acao }}-{{ confirmacao.tipo }}">{% if confirmacao.acao == "abrir" %}Sim, abrir{% else %}Sim, fechar{% endif %} {{ confirmacao.rotulo|lower }}</button>
-    <a class="botao-secundario" href="{% url 'eventos:vendas' evento.pk %}{% if escolhida %}?sessao={{ escolhida.pk }}{% endif %}">Cancelar</a>
-  </p>
-</form>
+{% endconfirmar_acao %}
+{% else %}
+{% confirmar_acao confirmacao.titulo acao="fechar-"|add:confirmacao.tipo texto="Sim, fechar "|add:rotulo cancelar=url_volta variante="perigo" %}
+  <p>{{ confirmacao.efeito }}</p>
+  {% if escolhida %}<input type="hidden" name="sessao" value="{{ escolhida.pk }}">{% endif %}
+{% endconfirmar_acao %}
+{% endif %}
+{% endwith %}{% endwith %}
 {% endif %}
 <div class="painel-cartoes">
   <section class="cartao-secao">

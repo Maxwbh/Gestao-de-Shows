@@ -5,7 +5,7 @@
 **Como** administrador, **quero** cadastrar as regras de cada lei de incentivo, **para** que o evento incentivado siga os percentuais, tetos e obrigações daquela lei sem depender de alteração no sistema.
 
 <!-- app -->
-**Na aplicação** (21/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Configurações › Regras de incentivo`, só para o Administrador: a Lei Rouanet vem pré-carregada e editável, com cotas, marcas, texto de crédito e o aviso para conferir o texto oficial. Os eventos já marcados guardam a cópia da regra. As imagens oficiais das marcas são enviadas pelo administrador.
+**Na aplicação** (21/12/2026, [o que já foi desenvolvido](../../../aplicacao/README.md)): `Configurações › Regras de incentivo`, só para o Administrador: a Lei Rouanet vem pré-carregada e editável, com cotas, marcas, texto de crédito e o aviso para conferir o texto oficial. Os eventos já marcados guardam a cópia da regra. As imagens oficiais das marcas são enviadas pelo administrador. Desde 22/12/2026 (plano de UX, B8): a edição de uma regra existente vira **rascunho**, com **prévia** do que muda (campos, cotas e marcas, e quantos eventos continuam na versão atual). **Publicar** cria a versão seguinte, e **Descartar** volta à versão publicada. O evento guarda a versão em que foi marcado e o histórico registra cada etapa. Teste: [`test_incentivo.test_rascunho_previa_e_publicacao`](../../../../app/tests/test_incentivo.py).
 
 <a href="../../../imagens/aplicacao/APP-134-regra-lei-rouanet.png"><img src="../../../imagens/aplicacao/APP-134-regra-lei-rouanet.png" alt="Regra da Lei Rouanet" width="720"></a>
 <!-- /app -->

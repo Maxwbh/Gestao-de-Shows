@@ -97,6 +97,14 @@ DATABASES = {
     }
 }
 
+# Homologação no Render + Supabase: uma DATABASE_URL (postgresql://usuario:senha@host:porta/banco) substitui
+# as variáveis PG*. No pooler do Supabase em modo transação (porta 6543) não há cursor no servidor nem
+# conexão reaproveitada; no modo sessão (5432) vale o mesmo CONN_MAX_AGE da VPS.
+if os.environ.get("DATABASE_URL"):
+    from comum.banco import config_da_url
+
+    DATABASES["default"].update(config_da_url(os.environ["DATABASE_URL"]))
+
 AUTH_USER_MODEL = "contas.Usuario"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "inicio"
@@ -127,6 +135,15 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 
+# Homologação no Render (sem disco permanente nem servidor web na frente): arquivos no Supabase Storage
+# e as imagens públicas servidas pelo Django (comum.views.midia_publica). Na VPS, ficam desligados.
+SUPABASE_URL = env("SUPABASE_URL", "")
+SUPABASE_SERVICE_ROLE_KEY = env("SUPABASE_SERVICE_ROLE_KEY", "")
+SUPABASE_STORAGE_BUCKET = env("SUPABASE_STORAGE_BUCKET", "gestao-shows")
+if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+    STORAGES["default"] = {"BACKEND": "comum.armazenamento.SupabaseStorage"}
+MIDIA_PELO_DJANGO = env("MIDIA_PELO_DJANGO", "0") == "1"
+
 # Celery (worker e beat)
 CELERY_BROKER_URL = env("REDIS_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = None
@@ -145,9 +162,11 @@ CELERY_BEAT_SCHEDULE = {
     "retomar-emissoes": {"task": "pedidos.tasks.retomar_emissoes", "schedule": 300.0},
     # Avisos aos titulares de kit que falharam ou ficaram pendentes (HU-015, HU-164).
     "retomar-avisos": {"task": "comunicacao.tasks.retomar_avisos", "schedule": 300.0},
+    "resolver-pagos-apos-expirar": {"task": "pagamentos.tasks.resolver_pagos_apos_expirar", "schedule": 300.0},
     # Comunicações agendadas dos eventos: após a compra, antes e depois da sessão (HU-091).
     "enviar-comunicacoes-agendadas": {"task": "comunicacao.tasks.enviar_agendadas", "schedule": 900.0},
     "lembrar-usos-kit": {"task": "comunicacao.tasks.lembrar_usos_kit", "schedule": 3600.0},
+    "lembrar-desconto-pendente": {"task": "comunicacao.tasks.lembrar_desconto_pendente", "schedule": 3600.0},
     # Devoluções de Pix em processamento (HU-082).
     "agendar-parcelas-pix-automatico": {"task": "pagamentos.tasks.agendar_parcelas_pix", "schedule": 3600.0},
     "retomar-devolucoes-pix": {"task": "financeiro.tasks.retomar_devolucoes_pix", "schedule": 300.0},

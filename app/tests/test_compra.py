@@ -214,6 +214,18 @@ class Vitrine(Comprador):
         self.assertContains(r, "0 eventos para “rock”")
         self.assertContains(r, "Nenhum evento encontrado.")
 
+    def test_cartao_mostra_preco_e_disponibilidade(self):
+        """Plano de UX, D1: a vitrine diz quanto custa e se está acabando, só com a venda aberta."""
+        self.assertContains(self.client.get(reverse("inicio")), "A partir de R$ 40,00")
+        Sessao.objects.filter(pk=self.sessao.pk).update(ocupados=510)
+        self.assertContains(self.client.get(reverse("inicio")), "Últimos ingressos")
+        Sessao.objects.filter(pk=self.sessao.pk).update(ocupados=520)
+        self.assertContains(self.client.get(reverse("inicio")), "Esgotado")
+        JanelaVenda.objects.filter(evento=self.e).update(estado_manual=JanelaVenda.Manual.FECHADA)
+        r = self.client.get(reverse("inicio"))
+        self.assertNotContains(r, "A partir de R$")
+        self.assertContains(r, "Vendas em breve")
+
 
 class PaginaECarrinho(Comprador):
     def test_pagina_com_quadro_de_compra(self):
@@ -225,6 +237,18 @@ class PaginaECarrinho(Comprador):
         self.assertContains(r, '<a class="botao" href="#ingressos-titulo">Escolher ingressos</a>')
         self.assertContains(r, "a partir de R$ 40,00")
         self.assertLess(r.content.index(b"atalho-ingressos"), r.content.index(b"sessoes-linhas"))
+        self.assertFalse(r.context["venda_varios_locais"])
+
+    def test_sessoes_em_locais_diferentes_mostram_o_local(self):
+        """Plano de UX, D1: com dois locais, a escolha da sessão diz onde é cada uma."""
+        dia = (timezone.now() + timedelta(days=61)).astimezone(SP).date()
+        atual = SessaoInformada(self.sessao.inicio.astimezone(SP).date(), time(16, 30), self.unifemm.pk, id=self.sessao.pk)
+        r = ev.salvar_data_e_local(self.e, [atual, SessaoInformada(dia, time(19, 0), self.sede.pk)],
+                                   {self.unifemm.pk: 520, self.sede.pk: 100}, timezone.now())
+        assert r.ok, r.erros
+        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        self.assertContains(r, " · UNIFEMM — Auditório principal, Sete Lagoas")
+        self.assertContains(r, " · Sede da Expressar")
 
     def test_vendas_fechadas_sem_compra(self):
         JanelaVenda.objects.filter(evento=self.e).update(estado_manual=JanelaVenda.Manual.FECHADA)
@@ -286,7 +310,7 @@ class PaginaECarrinho(Comprador):
         r = self.client.post(r.url, {"username": "maria@exemplo.test", "password": SENHA, "next": "/carrinho/"}, follow=True)
         self.assertContains(r, "Cupom EXPR10 aplicado a 2 ingressos.")
         self.assertEqual(ItemCarrinho.objects.filter(codigo_cupom="EXPR10").count(), 2)
-        self.assertContains(r, "Ver cupons aplicados (1)")
+        self.assertContains(r, '<strong>EXPR10</strong><small class="apoio">')  # só o saldo; o resto está nas linhas
         self.assertContains(r, "ingressos com desconto")
 
     def test_cupom_que_nao_vale_fica_no_campo_e_diz_que_nao_foi_aplicado(self):
@@ -385,7 +409,7 @@ class ReservaEParticipantes(Comprador):
         self.assertContains(tela, "Seus ingressos estão reservados")
         self.assertContains(tela, 'value="Maria Souza"')
         self.assertContains(tela, 'value="maria@exemplo.test"')
-        self.assertContains(tela, "Meia-entrada: leve o documento")
+        self.assertContains(tela, f"{self.meia.nome}: leve o documento")
 
     def test_nome_e_email_obrigatorios_e_politica_aceita(self):
         politica = VersaoTextoLegal.objects.create(tipo=TextoLegal.POLITICA_EVENTO, versao=1, titulo="Política do evento",
@@ -396,16 +420,16 @@ class ReservaEParticipantes(Comprador):
         r = self.client.post(url, {f"nome-{primeiro.pk}": "Maria", f"email-{primeiro.pk}": "maria@"})
         self.assertContains(r, "Informe o nome do participante.")
         self.assertContains(r, "E-mail inválido.")
-        self.assertContains(r, "Marque o aceite desta política.")
+        self.assertContains(r, "Marque o aceite das políticas para continuar.")
         # Resumo no alto aponta o ingresso e o campo; o que foi digitado continua na tela.
         self.assertContains(r, 'class="resumo-erros"')
         self.assertContains(r, f'<a href="#email-{primeiro.pk}">Confira o e-mail do participante do ingresso 1</a>', html=True)
         self.assertContains(r, "Informe o nome do participante do ingresso 2")
-        self.assertContains(r, f'<a href="#politica-{politica.pk}">')
+        self.assertContains(r, '<a href="#aceite-politicas">')
         self.assertContains(r, 'value="maria@"')
         corpo = r.content.decode()
         self.assertLess(corpo.index("Li e aceito a política"), corpo.index("Ir para pagamento"))
-        r = self.participantes(pedido, **{f"politica-{politica.pk}": "1"})
+        r = self.participantes(pedido, **{"aceite-politicas": "1"})
         self.assertRedirects(r, reverse("pedidos:pagamento", args=[pedido.numero]))
         self.assertEqual(list(pedido.itens.order_by("pk").values_list("participante_nome", flat=True)),
                          ["Participante 1", "Participante 2", "Participante 3"])
@@ -478,6 +502,8 @@ class PagarComPix(Comprador):
         self.assertContains(tela, "Aguardando pagamento")
         self.assertContains(tela, "QR Code do Pix")
         self.assertContains(tela, "Copiar código Pix")
+        self.assertContains(tela, "icone-copiado")  # copy vira check ao copiar (30/12/2026)
+        self.assertContains(tela, 'title="Atualizar a situação do pagamento"')
         self.assertContains(tela, cobranca.pix_copia_e_cola)
         self.assertNotContains(tela, "Simular pagamento")
 
@@ -497,6 +523,8 @@ class PagarComPix(Comprador):
         # A mensagem segue a situação real: aqui os 3 ainda estão em emissão.
         self.assertContains(tela, "Os 3 ingressos estão sendo emitidos.")
         self.assertContains(tela, "Ver meus ingressos")
+        self.assertContains(tela, "icone-titulo icone-ok")  # circle-check do padrão no título (30/12/2026)
+        self.assertNotContains(tela, "sinal-ok")
         # Com parte emitida, a tela diz quantos estão prontos; com todos, que estão prontos.
         ingressos = list(Ingresso.objects.filter(item__pedido=pedido).order_by("pk"))
         Ingresso.objects.filter(pk=ingressos[0].pk).update(situacao="disponivel")
@@ -508,8 +536,8 @@ class PagarComPix(Comprador):
         self.assertEqual(Ingresso.objects.filter(item__pedido=pedido).count(), 3)
         self.assertEqual(Ingresso.objects.filter(item__pedido=pedido, eh_meia=True).count(), 1)
         meus = self.client.get(reverse("pedidos:meus_ingressos"))
-        self.assertContains(meus, f"Pedido #{pedido.numero}")
-        self.assertContains(meus, "Confirmado")
+        self.assertContains(meus, f"Ver pedido #{pedido.numero}")  # no menu ⋮ de cada ingresso
+        self.assertContains(meus, "3 ingressos disponíveis")
 
     def test_recusa_do_banco_mostra_tentar_de_novo(self):
         pedido = self.ate_pagamento()
@@ -676,11 +704,52 @@ class CupomNoPagamento(Comprador):
         tela = self.client.post(self.url, {"acao": "cupom", "codigo": "EXPR10"}, follow=True)
         self.assertContains(tela, "Cupom não disponível para esta compra: vale só na Inteira.")
         tela = self.client.post(self.url, {"acao": "tirar-cupom-EXPR10"}, follow=True)
-        self.assertContains(tela, "Cupom removido.")
+        self.assertContains(tela, "Cupom EXPR10 removido do pedido (2 ingressos).")
         self.pedido.refresh_from_db()
         self.cupom.refresh_from_db()
         self.assertEqual((self.pedido.desconto, self.pedido.total, self.cupom.usos_feitos), (0, Decimal("200"), 0))
         self.assertEqual(self.pedido.itens.filter(desconto__gt=0).count(), 0)
+
+    def test_codigo_errado_mantem_a_escolha_dos_ingressos(self):
+        """5ª revisão de UX (HU-165): marcar só um, errar o código e voltar com a mesma escolha."""
+        inteira1, inteira2, _ = self.pedido.itens.order_by("pk")
+        tela = self.client.post(self.url, {"acao": "cupom", "codigo": "NAOEXISTE", "escolher": "1",
+                                           "itens": [str(inteira2.pk)]}, follow=True).content.decode()
+        self.assertIn("A sua escolha foi mantida. Confira antes de aplicar.", tela)
+        self.assertIn(f'value="{inteira2.pk}" checked', tela)
+        self.assertNotIn(f'value="{inteira1.pk}" checked', tela)
+        self.assertIn("<details class=\"escolher-ingressos\" data-escolher-ingressos open>", tela)
+        tela = self.client.get(self.url).content.decode()  # a escolha guardada vale uma vez só
+        self.assertNotIn("A sua escolha foi mantida", tela)
+
+    def test_escolher_o_ingresso_do_cupom_no_pagamento(self):
+        """Plano de UX, D3: no Pagamento, também um cupom por ingresso, com remoção individual."""
+        inteira1, inteira2, meia = self.pedido.itens.order_by("pk")
+        tela = self.client.post(self.url, {"acao": "cupom", "codigo": "EXPR10"}, follow=True)
+        self.assertContains(tela, "Aplicar a todos os ingressos elegíveis")
+        self.assertContains(tela, "2 de 3 ingressos com desconto")
+        tela = self.client.post(self.url, {"acao": f"tirar-do-ingresso-{inteira1.pk}"}, follow=True)
+        self.assertContains(tela, "Desconto removido deste ingresso")
+        self.assertContains(tela, "1 de 3 ingressos com desconto")
+        self.assertContains(tela, "Sem cupom: você tirou o desconto deste ingresso")
+        self.pedido.refresh_from_db()
+        self.assertEqual(self.pedido.total, Decimal("192"))
+        self.cupom.refresh_from_db()
+        self.assertEqual(self.cupom.usos_feitos, 1)
+        # Aplicar a todos não devolve o cupom ao ingresso de onde ele saiu.
+        self.client.post(self.url, {"acao": "cupom", "codigo": "EXPR10"}, follow=True)
+        inteira1.refresh_from_db()
+        self.assertEqual((inteira1.desconto, inteira1.sem_cupom), (0, True))
+        tela = self.client.post(self.url, {"acao": f"cupom-no-{inteira1.pk}", f"codigo-{inteira1.pk}": "EXPR10"}, follow=True)
+        self.assertContains(tela, "Cupom EXPR10 aplicado neste ingresso.")
+        self.assertContains(tela, "2 de 3 ingressos com desconto")
+        tela = self.client.post(self.url, {"acao": f"cupom-no-{inteira2.pk}", f"codigo-{inteira2.pk}": "EXPR10"}, follow=True)
+        self.assertContains(tela, "Este ingresso já tem cupom")
+        self.pedido.refresh_from_db()
+        inteira1.refresh_from_db()
+        self.assertEqual((self.pedido.total, inteira1.sem_cupom), (Decimal("184"), False))
+        tela = self.client.post(self.url, {"acao": f"cupom-no-{meia.pk}", f"codigo-{meia.pk}": "EXPR10"}, follow=True)
+        self.assertContains(tela, "vale só na Inteira")
 
     def test_codigo_invalido_e_vazio(self):
         self.assertContains(self.client.post(self.url, {"acao": "cupom", "codigo": "NADA"}, follow=True), "Cupom não encontrado.")

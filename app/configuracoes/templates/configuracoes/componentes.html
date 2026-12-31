@@ -1,0 +1,164 @@
+{% extends "painel/base.html" %}{% load icones %}
+{% load ajuda %}
+{% block titulo %}Catálogo de componentes — Gestão de Shows{% endblock %}
+{% block conteudo %}
+<h1 class="rotulo-campo">Catálogo de componentes {% ajuda "ajuda-catalogo" "Catálogo de componentes" %}Referência do padrão de interface da M&amp;S do Brasil, feita com as mesmas classes das telas. Os dados são fictícios e nada aqui é salvo.{% endajuda %}</h1>
+<p class="aviso">Página de referência para quem desenha ou desenvolve telas. Nada aqui é salvo.</p>
+
+<nav aria-label="Seções do catálogo" class="linha-botoes catalogo-indice">
+  <a href="#cat-cores">Cores</a> <a href="#cat-campos">Campos</a> <a href="#cat-ajuda">Ajuda</a> <a href="#cat-escolhas">Escolhas</a>
+  <a href="#cat-condicional">Condicional</a> <a href="#cat-secoes">Seções</a> <a href="#cat-avisos">Avisos</a>
+  <a href="#cat-icones">Ícones</a> <a href="#cat-selos">Selos</a> <a href="#cat-botoes">Botões</a> <a href="#cat-leitura">Consulta</a>
+</nav>
+
+<section class="cartao-secao" id="cat-cores" aria-labelledby="t-cores">
+  <h2 id="t-cores">Cores</h2>
+  <ul class="catalogo-cores">
+    {% for var, nome in cores %}<li><span class="catalogo-amostra" style="background: var({{ var }})"></span><span><strong>{{ nome }}</strong><br><code>{{ var }}</code></span></li>{% endfor %}
+  </ul>
+  <p class="dica">Títulos em Inter Display; texto em Inter; códigos em JetBrains Mono.</p>
+</section>
+
+<form class="catalogo-form" novalidate>
+<section class="cartao-secao" id="cat-campos" aria-labelledby="t-campos">
+  <h2 id="t-campos">Campos e larguras</h2>
+  <p class="dica">O campo tem o tamanho da informação esperada. Campos curtos ficam lado a lado em <code>linha-campos</code>.</p>
+  <div class="campo"><label for="c-nome">Nome *</label><input id="c-nome" value="Marina Alves" autocomplete="off"></div>
+  <div class="linha-campos">
+    <div class="campo campo-cep"><label for="c-cep">CEP</label><input id="c-cep" value="35700-000" inputmode="numeric"></div>
+    <div class="campo campo-uf"><label for="c-uf">UF</label><select id="c-uf"><option>MG</option><option>SP</option></select></div>
+    <div class="campo campo-datahora"><label for="c-data">Data e hora</label><input id="c-data" value="20/03/2027 20:00" inputmode="numeric" data-mascara="data-hora" maxlength="16"></div>
+  </div>
+  <div class="linha-campos">
+    <div class="campo campo-qtd"><label for="c-qtd">Quantidade</label><input id="c-qtd" value="6" inputmode="numeric"></div>
+    <div class="campo campo-pct"><label for="c-pct">Desconto (%)</label><input id="c-pct" value="50" inputmode="decimal"></div>
+    <div class="campo campo-dinheiro"><label for="c-preco">Preço (R$)</label><input id="c-preco" value="80,00" inputmode="decimal"></div>
+    <div class="campo campo-qtd-largo"><label for="c-qtd2">Prazo de pagamento (min)</label><input id="c-qtd2" value="15" inputmode="numeric"></div>
+  </div>
+  <div class="campo">
+    <label for="c-erro">Campo com erro</label>
+    <input id="c-erro" value="ana@" aria-invalid="true" aria-describedby="c-erro-msg">
+    <p class="erro" id="c-erro-msg">Informe um e-mail válido, como nome@escola.com.br.</p>
+  </div>
+  <table class="tabela catalogo-tabela">
+    <caption class="oculto">Larguras de referência</caption>
+    <thead><tr><th>Informação</th><th>Classe</th><th>Largura</th></tr></thead>
+    <tbody>
+      <tr><td>CEP</td><td><code>campo-cep</code></td><td>150 px</td></tr>
+      <tr><td>UF</td><td><code>campo-uf</code></td><td>104 px</td></tr>
+      <tr><td>Quantidade</td><td><code>campo-qtd</code></td><td>140 px</td></tr>
+      <tr><td>Quantidade com rótulo longo</td><td><code>campo-qtd-largo</code></td><td>rótulo até 250 px, campo 140 px</td></tr>
+      <tr><td>Percentual</td><td><code>campo-pct</code></td><td>140 px</td></tr>
+      <tr><td>Valor em R$</td><td><code>campo-dinheiro</code></td><td>180 px</td></tr>
+      <tr><td>Data e hora</td><td><code>campo-datahora</code></td><td>240 px</td></tr>
+      <tr><td>Nome, e-mail, descrição</td><td><code>campo</code></td><td>linha toda</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="cartao-secao" id="cat-ajuda" aria-labelledby="t-ajuda">
+  <h2 id="t-ajuda">Ajuda contextual</h2>
+  <div class="linha-campos">
+    <div class="campo campo-qtd-largo">
+      <div class="rotulo-campo"><label for="c-prazo">Prazo de pagamento (min)</label>{% ajuda "c-ajuda-prazo" "Prazo de pagamento" %}Depois desse prazo, o pedido expira e os lugares voltam para a venda.{% endajuda %}</div>
+      <input id="c-prazo" value="15" inputmode="numeric" aria-describedby="c-ajuda-prazo">
+    </div>
+  </div>
+  <p class="dica">Uma frase curta e visível só quando indispensável, como esta.</p>
+  <details class="detalhe-exemplo"><summary>Como usar</summary>
+    <ul>
+      <li>Sem comentários permanentes: a explicação vai no ⓘ, que abre por clique, toque ou Enter e fecha com Esc.</li>
+      <li>O campo aponta para o texto (<code>aria-describedby</code>), e o leitor de tela o lê ao entrar no campo.</li>
+      <li>Erros, consequências financeiras e operacionais ficam sempre visíveis.</li>
+      <li>Modelo: <code>{% templatetag openblock %} ajuda "id" "Rótulo" {% templatetag closeblock %}texto{% templatetag openblock %} endajuda {% templatetag closeblock %}</code> dentro de <code>rotulo-campo</code>.</li>
+    </ul>
+  </details>
+</section>
+
+<section class="cartao-secao" id="cat-escolhas" aria-labelledby="t-escolhas">
+  <h2 id="t-escolhas">Escolhas</h2>
+  <fieldset class="grupo"><legend>Duas a quatro opções: pílulas</legend>
+    <label class="pilula"><input type="radio" name="c-meio" value="pix" checked> Pix</label>
+    <label class="pilula"><input type="radio" name="c-meio" value="cartao"> Cartão</label>
+  </fieldset>
+  <fieldset class="grupo"><legend>Permissões independentes: caixas</legend>
+    <label class="opcao"><input type="checkbox" checked> Portaria</label>
+    <label class="opcao"><input type="checkbox"> Bilheteria</label>
+  </fieldset>
+  <div class="campo"><label for="c-lista">Lista de opções</label>
+    <select id="c-lista"><option>Sede da Expressar — Sala de espetáculos</option><option>Teatro Municipal</option></select></div>
+</section>
+
+<section class="cartao-secao" id="cat-condicional" aria-labelledby="t-cond">
+  <h2 id="t-cond">Exibição condicional</h2>
+  <fieldset class="grupo"><legend>Venda do kit</legend>
+    <label class="pilula"><input type="radio" name="c-venda" value="evento" checked> Segue a venda do evento</label>
+    <label class="pilula"><input type="radio" name="c-venda" value="datas"> Datas próprias</label>
+  </fieldset>
+  <div class="linha-campos" data-mostrar-se="c-venda=datas" hidden>
+    <div class="campo campo-datahora"><label for="c-ini">Início</label><input id="c-ini" inputmode="numeric" placeholder="dd/mm/aaaa hh:mm"></div>
+    <div class="campo campo-datahora"><label for="c-fim">Fim</label><input id="c-fim" inputmode="numeric" placeholder="dd/mm/aaaa hh:mm"></div>
+  </div>
+  <p class="dica">Atributo <code>data-mostrar-se="campo=valor"</code>; sem JavaScript, tudo aparece; bloco com erro nunca some.</p>
+</section>
+
+<section class="cartao-secao" id="cat-secoes" aria-labelledby="t-secoes">
+  <h2 id="t-secoes">Seções recolhíveis</h2>
+  <details class="secao-recolhivel">
+    <summary><span class="secao-titulo">Dados bancários</span><span class="apoio">C6 Bank · agência 0001 · conta 12345-6</span></summary>
+    <div class="secao-corpo"><div class="campo"><label for="c-ag">Agência</label><input id="c-ag" value="0001"></div></div>
+  </details>
+  <details class="mais-opcoes"><summary>Mais opções: validade e limites</summary><p>Configurações avançadas começam recolhidas.</p></details>
+</section>
+</form>
+
+<section class="cartao-secao" id="cat-avisos" aria-labelledby="t-avisos">
+  <h2 id="t-avisos">Avisos</h2>
+  <p class="aviso">Informação: estas configurações valem para os pedidos novos.</p>
+  <p class="aviso aviso-success">Sucesso: dados salvos.</p>
+  <p class="aviso aviso-warning">Consequência: este usuário terá acesso a todos os espetáculos da produtora.</p>
+  <p class="aviso aviso-error">Erro: o banco não aceitou as credenciais.</p>
+</section>
+
+<section class="cartao-secao" id="cat-icones" aria-labelledby="t-icones">
+  <h2 id="t-icones">Ícones</h2>
+  <p class="apoio">Um ícone, um significado. Ícone ao lado de texto é decorativo (<code>aria-hidden</code>); botão só com ícone leva <code>aria-label</code>. Fora desta lista, um ícone pode ser usado uma vez; ao repetir em outra tela, entra aqui. Detalhes em <code>docs/aplicacao/padrao-de-icones.md</code>.</p>
+  {% for grupo, itens in icones %}
+  <h3>{{ grupo }}</h3>
+  <table class="tabela catalogo-icones">
+    <thead><tr><th scope="col">Ícone</th><th scope="col">Nome</th><th scope="col">Uso</th><th scope="col">Não usar para</th><th scope="col">Observação</th></tr></thead>
+    <tbody>
+    {% for nome, uso, nao_usar, obs in itens %}
+      <tr><td>{% icone nome %}</td><td><code>{{ nome }}</code></td><td>{{ uso }}</td><td>{{ nao_usar|default:"—" }}</td><td>{{ obs }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+  <h3>Tamanhos e cores</h3>
+  <table class="tabela"><thead><tr><th scope="col">Aplicação</th><th scope="col">Tamanho</th></tr></thead>
+    <tbody>{% for uso, px in tamanhos %}<tr><td>{{ uso }}</td><td>{{ px }} px</td></tr>{% endfor %}</tbody></table>
+  <table class="tabela"><thead><tr><th scope="col">Uso</th><th scope="col">Cor</th></tr></thead>
+    <tbody>{% for uso, cor in cores_icones %}<tr><td>{{ uso }}</td><td><span style="color: {{ cor }}">{% icone "circle-check" %}</span> <code>{{ cor }}</code></td></tr>{% endfor %}</tbody></table>
+</section>
+
+<section class="cartao-secao" id="cat-selos" aria-labelledby="t-selos">
+  <h2 id="t-selos">Selos</h2>
+  <p class="linha-botoes"><span class="selo selo-publicado">Publicado</span> <span class="selo selo-cancelado">Cancelado</span> <span class="selo selo-publico">Público</span> <span class="selo">Gratuito</span></p>
+</section>
+
+<section class="cartao-secao" id="cat-botoes" aria-labelledby="t-botoes">
+  <h2 id="t-botoes">Botões e barra de ações</h2>
+  <p class="linha-botoes"><button type="button" class="botao">Salvar</button> <button type="button" class="botao-secundario">Testar conexão</button> <button type="button" class="link">Usar modelo</button> <button type="button" class="botao botao-perigo">Cancelar evento</button></p>
+  <div class="acoes"><a class="botao-secundario" href="#cat-botoes">Voltar</a><button type="button" class="botao">Salvar</button></div>
+  <p class="dica">Barra de ações: voltar ou cancelar à esquerda, a ação principal à direita. Um só botão principal por tela.</p>
+</section>
+
+<section class="cartao-secao" id="cat-leitura" aria-labelledby="t-leitura">
+  <h2 id="t-leitura">Resumo de consulta</h2>
+  <dl class="leitura-linhas">
+    <div><dt>Preço</dt><dd>R$ 150,00 · 30 kits</dd></div>
+    <div><dt>Cupons</dt><dd>Gera 2 cupons por kit</dd></div>
+  </dl>
+  <p class="dica">Dados que não podem mudar aparecem como consulta, não como campos desabilitados.</p>
+</section>
+{% endblock %}

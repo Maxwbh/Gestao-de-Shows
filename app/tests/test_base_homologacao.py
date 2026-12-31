@@ -34,7 +34,8 @@ class BaseHomologacao(TestCase):
     @override_settings(DEBUG=False, AMBIENTE="homologacao")
     def test_cria_equipe_e_festival(self):
         saida = rodar()
-        perfis = dict(MembroEquipe.objects.values_list("usuario__email", "perfil"))
+        self.assertIn("/e/festival-expressar", saida)  # link da página do evento, não /eventos/
+        perfis = {email: p[0] for email, p in MembroEquipe.objects.values_list("usuario__email", "perfis")}
         self.assertEqual(perfis, {"ana@homolog.test": Perfil.ADMINISTRADOR, "paulo@homolog.test": Perfil.PRODUTOR,
                                   "fabiana@homolog.test": Perfil.FINANCEIRO, "eva@homolog.test": Perfil.PORTARIA,
                                   "caio@homolog.test": Perfil.BILHETERIA})
@@ -44,6 +45,8 @@ class BaseHomologacao(TestCase):
         self.assertNotIn("senha-demo", saida)
         festival = Evento.objects.get()
         self.assertEqual(festival.status, Evento.Status.PUBLICADO)
+        eva = MembroEquipe.objects.get(usuario__email="eva@homolog.test")
+        self.assertEqual([a.evento for a in eva.acessos.all()], [festival])  # Portaria com evento específico
         self.assertEqual(TipoIngresso.objects.filter(evento=festival).count(), 2)
         self.assertTrue(Kit.objects.filter(evento=festival, nome="Kit Expressar").exists())
         self.assertEqual(set(JanelaVenda.objects.filter(evento=festival).values_list("estado_manual", flat=True)),

@@ -1,4 +1,4 @@
-{% extends "portaria/base.html" %}
+{% extends "portaria/base.html" %}{% load icones %}
 {% load static %}
 {% block conteudo %}
 {% include "portaria/_resultado.html" %}
@@ -6,19 +6,28 @@
 <form method="post" action="{% url 'portaria:ler' evento.pk %}" class="portaria-leitura" data-leitura data-consultar="{% url 'portaria:consultar' evento.pk chave %}">
   {% csrf_token %}
   <input type="hidden" name="chave" value="{{ chave }}">
+  {# UX-014: modos separados. No modo Câmera o campo não ganha foco, e o teclado não cobre a câmera; #}
+  {# no Leitor ou digitar o foco fica no campo, para o leitor físico. A escolha fica no aparelho (cookie). #}
+  <div class="portaria-modos" role="group" aria-label="Como ler o ingresso" data-modos hidden>
+    <button type="button" class="botao-secundario" data-modo="leitor" aria-pressed="{% if modo_camera %}false{% else %}true{% endif %}">Leitor ou digitar</button>
+    <button type="button" class="botao-secundario" data-modo="camera" aria-pressed="{% if modo_camera %}true{% else %}false{% endif %}">Câmera</button>
+  </div>
   <div class="portaria-camera" data-camera hidden>
     <video playsinline muted aria-label="Câmera para ler o QR"></video>
+    <button type="button" class="botao-secundario botao-largo" data-modo="leitor">Digitar o código</button>
   </div>
-  <div class="campo">
-    <label for="codigo">QR ou código do ingresso</label>
-    <input id="codigo" name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus
-           placeholder="Aponte o leitor ou digite o código" inputmode="text">
+  <p class="apoio" data-camera-aviso role="status" hidden></p>
+  <div class="portaria-digitar" data-modo-leitor>
+    <div class="campo">
+      <label for="codigo">QR ou código do ingresso</label>
+      <input id="codigo" name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false"{% if not modo_camera %} autofocus{% endif %}
+             placeholder="Aponte o leitor ou digite o código" inputmode="text">
+    </div>
+    <button class="botao botao-largo" data-validar>Validar</button>
   </div>
-  <button class="botao botao-largo">Validar</button>
-  <button type="button" class="botao-secundario botao-largo" data-abrir-camera hidden>Usar a câmera</button>
   <section class="leitura leitura-sem-conexao" data-sem-conexao hidden role="alert">
     <p class="leitura-selo">Sem conexão · nada registrado</p>
-    <p class="leitura-titulo"><span aria-hidden="true">⌁</span> Sem conexão</p>
+    <p class="leitura-titulo">{% icone "wifi-off" %} Sem conexão</p>
     <p class="leitura-detalhe">Entrada não confirmada.</p>
     <p class="leitura-orientacao">Não libere a entrada. Tente de novo; se a conexão não voltar, chame o responsável.
       Se a leitura chegou a ser enviada, <a href="{% url 'portaria:consultar' evento.pk chave %}">consulte o resultado</a> antes de ler de novo.</p>

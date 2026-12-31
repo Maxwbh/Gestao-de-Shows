@@ -52,6 +52,9 @@ def recebimentos(request):
     if evento is None:
         return render(request, "financeiro/recebimentos.html", contexto)
     periodo, form, erros = _periodo(request, evento)
+    situacao = request.GET.get("situacao", "")
+    situacao = situacao if situacao in pn.SITUACOES_FILTRO else ""
+    form["situacao"] = situacao
     consulta = request.GET.copy()
     for chave in ("pagina", "exportar"):
         consulta.pop(chave, None)
@@ -60,17 +63,19 @@ def recebimentos(request):
         if not contexto["pode_exportar"]:
             raise PermissionDenied
         if exportar == "pedidos":
-            linhas = pn.pedidos(evento, periodo)
-            auditar(request.user, "financeiro.exportar_recebimentos", evento, {"linhas": len(linhas), "periodo": periodo.texto})
+            linhas = pn.pedidos(evento, periodo, situacao)
+            auditar(request.user, "financeiro.exportar_recebimentos", evento,
+                    {"linhas": len(linhas), "periodo": periodo.texto, "situacao": situacao or "todas"})
             return _csv(pn.csv_pedidos(linhas), f"recebimentos-{evento.slug}")
         linhas = pn.kits_por_data(evento, periodo)
         auditar(request.user, "financeiro.exportar_kits", evento, {"linhas": len(linhas), "periodo": periodo.texto})
         return _csv(pn.csv_kits(linhas), f"kits-por-data-{evento.slug}")
-    contexto.update({"form": form, "erros": erros, "periodo": periodo, "consulta": consulta.urlencode()})
+    contexto.update({"form": form, "erros": erros, "periodo": periodo, "consulta": consulta.urlencode(),
+                     "situacoes": pn.SITUACOES_FILTRO})
     if aba == "kits":
         contexto.update({"dias": pn.kits_por_data(evento, periodo), "publico": pn.publico_esperado(evento),
                          "r": pn.resultado(evento, periodo)})
     else:
-        pagina = Paginator(pn.pedidos(evento, periodo), 25).get_page(request.GET.get("pagina"))
+        pagina = Paginator(pn.pedidos(evento, periodo, situacao), 25).get_page(request.GET.get("pagina"))
         contexto.update({"r": pn.resultado(evento, periodo), "pagina": pagina})
     return render(request, "financeiro/recebimentos.html", contexto)

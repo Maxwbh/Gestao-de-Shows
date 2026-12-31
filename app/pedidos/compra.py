@@ -71,7 +71,7 @@ def continuar(usuario, carrinho, agora):
         raise NaoPodeContinuar(f"{invalidos[0]}. O cupom saiu do carrinho; confira o novo total.")
     itens = [
         ItemCompra(sessao=linha.item.sessao, tipo_ingresso=linha.item.tipo_ingresso, tipo_entrada=linha.item.tipo_entrada,
-                   preco=linha.preco, codigo_cupom=linha.item.codigo_cupom)
+                   preco=linha.preco, codigo_cupom=linha.item.codigo_cupom, sem_cupom=linha.item.sem_cupom)
         for _, _, linhas in r.grupos for linha in linhas
     ]
     reserva, _ = prazos()
@@ -99,16 +99,46 @@ def continuar(usuario, carrinho, agora):
             raise NaoPodeContinuar(f"{erro}. Confira o novo total antes de continuar.") from None
 
 
-def devolver_ao_carrinho(pedido):
+def devolver_ao_carrinho(pedido, itens=None):
     """Os ingressos do pedido voltam ao carrinho da conta, com os cupons (desistência ou reserva vencida)."""
     carrinho, _ = Carrinho.objects.get_or_create(usuario=pedido.comprador)
     usos = {u.item_id: u.cupom.codigo for u in pedido.usos_cupom.select_related("cupom")}
     ItemCarrinho.objects.bulk_create([
         ItemCarrinho(carrinho=carrinho, sessao_id=i.sessao_id, tipo_ingresso_id=i.tipo_ingresso_id,
-                     tipo_entrada_id=i.tipo_entrada_id, codigo_cupom=usos.get(i.pk, ""))
-        for i in pedido.itens.filter(tipo="ingresso").order_by("pk")
+                     tipo_entrada_id=i.tipo_entrada_id, codigo_cupom=usos.get(i.pk, ""), sem_cupom=i.sem_cupom)
+        for i in (itens if itens is not None else pedido.itens.filter(tipo="ingresso").order_by("pk"))
     ])
     return carrinho
+
+
+def cabem_agora(pedido, agora=None):
+    """Ingressos do pedido que ainda têm lugar hoje (na sessão e no limite do tipo), na ordem do pedido.
+
+    Ex.: pedido de 10 pago depois do prazo e só 9 lugares livres: volta a lista com 9.
+    """
+    from eventos.models import Sessao
+    from ingressos.models import EstoqueSessao
+
+    agora = agora or timezone.now()
+    itens = list(pedido.itens.filter(tipo="ingresso").select_related("tipo_ingresso").order_by("pk"))
+    sessoes = {s.pk: s for s in Sessao.objects.filter(pk__in={i.sessao_id for i in itens}).select_related("evento_local")}
+    livres = {pk: (max(s.evento_local.capacidade - s.ocupados, 0) if s.ativa and s.inicio > agora else 0)
+              for pk, s in sessoes.items()}
+    por_tipo, cabem = {}, []
+    for i in itens:
+        chave = (i.sessao_id, i.tipo_ingresso_id)
+        if chave not in por_tipo:
+            limite = i.tipo_ingresso.quantidade_por_sessao
+            ocupados = EstoqueSessao.objects.filter(tipo_ingresso_id=i.tipo_ingresso_id, sessao_id=i.sessao_id) \
+                .values_list("ocupados", flat=True).first() or 0
+            por_tipo[chave] = None if limite is None else max(limite - ocupados, 0)
+        if livres[i.sessao_id] <= 0 or por_tipo[chave] == 0:
+            continue
+        cabem.append(i)
+        livres[i.sessao_id] -= 1
+        if por_tipo[chave] is not None:
+            por_tipo[chave] -= 1
+    return cabem
 
 
 def voltar(pedido, api=None):
@@ -128,8 +158,13 @@ def atualizar(pedido, agora, api=None):
 
 
 def refazer(pedido):
-    """Reserva vencida: os mesmos ingressos voltam ao carrinho para tentar de novo."""
-    if pedido.situacao != Pedido.Situacao.EXPIRADO or pedido.itens.filter(tipo="ingresso").count() == 0:
+    """Reserva vencida (ou paga depois do prazo e devolvida, sem lugar): os mesmos ingressos voltam
+    ao carrinho para tentar de novo, com os preços e os lugares de agora."""
+    if pedido.itens.filter(tipo="ingresso").count() == 0:
+        return None
+    if pedido.situacao != Pedido.Situacao.EXPIRADO and not (
+            pedido.situacao == Pedido.Situacao.REEMBOLSADO
+            and pedido.reembolsos.filter(origem="pago_apos_expirar").exists()):
         return None
     with transaction.atomic():
         carrinho, _ = Carrinho.objects.get_or_create(usuario=pedido.comprador)
@@ -138,6 +173,13 @@ def refazer(pedido):
         chave = ("sessao_id", "tipo_ingresso_id", "tipo_entrada_id")
         no_carrinho = Counter(carrinho.itens.values_list(*chave))
         do_pedido = Counter(pedido.itens.filter(tipo="ingresso").values_list(*chave))
+        if pedido.situacao == Pedido.Situacao.REEMBOLSADO:
+            # Pago depois do prazo e devolvido: volta só o que tem lugar hoje (10 pedidos, 9 lugares: 9).
+            itens = cabem_agora(pedido)
+            do_pedido = Counter((i.sessao_id, i.tipo_ingresso_id, i.tipo_entrada_id) for i in itens)
+            if not itens or all(no_carrinho[k] >= n for k, n in do_pedido.items()):
+                return carrinho if itens else None
+            return devolver_ao_carrinho(pedido, itens)
         if all(no_carrinho[k] >= n for k, n in do_pedido.items()):
             return carrinho
         return devolver_ao_carrinho(pedido)
@@ -178,7 +220,8 @@ def ler_participantes(pedido, dados):
     from django.core.validators import validate_email
 
     valores, erros = {}, {}
-    for item in pedido.itens.filter(tipo="ingresso").order_by("pk"):
+    itens = participantes.ordenar(pedido.itens.filter(tipo="ingresso").select_related("sessao__evento_local"))
+    for item in itens:
         nome = " ".join(dados.get(f"nome-{item.pk}", "").split())
         email = dados.get(f"email-{item.pk}", "").strip().lower()
         if not nome:
@@ -193,13 +236,14 @@ def ler_participantes(pedido, dados):
             except ValidationError:
                 erros[f"email-{item.pk}"] = "E-mail inválido."
         valores[item.pk] = (nome, email)
-    # Mesmo nome e e-mail em dois ingressos: provável erro de digitação; segue com a confirmação (HU-059).
-    _mesmo_email, iguais = participantes.repetidos(list(valores.values()))
+    # Mesmo nome e e-mail em dois ingressos da mesma sessão: provável erro de digitação; segue com a confirmação (HU-059).
+    _mesmo_email, iguais = participantes.repetidos(list(valores.values()), [i.sessao_id for i in itens])
     if iguais and not erros and not dados.get("confirmar-repetidos"):
         erros["repetidos"] = participantes.texto_iguais(iguais)
-    for _evento, versao in politicas(pedido):
-        if not dados.get(f"politica-{versao.pk}"):
-            erros[f"politica-{versao.pk}"] = "Marque o aceite desta política."
+    # Um aceite só, no fim da tela, para as políticas de todos os eventos do pedido;
+    # o registro continua por versão de política (AceitePolitica).
+    if politicas(pedido) and not dados.get("aceite-politicas"):
+        erros["aceite_politicas"] = "Marque o aceite das políticas para continuar."
     return valores, erros
 
 
@@ -429,9 +473,11 @@ def cupons_do_pedido(pedido):
             .annotate(n=Count("pk"), s=Sum("valor_desconto")).order_by("cupom__codigo")]
 
 
-def aplicar_cupom_no_pedido(pedido, codigo, usuario, agora):
-    """Aplica o código em cada ingresso elegível ainda sem cupom, reservando os usos.
+def aplicar_cupom_no_pedido(pedido, codigo, usuario, agora, item_pk=None):
+    """Aplica o código em cada ingresso elegível ainda sem cupom, reservando os usos (D3).
 
+    Com item_pk, só naquele ingresso (escolha do comprador). Sem ele ("Aplicar a todos os ingressos
+    elegíveis"), pula os ingressos de onde o comprador tirou o cupom.
     Devolve (quantos receberam, motivo de recusa ou None)."""
     if not pode_mudar_cupom(pedido, agora):
         return 0, "Não é possível mudar o cupom: o Pix já foi gerado ou a reserva venceu"
@@ -439,10 +485,22 @@ def aplicar_cupom_no_pedido(pedido, codigo, usuario, agora):
     if cupom is None:
         return 0, "Cupom não encontrado"
     com_cupom = UsoCupom.objects.filter(pedido=pedido).exclude(situacao="devolvido").values_list("item_id", flat=True)
-    sem_cupom = list(pedido.itens.filter(tipo="ingresso").exclude(pk__in=com_cupom)
-                     .select_related("sessao__evento_local__evento", "tipo_entrada").order_by("pk"))
-    if not sem_cupom:
-        return 0, "Todos os ingressos já têm cupom. Remova um para usar outro código"
+    ingressos = pedido.itens.filter(tipo="ingresso").select_related("sessao__evento_local__evento", "tipo_entrada").order_by("pk")
+    if item_pk is not None:
+        alvo = ingressos.filter(pk=item_pk).first()
+        if alvo is None:
+            return 0, "Ingresso não encontrado neste pedido"
+        if alvo.pk in set(com_cupom):
+            return 0, "Este ingresso já tem cupom. Remova o desconto dele para usar outro código"
+        sem_cupom = [alvo]
+    else:
+        livres = list(ingressos.exclude(pk__in=com_cupom))
+        if not livres:
+            return 0, "Todos os ingressos já têm cupom. Remova um para usar outro código"
+        sem_cupom = [i for i in livres if not i.sem_cupom]
+        if not sem_cupom:
+            return 0, ("Os ingressos sem cupom ficaram sem desconto porque você tirou o cupom deles. "
+                       "Use Aplicar neste ingresso")
     n, motivo = 0, None
     with transaction.atomic():
         # Trava o pedido: gerar o Pix ao mesmo tempo espera, e o valor da cobrança sai com o total novo.
@@ -460,7 +518,8 @@ def aplicar_cupom_no_pedido(pedido, codigo, usuario, agora):
                 motivo = motivo or str(erro)
                 continue
             item.desconto, item.valor_final = uso.valor_desconto, item.preco_unitario - uso.valor_desconto
-            item.save(update_fields=["desconto", "valor_final", "atualizado_em"])
+            item.sem_cupom = False
+            item.save(update_fields=["desconto", "valor_final", "sem_cupom", "atualizado_em"])
             n += 1
         if n:
             _recalcular(pedido.pk)
@@ -481,4 +540,20 @@ def tirar_cupom_do_pedido(pedido, codigo, agora):
             pedido.itens.filter(pk=uso.item_id).update(desconto=0, valor_final=F("preco_unitario"))
         if usos:
             _recalcular(pedido.pk)
+    return len(usos)
+
+
+def tirar_cupom_do_ingresso(pedido, item_pk, agora):
+    """Devolve o uso do cupom de um só ingresso; ele fica sem cupom até o comprador aplicar de novo nele (D3)."""
+    if not pode_mudar_cupom(pedido, agora):
+        return 0
+    with transaction.atomic():
+        if not pode_mudar_cupom(Pedido.objects.select_for_update().get(pk=pedido.pk), agora):
+            return 0
+        usos = list(UsoCupom.objects.select_for_update().filter(pedido=pedido, situacao="reservado", item_id=item_pk))
+        if not usos:
+            return 0
+        devolver_usos(usos)
+        pedido.itens.filter(pk=item_pk).update(desconto=0, valor_final=F("preco_unitario"), sem_cupom=True)
+        _recalcular(pedido.pk)
     return len(usos)

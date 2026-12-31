@@ -1,0 +1,16 @@
+{% load static icones %}{% comment %}Janela de confirmação padrão. Use pela tag {% confirmar_acao %} (comum/templatetags/confirmar.py).{% endcomment %}
+<dialog class="confirmar-dialogo{% if variante == 'perigo' %} confirmar-perigo{% endif %}" open data-modal role="alertdialog" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-corpo">
+  <form method="post"{% if action %} action="{{ action }}"{% endif %}>
+    {% csrf_token %}<input type="hidden" name="confirmar" value="1">
+    <header class="confirmar-topo">
+      <h2 id="confirmar-titulo">{{ titulo }}</h2>
+      <a class="botao-fechar" href="{{ cancelar }}" data-cancelar aria-label="Fechar" title="Fechar">{% icone "x" %}</a>
+    </header>
+    <div class="confirmar-corpo" id="confirmar-corpo">{{ corpo }}</div>
+    <footer class="confirmar-rodape">
+      <a class="botao-secundario com-icone" href="{{ cancelar }}" data-cancelar{% if variante == "perigo" %} autofocus{% endif %}>{% icone "x" "icone-16" %}{{ texto_cancelar }}</a>
+      <button class="botao com-icone{% if variante == 'perigo' %} botao-perigo{% endif %}" name="{{ nome }}" value="{{ acao }}"{% if variante != "perigo" %} autofocus{% endif %}>{% icone "check" "icone-16" %}{{ texto }}</button>
+    </footer>
+  </form>
+</dialog>
+<script src="{% static 'alerta.js' %}" defer></script>

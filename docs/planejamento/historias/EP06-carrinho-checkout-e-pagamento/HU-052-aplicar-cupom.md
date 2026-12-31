@@ -22,6 +22,8 @@
 
 Desde 17/12/2026, `Tenho um cupom` também na etapa Pagamento, abaixo do resumo, até gerar o Pix: aplicar reserva os usos e atualiza o total; `Remover` devolve os usos. Reserva vencida devolve os usos ao cupom.
 
+Desde 22/12/2026 (plano de UX D3, [HU-165](../EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md)), o comprador escolhe o ingresso do cupom no carrinho e no Pagamento. Cada ingresso tem `Cupom neste ingresso`, `Usar <código> neste ingresso` e `Remover desconto deste ingresso`. O resumo tem `Aplicar a todos os ingressos elegíveis`, `Remover do pedido` e "N de M ingressos com desconto". O ingresso de onde o cupom saiu fica marcado e não recebe o código por "Aplicar a todos", nem ao continuar para o pedido, nem ao voltar ao carrinho. Testes: [`test_compra.test_escolher_o_ingresso_do_cupom_no_pagamento`](../../../../app/tests/test_compra.py) e [`test_cupom_de_kit_na_compra`](../../../../app/tests/test_cupom_de_kit_na_compra.py).
+
 <a href="../../../imagens/aplicacao/APP-25-pagamento.png"><img src="../../../imagens/aplicacao/APP-25-pagamento.png" alt="Pagamento com Tenho um cupom" width="720"></a>
 <!-- /app -->
 

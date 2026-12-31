@@ -47,11 +47,11 @@ flowchart TD
 
 ## 3. Escolher o evento e os ingressos
 
-A vitrine mostra os próximos eventos. A busca acha por nome, local ou cidade.
+A vitrine mostra os próximos eventos. A busca acha por nome, local ou cidade. Com a venda aberta, cada cartão mostra o menor preço ("A partir de R$ 40,00" ou "Gratuito") e avisa **Últimos ingressos** ou **Esgotado**. Antes de a venda abrir, o cartão diz quando ela começa ou "Vendas em breve".
 
 ![Vitrine](../imagens/aplicacao/APP-20-vitrine.png)
 
-Na página do evento, escolha a **sessão** e a quantidade de cada tipo com os botões − e +. O botão diz quantos ingressos vão ao carrinho ("Adicionar 2 ingressos"). A página mostra também o local com o mapa, a política de cancelamento e o botão `Fale com a produtora pelo WhatsApp`.
+Na página do evento, escolha a **sessão** (quando o evento acontece em mais de um lugar, cada sessão mostra o local e a cidade) e a quantidade de cada tipo com os botões − e +. O botão diz quantos ingressos vão ao carrinho ("Adicionar 2 ingressos"). A página mostra também o local com o mapa, a política de cancelamento e o botão `Fale com a produtora pelo WhatsApp`.
 
 ![Página do evento](../imagens/aplicacao/APP-21-pagina-com-compra.png)
 
@@ -59,7 +59,26 @@ Tem um **código de acesso** (pré-venda para famílias de alunos, por exemplo)?
 
 ## 4. Carrinho e cupom
 
-No carrinho, `Tenho um cupom` aplica o código em cada ingresso que ele cobre. Exemplo: MOSTRA20 dá 20% na Inteira; na Meia não vale.
+Cada ingresso pode ter um cupom, e você escolhe onde usar:
+
+- O botão de `Tenho um cupom`, ao lado do resumo, põe o código em cada ingresso que ainda não tem cupom, até o saldo de usos, e diz em quantos (`Aplicar aos 5 ingressos`).
+- **Escolher os ingressos**, logo abaixo, mostra a lista dos ingressos sem cupom: desmarque os que não devem receber o código, e o botão acompanha (`Aplicar a 2 ingressos`; sem nenhum marcado, `Selecione um ingresso`, desativado). Se o código estiver errado, a sua escolha volta marcada para você corrigir só o código. Depois de aplicar, a mensagem diz quantos ficaram com desconto e o total, por exemplo "Agora 4 de 5 ingressos com desconto · total R$ 144,00".
+- **Cupom neste ingresso**, abaixo de cada ingresso, usa o código só ali. Os códigos já usados no pedido aparecem como `Usar <código> neste ingresso`.
+- **Remover desconto deste ingresso** tira o cupom só daquele ingresso. Ele fica sem desconto até você aplicar de novo nele, e assim você guarda usos do kit para outra compra.
+- **Remover do pedido** tira o código de todos os ingressos.
+
+O total, a economia, os usos que sobram e "N de M ingressos com desconto" mudam na hora. Os mesmos botões aparecem no **Pagamento**, até você gerar o Pix ou pagar com cartão.
+
+Exemplo com cinco Inteiras de R$ 80,00, um cupom de 100% com 3 usos e outro de 20%:
+
+| Ingressos | Preço | Desconto | A pagar |
+|---|---|---|---|
+| 1 a 3 · 100% em cada | R$ 240,00 | R$ 240,00 | R$ 0,00 |
+| 4 · 20% | R$ 80,00 | R$ 16,00 | R$ 64,00 |
+| 5 · sem cupom | R$ 80,00 | R$ 0,00 | R$ 80,00 |
+| **Total** | **R$ 400,00** | **R$ 256,00** | **R$ 144,00** |
+
+O resumo mostra **4 de 5 ingressos com desconto**. Se você remover o desconto do 4º, o total vai para R$ 160,00 e 3 de 5. O cupom do kit vale só na Inteira: na Meia, a tela mostra "Cupom não disponível para esta compra".
 
 ![Carrinho com cupom](../imagens/aplicacao/APP-23-carrinho-com-cupom.png)
 
@@ -69,7 +88,12 @@ No carrinho, `Tenho um cupom` aplica o código em cada ingresso que ele cobre. E
 
 Cada ingresso pede o **nome e o e-mail de quem vai** ao evento. O primeiro vem com os seus dados. Cada pessoa recebe o próprio ingresso por e-mail.
 
-Leia e aceite a política do evento e clique em `Ir para pagamento`.
+Os ingressos aparecem por evento e por sessão (data e horário), com um selo discreto do tipo: `Inteira`, `Meia`, `60+`, `PCD`. Com ingressos de 2 ou mais eventos, passe de um evento a outro pelas setas, pelos pontos ou deslizando o dedo no cartão do evento.
+
+- **Mesma pessoa em outra sessão ou evento:** em `Usar dados de outra sessão`, escolha a pessoa já preenchida. Só o nome e o e-mail são copiados; o tipo do ingresso continua o mesmo.
+- **No celular,** o total e o botão principal ficam sempre no rodapé. `Ver resumo` mostra todos os ingressos; tocar num deles leva ao campo. Enquanto faltar alguém, o botão diz qual ingresso preencher (`Preencher ingresso 3`, `Ir ao próximo evento`).
+
+No final, um aceite só vale para toda a compra: leia a política (ou as políticas, se os eventos tiverem políticas diferentes), marque `Li e aceito` e clique em `Ir para pagamento`.
 
 ![Participantes](../imagens/aplicacao/APP-24-participantes.png)
 
@@ -85,13 +109,15 @@ Leia e aceite a política do evento e clique em `Ir para pagamento`.
 
 **Cartão de crédito**
 
-Escolha as parcelas (a tela mostra o valor de cada uma e, com juros, o total) e clique em `Pagar`. Você digita o cartão **no site do banco**, não no nosso. Ao voltar, a tela confere o pagamento sozinha.
+Escolha as parcelas na lista (abaixo dela aparece o valor de cada uma e, com juros, o total) e clique em `Pagar`. Você digita o cartão **no site do banco**, não no nosso. Ao voltar, a tela confere o pagamento sozinha.
 
 ![Pagamento com cartão](../imagens/aplicacao/APP-66-pagamento-cartao.png)
 
 Com total R$ 0,00 (cortesia ou cupom de 100%), o botão é `Confirmar ingresso`, sem pagamento.
 
 ![Compra confirmada](../imagens/aplicacao/APP-27-compra-confirmada.png)
+
+Em **Comprovante do pagamento**, na mesma tela, ficam o número do pedido, o desconto (se houve), o total, o meio (Pix, cartão com o número de parcelas) e a data e hora do pagamento.
 
 ## 7. Receber e usar o ingresso
 
@@ -102,6 +128,8 @@ Na portaria, mostre o **QR Code** no celular ou impresso. Embaixo do QR há um c
 <img src="../imagens/aplicacao/APP-31-celular-ingresso.png" alt="Ingresso no celular" width="300">
 
 ## 8. Meus ingressos
+
+No topo ficam **Eventos**, **Meus ingressos** e **Carrinho**; o seu nome abre o menu da conta, com **Meus kits**, **Perfil e segurança** (seu nome e sua senha) e **Sair**.
 
 `Meus ingressos` agrupa os ingressos por evento e sessão, com `Abrir ingresso` e `Baixar PDF`. Pedidos ainda sem pagamento ficam no alto, com o link para voltar ao Pix. Se alguém comprou um ingresso no seu nome, ele aparece aqui com o selo "Comprado por" (depois que você confirmar o e-mail).
 

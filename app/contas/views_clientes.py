@@ -7,10 +7,13 @@ from contas.permissoes import exige, pode
 
 from . import clientes as cl
 
+BUSCA = "clientes_busca"  # a ficha volta para a lista com a mesma pesquisa (plano de UX, B1)
+
 
 @exige("participantes")
 def lista(request):
     q = request.GET.get("q", "").strip()
+    request.session[BUSCA] = request.GET.urlencode()
     pagina = Paginator(cl.buscar(q, request.user), 30).get_page(request.GET.get("pagina"))
     linhas = [{"cliente": c, "contato": cl.contato(c)} for c in pagina]
     return render(request, "contas/clientes.html", {"q": q, "pagina": pagina, "linhas": linhas, "menu": "clientes"})
@@ -19,11 +22,13 @@ def lista(request):
 @exige("participantes")
 def ficha(request, pk):
     cliente = get_object_or_404(cl.buscar("", request.user), pk=pk)
-    revelado, erros, corrigindo = False, {}, None
+    revelado, erros, corrigindo, confirmar = False, {}, None, None
     if request.method == "POST":
         acao, alvo = request.POST.get("acao", ""), request.POST.get("alvo", "")
         try:
-            if acao == "revelar":
+            if acao in ("reenviar-ingresso", "reenviar-cupons") and request.POST.get("confirmar") != "1":
+                confirmar = cl.resumo_reenvio(cliente, request.user, acao, alvo)
+            elif acao == "revelar":
                 cl.revelar(cliente, request.user)
                 revelado = True
             elif acao == "reenviar-ingresso":
@@ -49,5 +54,7 @@ def ficha(request, pk):
     return render(request, "contas/cliente.html", {
         "cliente": cliente, "contato": cl.contato(cliente, revelado), "revelado": revelado,
         "pedidos": cl.ficha(cliente, request.user), "consentimentos": cl.consentimentos(cliente),
-        "erros": erros, "corrigindo": corrigindo, "pode_reembolsar": pode(request.user, "financeiro"), "menu": "clientes",
+        "erros": erros, "corrigindo": corrigindo, "confirmar": confirmar,
+        "volta": "?" + request.session[BUSCA] if request.session.get(BUSCA) else "",
+        "pode_reembolsar": pode(request.user, "financeiro"), "menu": "clientes",
     })

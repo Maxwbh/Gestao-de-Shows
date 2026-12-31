@@ -1,6 +1,6 @@
 # Produção numa VPS
 
-Decisão do usuário de 19/12/2026: a aplicação roda numa VPS com Docker, e os erros vão para o Sentry. Todos os comandos rodam no servidor. Antes da produção, faça a [homologação](../docs/planejamento/homologacao.md) numa VPS igual, com o sandbox do banco.
+Decisão do usuário de 19/12/2026: a aplicação roda numa VPS com Docker, e os erros vão para o Sentry. Todos os comandos rodam no servidor. Antes da produção, faça a [homologação](../docs/planejamento/homologacao.md) com o sandbox do banco: no Render grátis com o Supabase ([render.md](render.md)) ou numa VPS igual.
 
 | Peça | O que faz |
 |---|---|
@@ -84,7 +84,7 @@ Decisão do usuário de 19/12/2026: a aplicação roda numa VPS com Docker, e os
 /opt/gestao-shows/deploy/deploy.sh main
 ```
 
-O script faz backup antes das migrações e só reinicia quando a versão nova responde no `/saude/`. A versão no ar fica em `VERSAO` no `.env`.
+O script faz backup antes das migrações e só reinicia quando a versão nova responde no `/saude/`. A versão no ar fica em `VERSAO` no `.env`. Antes de cada versão, siga o [roteiro de publicação](../docs/planejamento/publicacao.md).
 
 ## Voltar à versão anterior
 

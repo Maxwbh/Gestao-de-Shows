@@ -2,7 +2,7 @@
 
 Regras:
 
-- Dentro do arrependimento (``RegrasVenda.prazo_arrependimento_dias``, 7 dias do
+- Dentro do arrependimento (``prazo_arrependimento_dias`` congelado no pedido na compra, 7 dias do
   CDC art. 49, contados da confirmação) e até ``cancelamento_ate_horas_antes`` da
   sessão: o reembolso é aprovado na hora. Fora disso, fica "Solicitado" e a
   equipe (Administrador ou Financeiro) aprova ou recusa com motivo.
@@ -23,7 +23,6 @@ from django.db import connection, transaction
 from django.db.models import F, Q, Sum
 from django.utils import timezone
 
-from configuracoes.models import RegrasVenda
 from contas.equipe import auditar
 from cupons.models import Cupom, UsoCupom
 from eventos.models import Sessao
@@ -47,8 +46,11 @@ class ReembolsoRecusado(Exception):
     """Pedido de cancelamento que não pode seguir; a mensagem vai para a tela."""
 
 
-def regras():
-    return RegrasVenda.objects.get_or_create(pk=1)[0]
+def regras(pedido):
+    """Arrependimento e cancelamento congelados no pedido na compra (B7)."""
+    from configuracoes.regras import do_pedido
+
+    return do_pedido(pedido)
 
 
 def brl(valor):
@@ -60,9 +62,9 @@ def _dmh(momento):
 
 
 def prazo_cdc(pedido, r=None):
-    """Fim do arrependimento: confirmação + 7 dias (ou o prazo maior das regras)."""
+    """Fim do arrependimento: confirmação + 7 dias (ou o prazo maior das regras da compra)."""
     base = pedido.confirmado_em or pedido.criado_em
-    return base + timedelta(days=(r or regras()).prazo_arrependimento_dias)
+    return base + timedelta(days=(r or regras(pedido)).prazo_arrependimento_dias)
 
 
 def meio(pedido):
@@ -131,7 +133,7 @@ class Avaliacao:
 
 def avaliar(pedido, itens, agora, r=None):
     """Automático ou em análise, com a explicação que o comprador lê antes de confirmar."""
-    r = r or regras()
+    r = r or regras(pedido)
     prazo = prazo_cdc(pedido, r)
     dentro = agora <= prazo
     horas = timedelta(hours=r.cancelamento_ate_horas_antes)
@@ -254,6 +256,73 @@ def por_evento(pedido, itens, usuario, motivo, agora, api=None):
                 depois={"pedido": pedido.numero, "valor": str(reembolso.valor)})
         _efetivar(reembolso, usuario, agora, api)
     return reembolso
+
+
+def pago_sem_lugar(pedido, motivo, agora, api=None):
+    """Pagamento depois do prazo sem lugar para refazer a compra: devolve todo o valor pago, sem análise.
+
+    Os lugares e os usos de cupom já voltaram à venda na expiração: só os itens são marcados como reembolsados.
+    O comprador vê o motivo num alerta na tela do pedido (``sem_lugar``); o e-mail é só o do reembolso concluído.
+    """
+    cobranca = Cobranca.objects.filter(pedido=pedido, pago_em__isnull=False).order_by("-pago_em", "-pk").first()
+    itens = list(pedido.itens.filter(situacao=ItemPedido.Situacao.ATIVO))
+    valor = (cobranca.valor_pago if cobranca and cobranca.valor_pago is not None else pedido.total) or Decimal("0")
+    r = Reembolso.objects.create(pedido=pedido, origem=Reembolso.Origem.PAGO_APOS_EXPIRAR, total=True, valor=valor,
+                                 motivo=motivo[:1000], decidido_em=agora)
+    ItemReembolso.objects.bulk_create([ItemReembolso(reembolso=r, item=i, valor=i.valor_final) for i in itens])
+    ItemPedido.objects.filter(pk__in=[i.pk for i in itens]).update(situacao=ItemPedido.Situacao.REEMBOLSADO, atualizado_em=agora)
+    Pedido.objects.filter(pk=pedido.pk).update(situacao=Pedido.Situacao.REEMBOLSADO, atualizado_em=agora)
+    if valor <= 0:
+        r.situacao, r.concluido_em = S.CONCLUIDO, agora
+    elif cobranca and cobranca.meio == "pix":
+        r.situacao = S.EM_PROCESSAMENTO
+    else:
+        r.situacao = S.FAZER_NO_BANCO
+    r.save(update_fields=["situacao", "concluido_em", "atualizado_em"])
+    auditar(None, "reembolso.pago_sem_lugar", "reembolso", r.pk, depois={"pedido": pedido.numero, "valor": str(valor)})
+    if r.situacao == S.EM_PROCESSAMENTO:
+        transaction.on_commit(lambda: processar_pix(r.pk, api))
+    return r
+
+
+# Por que não deu para refazer a compra, no fim da frase "O pagamento foi recebido após o término da reserva e …".
+_MOTIVO_CURTO = {
+    "Os lugares da sessão acabaram.": "a sessão está esgotada",
+    "A sessão já começou.": "a sessão já começou",
+    "Este tipo de ingresso esgotou na sessão.": "este tipo de ingresso esgotou",
+    "O cupom usado no pedido não tem mais usos.": "o cupom usado não tem mais usos",
+    "Os kits esgotaram.": "o kit solicitado está indisponível",
+}
+
+
+def sem_lugar(pedido):
+    """Popup da tela do pedido: o pagamento chegou depois do prazo e não havia mais lugar (valor devolvido).
+
+    ``estado`` da devolução: concluido (verde), processando (azul) ou banco (cartão, feita pela produtora, azul).
+    Ingressos: ``cabem`` dos ``pedidos`` ainda têm lugar hoje e voltam ao carrinho no botão.
+    """
+    from django.urls import reverse
+
+    r = Reembolso.objects.filter(pedido=pedido, origem=Reembolso.Origem.PAGO_APOS_EXPIRAR).order_by("-pk").first()
+    if r is None:
+        return None
+    via = {"pix": "via Pix", "cartao": "no cartão"}.get(meio(pedido), "pelo mesmo meio de pagamento")
+    estado = {S.CONCLUIDO: "concluido", S.FAZER_NO_BANCO: "banco"}.get(r.situacao, "processando")
+    devolucao = {"concluido": f"{brl(r.valor)} devolvidos {via}",
+                 "processando": f"{brl(r.valor)} em devolução {via}",
+                 "banco": f"{brl(r.valor)} serão devolvidos {via} pela produtora"}[estado]
+    saida = {"valor": brl(r.valor), "estado": estado, "devolucao": devolucao, "kit": pedido.tipo == Pedido.Tipo.KITS,
+             "motivo_curto": _MOTIVO_CURTO.get(r.motivo, "não há mais lugar")}
+    if saida["kit"]:
+        item = pedido.itens.filter(tipo="kit").select_related("kit__evento").first()
+        saida["voltar"] = reverse("pagina_kits", args=[item.kit.evento.slug]) if item else reverse("inicio")
+        saida["motivo_curto"] = "o kit solicitado está indisponível"
+    else:
+        from pedidos.compra import cabem_agora
+
+        saida["pedidos"] = pedido.itens.filter(tipo="ingresso").count()
+        saida["cabem"] = len(cabem_agora(pedido))
+    return saida
 
 
 def _travar(reembolso_id, situacoes):
@@ -550,8 +619,10 @@ def fila(filtro, origem="", q="", evento=None):
     return qs
 
 
-def contagens():
-    return {chave: Reembolso.objects.filter(cond).count() for chave, (_, cond) in FILTROS.items() if chave != "todos"}
+def contagens(base=None):
+    """Quantos há em cada aba, no mesmo recorte da lista (eventos visíveis, evento, origem e busca)."""
+    base = Reembolso.objects.all() if base is None else base
+    return {chave: base.filter(cond).count() for chave, (_, cond) in FILTROS.items() if chave != "todos"}
 
 
 def valor_pendente():

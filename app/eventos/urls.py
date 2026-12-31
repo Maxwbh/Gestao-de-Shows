@@ -42,4 +42,5 @@ urlpatterns = [
     path("<int:pk>/painel/cancelar/", views_situacao.cancelar, name="cancelar"),
     path("<int:pk>/publicado/", views.publicado, name="publicado"),
     path("<int:pk>/previa/", views.previa, name="previa"),
+    path("<int:pk>/previa/kits/", views.previa_kits, name="previa_kits"),
 ]

@@ -11,7 +11,7 @@ actor "API de cobrança\n(banco)" as API <<sistema>>
 rectangle "Gestão de Shows — área pública e do participante" {
   usecase "Ver vitrine\n(HU-040)" as UC40
   usecase "Ver página do evento\n(HU-042)" as UC42
-  usecase "Ver kits na página\n(HU-168)" as UC168
+  usecase "Ver kits na página\n(HU-197)" as UC168
   usecase "Criar conta\n(HU-001)" as UC01
   usecase "Entrar / recuperar senha\n(HU-002)" as UC02
   usecase "Reservar no carrinho\n(HU-050)" as UC50

@@ -6,6 +6,17 @@ const { chromium } = require('playwright');
 
 const [base, saida] = process.argv.slice(2);
 
+// Combobox (static/combobox.js): escolhe pela opção do select original e redesenha o campo de pesquisa.
+async function escolher(pagina, seletor, rotulo) {
+  await pagina.$eval(seletor, (s, r) => {
+    const o = [...s.options].find(x => x.textContent.trim() === r);
+    if (!o) throw new Error('opção não encontrada: ' + r);
+    s.value = o.value;
+    s.dispatchEvent(new Event('change', { bubbles: true }));
+    if (window.Combobox) window.Combobox.atualizar(s);
+  }, rotulo);
+}
+
 (async () => {
   const navegador = await chromium.launch({ args: ['--lang=pt-BR'] });
   const contexto = await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' });
@@ -47,7 +58,7 @@ const [base, saida] = process.argv.slice(2);
   await p.click('button[value=adicionar]');
   await p.fill('#s2-data', '19/12/2026');
   await p.fill('#s2-inicio', '16:30');
-  await p.selectOption('#s2-local', { label: 'Sede da Expressar — Sala de espetáculos · Sete Lagoas/MG · capacidade 120' });
+  await escolher(p, '#s2-local', 'Sede da Expressar — Sala de espetáculos · Sete Lagoas/MG · capacidade 120');
   await p.fill('input[name^=capacidade-]', '650');
   await p.press('input[name^=capacidade-]', 'Enter'); // Enter salva (botão padrão do formulário)
   await p.waitForLoadState();
@@ -191,24 +202,27 @@ const [base, saida] = process.argv.slice(2);
   const nomes = c.locator('input[name^=nome-]');
   const emails = c.locator('input[name^=email-]');
   // Erro: resumo no alto aponta o ingresso e o campo; o que foi digitado continua na tela.
+  // Com algum ingresso vazio o botão leva até ele; com todos preenchidos, envia e o servidor confere o e-mail.
   await nomes.nth(1).fill('João Lima');
   await emails.nth(1).fill('joao@');
-  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await nomes.nth(2).fill('Ana Clara Souza');
+  await emails.nth(2).fill('anaclara@exemplo.test');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await tela('APP-24-participantes-erro');
   await nomes.nth(1).fill('João Lima');
   await emails.nth(1).fill('joao@exemplo.test');
   await nomes.nth(2).fill('Ana Clara Souza');
   await emails.nth(2).fill('anaclara@exemplo.test');
-  await c.check('input[name^=politica-]');
+  await c.check('#aceite-politicas');
   await tela('APP-24-participantes');
-  await c.click('button[value=pagar]');
+  await c.click('button[value=pagar] >> visible=true');
   await tela('APP-25-pagamento');
   // Cartão pelo link do C6 (HU-054): parcelas com o total e o acréscimo antes de pagar.
   await c.check('input[name=meio][value=cartao]');
-  await c.click('label.pilula:has(input[name=parcelas][value="7"])');
+  await c.selectOption('select[name=parcelas]', '7');
   await tela('APP-66-pagamento-cartao');
   await c.check('input[name=meio][value=pix]');
-  await c.click('button[value=pagar]');
+  await c.click('button[value=pagar] >> visible=true');
   await tela('APP-26-pix');
   await c.click('button[value=simular]');
   await tela('APP-27-compra-confirmada');
@@ -232,13 +246,13 @@ const [base, saida] = process.argv.slice(2);
   await Promise.all([c.waitForNavigation(), c.click('button[value=cupom]')]);
   await tela('APP-23-celular-carrinho-cupom');
   await c.click('button[value=continuar]');
-  await c.check('input[name^=politica-]');
-  await c.click('button[value=pagar]');
+  await c.check('#aceite-politicas');
+  await c.click('button[value=pagar] >> visible=true');
   await c.check('input[name=meio][value=cartao]');
-  await c.click('label.pilula:has(input[name=parcelas][value="3"])');
+  await c.selectOption('select[name=parcelas]', '3');
   await tela('APP-66-celular-pagamento-cartao');
   await c.check('input[name=meio][value=pix]');
-  await c.click('button[value=pagar]');
+  await c.click('button[value=pagar] >> visible=true');
   await tela('APP-29-celular-pix');
   await c.goto(base + '/meus-ingressos/');
   await tela('APP-28-celular-meus-ingressos');
@@ -250,11 +264,11 @@ const [base, saida] = process.argv.slice(2);
   await c.locator('.linha-qtd input').nth(0).fill('1');
   await c.click('.quadro-compra button.botao-largo');
   await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
-  await c.check('input[name^=politica-]');
-  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await c.check('#aceite-politicas');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await c.check('input[name=meio][value=cartao]');
-  await c.click('label.pilula:has(input[name=parcelas][value="8"])');
-  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await c.selectOption('select[name=parcelas]', '8');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await tela('APP-67-cartao-retorno');
   await c.click('button[value=simular]');
   await c.setViewportSize({ width: 360, height: 800 });
@@ -296,8 +310,8 @@ const [base, saida] = process.argv.slice(2);
   await p.locator('button[value^=pausar-]').first().click();
   await foto('APP-45-cortesias');
   // Portaria (E06): Eva entra na equipe do evento.
-  await p.click('.abas a:has-text("Portaria")');
-  await p.selectOption('#usuario', { label: 'Eva Martins · eva@expressar.test' });
+  await p.click('.abas a:has-text("Equipe e entradas")');
+  await escolher(p, '#usuario', 'Eva Martins · eva@expressar.test');
   await p.click('button[value=adicionar]');
   await foto('APP-46-portaria');
   const urlPortaria = p.url().split('#')[0];
@@ -313,7 +327,11 @@ const [base, saida] = process.argv.slice(2);
   await celular.goto(base + '/entrar/');
   await celular.fill('#id_username', 'eva@expressar.test');
   await celular.fill('#id_password', 'senha-demo-123');
-  await celular.click('button[type=submit]');
+  await Promise.all([celular.waitForNavigation(), celular.click('button[type=submit]')]);
+  // Eva tem Portaria em dois espetáculos (Usuários): escolhe a Mostra na lista.
+  if (!(await celular.locator('text=Confirme a sessão').count())) {
+    await Promise.all([celular.waitForNavigation(), celular.click('a:has-text("Mostra de Dança Contemporânea")')]);
+  }
   await celular.waitForSelector('text=Confirme a sessão');
   await cel('APP-47-checkin-sessao');
   await celular.click('text=Confirmar e começar');
@@ -347,7 +365,7 @@ const [base, saida] = process.argv.slice(2);
   await foto('APP-126-desfazer-entrada');
   await p.click('button:has-text("Desfazer entrada")');
 
-  // Kits (K01, K02, K03): a Mostra com a venda de ingressos fechada, modelo Expressar com X a definir.
+  // Kits (K01, K02, K03): a Mostra com a venda de ingressos fechada, Kit Expressar com X a definir.
   const recital = await evento('Mostra de Dança Contemporânea Expressar');
   // Abrir e fechar vendas ficam na aba Sessões e ingressos e pedem confirmação com o efeito.
   await p.goto(`${base}/painel/eventos/${recital}/painel/vendas/`);
@@ -357,10 +375,16 @@ const [base, saida] = process.argv.slice(2);
     await p.click('.confirmacao button[value=fechar-ingressos]');
   }
   await p.goto(`${base}/painel/eventos/${recital}/painel/kits/novo/`);
-  await p.click('button[value="exemplo:expressar"]');
+  // Sem modelo pronto: os dois cupons do Kit Expressar preenchidos à mão (5 × 100% + 10 × a definir).
+  await p.fill('#nome', 'Kit Mostra de Dança Contemporânea Expressar');
+  await p.fill('#prefixo', 'MOSTRA');
+  await p.click('button[value=adicionar]'); await p.waitForLoadState();
+  await p.fill('#usos-0', '5'); await p.selectOption('#tipo-0', 'percentual'); await p.fill('#valor-0', '100');
+  await p.fill('#usos-1', '10'); await p.selectOption('#tipo-1', 'a_definir');
   await p.fill('#preco', '150,00');
   await p.fill('#quantidade', '30');
   await p.fill('#descricao', '5 ingressos gratuitos e mais 10 com desconto');
+  await p.waitForTimeout(600); await p.waitForSelector('[data-resumo-estado]', { state: 'hidden' });  // resumo já atualizado
   await foto('APP-53-kit-formulario');
   await p.click('button[value=revisar]');
   await p.waitForSelector('text=Revisão antes de salvar');
@@ -394,7 +418,7 @@ const [base, saida] = process.argv.slice(2);
   await tela('APP-58-comprar-kit');
   await c.click('button[value=continuar]');
   await c.check('input[name=meio][value=pix]');
-  await c.click('button[value=pagar]');
+  await c.click('button[value=pagar] >> visible=true');
   await tela('APP-59-kit-pix');
   await c.click('button[value=simular]');
   await tela('APP-60-kit-pago');
@@ -408,9 +432,9 @@ const [base, saida] = process.argv.slice(2);
   await c.check('input[name=aceite]');
   await c.click('button[value=continuar]');
   await c.check('input[name=meio][value=pix_auto]');
-  await c.check('input[name=parcelas_pa][value="3"]');
+  await c.selectOption('select[name=parcelas_pa]', '3');
   await tela('APP-121-kit-pix-automatico');
-  await c.click('button[value=pagar]');
+  await c.click('button[value=pagar] >> visible=true');
   await tela('APP-122-kit-pix-automatico-qr');
   await c.click('button[value=simular]');
   await tela('APP-123-kit-pix-automatico-pago');
@@ -432,8 +456,8 @@ const [base, saida] = process.argv.slice(2);
   await c.locator('.linha-qtd input').nth(0).fill('1');
   await c.click('.quadro-compra button.botao-largo');
   await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
-  await c.check('input[name^=politica-]');
-  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await c.check('#aceite-politicas');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await tela('APP-64-confirmar-ingresso-gratuito');
 
 
@@ -449,6 +473,7 @@ const [base, saida] = process.argv.slice(2);
   await p.click('.mais-opcoes > summary');
   await p.fill('#limite_usos', '50');
   await p.fill('#usos_por_cpf', '1');
+  await p.click('.secao-faixas > summary');
   await p.fill('#faixa_quantidade_0', '10');
   await p.selectOption('#faixa_tipo_0', 'percentual');
   await p.fill('#faixa_valor_0', '30');
@@ -467,26 +492,42 @@ const [base, saida] = process.argv.slice(2);
   await Promise.all([p.waitForNavigation(), p.click('button[value=gerar]')]);
   await foto('APP-72-lote');
 
-  // Equipe e convites (HU-004).
+  // Usuários (HU-004, regra de perfis somados): cadastro direto; Portaria e Bilheteria têm permissões por espetáculo.
   await p.goto(base + '/painel/configuracoes/equipe/');
   await foto('APP-73-equipe');
-  await p.click('a:has-text("Convidar pessoa")');
-  await p.fill('#nome', 'Marcos Alves');
-  await p.fill('#email', 'marcos@expressar.test');
-  await p.check('input[name=perfil][value=portaria]');
-  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Enviar convite")')]);
-  await foto('APP-74-convidar');
-  await p.check('input[name=eventos] >> nth=0');
-  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Enviar convite")')]);
-  await p.click('tr:has-text("Paulo Lima") a:has-text("Editar")');
+  await p.click('a:has-text("Novo usuário")');
+  await p.fill('#nome', 'Lia Rocha');
+  await p.fill('#email', 'lia.rocha@exemplo.test');
+  await p.fill('#telefone', '31988887777');
+  // Perfis somados (combobox múltiplo) e permissões por espetáculo (Adicionar + colunas).
+  for (const perfil of ['Financeiro', 'Bilheteria']) {
+    await p.click('#perfis-busca');
+    await p.click(`#perfis-lista [role=option]:has-text("${perfil}")`);
+  }
+  await p.click('h1');
+  await p.click('#novo_evento-busca');
+  await p.locator('#novo_evento-lista [role=option]:visible').first().click();
+  await p.click('[data-adicionar-espetaculo]');
+  await p.locator('tr[data-linha] input[name=bilheteria]').first().check();
+  await p.keyboard.press('Escape');
+  await foto('APP-74-novo-usuario');
+  await Promise.all([p.waitForNavigation(), p.click('button:has-text("Salvar usuário")')]);
+  await p.goto(base + '/painel/configuracoes/equipe/?q=caio');
+  await p.click('tr:has-text("Caio") [data-menu-acoes] summary');
+  await p.click('tr:has-text("Caio") a:has-text("Editar usuário")');
   await foto('APP-75-membro-equipe');
+  // Liberar espetáculo (janela compacta do menu ⋮), na Marina: Financeiro no sistema e Portaria por espetáculo.
+  await p.goto(base + '/painel/configuracoes/equipe/');
+  await p.click('tr:has-text("Marina") [data-menu-acoes] summary');
+  await p.click('tr:has-text("Marina") a:has-text("Liberar espetáculo")');
+  await p.waitForSelector('dialog[open] #evento-busca, dialog[open] [id$=-busca]');
+  // Janela modal: só a área visível (a página inteira deixaria o fundo escurecido pela metade).
+  await p.screenshot({ path: `${saida}/APP-76-liberar-espetaculo.png` });
+  await p.keyboard.press('Escape');
   await p.setViewportSize({ width: 360, height: 800 });
   await p.goto(base + '/painel/configuracoes/equipe/');
   await foto('APP-77-celular-equipe');
   await p.setViewportSize({ width: 1280, height: 800 });
-  const convidada = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();
-  await convidada.goto(base + '/convite/convite-demo-carla/');
-  await convidada.screenshot({ path: `${saida}/APP-76-aceitar-convite.png`, fullPage: true });
 
   // Cancelar e reembolsar (HU-063, HU-082): o comprador cancela 1 ingresso no prazo e a equipe vê a fila.
   await c.setViewportSize({ width: 1280, height: 800 });
@@ -631,8 +672,8 @@ const [base, saida] = process.argv.slice(2);
   await Promise.all([c.waitForNavigation(), c.click('button[value=continuar]')]);
   await c.locator('input[name^=nome-]').nth(1).fill('Maria Souza');
   await c.locator('input[name^=email-]').nth(1).fill('Maria@Exemplo.test');
-  await c.check('input[name^=politica-]');
-  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar]')]);
+  await c.check('#aceite-politicas');
+  await Promise.all([c.waitForNavigation(), c.click('button[value=pagar] >> visible=true')]);
   await tela('APP-116-mesma-pessoa-duas-vezes');
   await Promise.all([c.waitForNavigation(), c.click('button[value=voltar]')]);
 
@@ -710,11 +751,18 @@ const [base, saida] = process.argv.slice(2);
   await caixa.fill('#id_password', 'senha-demo-123');
   await Promise.all([caixa.waitForNavigation(), caixa.click('button[type=submit]')]);
   await caixa.screenshot({ path: `${saida}/APP-146-bilheteria-sessoes.png`, fullPage: true });
-  await Promise.all([caixa.waitForNavigation(), caixa.locator('a.bilheteria-sessao', { hasText: 'Mostra' }).first().click()]);
+  await Promise.all([caixa.waitForNavigation(), caixa.locator('a.bilheteria-sessao').first().click()]);
   await caixa.locator('.bilheteria-itens input').first().fill('1');
   await caixa.check('input[name=meio][value=cartao_pos]');
   await Promise.all([caixa.waitForNavigation(), caixa.click('button:has-text("Registrar venda")')]);
   await caixa.screenshot({ path: `${saida}/APP-147-bilheteria-venda.png`, fullPage: true });
+
+  // Padrão de interface M&S (MS-UX13/14): Perfil e segurança e o catálogo de componentes.
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await p.goto(base + '/conta/perfil/');
+  await foto('APP-148-perfil-e-seguranca');
+  await p.goto(base + '/painel/configuracoes/componentes/');
+  await foto('APP-149-catalogo-de-componentes');
 
   // Perfil sem acesso ao painel (HU-005): a Portaria só faz o check-in.
   const portaria = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: 'pt-BR' })).newPage();

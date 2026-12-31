@@ -1,7 +1,13 @@
-{% extends "painel/base.html" %}
-{% block titulo %}Portaria — {{ evento.nome }} — Gestão de Shows{% endblock %}
+{% extends "painel/base.html" %}{% load icones %}
+{% block titulo %}Equipe e entradas — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="portaria" %}
+
+{# Operar (ler ingressos) vem antes de gerir a equipe: no dia do evento é o caminho mais usado (UX-012). #}
+<div class="operar-portaria">
+  <a class="botao" href="{{ link_checkin }}">{% icone "scan-line" %}Operar portaria</a>
+  <span class="apoio">Abre o leitor de QR deste evento, com a confirmação da sessão.</span>
+</div>
 
 <section class="cartao-secao">
   <h2>Equipe da portaria neste evento</h2>
@@ -45,7 +51,7 @@
     {% csrf_token %}
     <div class="campo">
       <label for="usuario">Adicionar pessoa</label>
-      <select id="usuario" name="usuario" required>
+      <select id="usuario" name="usuario" data-combobox data-placeholder="Pesquisar pessoa" required>
         {% for u in disponiveis %}<option value="{{ u.pk }}">{{ u.nome }} · {{ u.email }}</option>{% endfor %}
       </select>
     </div>

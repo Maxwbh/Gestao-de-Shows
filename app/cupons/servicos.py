@@ -61,6 +61,14 @@ def validar_para(cupom, item, usuario, agora):
     if cupom.origem == Cupom.Origem.CORTESIA and (
             getattr(usuario, "email", "") or "").strip().lower() != cupom.destinatario_email.strip().lower():
         raise CupomRecusado("Cupom de cortesia de outra pessoa: entre com a conta do e-mail que recebeu o convite")
+    # Ingresso de R$ 0,00 não recebe cupom (decisão do usuário, 30/12/2026): não há o que descontar e gastaria um uso.
+    preco = getattr(item, "preco_unitario", None)
+    if preco is None and getattr(item, "tipo_ingresso", None) is not None:
+        from pedidos.carrinho import preco as preco_do_carrinho
+
+        preco = preco_do_carrinho(item.tipo_ingresso, item.tipo_entrada)
+    if preco is not None and preco <= 0:
+        raise CupomRecusado("Ingresso gratuito não recebe cupom")
     inteira = eh_inteira(item.tipo_entrada)
     if cupom.vale_para == Cupom.ValePara.SO_INTEIRA and not inteira:
         raise CupomRecusado("Cupom não disponível para esta compra: vale só na Inteira")

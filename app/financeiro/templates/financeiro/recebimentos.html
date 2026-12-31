@@ -3,7 +3,7 @@
 {% block titulo %}Recebimentos — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <div class="cabecalho"><h1>Recebimentos</h1></div>
-<p class="apoio">O dinheiro cai direto na conta da produtora (Pix e link do cartão do C6) pela Cobranca-API: sem repasse e sem taxa de conveniência. Aqui aparece o <strong>valor pago</strong> pelos compradores; taxas e descontos do banco ficam no extrato, fora do sistema.</p>
+<p class="apoio">O dinheiro cai direto na conta da produtora, sem repasse. Aqui aparece o <strong>valor pago</strong> pelos compradores; as taxas do banco ficam no extrato.</p>
 
 {% if not evento %}
 <p class="aviso">Nenhum evento publicado ainda. Os recebimentos aparecem depois da primeira venda.</p>
@@ -12,7 +12,7 @@
   <input type="hidden" name="aba" value="{{ aba }}">
   <div class="campo campo-busca">
     <label for="evento">Evento</label>
-    <select id="evento" name="evento">
+    <select id="evento" name="evento" data-combobox data-placeholder="Todos os eventos">
       {% for e in eventos %}<option value="{{ e.pk }}" {% if e == evento %}selected{% endif %}>{{ e.nome }} ({{ e.get_status_display|lower }})</option>{% endfor %}
     </select>
   </div>
@@ -26,19 +26,31 @@
     <input type="text" inputmode="numeric" data-mascara="data" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" id="ate" name="ate" value="{{ form.ate }}" {% if erros.ate %}aria-invalid="true" aria-describedby="ate-erro"{% endif %}>
     {% if erros.ate %}<p class="erro" id="ate-erro">{{ erros.ate }}</p>{% endif %}
   </div>
+  {% if aba == "resultado" %}
+  <div class="campo">
+    <label for="situacao">Situação do pedido</label>
+    <select id="situacao" name="situacao" aria-describedby="situacao-ajuda">
+      <option value="">Todas</option>
+      {% for s in situacoes %}<option value="{{ s }}" {% if s == form.situacao %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+    <p class="apoio" id="situacao-ajuda">Vale para a lista e o CSV; os totais seguem o período.</p>
+  </div>
+  {% endif %}
   <div class="campo-botoes">
     <button class="botao-secundario">Ver</button>
-    {% if form.de or form.ate %}<a href="?evento={{ evento.pk }}&aba={{ aba }}">Desde a abertura</a>{% endif %}
+    {% if form.de or form.ate or form.situacao %}<a href="?evento={{ evento.pk }}&aba={{ aba }}">Limpar filtros</a>{% endif %}
   </div>
 </form>
 
 <nav class="abas" aria-label="Financeiro do evento">
   {% for chave, rotulo in abas %}<a href="?evento={{ evento.pk }}&aba={{ chave }}{% if form.de %}&de={{ form.de|urlencode }}{% endif %}{% if form.ate %}&ate={{ form.ate|urlencode }}{% endif %}" {% if chave == aba %}aria-current="page"{% endif %}>{{ rotulo }}</a>{% endfor %}
-  <a href="{% url 'financeiro:reembolsos' %}?f=todos&evento={{ evento.pk }}">Reembolsos</a>
-  <a href="{% url 'eventos:participantes' evento.pk %}">Participantes</a>
-  <a href="{% url 'eventos:bordero' evento.pk %}">Borderô</a>
 </nav>
-<p class="apoio">Período: {{ periodo.texto }}.</p>
+<p class="apoio">Período: {{ periodo.texto }}.{% if form.situacao %} Situação: {{ form.situacao }}.{% endif %}</p>
+{# Atalhos que saem do Financeiro: abrem o evento inteiro, sem o período, e isso fica dito (UX-011). #}
+<p class="atalhos-escopo">Ver também, do evento inteiro{% if form.de or form.ate %} (sem o período escolhido){% endif %}:
+  <a href="{% url 'financeiro:reembolsos' %}?f=todos&evento={{ evento.pk }}">Reembolsos</a> ·
+  <a href="{% url 'eventos:participantes' evento.pk %}">Participantes</a> ·
+  <a href="{% url 'eventos:bordero' evento.pk %}">Borderô</a> <span class="apoio">(por sessão)</span></p>
 
 {% if aba == "resultado" %}
 <div class="indicadores indicadores-financeiro">
@@ -66,7 +78,7 @@
 
 <div class="cabecalho">
   <h2>Recebimentos por pedido</h2>
-  {% if pode_exportar and pagina.paginator.count %}<a class="botao-secundario" href="?{{ consulta }}&exportar=pedidos">Exportar CSV</a>{% endif %}
+  {% if pode_exportar and pagina.paginator.count %}<a class="botao-secundario" href="?{{ consulta }}&exportar=pedidos">Exportar CSV ({{ pagina.paginator.count }} pedido{{ pagina.paginator.count|pluralize }})</a>{% endif %}
 </div>
 {% if pagina.paginator.count %}
 <div class="tabela-rolagem">
@@ -74,8 +86,8 @@
   <thead><tr><th>Pedido</th><th>Comprador</th><th>CPF</th><th>Meio</th><th>Data do pagamento</th><th class="numero">Valor pago</th><th>Situação</th></tr></thead>
   <tbody>
   {% for li in pagina %}
-  <tr><td class="numero">#{{ li.numero }}</td><td>{{ li.comprador }}</td><td class="numero">{{ li.cpf|default:"—" }}</td><td>{{ li.meio }}</td>
-    <td class="numero" title="{{ li.pago_em_txt }}">{{ li.pago_em_data }}</td><td class="numero">{{ li.valor|brl }}</td><td><span class="selo selo-recebimento-{{ li.selo }}">{{ li.situacao }}</span></td></tr>
+  <tr><td class="numero col-pedido"><a href="{% url 'cadastros:cliente' li.pedido.comprador_id %}#pedido-{{ li.numero }}" title="Abrir o pedido na ficha do cliente">#{{ li.numero }}</a></td><td class="col-comprador">{{ li.comprador }}</td><td class="numero col-cpf" data-rotulo="CPF">{{ li.cpf|default:"—" }}</td><td class="col-meio">{{ li.meio }}</td>
+    <td class="numero col-data" title="{{ li.pago_em_txt }}">{{ li.pago_em_data }}</td><td class="numero col-valor">{{ li.valor|brl }}</td><td class="col-situacao"><span class="selo selo-recebimento-{{ li.selo }}">{{ li.situacao }}</span></td></tr>
   {% endfor %}
   </tbody>
 </table>

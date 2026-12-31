@@ -23,14 +23,13 @@ from urllib.parse import urlencode
 import segno
 from django.conf import settings
 from django.core import signing
-from django.core.mail import EmailMessage
 from django.db import transaction
 from django.db.models import F
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
-from comum import datas
+from comum import datas, email_html
 from comunicacao.models import EnvioEmail, ModeloEmail
 
 from . import agenda, carteira
@@ -241,13 +240,133 @@ def emitir(ingresso_id):
 
 # O mesmo texto das migrações do modelo (comunicacao 0003, 0007 e 0008): é o "Restaurar texto padrão".
 MODELO_CONFIRMACAO = {
-    "nome": "Confirmação do pedido com ingresso", "assunto": "Seu ingresso: {evento} · {sessao}",
-    "corpo": ("Olá, {nome}.\n\nSeu ingresso para {evento} está pronto.\n\nSessão: {sessao}\nAbertura dos portões: {abertura}\n"
-              "Local: {local}\nTipo: {tipo}\nCódigo do ingresso: {codigo}\n\nAbra o ingresso pelo link abaixo antes de ir ao "
-              "evento. O PDF vai anexo, para imprimir ou abrir sem internet.\n{link_ingresso}\n{carteira}{adicionar_agenda}"
-              "{aviso_meia}{aviso_conta}\n"
-              "Pedido #{pedido}. Dúvidas? Responda este e-mail.\n"),
+    "nome": "Confirmação do pedido com ingresso", "assunto": "Ingresso de {nome_curto} · {quando_curto} · #{pedido}",
+    "corpo": ("Olá, {nome}.\n\nAbrir meu ingresso: {link_ingresso}\nO link é pessoal. Para usar o ingresso sem internet, "
+              "salve o PDF anexo.\n\nEvento: {evento}\nSessão: {sessao}\nAbertura dos portões: {abertura}\nLocal: {local}\n"
+              "Tipo: {tipo}\nCódigo do ingresso: {codigo}\n{carteira}{adicionar_agenda}{aviso_meia}{aviso_conta}\n"
+              "Pedido #{pedido}. {contato}\n"),
 }
+
+# Resumo ao comprador depois da emissão: as sessões e o total, sem os ingressos de terceiros (EM-05).
+MODELO_RESUMO = {
+    "nome": "Resumo do pedido confirmado (comprador)", "assunto": "Compra confirmada · {itens_curto} · #{pedido}",
+    "corpo": ("Olá, {nome}. Sua compra foi confirmada.\n\n{sessoes}\n\nTotal do pedido: {total}\n\n"
+              "Cada ingresso vai ao e-mail informado para o participante. No pedido você confere o envio de cada um ou "
+              "pede o reenvio.\n\nVer meu pedido: {link}\n\n{contato}\n"),
+}
+
+
+def contato():
+    """'Dúvidas? Entre em contato com a produtora' com o e-mail e o telefone cadastrados (o remetente não recebe respostas)."""
+    from configuracoes.servicos import atual
+
+    p = atual()
+    meios = [m for m in (p.email_contato, p.telefone) if m] if p else []
+    return "Dúvidas? Entre em contato com a produtora" + (f": {' · '.join(meios)}." if meios else ".")
+
+
+MESES_CURTOS = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
+
+
+def _hora(dt):
+    return f"{dt:%H}h{dt:%M}" if dt.minute else f"{dt:%H}h"
+
+
+def quando_curto(sessao):
+    """'01/01 às 19h' no fuso do evento (assunto do ingresso)."""
+    from zoneinfo import ZoneInfo
+
+    dt = sessao.inicio.astimezone(ZoneInfo(sessao.evento.fuso_horario))
+    return f"{dt:%d/%m} às {_hora(dt)}"
+
+
+def nome_curto(ingresso):
+    """'Ana S.' no assunto; se outro ingresso da mesma sessão do pedido ficar igual, o número dele."""
+    def curto(nome):
+        partes = nome.split() or ["Participante"]
+        if len(partes) == 1:
+            return partes[0].title()
+        ultimo = partes[-1]
+        return f"{partes[0].title()} {ultimo if ultimo[0].isdigit() else ultimo[0].upper() + '.'}"
+
+    meu = curto(ingresso.participante_nome)
+    iguais = [i.pk for i in Ingresso.objects.filter(item__pedido_id=ingresso.item.pedido_id, sessao_id=ingresso.sessao_id)
+              .order_by("item_id") if curto(i.participante_nome) == meu]
+    return f"{meu} ({iguais.index(ingresso.pk) + 1})" if len(iguais) > 1 and ingresso.pk in iguais else meu
+
+
+def destaque(ingresso):
+    """Cartão do ingresso no topo do HTML: data, evento, participante e o tipo de entrada (discreto)."""
+    from zoneinfo import ZoneInfo
+
+    dt = ingresso.sessao.inicio.astimezone(ZoneInfo(ingresso.sessao.evento.fuso_horario))
+    return {"sobre": f"{dt:%d} {MESES_CURTOS[dt.month - 1]} {dt:%Y} · {_hora(dt)}", "titulo": ingresso.sessao.evento.nome,
+            "nome": ingresso.participante_nome,
+            "selo": ingresso.item.tipo_entrada.selo
+            if ingresso.item.tipo_entrada else ""}
+
+
+def primeiro_nome(ingresso):
+    """Primeiro nome no assunto; com o mesmo primeiro nome na mesma sessão do pedido, o número do ingresso."""
+    nome = (ingresso.participante_nome.split() or ["Participante"])[0].title()
+    iguais = [i.pk for i in Ingresso.objects.filter(item__pedido_id=ingresso.item.pedido_id, sessao_id=ingresso.sessao_id)
+              .order_by("item_id") if (i.participante_nome.split() or [""])[0].lower() == nome.lower()]
+    return f"{nome} ({iguais.index(ingresso.pk) + 1})" if len(iguais) > 1 and ingresso.pk in iguais else nome
+
+
+def sessoes_do_pedido(pedido):
+    """Por evento e sessão, com a quantidade (2 + 1 + 1 + 1)."""
+    from .participantes import ordenar
+
+    itens = ordenar(pedido.itens.filter(tipo="ingresso").exclude(sessao=None).select_related("sessao__evento_local__evento"))
+    eventos = {}
+    for i in itens:
+        sessoes = eventos.setdefault(i.sessao.evento.nome, {})
+        chave = datas.exibir(i.sessao.inicio, i.sessao.evento.fuso_horario)
+        sessoes[chave] = sessoes.get(chave, 0) + 1
+    blocos = []
+    for nome, sessoes in eventos.items():
+        linhas = [f"- {quando} · {n} ingresso{'s' if n != 1 else ''}" for quando, n in sessoes.items()]
+        blocos.append(nome + "\n" + "\n".join(linhas))
+    return "\n\n".join(blocos)
+
+
+def enviar_resumo(pedido_id):
+    """Um e-mail ao comprador por pedido confirmado. Não vai quando o único ingresso é do próprio comprador."""
+    from comunicacao.lembretes import _compra
+    from kits.servicos import _enviar, _modelo, brl
+
+    from .models import Pedido
+
+    pedido = Pedido.objects.select_related("comprador").get(pk=pedido_id)
+    if pedido.situacao != Pedido.Situacao.CONFIRMADO or pedido.tipo == Pedido.Tipo.KITS:
+        return False
+    ingressos = list(Ingresso.objects.filter(item__pedido=pedido).select_related("sessao__evento_local__evento"))
+    if not ingressos:
+        return False
+    comprador = pedido.comprador.email.strip().lower()
+    if len(ingressos) == 1 and ingressos[0].participante_email.strip().lower() == comprador:
+        return False
+    evento = ingressos[0].sessao.evento
+    from comunicacao.lembretes import _itens_curto
+
+    valores = {"nome": (pedido.comprador.nome or pedido.comprador.email).split()[0], "pedido": pedido.numero,
+               "compra": _compra(pedido), "itens_curto": _itens_curto(pedido),
+               "sessoes": sessoes_do_pedido(pedido), "total": brl(pedido.total) if pedido.total else "sem custo",
+               "link": settings.SITE_URL + reverse("pedidos:pedido", args=[pedido.numero]), "contato": contato()}
+    return _enviar(_modelo(ModeloEmail.Codigo.RESUMO_PEDIDO, MODELO_RESUMO), f"pedido:{pedido.pk}:resumo",
+                   pedido.comprador.email, valores, evento, pedido=pedido, usuario=pedido.comprador)
+
+
+def aviso_documento(ingresso):
+    """Orientação do documento conforme a regra do tipo de entrada, sem presumir que toda categoria seja meia."""
+    tipo = ingresso.item.tipo_entrada
+    if not (ingresso.eh_meia or tipo.exige_conferencia_portaria):
+        return ""
+    docs = " ".join(tipo.documentos_aceitos.split())
+    if docs:
+        return f"\nLeve o documento para a conferência na entrada ({tipo.nome}): {docs}\n"
+    return f"\nLeve o documento que comprova o direito ao ingresso {tipo.nome}.\n"
 
 
 def aviso_conta(ingresso):
@@ -267,7 +386,8 @@ def aviso_conta(ingresso):
 
 def _modelo():
     modelo, _ = ModeloEmail.objects.get_or_create(
-        codigo=ModeloEmail.Codigo.CONFIRMACAO_PEDIDO, defaults={**MODELO_CONFIRMACAO, "sistema": True})
+        codigo=ModeloEmail.Codigo.CONFIRMACAO_PEDIDO, defaults={**MODELO_CONFIRMACAO, "corpo_padrao": MODELO_CONFIRMACAO["corpo"],
+                                                               "sistema": True})
     return modelo
 
 
@@ -281,45 +401,57 @@ def enviar(ingresso_id, chave="confirmacao", aceitar_usado=False):
     """Manda o ingresso ao participante, uma vez por chave (HU-056). Devolve a situação do envio.
 
     ``chave`` distingue o envio da confirmação dos reenvios pedidos pela equipe (HU-101).
-    ``aceitar_usado``: venda na bilheteria, em que o ingresso já sai com a entrada feita (HU-085)."""
-    ingresso = _carregar(ingresso_id)
-    validas = (Ingresso.Situacao.DISPONIVEL, Ingresso.Situacao.USADO) if aceitar_usado else (Ingresso.Situacao.DISPONIVEL,)
-    if ingresso.situacao not in validas:
-        return None
+    ``aceitar_usado``: venda na bilheteria, em que o ingresso já sai com a entrada feita (HU-085).
+
+    Tudo dentro de uma transação com o ingresso travado (a correção de e-mail usa a mesma trava): o e-mail
+    sai só para o destinatário vigente. Uma tentativa que falhou para um endereço já corrigido é cancelada,
+    sem mandar PDF, convite nem link ao endereço antigo."""
     from incentivo.servicos import texto_email
 
-    modelo = _modelo()
-    d = detalhes(ingresso)
-    link = link_acesso(ingresso)
-    valores = {**d, "nome": d["participante"], "link_ingresso": link,
-               "adicionar_agenda": agenda.texto_email(ingresso.sessao, link), "carteira": carteira.texto_email(ingresso, link),
-               "aviso_meia": "\nLeve o documento que comprova a meia-entrada.\n" if d["meia"] else "",
-               "aviso_conta": aviso_conta(ingresso)}
-    assunto = _preencher(modelo.assunto, valores)[:200]
-    envio, _ = EnvioEmail.objects.get_or_create(
-        chave_idempotencia=f"ingresso:{ingresso.pk}:{chave}",
-        defaults={"modelo": modelo, "destinatario_email": ingresso.participante_email, "usuario": ingresso.item.pedido.comprador,
-                  "evento": ingresso.sessao.evento, "pedido": ingresso.item.pedido, "ingresso": ingresso, "assunto": assunto},
-    )
     with transaction.atomic():
+        Ingresso.objects.select_for_update().filter(pk=ingresso_id).exists()
+        ingresso = _carregar(ingresso_id)
+        validas = (Ingresso.Situacao.DISPONIVEL, Ingresso.Situacao.USADO) if aceitar_usado else (Ingresso.Situacao.DISPONIVEL,)
+        if ingresso.situacao not in validas:
+            return None
+        modelo = _modelo()
+        d = detalhes(ingresso)
+        link = link_acesso(ingresso)
+        valores = {**d, "nome": d["participante"], "link_ingresso": link,
+                   "adicionar_agenda": agenda.texto_email(ingresso.sessao), "carteira": carteira.texto_email(ingresso, link),
+                   "aviso_meia": aviso_documento(ingresso), "aviso_conta": aviso_conta(ingresso),
+                   "primeiro_nome": primeiro_nome(ingresso), "contato": contato(), "nome_curto": nome_curto(ingresso),
+                   "quando_curto": quando_curto(ingresso.sessao)}
+        assunto = _preencher(modelo.assunto, valores)[:200]
+        envio, _ = EnvioEmail.objects.get_or_create(
+            chave_idempotencia=f"ingresso:{ingresso.pk}:{chave}",
+            defaults={"modelo": modelo, "destinatario_email": ingresso.participante_email, "usuario": ingresso.item.pedido.comprador,
+                      "evento": ingresso.sessao.evento, "pedido": ingresso.item.pedido, "ingresso": ingresso, "assunto": assunto},
+        )
         # A linha fica bloqueada durante o envio: dois workers não mandam o mesmo e-mail.
         envio = EnvioEmail.objects.select_for_update().get(pk=envio.pk)
-        if envio.situacao == EnvioEmail.Situacao.ENVIADO:
+        if envio.situacao in (EnvioEmail.Situacao.ENVIADO, EnvioEmail.Situacao.CANCELADO):
+            return envio.situacao
+        if envio.destinatario_email.strip().lower() != ingresso.participante_email.strip().lower():
+            envio.situacao, envio.erro = EnvioEmail.Situacao.CANCELADO, "Destinatário corrigido depois desta tentativa."
+            envio.save(update_fields=["situacao", "erro"])
             return envio.situacao
         envio.tentativas += 1
         try:
             corpo = _preencher(modelo.corpo, valores) + texto_email(ingresso.sessao.evento)
-            mensagem = EmailMessage(assunto, corpo, to=[envio.destinatario_email])
+            mensagem = email_html.mensagem(assunto, corpo, to=[envio.destinatario_email], destaque=destaque(ingresso))
             mensagem.attach(f"ingresso-{ingresso.codigo_curto}.pdf", pdf(ingresso), "application/pdf")
             # Convite da sessão (HU-045): o mesmo identificador nos avisos de adiamento e cancelamento.
-            mensagem.attach("agenda.ics", agenda.ics([ingresso.sessao], link), "text/calendar; method=PUBLISH; charset=utf-8")
-            mensagem.send()
+            mensagem.attach("agenda.ics", agenda.ics([ingresso.sessao]), "text/calendar; method=PUBLISH; charset=utf-8")
+            if not mensagem.send():
+                raise RuntimeError("o transporte não aceitou a mensagem")
         except Exception as erro:  # noqa: BLE001 — falha de envio fica registrada e é retomada (HU-122)
             log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)
             envio.situacao, envio.erro = EnvioEmail.Situacao.FALHOU, f"{type(erro).__name__}: {erro}"[:2000]
         else:
             envio.situacao, envio.erro, envio.enviado_em = EnvioEmail.Situacao.ENVIADO, "", timezone.now()
-        envio.save(update_fields=["situacao", "erro", "enviado_em", "tentativas"])
+            envio.assunto = assunto
+        envio.save(update_fields=["situacao", "erro", "enviado_em", "tentativas", "assunto"])
     return envio.situacao
 
 
@@ -330,7 +462,16 @@ def emitir_e_enviar(pedido_id):
             resultado["emitidos"] += 1
             if enviar(pk) == EnvioEmail.Situacao.ENVIADO:
                 resultado["enviados"] += 1
+    if resultado["emitidos"]:
+        try:
+            enviar_resumo(pedido_id)
+        except Exception:  # noqa: BLE001 — o resumo não segura os ingressos; a varredura retoma
+            log.exception("resumo_falhou pedido=%s", pedido_id)
     return resultado
+
+
+def _chave(ingresso_pk, chave_idempotencia):
+    return chave_idempotencia.removeprefix(f"ingresso:{ingresso_pk}:")
 
 
 def retomar(agora=None):
@@ -343,8 +484,11 @@ def retomar(agora=None):
     emitidos = sum(1 for pk in list(parados) if emitir(pk) and enviar(pk) is not None)
     falhos = EnvioEmail.objects.filter(
         situacao=EnvioEmail.Situacao.FALHOU, ingresso__isnull=False, tentativas__lt=MAX_TENTATIVAS_EMAIL
-    ).values_list("ingresso_id", flat=True)[:200]
-    reenviados = sum(1 for pk in list(falhos) if enviar(pk) == EnvioEmail.Situacao.ENVIADO)
+    ).order_by("pk").values_list("ingresso_id", "chave_idempotencia")[:200]
+    # Cada envio é retomado pela própria chave (confirmação, reenvio ou correção), não pela confirmação padrão.
+    reenviados = sum(1 for pk, chave in list(falhos)
+                     if enviar(pk, chave=_chave(pk, chave), aceitar_usado=_chave(pk, chave) == "bilheteria")
+                     == EnvioEmail.Situacao.ENVIADO)
     return {"emitidos": emitidos, "reenviados": reenviados}
 
 

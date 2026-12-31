@@ -23,8 +23,8 @@ from django.utils.formats import date_format
 
 from contas.clientes import mascarar_email
 from contas.cpf import mascarar, so_digitos
-from contas.models import Perfil
-from contas.permissoes import perfil_de
+from contas.models import AcessoEspetaculo, Perfil
+from contas.permissoes import atua_no_sistema, perfis_de
 from pedidos.emissao import verificar_qr
 from pedidos.models import Ingresso
 
@@ -37,11 +37,15 @@ COOKIE_LEITOR = "leitor_portaria"
 
 def acesso_do_operador(usuario, evento, agora):
     """None = pode; senão o texto do bloqueio."""
-    perfil = perfil_de(usuario)
-    if perfil in (Perfil.ADMINISTRADOR, Perfil.PRODUTOR):
+    if atua_no_sistema(usuario, "checkin"):
         return None
-    if perfil != Perfil.PORTARIA:
+    if Perfil.PORTARIA not in perfis_de(usuario):
         return "Seu perfil não tem acesso à portaria."
+    if not AcessoEspetaculo.objects.filter(membro__usuario=usuario, evento=evento, perfil=Perfil.PORTARIA).exists():
+        return "Você não está vinculado a este espetáculo. Fale com o administrador."
+    from .equipe import completar_pelas_permissoes
+
+    completar_pelas_permissoes(usuario, agora, evento)
     acesso = AcessoPortaria.objects.filter(evento=evento, usuario=usuario).first()
     if acesso is None:
         return "Você não está na equipe da portaria deste evento. Fale com o responsável."
@@ -97,13 +101,13 @@ class Resultado:
 
     # Recusas distintas na tela (revisão de UX, 4ª rodada): selo, ícone e orientação por motivo.
     _RECUSAS = {
-        "ja_utilizado": ("Recusado · já utilizado", "✕",
+        "ja_utilizado": ("Recusado · já utilizado", "circle-x",
                          "Não libere: um ingresso vale uma entrada. Se a pessoa contestar, chame o responsável com o nº do pedido."),
-        "outra_sessao": ("Recusado · outra sessão", "⇄",
+        "outra_sessao": ("Recusado · outra sessão", "calendar-x",
                          "Não libere. Oriente a voltar na sessão do ingresso, com este mesmo ingresso; nada foi registrado."),
-        "outro_evento": ("Recusado · outro evento", "✕", "Não libere: o ingresso é de outro evento."),
-        "cancelado": ("Recusado · cancelado", "✕", "Não libere: o pedido foi cancelado."),
-        "invalido": ("Recusado · código inválido", "✕", "Se o QR não ler, digite o código impresso abaixo dele."),
+        "outro_evento": ("Recusado · outro evento", "circle-x", "Não libere: o ingresso é de outro evento."),
+        "cancelado": ("Recusado · cancelado", "circle-x", "Não libere: o pedido foi cancelado."),
+        "invalido": ("Recusado · código inválido", "circle-x", "Se o QR não ler, digite o código impresso abaixo dele."),
     }
 
     @property
@@ -112,11 +116,12 @@ class Resultado:
 
     @property
     def icone(self):
+        """Ícone do padrão (configuracoes/icones.py), sempre ao lado do título."""
         if self.verde:
-            return "✓"
+            return "circle-check"
         if self.tipo == "meia":
-            return "!"
-        return self._RECUSAS.get(self.motivo, ("", "✕", ""))[1]
+            return "circle-alert"
+        return self._RECUSAS.get(self.motivo, ("", "circle-x", ""))[1]
 
     @property
     def orientacao(self):

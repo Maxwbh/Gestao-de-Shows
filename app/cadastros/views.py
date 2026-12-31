@@ -44,6 +44,12 @@ def local(request, pk=None):
             foco = "cep" if erro_cep else ("numero" if preenchido and dados.get("logradouro") else "logradouro")
             return _formulario(request, obj, dados, erros, foco=foco, cep_aviso=aviso, cep_ok=preenchido)
         erros = servicos.validar(dados, obj)
+        if not erros and obj and request.POST.get("confirmar_sessoes") != "1":
+            mudou = servicos.mudancas_sensiveis(obj, dados)
+            futuras = servicos.sessoes_futuras(obj) if mudou else []
+            if futuras:
+                # Endereço ou fuso mudam o que o comprador vê nas sessões já marcadas: confirma com a lista à vista.
+                return _formulario(request, obj, dados, erros, afetadas=futuras, mudou=mudou)
         if not erros:
             salvo = servicos.salvar(dados, request.user, obj)
             messages.success(request, f"Local “{salvo.nome}” {'alterado' if obj else 'cadastrado'}.")
@@ -51,8 +57,14 @@ def local(request, pk=None):
     return _formulario(request, obj, dados, erros)
 
 
-def _formulario(request, obj, dados, erros, foco="", cep_aviso="", cep_ok=False):
+ROTULOS = {"cep": "CEP", "logradouro": "endereço", "numero": "número", "bairro": "bairro", "cidade": "cidade",
+           "uf": "UF", "fuso_horario": "fuso horário"}
+
+
+def _formulario(request, obj, dados, erros, foco="", cep_aviso="", cep_ok=False, afetadas=None, mudou=()):
     return render(request, "cadastros/local.html", {
+        "afetadas": afetadas or [], "mudou": [ROTULOS[c] for c in mudou], "fuso_mudou": "fuso_horario" in mudou,
+        "proximas": servicos.sessoes_futuras(obj) if obj and not afetadas else [],
         "local": obj, "dados": dados, "erros": erros, "fusos": servicos.FUSOS, "ufs": servicos.UFS, "foco": foco,
         "cep_aviso": cep_aviso, "cep_ok": cep_ok,
         "vinculos": servicos.vinculos(obj) if obj else [], "menu": "locais",

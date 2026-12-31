@@ -1,7 +1,7 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}{{ titulo }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p>{% if evento %}<a href="{% url 'eventos:painel' evento.pk %}">← {{ evento.nome }}</a>{% else %}<a href="{% url 'eventos:modelos' %}">← Modelos de evento</a>{% endif %}</p>
+<p>{% if evento %}<a class="com-icone link-voltar" href="{% url 'eventos:painel' evento.pk %}">{% icone "chevron-left" "icone-16" %}{{ evento.nome }}</a>{% else %}<a class="com-icone link-voltar" href="{% url 'eventos:modelos' %}">{% icone "chevron-left" "icone-16" %}Modelos de evento</a>{% endif %}</p>
 <div class="cartao estreito">
   <h1>{{ titulo }}</h1>
   <p>{{ texto }}</p>

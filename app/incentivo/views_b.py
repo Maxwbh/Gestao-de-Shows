@@ -66,8 +66,7 @@ def entidade(request, pk=None):
     if request.method == "POST":
         acao = request.POST.get("acao", "")
         if acao in ("inativar", "ativar") and obj:
-            obj.ativo = acao == "ativar"
-            obj.save(update_fields=["ativo", "atualizado_em"])
+            ent.mudar_situacao(obj, acao == "ativar", request.user)
             messages.success(request, f"Entidade “{obj.nome}” {'ativada' if obj.ativo else 'inativada'}.")
             return redirect("incentivo:entidades")
         d = ent.ler(request.POST)

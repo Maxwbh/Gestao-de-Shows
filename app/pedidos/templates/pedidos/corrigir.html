@@ -1,8 +1,8 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load icones %}
 {% block titulo %}Corrigir dados do participante — pedido #{{ pedido.numero }}{% endblock %}
 {% block conteudo %}
 <section class="cartao estreito corrigir-participante">
-  <p class="apoio"><a href="{% url 'pedidos:pedido' pedido.numero %}">← Pedido #{{ pedido.numero }}</a></p>
+  <p class="apoio"><a class="com-icone link-voltar" href="{% url 'pedidos:pedido' pedido.numero %}">{% icone "chevron-left" "icone-16" %}Pedido #{{ pedido.numero }}</a></p>
   <h1>Corrigir dados do participante</h1>
   <p class="apoio">{{ ing.sessao.evento.nome }} · {{ ing.sessao.inicio|date:"d/m/Y H:i" }} · código {{ ing.codigo_curto }}</p>
   {# HU-061: só erro de digitação da mesma pessoa; o QR Code não muda. #}

@@ -1,9 +1,10 @@
-"""Venda do kit na página do evento e Meus kits — K04 (HU-163, HU-164, HU-168)."""
+"""Vitrine de kits, compra e Meus kits — K04 (HU-163, HU-164, HU-197)."""
 from datetime import timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.core import mail
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -36,10 +37,16 @@ class ComKitAVenda(ComKits):
         return Pedido.objects.filter(tipo=Pedido.Tipo.KITS).order_by("-pk").first()
 
 
-class PaginaDoEvento(ComKitAVenda):
+class PaginaDosKits(ComKitAVenda):
+    """O kit é uma venda e o ingresso é outra: a venda de kits fica em /VendaKit, independente do evento
+    (usuário, 30/12/2026)."""
+
     def test_secao_kits_e_pacotes(self):
-        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
-        self.assertContains(r, "Kits e pacotes")
+        self.assertEqual(reverse("venda_kits"), "/VendaKit/")
+        r = self.client.get(reverse("venda_kits"))
+        self.assertContains(r, f'id="kits-{self.e.slug}"')
+        self.assertContains(r, self.e.nome)
+        self.assertContains(r, "Venda de kits")
         self.assertContains(r, "Kit Família")
         self.assertContains(r, "R$ 250,00")
         self.assertContains(r, "2 cupons: 100% para 5 ingressos + 20% para 10 ingressos")
@@ -47,18 +54,58 @@ class PaginaDoEvento(ComKitAVenda):
         self.assertContains(r, "Restam 40 kits")
         self.assertContains(r, "Economia de até R$ 560,00")
         self.assertContains(r, self.comprar_url())
+        self.assertContains(r, "data-carrossel-imagens", count=0)  # cenário com 1 imagem: sem controles
+        self.assertNotContains(r, "ingressos-titulo")  # sem sessões nem quadro de ingressos
+
+    def test_enderecos_antigos_levam_ao_vendakit(self):
+        self.assertRedirects(self.client.get(reverse("pagina_kits", args=[self.e.slug])),
+                             f"/VendaKit/#kits-{self.e.slug}", fetch_redirect_response=False)
+        self.assertRedirects(self.client.get("/vendakit/"), "/VendaKit/", status_code=301)
+        Kit.objects.filter(pk=self.kit.pk).update(pausado=True)
+        self.assertEqual(self.client.get(reverse("pagina_kits", args=[self.e.slug])).status_code, 404)
+
+    def test_evento_so_por_link_entra_pelo_link(self):
+        from eventos.models import Evento
+        Evento.objects.filter(pk=self.e.pk).update(visibilidade=Evento.Visibilidade.PRIVADO)
+        self.assertNotContains(self.client.get("/VendaKit/"), f'id="kits-{self.e.slug}"')
+        self.assertRedirects(self.client.get(reverse("pagina_kits", args=[self.e.slug])),
+                             f"/VendaKit/?evento={self.e.slug}#kits-{self.e.slug}", fetch_redirect_response=False)
+        self.assertContains(self.client.get(f"/VendaKit/?evento={self.e.slug}"), f'id="kits-{self.e.slug}"')
+
+    def test_pagina_do_evento_nao_mostra_kits(self):
+        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        self.assertEqual(r.status_code, 200)
+        self.assertNotContains(r, "Kits e pacotes")
+        self.assertNotContains(r, "Kit Família")
+        self.assertNotContains(r, self.comprar_url())
+        self.assertNotContains(r, "Kits à venda")
+        self.assertNotContains(r, reverse("pagina_kits", args=[self.e.slug]))
+        self.assertNotContains(r, "/VendaKit/#kits-")
+
+    def test_duas_vitrines_independentes(self):
+        """Usuário, 30/12/2026: "São 2 vitrines independentes: Kits e Eventos (Ingressos)"."""
+        vitrine = self.client.get("/").content.decode()
+        self.assertIn(f'href="{reverse("pagina_evento", args=[self.e.slug])}"', vitrine)
+        self.assertNotIn("#kits-", vitrine)
+        self.assertNotIn("Ver kits", vitrine)
+        self.assertIn('href="/VendaKit/">', vitrine)  # o topo leva à vitrine de kits
+        kits = self.client.get("/VendaKit/").content.decode()
+        self.assertIn(f'id="kits-{self.e.slug}"', kits)
+        self.assertIn('aria-current="page" href="/VendaKit/"', kits)
 
     def test_esgotado_e_pausado(self):
         Kit.objects.filter(pk=self.kit.pk).update(ocupados=40)
-        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        r = self.client.get(reverse("venda_kits"))
         self.assertContains(r, "Esgotado")
         self.assertNotContains(r, self.comprar_url())
         Kit.objects.filter(pk=self.kit.pk).update(pausado=True)
-        self.assertNotContains(self.client.get(reverse("pagina_evento", args=[self.e.slug])), "Kits e pacotes")
+        r = self.client.get(reverse("venda_kits"))
+        self.assertNotContains(r, f'id="kits-{self.e.slug}"')
+        self.assertContains(r, "Nenhum kit à venda agora.")
 
     def test_venda_de_kits_fechada(self):
         JanelaVenda.objects.filter(evento=self.e, tipo=JanelaVenda.Tipo.KITS).update(estado_manual=JanelaVenda.Manual.FECHADA)
-        r = self.client.get(reverse("pagina_evento", args=[self.e.slug]))
+        r = self.client.get(reverse("venda_kits"))
         self.assertContains(r, "Venda de kits do evento fechada")
         self.assertNotContains(r, self.comprar_url())
 
@@ -76,10 +123,12 @@ class Comprar(ComKitAVenda):
         r = self.client.get(self.comprar_url())
         self.assertContains(r, "Comprar Kit Família")
         self.assertContains(r, "Você recebe cupons, não ingressos.")
+        self.assertNotContains(r, "← Venda de kits")  # chevron-left e ícones minus/plus do padrão (30/12/2026)
+        self.assertContains(r, 'aria-label="Menos um kit"')
         self.assertContains(r, "Li e aceito as regras do kit:")
         self.assertContains(r, "CPF ***.***.")
         r = self.client.post(self.comprar_url(), {"quantidade": "1", "acao": "mais"})
-        self.assertContains(r, "2 kits = 4 cupons")
+        self.assertContains(r, "Você recebe 4 cupons (2 por kit)")
         self.assertContains(r, "R$ 500,00")
 
     def test_sem_aceite_nao_reserva(self):
@@ -143,6 +192,7 @@ class Pagar(ComKitAVenda):
         self.assertEqual((r.status_code, r["HX-Redirect"]), (204, url))
         tela = self.client.get(url)
         self.assertContains(tela, f"Kit pago! Pedido #{pedido.numero}")
+        self.assertContains(tela, 'class="com-icone situacao-ok"')  # situação do cupom com ícone, igual a Meus kits
         self.assertContains(tela, "Ver meus cupons")
         cupons = Cupom.objects.filter(kit_vendido__pedido=pedido)
         self.assertEqual(cupons.count(), 4)
@@ -159,6 +209,33 @@ class Pagar(ComKitAVenda):
         self.assertContains(meus, "Usar cupom")
         self.assertContains(meus, f"?cupom={cupons.first().codigo}")
 
+    def test_emails_do_kit_dizem_o_que_foi_pago_e_trazem_cada_cupom(self):
+        pedido = self.reservar()
+        url = reverse("pedidos:kit_pedido", args=[pedido.numero])
+        mail.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(url, {"acao": "pix"})
+        falta = mail.outbox[-1]
+        self.assertEqual(falta.subject, f"Pagamento pendente · {self.kit.nome} · #{pedido.numero}")
+        self.assertIn(f"- {self.kit.nome} · {self.e.nome}", falta.body)
+        self.assertIn("Total do pedido: R$ 250,00", falta.body)
+        self.assertIn("o kit volta à venda", falta.body)
+        self.assertNotIn("lugares", falta.body)  # kit não reserva lugar
+        cobranca = Cobranca.objects.get(pedido=pedido)
+        mail.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            processar_aviso("ev-k2", cobranca.id_externo, cobranca.valor_cobrado, {}, timezone.now())
+        corpo = mail.outbox[0].body
+        self.assertIn(f"Recebemos R$ 250,00 pelo {self.kit.nome} ({self.e.nome}).", corpo)
+        self.assertNotIn("Usar cupom", corpo)  # venda de ingressos ainda fechada
+        for c in Cupom.objects.filter(kit_vendido__pedido=pedido):
+            self.assertIn(f"- {c.codigo}: ", corpo)
+        self.assertIn(f"Ver saldo em Meus kits: {settings.SITE_URL}{reverse('pedidos:meus_kits')}", corpo)
+        # Meus kits no celular: cada célula com o próprio rótulo, para virar cartão.
+        meus = self.client.get(reverse("pedidos:meus_kits"))
+        self.assertContains(meus, 'data-rotulo="Usos"')
+        self.assertContains(meus, 'class="cupom-acao"')
+
     def test_pix_vencido_devolve_o_kit(self):
         pedido = self.reservar()
         url = reverse("pedidos:kit_pedido", args=[pedido.numero])
@@ -166,6 +243,7 @@ class Pagar(ComKitAVenda):
         Pedido.objects.filter(pk=pedido.pk).update(pagamento_expira_em=timezone.now() - timedelta(seconds=1))
         r = self.client.get(url)
         self.assertContains(r, "O prazo do kit terminou")
+        self.assertContains(r, "Comprar de novo")
         self.assertContains(r, "Comprar de novo")
         self.kit.refresh_from_db()
         self.assertEqual(self.kit.ocupados, 0)
@@ -188,7 +266,27 @@ class Pagar(ComKitAVenda):
 
     def test_meus_kits_vazio_e_kit_emitido(self):
         self.client.force_login(self.maria)
-        self.assertContains(self.client.get(reverse("pedidos:meus_kits")), "Você ainda não tem kits.")
+        vazio = self.client.get(reverse("pedidos:meus_kits"))
+        self.assertContains(vazio, "Você ainda não tem kits.")
+        self.assertContains(vazio, f'href="{reverse("venda_kits")}">Ver kits à venda')  # não mais "Kits e pacotes" do evento
         from kits import servicos as sv
         sv.emitir_sem_cobranca(self.kit, self.maria, self.adm, timezone.now())
         self.assertContains(self.client.get(reverse("pedidos:meus_kits")), "Emitido sem cobrança")
+
+
+class TextosDaCompra(SimpleTestCase):
+    """Avaliação com 100 contas (30/12/2026): sem a conta repetida e com a frase do uso inteira."""
+
+    def test_uso_com_venda_aberta_le_como_frase(self):
+        from unittest import mock
+
+        from kits import compra
+        with mock.patch.object(compra.sv, "venda_ingressos_aberta", return_value=True):
+            self.assertEqual(compra.uso_dos_cupons(None, None), "até o fim das vendas (a venda de ingressos já está aberta).")
+
+    def test_tela_sem_conta_repetida(self):
+        from pathlib import Path
+
+        html = (Path(settings.BASE_DIR) / "kits/templates/kits/comprar.html").read_text(encoding="utf-8")
+        self.assertNotIn("kit{{ quantidade|pluralize }} =", html)
+        self.assertIn("{% if quantidade > 1 %} ({{ c.n_cupons }} por kit){% endif %}", html)

@@ -35,7 +35,7 @@ Objetivo: um produtor consegue publicar um show, vender ingressos online e fazer
 | EP11 Relatórios | [HU-100](historias/EP11-relatorios-e-paineis/HU-100-painel-do-evento.md), [HU-101](historias/EP11-relatorios-e-paineis/HU-101-lista-de-participantes.md) |
 | EP12 Admin/LGPD | [HU-112](historias/EP12-administracao-do-sistema-e-lgpd/HU-112-regras-de-venda.md), [HU-113](historias/EP12-administracao-do-sistema-e-lgpd/HU-113-trilha-de-auditoria.md), [HU-114](historias/EP12-administracao-do-sistema-e-lgpd/HU-114-gestao-de-consentimentos.md) |
 | EP13 Confirmação, emissão e entrega | [HU-120](historias/EP13-confirmacao-emissao-e-entrega/HU-120-confirmar-pedido-gratuito.md), [HU-121](historias/EP13-confirmacao-emissao-e-entrega/HU-121-confirmar-pagamentos-de-forma-consistente.md), [HU-122](historias/EP13-confirmacao-emissao-e-entrega/HU-122-recuperar-falhas-de-emissao-e-entrega.md) |
-| EP14 Kits de ingressos | [HU-160](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md), [HU-161](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-161-regras-de-desconto-e-validade-por-item.md), [HU-162](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md), [HU-163](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md), [HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md), [HU-167](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-167-painel-de-kits.md), [HU-168](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-168-kits-na-pagina-do-evento.md), [HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md), [HU-182](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-182-caixa-antecipado-dos-kits.md), [HU-183](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md) |
+| EP14 Kits de ingressos | [HU-160](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-160-cadastrar-kit.md), [HU-161](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-161-regras-de-desconto-e-validade-por-item.md), [HU-162](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-162-desconto-a-definir.md), [HU-163](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-163-vender-ou-emitir-o-kit.md), [HU-164](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-164-cupons-do-kit.md), [HU-165](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-165-aplicar-cupons-de-kit-na-compra.md), [HU-167](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-167-painel-de-kits.md), [HU-197](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-197-vitrine-de-kits.md), [HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md), [HU-182](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-182-caixa-antecipado-dos-kits.md), [HU-183](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-183-regerar-cupom-de-kit-vazado.md) |
 | EP15 Cadastros da administração | [HU-171](historias/EP15-cadastros-da-administracao/HU-171-tipos-de-entrada-e-regras-de-meia-entrada.md), [HU-172](historias/EP15-cadastros-da-administracao/HU-172-politicas-e-textos-legais.md), [HU-173](historias/EP15-cadastros-da-administracao/HU-173-modelos-de-e-mail.md), [HU-175](historias/EP15-cadastros-da-administracao/HU-175-clientes-e-pedidos.md), [HU-176](historias/EP15-cadastros-da-administracao/HU-176-equipe-da-portaria-por-evento.md), [HU-177](historias/EP15-cadastros-da-administracao/HU-177-regras-gerais-dos-cadastros.md), [HU-180](historias/EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) |
 
 **Primeira entrega de ponta a ponta:** criar um show pelo assistente ([HU-140](historias/EP02-gestao-de-eventos/HU-140-assistente-de-criacao-em-etapas.md)), configurar o ingresso (Inteira e, se o evento tiver, Meia) ([HU-144](historias/EP02-gestao-de-eventos/HU-144-criacao-rapida-de-ingressos.md)), criar um cupom na revisão ([HU-130](historias/EP10-marketing-e-comunicacao/HU-130-criacao-rapida-de-cupom.md)), publicar e abrir a venda de ingressos ([HU-181](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-181-abrir-e-fechar-a-venda-de-kits.md)). Pelo link do evento, aplicar o cupom no checkout ([HU-052](historias/EP06-carrinho-checkout-e-pagamento/HU-052-aplicar-cupom.md)), confirmar pedido gratuito ou pagamento Pix, emitir o QR Code e validar a entrada. Testar disputa pela última unidade, confirmação repetida e reprocessamento de entrega antes do piloto.
@@ -67,6 +67,53 @@ Decisão do usuário (21/12/2026): o que não é essencial para o funcionamento 
 
 - ~~**Incentivo à cultura**~~ Feito em 21/12/2026 ([HU-190](historias/EP16-incentivo-a-cultura/HU-190-regras-de-incentivo.md) a [HU-196](historias/EP16-incentivo-a-cultura/HU-196-acoes-formativas-e-lista-de-presenca.md); [pesquisa](incentivo-a-cultura.md)): regras de cada lei como configuração, já com a Lei Rouanet, evento incentivado, plano por cotas, cortesias para entidades, borderô por sessão, relatório de democratização e ações formativas.
 - **Anonimização dos dados pessoais** (usuário, 09/12/2026; faz parte da LGPD, na versão futura): "Excluir minha conta" e a anonimização de nome, e-mail, celular e CPF ([HU-066](historias/EP07-area-do-participante/HU-066-exportar-excluir-meus-dados.md)). No MVP, o comprador baixa os dados; pedidos de exclusão são registrados na [HU-180](historias/EP15-cadastros-da-administracao/HU-180-acompanhar-solicitacoes-de-privacidade.md) e tratados fora do sistema.
+
+## Carrosséis: avaliação e recomendação (30/12/2026)
+
+Pedido do usuário: identificar o que fica melhor para os dois carrosséis do sistema. Só avaliação, sem mudança no código. Referências consideradas: biblioteca própria (o que já existe), CSS nativo com JavaScript leve, bibliotecas de carrossel em JavaScript puro e os sites avaliados na mesma data (transitions.dev tem um padrão `carousel`, sem licença declarada para as peças gratuitas; React Bits exige React, que o sistema não usa).
+
+### 1. Imagens do evento na página pública ([HU-145](historias/EP02-gestao-de-eventos/HU-145-imagens-do-evento-e-capa.md))
+
+Como está: trilho com `scroll-snap` em CSS, uma imagem por vez em 2:1, setas e pontos feitos com links `#foto-N`, sem JavaScript.
+
+| Ponto | Situação hoje |
+|---|---|
+| Funciona sem JavaScript e desliza no celular | Sim |
+| Setas e pontos | Links `#foto-N`: o navegador rola a página até a imagem e cada clique entra no histórico (o Voltar passa pelas fotos) |
+| Ponto da imagem atual | Não marcado: todos os pontos têm a mesma cor |
+| Teclado (← →) | Só pelo Tab nas setas |
+| Carregamento | Todas as imagens carregam de uma vez, mesmo as que não aparecem |
+| Troca automática (opcional na HU-145) | Não existe |
+
+| Opção | Avaliação |
+|---|---|
+| A. Manter como está | Simples, mas com os problemas acima |
+| **B. Manter o `scroll-snap` e somar JavaScript leve (recomendada)** | Setas e pontos viram botões que deslizam o trilho, sem mexer na URL nem no histórico; o ponto atual fica marcado (`aria-current`); ← → no carrossel; `loading="lazy"` a partir da 2ª imagem; sem JavaScript, continua como hoje. Segue o padrão das microinterações (CSS e JS próprios, "reduzir movimento") |
+| C. Biblioteca de carrossel em JavaScript puro | Resolve tudo, mas soma uma dependência para no máximo 10 imagens; não compensa |
+| D. React Bits ou peças do transitions.dev | Fora: exigem React ou não têm licença declarada; servem só de referência visual |
+
+Troca automática: **não recomendada**. Atrapalha quem lê, exige botão de pausa (acessibilidade) e, na página de compra, tira a atenção do botão de ingressos. Se for pedida, só com pausa visível e desligada para "reduzir movimento".
+
+### 2. Participantes por evento ([HU-059](historias/EP06-carrinho-checkout-e-pagamento/HU-059-compra-para-varias-pessoas.md))
+
+Como está: com 2 ou mais eventos no pedido, mostra um evento por vez (setas, pontos, teclado, deslizar no cartão do evento), "Evento 1 de 2" e "3/5 preenchidos"; sem JavaScript, os eventos ficam um abaixo do outro.
+
+| Opção | Avaliação |
+|---|---|
+| A. Manter o carrossel | Já funciona e tem progresso; mas os pontos não dizem o nome do evento nem quantos faltam em cada um, e esconder um formulário atrás de deslizar é pouco evidente |
+| **B. Trocar os pontos por abas com o nome do evento e o progresso (recomendada)** | Mesmo comportamento (um evento por vez, setas, deslizar), mas cada aba mostra o nome curto e "2/3" ou ✓; quem preenche vê na hora qual evento falta. Sem JavaScript, igual a hoje |
+| C. Um abaixo do outro, com seções recolhíveis | Bom para 2 eventos; com 3 ou mais, a página fica longa no celular |
+| D. Etapas (evento 1 → evento 2 → pagamento) | Mais clara para muitos eventos, mas soma telas e envios; não compensa para o porte atual (2 eventos) |
+
+Também para os dois: uma transição curta ao trocar (deslizar 150–250 ms, só `transform` e `opacity`), já coberta pela proteção de "reduzir movimento".
+
+**Situação:** aprovado e implementado em 30/12/2026 (opção B nos dois). No celular, as setas dos participantes saem e as abas dividem a largura.
+
+**Revisão do usuário (30/12/2026):** o carrossel serve para promover o evento, deve mostrar todas as imagens e a página deve ser mais atual. Decisões: destaque grande com miniaturas de todas as imagens; troca automática **com pausa** (substitui o "não recomendada" acima), parada com o mouse em cima, com o foco ou com a aba escondida, e desligada para "reduzir movimento"; tela cheia ao clicar; página do evento inteira com visual novo. Referência escolhida entre os sites avaliados: o Carousel do transitions.dev (deslize com curva suave, arraste, item ativo destacado), reescrito no sistema porque não declara licença; o React Bits ficou de fora por exigir React.
+
+**Kit e evento em páginas separadas (usuário, 30/12/2026):** "KIT é uma venda. Evento é outra. Os dois não existem na mesma página." A venda de kits tem página própria (`/e/<evento>/kits/`) e cartão próprio na vitrine; a página do evento não menciona kits; sem data e local, o evento não tem página e o link leva à venda dos kits.
+
+**Venda de kits em `/VendaKit` (usuário, 30/12/2026):** endereço independente do evento, numa página com todos os kits à venda; cada evento é um bloco com as suas imagens, data e local (a página continua dizendo de qual evento são os cupons). `/e/<evento>/kits/` redireciona para o bloco do evento; evento só por link entra com `?evento=<endereço>`. Depois, "a página de venda de kit está poluída de informações": ficaram à vista só nome, preço, economia, cupons, situação e `Comprar kit`; "Como funciona?" e os "Detalhes" de cada kit (uso dos cupons, reserva de lugar, descrição) ficam recolhidos; galeria mais baixa e contato numa linha. Por fim, "são 2 vitrines independentes: Kits e Eventos (Ingressos)": `/` só com eventos, `/VendaKit/` só com kits, `Eventos` e `Kits` no topo; a HU-168 deixou de existir ("não existe venda de kit no evento") e os critérios ainda válidos foram para a [HU-197](historias/EP14-kits-de-ingressos-e-cupons-de-kit/HU-197-vitrine-de-kits.md).
 
 ## Decisões em aberto
 

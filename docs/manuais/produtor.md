@@ -22,7 +22,7 @@ O Produtor monta os eventos, abre e fecha as vendas, cuida de kits, cupons, cort
 
 ## 1. Entrar
 
-Entre em `/entrar/`. Você cai em **Meus eventos**, com os eventos que o seu acesso permite ver. O rascunho mostra a etapa em que parou (`Continuar rascunho`); o publicado abre o painel do evento.
+Entre em `/entrar/`. Você cai em **Meus eventos**, com os eventos que o seu acesso permite ver. O rascunho mostra a etapa em que parou (`Continuar rascunho`); o publicado abre o painel do evento. O nome no canto superior direito abre o menu da conta: **Minhas funções** (o que você pode fazer e em quais espetáculos), **Trocar área** (quando você atua em mais de uma), **Perfil e segurança** (seu nome e sua senha) e **Sair**. Nas telas de um evento, o alto do menu lateral mostra o **Evento atual**. No assistente de criação, `‹ Voltar a eventos` leva de volta à lista.
 
 ![Meus eventos do Produtor](../imagens/manuais/MAN-02-produtor-inicio.png)
 
@@ -74,8 +74,10 @@ flowchart TD
 
 Escolha um modelo: Gratuito, Inteira + Meia, Só inteira ou Em branco. Exemplo da Mostra: Inteira R$ 50,00 e Meia R$ 25,00.
 
-- Em `Mais opções`: descrição, meia por percentual ou valor, tipos de meia aceitos, máximo de meias por sessão, limite por pedido, período de vendas e visibilidade.
+- A tela mostra o resultado enquanto você preenche: preço 0,00 ganha o selo **Gratuito**, e com meia-entrada ligada aparece o preço da meia (ex.: "Meia R$ 25,00").
+- Em `Mais opções`: descrição, meia por percentual ou valor, tipos de meia aceitos, máximo de meias por sessão, limite por pedido, período de vendas e visibilidade. As datas de venda só aparecem com **Datas próprias**, e o código de acesso só com **Oculto**.
 - **Oculto (só com código ou link)**: o ingresso só aparece para quem tem o código. Exemplo: "Pré-venda famílias de alunos", código `ALUNOS2026`.
+- Dúvida sobre um campo? Use o **ⓘ** ao lado do nome.
 
 ![Etapa Ingresso](../imagens/manuais/PRODUTOR-07-ingresso.png)
 
@@ -107,7 +109,7 @@ Publicado, a tela traz o link do evento e o botão de compartilhar no WhatsApp.
 
 ## 5. Painel do evento
 
-O painel tem as abas **Visão geral**, **Sessões e ingressos**, **Kits e cupons**, **Participantes**, **Portaria**, **Borderô** e **Incentivo**, com o seletor de sessão no topo. Atualiza a cada minuto.
+O painel tem as abas **Visão geral**, **Sessões e ingressos**, **Kits e cupons**, **Participantes**, **Equipe e entradas**, **Borderô** e **Incentivo**, com o seletor de sessão no topo. Atualiza a cada minuto. No celular, as abas ficam em **Seções do evento**, que mostra a seção atual e abre a lista. **Mais ações** separa Configurar, Divulgar e reutilizar e Alterar programação; Cancelar evento fica à parte.
 
 ![Painel do evento](../imagens/manuais/PRODUTOR-43-painel-do-evento.png)
 
@@ -134,8 +136,8 @@ flowchart LR
   E --> F[Cliente usa o cupom na compra]
 ```
 
-1. Aba **Kits e cupons › + Novo kit**: 1. Dados do kit → 2. Cupons → 3. Validade. `Usar o modelo Expressar` preenche o exemplo.
-2. `Revisar e salvar` mostra a revisão antes de `Salvar kit`.
+1. Aba **Kits e cupons › + Novo kit**: 1. Dados do kit → 2. Cupons → 3. Validade. O selo **Público** marca a descrição, que aparece na página do evento. Em cada cupom: **Quantidade** (quantos ingressos ele desconta; 0 ou vazio = ilimitado), **Tipo de desconto** (Percentual, Valor ou A definir) e o desconto, que some no "a definir"; a lixeira remove o cupom. O **Desconto máximo por kit** mostra a conta de cada cupom (por exemplo, "Cupom 1: 100% de R$ 50,00 × 5 = R$ 250,00"); com um cupom a definir ou ilimitado não há valor máximo, e o resumo diz qual cupom impede a conta ("Não dá para calcular: Cupom 2 sem desconto definido"). As datas da venda e do uso só aparecem com **Datas próprias** e **Definir início e/ou fim**. A venda do kit vai no máximo até a última sessão do evento. O **Resumo do kit** ao lado e o valor pago por uso de cada cupom mudam enquanto você digita; nada é gravado até Salvar kit.
+2. `Revisar kit` mostra a revisão antes de `Salvar kit`; nada é gravado antes. No celular, o preço e `Revisar kit` ficam numa barra no pé da tela.
 3. Com desconto **a definir**, a venda de ingressos não abre até você clicar em `Resolver pendência` e escolher o percentual. Os titulares recebem um e-mail.
 
 ![Novo kit](../imagens/manuais/PRODUTOR-53-kit-formulario.png)
@@ -148,7 +150,7 @@ Outras ações em `Mais ações`: Pausar, Retomar, Duplicar e **Emitir sem cobra
 
 ![Regerar cupom](../imagens/manuais/PRODUTOR-110-regerar-cupom.png)
 
-> Com vendas, só o nome do kit muda.
+> Com vendas, só o nome do kit muda: o resto aparece como consulta, no resumo ao lado.
 
 ## 7. Cupons de desconto
 
@@ -161,7 +163,9 @@ Outras ações em `Mais ações`: Pausar, Retomar, Duplicar e **Emitir sem cobra
 | R$ por pedido | FAMILIA30: R$ 30,00 por pedido a partir de 3 ingressos |
 | Ingresso gratuito | 100% |
 
-Em `Mais opções`: validade, limite total, usos por CPF, mínimo e máximo de ingressos, tipos de ingresso e até 3 faixas ("100% nos 2 primeiros usos, depois 20%").
+O campo do desconto mostra a unidade do tipo escolhido, por exemplo **Desconto (R$ por pedido)**, e some no Ingresso gratuito.
+
+Em `Mais opções`: **Validade**, **Limites** (total, por CPF, mínimo e máximo no pedido) e os tipos de ingresso. As faixas ("100% nos 2 primeiros usos, depois 20%", até 3) ficam em **Faixas de desconto**, que abre quando você clica.
 
 ![Novo cupom](../imagens/manuais/PRODUTOR-69-cupom-novo.png)
 
@@ -179,7 +183,7 @@ Aba **Kits e cupons › Cortesias**: com o nome e o e-mail do convidado, `Emitir
 
 ## 9. Participantes
 
-Aba **Participantes**: um por ingresso, com situação (Pago, Aguardando, Cancelado, Presente) e origem (Venda, Kit, Cortesia). Busque por nome, e-mail, CPF ou pedido. `Reenviar` manda o ingresso de novo; `Exportar CSV` abre no Excel.
+Aba **Participantes**: um por ingresso, com situação (Pago, Aguardando, Cancelado, Presente) e origem (Venda, Kit, Cortesia). Busque por nome, e-mail, CPF ou pedido. `Reenviar` manda o ingresso de novo; `Exportar CSV` abre no Excel; o botão diz quantos participantes vão no arquivo e se é uma sessão só ou todas, com ou sem filtros. No seletor de sessão, **em reserva** conta os lugares presos em carrinho ou Pix ainda não pago.
 
 ![Participantes](../imagens/manuais/PRODUTOR-44-participantes.png)
 
@@ -187,7 +191,7 @@ Para corrigir o nome de um participante ou reenviar cupons, use `Cadastros › C
 
 ## 10. Portaria do evento
 
-Aba **Portaria**:
+Aba **Equipe e entradas**. No alto, **Operar portaria** abre a tela de check-in neste aparelho:
 
 1. Adicione as pessoas com perfil **Portaria** (e, se quiser, o portão). O acesso vale até 24 h depois da última sessão.
 2. No dia, acompanhe a entrada por sessão (válidos, presentes, faltam) e as ocorrências.
@@ -202,9 +206,9 @@ Você também pode fazer o check-in (menu **Portaria**) e vender na porta (menu 
 
 ## 11. E-mails
 
-- `Cadastros › Modelos de e-mail`: edite os textos com as variáveis (`{nome}`, `{evento}`, `{sessao}`…), `Pré-visualizar` e `Enviar teste para mim`. `Restaurar texto padrão` desfaz.
+- `Cadastros › Modelos de e-mail`: edite os textos com as variáveis (`{nome}`, `{evento}`, `{sessao}`…), `Pré-visualizar` e `Enviar teste para mim`. `Restaurar texto padrão` desfaz, depois de confirmar. Variável errada aparece com o lugar (assunto ou linha do texto).
 - `Log de envios`, na tela de Modelos de e-mail: cada envio por destinatário, com a situação.
-- No evento, `Mais ações › E-mails automáticos`: lembretes X dias ou horas antes da sessão, após a compra ou depois do fim.
+- No evento, `Configurar evento › E-mails automáticos`: lembretes X dias ou horas antes da sessão, após a compra ou depois do fim.
 
 ![Editar modelo de e-mail](../imagens/manuais/PRODUTOR-101-editar-modelo-de-email.png)
 
@@ -212,7 +216,7 @@ Você também pode fazer o check-in (menu **Portaria**) e vender na porta (menu 
 
 ## 12. Adiar, cancelar e encerrar
 
-`Mais ações › Status e histórico` mostra o status e as mudanças permitidas (Encerrar vendas, Reabrir vendas, Marcar como realizado). O sistema marca como Realizado 12 h depois da última sessão.
+`Configurar evento › Status e histórico` mostra o status e as mudanças permitidas (Encerrar vendas, Reabrir vendas, Marcar como realizado). O sistema marca como Realizado 12 h depois da última sessão.
 
 - **Adiar**: nova data por sessão, motivo e prazo de reembolso (15, 30 ou 60 dias). Todos são avisados por e-mail e os ingressos continuam valendo.
 - **Cancelar**: digite o nome do evento para confirmar. As vendas fecham, os pagos são reembolsados (Pix na hora; cartão na fila do Financeiro) e todos recebem o e-mail.

@@ -182,5 +182,16 @@ class CarteiraDigital(LinhaUnica):
 
     @property
     def apple_pronta(self):
-        return bool(self.apple_pass_type_id and self.apple_team_id and self.apple_certificado and self.apple_chave_privada
-                    and self.apple_wwdr)
+        """Completa e com o certificado do Pass Type ID dentro da validade (vencido, o botão some)."""
+        completa = bool(self.apple_pass_type_id and self.apple_team_id and self.apple_certificado and self.apple_chave_privada
+                        and self.apple_wwdr)
+        return completa and not self.apple_vencida
+
+    @property
+    def apple_vencida(self):
+        from django.utils import timezone
+
+        from .carteira import _certificado
+
+        cert = _certificado(self.apple_certificado) if self.apple_certificado else None
+        return bool(cert and cert.not_valid_after_utc < timezone.now())

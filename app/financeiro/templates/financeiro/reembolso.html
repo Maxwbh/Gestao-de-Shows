@@ -1,7 +1,7 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Reembolso do pedido #{{ r.pedido.numero }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p class="apoio"><a href="{% url 'financeiro:reembolsos' %}">← Reembolsos</a></p>
+<p class="apoio"><a class="com-icone link-voltar" href="{% url 'financeiro:reembolsos' %}">{% icone "chevron-left" "icone-16" %}Reembolsos</a></p>
 <div class="cabecalho">
   <h1>Reembolso · pedido #{{ r.pedido.numero }}</h1>
   {% include "financeiro/_selo.html" %}
@@ -35,14 +35,14 @@
 {% if r.erro and r.situacao != "concluido" %}<p class="aviso aviso-error" role="alert">{{ r.erro }}</p>{% endif %}
 {% if r.situacao == "recusado" %}<p class="aviso">Recusado por {{ r.decidido_por.nome }} em {{ r.decidido_em|date:"d/m/Y H:i" }}. Motivo enviado ao comprador: {{ r.motivo_recusa }}</p>{% endif %}
 {% if r.situacao == "concluido" %}<p class="aviso aviso-success">Concluído em {{ r.concluido_em|date:"d/m/Y H:i" }}.{% if r.id_externo %} Devolução do Pix {{ r.id_externo }}.{% endif %}{% if r.comprovante %} <a href="{% url 'financeiro:comprovante' r.pk %}">Baixar comprovante</a>{% endif %}</p>{% endif %}
-{% if r.situacao == "processando" %}<p class="aviso">Devolução do Pix {{ r.id_externo|default:"" }} pedida à Cobranca-API. A situação é consultada sozinha a cada poucos minutos.</p>{% endif %}
+{% if r.situacao == "processando" %}<p class="aviso">Devolução do Pix {{ r.id_externo|default:"" }} pedida ao banco. A situação é consultada sozinha a cada poucos minutos.</p>{% endif %}
 
 {% if decide %}
   {% if r.situacao == "solicitado" %}
   <div class="decisao-reembolso">
     <section class="cartao-secao">
       <h2>Aprovar</h2>
-      <p class="apoio">Devolve R$ {{ r.valor|floatformat:"2g" }} {% if linha.meio == "Pix" %}no Pix, pela Cobranca-API{% elif linha.meio == "Pix Automático" %}— Pix Automático: fica "Fazer no banco"{% else %}— cartão: fica "Fazer no banco"{% endif %}.</p>
+      <p class="apoio">Devolve R$ {{ r.valor|floatformat:"2g" }} {% if linha.meio == "Pix" %}no Pix, direto pelo banco{% elif linha.meio == "Pix Automático" %}— Pix Automático: fica "Fazer no banco"{% else %}— cartão: fica "Fazer no banco"{% endif %}.</p>
       <form method="post">{% csrf_token %}<button class="botao" name="acao" value="aprovar">Aprovar reembolso</button></form>
     </section>
     <section class="cartao-secao" id="recusar">

@@ -1,14 +1,14 @@
 """Tela de check-in (P01–P04, HU-070, HU-071, HU-074, HU-176)."""
 from datetime import timedelta
 
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from contas.models import Perfil
+from contas.models import AcessoEspetaculo, Perfil
 from eventos.models import Sessao
 from pedidos.emissao import token_qr
-from pedidos.models import Ingresso
+from pedidos.models import Ingresso, ItemPedido
 from portaria import checkin as ck
 from portaria.models import AcessoPortaria, Entrada, Leitor, Ocorrencia, Origem
 from tests.test_eventos import membro
@@ -29,6 +29,8 @@ class ComIngressos(ComEquipe):
         self.inteira1, self.inteira2, self.meia1 = self.ingressos
         self.outra = Sessao.objects.create(evento_local=self.sessao.evento_local, inicio=self.sessao.inicio + timedelta(days=1))
         AcessoPortaria.objects.create(evento=self.e, usuario=self.eva, valido_ate=self.sessao.inicio + timedelta(days=2))
+        # Portaria só no espetáculo liberado (A1)
+        AcessoEspetaculo.objects.create(membro=self.eva.membro_equipe, evento=self.e, perfil=Perfil.PORTARIA)
 
     def entrar(self, usuario=None, sessao=None):
         self.client.force_login(usuario or self.eva)
@@ -213,3 +215,32 @@ class Concorrencia(TestCase):
 
     def test_unico_por_ingresso(self):
         self.assertTrue(Entrada._meta.get_field("ingresso").one_to_one)
+
+
+class LeituraSimultanea(TransactionTestCase):
+    """Plano de UX, E3: dois aparelhos leem o mesmo QR ao mesmo tempo, em duas conexões reais ao PostgreSQL.
+
+    O primeiro grava a entrada e segura a transação; o segundo fica esperando o índice único e,
+    quando o primeiro confirma, recebe "Já utilizado". Fica uma entrada só.
+    """
+
+    def test_dois_aparelhos_mesmo_ingresso(self):
+        from tests.test_pagamento import Cenario, em_paralelo
+
+        cenario = Cenario()
+        cenario.assertTrue = self.assertTrue
+        cenario.montar()
+        item = ItemPedido.objects.get(pedido=cenario.pedido_)
+        ingresso = Ingresso.objects.create(item=item, sessao=cenario.sessao, codigo_curto="SIM001", qr_token=token_qr("SIM001"),
+                                           participante_nome="Maria", participante_email="maria@email.test",
+                                           situacao=Ingresso.Situacao.DISPONIVEL)
+        a = Leitor.objects.create(evento=cenario.evento, nome="Portão A", identificador_aparelho="aparelho-a")
+        b = Leitor.objects.create(evento=cenario.evento, nome="Portão B", identificador_aparelho="aparelho-b")
+
+        def ler(leitor, chave):
+            return ck.ler(cenario.sessao, leitor, cenario.adm, Ingresso.objects.get(pk=ingresso.pk), Origem.QR, chave).titulo
+
+        r = em_paralelo(lambda: ler(a, "chave-a"), lambda: ler(b, "chave-b"))
+        self.assertTrue(r["segundo_esperou"])
+        self.assertEqual((r["primeiro"], r["segundo"]), ("Entrada liberada", "Já utilizado"))
+        self.assertEqual(Entrada.objects.filter(ingresso=ingresso).count(), 1)

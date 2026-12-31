@@ -18,11 +18,13 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.core.validators import validate_email
 from django.db import transaction
+from django.urls import reverse
 from django.utils import timezone
 
 from cadastros.models import Local, TextoLegal, VersaoTextoLegal
 from configuracoes.models import Produtora
-from contas.models import MembroEquipe, Perfil, Usuario
+from contas.models import AcessoEspetaculo, MembroEquipe, Perfil, Usuario
+from contas.permissoes import OPERACIONAIS
 from cupons import rapido
 from eventos import imagens, publicacao
 from eventos import servicos as ev
@@ -67,6 +69,11 @@ class Command(BaseCommand):
         with transaction.atomic():
             senhas, admin = self.equipe(emails)
             festival = criar_base(admin)
+            # Portaria e Bilheteria só atuam nos espetáculos vinculados (A1); os outros perfis, em todos.
+            for chave in ("portaria", "bilheteria"):
+                for m in MembroEquipe.objects.filter(usuario__email__iexact=emails[chave], perfis__overlap=list(OPERACIONAIS)):
+                    for perfil in [p for p in m.perfis if Perfil(p) in OPERACIONAIS]:
+                        AcessoEspetaculo.objects.get_or_create(membro=m, evento=festival, perfil=perfil)
         self.relatorio(emails, senhas, festival)
 
     def equipe(self, emails):
@@ -78,7 +85,7 @@ class Command(BaseCommand):
                 usuario = Usuario.objects.create_user(emails[chave], senhas[chave], nome=f"{rotulo} (homologação)",
                                                       email_confirmado_em=timezone.now())
             if not usuario.is_superuser:
-                MembroEquipe.objects.update_or_create(usuario=usuario, defaults={"perfil": perfil,
+                MembroEquipe.objects.update_or_create(usuario=usuario, defaults={"perfis": [perfil],
                                                                                  "situacao": MembroEquipe.Situacao.ATIVO})
             if chave == "admin":
                 admin = usuario
@@ -91,7 +98,7 @@ class Command(BaseCommand):
         for chave, _, rotulo in PERFIS:
             out(f"  {rotulo:<14} {emails[chave]:<40} {senhas.get(chave, '(já existia: senha mantida)')}")
         sessoes = ", ".join(timezone.localtime(s.inicio).strftime("%d/%m/%Y %H:%M") for s in publicacao._sessoes(festival))
-        out(f"\nFestival: {settings.SITE_URL}/eventos/{festival.slug}/ · sessões {sessoes}")
+        out(f"\nFestival: {settings.SITE_URL}{reverse('pagina_evento', args=[festival.slug])} · sessões {sessoes}")
         out("Ingresso oculto: código ALUNOS2026 · cupom de lançamento: EXPR10-K7P2 · kit: Kit Expressar")
         out("\nFalta: Conta de recebimento no sandbox e Testar conexão (caso B3). As vendas abrem depois disso.")
 

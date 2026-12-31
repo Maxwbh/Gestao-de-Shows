@@ -22,7 +22,7 @@
 
 <section class="cartao carteira-lado" aria-labelledby="apple-titulo">
   <h2 id="apple-titulo">Apple Wallet</h2>
-  <p>{% if r.apple.pronta %}<span class="selo selo-publicado">Configurada</span> <span class="apoio">{{ r.apple.pass_type_id }} · equipe {{ r.apple.team_id }}{% if r.apple.validade %} · certificado vale até {{ r.apple.validade|date:"d/m/Y" }}{% endif %}</span>{% else %}<span class="selo">Não configurada</span>{% endif %}</p>
+  <p>{% if r.apple.pronta %}<span class="selo selo-publicado">Configurada</span> <span class="apoio">{{ r.apple.pass_type_id }} · equipe {{ r.apple.team_id }}{% if r.apple.validade %} · certificado vale até {{ r.apple.validade|date:"d/m/Y" }}{% endif %}</span>{% elif r.apple.vencida %}<span class="selo selo-cancelado">Certificado vencido</span> <span class="apoio">venceu em {{ r.apple.validade|date:"d/m/Y" }}: o botão da Apple Wallet não aparece para o comprador até você enviar um certificado novo.</span>{% else %}<span class="selo">Não configurada</span>{% endif %}</p>
   <p class="apoio">No Apple Developer Program (pago, anual): crie o Pass Type ID e o certificado dele; exporte o certificado e a chave em PEM. O WWDR é o certificado intermediário da Apple.</p>
   <form method="post" novalidate>{% csrf_token %}
     <div class="grade-2">
@@ -33,17 +33,17 @@
         <input id="apple_team_id" name="apple_team_id" value="{{ dados.apple_team_id|default:cfg.apple_team_id }}" maxlength="20" class="campo-medio" {% if erros.apple_team_id %}aria-invalid="true" aria-describedby="erro-team"{% endif %}>
         {% if erros.apple_team_id %}<p class="erro" id="erro-team">{{ erros.apple_team_id }}</p>{% endif %}</div>
     </div>
-    <div class="campo"><label for="apple_certificado">Certificado do Pass Type ID (PEM){% if not r.apple.pronta %} *{% endif %}</label>
+    <div class="campo"><label for="apple_certificado">Certificado do Pass Type ID (PEM){% if not r.apple.completa %} *{% endif %}</label>
       <textarea id="apple_certificado" name="apple_certificado" rows="3" spellcheck="false" {% if erros.apple_certificado %}aria-invalid="true" aria-describedby="erro-cert"{% endif %}></textarea>
-      {% if erros.apple_certificado %}<p class="erro" id="erro-cert">{{ erros.apple_certificado }}</p>{% elif r.apple.pronta %}<small class="apoio">Guardado. Deixe em branco para manter.</small>{% endif %}</div>
-    <div class="campo"><label for="apple_chave_privada">Chave privada (PEM, sem senha){% if not r.apple.pronta %} *{% endif %}</label>
+      {% if erros.apple_certificado %}<p class="erro" id="erro-cert">{{ erros.apple_certificado }}</p>{% elif r.apple.completa %}<small class="apoio">Guardado. Deixe em branco para manter.</small>{% endif %}</div>
+    <div class="campo"><label for="apple_chave_privada">Chave privada (PEM, sem senha){% if not r.apple.completa %} *{% endif %}</label>
       <textarea id="apple_chave_privada" name="apple_chave_privada" rows="3" autocomplete="off" spellcheck="false" {% if erros.apple_chave_privada %}aria-invalid="true" aria-describedby="erro-chave"{% endif %}></textarea>
-      {% if erros.apple_chave_privada %}<p class="erro" id="erro-chave">{{ erros.apple_chave_privada }}</p>{% elif r.apple.pronta %}<small class="apoio">Guardada (cifrada). Deixe em branco para manter.</small>{% endif %}</div>
-    <div class="campo"><label for="apple_wwdr">Certificado WWDR da Apple (PEM){% if not r.apple.pronta %} *{% endif %}</label>
+      {% if erros.apple_chave_privada %}<p class="erro" id="erro-chave">{{ erros.apple_chave_privada }}</p>{% elif r.apple.completa %}<small class="apoio">Guardada (cifrada). Deixe em branco para manter.</small>{% endif %}</div>
+    <div class="campo"><label for="apple_wwdr">Certificado WWDR da Apple (PEM){% if not r.apple.completa %} *{% endif %}</label>
       <textarea id="apple_wwdr" name="apple_wwdr" rows="3" spellcheck="false" {% if erros.apple_wwdr %}aria-invalid="true" aria-describedby="erro-wwdr"{% endif %}></textarea>
-      {% if erros.apple_wwdr %}<p class="erro" id="erro-wwdr">{{ erros.apple_wwdr }}</p>{% elif r.apple.pronta %}<small class="apoio">Guardado. Deixe em branco para manter.</small>{% endif %}</div>
+      {% if erros.apple_wwdr %}<p class="erro" id="erro-wwdr">{{ erros.apple_wwdr }}</p>{% elif r.apple.completa %}<small class="apoio">Guardado. Deixe em branco para manter.</small>{% endif %}</div>
     <div class="linha-botoes"><button class="botao" name="acao" value="apple">Salvar Apple Wallet</button>
-      {% if r.apple.pronta %}<button class="botao-secundario" name="acao" value="remover-apple">Remover</button>{% endif %}</div>
+      {% if r.apple.completa %}<button class="botao-secundario" name="acao" value="remover-apple">Remover</button>{% endif %}</div>
   </form>
 </section>
 <p class="apoio">Toda mudança fica na auditoria, sem as chaves.</p>

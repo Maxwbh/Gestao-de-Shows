@@ -48,3 +48,22 @@
   });
   atualizar();
 })();
+
+// Celular: barra fixa "Escolher ingressos" enquanto o quadro de ingressos não está à vista (30/12/2026).
+(function () {
+  var barra = document.querySelector("[data-barra-compra]");
+  var quadro = document.querySelector(".quadro-ingressos");
+  if (!barra || !quadro || !("IntersectionObserver" in window)) return;
+  var topo = document.querySelector(".pagina-cabeca");
+  var visiveis = new Set();
+  new IntersectionObserver(function (entradas) {
+    entradas.forEach(function (e) { if (e.isIntersecting) visiveis.add(e.target); else visiveis.delete(e.target); });
+    // Some quando o quadro de ingressos ou o botão do topo estão na tela.
+    barra.hidden = visiveis.size > 0;
+  }).observe(quadro);
+  var atalho = topo && topo.querySelector(".atalho-ingressos");
+  if (atalho) new IntersectionObserver(function (entradas) {
+    entradas.forEach(function (e) { if (e.isIntersecting) visiveis.add(e.target); else visiveis.delete(e.target); });
+    barra.hidden = visiveis.size > 0;
+  }).observe(atalho);
+})();

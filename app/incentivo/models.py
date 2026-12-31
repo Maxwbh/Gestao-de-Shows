@@ -26,6 +26,12 @@ class RegraIncentivo(CadastroBase):
     guarda_anos = models.PositiveSmallIntegerField(null=True, blank=True, help_text="Guarda dos dados e documentos")
     texto_credito = models.TextField(blank=True)
     exige_classificacao = models.BooleanField(default=True, help_text="Classificação indicativa em destaque")
+    # Plano de UX, B8: a edição vira rascunho; publicar cria a versão seguinte. Os eventos guardam a versão.
+    versao = models.PositiveIntegerField(default=1)
+    publicada_em = models.DateTimeField(null=True, blank=True)
+    rascunho = models.JSONField(null=True, blank=True, help_text="Formulário em edição, ainda não publicado")
+    rascunho_em = models.DateTimeField(null=True, blank=True)
+    rascunho_por = models.ForeignKey("contas.Usuario", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
 
     class Meta:
         verbose_name = "regra de incentivo"

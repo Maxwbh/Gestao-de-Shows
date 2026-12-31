@@ -1,9 +1,9 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}{{ acao.titulo }} — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 {% include "eventos/_painel_topo.html" with aba="incentivo" %}
 {% include "incentivo/_sub.html" %}
-<p><a href="{% url 'incentivo:acoes' evento.pk %}">← Ações formativas</a></p>
+<p><a class="com-icone link-voltar" href="{% url 'incentivo:acoes' evento.pk %}">{% icone "chevron-left" "icone-16" %}Ações formativas</a></p>
 
 <section class="cartao-secao">
   <div class="bordero-topo">
@@ -13,7 +13,7 @@
     </div>
     <div class="bordero-acoes">
       <a class="botao-secundario" href="?baixar=lista">Lista para assinar (PDF)</a>
-      <a class="botao-secundario" href="?baixar=csv">Baixar CSV</a>
+      <a class="botao-secundario com-icone" href="?baixar=csv">{% icone "download" "icone-16" %}Baixar CSV</a>
     </div>
   </div>
   <dl class="numeros-checkin">

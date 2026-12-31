@@ -23,13 +23,13 @@ from tests.test_compra_para_varias_pessoas import CincoPessoas
 from tests.test_eventos import membro
 
 
-def chave_e_certificado(nome="Pass Type ID: pass.br.exemplo.ingressos"):
+def chave_e_certificado(nome="Pass Type ID: pass.br.exemplo.ingressos", dias=365):
     chave = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     sujeito = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, nome)])
     agora = datetime.now(UTC)
     cert = (x509.CertificateBuilder().subject_name(sujeito).issuer_name(sujeito).public_key(chave.public_key())
             .serial_number(x509.random_serial_number()).not_valid_before(agora - timedelta(days=1))
-            .not_valid_after(agora + timedelta(days=365)).sign(chave, hashes.SHA256()))
+            .not_valid_after(agora + timedelta(days=dias)).sign(chave, hashes.SHA256()))
     pem_chave = chave.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
                                     serialization.NoEncryption()).decode()
     return chave, pem_chave, cert.public_bytes(serialization.Encoding.PEM).decode()
@@ -43,8 +43,9 @@ class Agenda(CincoPessoas):
     def test_email_do_ingresso_traz_o_ics_e_os_links(self):
         self.pagar()
         m = self.email_de("maria@email.com.br")
-        self.assertIn("Google Agenda: https://calendar.google.com/calendar/render?action=TEMPLATE", m.body)
-        self.assertIn("Outlook: https://outlook.live.com/calendar/0/deeplink/compose?", m.body)
+        # Agenda só pelo .ics anexo: os links do Google e do Outlook levavam o link pessoal do ingresso.
+        self.assertIn("abra o arquivo agenda.ics anexo", m.body)
+        self.assertNotIn("calendar.google.com", m.body)
         self.assertNotIn("Carteira", m.body)  # sem credenciais, sem botão
         nomes = [a[0] for a in m.attachments]
         self.assertEqual(nomes, [f"ingresso-{self.ings[1].codigo_curto}.pdf", "agenda.ics"])
@@ -57,7 +58,10 @@ class Agenda(CincoPessoas):
         self.assertIn("TRIGGER:-P1D", ics)
         self.assertIn("TRIGGER:-PT2H", ics)
         desdobrado = ics.replace("\r\n ", "")
-        self.assertIn(f"/ingresso/{self.ings[1].codigo_curto}/?a=", desdobrado)
+        # O convite não leva o link pessoal nem o código (a agenda pode ser compartilhada): só a página do evento.
+        self.assertNotIn("/ingresso/", desdobrado)
+        self.assertNotIn(self.ings[1].codigo_curto, desdobrado)
+        self.assertIn("Página do evento:", desdobrado)
         self.assertNotIn(self.ings[1].qr_token, desdobrado)  # o convite não é o ingresso
         self.assertNotIn(self.joao.cpf, desdobrado)
         self.assertTrue(all(len(linha.encode()) <= 75 for linha in ics.split("\r\n")))
@@ -68,7 +72,7 @@ class Agenda(CincoPessoas):
         corpo = r.content.decode()
         self.assertIn("METHOD:PUBLISH", corpo)
         self.assertNotIn("Seu ingresso", corpo.replace("\r\n ", ""))
-        self.assertContains(self.client.get(reverse("pagina_evento", args=[self.e.slug])), "Adicionar à agenda:")
+        self.assertContains(self.client.get(reverse("pagina_evento", args=[self.e.slug])), "Adicionar à agenda")
         self.pagar()
         tela = self.client.get(reverse("pedidos:meus_ingressos"))
         self.assertContains(tela, "Google Agenda", count=1)  # uma vez por sessão
@@ -148,6 +152,20 @@ class Carteira(CincoPessoas):
         tela = self.client.get(reverse("pedidos:ingresso", args=[self.maria.codigo_curto]))
         self.assertContains(tela, "Adicionar à Carteira do Google")
         self.assertNotContains(tela, "Apple Wallet")
+
+
+    def test_certificado_apple_vencido_tira_o_botao_e_avisa(self):
+        """Plano de UX, B8: certificado vencido não conta como pronto."""
+        _, pem, cert = chave_e_certificado(dias=-1)
+        CarteiraDigital.objects.filter(pk=1).update(apple_certificado=cert, apple_chave_privada=pem)
+        cfg = CarteiraDigital.objects.get(pk=1)
+        self.assertTrue(cfg.apple_vencida)
+        self.assertFalse(cfg.apple_pronta)
+        self.assertNotContains(self.client.get(reverse("pedidos:ingresso", args=[self.maria.codigo_curto])), "Apple Wallet")
+        self.client.force_login(self.adm)
+        tela = self.client.get(reverse("configuracoes:carteira"))
+        self.assertContains(tela, "Certificado vencido")
+        self.assertContains(tela, "Remover")
 
 
 class ConfigurarCarteira(CincoPessoas):

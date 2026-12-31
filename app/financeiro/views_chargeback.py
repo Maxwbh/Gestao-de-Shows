@@ -15,6 +15,16 @@ def _visiveis(usuario):
     return Chargeback.objects.filter(pedido__in=pedidos_visiveis(usuario))
 
 
+def _acao(cb, hoje):
+    """O que falta fazer em cada contestação (plano de UX, E2)."""
+    if cb.situacao == Chargeback.Situacao.ABERTO:
+        dias = (hoje - cb.avisado_em).days
+        return f"Responder ao banco e registrar o resultado · aberto há {dias} dia{'s' if dias != 1 else ''}"
+    if cb.situacao == Chargeback.Situacao.GANHO:
+        return "Nada a fazer: pedido, ingressos e cupons voltaram"
+    return "Encerrado: os lugares bloqueados voltaram à venda"
+
+
 @exige("financeiro")
 def lista(request):
     filtro = request.GET.get("situacao", "aberto")
@@ -22,7 +32,7 @@ def lista(request):
     if filtro in Chargeback.Situacao.values:
         qs = qs.filter(situacao=filtro)
     return render(request, "financeiro/chargebacks.html", {
-        "linhas": [{"cb": c, "valor": brl(c.valor)} for c in qs[:200]], "filtro": filtro,
+        "linhas": [{"cb": c, "valor": brl(c.valor), "acao": _acao(c, timezone.localdate())} for c in qs[:200]], "filtro": filtro,
         "situacoes": [("aberto", "Em contestação"), ("ganho", "Ganhos"), ("perdido", "Perdidos"), ("", "Todos")],
         "menu": "chargebacks"})
 

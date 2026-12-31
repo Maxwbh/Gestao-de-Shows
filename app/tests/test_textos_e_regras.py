@@ -27,9 +27,9 @@ class Regras(Comprador):
     def test_salvar_audita_e_vale_para_pedido_novo(self):
         tela = self.client.get(self.url)
         self.assertContains(tela, "Regras de venda")
-        self.assertContains(tela, "Pode mudar no evento")
+        self.assertContains(tela, "pode mudar no evento")  # na ajuda ⓘ (MS-UX05)
         r = self.client.post(self.url, REGRAS, follow=True)
-        self.assertContains(r, "Regras de venda salvas. Valem para os pedidos novos.")
+        self.assertContains(r, "Regras de venda salvas.")
         regras = RegrasVenda.objects.get(pk=1)
         self.assertEqual((regras.reserva_minutos, regras.prazo_pagamento_minutos, regras.limite_ingressos_por_pedido,
                           regras.prazo_arrependimento_dias, regras.cancelamento_ate_horas_antes), (10, 30, 4, 10, 24))
@@ -146,7 +146,7 @@ class PoliticaDoEvento(Comprador):
         _, pedido = self.continuar()
         item = pedido.itens.first()
         self.client.post(reverse("pedidos:participantes", args=[pedido.numero]), {
-            f"nome-{item.pk}": "Maria Souza", f"email-{item.pk}": "maria@exemplo.test", f"politica-{propria.pk}": "1"})
+            f"nome-{item.pk}": "Maria Souza", f"email-{item.pk}": "maria@exemplo.test", "aceite-politicas": "1"})
         self.assertEqual(AceitePolitica.objects.get(pedido=pedido).versao, propria)
         # A padrão da produtora não mudou.
         self.padrao.refresh_from_db()

@@ -251,9 +251,9 @@ def testar(usuario, agora=None):
             api.criar_pix(txid=txid, valor=Decimal("0.01"), expira_em=agora + timedelta(minutes=5))
             api.cancelar(txid)
         except RecusaDaApi as e:
-            erro = f"A Cobranca-API recusou o teste: {e}"
+            erro = f"O banco recusou o teste: {e}"
         except (FalhaTemporaria, RuntimeError) as e:
-            erro = f"Não foi possível falar com a Cobranca-API: {e}"
+            erro = f"Não foi possível falar com o banco: {e}"
     antes = conta.situacao
     if erro:
         conta.situacao, conta.ultimo_erro = ContaRecebimento.Situacao.COM_ERRO, erro[:500]
@@ -265,6 +265,28 @@ def testar(usuario, agora=None):
                                      objeto_id="1", antes={"situacao": antes},
                                      depois={"situacao": conta.situacao, "erro": conta.ultimo_erro})
     return conta, erro
+
+
+REPETIR_TESTE_DIAS = 30
+
+
+def orientacao(conta, hoje=None):
+    """O que fazer agora, a partir da situação e do último erro (plano de UX, B6)."""
+    if not conta or conta.situacao == ContaRecebimento.Situacao.NAO_CONFIGURADA:
+        return "Preencha o banco, a conta e as credenciais, salve e depois teste a conexão."
+    if conta.situacao == ContaRecebimento.Situacao.NAO_TESTADA:
+        return "Dados novos ou alterados: clique em Testar conexão."
+    erro = (conta.ultimo_erro or "").lower()
+    if conta.situacao == ContaRecebimento.Situacao.COM_ERRO:
+        if "certificado" in erro:
+            return "Envie o certificado novo em Credenciais, salve e teste de novo."
+        if "recusou" in erro:
+            return "Confira client ID, client secret, certificado e ambiente com o banco, salve e teste de novo."
+        return "O banco não respondeu. Tente o teste de novo em alguns minutos."
+    hoje = hoje or timezone.localdate()
+    if conta.testado_em and (hoje - timezone.localdate(conta.testado_em)).days > REPETIR_TESTE_DIAS:
+        return f"O último teste tem mais de {REPETIR_TESTE_DIAS} dias: repita antes de abrir uma venda."
+    return ""
 
 
 def certificado(conta, hoje=None):
@@ -298,4 +320,24 @@ def pagamento_da_venda(conta, venda="ingressos"):
     return {
         "meios": meios,
         "parcelamento": texto_parcelamento(conta.cartao_parcelas_max) if cartao else "",
+    }
+
+
+def resumos(conta):
+    """Uma linha por seção recolhida da conta conectada (MS-UX03): o que está salvo, sem abrir a seção."""
+    if not conta:
+        return {}
+
+    def meios(prefixo, nomes):
+        ligados = [rotulo for campo, rotulo in nomes if getattr(conta, f"{prefixo}_{campo}")]
+        return ", ".join(ligados) or "nenhum"
+
+    kits = meios("kits", [("pix", "Pix"), ("cartao", "cartão"), ("pix_automatico", "Pix Automático")])
+    ingressos = meios("ingressos", [("pix", "Pix"), ("cartao", "cartão")])
+    sem_juros = f"sem juros até {conta.cartao_sem_juros_ate}x" if conta.cartao_sem_juros_ate else "todas com acréscimo"
+    return {
+        "banco": f"{conta.get_banco_display()} · agência {conta.agencia} · conta {conta.conta}",
+        "credenciais": f"Token guardado · {conta.get_ambiente_display()}" if conta.token_cobranca_api else "Não enviadas",
+        "meios": f"Kits: {kits} · Ingressos: {ingressos}",
+        "cartao": f"Até {conta.cartao_parcelas_max}x · {sem_juros}",
     }

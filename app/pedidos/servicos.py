@@ -64,6 +64,7 @@ class ItemCompra:
     tipo_entrada: object
     preco: Decimal
     codigo_cupom: str = ""
+    sem_cupom: bool = False
     participante_nome: str = ""
     participante_email: str = ""
 
@@ -105,7 +106,7 @@ def reservar_pedido(comprador, itens, numero, agora, prazo_reserva=timedelta(min
             (i, ItemPedido.objects.create(
                 pedido=pedido, tipo=ItemPedido.Tipo.INGRESSO, sessao=i.sessao, tipo_ingresso=i.tipo_ingresso,
                 tipo_entrada=i.tipo_entrada, conta_no_maximo_meias=conta_no_maximo_meias(i.tipo_entrada),
-                participante_nome=i.participante_nome,
+                participante_nome=i.participante_nome, sem_cupom=i.sem_cupom,
                 participante_email=i.participante_email, preco_unitario=i.preco, valor_final=i.preco,
             ))
             for i in itens

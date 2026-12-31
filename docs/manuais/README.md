@@ -52,17 +52,17 @@ Os outros manuais usam os prints de [`docs/aplicacao`](../aplicacao/README.md#co
 | Recebimentos e clientes e pedidos | ✔ | ✔ | ✔ | | |
 | Reembolsos: decidir | ✔ | só vê | ✔ | | |
 | Conciliação e chargebacks | ✔ | | ✔ | | |
-| Check-in na portaria | ✔ | ✔ | | ✔ (só eventos liberados) | |
-| Venda na porta | ✔ | ✔ | | | ✔ |
+| Check-in na portaria | ✔ | ✔ | | ✔ (só espetáculos vinculados) | |
+| Venda na porta | ✔ | ✔ | | | ✔ (só espetáculos vinculados) |
 | Desfazer entrada ou venda da porta a qualquer hora | ✔ | ✔ | | | (até 15 min) |
 
-Além do perfil, o Administrador pode limitar uma pessoa a alguns eventos. Sem eventos marcados, ela vê todos.
+O Administrador cadastra cada usuário direto, sem convite. O perfil decide a abrangência. **Administrador**, **Produtor** e **Financeiro** têm abrangência **Sistema**: atuam em todos os espetáculos, cada um nas suas funções. **Portaria** e **Bilheteria** só atuam nos espetáculos vinculados no cadastro e precisam de pelo menos um.
 
 ## Como cada perfil chega à sua tela
 
 ```mermaid
 flowchart LR
-  C[Convite por e-mail] --> A[Aceitar e criar a senha]
+  C[Cadastro pelo Administrador] --> A[Link por e-mail: criar a senha]
   E[Entrar com e-mail e senha] --> P{Perfil}
   A --> P
   P -->|Administrador ou Produtor| ME[Meus eventos]
@@ -72,6 +72,6 @@ flowchart LR
   P -->|Comprador| VI[Vitrine]
 ```
 
-Quem é da equipe e está no site vê o link **Painel** no cabeçalho, que leva de volta à sua tela.
+Quem é da equipe e está no site abre o menu do seu nome, no cabeçalho: **Minhas funções** diz o que a pessoa pode fazer e onde, e **Trocar área** leva de volta ao painel, à Portaria ou à Bilheteria, conforme as funções.
 
-![Site com o link Painel para quem é da equipe](../imagens/manuais/MAN-03-site-com-link-do-painel.png)
+![Site com o menu da conta de quem é da equipe](../imagens/manuais/MAN-03-site-com-link-do-painel.png)

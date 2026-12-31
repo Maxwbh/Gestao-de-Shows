@@ -14,12 +14,12 @@ from uuid import uuid4
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.mail import EmailMessage
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.utils import timezone
 
+from comum import email_html
 from comunicacao.models import EnvioEmail, ModeloEmail
 
 from . import rapido
@@ -155,7 +155,7 @@ def enviar(cupom, evento, reenvio=False):
         return True
     envio.tentativas += 1
     try:
-        EmailMessage(assunto, _preencher(modelo.corpo, valores), to=[cupom.destinatario_email]).send()
+        email_html.mensagem(assunto, _preencher(modelo.corpo, valores), to=[cupom.destinatario_email]).send()
     except Exception as erro:  # noqa: BLE001 — a falha fica registrada; a equipe usa Reenviar
         log.warning("email_falhou envio=%s erro=%s", envio.pk, type(erro).__name__)
         envio.situacao, envio.erro = EnvioEmail.Situacao.FALHOU, f"{type(erro).__name__}: {erro}"[:2000]

@@ -1,9 +1,9 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}{{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <div class="publicado">
   {% if evento.status == "publicado" %}
-  <h1>✓ Seu evento está no ar!</h1>
+  <h1>{% icone "circle-check" "icone-titulo icone-ok" %}Seu evento está no ar!</h1>
   <p>{{ evento.nome }}{% if evento.visibilidade == "privado" %} · só por link (fora da vitrine){% endif %}</p>
   <div class="link-copiar">
     <label for="link" class="oculto">Link do evento</label>

@@ -16,8 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from cadastros.models import Local, TextoLegal, VersaoTextoLegal
 from configuracoes.models import ContaRecebimento, Produtora
-from contas import equipe
-from contas.models import ConviteEquipe, MembroEquipe, Perfil, Usuario
+from contas.models import AcessoEspetaculo, MembroEquipe, Perfil, Usuario
 from cupons import gestao, lotes, rapido
 from eventos import imagens, publicacao
 from eventos import servicos as ev
@@ -61,25 +60,21 @@ class Command(BaseCommand):
         if Evento.objects.exists():
             raise CommandError("O banco já tem eventos; use um banco vazio.")
         ana = Usuario.objects.create_user("ana@expressar.test", SENHA, nome="Ana (Administradora)")
-        MembroEquipe.objects.create(usuario=ana, perfil=Perfil.ADMINISTRADOR)
+        MembroEquipe.objects.create(usuario=ana, perfis=[Perfil.ADMINISTRADOR])
         # Equipe da portaria (HU-176): adicionada ao evento na aba Portaria.
         for email, nome in [("eva@expressar.test", "Eva Martins"), ("bruno@expressar.test", "Bruno Costa")]:
-            MembroEquipe.objects.create(usuario=Usuario.objects.create_user(email, SENHA, nome=nome), perfil=Perfil.PORTARIA)
-        # Equipe (HU-004): um de cada perfil, um suspenso e um convite pendente com link fixo de demonstração
-        # (/convite/convite-demo-carla/), só nestes dados fictícios.
+            MembroEquipe.objects.create(usuario=Usuario.objects.create_user(email, SENHA, nome=nome), perfis=[Perfil.PORTARIA])
+        # Usuários (HU-004): um de cada perfil e um suspenso, cadastrados direto pelo Administrador.
         MembroEquipe.objects.create(usuario=Usuario.objects.create_user("paulo@expressar.test", SENHA, nome="Paulo Lima"),
-                                    perfil=Perfil.PRODUTOR, ultimo_acesso_em=timezone.now() - timedelta(hours=3))
+                                    perfis=[Perfil.PRODUTOR], ultimo_acesso_em=timezone.now() - timedelta(hours=3))
         MembroEquipe.objects.create(usuario=Usuario.objects.create_user("fabiana@expressar.test", SENHA, nome="Fabiana Rocha"),
-                                    perfil=Perfil.FINANCEIRO)
+                                    perfis=[Perfil.FINANCEIRO])
         # Bilheteria (HU-085): vende na porta do evento.
         caio = Usuario.objects.create_user("caio@expressar.test", SENHA, nome="Caio Nunes")
-        MembroEquipe.objects.create(usuario=caio, perfil=Perfil.BILHETERIA)
+        MembroEquipe.objects.create(usuario=caio, perfis=[Perfil.BILHETERIA])
         MembroEquipe.objects.create(usuario=Usuario.objects.create_user("rafael@expressar.test", SENHA, nome="Rafael Dias"),
-                                    perfil=Perfil.PRODUTOR, situacao=MembroEquipe.Situacao.SUSPENSO,
+                                    perfis=[Perfil.PRODUTOR], situacao=MembroEquipe.Situacao.SUSPENSO,
                                     suspenso_em=timezone.now() - timedelta(days=2))
-        ConviteEquipe.objects.create(nome="Carla Souza", email="carla@expressar.test", perfil=Perfil.PRODUTOR,
-                                     token_hash=equipe._hash("convite-demo-carla"), convidado_por=ana,
-                                     expira_em=timezone.now() + equipe.VALIDADE)
         # Produtora fictícia (HU-003): CNPJ inventado, com dígitos verificadores válidos.
         Produtora.objects.update_or_create(pk=1, defaults=dict(
             razao_social="Escola de Dança Expressar Ltda. (fictícia)", nome_fantasia="Expressar Sete Lagoas",
@@ -222,6 +217,18 @@ class Command(BaseCommand):
         bilheteria_demo(mostra, caio)
         financeiro_demo(mostra, ana)
 
+        # Portaria e Bilheteria só atuam nos espetáculos vinculados (A1).
+        for m in MembroEquipe.objects.filter(perfis__overlap=[Perfil.PORTARIA, Perfil.BILHETERIA]):
+            for perfil in [p for p in m.perfis if p in (Perfil.PORTARIA, Perfil.BILHETERIA)]:
+                for evento in (festival, mostra):
+                    AcessoEspetaculo.objects.get_or_create(membro=m, evento=evento, perfil=perfil)
+        # Perfis somados: Marina é Financeiro no sistema todo e Portaria só na Mostra.
+        marina = MembroEquipe.objects.create(usuario=Usuario.objects.create_user("marina@expressar.test", SENHA, nome="Marina Alves"),
+                                             perfis=[Perfil.FINANCEIRO, Perfil.PORTARIA], telefone="(31) 99876-5432")
+        AcessoEspetaculo.objects.create(membro=marina, evento=mostra, perfil=Perfil.PORTARIA)
+        from contas.equipe import sincronizar_portaria
+
+        sincronizar_portaria(marina, ana)
         ev.criar_evento(ana, "Festival Expressar 2027")
         self.stdout.write(self.style.SUCCESS(
             f"Pronto. Equipe: ana@expressar.test · Comprador: maria@exemplo.test · senha {SENHA}"))

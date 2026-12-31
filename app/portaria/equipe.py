@@ -10,7 +10,7 @@ from datetime import timedelta
 from django.db import transaction
 from django.db.models import Count
 
-from contas.models import MembroEquipe, Perfil, Usuario
+from contas.models import AcessoEspetaculo, MembroEquipe, Perfil, Usuario
 from pedidos.models import Ingresso
 
 from .models import AcessoPortaria, Entrada, Ocorrencia
@@ -25,6 +25,28 @@ class AcessoRecusado(Exception):
 def fim_do_acesso(sessoes):
     fins = [s.termino or s.inicio for s in sessoes]
     return max(fins) + timedelta(hours=HORAS_APOS_O_FIM) if fins else None
+
+
+def completar_pelas_permissoes(usuario, agora, evento=None):
+    """Portaria liberada em Usuários antes de o evento ter sessão futura (A1): o acesso à equipe da
+    portaria entra quando a sessão existir, sem o Administrador salvar de novo. Uma revogação
+    anterior à permissão vigente não vale mais: revogar pela aba Portaria já tira a permissão."""
+    from eventos import publicacao
+
+    permissoes = AcessoEspetaculo.objects.filter(membro__usuario=usuario, membro__situacao=MembroEquipe.Situacao.ATIVO,
+                                                 perfil=Perfil.PORTARIA).select_related("evento")
+    if evento is not None:
+        permissoes = permissoes.filter(evento=evento)
+    for permissao in permissoes:
+        fim = fim_do_acesso(publicacao._sessoes(permissao.evento))
+        if fim is None or fim <= agora:
+            continue
+        atual = AcessoPortaria.objects.filter(evento=permissao.evento, usuario=usuario).first()
+        if atual is None:
+            AcessoPortaria.objects.create(evento=permissao.evento, usuario=usuario, valido_ate=fim)
+        elif atual.revogado_em and atual.revogado_em < permissao.criado_em:
+            atual.valido_ate, atual.revogado_em, atual.revogado_por = fim, None, None
+            atual.save()
 
 
 def situacao(acesso, agora):
@@ -47,7 +69,7 @@ def acessos(evento, sessoes, agora):
 def disponiveis(evento):
     """Membros ativos com perfil Portaria que ainda não têm acesso ativo a este evento."""
     ja = AcessoPortaria.objects.filter(evento=evento, revogado_em__isnull=True).values("usuario")
-    ids = MembroEquipe.objects.filter(perfil=Perfil.PORTARIA, situacao=MembroEquipe.Situacao.ATIVO).values("usuario")
+    ids = MembroEquipe.objects.filter(perfis__contains=[Perfil.PORTARIA], situacao=MembroEquipe.Situacao.ATIVO).values("usuario")
     return Usuario.objects.filter(pk__in=ids, is_active=True).exclude(pk__in=ja).order_by("nome")
 
 
@@ -67,6 +89,9 @@ def adicionar(evento, sessoes, usuario_id, portao, por, agora):
         evento=evento, usuario=usuario, defaults={"valido_ate": fim, "portao": portao})
     acesso.valido_ate, acesso.portao, acesso.revogado_em, acesso.revogado_por = fim, portao, None, None
     acesso.save()
+    # O vínculo da pessoa com o espetáculo (A1) acompanha a equipe da portaria do evento.
+    AcessoEspetaculo.objects.get_or_create(membro=MembroEquipe.objects.get(usuario=usuario), evento=evento,
+                                           perfil=Perfil.PORTARIA, defaults={"concedido_por": por})
     publicacao.auditar(por, "portaria.adicionar", evento, {"usuario": usuario.email, "valido_ate": fim.isoformat()})
     return acesso
 
@@ -81,6 +106,7 @@ def revogar(evento, acesso_id, por, agora):
         raise AcessoRecusado("Este acesso já foi revogado.")
     acesso.revogado_em, acesso.revogado_por = agora, por
     acesso.save(update_fields=["revogado_em", "revogado_por", "atualizado_em"])
+    AcessoEspetaculo.objects.filter(membro__usuario=acesso.usuario, evento=evento, perfil=Perfil.PORTARIA).delete()
     publicacao.auditar(por, "portaria.revogar", evento, {"usuario": acesso.usuario.email})
     return acesso
 

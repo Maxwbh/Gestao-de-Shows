@@ -33,7 +33,8 @@ COTA_MEIA_LEI = Decimal("0.40")  # Lei 12.933/2013: só alerta, nunca é padrão
 def inteira():
     """Criada na instalação (migração cadastros 0004); recriada se alguém a apagou."""
     return TipoEntrada.objects.get_or_create(
-        nome_normalizado="inteira", defaults={"nome": "Inteira", "regra_preco": "percentual", "percentual_inteira": 100}
+        nome_normalizado="inteira", defaults={"nome": "Inteira", "regra_preco": "percentual", "percentual_inteira": 100,
+                                         "categoria": "inteira"}
     )[0]
 
 

@@ -1,7 +1,7 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load icones %}
 {% block titulo %}Reembolso manual — Gestão de Shows{% endblock %}
 {% block conteudo %}
-<p class="apoio"><a href="{% url 'financeiro:reembolsos' %}">← Reembolsos</a></p>
+<p class="apoio"><a class="com-icone link-voltar" href="{% url 'financeiro:reembolsos' %}">{% icone "chevron-left" "icone-16" %}Reembolsos</a></p>
 <h1>Reembolso manual</h1>
 <p class="apoio">Para exceções: pedido duplicado, problema na entrada, acordo com o comprador. O reembolso sai aprovado; os ingressos são cancelados e voltam à venda. Kit: só inteiro e sem nenhum uso dos cupons.</p>
 {% if erro %}<p class="aviso aviso-error" role="alert">{{ erro }}</p>{% endif %}

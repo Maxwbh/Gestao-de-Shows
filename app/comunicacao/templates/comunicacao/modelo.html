@@ -1,8 +1,8 @@
-{% extends "painel/base.html" %}
+{% extends "painel/base.html" %}{% load confirmar %}
 {% block titulo %}{{ modelo.nome }} — Modelos de e-mail — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <p class="trilha"><a href="{% url 'cadastros:emails' %}">Modelos de e-mail</a> ›</p>
-<h1>{{ modelo.nome }} {% if not modelo.sistema %}<span class="selo selo-rascunho">Personalizado</span>{% endif %}</h1>
+<h1>{{ modelo.nome }} {% if not modelo.sistema %}<span class="selo selo-rascunho">Personalizado</span>{% if not modelo.ativo %} <span class="selo">Inativo</span>{% endif %}{% elif editado %}<span class="selo selo-rascunho">Editado</span>{% else %}<span class="selo">Padrão</span>{% endif %}</h1>
 <p class="apoio">{{ quando }}{% if enviados %} · <a href="{% url 'cadastros:envios' %}?modelo={{ modelo.pk }}">{{ enviados }} envio{{ enviados|pluralize }} no log</a>{% endif %}</p>
 
 {% if previa %}
@@ -13,11 +13,24 @@
 </section>
 {% endif %}
 
+{% if confirmar %}
+{% if confirmar == "restaurar" %}
+{% confirmar_acao "Restaurar o texto padrão de “"|add:modelo.nome|add:"”?" acao="restaurar" texto="Restaurar texto padrão" cancelar="#assunto" texto_cancelar="Continuar editando" %}
+  <p>O assunto e o texto salvos deste modelo voltam ao padrão do sistema. A versão atual deixa de valer nos próximos envios{% if em_uso %}, inclusive em {{ em_uso|length }} e-mail{{ em_uso|length|pluralize }} automático{{ em_uso|length|pluralize }} de eventos{% endif %}. O que você digitou abaixo e não salvou continua na tela até confirmar.</p>
+{% endconfirmar_acao %}
+{% else %}
+{% confirmar_acao "Excluir o modelo “"|add:modelo.nome|add:"”?" acao="excluir" texto="Excluir modelo" cancelar="#assunto" texto_cancelar="Continuar editando" variante="perigo" %}
+  <p>O modelo some da lista e não pode mais ser escolhido. Os envios já feitos continuam no log.</p>
+{% endconfirmar_acao %}
+{% endif %}
+{% endif %}
+
 <div class="editor-email">
 <form method="post" novalidate class="editor-email-form">
   {% csrf_token %}
   <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
   {% if erros.variaveis %}<p class="erro" role="alert">{{ erros.variaveis }}</p>{% endif %}
+  {% if erros.obrigatorias %}<p class="erro" role="alert">{{ erros.obrigatorias }}</p>{% endif %}
   {% if not modelo.sistema %}
   <div class="campo"><label for="nome">Nome do modelo *</label>
     <input id="nome" name="nome" value="{{ nome }}" maxlength="120" {% if erros.nome %}aria-invalid="true"{% endif %}>
@@ -27,10 +40,15 @@
     <input id="assunto" name="assunto" value="{{ assunto }}" maxlength="200" {% if erros.assunto %}aria-invalid="true"{% endif %}>
     {% if erros.assunto %}<p class="erro">{{ erros.assunto }}</p>{% endif %}</div>
   <div class="campo"><label for="corpo">Texto *</label>
-    <textarea id="corpo" name="corpo" rows="14" {% if erros.corpo or erros.variaveis %}aria-invalid="true"{% endif %}>{{ corpo }}</textarea>
+    <textarea id="corpo" name="corpo" rows="14" {% if erros.corpo or erros.variaveis or erros.obrigatorias %}aria-invalid="true"{% endif %}>{{ corpo }}</textarea>
     {% if erros.corpo %}<p class="erro">{{ erros.corpo }}</p>{% else %}<small class="apoio">Texto simples. Use as variáveis entre chaves, como {nome}.</small>{% endif %}</div>
   {% if not modelo.sistema %}
-  <label class="opcao"><input type="checkbox" name="ativo" value="1" {% if modelo.ativo %}checked{% endif %}> Ativo (aparece para escolher nos e-mails automáticos)</label>
+  <div class="campo campo-situacao">
+    <span class="rotulo" id="modelo-situacao">Situação</span>
+    <label class="switch"><input type="checkbox" role="switch" name="ativo" value="1" aria-labelledby="modelo-situacao modelo-situacao-texto" aria-describedby="modelo-situacao-ajuda" {% if modelo.ativo %}checked{% endif %} data-switch>
+      <span class="switch-trilho" aria-hidden="true"></span><span id="modelo-situacao-texto" data-switch-texto data-ligado="Ativo" data-desligado="Inativo">{% if modelo.ativo %}Ativo{% else %}Inativo{% endif %}</span></label>
+    <p class="apoio" id="modelo-situacao-ajuda">Ativo aparece para escolher nos e-mails automáticos.</p>
+  </div>
   {% endif %}
   <div class="acoes">
     <span class="linha-botoes">
