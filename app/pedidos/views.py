@@ -9,7 +9,7 @@ import segno
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -271,6 +271,24 @@ def _encerrado(request, pedido):
     if pedido.situacao == Pedido.Situacao.CONFIRMADO:
         return redirect("pedidos:pedido", numero=pedido.numero)
     return render(request, "pedidos/expirado.html", {"pedido": pedido, "sem_lugar": reembolsos.sem_lugar(pedido)}, status=200)
+
+
+@login_required
+def reserva(request, numero):
+    """Prazo da reserva conferido no servidor quando o contador da tela chega a zero (3ª revisão de UX).
+
+    O relógio do celular pode estar adiantado: só o servidor diz se a reserva venceu. Vencida, a tela troca
+    o prazo e o botão por "Reserva expirada" e "Verificar disponibilidade"."""
+    pedido = _pedido(request, numero)
+    agora = timezone.now()
+    valendo = pedido.situacao == Pedido.Situacao.RESERVADO and pedido.reserva_expira_em and pedido.reserva_expira_em > agora
+    resposta = JsonResponse({
+        "vencida": not valendo,
+        "fim": pedido.reserva_expira_em.isoformat() if valendo else None,
+        "segundos": int((pedido.reserva_expira_em - agora).total_seconds()) if valendo else 0,
+    })
+    resposta["Cache-Control"] = "no-store"
+    return resposta
 
 
 @login_required

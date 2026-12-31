@@ -196,7 +196,9 @@ def basico(request, pk=None):
         request,
         "eventos/assistente_basico.html",
         {"evento": evento, "dados": dados, "erros": erros, "classificacoes": Evento.Classificacao.choices,
-         "imagens": lista_imagens, "recusadas": recusadas, "abrir_imagens": abrir_imagens, "maximo": imagens.MAXIMO, "revisao": revisao,
+         "imagens": lista_imagens, "recusadas": recusadas, "abrir_imagens": abrir_imagens,
+         # A imagem só barra a publicação com sessão; sem sessão, barra a venda (publicacao.erros_para_corrigir).
+         "com_sessao": bool(evento) and publicacao.tem_data_e_local(evento), "maximo": imagens.MAXIMO, "revisao": revisao,
          # Evento novo: uma chave por formulário, para o reenvio não criar outro evento (C1).
          "rascunho_chave": servicos.chave_rascunho(request.POST.get("rascunho_chave")) or uuid4().hex,
          **_passos(1, evento)},

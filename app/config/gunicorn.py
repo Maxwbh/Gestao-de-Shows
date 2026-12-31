@@ -16,3 +16,6 @@ forwarded_allow_ips = "*"
 accesslog = "-"
 access_log_format = '%(m)s %(U)s %(s)s %(b)s %(M)sms'
 errorlog = "-"
+# Sem o socket de controle do gunicornc (gunicorn 25.1+): ele seria criado em $HOME/.gunicorn, e o usuário app do
+# contêiner não tem pasta pessoal ("Control server error: Permission denied: '/home/app'"). Não usamos o gunicornc.
+control_socket_disable = True

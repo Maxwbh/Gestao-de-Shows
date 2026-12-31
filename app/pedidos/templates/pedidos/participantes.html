@@ -133,7 +133,7 @@
   </div>
   {# Celular: total e ação sempre à vista (só com JS); o resumo abre por cima. #}
   <div class="part-barra" hidden>
-    <p class="part-barra-info"><span data-barra-prog>{{ linhas|length }} ingresso{{ linhas|length|pluralize }}</span> · Reserva até <strong>{{ pedido.reserva_expira_em|time:"H:i" }}</strong></p>
+    <p class="part-barra-info"><span data-barra-prog>{{ linhas|length }} ingresso{{ linhas|length|pluralize }}</span> · <span data-barra-prazo>Reserva até <strong>{{ pedido.reserva_expira_em|time:"H:i" }}</strong></span></p>
     <button type="button" class="part-barra-total" data-abrir-resumo aria-haspopup="dialog"><small>Ver resumo</small> <strong>R$ {{ pedido.total|floatformat:"2g" }}</strong></button>
     <button class="botao" name="acao" value="pagar" data-principal>{% if pedido.total %}Ir para pagamento{% else %}Ir para confirmação{% endif %}</button>
   </div>
@@ -147,6 +147,8 @@
   <p class="apoio">Copia só o nome e o e-mail. O tipo deste ingresso continua o mesmo.</p>
   <ul class="part-pessoas"></ul>
 </dialog>
+{# Vencimento conferido no servidor: topo, barra e botões mudam juntos (3ª revisão de UX). #}
+<div data-reserva-url="{% url 'pedidos:reserva' pedido.numero %}" data-verificar-url="{% url 'pedidos:participantes' pedido.numero %}" data-pedido="{{ pedido.numero }}" hidden></div>
 <script src="{% static 'compra.js' %}" defer></script>
 <script src="{% static 'participantes.js' %}" defer></script>
 {% endblock %}

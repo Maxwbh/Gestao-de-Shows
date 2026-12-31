@@ -368,7 +368,8 @@ class RevisaoUxBasicoEDataELocal(Base):
         self.assertNotIn("Imagens do carrossel", tela)
         # 2ª revisão de UX: a seção de imagens começa recolhida e diz que a capa é obrigatória para publicar.
         self.assertIn('<details class="caixa caixa-imagens caixa-imagens-vazia" id="imagens-secao">', tela)
-        self.assertIn("Nenhuma imagem · obrigatória para publicar", tela)
+        self.assertIn("Nenhuma imagem · necessária para vender ingressos", tela)
+        self.assertIn("Salve o rascunho só com o nome. A revisão mostra o que falta para publicar.", tela)
 
     def test_secao_de_imagens_abre_depois_de_mexer_nas_imagens(self):
         e = self.evento()
