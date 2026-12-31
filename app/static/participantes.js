@@ -1,4 +1,4 @@
-// Participantes (B05): carrossel de eventos, progresso, "Usar dados de outra sessão",
+// Participantes (B05): carrossel por evento e sessão (melhoria 2 da 3.1ª revisão), progresso, "Usar dados de outra sessão",
 // botão principal que leva ao próximo ingresso vazio e resumo da compra no celular.
 // Sem JS, os eventos ficam um abaixo do outro e o formulário envia como sempre.
 (function () {
@@ -55,7 +55,7 @@
       b.setAttribute("aria-current", j === atual ? "true" : "false");
       if (j === atual && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
-    nav.querySelector(".part-posicao").textContent = "Evento " + (atual + 1) + " de " + secoes.length;
+    nav.querySelector(".part-posicao").textContent = "Sessão " + (atual + 1) + " de " + secoes.length;
     atualizar();
   }
 
@@ -112,8 +112,10 @@
       var tudo = ok === dele.length;
       if (tudo) el.innerHTML = ICONE_OK; else el.textContent = ok + "/" + dele.length;
       el.closest(".part-aba").classList.toggle("part-aba-completa", tudo);
-      el.closest(".part-aba").setAttribute("aria-label", s.querySelector("h2").textContent.trim() + ": " +
+      el.closest(".part-aba").setAttribute("aria-label", el.closest(".part-aba").title + ": " +
         (tudo ? "todos preenchidos" : ok + " de " + dele.length + " válidos"));
+      var faltam = form.querySelector('[data-faltam="' + k + '"]'), resta = dele.length - ok;
+      if (faltam) faltam.textContent = resta ? (resta > 1 ? "Faltam " : "Falta ") + resta + " nesta sessão" : "Sessão completa";
     });
     var palavra = ruim ? " válido" : " preenchido", plural = fichas.length > 1 ? "s" : "";
     var progresso = form.querySelector(".part-progresso");
@@ -123,7 +125,7 @@
     var p = pendente(), texto;
     if (ruim) texto = "Corrigir " + rotulo(ruim).toLowerCase();
     else if (!p) texto = form.dataset.textoFinal;
-    else if (carrossel && secaoDe(p) !== atual) texto = "Ir ao próximo evento";
+    else if (carrossel && secaoDe(p) !== atual) texto = "Ir à próxima sessão";
     else texto = "Preencher " + p.querySelector("legend").firstChild.textContent.trim().toLowerCase();
     form.querySelectorAll("[data-principal]").forEach(function (b) { b.textContent = texto; });
   }

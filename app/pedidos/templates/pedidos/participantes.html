@@ -19,34 +19,33 @@
       <p class="apoio">Cada participante recebe o próprio ingresso no e-mail informado.</p>
       <details class="part-cpf"><summary>Qual CPF aparece no ingresso?</summary><p>O CPF da sua conta, a de quem faz a compra.</p></details>
 
-      <div class="part-eventos"{% if grupos|length > 1 %} data-carrossel{% endif %}>
-        {% if grupos|length > 1 %}
-        {# Carrossel de eventos (só com JS e 2 ou mais eventos). Sem JS, os eventos ficam um abaixo do outro. #}
+      {% comment %}Carrossel manual por evento e sessão, com o progresso de cada uma (melhoria 2 da 3.1ª revisão, aprovada
+         pelo usuário): só com JS e 2 ou mais sessões; sem avanço automático. Sem JS, as sessões ficam uma abaixo da outra.{% endcomment %}
+      <div class="part-eventos"{% if partes|length > 1 %} data-carrossel{% endif %}>
+        {% if partes|length > 1 %}
         <div class="part-nav" hidden>
           <div class="part-nav-grupo">
-            <button type="button" class="part-seta" data-ir="-1" aria-label="Evento anterior">{% icone "chevron-left" %}</button>
-            {# Abas com o nome do evento e o progresso, no lugar dos pontos (avaliação dos carrosséis, 30/12/2026). #}
-            <div class="part-abas">{% for g in grupos %}<button type="button" class="part-aba" data-ponto="{{ forloop.counter0 }}" title="{{ g.evento.nome }}"><span class="part-aba-nome">{{ g.evento.nome }}</span> <small class="part-aba-prog" data-prog="{{ forloop.counter0 }}">0/{{ g.n }}</small></button>{% endfor %}</div>
-            <button type="button" class="part-seta" data-ir="1" aria-label="Próximo evento">{% icone "chevron-right" %}</button>
+            <button type="button" class="part-seta" data-ir="-1" aria-label="Sessão anterior">{% icone "chevron-left" %}</button>
+            <div class="part-abas">{% for p in partes %}<button type="button" class="part-aba" data-ponto="{{ forloop.counter0 }}" title="{{ p.evento.nome }} · {{ p.sessao.inicio|date:"d/m/Y H:i" }}"><span class="part-aba-nome">{{ p.sessao.inicio|date:"d/m/Y H:i" }}{% if grupos|length > 1 %} · {{ p.evento.nome }}{% endif %}</span> <small class="part-aba-prog" data-prog="{{ forloop.counter0 }}">0/{{ p.n }}</small></button>{% endfor %}</div>
+            <button type="button" class="part-seta" data-ir="1" aria-label="Próxima sessão">{% icone "chevron-right" %}</button>
           </div>
           <small class="part-posicao" aria-live="polite"></small>
           <small class="part-progresso" role="status"></small>
         </div>
         {% endif %}
-        {% for g in grupos %}
-        <section class="part-evento" data-evento="{{ forloop.counter0 }}" aria-labelledby="evento-{{ forloop.counter }}-titulo">
+        {% for p in partes %}
+        <section class="part-evento" data-evento="{{ forloop.counter0 }}" aria-labelledby="parte-{{ forloop.counter }}-titulo">
           <div class="part-bilhete">
-            <p class="part-data" aria-hidden="true"><b>{{ g.dia }}</b>{{ g.mes }}<br>{{ g.ano }}</p>
+            <p class="part-data" aria-hidden="true"><b>{{ p.dia }}</b>{{ p.mes }}<br>{{ p.ano }}</p>
             <div>
-              <h2 id="evento-{{ forloop.counter }}-titulo">{{ g.evento.nome }}</h2>
-              <p>{{ g.local }} · {{ g.sessoes|length }} sess{{ g.sessoes|length|pluralize:"ão,ões" }} · {{ g.n }} ingresso{{ g.n|pluralize }}</p>
+              <h2 id="parte-{{ forloop.counter }}-titulo">{{ p.evento.nome }}</h2>
+              <p>{{ p.sessao.inicio|date:"d/m/Y H:i" }} · {{ p.local }} · {{ p.n }} ingresso{{ p.n|pluralize }}</p>
+              {% if partes|length > 1 %}<p class="apoio part-faltam" data-faltam="{{ forloop.counter0 }}" aria-live="polite"></p>{% endif %}
             </div>
           </div>
-          {% for s in g.sessoes %}
-          <h3 class="part-sessao">{{ s.sessao.inicio|date:"d/m/Y H:i" }} <small>{{ s.linhas|length }} ingresso{{ s.linhas|length|pluralize }}</small></h3>
-          {% for i in s.linhas %}
-          <fieldset class="cartao participante" data-sessao="{{ s.sessao.pk }}" data-item="{{ i.pk }}" data-entrada="{{ i.tipo_entrada_id }}" data-tipo="{{ i.tipo_ingresso_id }}">
-            <legend>Ingresso {{ i.numero }} <span class="selo-entrada com-icone{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" title="{{ i.tipo_entrada.nome }}" aria-hidden="true">{% if i.tipo_entrada.icone %}{% icone i.tipo_entrada.icone "icone-14" %}{% endif %}{{ i.tipo_entrada.selo }}</span><span class="oculto"> · {{ i.tipo_entrada.nome }}</span>{% include "pedidos/_aviso_meia.html" with entrada=i.tipo_entrada sufixo=i.pk|stringformat:"s" %}{% if g.evento|varios_tipos %} <span class="apoio part-tipo">{{ i.tipo_ingresso.nome }}</span>{% endif %}</legend>
+          {% for i in p.linhas %}
+          <fieldset class="cartao participante" data-sessao="{{ p.sessao.pk }}" data-item="{{ i.pk }}" data-entrada="{{ i.tipo_entrada_id }}" data-tipo="{{ i.tipo_ingresso_id }}">
+            <legend>Ingresso {{ i.numero }} <span class="selo-entrada com-icone{% if not i.tipo_entrada.eh_meia_entrada %} selo-inteira{% endif %}" title="{{ i.tipo_entrada.nome }}" aria-hidden="true">{% if i.tipo_entrada.icone %}{% icone i.tipo_entrada.icone "icone-14" %}{% endif %}{{ i.tipo_entrada.selo }}</span><span class="oculto"> · {{ i.tipo_entrada.nome }}</span>{% include "pedidos/_aviso_meia.html" with entrada=i.tipo_entrada sufixo=i.pk|stringformat:"s" %}{% if p.evento|varios_tipos %} <span class="apoio part-tipo">{{ i.tipo_ingresso.nome }}</span>{% endif %}</legend>
             {% if i.numero == 1 %}<p class="selo selo-info participante-conta">Dados da sua conta · altere se outra pessoa usar este ingresso</p>{% endif %}
             <button type="button" class="link part-reusar" aria-haspopup="dialog" hidden>Usar dados de outra sessão</button>
             <div class="grade-2">
@@ -64,7 +63,6 @@
               </div>
             </div>
           </fieldset>
-          {% endfor %}
           {% endfor %}
         </section>
         {% endfor %}

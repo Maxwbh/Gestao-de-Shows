@@ -270,6 +270,19 @@ def _grupos(linhas):
     return grupos
 
 
+def _partes(grupos):
+    """Uma parte por evento e sessão, na mesma ordem: as páginas do carrossel de participantes (melhoria 2 da 3.1ª
+    revisão, aprovada pelo usuário). Com uma parte só, não há carrossel."""
+    partes = []
+    for g in grupos:
+        for s in g["sessoes"]:
+            inicio = timezone.localtime(s["sessao"].inicio)
+            partes.append({"evento": g["evento"], "sessao": s["sessao"], "linhas": s["linhas"], "n": len(s["linhas"]),
+                           "dia": f"{inicio.day:02d}", "mes": MESES[inicio.month - 1], "ano": inicio.year,
+                           "local": s["sessao"].local.nome, "sessoes_do_evento": len(g["sessoes"])})
+    return partes
+
+
 def _encerrado(request, pedido):
     """Telas da finalização com o pedido fora de reservado/aguardando."""
     if pedido.situacao == Pedido.Situacao.CONFIRMADO:
@@ -351,7 +364,7 @@ def participantes(request, numero):
     if erros.get("aceite_politicas"):
         resumo_erros.append(("aceite-politicas", "Marque o aceite das políticas dos eventos"))
     return render(request, "pedidos/participantes.html", {
-        "pedido": pedido, "linhas": linhas, "grupos": grupos, "politicas": politicas, "erros": erros,
+        "pedido": pedido, "linhas": linhas, "grupos": grupos, "partes": _partes(grupos), "politicas": politicas, "erros": erros,
         "resumo_erros": resumo_erros, "corrigir": corrigir, "aceitou": aceitou, "passo": 2, "passos": _passos(pedido),
         # Documentos da meia no Resumo da compra, um por tipo de meia do pedido (pedido do usuário, 30/12/2026).
         "meias": list({i.tipo_entrada.pk: i.tipo_entrada for i in linhas if i.tipo_entrada.eh_meia_entrada}.values()),
