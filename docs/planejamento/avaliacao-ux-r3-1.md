@@ -38,8 +38,8 @@ Estas mudanças vão além de corrigir defeitos e mudam regra ou fluxo. O usuár
 | 2. Participantes | Carrossel manual por evento e sessão, com progresso; sem carrossel com uma sessão; sem avanço automático. | Feito: uma página por evento e sessão, abas com data, evento e progresso ("0/1" ou ✓), "Sessão 2 de 3" e "Falta 1 nesta sessão". Com uma sessão só, os ingressos ficam numa lista. Preencher não muda de página; só setas, abas, teclado, deslizar ou o botão "Ir à próxima sessão". |
 | 3. Meus kits | Priorizar o saldo disponível e manter o histórico recolhido. | Feito: "4 usos disponíveis" em destaque e "2 de 6 usados" em texto secundário. |
 | 4. Sessão | Área de toque mínima de 44 × 44 px; identificação discreta com texto e ícone (Meia, 60+ sem ícone, ♿ PCD). | Feito: "+" e "−" com 44 × 44 px; etiqueta do cadastro (texto e, quando há, ícone) acima do nome. |
-| 5. Ingressos | Priorizar o QR Code e agrupar ações secundárias. | Pendente. |
-| 6. Movimento | Transições de 120 a 180 ms, respeitando o movimento reduzido. | Pendente. |
+| 5. Ingressos | Priorizar o QR Code e agrupar ações secundárias. | Feito: na página do ingresso, o QR vem antes de tudo e "Baixar PDF" deixou de ser o botão principal; PDF, agenda e carteira ficam num grupo logo abaixo. Em Meus ingressos, "Abrir ingresso" (com ícone de QR) vem logo após o cabeçalho da sessão e a agenda passou para o fim da lista. |
+| 6. Movimento | Transições de 120 a 180 ms, respeitando o movimento reduzido. | Feito: tokens de 120 ms (rápida) e 180 ms (média); transições fixas de 300 e 400 ms passaram aos tokens. A regra global de movimento reduzido segue desligando todas. Ficam fora os indicadores contínuos (carregando, ao vivo) e o cronômetro da galeria, que não são transições. |
 
 A recomendação do revisor de manter o Django com HTML, CSS e JS próprios segue a arquitetura atual.
 

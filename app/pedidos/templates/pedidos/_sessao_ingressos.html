@@ -11,11 +11,12 @@
     <span class="carteira-seta" aria-hidden="true">{% icone "chevron-down" %}</span>
   </summary>
   <div class="carteira-corpo">
-    {% if aba == "proximos" %}<div class="carteira-ferramentas">{% include "pedidos/_agenda.html" with sessao=s %}</div>{% endif %}
     <ul class="carteira-lista">
       {% if aba == "cancelados" %}{% for i in g.cancelados %}{% include "pedidos/_linha_ingresso.html" %}{% endfor %}
       {% else %}{% for i in g.ativos %}{% include "pedidos/_linha_ingresso.html" %}{% endfor %}{% endif %}
     </ul>
+    {# Melhoria 5 da 3.1ª revisão: "Abrir ingresso" (QR) logo abaixo do cabeçalho; a agenda, ação da sessão, vem depois da lista. #}
+    {% if aba == "proximos" %}<div class="carteira-ferramentas">{% include "pedidos/_agenda.html" with sessao=s %}</div>{% endif %}
   </div>
 </details>
 {% endwith %}
