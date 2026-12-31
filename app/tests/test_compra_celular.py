@@ -58,3 +58,16 @@ class Administracao(SimpleTestCase):
     def test_topo_do_evento_nao_fica_fixo_no_celular(self):
         css = (RAIZ / "static" / "app.css").read_text(encoding="utf-8")
         self.assertIn("@media (max-width: 720px) {\n  .evento-topo { position: static; }", css)
+
+
+class RecebimentosNoCelular(SimpleTestCase):
+    """Recebimentos a 360 px: a tabela de 7 colunas escondia valor e situação."""
+
+    def test_cada_pedido_vira_cartao_com_link_para_a_ficha(self):
+        html = (RAIZ / "financeiro" / "templates" / "financeiro" / "recebimentos.html").read_text(encoding="utf-8")
+        self.assertIn("{% url 'cadastros:cliente' li.pedido.comprador_id %}#pedido-{{ li.numero }}", html)
+        for col in ("col-pedido", "col-comprador", "col-cpf", "col-meio", "col-data", "col-valor", "col-situacao"):
+            self.assertIn(col, html)
+        css = (RAIZ / "static" / "app.css").read_text(encoding="utf-8")
+        self.assertIn('grid-template-areas: "pedido valor" "comprador situacao" "meio data" "cpf cpf";', css)
+        self.assertIn(".indicadores-financeiro .indicador-destaque { order: -1; }", css)

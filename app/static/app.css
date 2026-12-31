@@ -2017,3 +2017,29 @@ details.comprovante > summary.com-icone { display: flex; }
 }
 @media (max-height: 560px) { .evento-topo { position: static; } }
 .busca-cupom-form input { min-width: 0; width: 100%; }
+
+/* Recebimentos no celular (revisão de 31/12/2026): a tabela de 7 colunas media 811 px numa caixa de 278 e escondia o valor
+   e a situação. Vira um cartão por pedido: número e valor, comprador e situação, depois meio · data · CPF. */
+@media (max-width: 720px) {
+  .tabela-recebimentos thead { display: none; }
+  .tabela-recebimentos, .tabela-recebimentos tbody { display: block; }
+  .tabela-recebimentos tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "pedido valor" "comprador situacao" "meio data" "cpf cpf";
+    gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--ms-linha); }
+  .tabela-recebimentos td { display: block; border: 0; padding: 0; white-space: normal; min-width: 0; overflow-wrap: anywhere; }
+  .tabela-recebimentos .col-pedido { grid-area: pedido; font-weight: 600; }
+  .tabela-recebimentos .col-valor { grid-area: valor; text-align: right; font-weight: 700; color: var(--ms-tinta); }
+  .tabela-recebimentos .col-comprador { grid-area: comprador; overflow-wrap: anywhere; }
+  .tabela-recebimentos .col-situacao { grid-area: situacao; text-align: right; }
+  .tabela-recebimentos .selo { white-space: nowrap; }
+  .tabela-recebimentos .col-meio, .tabela-recebimentos .col-data, .tabela-recebimentos .col-cpf { font-size: .85rem; color: var(--ms-apoio); }
+  .tabela-recebimentos .col-meio { grid-area: meio; }
+  .tabela-recebimentos .col-data { grid-area: data; text-align: right; }
+  .tabela-recebimentos .col-cpf { grid-area: cpf; text-align: left; }
+  .tabela-recebimentos .col-cpf::before { content: attr(data-rotulo) " "; }
+  /* Valor pago, o número que importa, abre os indicadores; textos de apoio menores. */
+  .indicadores-financeiro .indicador-destaque { order: -1; }
+  .indicadores-financeiro .indicador .apoio { font-size: .85rem; }
+  /* Por meio e por tipo: o valor embaixo do nome, alinhado à esquerda (à direita quebrava em linhas tortas). */
+  .lista-valores > div { display: block; }
+  .lista-valores dd { text-align: left; }
+}

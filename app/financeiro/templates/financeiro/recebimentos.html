@@ -3,7 +3,7 @@
 {% block titulo %}Recebimentos — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <div class="cabecalho"><h1>Recebimentos</h1></div>
-<p class="apoio">O dinheiro cai direto na conta da produtora (Pix e link do cartão do C6): sem repasse e sem taxa de conveniência. Aqui aparece o <strong>valor pago</strong> pelos compradores; taxas e descontos do banco ficam no extrato, fora do sistema.</p>
+<p class="apoio">O dinheiro cai direto na conta da produtora, sem repasse. Aqui aparece o <strong>valor pago</strong> pelos compradores; as taxas do banco ficam no extrato.</p>
 
 {% if not evento %}
 <p class="aviso">Nenhum evento publicado ainda. Os recebimentos aparecem depois da primeira venda.</p>
@@ -86,8 +86,8 @@
   <thead><tr><th>Pedido</th><th>Comprador</th><th>CPF</th><th>Meio</th><th>Data do pagamento</th><th class="numero">Valor pago</th><th>Situação</th></tr></thead>
   <tbody>
   {% for li in pagina %}
-  <tr><td class="numero">#{{ li.numero }}</td><td>{{ li.comprador }}</td><td class="numero">{{ li.cpf|default:"—" }}</td><td>{{ li.meio }}</td>
-    <td class="numero" title="{{ li.pago_em_txt }}">{{ li.pago_em_data }}</td><td class="numero">{{ li.valor|brl }}</td><td><span class="selo selo-recebimento-{{ li.selo }}">{{ li.situacao }}</span></td></tr>
+  <tr><td class="numero col-pedido"><a href="{% url 'cadastros:cliente' li.pedido.comprador_id %}#pedido-{{ li.numero }}" title="Abrir o pedido na ficha do cliente">#{{ li.numero }}</a></td><td class="col-comprador">{{ li.comprador }}</td><td class="numero col-cpf" data-rotulo="CPF">{{ li.cpf|default:"—" }}</td><td class="col-meio">{{ li.meio }}</td>
+    <td class="numero col-data" title="{{ li.pago_em_txt }}">{{ li.pago_em_data }}</td><td class="numero col-valor">{{ li.valor|brl }}</td><td class="col-situacao"><span class="selo selo-recebimento-{{ li.selo }}">{{ li.situacao }}</span></td></tr>
   {% endfor %}
   </tbody>
 </table>
