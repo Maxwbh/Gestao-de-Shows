@@ -284,3 +284,27 @@ class BuscaComMuitos(ComIngressos):
         # Valores fora da faixa caem no padrão ou no máximo.
         self.assertEqual(self.client.get(url, {"q": "comprador", "n": "abc"}).status_code, 200)
         self.assertContains(self.client.get(url, {"q": "comprador", "n": "9999"}), "Comprador 24")
+
+
+class BuscaNoLimite(BuscaComMuitos):
+    """3ª revisão de UX: com mais resultados que o teto, "Ver mais" repetia a mesma lista. Teto reduzido a 24, 25 e 26
+    para cobrir, com 25 correspondências, os casos 201, 200 e 199 do relatório."""
+
+    def buscar(self, teto):
+        from unittest import mock
+
+        self.entrar()
+        with mock.patch.object(ck, "BUSCA_MAXIMO", teto):
+            return self.client.get(reverse("portaria:buscar", args=[self.e.pk]), {"q": "comprador", "n": "999"})
+
+    def test_acima_do_teto_pede_para_refinar_sem_ver_mais(self):
+        r = self.buscar(24)
+        self.assertContains(r, "Há mais de 24 resultados. Refine pelo nome, código do ingresso ou número do pedido.")
+        self.assertNotContains(r, "Ver mais resultados")
+
+    def test_no_teto_ou_abaixo_mostra_todos(self):
+        for teto in (25, 26):
+            r = self.buscar(teto)
+            self.assertContains(r, "25 encontrados nesta sessão.")
+            self.assertNotContains(r, "Ver mais resultados")
+            self.assertNotContains(r, "Há mais de")

@@ -36,7 +36,7 @@
 {% elif termo %}
   {% if achados %}
   {# Lista curta: nome, categoria, situação e código; e-mail, CPF e pedido (mascarados) ficam no detalhe (2ª revisão de UX). #}
-  <p class="apoio" role="status">{% if tem_mais %}Mostrando os primeiros {{ achados|length }}. Refine a busca ou veja mais.{% else %}{{ achados|length }} encontrado{{ achados|length|pluralize }} nesta sessão.{% endif %}</p>
+  <p class="apoio" role="status">{% if no_limite %}Há mais de {{ maximo }} resultados. Refine pelo nome, código do ingresso ou número do pedido.{% elif tem_mais %}Mostrando os primeiros {{ achados|length }}. Refine a busca ou veja mais.{% else %}{{ achados|length }} encontrado{{ achados|length|pluralize }} nesta sessão.{% endif %}</p>
   <ul class="portaria-achados">
     {% for a in achados %}
     <li id="a-{{ a.ingresso.pk }}"><a href="?q={{ termo|urlencode }}{% if quantos > 20 %}&amp;n={{ quantos }}{% endif %}&amp;ingresso={{ a.ingresso.pk }}">
@@ -45,7 +45,7 @@
     </a></li>
     {% endfor %}
   </ul>
-  {% if tem_mais %}<p><a class="botao-secundario botao-largo" href="?q={{ termo|urlencode }}&amp;n={{ proximo }}#a-{{ ultimo }}">Ver mais resultados</a></p>{% endif %}
+  {% if tem_mais and not no_limite %}<p><a class="botao-secundario botao-largo" href="?q={{ termo|urlencode }}&amp;n={{ proximo }}#a-{{ ultimo }}">Ver mais resultados</a></p>{% endif %}
   {% else %}
   <p class="aviso aviso-warning">Nada encontrado nesta sessão. Confira a sessão do ingresso ou peça o QR.</p>
   {% endif %}

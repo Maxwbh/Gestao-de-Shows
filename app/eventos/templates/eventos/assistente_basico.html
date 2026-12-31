@@ -9,7 +9,7 @@
   <button class="oculto" name="acao" value="{% if revisao %}revisao{% else %}proximo{% endif %}" tabindex="-1" aria-hidden="true">Próximo</button>
   <div class="cartao">
     <h1>Sobre o evento</h1>
-    <p class="apoio">Só o nome é obrigatório para salvar o rascunho. Para publicar, o evento precisa de ao menos 1 imagem.</p>
+    <p class="apoio">Salve o rascunho só com o nome. A revisão mostra o que falta para publicar.</p>
     <div class="campo">
       <label for="nome">Nome do evento *</label>
       <input id="nome" name="nome" value="{{ dados.nome }}" maxlength="160" required
@@ -22,7 +22,7 @@
         <span class="caixa-imagens-titulo" id="imagens-titulo">{% if imagens|length > 1 %}Imagens do carrossel{% else %}Capa do evento{% endif %}</span>
         {% if imagens %}<img src="{{ imagens.0.arquivo.url }}" alt="" width="64" height="32" class="caixa-imagens-mini">
         <span class="apoio">{{ imagens|length }} de {{ maximo }} imagen{{ imagens|length|pluralize:"m,s" }}</span>
-        {% else %}<span class="apoio">Nenhuma imagem · obrigatória para publicar</span>{% endif %}
+        {% else %}<span class="apoio">Nenhuma imagem · {% if com_sessao %}obrigatória para publicar{% else %}necessária para vender ingressos{% endif %}</span>{% endif %}
       </summary>
       <p class="apoio">{% if imagens|length > 1 %}A 1ª é a capa: aparece na vitrine e no compartilhamento; na página, as imagens formam um carrossel.{% else %}A capa aparece na vitrine, no topo da página e no compartilhamento. Com mais de uma imagem, a página mostra um carrossel.{% endif %} JPG, PNG ou WebP, até 5 MB cada, mínimo 1200×600; as imagens são reduzidas e comprimidas para a web.</p>
       {% if erros.imagens %}<p class="erro" id="imagens-erro">{{ erros.imagens }}</p>{% endif %}

@@ -20,7 +20,8 @@ class Participantes(DoisEventos):
         self.adicionar(2, 0)
         pedido = self.pedido()
         html = self.tela(pedido).content.decode()
-        self.assertIn('<p class="part-barra-info"><span data-barra-prog>2 ingressos</span> · Reserva até <strong>', html)
+        self.assertIn('<p class="part-barra-info"><span data-barra-prog>2 ingressos</span> · '
+                      '<span data-barra-prazo>Reserva até <strong>', html)
         self.assertIn(pedido.reserva_expira_em.astimezone(ZoneInfo(settings.TIME_ZONE)).strftime("%H:%M"), html)
 
 
@@ -41,6 +42,10 @@ class Recolher(SimpleTestCase):
         self.assertIn('"Corrigir " + rotulo(ruim).toLowerCase()', js)
         self.assertIn('"Editar " + rotulo(f).toLowerCase()', js)
         self.assertIn("[data-barra-prog]", js)
+        # 3ª revisão de UX: e-mail como o validate_email do Django e reserva vencida conferida no servidor.
+        self.assertIn("function emailValido(e)", js)
+        self.assertIn('"Verificar disponibilidade"', js)
+        self.assertIn('addEventListener("visibilitychange"', js)
 
 
 class Administracao(SimpleTestCase):

@@ -3,6 +3,7 @@
 Cenário de aceite da HU-059: João compra 5 ingressos para joao, maria, mario, luiza e Maria João.
 """
 import re
+from datetime import timedelta
 
 from django.contrib.messages import get_messages
 from django.core import mail
@@ -136,6 +137,22 @@ class CenarioDeAceite(CincoPessoas):
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, f'<a class="botao" href="#email-{self.itens[2].pk}">Corrigir ingresso 3</a>', html=False)
         self.assertNotContains(self.enviar_participantes(), "Corrigir ingresso", status_code=302)
+
+    def test_reserva_conferida_no_servidor_quando_o_contador_zera(self):
+        """3ª revisão de UX: vencida a reserva, a barra seguia com a hora antiga e "Ir para pagamento"."""
+        url = reverse("pedidos:reserva", args=[self.pedido.numero])
+        d = self.client.get(url).json()
+        self.assertFalse(d["vencida"])
+        self.assertGreater(d["segundos"], 0)
+        tela = self.client.get(reverse("pedidos:participantes", args=[self.pedido.numero]))
+        self.assertContains(tela, f'data-reserva-url="{url}"')
+        self.assertContains(tela, "data-barra-prazo")
+        Pedido.objects.filter(pk=self.pedido.pk).update(reserva_expira_em=timezone.now() - timedelta(seconds=5))
+        d = self.client.get(url).json()
+        self.assertEqual((d["vencida"], d["fim"], d["segundos"]), (True, None, 0))
+        # Outro comprador não consulta a reserva.
+        self.client.force_login(self.conta_de("outra@email.com.br"))
+        self.assertEqual(self.client.get(url).status_code, 404)
 
     def test_portaria_acha_maria_e_maria_joao_e_ignora_acento(self):
         self.pagar()

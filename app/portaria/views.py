@@ -190,6 +190,8 @@ def buscar(request, pk):
     return _com_cookie(render(request, "portaria/buscar.html", {
         **contexto, "leitor": leitor, "termo": termo, "achados": achados, "escolhido": escolhido,
         "tem_mais": tem_mais, "quantos": quantos, "proximo": quantos + ck.BUSCA_PAGINA,
+        # No teto de 200 não há "ver mais": a pessoa refina a busca (3ª revisão de UX: o botão repetia os mesmos 200).
+        "no_limite": tem_mais and quantos >= ck.BUSCA_MAXIMO, "maximo": ck.BUSCA_MAXIMO,
         "ultimo": achados[-1]["ingresso"].pk if achados else None,
         "curto": 0 < len(termo) < 2, "chave": ck.novo_identificador(), "aba": "buscar",
     }), novo)
