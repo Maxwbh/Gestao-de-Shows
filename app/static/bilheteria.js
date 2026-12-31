@@ -13,6 +13,30 @@ if (formVenda) {
   const brl = valor => valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   let total = 0;
 
+  // Quantidade com − e + (o campo continua editável; sem JS, só o campo).
+  linhas.forEach(linha => {
+    const campo = linha.querySelector("input");
+    const nome = linha.querySelector("label").textContent.trim();
+    const caixa = document.createElement("span");
+    caixa.className = "bilheteria-qtd";
+    const botaoPasso = (passo, texto, rotulo) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bilheteria-passo";
+      b.textContent = texto;
+      b.setAttribute("aria-label", `${rotulo} ${nome}`);
+      b.addEventListener("click", () => {
+        const atual = parseInt(campo.value, 10) || 0;
+        campo.value = String(Math.min(99, Math.max(0, atual + passo)) || "");
+        campo.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      return b;
+    };
+    campo.before(caixa);
+    caixa.append(botaoPasso(-1, "−", "Menos 1"), campo, botaoPasso(1, "+", "Mais 1"));
+    campo.placeholder = "0";
+  });
+
   function calcular() {
     let quantidade = 0;
     total = 0;

@@ -99,7 +99,9 @@ def cartoes(evento, agora):
 
 
 def economia_publica(itens, inteira):
-    """"Economize até R$ X" do cartão público: só um valor maior que zero.
+    """"Até R$ X em descontos nos ingressos" do cartão público: só um valor maior que zero.
+
+    É o desconto bruto, sem tirar o preço do kit; por isso o texto não fala em "economize" (2ª revisão de UX).
 
     Teste como comprador (30/12/2026): o cartão mostrava "Economize até R$ 0,00" em evento de entrada
     gratuita e "Economize até Sem limite: Cupom 1 é ilimitado" (texto do painel) em kit com cupom ilimitado."""

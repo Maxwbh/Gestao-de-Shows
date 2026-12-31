@@ -37,7 +37,8 @@ class Carrinho(DoisEventos):
 class Recolher(SimpleTestCase):
     def test_script_recolhe_os_preenchidos_e_mantem_os_com_erro(self):
         js = (RAIZ / "static" / "participantes.js").read_text(encoding="utf-8")
-        self.assertIn('completo(f) && !f.querySelector("[aria-invalid=true]") && !f.contains(document.activeElement)', js)
+        self.assertIn('valido(f) && !f.querySelector("[aria-invalid=true]") && !f.contains(document.activeElement)', js)
+        self.assertIn('"Corrigir " + rotulo(ruim).toLowerCase()', js)
         self.assertIn('"Editar " + rotulo(f).toLowerCase()', js)
         self.assertIn("[data-barra-prog]", js)
 

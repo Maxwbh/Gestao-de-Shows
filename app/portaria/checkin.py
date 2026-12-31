@@ -241,11 +241,21 @@ def recusar_meia(sessao, leitor, operador, ingresso, origem):
 
 # --- Busca manual (HU-071) ---
 
-def buscar(sessao, termo, limite=20):
+BUSCA_PAGINA = 20
+BUSCA_MAXIMO = 200
+
+
+def buscar(sessao, termo, limite=BUSCA_PAGINA):
     """Nome, CPF ou nº do pedido, só na sessão confirmada."""
+    return buscar_com_mais(sessao, termo, limite)[0]
+
+
+def buscar_com_mais(sessao, termo, limite=BUSCA_PAGINA):
+    """(achados, tem_mais): busca um registro a mais para avisar que a lista foi cortada (2ª revisão de UX: com 50
+    correspondências, a tela mostrava 20 sem dizer que havia outras)."""
     termo = (termo or "").strip().lstrip("#")
     if len(termo) < 2:
-        return []
+        return [], False
     # Nome sem diferença de maiúsculas nem de acentos: "maria" acha Maria e Maria João (HU-059).
     filtro = Q(participante_nome__unaccent__icontains=termo) | Q(codigo_curto__iexact=termo.replace("-", ""))
     digitos = so_digitos(termo)
@@ -257,9 +267,11 @@ def buscar(sessao, termo, limite=20):
     qs = (Ingresso.objects.filter(filtro, sessao=sessao)
           .exclude(situacao__in=[Ingresso.Situacao.EMITINDO, Ingresso.Situacao.FALHA_EMISSAO])
           .select_related("item__tipo_entrada", "item__pedido__comprador", "entrada")
-          .order_by("participante_nome")[:limite])
-    return [{"ingresso": i, "cpf": mascarar(i.item.pedido.comprador.cpf or ""), "email": mascarar_email(i.participante_email),
-             "situacao": situacao_curta(i)} for i in qs]
+          .order_by("participante_nome", "pk")[:limite + 1])
+    qs = list(qs)
+    achados = [{"ingresso": i, "cpf": mascarar(i.item.pedido.comprador.cpf or ""), "email": mascarar_email(i.participante_email),
+                "situacao": situacao_curta(i)} for i in qs[:limite]]
+    return achados, len(qs) > limite
 
 
 def situacao_curta(ingresso):

@@ -47,6 +47,8 @@ def vender(request, pk):
         p.pode_desfazer = sv.pode_desfazer(p, request.user, agora)
     return render(request, "bilheteria/vender.html", {
         "sessao": sessao, "evento": sessao.evento_local.evento, "linhas": linhas, "d": leitura, "meios": sv.MEIOS,
+        # Produto uma vez só: com um tipo de ingresso, vira o título da tabela; com vários, um título por grupo.
+        "produtos": len({li["ingresso"].pk for li in linhas}),
         "vendas": vendas, "total_txt": sv.brl(leitura.total) if leitura.itens else "",
         # Uma chave por formulário: repetir o envio não registra outra venda (E4).
         "chave": sv.chave_valida(request.POST.get("chave", "")) or uuid.uuid4().hex})

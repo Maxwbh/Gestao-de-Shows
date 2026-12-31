@@ -110,6 +110,34 @@ class Resultado(ComVendas):
         self.assertContains(self.client.get(reverse("financeiro:reembolsos")), URL)
 
 
+class AberturaDaTela(ComVendas):
+    """2ª revisão de UX: abria no evento mais novo, sem vendas, com R$ 0,00 e sem dizer de qual evento eram os totais."""
+
+    def setUp(self):
+        super().setUp()
+        from eventos.models import Evento
+        novo = Evento.objects.get(pk=self.e.pk)
+        novo.pk, novo.slug, novo.nome = None, "evento-sem-vendas", "Evento sem vendas"
+        novo.publicado_em = timezone.now() + timedelta(days=1)
+        novo.save()
+        self.novo = novo
+
+    def test_abre_no_evento_com_vendas_mostra_o_nome_e_lembra_a_escolha(self):
+        r = self.client.get(URL)
+        self.assertEqual(r.context["evento"], self.e)
+        self.assertContains(r, f"Totais de <strong>{self.e.nome}</strong>", html=False)
+        self.assertContains(r, "Todos os eventos:")
+        self.assertContains(self.client.get(URL, {"evento": self.novo.pk}), "Totais de <strong>Evento sem vendas</strong>", html=False)
+        # Volta ao último evento escolhido.
+        self.assertEqual(self.client.get(URL).context["evento"], self.novo)
+
+    def test_consolidado_soma_os_eventos(self):
+        linhas, total = pn.consolidado([self.e, self.novo])
+        self.assertEqual(total, sum(li["valor_pago"] for li in linhas))
+        self.assertGreater(total, 0)
+        self.assertEqual([li["valor_pago"] for li in linhas if li["evento"] == self.novo], [0])
+
+
 class CaixaDosKits(ComKitAVenda):
     def pagar_kit(self, chave):
         pedido = self.reservar(1)

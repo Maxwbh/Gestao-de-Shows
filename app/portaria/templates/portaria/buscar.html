@@ -8,6 +8,8 @@
     <div><dt>Pedido</dt><dd>#{{ escolhido.ingresso.item.pedido.numero }}</dd></div>
     <div><dt>Código</dt><dd>{{ escolhido.ingresso.codigo_curto }}</dd></div>
     <div><dt>Situação</dt><dd>{{ escolhido.situacao }}</dd></div>
+    {% if escolhido.email %}<div><dt>E-mail</dt><dd>{{ escolhido.email }}</dd></div>{% endif %}
+    {% if escolhido.cpf %}<div><dt>CPF</dt><dd>{{ escolhido.cpf }}</dd></div>{% endif %}
   </dl>
   {% if escolhido.apto %}
   <form method="post" action="{% url 'portaria:ler' evento.pk %}">
@@ -20,7 +22,7 @@
     <button class="botao botao-largo" name="acao" value="ingresso-{{ escolhido.ingresso.pk }}">Confirmar entrada</button>
   </form>
   {% endif %}
-  <p><a href="{% url 'portaria:buscar' evento.pk %}{% if termo %}?q={{ termo|urlencode }}{% endif %}">Voltar à busca</a></p>
+  <p><a href="{% url 'portaria:buscar' evento.pk %}{% if termo %}?q={{ termo|urlencode }}{% if quantos > 20 %}&amp;n={{ quantos }}{% endif %}#a-{{ escolhido.ingresso.pk }}{% endif %}">Voltar à busca</a></p>
 </section>
 {% else %}
 <form method="get" class="portaria-leitura" role="search">
@@ -33,15 +35,17 @@
 {% if curto %}<p class="apoio">Digite pelo menos 2 caracteres.</p>
 {% elif termo %}
   {% if achados %}
+  {# Lista curta: nome, categoria, situação e código; e-mail, CPF e pedido (mascarados) ficam no detalhe (2ª revisão de UX). #}
+  <p class="apoio" role="status">{% if tem_mais %}Mostrando os primeiros {{ achados|length }}. Refine a busca ou veja mais.{% else %}{{ achados|length }} encontrado{{ achados|length|pluralize }} nesta sessão.{% endif %}</p>
   <ul class="portaria-achados">
     {% for a in achados %}
-    <li><a href="?q={{ termo|urlencode }}&amp;ingresso={{ a.ingresso.pk }}">
+    <li id="a-{{ a.ingresso.pk }}"><a href="?q={{ termo|urlencode }}{% if quantos > 20 %}&amp;n={{ quantos }}{% endif %}&amp;ingresso={{ a.ingresso.pk }}">
       <strong>{{ a.ingresso.participante_nome }}</strong>
-      <small class="apoio">{% include "_selo_tipo.html" with entrada=a.ingresso.item.tipo_entrada %} · {{ a.email }} · código {{ a.ingresso.codigo_curto }} · pedido #{{ a.ingresso.item.pedido.numero }}{% if a.cpf %} · CPF {{ a.cpf }}{% endif %}</small>
-      <small>{{ a.situacao }}</small>
+      <small class="apoio">{% include "_selo_tipo.html" with entrada=a.ingresso.item.tipo_entrada %} · {{ a.situacao }} · {{ a.ingresso.codigo_curto }}</small>
     </a></li>
     {% endfor %}
   </ul>
+  {% if tem_mais %}<p><a class="botao-secundario botao-largo" href="?q={{ termo|urlencode }}&amp;n={{ proximo }}#a-{{ ultimo }}">Ver mais resultados</a></p>{% endif %}
   {% else %}
   <p class="aviso aviso-warning">Nada encontrado nesta sessão. Confira a sessão do ingresso ou peça o QR.</p>
   {% endif %}

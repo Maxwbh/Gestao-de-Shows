@@ -308,8 +308,13 @@ def participantes(request, numero):
             linhas[0].participante_nome, linhas[0].participante_email = request.user.nome, request.user.email
     grupos = _grupos(linhas)
     resumo_erros = []  # resumo no alto, que aponta o ingresso e o campo (padrão GOV.UK)
-    for n, linha in enumerate(linhas, 1):
+    corrigir = None  # primeiro ingresso com erro: atalho "Corrigir ingresso N" junto ao botão final (2ª revisão de UX)
+    for linha in sorted(linhas, key=lambda li: li.numero):
+        # Mesmo número da ficha (ordem de evento e sessão), não a ordem do pedido.
+        n = linha.numero
         linha.erro_nome, linha.erro_email = erros.get(f"nome-{linha.pk}"), erros.get(f"email-{linha.pk}")
+        if (linha.erro_nome or linha.erro_email) and corrigir is None:
+            corrigir = (f"nome-{linha.pk}" if linha.erro_nome else f"email-{linha.pk}", n)
         if linha.erro_nome:
             resumo_erros.append((f"nome-{linha.pk}", f"Informe o nome do participante do ingresso {n}"))
         if linha.erro_email:
@@ -325,7 +330,7 @@ def participantes(request, numero):
         resumo_erros.append(("aceite-politicas", "Marque o aceite das políticas dos eventos"))
     return render(request, "pedidos/participantes.html", {
         "pedido": pedido, "linhas": linhas, "grupos": grupos, "politicas": politicas, "erros": erros,
-        "resumo_erros": resumo_erros, "aceitou": aceitou, "passo": 2, "passos": _passos(pedido),
+        "resumo_erros": resumo_erros, "corrigir": corrigir, "aceitou": aceitou, "passo": 2, "passos": _passos(pedido),
         # Documentos da meia no Resumo da compra, um por tipo de meia do pedido (pedido do usuário, 30/12/2026).
         "meias": list({i.tipo_entrada.pk: i.tipo_entrada for i in linhas if i.tipo_entrada.eh_meia_entrada}.values()),
     })

@@ -102,7 +102,8 @@
       {# Ação principal depois do aceite, na ordem de leitura e de teclado. #}
       <div class="cartao acao-final">
         <p class="acao-final-total"><span>Total</span> <strong>R$ {{ pedido.total|floatformat:"2g" }}</strong></p>
-        <button class="botao" name="acao" value="pagar" data-principal>{% if pedido.total %}Ir para pagamento{% else %}Ir para confirmação{% endif %}</button>
+        {% if corrigir %}<p class="acao-final-corrigir" data-corrigir-servidor><a class="botao" href="#{{ corrigir.0 }}">Corrigir ingresso {{ corrigir.1 }}</a></p>{% endif %}
+        <button class="{% if corrigir %}botao-secundario{% else %}botao{% endif %}" name="acao" value="pagar" data-principal>{% if pedido.total %}Ir para pagamento{% else %}Ir para confirmação{% endif %}</button>
         <button class="botao-secundario" name="acao" value="voltar" formnovalidate>Voltar ao carrinho</button>
         <p class="apoio">Voltar desfaz a reserva; os ingressos continuam no carrinho.</p>
       </div>

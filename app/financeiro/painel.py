@@ -317,3 +317,25 @@ def publico_esperado(evento):
     usos = usos_de_cupons_disponiveis(evento)
     sessoes = [{**li, "cabe": li["disponiveis"] >= usos} for li in ocupacao(publicacao._sessoes(evento))]
     return {"usos": usos, "ilimitados": cupons_de_kit_ilimitados(evento), "sessoes": sessoes}
+
+
+def ultimo_pago(eventos):
+    """Evento com o pagamento confirmado mais recente, para abrir Recebimentos num evento com vendas
+    (2ª revisão de UX: abria no evento mais novo, sem vendas, mostrando R$ 0,00)."""
+    melhor, quando = None, None
+    for e in eventos:
+        ultimo = (ItemPedido.objects.filter(do_evento(e), pedido__situacao__in=PAGOS)
+                  .order_by("-pedido__confirmado_em").values_list("pedido__confirmado_em", flat=True).first())
+        if ultimo and (quando is None or ultimo > quando):
+            melhor, quando = e, ultimo
+    return melhor
+
+
+def consolidado(eventos, de=None, ate=None):
+    """Valor pago de cada evento no mesmo período, e a soma: visão geral do Financeiro."""
+    linhas = []
+    for e in eventos:
+        r = resultado(e, Periodo(de, ate, e.fuso_horario))
+        linhas.append({"evento": e, "pagos": r.pagos, "reembolsos": r.reembolsos, "valor_pago": r.valor_pago, "pedidos": r.pedidos})
+    total = sum((li["valor_pago"] for li in linhas), ZERO)
+    return linhas, total

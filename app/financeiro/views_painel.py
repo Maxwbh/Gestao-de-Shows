@@ -15,6 +15,7 @@ from eventos.publicacao import auditar
 from . import painel as pn
 
 ABAS = (("resultado", "Recebimentos e resultado"), ("kits", "Kits (caixa antecipado)"))
+ULTIMO = "financeiro_evento"  # último evento escolhido, para voltar nele (2ª revisão de UX)
 
 
 def _eventos(usuario):
@@ -44,8 +45,12 @@ def _csv(texto, nome):
 @exige("participantes")
 def recebimentos(request):
     eventos = list(_eventos(request.user))
-    pedido = request.GET.get("evento", "")
-    evento = next((e for e in eventos if str(e.pk) == pedido), eventos[0] if eventos else None)
+    pedido = request.GET.get("evento", "") or str(request.session.get(ULTIMO, ""))
+    evento = next((e for e in eventos if str(e.pk) == pedido), None)
+    if evento is None and eventos:
+        evento = pn.ultimo_pago(eventos) or eventos[0]
+    if evento is not None:
+        request.session[ULTIMO] = evento.pk
     aba = request.GET.get("aba") if request.GET.get("aba") in dict(ABAS) else "resultado"
     contexto = {"menu": "recebimentos", "eventos": eventos, "evento": evento, "abas": ABAS, "aba": aba,
                 "pode_exportar": pode(request.user, "exportar_dados")}
@@ -78,4 +83,6 @@ def recebimentos(request):
     else:
         pagina = Paginator(pn.pedidos(evento, periodo, situacao), 25).get_page(request.GET.get("pagina"))
         contexto.update({"r": pn.resultado(evento, periodo), "pagina": pagina})
+        if len(eventos) > 1:
+            contexto["todos"], contexto["todos_total"] = pn.consolidado(eventos, periodo.de, periodo.ate)
     return render(request, "financeiro/recebimentos.html", contexto)

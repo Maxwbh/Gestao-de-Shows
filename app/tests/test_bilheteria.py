@@ -137,5 +137,9 @@ class PlanoUxBilheteria(Base):
         self.assertContains(tela, 'data-preco="80.00"')
         self.assertContains(tela, "Valor recebido em dinheiro")
         self.assertContains(self.vender(1), "Total a receber: <strong data-total-valor>R$ 80,00</strong>", html=False)
+        # 2ª revisão de UX: o produto aparece uma vez (título), não repetido em cada categoria; − e + vêm do JS.
+        self.assertEqual(tela.content.decode().count(f">{self.tipo.nome}<"), 1)
+        self.assertContains(tela, f'<label for="q-{self.tipo.pk}-{self.inteira.pk}">{self.inteira.nome}</label>', html=False)
+        self.assertContains(tela, 'class="bilheteria-barra"')
         self.vender(2, meio="pix_pos")
         self.assertContains(self.client.get(self.url), "Suas vendas aqui:</strong> 1 venda · 2 ingressos · R$ 160,00", html=False)
