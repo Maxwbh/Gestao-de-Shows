@@ -14,7 +14,7 @@
   - **Lugares:** número de sessões e capacidade de cada sessão, vindos das sessões cadastradas quando existirem.
   - **Kits:** kits vendidos ou previstos, e os cupons de cada kit com os usos e o desconto (ex.: 100% × 5 usos e 20% × 10 usos).
   - **Uso previsto dos cupons parciais:** quantos desses usos a escola espera (0% a 100%).
-  - **Proporção de meia-entrada:** percentual digitado pela escola. O simulador não fixa regra legal.
+  - **Proporção de meia-entrada:** percentual digitado pela escola (decisão do usuário, 31/12/2026: "Meia-entrada fica só como parâmetro digitado"). Nenhuma regra legal entra no cálculo.
   - **Taxa estimada** (opcional; decisão do usuário, 31/12/2026: "Pode entrar"): taxa média (%) digitada pela escola, usada só na simulação para descontar da receita esperada. Não entra no caixa, em Recebimentos nem no resultado; as taxas reais do banco continuam fora do produto (decisão de 04/12/2026).
   - **Ocupação dos lugares restantes:** um ou mais cenários (ex.: 60%, 80% e 100%).
 - **Resultados:**
@@ -47,6 +47,3 @@ Conta: 1.000 lugares − 400 dos cupons de 100% = 600 lugares; 60% Inteira e 40%
 **Cenário: preço mínimo do kit** (valores fictícios)
 - **Dado** custo a cobrir pelo kit de R$ 24.000,00 e 80 kits previstos
 - **Então** o preço mínimo do kit é R$ 300,00
-
-**Decisões em aberto**
-- **Meia-entrada:** a proporção é só um parâmetro digitado. Nenhuma regra legal entra no cálculo sem confirmação do usuário.
