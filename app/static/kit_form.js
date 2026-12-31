@@ -52,3 +52,12 @@
     htmx.trigger(form, "kit:resumo");
   });
 })();
+
+// Celular: a barra fixa some quando o resumo (que tem o próprio Revisar kit) está na tela, para não haver dois botões.
+(function () {
+  var barra = document.querySelector(".kit-barra"), resumo = document.getElementById("kit-resumo");
+  if (!barra || !resumo || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver(function (es) {
+    barra.classList.toggle("kit-barra-oculta", es[0].isIntersecting);
+  }, { rootMargin: "0px 0px -80px 0px" }).observe(resumo);
+})();

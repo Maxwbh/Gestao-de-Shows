@@ -84,3 +84,18 @@ class KitsNoCelular(SimpleTestCase):
         self.assertIn(".indicadores.indicadores-kits { grid-template-columns: 1fr;", css)
         self.assertIn(".chips-rolam { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto;", css)
         self.assertIn(".busca-cupom-form { flex-wrap: nowrap; }", css)
+
+
+class NovoKitNoCelular(SimpleTestCase):
+    """Novo kit a 360 px: cabeçalho sem cartão, campos curtos lado a lado, barra que some no resumo."""
+
+    def test_template_js_e_css(self):
+        html = (RAIZ / "kits" / "templates" / "kits" / "form.html").read_text(encoding="utf-8")
+        self.assertIn('<header class="cartao-secao kit-cabecalho">', html)
+        self.assertIn('<td class="kit-cupom-paga">', html)
+        js = (RAIZ / "static" / "kit_form.js").read_text(encoding="utf-8")
+        self.assertIn('barra.classList.toggle("kit-barra-oculta", es[0].isIntersecting);', js)
+        css = (RAIZ / "static" / "app.css").read_text(encoding="utf-8")
+        self.assertIn(".kit-item-campos > .campo-tipo-desconto { order: -1; grid-column: 1 / -1; }", css)
+        self.assertIn(".kit-barra { position: fixed; left: 0; right: 0; bottom: 0;", css)
+        self.assertIn(".kit-tabela-cupons thead { display: none; }", css)

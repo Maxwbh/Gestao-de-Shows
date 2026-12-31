@@ -3,7 +3,7 @@
 {% block titulo %}{% if kit %}{{ kit.nome }}{% else %}Novo kit{% endif %} — {{ evento.nome }} — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <p><a class="com-icone link-voltar" href="{% url 'eventos:kits' evento.pk %}">{% icone "chevron-left" "icone-16" %}Kits do evento</a></p>
-<header class="cartao-secao">
+<header class="cartao-secao kit-cabecalho">
   <h1>{% if kit %}{{ kit.nome }}{% else %}Novo kit{% endif %}</h1>
   <p><strong>{{ evento.nome }}</strong> ·
     {% for li in sessoes_evento %}{{ li.sessao.inicio|date:"d/m/Y H:i" }}{% if not forloop.last %} e {% endif %}{% empty %}Data e local a definir{% endfor %}
@@ -35,7 +35,7 @@
           <section class="kit-revisao-cupons"><h3>Cupons · {{ resumo.cupons }} por kit vendido</h3>
             <div class="tabela-rolagem"><table class="tabela kit-tabela-cupons">
               <thead><tr><th scope="col">Cupom</th><th scope="col">Quantidade</th><th scope="col">Desconto</th>{% if resumo.inteira %}<th scope="col">Inteira fica</th>{% endif %}</tr></thead>
-              <tbody>{% for l in resumo.linhas %}<tr><th scope="row">Cupom {{ l.n }}</th><td>{{ l.quantidade }}</td><td>{{ l.desconto }}</td>{% if resumo.inteira %}<td>{{ l.paga|default:"—" }}</td>{% endif %}</tr>{% endfor %}</tbody>
+              <tbody>{% for l in resumo.linhas %}<tr><th scope="row">Cupom {{ l.n }}</th><td>{{ l.quantidade }}</td><td>{{ l.desconto }}</td>{% if resumo.inteira %}<td class="kit-cupom-paga">{{ l.paga|default:"—" }}</td>{% endif %}</tr>{% endfor %}</tbody>
             </table></div>
             <dl class="leitura-linhas">
               <div><dt>Códigos</dt><dd><code>{{ resumo.codigo }}</code>, 1 por cupom e kit vendido</dd></div>

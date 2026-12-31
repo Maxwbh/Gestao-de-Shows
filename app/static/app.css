@@ -1209,7 +1209,7 @@ input[inputmode="decimal"], .campo-dinheiro input, .campo-pct input { text-align
   .kit-barra > .botao, .kit-barra > button { flex-shrink: 0; white-space: nowrap; }  /* o preço quebra, o botão não (R5) */
   .kit-barra-resumo { min-width: 0; }
   /* Com o teclado aberto num campo, a barra sai do caminho. */
-  .kit-form:has(input:focus, textarea:focus, select:focus) .kit-barra { position: static; box-shadow: none; }
+  .kit-form:has(input:focus, textarea:focus, select:focus) .kit-barra { position: static; box-shadow: none; margin: 0 -16px; }
 }
 
 /* Borda dos campos separada dos divisores (UX-020): #7D8BA5 dá 3,4:1 no branco e 3,2:1 na névoa; a linha #DDE5F2 segue nos divisores e cartões. */
@@ -2061,4 +2061,41 @@ details.comprovante > summary.com-icone { display: flex; }
   .chips-rolam { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; margin: 16px -24px 0; padding: 0 24px 6px; scrollbar-width: thin; }
   .chips-rolam .pilula { flex: none; white-space: nowrap; }
   .kit-linha-topo .botao-secundario { min-height: 40px; padding: 6px 12px; }
+}
+
+/* Novo kit no celular (revisão de 31/12/2026): menos moldura e campos curtos lado a lado. */
+@media (max-width: 720px) {
+  .kit-cabecalho { border: 0; padding: 0; margin-top: 8px; gap: 4px; }
+  .kit-cabecalho h1 { margin: 0; font-size: 1.5rem; }
+  .kit-cabecalho p { margin: 0; font-size: .9rem; }
+  /* Seções sem cartão dentro do cartão da página: separadas por uma linha. */
+  .kit-form .kit-etapas > .cartao-secao { border: 0; border-top: 1px solid var(--ms-linha); border-radius: 0; padding: 16px 0 0; }
+  .kit-form .kit-resumo { padding: 14px; }
+  .kit-dados-linha > .campo-prefixo { flex: 1 1 100%; }
+  .kit-dados-linha > .campo-dinheiro { flex: 1 1 120px; }
+  .kit-dados-linha > .campo-kits { flex: 1 1 90px; }
+  .kit-item-campos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .kit-item-campos > .campo { min-width: 0; }
+  .kit-item-campos select { width: 100%; }
+  .kit-item-campos > .campo-tipo-desconto { order: -1; grid-column: 1 / -1; }
+  .kit-item-campos > .campo-qtd > label:first-child { white-space: normal; }
+  /* Fixa no rodapé da tela: não ocupa lugar no fim da página, onde some porque o resumo já tem o botão. */
+  .kit-barra { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    transition: transform var(--ms-duracao-rapida) var(--ms-curva), opacity var(--ms-duracao-rapida); }
+  .kit-barra.kit-barra-oculta { transform: translateY(100%); opacity: 0; pointer-events: none; }
+  /* Revisão: a moldura azul fica só por fora; os grupos viram blocos separados por linha. */
+  .kit-form .kit-revisao { padding: 14px; }
+  .kit-revisao h2 { font-size: 1.25rem; margin: 0; }
+  .kit-revisao-grupos { gap: 0; }
+  .kit-revisao-grupos section { border: 0; border-top: 1px solid var(--ms-linha); border-radius: 0; padding: 12px 0; }
+  .kit-revisao-grupos section:first-child { border-top: 0; padding-top: 0; }
+  .kit-tabela-cupons thead { display: none; }
+  .kit-tabela-cupons, .kit-tabela-cupons tbody { display: block; }
+  .kit-tabela-cupons tr { display: flex; flex-wrap: wrap; gap: 0 6px; padding: 8px 0; border-bottom: 1px solid var(--ms-linha); }
+  .kit-tabela-cupons th, .kit-tabela-cupons td { display: block; padding: 0; border: 0; background: none; }
+  .kit-tabela-cupons th { flex: 1 1 100%; }
+  .kit-tabela-cupons td + td::before { content: "· "; color: var(--ms-apoio); }
+  .kit-tabela-cupons td.kit-cupom-paga { flex: 1 1 100%; color: var(--ms-apoio); font-size: .9rem; }
+  .kit-tabela-cupons td.kit-cupom-paga::before { content: none; }
+  .kit-revisao .linha-botoes { position: sticky; bottom: 0; background: var(--ms-branco); margin: 0 -14px -14px; padding: 10px 14px; border-top: 1px solid var(--ms-linha); }
 }
