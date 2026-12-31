@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.core import mail
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -128,7 +128,7 @@ class Comprar(ComKitAVenda):
         self.assertContains(r, "Li e aceito as regras do kit:")
         self.assertContains(r, "CPF ***.***.")
         r = self.client.post(self.comprar_url(), {"quantidade": "1", "acao": "mais"})
-        self.assertContains(r, "2 kits = 4 cupons")
+        self.assertContains(r, "Você recebe 4 cupons (2 por kit)")
         self.assertContains(r, "R$ 500,00")
 
     def test_sem_aceite_nao_reserva(self):
@@ -272,3 +272,21 @@ class Pagar(ComKitAVenda):
         from kits import servicos as sv
         sv.emitir_sem_cobranca(self.kit, self.maria, self.adm, timezone.now())
         self.assertContains(self.client.get(reverse("pedidos:meus_kits")), "Emitido sem cobrança")
+
+
+class TextosDaCompra(SimpleTestCase):
+    """Avaliação com 100 contas (30/12/2026): sem a conta repetida e com a frase do uso inteira."""
+
+    def test_uso_com_venda_aberta_le_como_frase(self):
+        from unittest import mock
+
+        from kits import compra
+        with mock.patch.object(compra.sv, "venda_ingressos_aberta", return_value=True):
+            self.assertEqual(compra.uso_dos_cupons(None, None), "até o fim das vendas (a venda de ingressos já está aberta).")
+
+    def test_tela_sem_conta_repetida(self):
+        from pathlib import Path
+
+        html = (Path(settings.BASE_DIR) / "kits/templates/kits/comprar.html").read_text(encoding="utf-8")
+        self.assertNotIn("kit{{ quantidade|pluralize }} =", html)
+        self.assertIn("{% if quantidade > 1 %} ({{ c.n_cupons }} por kit){% endif %}", html)

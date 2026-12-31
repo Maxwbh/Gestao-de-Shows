@@ -18,7 +18,7 @@
         <input type="number" id="quantidade" name="quantidade" min="1" max="{{ limite }}" value="{{ quantidade }}" inputmode="numeric">
         <button class="botao-secundario" name="acao" value="mais" aria-label="Mais um kit" {% if quantidade >= limite %}disabled{% endif %}>{% icone "plus" "icone-16" %}</button>
       </div>
-      <p class="apoio">Você recebe {{ c.n_cupons }} cupo{{ c.n_cupons|pluralize:"m,ns" }} por kit · {{ quantidade }} kit{{ quantidade|pluralize }} = {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }} · restam {{ c.restam }} kit{{ c.restam|pluralize }}</p>
+      <p class="apoio">Você recebe {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }}{% if quantidade > 1 %} ({{ c.n_cupons }} por kit){% endif %} · restam {{ c.restam }} kit{{ c.restam|pluralize }}</p>
     </div>
     <p class="kit-total"><span>Total ({{ quantidade }} × {{ c.preco }})</span> <span>{{ resumo.total }}</span></p>
     <p class="apoio">Na próxima tela você escolhe a forma de pagamento entre as aceitas pela organização. Os cupons são gerados quando o pagamento é confirmado.</p>

@@ -95,3 +95,10 @@ class NaTela(Base):
         self.assertContains(r, "Inativar “" + self.unifemm.nome + "”?")
         self.assertContains(r, f'action="{url}"')
         self.assertContains(r, "Confirmar inativação")
+
+
+class TopoDoComprador(SimpleTestCase):
+    def test_carrinho_tem_nome_para_leitor_de_tela_quando_vira_icone(self):
+        html = (RAIZ / "templates" / "base.html").read_text(encoding="utf-8")
+        self.assertIn('class="menu-topo-carrinho" title="Carrinho"', html)
+        self.assertIn('<span class="menu-topo-texto">Carrinho</span>', html)

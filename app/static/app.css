@@ -1233,6 +1233,17 @@ select:not([aria-invalid="true"]), textarea:not([aria-invalid="true"]), .combobo
   .menu-topo .menu-conta > summary { padding-left: 6px; padding-right: 6px; }
   .menu-topo .menu-conta-nome { display: none; }
   .menu-topo .menu-conta-curto { display: inline; }
+  /* Com "Kits" no topo, o comprador logado passava de 360 px (avaliação com 100 contas): o Carrinho vira ícone com o contador
+     e a linha quebra se ainda faltar espaço. O nome continua para leitor de tela. */
+  .topo:not(.topo-painel):not(.topo-portaria) > nav { flex-wrap: wrap; row-gap: 2px; }
+  .menu-topo > a.menu-topo-carrinho .icone { display: inline-block; width: 22px; height: 22px; }
+  .menu-topo-carrinho .menu-topo-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .menu-topo-carrinho { min-height: 40px; min-width: 40px; justify-content: center; }
+}
+@media (max-width: 380px) {
+  .topo:not(.topo-painel):not(.topo-portaria) > nav { column-gap: 2px; }
+  .menu-topo > a { font-size: .9rem; }
+  .menu-topo-carrinho { min-width: 36px; }
 }
 /* O cupom do ingresso tem formulários dentro: como bloco, o toque em "Cupom neste ingresso" abre o campo (validação com pessoas, CO2). */
 .cupom-do-ingresso { display: block; }

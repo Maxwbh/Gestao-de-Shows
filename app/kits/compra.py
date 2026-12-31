@@ -61,7 +61,7 @@ def abertura_ingressos(evento):
 
 def uso_dos_cupons(evento, agora):
     if sv.venda_ingressos_aberta(evento, agora):
-        return "a venda de ingressos já está aberta; os cupons valem até o fim das vendas."
+        return "até o fim das vendas (a venda de ingressos já está aberta)."
     data = abertura_ingressos(evento)
     inicio = f"de {data} (abertura da venda de ingressos)" if data else "da abertura da venda de ingressos"
     return f"{inicio} até o fim das vendas."

@@ -25,7 +25,7 @@
       <a {% if request.resolver_match.url_name == "inicio" %}aria-current="page" {% endif %}href="{% url 'inicio' %}" class="menu-topo-eventos">{% icone "calendar" %}Eventos</a>
       <a {% if request.resolver_match.url_name == "venda_kits" %}aria-current="page" {% endif %}href="{% url 'venda_kits' %}">{% icone "package" %}Kits</a>
       {% if user.is_authenticated %}<a href="{% url 'pedidos:meus_ingressos' %}">{% icone "ticket" %}Meus ingressos</a>{% endif %}
-      <a href="{% url 'pedidos:carrinho' %}">{% icone "shopping-cart" %}Carrinho{% if no_carrinho %} <span class="contador" aria-label="{{ no_carrinho }} ingressos">{{ no_carrinho }}</span>{% endif %}</a>
+      <a href="{% url 'pedidos:carrinho' %}" class="menu-topo-carrinho" title="Carrinho">{% icone "shopping-cart" %}<span class="menu-topo-texto">Carrinho</span>{% if no_carrinho %} <span class="contador" aria-label="{{ no_carrinho }} ingressos">{{ no_carrinho }}</span>{% endif %}</a>
       {% if user.is_authenticated %}
         {# Meus kits, áreas da equipe e Sair ficam no menu da conta: topo mais baixo no celular (UX-018). #}
         {% include "_conta.html" with area_atual="site" %}
