@@ -1,4 +1,4 @@
-{% extends "painel/base.html" %}{% load icones %}
+{% extends "painel/base.html" %}{% load icones static %}
 {% block titulo %}Reembolso manual — Gestão de Shows{% endblock %}
 {% block conteudo %}
 <p class="apoio"><a class="com-icone link-voltar" href="{% url 'financeiro:reembolsos' %}">{% icone "chevron-left" "icone-16" %}Reembolsos</a></p>
@@ -12,8 +12,29 @@
   <div class="campo-botoes"><button class="botao-secundario">Buscar pedido</button></div>
 </form>
 
-{% if pedido %}
-<form method="post">{% csrf_token %}
+{% if pedido and previa %}
+{% comment %}3.4ª revisão de UX: revisão antes de registrar — quem perde o ingresso, quanto volta, o que resta e o efeito.{% endcomment %}
+<form method="post" data-trava-envio>{% csrf_token %}
+  <input type="hidden" name="pedido" value="{{ pedido.numero }}">
+  {% for i in previa.itens %}<input type="hidden" name="item" value="{{ i.pk }}">{% endfor %}
+  <input type="hidden" name="motivo" value="{{ motivo }}">
+  <section class="cartao-secao revisao-reembolso" aria-labelledby="revisao-reembolso-titulo">
+    <h2 id="revisao-reembolso-titulo" tabindex="-1" autofocus>Revisar reembolso · pedido #{{ pedido.numero }}</h2>
+    <p class="revisao-reembolso-valor"><strong>{{ previa.n }} {% if previa.kit %}kit{{ previa.n|pluralize }}{% else %}ingresso{{ previa.n|pluralize }}{% endif %} · Devolver R$ {{ previa.valor|floatformat:"2g" }}</strong> · Restam R$ {{ previa.restam|floatformat:"2g" }} no pedido</p>
+    <ul class="lista-itens">{% for i in previa.itens %}<li>{% if i.tipo == "kit" %}<strong>{{ i.kit.nome }}</strong>{% else %}<strong>{{ i.participante_nome|default:"Participante" }}</strong> · {{ i.tipo_entrada.nome }} · {{ i.sessao.evento.nome }}, {{ i.sessao.inicio|date:"d/m/Y H:i" }}{% endif %} · R$ {{ i.valor_final|floatformat:"2g" }}</li>{% endfor %}</ul>
+    <p>Ao confirmar: {% if previa.kit %}o kit é cancelado{% else %}{% if previa.n == 1 %}o ingresso é cancelado e o lugar volta{% else %}os ingressos são cancelados e os lugares voltam{% endif %} à venda{% endif %}, e o reembolso sai aprovado.</p>
+    {% comment %}Regra do usuário (02/01/2027): o reembolso volta pelo mesmo meio; no Pix a devolução sai pelo banco sozinha;
+    no cartão o ADM faz o estorno fora do sistema, e as parcelas ficam com a administradora do cartão do comprador.{% endcomment %}
+    <p class="apoio">O valor volta pelo mesmo meio de pagamento. {% if previa.meio == "pix" %}No Pix, a devolução sai pelo banco automaticamente.{% elif previa.meio == "cartao" %}No cartão, o ADM faz o estorno no banco e depois marca o reembolso como concluído, com o comprovante. As parcelas são tratadas pela administradora do cartão do comprador{% if previa.acrescimo %}; o valor acima não inclui o acréscimo do parcelamento{% endif %}.{% else %}A devolução é feita no banco pelo ADM, que depois marca o reembolso como concluído.{% endif %}</p>
+    <p class="apoio">Motivo: {{ motivo }}</p>
+    <div class="linha-botoes">
+      <button class="botao" name="acao" value="confirmar" data-enviando="Registrando…">Confirmar reembolso de R$ {{ previa.valor|floatformat:"2g" }}</button>
+      <button class="botao-secundario" name="acao" value="voltar" formnovalidate>Voltar e alterar</button>
+    </div>
+  </section>
+</form>
+{% elif pedido %}
+<form method="post" data-previa-reembolso>{% csrf_token %}
   <input type="hidden" name="pedido" value="{{ pedido.numero }}">
   <section class="cartao-secao">
     <h2>Pedido #{{ pedido.numero }} · {{ pedido.comprador.nome }}</h2>
@@ -21,7 +42,7 @@
     <fieldset><legend>{% if pedido.tipo == "kits" %}Kit{% else %}Ingressos a reembolsar{% endif %}</legend>
       <ul class="lista-itens">
       {% for o in opcoes %}
-        <li><label class="opcao-cancelar"><input type="checkbox" name="item" value="{{ o.item.pk }}" {% if not o.pode %}disabled{% elif pedido.tipo == "kits" or o.item.pk in marcados %}checked{% endif %}>
+        <li><label class="opcao-cancelar"><input type="checkbox" name="item" value="{{ o.item.pk }}" data-valor="{{ o.item.valor_final|stringformat:".2f" }}" data-kit="{% if o.item.tipo == "kit" %}1{% endif %}" {% if not o.pode %}disabled{% elif pedido.tipo == "kits" or o.item.pk in marcados %}checked{% endif %}>
           <span>{% if o.item.tipo == "kit" %}<strong>{{ o.item.kit.nome }}</strong>{% else %}<strong>{{ o.item.participante_nome|default:"Participante" }}</strong> · {{ o.item.tipo_entrada.nome }} · {{ o.item.sessao.evento.nome }}, {{ o.item.sessao.inicio|date:"d/m/Y H:i" }}{% endif %}
             · R$ {{ o.item.valor_final|floatformat:"2g" }}{% if not o.pode %} · <span class="apoio">{{ o.motivo }}</span>{% endif %}</span></label></li>
       {% empty %}<li class="apoio">Nenhum item ativo neste pedido.</li>
@@ -31,8 +52,10 @@
     <div class="campo"><label for="motivo">Motivo *</label>
       <textarea id="motivo" name="motivo" rows="3" maxlength="1000" required>{{ motivo }}</textarea>
       <small class="apoio">Fica no histórico do reembolso.</small></div>
-    <div class="linha-botoes"><button class="botao">Registrar reembolso</button></div>
+    <p class="previa-reembolso" role="status" data-total-ativo="{{ total_ativo|stringformat:".2f" }}" hidden></p>
+    <div class="linha-botoes"><button class="botao" name="acao" value="revisar">Revisar reembolso</button></div>
   </section>
 </form>
 {% endif %}
+<script src="{% static 'reembolso.js' %}" defer></script>
 {% endblock %}

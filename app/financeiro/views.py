@@ -143,10 +143,21 @@ def novo(request):
             contexto["erro"] = f"Pedido #{numero} está {pedido.get_situacao_display().lower()}: só pedidos pagos podem ser reembolsados."
         else:
             contexto.update(pedido=pedido, opcoes=rb.opcoes(pedido, agora), prazo=rb.prazo_cdc(pedido))
+            contexto["total_ativo"] = sum((o.item.valor_final for o in contexto["opcoes"]), rb.Decimal("0"))
     if request.method == "POST" and contexto["pedido"]:
         ids = request.POST.getlist("item")
         contexto["marcados"] = {int(x) for x in ids if x.isdecimal()}
         contexto["motivo"] = request.POST.get("motivo", "")
+        if request.POST.get("acao") in ("revisar", "voltar"):
+            # 3.4ª revisão de UX: antes de registrar, a revisão diz quem perde o ingresso, quanto volta e o que resta.
+            if request.POST.get("acao") == "revisar":
+                try:
+                    if not contexto["motivo"].strip():
+                        raise rb.ReembolsoRecusado("Informe o motivo do reembolso.")
+                    contexto["previa"] = rb.previa(contexto["pedido"], ids, agora)
+                except rb.ReembolsoRecusado as erro:
+                    contexto["erro"] = str(erro)
+            return render(request, "financeiro/reembolso_novo.html", contexto)
         try:
             r = rb.manual(contexto["pedido"], ids, request.user, contexto["motivo"], agora)
             messages.success(request, f"Reembolso manual do pedido #{r.pedido.numero} registrado: {rb.brl(r.valor)}.")

@@ -107,7 +107,24 @@ class Conciliacao(ModeloBase):
     conferidas = models.PositiveIntegerField(default=0, help_text="Cobranças consultadas na Cobranca-API")
     recebidos = models.PositiveIntegerField(default=0, help_text="Pix recebidos no período")
     novas = models.PositiveIntegerField(default=0, help_text="Divergências novas")
+    # 3.4ª revisão de UX: o resultado diz quantas conferem, quantas diferem e quantas ficaram sem resposta,
+    # e quantas divergências seguem abertas depois desta conferência ("88 conferem · 1 diferença · 1 sem resposta").
+    diferencas = models.PositiveIntegerField(default=0, help_text="Cobranças que o banco respondeu diferente")
+    sem_resposta = models.PositiveIntegerField(default=0, help_text="Cobranças que o banco não respondeu")
+    abertas = models.PositiveIntegerField(default=0, help_text="Divergências abertas depois desta conferência")
     erro = models.TextField(blank=True)
+
+    @property
+    def conferem(self):
+        return max(self.conferidas - self.diferencas, 0)
+
+    @property
+    def resumo(self):
+        """Ex.: "88 conferem · 1 diferença · 1 sem resposta"."""
+        partes = [f"{self.conferem} conferem" if self.conferem != 1 else "1 confere"]
+        partes.append(f"{self.diferencas} diferença" + ("s" if self.diferencas != 1 else ""))
+        partes.append(f"{self.sem_resposta} sem resposta")
+        return " · ".join(partes)
 
     class Meta:
         ordering = ["-criado_em"]

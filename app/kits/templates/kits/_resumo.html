@@ -1,5 +1,6 @@
 {# Dados do Resumo do kit: na página e, a cada digitação, pelo htmx (acao=resumo), com o preço da barra do celular. #}
-<div id="kit-resumo-dados">
+{# data-cupons-problema: cupons (1, 2…) que a revisão recusaria pelo desconto ou pela quantidade; o resumo de erros se acerta com isso. #}
+<div id="kit-resumo-dados" data-cupons-problema="{% for n in resumo.cupons_com_problema %}{{ n }} {% endfor %}">
       <p class="kit-destaque"><strong>Gera {{ resumo.cupons }} cupo{{ resumo.cupons|pluralize:"m,ns" }} por kit</strong><br><small>{{ resumo.composicao }} · cada uso vale 1 Inteira, em qualquer sessão</small></p>
       <h3>Códigos dos cupons</h3><p><code>{{ resumo.codigo }}</code><br><small class="apoio">1 código por cupom, por kit vendido</small></p>
       <h3>Preço do kit</h3><p>{{ resumo.preco }}{% if resumo.quantidade %}<br><small class="apoio">{{ resumo.quantidade }} kits à venda{% if resumo.potencial %} · até {{ resumo.potencial }} se todos venderem{% endif %}</small>{% endif %}</p>

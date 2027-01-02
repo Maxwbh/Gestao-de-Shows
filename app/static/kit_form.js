@@ -80,13 +80,58 @@
       alvo.scrollIntoView({ block: "center" });
     });
   }
-  document.querySelectorAll("fieldset.kit-item").forEach(function (item) {
+  // 3.3ª revisão de UX: o resumo de erros acompanha a correção. Ao editar, o item vira "Alterado · revisar novamente";
+  // quando a prévia (mesmas regras do servidor) confirma desconto e quantidade, o item sai; se o erro continua, o texto
+  // volta. Os outros erros ficam como estão, e a validação definitiva segue no servidor, em Revisar kit.
+  function alterado(li) {
+    var t = li.querySelector("[data-erro-texto]");
+    if (!t.dataset.original) t.dataset.original = t.textContent;
+    var nome = "";
+    if (li.hasAttribute("data-erro-campo")) {  // fora dos cupons: diz qual campo mudou ("Nome do kit · Alterado…")
+      var rot = document.querySelector('label[for="' + li.querySelector("a").getAttribute("href").slice(1) + '"]');
+      nome = rot ? rot.textContent.replace("*", "").trim() + " · " : "";
+    }
+    t.textContent = nome + "Alterado · revisar novamente";
+    li.classList.add("erro-alterado");
+  }
+  function semItens() {
+    if (erros && !erros.querySelector("li")) erros.hidden = true;
+  }
+  var itensKit = Array.prototype.slice.call(document.querySelectorAll("fieldset.kit-item"));
+  itensKit.forEach(function (item, k) {
     item.addEventListener("input", function () {
       var erro = item.querySelector("[data-erro-item]");
       if (erro) erro.remove();
       item.querySelectorAll("[aria-invalid]").forEach(function (c) { c.removeAttribute("aria-invalid"); c.removeAttribute("aria-describedby"); });
+      var li = erros && erros.querySelector('[data-erro-cupom="' + k + '"]');
+      if (li) alterado(li);
     });
   });
+  if (erros) {
+    document.addEventListener("input", function (ev) {
+      erros.querySelectorAll("li[data-erro-campo]").forEach(function (li) {
+        var alvo = document.getElementById(li.querySelector("a").getAttribute("href").slice(1));
+        var campo = alvo && (alvo.closest(".campo") || alvo.closest("fieldset") || alvo);
+        if (campo && (ev.target === alvo || campo.contains(ev.target))) alterado(li);
+      });
+    });
+    document.body.addEventListener("htmx:afterSwap", function () {
+      var dados = document.getElementById("kit-resumo-dados");
+      if (!dados || !dados.hasAttribute("data-cupons-problema")) return;
+      var ruins = dados.getAttribute("data-cupons-problema").trim().split(/\s+/);
+      erros.querySelectorAll("li.erro-alterado[data-erro-cupom]").forEach(function (li) {
+        if (["valor", "usos"].indexOf(li.dataset.erroTipo) < 0) return;  // a prévia não confere este erro
+        if (ruins.indexOf(String(Number(li.dataset.erroCupom) + 1)) >= 0) {
+          var t = li.querySelector("[data-erro-texto]");
+          t.textContent = t.dataset.original;
+          li.classList.remove("erro-alterado");
+        } else {
+          li.remove();
+        }
+      });
+      semItens();
+    });
+  }
   var foco = document.querySelector(".kit-item [autofocus]");
   if (foco) foco.closest(".kit-item").scrollIntoView({ block: "start" });
 })();

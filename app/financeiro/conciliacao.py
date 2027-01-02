@@ -88,12 +88,18 @@ def _fechar_as_que_batem(identificador, agora):
         resolvida_em=agora, nota=NOTA_AUTOMATICA)
 
 
+def _fechar_nao_consultada(identificador, agora):
+    """O banco respondeu desta vez: a falha de comunicação anterior deixa de valer (a diferença, se houver, fica)."""
+    Divergencia.objects.filter(identificador=identificador, tipo=T.NAO_CONSULTADO, resolvida_em__isnull=True).update(
+        resolvida_em=agora, nota="Consultado de novo: o banco respondeu.")
+
+
 def conciliar(de, ate, api, usuario=None, agora=None):
     """Confere as cobranças criadas no período e os Pix recebidos. Devolve a Conciliacao."""
     agora = agora or timezone.now()
     inicio, fim = intervalo(de, ate)
     conc = Conciliacao.objects.create(de=de, ate=ate, executada_por=usuario)
-    novas = conferidas = 0
+    novas = conferidas = diferencas = sem_resposta = 0
     cobrancas = (Cobranca.objects.filter(criado_em__gte=inicio, criado_em__lt=fim, situacao__in=SITUACOES)
                  .exclude(pedido__situacao=Pedido.Situacao.CHARGEBACK).select_related("pedido").order_by("pk"))
     for c in cobrancas:
@@ -102,6 +108,7 @@ def conciliar(de, ate, api, usuario=None, agora=None):
         try:
             banco = _consultar(api, c)
         except (FalhaTemporaria, RecusaDaApi) as erro:
+            sem_resposta += 1
             novas += _registrar(conc, T.NAO_CONSULTADO, identificador, detalhe=str(erro)[:300], **comum)
             continue
         if banco is None:
@@ -111,6 +118,8 @@ def conciliar(de, ate, api, usuario=None, agora=None):
         if diferenca is None:
             _fechar_as_que_batem(identificador, agora)
             continue
+        diferencas += 1
+        _fechar_nao_consultada(identificador, agora)
         tipo, detalhe, valor_sistema, valor_banco = diferenca
         novas += _registrar(conc, tipo, identificador, detalhe=detalhe[:300], valor_sistema=valor_sistema,
                             valor_banco=valor_banco, **comum)
@@ -128,7 +137,9 @@ def conciliar(de, ate, api, usuario=None, agora=None):
             continue
         detalhe = "Pix sem txid (QR estático ou transferência)" if not r["txid"] else f"txid {r['txid']} não é de nenhum pedido"
         novas += _registrar(conc, T.SEM_PEDIDO, r["e2eid"] or r["txid"], detalhe=detalhe, valor_banco=r["valor"])
-    Conciliacao.objects.filter(pk=conc.pk).update(conferidas=conferidas, recebidos=n_recebidos, novas=novas, erro=conc.erro)
+    abertas = Divergencia.objects.filter(resolvida_em__isnull=True).count()
+    Conciliacao.objects.filter(pk=conc.pk).update(conferidas=conferidas, recebidos=n_recebidos, novas=novas, erro=conc.erro,
+                                                  diferencas=diferencas, sem_resposta=sem_resposta, abertas=abertas)
     conc.refresh_from_db()
     return conc
 
