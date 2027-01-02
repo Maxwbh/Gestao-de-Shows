@@ -202,8 +202,10 @@ def previa(pedido, ids, agora):
     itens = _selecionar(pedido, ids, agora)
     soma = sum((i.valor_final for i in itens), Decimal("0"))
     ativos = sum(pedido.itens.filter(situacao=ItemPedido.Situacao.ATIVO).values_list("valor_final", flat=True), Decimal("0"))
+    cobranca = _cobranca_paga(pedido)
     return {"itens": itens, "valor": _teto(pedido, soma), "restam": ativos - soma, "n": len(itens),
-            "kit": pedido.tipo == Pedido.Tipo.KITS}
+            "kit": pedido.tipo == Pedido.Tipo.KITS, "meio": meio(pedido),
+            "acrescimo": bool(cobranca and cobranca.meio == "cartao" and (cobranca.acrescimo or 0) > 0)}
 
 
 def _criar(pedido, itens, origem, usuario, motivo, dentro):

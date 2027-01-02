@@ -199,3 +199,18 @@ class PreviaDoReembolso(ComPedidoPago):
             self.client.post(url, {"pedido": self.pedido.numero, "item": [self.itens[1].pk], "motivo": "Pedido duplicado",
                                    "acao": "confirmar"})
         self.assertEqual(Reembolso.objects.get().valor, Decimal("80.00"))
+
+    def test_revisao_diz_como_o_valor_volta(self):
+        self.client.force_login(self.adm)
+        url = reverse("financeiro:reembolso_novo")
+        dados = {"pedido": self.pedido.numero, "item": [self.itens[1].pk], "motivo": "Pedido duplicado", "acao": "revisar"}
+        Cobranca.objects.filter(pedido=self.pedido).update(meio="pix")
+        r = self.client.post(url, dados)
+        self.assertContains(r, "O valor volta pelo mesmo meio de pagamento. No Pix, a devolução sai pelo banco automaticamente.")
+        Cobranca.objects.filter(pedido=self.pedido).update(meio="cartao", parcelas=3, acrescimo=Decimal("9.60"))
+        r = self.client.post(url, dados)
+        self.assertContains(r, "No cartão, o ADM faz o estorno no banco")
+        self.assertContains(r, "As parcelas são tratadas pela administradora do cartão do comprador; "
+                               "o valor acima não inclui o acréscimo do parcelamento.")
+        Cobranca.objects.filter(pedido=self.pedido).update(acrescimo=Decimal("0"))
+        self.assertNotContains(self.client.post(url, dados), "não inclui o acréscimo")

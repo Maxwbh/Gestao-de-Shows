@@ -23,6 +23,9 @@
     <p class="revisao-reembolso-valor"><strong>{{ previa.n }} {% if previa.kit %}kit{{ previa.n|pluralize }}{% else %}ingresso{{ previa.n|pluralize }}{% endif %} · Devolver R$ {{ previa.valor|floatformat:"2g" }}</strong> · Restam R$ {{ previa.restam|floatformat:"2g" }} no pedido</p>
     <ul class="lista-itens">{% for i in previa.itens %}<li>{% if i.tipo == "kit" %}<strong>{{ i.kit.nome }}</strong>{% else %}<strong>{{ i.participante_nome|default:"Participante" }}</strong> · {{ i.tipo_entrada.nome }} · {{ i.sessao.evento.nome }}, {{ i.sessao.inicio|date:"d/m/Y H:i" }}{% endif %} · R$ {{ i.valor_final|floatformat:"2g" }}</li>{% endfor %}</ul>
     <p>Ao confirmar: {% if previa.kit %}o kit é cancelado{% else %}{% if previa.n == 1 %}o ingresso é cancelado e o lugar volta{% else %}os ingressos são cancelados e os lugares voltam{% endif %} à venda{% endif %}, e o reembolso sai aprovado.</p>
+    {% comment %}Regra do usuário (02/01/2027): o reembolso volta pelo mesmo meio; no Pix a devolução sai pelo banco sozinha;
+    no cartão o ADM faz o estorno fora do sistema, e as parcelas ficam com a administradora do cartão do comprador.{% endcomment %}
+    <p class="apoio">O valor volta pelo mesmo meio de pagamento. {% if previa.meio == "pix" %}No Pix, a devolução sai pelo banco automaticamente.{% elif previa.meio == "cartao" %}No cartão, o ADM faz o estorno no banco e depois marca o reembolso como concluído, com o comprovante. As parcelas são tratadas pela administradora do cartão do comprador{% if previa.acrescimo %}; o valor acima não inclui o acréscimo do parcelamento{% endif %}.{% else %}A devolução é feita no banco pelo ADM, que depois marca o reembolso como concluído.{% endif %}</p>
     <p class="apoio">Motivo: {{ motivo }}</p>
     <div class="linha-botoes">
       <button class="botao" name="acao" value="confirmar" data-enviando="Registrando…">Confirmar reembolso de R$ {{ previa.valor|floatformat:"2g" }}</button>

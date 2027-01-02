@@ -21,6 +21,10 @@ O pedido foi consultar outros assistentes nas dúvidas. Não houve esse acesso n
 | Total fora da primeira tela no celular | Corrigido | Evento, período e resultado (Recebido, Devolvido, Valor pago) vêm primeiro. Filtrar e Exportar CSV ficam juntos. A visão de todos os eventos foi para o fim da página. Medido em 375 × 812: Valor pago em 437–488 px (antes 982 px). Os botões Filtrar e Exportar ficam a 811–877 px, logo abaixo da primeira tela (antes a exportação ficava a 2.358 px). Em 320 × 640, o total fica a 462–513 px. |
 | Conciliação podia passar a ideia de que não havia pendência | Corrigido | Cada conferência mostra "88 conferem · 1 diferença · 1 sem resposta" e "2 abertas · 0 novas". A mensagem do Conferir agora diz o mesmo. Quando o banco não respondeu, a conferência e a divergência têm "Consultar de novo", com o mesmo período. Quando o banco volta a responder, a falha de comunicação se fecha sozinha. A diferença, se houver, continua aberta. |
 
+### Como o valor volta (decisão de 02/01/2027)
+
+O reembolso volta pelo mesmo meio de pagamento. No Pix, a devolução continua automática pelo banco. No cartão, a Cobranca-API não tem estorno; ela só cancela o link ainda não pago. Por isso o ADM faz o estorno fora do sistema e marca o reembolso como concluído, com o comprovante. As parcelas ficam com a administradora do cartão do comprador. A revisão do reembolso diz isso conforme o meio. No cartão parcelado, avisa também que o valor mostrado não inclui o acréscimo do parcelamento.
+
 ## Nível 5
 
 | Sugestão | Situação | O que mudou |
@@ -29,6 +33,6 @@ O pedido foi consultar outros assistentes nas dúvidas. Não houve esse acesso n
 
 ## Verificação
 
-- 1.034 testes automatizados passando, com os novos de `tests/test_revisao_ux_34.py`: troca de evento entre abas, evento inexistente, data impossível, intervalo invertido, período sem vendas, rateio com empate, preços diferentes, devolução parcial, colunas do CSV, contestação, prévia do reembolso e contadores da conciliação.
+- 1.035 testes automatizados passando, com os novos de `tests/test_revisao_ux_34.py`: troca de evento entre abas, evento inexistente, data impossível, intervalo invertido, período sem vendas, rateio com empate, preços diferentes, devolução parcial, colunas do CSV, contestação, prévia do reembolso e contadores da conciliação.
 - Varredura das telas como administração e compradora, no computador e no celular: nenhuma rolagem lateral nem erro de JavaScript.
 - No navegador: medidas do resumo em 375 × 812, 1366 × 768 e 320 × 640; período invertido com o cursor no campo "Até"; CSV com 31/02/2026 respondendo erro 400 sem anexo; soma ao vivo do reembolso e botão travado depois do clique.
